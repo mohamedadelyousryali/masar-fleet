@@ -132,5 +132,75 @@
     "ur": "Urdu",
     "hi": "Hindi",
     "bn": "Bengali"
+  },
+  "map": {
+    "title": "Live map",
+    "subtitle": "{count} vehicles · updates every few seconds",
+    "allBranches": "All branches",
+    "allStatuses": "All statuses",
+    "viewMap": "Map",
+    "viewList": "List",
+    "driver": "Driver",
+    "speed": "Speed",
+    "fuel": "Fuel",
+    "lastUpdate": "Last update",
+    "heading": "Heading to",
+    "noDriver": "No driver assigned",
+    "openProfile": "Open vehicle profile",
+    "kmh": "km/h",
+    "close": "Close",
+    "offlineWarning": "No signal. Showing the last known position.",
+    "vehicle": "Vehicle",
+    "activity": "Now"
+  },
+  "movement": {
+    "moving": "Moving",
+    "idle": "Idle",
+    "stopped": "Stopped",
+    "offline": "Offline"
+  },
+  "movementHint": {
+    "moving": "Driving",
+    "idle": "Engine on, not moving for 3+ min",
+    "stopped": "Engine off or a short stop",
+    "offline": "No data for 10+ min"
+  },
+  "phase": {
+    "loading": "Loading at depot",
+    "to_customer": "On the way to {place}",
+    "at_customer": "At {place}",
+    "to_depot": "Returning to depot",
+    "parked": "Parked at depot"
+  },
+  "profile": {
+    "tabs": {
+      "overview": "Overview",
+      "documents": "Documents",
+      "activity": "Activity",
+      "trips": "Trips",
+      "fuel": "Fuel",
+      "maintenance": "Maintenance",
+      "costs": "Costs"
+    },
+    "specs": "Specifications",
+    "make": "Make & model",
+    "type": "Type",
+    "year": "Year",
+    "vin": "VIN",
+    "sequence": "Sequence no.",
+    "capacity": "Capacity",
+    "tank": "Fuel tank",
+    "kg": "kg",
+    "liters": "L",
+    "liveNow": "Right now",
+    "documentNumber": "Number",
+    "expires": "Expires",
+    "hijri": "Hijri",
+    "docStatus": "Status",
+    "activityEmpty": "This vehicle isn't running trips, so there's no recent activity.",
+    "activityHint": "Last 6 hours, from the vehicle's tracker (simulated).",
+    "back": "Vehicles",
+    "daysLeft": "{days} days left",
+    "daysAgo": "{days} days ago"
   }
 }

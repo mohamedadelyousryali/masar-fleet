@@ -1,0 +1,311 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { Fuel, Gauge, List, Map as MapIcon, MapPin, User, X } from "lucide-react";
+import { PlateNumber } from "@/components/fleet/plate-number";
+import { StatusBadge } from "@/components/fleet/status-badge";
+import { MOVEMENTS, movementIcon, movementTone } from "@/components/fleet/movement";
+import type { LiveVehicle } from "@/db/queries/fleet";
+import type { Dictionary } from "@/i18n/dictionary";
+import type { Locale } from "@/i18n/config";
+import type { Movement } from "@/simulator/engine";
+import { cn } from "@/lib/utils";
+
+// MapLibre touches `window`, so it only loads in the browser.
+const FleetMap = dynamic(() => import("./fleet-map").then((m) => m.FleetMap), {
+  ssr: false,
+  loading: () => <div className="size-full animate-pulse bg-muted" />,
+});
+
+const POLL_MS = 4000; // P2-1: at least every 5 s
+
+type Branch = { id: string; nameAr: string; nameEn: string };
+type T = Pick<Dictionary, "map" | "movement" | "movementHint" | "phase" | "vehicleStatus">;
+
+export function LiveFleetView({
+  initial,
+  initialNow,
+  branches,
+  locale,
+  t,
+}: {
+  initial: LiveVehicle[];
+  initialNow: number;
+  branches: Branch[];
+  locale: Locale;
+  t: T;
+}) {
+  const [vehicles, setVehicles] = useState(initial);
+  const [serverNow, setServerNow] = useState(initialNow);
+  const [branch, setBranch] = useState<string>("all");
+  const [movement, setMovement] = useState<Movement | "all">("all");
+  const [view, setView] = useState<"map" | "list">("map");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  // Poll for fresh positions; pause while the tab is hidden.
+  useEffect(() => {
+    let alive = true;
+    const tick = async () => {
+      if (document.hidden) return;
+      const res = await fetch("/api/live", { cache: "no-store" });
+      if (!res.ok || !alive) return;
+      const data = await res.json();
+      setVehicles(data.vehicles);
+      setServerNow(data.now);
+    };
+    const id = setInterval(tick, POLL_MS);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, []);
+
+  const inBranch = useMemo(
+    () => vehicles.filter((v) => branch === "all" || v.branchId === branch),
+    [vehicles, branch]
+  );
+  const visible = useMemo(
+    () => inBranch.filter((v) => movement === "all" || v.live.movement === movement),
+    [inBranch, movement]
+  );
+  const counts = useMemo(() => {
+    const c: Record<Movement, number> = { moving: 0, idle: 0, stopped: 0, offline: 0 };
+    inBranch.forEach((v) => c[v.live.movement]++);
+    return c;
+  }, [inBranch]);
+
+  const selected = vehicles.find((v) => v.id === selectedId) ?? null;
+  const nf = useMemo(() => new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en-SA"), [locale]);
+  const rtf = useMemo(() => new Intl.RelativeTimeFormat(locale === "ar" ? "ar-SA" : "en", { numeric: "auto" }), [locale]);
+  const ago = (ms: number) => {
+    const s = Math.max(0, Math.round((serverNow - ms) / 1000));
+    return s < 60 ? rtf.format(-s, "second") : rtf.format(-Math.round(s / 60), "minute");
+  };
+  const name = (x: { nameAr: string; nameEn: string }) => (locale === "ar" ? x.nameAr : x.nameEn);
+  const phaseText = (v: LiveVehicle) =>
+    t.phase[v.live.phase].replace("{place}", v.live.destination ? name(v.live.destination) : "");
+  const labelFor = useCallback((v: LiveVehicle) => `${v.plateNumber} · ${v.make} ${v.model}`, []);
+
+  return (
+    <div className="flex flex-col gap-3">
+      {/* Filters: branch + movement chips (the chips double as the map legend) */}
+      <div className="flex flex-wrap items-center gap-2">
+        <select
+          value={branch}
+          onChange={(e) => {
+            setBranch(e.target.value);
+            setSelectedId(null);
+          }}
+          className="h-8 rounded-lg border bg-background px-2 text-sm"
+          aria-label={t.map.allBranches}
+        >
+          <option value="all">{t.map.allBranches}</option>
+          {branches.map((b) => (
+            <option key={b.id} value={b.id}>
+              {name(b)}
+            </option>
+          ))}
+        </select>
+
+        <div className="flex flex-wrap gap-1.5">
+          <Chip active={movement === "all"} onClick={() => setMovement("all")}>
+            {t.map.allStatuses} · {nf.format(inBranch.length)}
+          </Chip>
+          {MOVEMENTS.map((m) => {
+            const Icon = movementIcon[m];
+            return (
+              <Chip key={m} active={movement === m} onClick={() => setMovement(m)} title={t.movementHint[m]}>
+                <span className={cn("grid size-4 place-items-center rounded-full", toneBg[movementTone[m]])}>
+                  <Icon className="size-2.5 text-white" />
+                </span>
+                {t.movement[m]} · {nf.format(counts[m])}
+              </Chip>
+            );
+          })}
+        </div>
+
+        <div className="ms-auto flex rounded-lg border p-0.5">
+          <ViewButton active={view === "map"} onClick={() => setView("map")} icon={MapIcon} label={t.map.viewMap} />
+          <ViewButton active={view === "list"} onClick={() => setView("list")} icon={List} label={t.map.viewList} />
+        </div>
+      </div>
+
+      {view === "map" ? (
+        <div className="relative h-[calc(100svh-11rem)] min-h-[420px] overflow-hidden rounded-xl border">
+          <FleetMap
+            vehicles={visible}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            locale={locale}
+            fitKey={`${branch}|${movement}`}
+            labelFor={labelFor}
+          />
+          {selected && (
+            <aside className="absolute inset-y-3 end-3 flex w-[min(320px,calc(100%-1.5rem))] flex-col gap-4 overflow-y-auto rounded-xl border bg-card p-4 shadow-lg">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <PlateNumber letters={selected.plateLetters} number={selected.plateNumber} />
+                  <p className="mt-2 font-medium">
+                    {selected.make} {selected.model}
+                  </p>
+                </div>
+                <button onClick={() => setSelectedId(null)} className="rounded-md p-1 hover:bg-muted" aria-label={t.map.close}>
+                  <X className="size-4" />
+                </button>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <StatusBadge tone={movementTone[selected.live.movement]}>{t.movement[selected.live.movement]}</StatusBadge>
+                <p className="text-sm text-muted-foreground">{phaseText(selected)}</p>
+                {selected.live.movement === "offline" && (
+                  <p className="rounded-md bg-status-danger/10 px-2 py-1.5 text-xs text-status-danger">{t.map.offlineWarning}</p>
+                )}
+              </div>
+
+              <dl className="grid gap-3 text-sm">
+                <Row icon={User} label={t.map.driver}>
+                  {selected.driver ? name(selected.driver) : <span className="text-muted-foreground">{t.map.noDriver}</span>}
+                </Row>
+                <Row icon={Gauge} label={t.map.speed}>
+                  {nf.format(selected.live.speedKmh)} {t.map.kmh}
+                </Row>
+                <Row icon={Fuel} label={t.map.fuel}>
+                  <span className="flex items-center gap-2">
+                    <span className="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
+                      <span
+                        className={cn("block h-full", selected.live.fuelPct < 30 ? "bg-status-warn" : "bg-status-ok")}
+                        style={{ width: `${selected.live.fuelPct}%` }}
+                      />
+                    </span>
+                    {nf.format(selected.live.fuelPct)}%
+                  </span>
+                </Row>
+                <Row icon={MapPin} label={t.map.lastUpdate}>
+                  <span className={cn(selected.live.movement === "offline" && "text-status-danger")}>
+                    {ago(selected.live.lastUpdate)}
+                  </span>
+                </Row>
+              </dl>
+
+              <Link
+                href={`/${locale}/vehicles/${selected.id}`}
+                className="mt-auto rounded-lg bg-primary px-3 py-2 text-center text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              >
+                {t.map.openProfile}
+              </Link>
+            </aside>
+          )}
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border bg-card">
+          <table className="w-full text-sm">
+            <thead className="border-b text-muted-foreground">
+              <tr className="[&>th]:px-3 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium">
+                <th>{t.map.vehicle}</th>
+                <th>{t.map.driver}</th>
+                <th>{t.map.activity}</th>
+                <th className="text-end!">{t.map.speed}</th>
+                <th>{t.map.lastUpdate}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {visible.map((v) => (
+                <tr key={v.id} className="hover:bg-muted/50 [&>td]:px-3 [&>td]:py-2">
+                  <td>
+                    <Link href={`/${locale}/vehicles/${v.id}`} className="flex items-center gap-3">
+                      <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
+                      <span className="whitespace-nowrap">
+                        {v.make} {v.model}
+                      </span>
+                    </Link>
+                  </td>
+                  <td className="whitespace-nowrap">{v.driver ? name(v.driver) : "—"}</td>
+                  <td>
+                    <StatusBadge tone={movementTone[v.live.movement]}>{t.movement[v.live.movement]}</StatusBadge>
+                    <div className="mt-0.5 text-xs text-muted-foreground">{phaseText(v)}</div>
+                  </td>
+                  <td className="text-end tabular-nums">{nf.format(v.live.speedKmh)}</td>
+                  <td className={cn("whitespace-nowrap", v.live.movement === "offline" && "text-status-danger")}>
+                    {ago(v.live.lastUpdate)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const toneBg = {
+  ok: "bg-status-ok",
+  info: "bg-status-info",
+  warn: "bg-status-warn-foreground",
+  danger: "bg-status-danger",
+  neutral: "bg-neutral-500",
+} as const;
+
+function Chip({
+  active,
+  children,
+  ...props
+}: React.ComponentProps<"button"> & { active: boolean }) {
+  return (
+    <button
+      {...props}
+      aria-pressed={active}
+      className={cn(
+        "flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition",
+        active ? "border-foreground bg-foreground text-background" : "bg-background hover:bg-muted"
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function ViewButton({
+  active,
+  onClick,
+  icon: Icon,
+  label,
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn("flex h-7 items-center gap-1.5 rounded-md px-2.5 text-sm", active ? "bg-muted font-medium" : "text-muted-foreground")}
+    >
+      <Icon className="size-3.5" />
+      {label}
+    </button>
+  );
+}
+
+function Row({
+  icon: Icon,
+  label,
+  children,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <dt className="flex items-center gap-2 text-muted-foreground">
+        <Icon className="size-4" />
+        {label}
+      </dt>
+      <dd className="text-end">{children}</dd>
+    </div>
+  );
+}

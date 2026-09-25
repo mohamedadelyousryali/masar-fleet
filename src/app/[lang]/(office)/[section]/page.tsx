@@ -8,7 +8,6 @@ import { formatNumber } from "@/lib/format";
 // each one lands in (Features.md → Build phases). Built sections have their
 // own folders, which Next.js matches before this dynamic route.
 const PLANNED = {
-  map: 2,
   incidents: 3,
   maintenance: 3,
   fuel: 3,
