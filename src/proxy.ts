@@ -1,11 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { LOCALE_COOKIE, defaultLocale, hasLocale, locales } from "@/i18n/config";
+import { LOCALE_COOKIE, defaultLocale, driverLocales, hasLocale } from "@/i18n/config";
 
 // Every page lives under /ar or /en. If a URL has no locale, pick one
 // (saved cookie → browser language → Arabic) and redirect.
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const hasPrefix = locales.some(
+  // Any language prefix counts (the driver app also uses /ur, /hi, /bn).
+  const hasPrefix = driverLocales.some(
     (l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`)
   );
   if (hasPrefix) return;
