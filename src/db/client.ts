@@ -11,6 +11,24 @@ import * as schema from "./schema";
 // postgres-js flavour so the rest of the code sees a single type.
 type Db = PostgresJsDatabase<typeof schema>;
 
+// Supabase's pooler has two modes on the same host: transaction (6543) and
+// session (5432). Transaction mode left queries stuck mid-protocol on
+// Vercel functions (504 after 300 s), so we use session mode, which
+// behaves like a normal Postgres connection.
+function sessionPooler(url: string) {
+  return url.includes("pooler.supabase.com:6543") ? url.replace(":6543", ":5432") : url;
+}
+
+const POOL_OPTIONS = {
+  prepare: false,
+  max: 3, // small pool per function instance; the free tier caps total connections
+  fetch_types: false, // skip the type-lookup query on connect
+  connect_timeout: 10,
+  idle_timeout: 20,
+  // Never let a request hang: fail fast after 15 s instead of Vercel's 300 s.
+  connection: { statement_timeout: 15_000 },
+} as const;
+
 async function connect(): Promise<Db> {
   // DATABASE_URL (set by hand) or POSTGRES_URL (set automatically by the
   // Supabase ↔ Vercel integration; it's the pooled connection).
@@ -18,8 +36,7 @@ async function connect(): Promise<Db> {
   if (url) {
     const { default: postgres } = await import("postgres");
     const { drizzle } = await import("drizzle-orm/postgres-js");
-    // prepare: false is required by Supabase's connection pooler (transaction mode).
-    return drizzle(postgres(url, { prepare: false, max: 5 }), { schema });
+    return drizzle(postgres(sessionPooler(url), POOL_OPTIONS), { schema });
   }
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle } = await import("drizzle-orm/pglite");
