@@ -3,6 +3,7 @@ import { isNull } from "drizzle-orm";
 import { db } from "../client";
 import * as s from "../schema";
 import { daysUntil, expiryStatus, type ExpiryStatus } from "@/domain/compliance/expiry";
+import { liveState, recentActivity } from "@/simulator/engine";
 
 // The fleet is small (tens of rows), so we load tables and join in JS.
 // It keeps the queries readable while learning. When the data grows
@@ -45,6 +46,47 @@ export async function listVehicles() {
       worstDoc: worstDoc(vehicleDocs) ?? null,
     };
   });
+}
+
+// Vehicles + where they are right now (from the simulator; P2).
+export async function listLiveVehicles(now: number = Date.now()) {
+  const vehicles = await listVehicles();
+  return vehicles.map((v) => ({
+    id: v.id,
+    plateLetters: v.plateLetters,
+    plateNumber: v.plateNumber,
+    make: v.make,
+    model: v.model,
+    type: v.type,
+    branchId: v.branchId,
+    status: v.status,
+    driver: v.driver && { id: v.driver.id, nameAr: v.driver.nameAr, nameEn: v.driver.nameEn },
+    live: liveState(
+      { id: v.id, branchId: v.branchId, status: v.status, odometerKm: v.odometerKm, hasDriver: !!v.driver },
+      now
+    ),
+  }));
+}
+export type LiveVehicle = Awaited<ReturnType<typeof listLiveVehicles>>[number];
+
+// One consistent moment for the whole fleet, plus that moment, so the UI
+// computes "X seconds ago" against server time, not the viewer's clock.
+export async function getLiveSnapshot() {
+  const now = Date.now();
+  return { now, vehicles: await listLiveVehicles(now) };
+}
+
+export async function getVehicle(id: string) {
+  const [vehicles, f] = await Promise.all([listVehicles(), loadFleet()]);
+  const v = vehicles.find((x) => x.id === id);
+  if (!v) return null;
+  const sim = { id: v.id, branchId: v.branchId, status: v.status, odometerKm: v.odometerKm, hasDriver: !!v.driver };
+  return {
+    ...v,
+    documents: f.docs.filter((d) => d.vehicleId === id).sort((a, b) => a.days - b.days),
+    live: liveState(sim),
+    activity: recentActivity(sim),
+  };
 }
 
 export async function listDrivers() {
