@@ -4,11 +4,16 @@ import { db } from "@/db/client";
 import { users } from "@/db/schema";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { loginAs } from "./actions";
+import { ensureSeeded } from "@/server/bootstrap";
+
+// Always render per request: it reads the database (and seeds it on first run).
+export const dynamic = "force-dynamic";
 
 // The order a visitor should explore in: the hero scenario starts with ops.
 const ROLE_ORDER = ["ops_manager", "dispatcher", "maintenance", "fuel_controller", "owner", "admin"];
 
 export default async function Landing() {
+  await ensureSeeded();
   const [t, locale, all] = await Promise.all([
     getDictionary(),
     getLocale(),

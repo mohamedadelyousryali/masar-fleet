@@ -2,6 +2,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { runEngine } from "@/server/engine";
+import { ensureSeeded } from "@/server/bootstrap";
 import { sidebarCounts } from "@/db/queries/ops";
 import { getCurrentDriver, getCurrentUser } from "@/lib/session";
 
@@ -12,6 +13,7 @@ export async function GET(request: Request) {
   const forDriver = new URL(request.url).searchParams.get("scope") === "driver";
   const [user, driver] = await Promise.all([getCurrentUser(), getCurrentDriver()]);
   if (!user && !driver) return new Response("Unauthorized", { status: 401 });
+  await ensureSeeded();
   await runEngine();
 
   if (forDriver && driver) {
