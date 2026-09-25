@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { IBM_Plex_Sans_Arabic, Geist_Mono } from "next/font/google";
 import { DirectionProvider } from "@/components/ui/direction";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { dirOf, locales } from "@/i18n/config";
-import { getDictionary, getLocale } from "@/i18n/dictionary";
+import { dirOf, driverLocales } from "@/i18n/config";
+import { getDictionary, getRootLocale } from "@/i18n/dictionary";
+import en from "@/i18n/dictionaries/en.json";
 import "../globals.css";
 
 // One family for both scripts, so Arabic and Latin share the same rhythm.
@@ -17,16 +18,17 @@ const sans = IBM_Plex_Sans_Arabic({
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export function generateStaticParams() {
-  return locales.map((lang) => ({ lang }));
+  return driverLocales.map((lang) => ({ lang }));
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getDictionary();
+  const l = await getRootLocale();
+  const t = l === "ar" || l === "en" ? await getDictionary() : en;
   return { title: `${t.app.name} · ${t.app.tagline}`, description: t.landing.subtitle };
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
-  const locale = await getLocale();
+  const locale = await getRootLocale();
   const dir = dirOf(locale);
   return (
     <html

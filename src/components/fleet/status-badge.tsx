@@ -55,3 +55,40 @@ export const expiryTone = {
   expiring: "warn",
   expired: "danger",
 } as const satisfies Record<string, Tone>;
+
+export const severityTone = {
+  critical: "danger",
+  high: "danger",
+  medium: "warn",
+  low: "neutral",
+} as const satisfies Record<string, Tone>;
+
+// Amber = waiting for an owner · red = nobody took it in time · blue = someone is on it · green = done.
+export const incidentStatusTone = {
+  open: "warn",
+  escalated: "danger",
+  acknowledged: "info",
+  in_progress: "info",
+  resolved: "ok",
+  closed: "neutral",
+  dismissed: "neutral",
+} as const satisfies Record<string, Tone>;
+
+export const workOrderTone = {
+  open: "warn",
+  assigned: "info",
+  in_progress: "info",
+  waiting_parts: "warn",
+  completed: "ok",
+  closed: "neutral",
+  cancelled: "neutral",
+} as const satisfies Record<string, Tone>;
+
+export const tripTone = {
+  planned: "warn",
+  assigned: "neutral",
+  in_progress: "info",
+  delivered: "ok",
+  failed: "danger",
+  cancelled: "neutral",
+} as const satisfies Record<string, Tone>;

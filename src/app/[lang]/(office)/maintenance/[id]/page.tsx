@@ -1,0 +1,132 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ChevronLeft } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PlateNumber } from "@/components/fleet/plate-number";
+import { StatusBadge, workOrderTone } from "@/components/fleet/status-badge";
+import { WorkOrderControls } from "@/components/maintenance/work-order-controls";
+import { getWorkOrder } from "@/db/queries/ops";
+import { downtimeHours } from "@/domain/maintenance/work-order";
+import type { WorkOrderStatus } from "@/db/schema";
+import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
+import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+const STEPS: WorkOrderStatus[] = ["open", "assigned", "in_progress", "completed", "closed"];
+
+export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maintenance/[id]">) {
+  const { id } = await params;
+  const [t, locale, wo] = await Promise.all([getDictionary(), getLocale(), getWorkOrder(id)]);
+  if (!wo) notFound();
+  const tm = t.maintenance;
+  const stepIndex = STEPS.indexOf(wo.status === "waiting_parts" ? "in_progress" : wo.status);
+  const down = downtimeHours(wo.startedAt, wo.closedAt, new Date(requestNow()));
+  const offRoad = ["in_progress", "waiting_parts", "completed"].includes(wo.status);
+
+  return (
+    <>
+      <Link href={`/${locale}/maintenance`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ChevronLeft className="size-4 rtl:rotate-180" />
+        {tm.back}
+      </Link>
+      <header className="mb-6 flex flex-wrap items-center gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm text-muted-foreground">
+            <span dir="ltr">WO-{wo.number}</span>
+            {wo.incidentId && (
+              <>
+                {" · "}
+                <Link href={`/${locale}/incidents/${wo.incidentId}`} className="hover:underline">
+                  {t.incidents.number}
+                </Link>
+              </>
+            )}
+          </p>
+          <h1 className="text-2xl font-semibold tracking-tight">{locale === "ar" ? wo.titleAr : wo.titleEn}</h1>
+        </div>
+        <Link href={`/${locale}/vehicles/${wo.vehicle.id}`}>
+          <PlateNumber letters={wo.vehicle.plateLetters} number={wo.vehicle.plateNumber} />
+        </Link>
+        <StatusBadge tone={workOrderTone[wo.status]}>{t.woStatus[wo.status]}</StatusBadge>
+      </header>
+
+      {/* Lifecycle progress (D9) */}
+      <ol className="mb-6 flex flex-wrap gap-2 text-xs">
+        {STEPS.map((st, idx) => (
+          <li
+            key={st}
+            className={cn(
+              "rounded-full border px-3 py-1",
+              idx < stepIndex && "border-status-ok/40 bg-status-ok/10 text-status-ok",
+              idx === stepIndex && "border-primary bg-primary text-primary-foreground",
+              idx > stepIndex && "text-muted-foreground"
+            )}
+          >
+            {t.woStatus[st]}
+          </li>
+        ))}
+      </ol>
+
+      {offRoad && <p className="mb-6 rounded-lg bg-status-info/10 px-3 py-2 text-sm text-status-info">{tm.vehicleDown}</p>}
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        <Card>
+          <CardContent>
+            <dl className="divide-y text-sm">
+              <Row label={tm.workshop}>{wo.workshop ? (locale === "ar" ? wo.workshop.nameAr : wo.workshop.nameEn) : "—"}</Row>
+              <Row label={tm.created}>
+                {formatDate(wo.createdAt, locale)} {formatTime(wo.createdAt, locale)}
+              </Row>
+              <Row label={tm.downtime}>{fill(tm.hours, { h: formatNumber(down, locale) })}</Row>
+              {wo.costSar !== null && (
+                <Row label={tm.cost}>
+                  {formatNumber(wo.costSar, locale)} {t.fuel.sar}
+                </Row>
+              )}
+            </dl>
+          </CardContent>
+        </Card>
+        {!["closed", "cancelled"].includes(wo.status) && (
+          <Card className="self-start">
+            <CardHeader>
+              <CardTitle>{t.incidents.actions}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <WorkOrderControls
+                id={wo.id}
+                status={wo.status}
+                workshopId={wo.workshopId}
+                workshops={wo.workshops
+                  .filter((w) => w.branchId === wo.vehicle.branchId)
+                  .map((w) => ({ id: w.id, name: locale === "ar" ? w.nameAr : w.nameEn, internal: w.internal }))}
+                labels={{
+                  chooseWorkshop: tm.chooseWorkshop,
+                  assign: tm.assign,
+                  checkIn: tm.checkIn,
+                  waitingParts: tm.waitingParts,
+                  partsArrived: tm.partsArrived,
+                  complete: tm.complete,
+                  closeWo: tm.closeWo,
+                  cancel: tm.cancel,
+                  reopen: tm.reopen,
+                  cost: tm.cost,
+                  internal: tm.internal,
+                  external: tm.external,
+                }}
+              />
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </>
+  );
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex justify-between gap-4 py-2">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="text-end">{children}</dd>
+    </div>
+  );
+}

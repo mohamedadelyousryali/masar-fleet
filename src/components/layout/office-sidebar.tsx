@@ -85,6 +85,7 @@ export function OfficeSidebar({
   appName,
   userName,
   roleLabel,
+  counts,
   onLogout,
 }: {
   locale: Locale;
@@ -92,6 +93,8 @@ export function OfficeSidebar({
   appName: string;
   userName: string;
   roleLabel: string;
+  // Open work per section: "what needs me" visible from anywhere.
+  counts: { incidents: number; dispatch: number; maintenance: number };
   onLogout: () => Promise<void>;
 }) {
   const pathname = usePathname();
@@ -126,6 +129,11 @@ export function OfficeSidebar({
                     >
                       <Icon />
                       <span>{labels[key]}</span>
+                      {key in counts && counts[key as keyof typeof counts] > 0 && (
+                        <span className="ms-auto rounded-full bg-status-danger px-1.5 text-[11px] leading-5 font-medium text-white tabular-nums group-data-[collapsible=icon]:hidden">
+                          {new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en").format(counts[key as keyof typeof counts])}
+                        </span>
+                      )}
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 );

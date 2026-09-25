@@ -1,0 +1,111 @@
+import Link from "next/link";
+import { CheckCircle2 } from "lucide-react";
+import { PageHeader } from "@/components/fleet/page-header";
+import { PlateNumber } from "@/components/fleet/plate-number";
+import { StatusBadge, incidentStatusTone, severityTone } from "@/components/fleet/status-badge";
+import { listIncidents } from "@/db/queries/ops";
+import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
+import { getCurrentUser } from "@/lib/session";
+import { formatAgo, formatNumber, requestNow } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+const VIEWS = ["active", "mine", "all"] as const;
+
+export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]/incidents">) {
+  const sp = await searchParams;
+  const view = VIEWS.includes(sp.view as (typeof VIEWS)[number]) ? (sp.view as (typeof VIEWS)[number]) : "active";
+  const [t, locale, user, rows] = await Promise.all([
+    getDictionary(),
+    getLocale(),
+    getCurrentUser(),
+    listIncidents(view === "all" ? "all" : "active"),
+  ]);
+  const ti = t.incidents;
+  // "Mine" = routed to my role. Routing by type is what keeps each person's list short.
+  const visible = view === "mine" ? rows.filter((r) => r.incident.ownerRole === user?.role) : rows;
+  const now = requestNow();
+
+  return (
+    <>
+      <PageHeader title={ti.title} description={ti.subtitle} />
+      <div className="mb-4 flex gap-1 border-b">
+        {VIEWS.map((v) => (
+          <Link
+            key={v}
+            href={`?view=${v}`}
+            className={cn(
+              "-mb-px border-b-2 px-3 py-2 text-sm",
+              v === view ? "border-primary font-medium" : "border-transparent text-muted-foreground hover:text-foreground"
+            )}
+          >
+            {ti[v]}
+            {v !== "all" && (
+              <span className="ms-1.5 rounded-full bg-muted px-1.5 text-xs tabular-nums">
+                {formatNumber(v === "mine" ? rows.filter((r) => r.incident.ownerRole === user?.role).length : rows.length, locale)}
+              </span>
+            )}
+          </Link>
+        ))}
+      </div>
+
+      {visible.length === 0 ? (
+        <div className="grid place-items-center rounded-xl border border-dashed py-16 text-center">
+          <CheckCircle2 className="size-6 text-status-ok" />
+          <p className="mt-3 text-sm text-muted-foreground">{ti.empty}</p>
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border bg-card">
+          <table className="w-full text-sm">
+            <thead className="border-b text-muted-foreground">
+              <tr className="[&>th]:px-4 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium">
+                <th>{ti.number}</th>
+                <th>{ti.type}</th>
+                <th>{ti.vehicle}</th>
+                <th>{ti.owner}</th>
+                <th>{ti.opened}</th>
+                <th>{ti.status}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {visible.map(({ incident: i, vehicle: v, alertCount }) => {
+                const breached = i.status === "open" && now - i.openedAt.getTime() > i.slaMinutes * 60_000;
+                return (
+                  <tr key={i.id} className="hover:bg-muted/40 [&>td]:px-4 [&>td]:py-3">
+                    <td>
+                      <Link href={`/${locale}/incidents/${i.id}`} className="font-medium hover:underline" dir="ltr">
+                        INC-{i.number}
+                      </Link>
+                      <div className="mt-1">
+                        <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>
+                      </div>
+                    </td>
+                    <td>
+                      <Link href={`/${locale}/incidents/${i.id}`} className="hover:underline">
+                        {t.alertType[i.primaryType]}
+                      </Link>
+                      {alertCount > 1 && (
+                        <div className="text-xs text-muted-foreground">{fill(ti.alerts, { count: formatNumber(alertCount, locale) })}</div>
+                      )}
+                    </td>
+                    <td>
+                      <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
+                    </td>
+                    <td className="whitespace-nowrap">
+                      {t.roles[i.ownerRole]}
+                      {i.ownerRole === user?.role && <span className="ms-1 text-xs text-muted-foreground">{ti.you}</span>}
+                    </td>
+                    <td className="whitespace-nowrap text-muted-foreground">{formatAgo(i.openedAt, locale, now)}</td>
+                    <td>
+                      <StatusBadge tone={incidentStatusTone[i.status]}>{t.incidentStatus[i.status]}</StatusBadge>
+                      {breached && <div className="mt-1 text-xs text-status-danger">{ti.slaBreached}</div>}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}

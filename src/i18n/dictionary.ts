@@ -1,6 +1,6 @@
 import { lang } from "next/root-params";
 import { notFound } from "next/navigation";
-import { hasLocale, type Locale } from "./config";
+import { hasLocale, isDriverLocale, type DriverLocale, type Locale } from "./config";
 import type en from "./dictionaries/en.json";
 
 // English is the reference shape; Arabic must have the same keys.
@@ -19,11 +19,16 @@ export async function getLocale(): Promise<Locale> {
   return l;
 }
 
+// The URL's language for the root layout, which serves both apps
+// (office: ar/en; driver app: ar/en/ur/hi/bn).
+export async function getRootLocale(): Promise<DriverLocale> {
+  const l = await lang();
+  if (!isDriverLocale(l)) notFound();
+  return l;
+}
+
 export async function getDictionary() {
   return dictionaries[await getLocale()]();
 }
 
-// Tiny template helper: t("Expires in {days} days", { days: 3 })
-export function fill(template: string, values: Record<string, string | number>) {
-  return template.replace(/\{(\w+)\}/g, (_, k) => String(values[k] ?? `{${k}}`));
-}
+export { fill } from "./fill";

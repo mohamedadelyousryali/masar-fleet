@@ -1,0 +1,90 @@
+import { CircleCheck, MapPin, Wrench } from "lucide-react";
+import { PlateNumber } from "@/components/fleet/plate-number";
+import { TripButton } from "@/components/driver/trip-button";
+import { getDriverHome } from "@/db/queries/ops";
+import { getRootLocale } from "@/i18n/dictionary";
+import { driverDictionaries } from "@/i18n/driver-dictionary";
+import { requireDriver } from "@/lib/session";
+import { cn } from "@/lib/utils";
+
+export default async function DriverToday() {
+  const [lang, driver] = await Promise.all([getRootLocale(), requireDriver()]);
+  const t = driverDictionaries[lang];
+  const home = await getDriverHome(driver.id);
+  const arabicScript = lang === "ar" || lang === "ur";
+  const name = (x: { nameAr: string; nameEn: string }) => (arabicScript ? x.nameAr : x.nameEn);
+  const time = (d: Date) =>
+    new Intl.DateTimeFormat(lang === "ar" ? "ar-SA" : lang, { hour: "numeric", minute: "2-digit", timeZone: "Asia/Riyadh" }).format(d);
+
+  // One trip is "now": the one in progress, else the next one to start.
+  const open = home.trips.filter((tr) => tr.status === "assigned" || tr.status === "in_progress");
+  const current = open.find((tr) => tr.status === "in_progress") ?? open[0] ?? null;
+
+  return (
+    <div className="flex flex-col gap-5">
+      {home.vehicle && (
+        <section className="flex items-center justify-between rounded-2xl border bg-card p-4">
+          <div>
+            <p className="text-xs text-muted-foreground">{t.myVehicle}</p>
+            <p className="font-semibold">
+              {home.vehicle.make} {home.vehicle.model}
+            </p>
+          </div>
+          <PlateNumber letters={home.vehicle.plateLetters} number={home.vehicle.plateNumber} className="text-sm" />
+        </section>
+      )}
+
+      {home.vehicle?.status === "in_maintenance" && (
+        <p className="flex items-center gap-2 rounded-xl bg-status-info/10 p-3 text-status-info">
+          <Wrench className="size-5 shrink-0" />
+          {t.inWorkshop}
+        </p>
+      )}
+
+      {current && (
+        <section className="rounded-2xl border-2 border-primary bg-primary/5 p-4">
+          <p className="text-xs font-semibold text-primary uppercase">{t.now}</p>
+          <p className="mt-1 text-xl font-semibold">{name({ nameAr: current.customerAr, nameEn: current.customerEn })}</p>
+          <p className="mt-1 flex items-center gap-1.5 text-muted-foreground">
+            <MapPin className="size-4" />
+            {current.place && name(current.place)}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground" dir="ltr">
+            {time(current.windowStart)} – {time(current.windowEnd)}
+          </p>
+          <div className="mt-4">
+            <TripButton tripId={current.id} status={current.status} labels={{ start: t.start, deliver: t.deliver }} />
+          </div>
+        </section>
+      )}
+
+      <section>
+        <h2 className="mb-2 font-semibold">{t.trips}</h2>
+        {home.trips.length === 0 ? (
+          <p className="text-muted-foreground">{t.noTrips}</p>
+        ) : (
+          <ol className="flex flex-col gap-2">
+            {home.trips.map((tr) => {
+              const done = tr.status === "delivered";
+              return (
+                <li
+                  key={tr.id}
+                  className={cn("flex items-center gap-3 rounded-xl border p-3", done && "opacity-60", tr.id === current?.id && "border-primary")}
+                >
+                  {done ? <CircleCheck className="size-5 shrink-0 text-status-ok" /> : <span className="size-5 shrink-0 rounded-full border-2" />}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">{name({ nameAr: tr.customerAr, nameEn: tr.customerEn })}</span>
+                    <span className="text-sm text-muted-foreground" dir="ltr">
+                      {time(tr.windowStart)}
+                    </span>
+                  </span>
+                  <span className="text-xs text-muted-foreground">{done ? t.done : tr.id === current?.id ? t.now : t.next}</span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
+    </div>
+  );
+}

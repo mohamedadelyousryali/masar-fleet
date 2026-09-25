@@ -1,0 +1,62 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { Button } from "@/components/ui/button";
+import { createWorkOrderAction } from "@/server/actions";
+
+export function NewWorkOrderForm({
+  vehicleId,
+  incidentId,
+  defaultTitle,
+  workshops,
+  locale,
+  labels,
+}: {
+  vehicleId: string;
+  incidentId: string | null;
+  defaultTitle: { ar: string; en: string };
+  workshops: { id: string; name: string; internal: boolean }[];
+  locale: string;
+  labels: { titleLabel: string; workshop: string; create: string; internal: string; external: string };
+}) {
+  const [title, setTitle] = useState(locale === "ar" ? defaultTitle.ar : defaultTitle.en);
+  const [ws, setWs] = useState(workshops[0]?.id ?? "");
+  const [pending, start] = useTransition();
+  return (
+    <form
+      className="flex max-w-lg flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        start(async () => {
+          // Keep both languages: the typed title replaces the one for the current UI language.
+          await createWorkOrderAction({
+            vehicleId,
+            incidentId,
+            titleAr: locale === "ar" ? title : defaultTitle.ar,
+            titleEn: locale === "ar" ? defaultTitle.en : title,
+            workshopId: ws || null,
+            locale,
+          });
+        });
+      }}
+    >
+      <label className="flex flex-col gap-1.5 text-sm">
+        <span className="font-medium">{labels.titleLabel}</span>
+        <input value={title} onChange={(e) => setTitle(e.target.value)} required className="h-9 rounded-lg border bg-background px-3" />
+      </label>
+      <label className="flex flex-col gap-1.5 text-sm">
+        <span className="font-medium">{labels.workshop}</span>
+        <select value={ws} onChange={(e) => setWs(e.target.value)} className="h-9 rounded-lg border bg-background px-2">
+          {workshops.map((w) => (
+            <option key={w.id} value={w.id}>
+              {w.name} · {w.internal ? labels.internal : labels.external}
+            </option>
+          ))}
+        </select>
+      </label>
+      <Button type="submit" disabled={pending || !title.trim()} className="self-start">
+        {labels.create}
+      </Button>
+    </form>
+  );
+}
