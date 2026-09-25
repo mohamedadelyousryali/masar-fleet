@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans_Arabic, Geist_Mono } from "next/font/google";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { DirectionProvider } from "@/components/ui/direction";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { dirOf } from "@/i18n/config";
@@ -40,6 +41,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <DirectionProvider direction={dir}>
           <TooltipProvider>{children}</TooltipProvider>
         </DirectionProvider>
+        <SpeedInsights />
       </body>
     </html>
   );
