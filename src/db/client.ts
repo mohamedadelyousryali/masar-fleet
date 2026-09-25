@@ -1,17 +1,32 @@
 import "server-only";
-import { PGlite } from "@electric-sql/pglite";
-import { drizzle } from "drizzle-orm/pglite";
+import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "./schema";
 
-// PGlite = real Postgres compiled to WebAssembly, stored in a local folder.
-// Free, no install, no account. For the live deploy we point Drizzle at a
-// hosted Postgres instead, and nothing else in the app changes.
-export const DB_PATH = process.env.PGLITE_PATH ?? "./.data/pglite";
+// Two ways to reach Postgres, same Drizzle code on top:
+// - DATABASE_URL set (Supabase): the real hosted database, used by the
+//   live demo and by anyone who puts the connection string in .env.local.
+// - Not set: PGlite, real Postgres compiled to WebAssembly in ./.data, so the
+//   project still runs offline with zero setup.
+// Both drivers expose the same query API; we type it once as the
+// postgres-js flavour so the rest of the code sees a single type.
+type Db = PostgresJsDatabase<typeof schema>;
 
-// Keep one instance across hot reloads in dev (two instances on the same
-// folder would fight over the lock).
-const globalForDb = globalThis as unknown as { pglite?: PGlite };
-const client = globalForDb.pglite ?? new PGlite(DB_PATH);
-if (process.env.NODE_ENV !== "production") globalForDb.pglite = client;
+async function connect(): Promise<Db> {
+  const url = process.env.DATABASE_URL;
+  if (url) {
+    const { default: postgres } = await import("postgres");
+    const { drizzle } = await import("drizzle-orm/postgres-js");
+    // prepare: false is required by Supabase's connection pooler (transaction mode).
+    return drizzle(postgres(url, { prepare: false, max: 5 }), { schema });
+  }
+  const { PGlite } = await import("@electric-sql/pglite");
+  const { drizzle } = await import("drizzle-orm/pglite");
+  return drizzle(new PGlite(process.env.PGLITE_PATH ?? "./.data/pglite"), { schema }) as unknown as Db;
+}
 
-export const db = drizzle(client, { schema });
+// One connection across hot reloads in dev.
+const globalForDb = globalThis as unknown as { db?: Promise<Db> };
+const dbPromise = globalForDb.db ?? connect();
+if (process.env.NODE_ENV !== "production") globalForDb.db = dbPromise;
+
+export const db = await dbPromise;

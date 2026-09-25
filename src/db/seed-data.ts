@@ -1,0 +1,400 @@
+// The demo company, as plain data. Pure: no database here.
+// `buildSeed(now)` is deterministic (seeded random), so every reset gives the
+// same fleet and the case-study screenshots stay reproducible. Runners:
+//   src/db/seed.ts              → writes it (PGlite or DATABASE_URL)
+//   scripts/export-seed-sql.ts  → prints it as SQL (for the Supabase connector)
+import * as s from "./schema";
+import { blocksVehicle, expiryStatus } from "../domain/compliance/expiry";
+import { TYPE_BASELINE_L100 } from "../domain/fuel/anomaly";
+import { buildDayPlan } from "../domain/dispatch/day-plan";
+
+// ---------- deterministic random ----------
+let seed = 20260925;
+function rand() {
+  // mulberry32
+  seed |= 0;
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const int = (min: number, max: number) => Math.floor(rand() * (max - min + 1)) + min;
+const pick = <T>(arr: readonly T[]) => arr[Math.floor(rand() * arr.length)];
+const pad = (n: number, len: number) => String(n).padStart(len, "0");
+
+// ---------- reference data ----------
+
+const BRANCHES: s.Branch[] = [
+  { id: "ruh", nameAr: "الرياض", nameEn: "Riyadh", lat: 24.7136, lng: 46.6753 },
+  { id: "jed", nameAr: "جدة", nameEn: "Jeddah", lat: 21.4858, lng: 39.1925 },
+  { id: "dmm", nameAr: "الدمام", nameEn: "Dammam", lat: 26.4207, lng: 50.0888 },
+];
+// How many vehicles each branch runs (40 total).
+const BRANCH_SIZE: Record<string, number> = { ruh: 18, jed: 13, dmm: 9 };
+
+const MODELS = [
+  { type: "heavy_truck", make: "Mercedes-Benz", model: "Actros 1845", tank: 400, cap: 18000, weight: 3 },
+  { type: "heavy_truck", make: "Volvo", model: "FH 460", tank: 450, cap: 20000, weight: 2 },
+  { type: "light_truck", make: "Isuzu", model: "NPR", tank: 100, cap: 4000, weight: 5 },
+  { type: "light_truck", make: "Hino", model: "300", tank: 100, cap: 4500, weight: 4 },
+  { type: "light_truck", make: "Mitsubishi Fuso", model: "Canter", tank: 100, cap: 4000, weight: 2 },
+  { type: "van", make: "Hyundai", model: "H100", tank: 65, cap: 1000, weight: 4 },
+  { type: "van", make: "Toyota", model: "Hiace", tank: 70, cap: 1200, weight: 3 },
+  { type: "pickup", make: "Toyota", model: "Hilux", tank: 80, cap: 900, weight: 4 },
+  { type: "pickup", make: "Nissan", model: "Navara", tank: 80, cap: 900, weight: 2 },
+] as const;
+const WEIGHTED_MODELS = MODELS.flatMap((m) => Array(m.weight).fill(m));
+
+// Letters allowed on Saudi plates.
+const PLATE_LETTERS = ["ا", "ب", "ح", "د", "ر", "س", "ص", "ط", "ع", "ق", "ك", "ل", "م", "ن", "هـ", "و", "ى"];
+
+// [nameAr, nameEn, nationality, app language]
+const DRIVERS: [string, string, string, s.Driver["language"]][] = [
+  ["عبدالله القحطاني", "Abdullah Al-Qahtani", "SA", "ar"],
+  ["فهد العتيبي", "Fahad Al-Otaibi", "SA", "ar"],
+  ["سعد الشهري", "Saad Al-Shehri", "SA", "ar"],
+  ["ماجد الدوسري", "Majed Al-Dosari", "SA", "ar"],
+  ["تركي الحربي", "Turki Al-Harbi", "SA", "ar"],
+  ["نايف المطيري", "Naif Al-Mutairi", "SA", "ar"],
+  ["خالد الغامدي", "Khalid Al-Ghamdi", "SA", "ar"],
+  ["بندر الزهراني", "Bandar Al-Zahrani", "SA", "ar"],
+  ["سلطان العنزي", "Sultan Al-Anazi", "SA", "ar"],
+  ["ياسر الشمري", "Yasser Al-Shammari", "SA", "ar"],
+  ["محمد عمران", "Muhammad Imran", "PK", "ur"],
+  ["آصف خان", "Asif Khan", "PK", "ur"],
+  ["بلال أحمد", "Bilal Ahmed", "PK", "ur"],
+  ["طارق محمود", "Tariq Mehmood", "PK", "ur"],
+  ["نويد أختر", "Naveed Akhtar", "PK", "ur"],
+  ["شاهد إقبال", "Shahid Iqbal", "PK", "ur"],
+  ["زبير حسين", "Zubair Hussain", "PK", "ur"],
+  ["كاشف علي", "Kashif Ali", "PK", "ur"],
+  ["راجيش كومار", "Rajesh Kumar", "IN", "hi"],
+  ["سوريش ناير", "Suresh Nair", "IN", "en"],
+  ["أنيل شارما", "Anil Sharma", "IN", "hi"],
+  ["فيجاي سينغ", "Vijay Singh", "IN", "hi"],
+  ["مانوج ياداف", "Manoj Yadav", "IN", "hi"],
+  ["عبد الرحمن شيخ", "Abdul Rahman Shaikh", "IN", "ur"],
+  ["محمد رحيم الدين", "Md. Rahim Uddin", "BD", "bn"],
+  ["كمال حسين", "Kamal Hossain", "BD", "bn"],
+  ["جهانجير علم", "Jahangir Alam", "BD", "bn"],
+  ["شفيق الإسلام", "Shafiqul Islam", "BD", "bn"],
+  ["روبل ميا", "Rubel Mia", "BD", "bn"],
+  ["أحمد عبد الفتاح", "Ahmed Abdelfattah", "EG", "ar"],
+  ["محمود السيد", "Mahmoud El-Sayed", "EG", "ar"],
+  ["مصطفى حسن", "Mostafa Hassan", "EG", "ar"],
+  ["إبراهيم فوزي", "Ibrahim Fawzy", "EG", "ar"],
+  ["خوسيه سانتوس", "Jose Santos", "PH", "en"],
+  ["مارك ديلا كروز", "Mark Dela Cruz", "PH", "en"],
+];
+
+// One demo login per role ("Log in as…" on the landing page).
+const USERS: s.User[] = [
+  { id: "u-admin", nameAr: "ريم السبيعي", nameEn: "Reem Al-Subaie", role: "admin", branchId: null },
+  { id: "u-ops", nameAr: "عمر الراشد", nameEn: "Omar Al-Rashed", role: "ops_manager", branchId: null },
+  { id: "u-dispatch", nameAr: "سارة المالكي", nameEn: "Sara Al-Malki", role: "dispatcher", branchId: "ruh" },
+  { id: "u-maint", nameAr: "حسن البلوي", nameEn: "Hassan Al-Balawi", role: "maintenance", branchId: "ruh" },
+  { id: "u-fuel", nameAr: "نورة الشهراني", nameEn: "Noura Al-Shahrani", role: "fuel_controller", branchId: null },
+  { id: "u-owner", nameAr: "فيصل الحمدان", nameEn: "Faisal Al-Hamdan", role: "owner", branchId: null },
+];
+
+
+export function buildSeed(now: Date = new Date()) {
+  seed = 20260925;
+  const today = now;
+  // Calendar dates as UTC midnight, so they survive the trip to a Postgres
+  // "date" column unchanged in any timezone.
+  const daysFromNow = (d: number) => new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate() + d));
+  // Expiry: mostly comfortable, a few expiring soon, a couple already expired,
+  // so the compliance screens have something real to show.
+  const expiryOffset = () => {
+    const r = rand();
+    if (r < 0.02) return -int(1, 40); // expired
+    if (r < 0.12) return int(0, 30); // expiring
+    return int(31, 700);
+  };
+
+
+  // Vehicles
+  const vehicles: s.Vehicle[] = [];
+  let n = 1;
+  for (const b of BRANCHES) {
+    for (let i = 0; i < BRANCH_SIZE[b.id]; i++, n++) {
+      const m = pick(WEIGHTED_MODELS);
+      const year = int(2016, 2025);
+      vehicles.push({
+        id: `v-${pad(n, 3)}`,
+        branchId: b.id,
+        plateLetters: [pick(PLATE_LETTERS), pick(PLATE_LETTERS), pick(PLATE_LETTERS)].join(" "),
+        plateNumber: String(int(1000, 9999)),
+        vin: `${m.make.slice(0, 3).toUpperCase()}${year}${pad(int(0, 99999999), 8)}`.padEnd(17, "X"),
+        sequenceNumber: String(int(100000000, 999999999)),
+        make: m.make,
+        model: m.model,
+        year,
+        type: m.type,
+        capacityKg: m.cap,
+        tankLiters: m.tank,
+        odometerKm: (2026 - year) * int(40000, 90000) + int(0, 20000),
+        status: "active",
+      });
+    }
+  }
+
+  // Vehicle documents
+  const docs: s.Document[] = [];
+  let d = 1;
+  for (const v of vehicles) {
+    for (const type of ["istimara", "insurance", "fahas", "operating_card"] as const) {
+      docs.push({
+        id: `d-${pad(d++, 4)}`,
+        type,
+        vehicleId: v.id,
+        driverId: null,
+        number: String(int(10000000, 99999999)),
+        expiresAt: daysFromNow(expiryOffset()),
+      });
+    }
+  }
+
+  // Availability: an expired critical document blocks the vehicle (D6).
+  for (const v of vehicles) {
+    const blocked = docs.some(
+      (doc) => doc.vehicleId === v.id && blocksVehicle(doc.type, expiryStatus(doc.expiresAt, today))
+    );
+    if (blocked) v.status = "blocked";
+  }
+  // A few in the workshop and one written off, for realism.
+  const activeOnes = vehicles.filter((v) => v.status === "active");
+  for (const v of activeOnes.slice(3, 6)) v.status = "in_maintenance";
+  activeOnes[10].status = "out_of_service";
+
+
+  // Drivers, spread across branches in proportion to their fleet size.
+  const branchCycle = BRANCHES.flatMap((b) => Array(BRANCH_SIZE[b.id]).fill(b.id));
+  const drivers: s.Driver[] = DRIVERS.map(([nameAr, nameEn, nationality, language], i) => ({
+    id: `dr-${pad(i + 1, 3)}`,
+    branchId: branchCycle[Math.floor((i / DRIVERS.length) * branchCycle.length)],
+    nameAr,
+    nameEn,
+    phone: `+9665${int(0, 9)}${pad(int(0, 9999999), 7)}`,
+    nationality,
+    language,
+    status: rand() < 0.08 ? "on_leave" : rand() < 0.75 ? "on_duty" : "off_duty",
+    score: int(58, 98),
+  }));
+
+  for (const dr of drivers) {
+    // Saudi citizens don't have an Iqama (residency permit).
+    const types: s.DocumentType[] = ["license", "driver_card", ...(dr.nationality === "SA" ? [] : ["iqama" as const])];
+    for (const type of types) {
+      docs.push({
+        id: `d-${pad(d++, 4)}`,
+        type,
+        vehicleId: null,
+        driverId: dr.id,
+        number: String(int(1000000000, 2999999999)),
+        expiresAt: daysFromNow(expiryOffset()),
+      });
+    }
+  }
+
+  // Assignments: each available driver gets one vehicle in their branch.
+  // Vehicles left over are spares, which is normal in a real fleet.
+  const assignments: (typeof s.driverAssignments.$inferInsert)[] = [];
+  const free = new Set(vehicles.filter((v) => v.status !== "out_of_service").map((v) => v.id));
+  let a = 1;
+  for (const dr of drivers.filter((x) => x.status !== "on_leave")) {
+    const v = vehicles.find((x) => x.branchId === dr.branchId && free.has(x.id));
+    if (!v) continue;
+    free.delete(v.id);
+    assignments.push({
+      id: `a-${pad(a++, 3)}`,
+      vehicleId: v.id,
+      driverId: dr.id,
+      startedAt: daysFromNow(-int(10, 400)),
+      endedAt: null,
+    });
+  }
+
+  // ---------- P3: workshops ----------
+  const workshops: (typeof s.workshops.$inferInsert)[] = [
+    { id: "ws-ruh-1", branchId: "ruh", nameAr: "ورشة المستودع - الرياض", nameEn: "Riyadh depot workshop", internal: true },
+    { id: "ws-ruh-2", branchId: "ruh", nameAr: "مركز صيانة الشاحنات الثقيلة", nameEn: "Heavy Truck Service Center", internal: false },
+    { id: "ws-jed-1", branchId: "jed", nameAr: "ورشة المستودع - جدة", nameEn: "Jeddah depot workshop", internal: true },
+    { id: "ws-jed-2", branchId: "jed", nameAr: "مركز الساحل للصيانة", nameEn: "Coastal Service Center", internal: false },
+    { id: "ws-dmm-1", branchId: "dmm", nameAr: "ورشة المستودع - الدمام", nameEn: "Dammam depot workshop", internal: true },
+  ];
+
+  // ---------- P3: fuel history (last 14 days) ----------
+  // Fictional station names (no real brands).
+  const STATIONS: Record<string, [string, string, number, number][]> = {
+    ruh: [["محطة الطريق الدائري الشرقي", "Eastern Ring Rd station", 24.64, 46.79], ["محطة طريق الخرج", "Al-Kharj Rd station", 24.58, 46.86], ["محطة حي الملقا", "Al-Malqa station", 24.8, 46.62]],
+    jed: [["محطة طريق الحرمين", "Haramain Rd station", 21.45, 39.23], ["محطة طريق الملك", "King Rd station", 21.6, 39.12]],
+    dmm: [["محطة طريق الخليج", "Gulf Rd station", 26.35, 50.1], ["محطة الظهران", "Dhahran station", 26.29, 50.14]],
+  };
+  const DIESEL_SAR = 1.66; // approx. Saudi diesel price per litre
+  const PETROL_SAR = 2.18; // approx. 91 petrol
+  const DAILY_KM: Record<string, number> = { heavy_truck: 260, light_truck: 180, van: 150, pickup: 160 };
+  const assignedDriver = new Map(assignments.map((a) => [a.vehicleId, a.driverId]));
+  const fuel: s.FuelTransaction[] = [];
+  let f = 1;
+  for (const v of vehicles) {
+    const baseline = TYPE_BASELINE_L100[v.type] * (0.9 + rand() * 0.2);
+    const diesel = v.type === "heavy_truck" || v.type === "light_truck";
+    // Walk backwards from today's odometer.
+    let odo = v.odometerKm;
+    let hoursAgo = int(3, 20);
+    const fills: s.FuelTransaction[] = [];
+    while (hoursAgo < 14 * 24) {
+      const gapDays = 1 + rand();
+      const km = Math.round(DAILY_KM[v.type] * gapDays * (0.85 + rand() * 0.3));
+      const liters = Math.round((km * baseline * (0.96 + rand() * 0.08)) / 100);
+      const [nameAr, nameEn, lat, lng] = pick(STATIONS[v.branchId]);
+      const jitter = () => (rand() - 0.5) * 0.0008; // the truck parks ~40 m from the pump
+      fills.push({
+        id: `f-${pad(f++, 4)}`,
+        vehicleId: v.id,
+        driverId: assignedDriver.get(v.id) ?? null,
+        at: new Date(now.getTime() - hoursAgo * 3_600_000),
+        liters: Math.min(liters, v.tankLiters - 5),
+        amountSar: +(Math.min(liters, v.tankLiters - 5) * (diesel ? DIESEL_SAR : PETROL_SAR)).toFixed(2),
+        stationNameAr: nameAr,
+        stationNameEn: nameEn,
+        stationLat: lat,
+        stationLng: lng,
+        vehicleLat: lat + jitter(),
+        vehicleLng: lng + jitter(),
+        odometerKm: odo,
+        source: "card",
+      });
+      odo -= km;
+      hoursAgo += Math.round(gapDays * 24);
+    }
+    fuel.push(...fills.reverse());
+  }
+
+  // One suspicious fill-up in Jeddah, 5 hours ago: the card was used at a
+  // station while the truck's tracker put it 14 km away. The rules engine
+  // flags it on its first run → a real "fraud?" case for the fuel controller.
+  const jedTruck = vehicles.find((v) => v.branchId === "jed" && v.status === "active" && assignedDriver.has(v.id));
+  if (jedTruck) {
+    const last = fuel.filter((x) => x.vehicleId === jedTruck.id).at(-1)!;
+    fuel.push({
+      ...last,
+      id: `f-${pad(f++, 4)}`,
+      at: new Date(now.getTime() - 5 * 3_600_000),
+      liters: Math.round(jedTruck.tankLiters * 0.55),
+      amountSar: +(jedTruck.tankLiters * 0.55 * DIESEL_SAR).toFixed(2),
+      stationNameAr: "محطة طريق الملك",
+      stationNameEn: "King Rd station",
+      stationLat: 21.6,
+      stationLng: 39.12,
+      vehicleLat: 21.48,
+      vehicleLng: 39.19,
+      odometerKm: last.odometerKm + 90,
+    });
+  }
+
+  // ---------- P4: today's trips ----------
+  const trips = buildDayPlan(
+    vehicles.map((v) => ({
+      id: v.id,
+      branchId: v.branchId,
+      capacityKg: v.capacityKg,
+      driverId: assignedDriver.get(v.id) ?? null,
+      runsTrips: v.status === "active",
+    })),
+    now
+  );
+
+  // ---------- P3: last week's resolved incidents (history for MTTR) ----------
+  const past: [s.AlertType, s.Severity, s.Role, number, number][] = [
+    // type, severity, owner, days ago, minutes to resolve
+    ["idle_too_long", "low", "dispatcher", 6, 22],
+    ["tracker_offline", "medium", "ops_manager", 5, 140],
+    ["fault_code", "medium", "maintenance", 4, 310],
+    ["fuel_anomaly", "high", "fuel_controller", 4, 95],
+    ["idle_too_long", "low", "dispatcher", 3, 18],
+    ["driver_issue", "medium", "maintenance", 2, 180],
+    ["tracker_offline", "medium", "ops_manager", 2, 65],
+    ["idle_too_long", "low", "dispatcher", 1, 30],
+  ];
+  const activeVehicles = vehicles.filter((v) => v.status === "active");
+  const incidents: (typeof s.incidents.$inferInsert)[] = [];
+  const incidentEvents: (typeof s.incidentEvents.$inferInsert)[] = [];
+  const owners: Record<string, string> = { dispatcher: "u-dispatch", ops_manager: "u-ops", maintenance: "u-maint", fuel_controller: "u-fuel" };
+  past.forEach(([type, severity, role, daysAgo, mttr], i) => {
+    const id = `inc-h${i + 1}`;
+    const openedAt = new Date(now.getTime() - daysAgo * 86_400_000 - int(1, 8) * 3_600_000);
+    const ackAt = new Date(openedAt.getTime() + int(2, 12) * 60_000);
+    const resolvedAt = new Date(openedAt.getTime() + mttr * 60_000);
+    incidents.push({
+      id,
+      number: 1001 + i,
+      vehicleId: activeVehicles[(i * 7) % activeVehicles.length].id,
+      primaryType: type,
+      severity,
+      status: "closed",
+      ownerRole: role,
+      ownerUserId: owners[role],
+      openedAt,
+      acknowledgedAt: ackAt,
+      resolvedAt,
+      closedAt: new Date(resolvedAt.getTime() + 60 * 60_000),
+      slaMinutes: { critical: 5, high: 15, medium: 30, low: 60 }[severity],
+      resolution: null,
+      scripted: false,
+    });
+    incidentEvents.push(
+      { id: `${id}-e1`, incidentId: id, at: openedAt, kind: "opened", data: { type } },
+      { id: `${id}-e2`, incidentId: id, at: ackAt, kind: "acknowledged", actorUserId: owners[role], data: {} },
+      { id: `${id}-e3`, incidentId: id, at: resolvedAt, kind: "status", actorUserId: owners[role], data: { to: "resolved" } }
+    );
+  });
+
+  // The rules engine only looks at fuel fill-ups newer than this, so the
+  // 14 days of normal history aren't re-checked on the first run.
+  const systemState: (typeof s.systemState.$inferInsert)[] = [
+    { key: "fuel_checked_until", value: new Date(now.getTime() - 12 * 3_600_000).toISOString() },
+    { key: "trips_day", value: trips[0]?.id.slice(2, 12) ?? "" },
+  ];
+
+  return {
+    branches: BRANCHES,
+    users: USERS,
+    vehicles,
+    drivers,
+    driverAssignments: assignments,
+    documents: docs,
+    workshops,
+    fuelTransactions: fuel,
+    trips: trips.map((t, i) => ({ ...t, number: 5001 + i })),
+    incidents,
+    incidentEvents,
+    systemState,
+  };
+}
+
+// Insert order respects foreign keys.
+export const SEED_ORDER = [
+  "branches",
+  "users",
+  "vehicles",
+  "drivers",
+  "driverAssignments",
+  "documents",
+  "workshops",
+  "fuelTransactions",
+  "trips",
+  "incidents",
+  "incidentEvents",
+  "systemState",
+] as const;
+
+// Counters continue from the seeded numbers: next incident INC-1009,
+// first work order WO-2001, next trip after the seeded ones.
+export const SEQUENCE_SQL = [
+  `select setval(pg_get_serial_sequence('incidents','number'), coalesce((select max(number) from incidents), 1000))`,
+  `select setval(pg_get_serial_sequence('work_orders','number'), 2000)`,
+  `select setval(pg_get_serial_sequence('trips','number'), coalesce((select max(number) from trips), 5000))`,
+];

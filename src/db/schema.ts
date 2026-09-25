@@ -1,11 +1,16 @@
-// Database tables for P1 (see ERD D8 in Diagrams.md).
-// Later phases add telemetry, trips, fuel, work orders, incidents.
+// Database tables (see ERD D8 in Diagrams.md).
+// Every table has row-level security ON with no policies: the public
+// Supabase API can't read or write anything. Only the app's server, which
+// connects as the database owner, can.
 import {
+  boolean,
   date,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   real,
+  serial,
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
@@ -67,7 +72,7 @@ export const branches = pgTable("branches", {
   nameEn: text("name_en").notNull(),
   lat: real("lat").notNull(),
   lng: real("lng").notNull(),
-});
+}).enableRLS();
 
 export const users = pgTable("users", {
   id: text("id").primaryKey(),
@@ -76,7 +81,7 @@ export const users = pgTable("users", {
   role: roleEnum("role").notNull(),
   // null = sees all branches
   branchId: text("branch_id").references(() => branches.id),
-});
+}).enableRLS();
 
 export const vehicles = pgTable("vehicles", {
   id: text("id").primaryKey(),
@@ -96,7 +101,7 @@ export const vehicles = pgTable("vehicles", {
   tankLiters: integer("tank_liters").notNull(),
   odometerKm: integer("odometer_km").notNull(),
   status: vehicleStatusEnum("status").notNull().default("active"),
-});
+}).enableRLS();
 
 export const drivers = pgTable("drivers", {
   id: text("id").primaryKey(),
@@ -110,7 +115,7 @@ export const drivers = pgTable("drivers", {
   language: languageEnum("language").notNull(),
   status: driverStatusEnum("status").notNull().default("off_duty"),
   score: integer("score").notNull(), // 0–100 driving behaviour score
-});
+}).enableRLS();
 
 export const driverAssignments = pgTable("driver_assignments", {
   id: text("id").primaryKey(),
@@ -122,7 +127,7 @@ export const driverAssignments = pgTable("driver_assignments", {
     .references(() => drivers.id),
   startedAt: timestamp("started_at").notNull(),
   endedAt: timestamp("ended_at"), // null = current assignment
-});
+}).enableRLS();
 
 // One table for vehicle and driver documents; exactly one owner is set.
 export const documents = pgTable("documents", {
@@ -132,7 +137,243 @@ export const documents = pgTable("documents", {
   driverId: text("driver_id").references(() => drivers.id),
   number: text("number").notNull(),
   expiresAt: date("expires_at", { mode: "date" }).notNull(),
-});
+}).enableRLS();
+
+// =====================================================================
+// P3: alerts → incidents, fuel, maintenance
+// =====================================================================
+
+export const severityEnum = pgEnum("severity", ["critical", "high", "medium", "low"]);
+
+// What can fire an alert (Features.md §9). Each type has a default owner
+// role (domain/incident/routing.ts).
+export const alertTypeEnum = pgEnum("alert_type", [
+  "fuel_anomaly",
+  "fault_code",
+  "idle_too_long",
+  "tracker_offline",
+  "driver_issue",
+]);
+
+// Incident lifecycle (D7).
+export const incidentStatusEnum = pgEnum("incident_status", [
+  "open",
+  "acknowledged",
+  "escalated",
+  "in_progress",
+  "resolved",
+  "closed",
+  "dismissed",
+]);
+
+export const alerts = pgTable("alerts", {
+  id: text("id").primaryKey(),
+  type: alertTypeEnum("type").notNull(),
+  severity: severityEnum("severity").notNull(),
+  vehicleId: text("vehicle_id").notNull().references(() => vehicles.id),
+  // Facts behind the alert, e.g. { liters: 180, baselineL100: 32, actualL100: 45 }
+  data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
+  firedAt: timestamp("fired_at", { withTimezone: true }).notNull(),
+  incidentId: text("incident_id"),
+}).enableRLS();
+
+export const incidents = pgTable("incidents", {
+  id: text("id").primaryKey(),
+  number: serial("number").notNull(), // shown as INC-1001
+  vehicleId: text("vehicle_id").notNull().references(() => vehicles.id),
+  primaryType: alertTypeEnum("primary_type").notNull(),
+  severity: severityEnum("severity").notNull(),
+  status: incidentStatusEnum("status").notNull().default("open"),
+  ownerRole: roleEnum("owner_role").notNull(),
+  ownerUserId: text("owner_user_id").references(() => users.id),
+  openedAt: timestamp("opened_at", { withTimezone: true }).notNull(),
+  acknowledgedAt: timestamp("acknowledged_at", { withTimezone: true }),
+  resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  closedAt: timestamp("closed_at", { withTimezone: true }),
+  slaMinutes: integer("sla_minutes").notNull(),
+  resolution: text("resolution"),
+  // Part of the scripted hero scenario (demo controls) vs. fired by the rules engine.
+  scripted: boolean("scripted").notNull().default(false),
+}).enableRLS();
+
+// Everything that happened to an incident, in order: the incident page's timeline.
+export const incidentEvents = pgTable("incident_events", {
+  id: text("id").primaryKey(),
+  incidentId: text("incident_id").notNull().references(() => incidents.id),
+  at: timestamp("at", { withTimezone: true }).notNull(),
+  kind: text("kind").notNull(), // opened | alert_attached | acknowledged | escalated | status | action | note
+  actorUserId: text("actor_user_id"),
+  actorDriverId: text("actor_driver_id"),
+  data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
+}).enableRLS();
+
+export const fuelSourceEnum = pgEnum("fuel_source", ["card", "driver_log"]);
+export const fuelVerdictEnum = pgEnum("fuel_verdict", ["fraud", "mechanical", "behavior", "data_error", "ok"]);
+
+export const fuelTransactions = pgTable("fuel_transactions", {
+  id: text("id").primaryKey(),
+  vehicleId: text("vehicle_id").notNull().references(() => vehicles.id),
+  driverId: text("driver_id").references(() => drivers.id),
+  at: timestamp("at", { withTimezone: true }).notNull(),
+  liters: real("liters").notNull(),
+  amountSar: real("amount_sar").notNull(),
+  stationNameAr: text("station_name_ar").notNull(),
+  stationNameEn: text("station_name_en").notNull(),
+  stationLat: real("station_lat").notNull(),
+  stationLng: real("station_lng").notNull(),
+  // Where the tracker says the vehicle was at that moment: the key evidence
+  // for "was it really there?" (D11).
+  vehicleLat: real("vehicle_lat").notNull(),
+  vehicleLng: real("vehicle_lng").notNull(),
+  odometerKm: integer("odometer_km").notNull(),
+  source: fuelSourceEnum("source").notNull(),
+}).enableRLS();
+
+export const fuelInvestigations = pgTable("fuel_investigations", {
+  id: text("id").primaryKey(),
+  incidentId: text("incident_id").notNull().references(() => incidents.id),
+  vehicleId: text("vehicle_id").notNull().references(() => vehicles.id),
+  transactionId: text("transaction_id").references(() => fuelTransactions.id),
+  verdict: fuelVerdictEnum("verdict"),
+  note: text("note"),
+  decidedByUserId: text("decided_by_user_id").references(() => users.id),
+  decidedAt: timestamp("decided_at", { withTimezone: true }),
+}).enableRLS();
+
+export const workshops = pgTable("workshops", {
+  id: text("id").primaryKey(),
+  branchId: text("branch_id").notNull().references(() => branches.id),
+  nameAr: text("name_ar").notNull(),
+  nameEn: text("name_en").notNull(),
+  internal: boolean("internal").notNull(),
+}).enableRLS();
+
+export const issueCategoryEnum = pgEnum("issue_category", ["tire", "engine", "brakes", "accident", "fuel_system", "other"]);
+export const issueSourceEnum = pgEnum("issue_source", ["driver", "alert", "inspection"]);
+export const issueStatusEnum = pgEnum("issue_status", ["open", "in_work_order", "resolved"]);
+
+export const issues = pgTable("issues", {
+  id: text("id").primaryKey(),
+  vehicleId: text("vehicle_id").notNull().references(() => vehicles.id),
+  category: issueCategoryEnum("category").notNull(),
+  source: issueSourceEnum("source").notNull(),
+  severity: severityEnum("severity").notNull(),
+  descriptionAr: text("description_ar"),
+  descriptionEn: text("description_en"),
+  canContinue: boolean("can_continue"),
+  hasPhoto: boolean("has_photo").notNull().default(false),
+  hasVoiceNote: boolean("has_voice_note").notNull().default(false),
+  reportedByDriverId: text("reported_by_driver_id").references(() => drivers.id),
+  status: issueStatusEnum("status").notNull().default("open"),
+  workOrderId: text("work_order_id"),
+  incidentId: text("incident_id"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}).enableRLS();
+
+// Work order lifecycle (D9).
+export const workOrderStatusEnum = pgEnum("work_order_status", [
+  "open",
+  "assigned",
+  "in_progress",
+  "waiting_parts",
+  "completed",
+  "closed",
+  "cancelled",
+]);
+
+export const workOrders = pgTable("work_orders", {
+  id: text("id").primaryKey(),
+  number: serial("number").notNull(), // shown as WO-2001
+  vehicleId: text("vehicle_id").notNull().references(() => vehicles.id),
+  workshopId: text("workshop_id").references(() => workshops.id),
+  titleAr: text("title_ar").notNull(),
+  titleEn: text("title_en").notNull(),
+  status: workOrderStatusEnum("status").notNull().default("open"),
+  incidentId: text("incident_id"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true }), // vehicle checked in → downtime starts
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+  closedAt: timestamp("closed_at", { withTimezone: true }),
+  costSar: real("cost_sar"),
+}).enableRLS();
+
+// =====================================================================
+// P4: trips, dispatch, messages
+// =====================================================================
+
+// Trip lifecycle (D10).
+export const tripStatusEnum = pgEnum("trip_status", [
+  "planned",
+  "assigned",
+  "in_progress",
+  "delivered",
+  "failed",
+  "cancelled",
+]);
+
+export const trips = pgTable("trips", {
+  id: text("id").primaryKey(),
+  number: serial("number").notNull(), // shown as TR-5001
+  branchId: text("branch_id").notNull().references(() => branches.id),
+  customerAr: text("customer_ar").notNull(),
+  customerEn: text("customer_en").notNull(),
+  destinationId: text("destination_id").notNull(), // simulator/places.ts
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+  windowEnd: timestamp("window_end", { withTimezone: true }).notNull(),
+  weightKg: integer("weight_kg").notNull(),
+  vehicleId: text("vehicle_id").references(() => vehicles.id),
+  driverId: text("driver_id").references(() => drivers.id),
+  status: tripStatusEnum("status").notNull().default("planned"),
+  // Set when the vehicle went down (D10: Assigned → Planned). The dispatch
+  // board lists these first, with where they came from and why.
+  needsReassignment: boolean("needs_reassignment").notNull().default(false),
+  previousVehicleId: text("previous_vehicle_id"),
+  incidentId: text("incident_id"),
+  startedAt: timestamp("started_at", { withTimezone: true }),
+  deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+  podPhoto: boolean("pod_photo").notNull().default(false),
+}).enableRLS();
+
+// Messages between the office and a driver. Office → driver messages are
+// usually templates (a key + params) so they can be shown in the driver's
+// own language without a paid translation service.
+export const messages = pgTable("messages", {
+  id: text("id").primaryKey(),
+  driverId: text("driver_id").notNull().references(() => drivers.id),
+  fromDriver: boolean("from_driver").notNull(),
+  fromUserId: text("from_user_id").references(() => users.id),
+  templateKey: text("template_key"),
+  params: jsonb("params").$type<Record<string, string>>().notNull().default({}),
+  body: text("body"), // free text (not translated)
+  tripId: text("trip_id"),
+  incidentId: text("incident_id"),
+  // Full-screen "change card" in the driver app until acknowledged.
+  requiresAck: boolean("requires_ack").notNull().default(false),
+  acknowledgedAt: timestamp("acknowledged_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}).enableRLS();
+
+// Small key/value store for app state, e.g. when the rules engine last ran.
+export const systemState = pgTable("system_state", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").$type<unknown>().notNull(),
+}).enableRLS();
+
+export type Alert = typeof alerts.$inferSelect;
+export type Incident = typeof incidents.$inferSelect;
+export type IncidentStatus = (typeof incidentStatusEnum.enumValues)[number];
+export type AlertType = (typeof alertTypeEnum.enumValues)[number];
+export type Severity = (typeof severityEnum.enumValues)[number];
+export type FuelTransaction = typeof fuelTransactions.$inferSelect;
+export type FuelVerdict = (typeof fuelVerdictEnum.enumValues)[number];
+export type Issue = typeof issues.$inferSelect;
+export type IssueCategory = (typeof issueCategoryEnum.enumValues)[number];
+export type WorkOrder = typeof workOrders.$inferSelect;
+export type WorkOrderStatus = (typeof workOrderStatusEnum.enumValues)[number];
+export type Trip = typeof trips.$inferSelect;
+export type TripStatus = (typeof tripStatusEnum.enumValues)[number];
+export type Message = typeof messages.$inferSelect;
+export type Language = (typeof languageEnum.enumValues)[number];
 
 export type Branch = typeof branches.$inferSelect;
 export type User = typeof users.$inferSelect;

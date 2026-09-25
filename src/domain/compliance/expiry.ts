@@ -12,11 +12,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function daysUntil(expiresAt: Date, today: Date = new Date()): number {
   const a = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-  const b = Date.UTC(
-    expiresAt.getFullYear(),
-    expiresAt.getMonth(),
-    expiresAt.getDate()
-  );
+  // Expiry dates are stored as calendar dates (UTC midnight).
+  const b = Date.UTC(expiresAt.getUTCFullYear(), expiresAt.getUTCMonth(), expiresAt.getUTCDate());
   return Math.round((b - a) / DAY_MS);
 }
 
