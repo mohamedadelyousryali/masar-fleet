@@ -1,0 +1,47 @@
+import { cn } from "@/lib/utils";
+
+// Saudi letters and their official Latin equivalents on the plate.
+const LATIN: Record<string, string> = {
+  ا: "A", ب: "B", ح: "J", د: "D", ر: "R", س: "S", ص: "X", ط: "T", ع: "E",
+  ق: "G", ك: "K", ل: "L", م: "Z", ن: "N", هـ: "H", و: "U", ى: "V",
+};
+
+const toArabicDigits = (s: string) => s.replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]);
+
+// Drawn like the physical plate: Arabic row on top, Latin row below,
+// numbers and letters in separate halves. Always laid out the same way
+// regardless of UI direction, because the real plate doesn't mirror.
+// TODO(verify): Latin letter order vs. a photo of a real plate.
+export function PlateNumber({
+  letters,
+  number,
+  className,
+}: {
+  letters: string;
+  number: string;
+  className?: string;
+}) {
+  const ar = letters.split(" ");
+  const latin = ar.map((l) => LATIN[l] ?? "?").reverse().join(" ");
+  return (
+    <span
+      dir="ltr"
+      aria-label={`${number} ${latin}`}
+      className={cn(
+        "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded-sm border border-foreground/70 bg-white text-[11px] leading-none font-semibold text-neutral-900 tabular-nums",
+        className
+      )}
+    >
+      <span className="border-e border-b border-foreground/30 px-1.5 py-1 text-center">
+        {toArabicDigits(number)}
+      </span>
+      <span dir="rtl" className="border-b border-foreground/30 px-1.5 py-1 text-center">
+        {ar.join(" ")}
+      </span>
+      <span className="border-e border-foreground/30 px-1.5 py-1 text-center font-mono">
+        {number}
+      </span>
+      <span className="px-1.5 py-1 text-center font-mono">{latin}</span>
+    </span>
+  );
+}

@@ -1,0 +1,57 @@
+import { cn } from "@/lib/utils";
+
+// Semantic tones, backed by status tokens in globals.css. Every status in
+// the product maps to one of these five, so color always means the same thing:
+// ok = good to go · info = being handled · warn = act soon · danger = stopped · neutral = inactive
+export type Tone = "ok" | "info" | "warn" | "danger" | "neutral";
+
+const TONE: Record<Tone, string> = {
+  ok: "bg-status-ok/12 text-status-ok",
+  info: "bg-status-info/12 text-status-info",
+  warn: "bg-status-warn/15 text-status-warn-foreground",
+  danger: "bg-status-danger/12 text-status-danger",
+  neutral: "bg-muted text-muted-foreground",
+};
+
+export function StatusBadge({
+  tone,
+  children,
+  className,
+}: {
+  tone: Tone;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        TONE[tone],
+        className
+      )}
+    >
+      <span className="size-1.5 rounded-full bg-current" aria-hidden />
+      {children}
+    </span>
+  );
+}
+
+export const vehicleStatusTone = {
+  active: "ok",
+  in_maintenance: "info",
+  blocked: "danger",
+  out_of_service: "neutral",
+  retired: "neutral",
+} as const satisfies Record<string, Tone>;
+
+export const driverStatusTone = {
+  on_duty: "ok",
+  off_duty: "neutral",
+  on_leave: "info",
+} as const satisfies Record<string, Tone>;
+
+export const expiryTone = {
+  valid: "ok",
+  expiring: "warn",
+  expired: "danger",
+} as const satisfies Record<string, Tone>;

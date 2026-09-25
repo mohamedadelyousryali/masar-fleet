@@ -1,0 +1,173 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  BarChart3,
+  CalendarClock,
+  Fuel,
+  Gauge,
+  Languages,
+  LogOut,
+  Map,
+  MessageSquare,
+  Route,
+  Settings,
+  ShieldCheck,
+  Siren,
+  Truck,
+  Users,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
+import type { Dictionary } from "@/i18n/dictionary";
+import type { Locale } from "@/i18n/config";
+
+type NavKey = keyof Dictionary["nav"];
+type NavItem = { key: NavKey; href: string; icon: LucideIcon };
+
+// Grouped by what the user is doing, not by database table (IA, D3).
+const NAV: { group: NavKey; items: NavItem[] }[] = [
+  {
+    group: "monitor",
+    items: [
+      { key: "overview", href: "overview", icon: Gauge },
+      { key: "map", href: "map", icon: Map },
+      { key: "incidents", href: "incidents", icon: Siren },
+    ],
+  },
+  {
+    group: "operate",
+    items: [
+      { key: "dispatch", href: "dispatch", icon: CalendarClock },
+      { key: "trips", href: "trips", icon: Route },
+      { key: "messages", href: "messages", icon: MessageSquare },
+    ],
+  },
+  {
+    group: "fleet",
+    items: [
+      { key: "vehicles", href: "vehicles", icon: Truck },
+      { key: "drivers", href: "drivers", icon: Users },
+    ],
+  },
+  {
+    group: "maintain",
+    items: [
+      { key: "maintenance", href: "maintenance", icon: Wrench },
+      { key: "fuel", href: "fuel", icon: Fuel },
+      { key: "compliance", href: "compliance", icon: ShieldCheck },
+    ],
+  },
+  {
+    group: "analyze",
+    items: [
+      { key: "reports", href: "reports", icon: BarChart3 },
+      { key: "settings", href: "settings", icon: Settings },
+    ],
+  },
+];
+
+export function OfficeSidebar({
+  locale,
+  labels,
+  appName,
+  userName,
+  roleLabel,
+  onLogout,
+}: {
+  locale: Locale;
+  labels: Dictionary["nav"];
+  appName: string;
+  userName: string;
+  roleLabel: string;
+  onLogout: () => Promise<void>;
+}) {
+  const pathname = usePathname();
+  const otherLocale = locale === "ar" ? "en" : "ar";
+  // Same page, other language: swap only the first path segment.
+  const switchHref = pathname.replace(/^\/(ar|en)/, `/${otherLocale}`);
+
+  return (
+    <Sidebar side={locale === "ar" ? "right" : "left"} collapsible="icon">
+      <SidebarHeader>
+        <div className="flex items-center gap-2 px-2 py-1.5 font-semibold">
+          <span className="grid size-7 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground">
+            <Route className="size-4" />
+          </span>
+          <span className="truncate group-data-[collapsible=icon]:hidden">{appName}</span>
+        </div>
+      </SidebarHeader>
+
+      <SidebarContent>
+        {NAV.map(({ group, items }) => (
+          <SidebarGroup key={group}>
+            <SidebarGroupLabel>{labels[group]}</SidebarGroupLabel>
+            <SidebarMenu>
+              {items.map(({ key, href, icon: Icon }) => {
+                const full = `/${locale}/${href}`;
+                return (
+                  <SidebarMenuItem key={key}>
+                    <SidebarMenuButton
+                      isActive={pathname === full || pathname.startsWith(`${full}/`)}
+                      tooltip={labels[key]}
+                      render={<Link href={full} />}
+                    >
+                      <Icon />
+                      <span>{labels[key]}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroup>
+        ))}
+      </SidebarContent>
+
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip={labels.language}
+              render={
+                <Link
+                  href={switchHref}
+                  onClick={() => {
+                    document.cookie = `NEXT_LOCALE=${otherLocale}; path=/; max-age=31536000`;
+                  }}
+                />
+              }
+            >
+              <Languages />
+              <span>{labels.language}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <form action={onLogout}>
+              <SidebarMenuButton type="submit" tooltip={labels.logout} className="h-auto py-2">
+                <LogOut />
+                <span className="flex min-w-0 flex-col text-start">
+                  <span className="truncate text-sm">{userName}</span>
+                  <span className="truncate text-xs text-muted-foreground">
+                    {roleLabel} · {labels.logout}
+                  </span>
+                </span>
+              </SidebarMenuButton>
+            </form>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}
