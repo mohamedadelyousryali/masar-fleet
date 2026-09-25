@@ -41,8 +41,8 @@ for (const key of SEED_ORDER) {
   const table = TABLE[key];
   const cols = getTableColumns(table);
   const rows = data[key] as Record<string, unknown>[];
-  for (let i = 0; i < rows.length; i += 100) {
-    const chunk = rows.slice(i, i + 100);
+  for (let i = 0; i < rows.length; i += 50) {
+    const chunk = rows.slice(i, i + 50);
     const props = Object.keys(cols).filter((p) => chunk.some((r) => r[p] !== undefined));
     const names = props.map((p) => `"${cols[p].name}"`).join(", ");
     const values = chunk
@@ -58,7 +58,7 @@ let file = 1;
 let buf: string[] = [];
 let size = 0;
 for (const st of statements) {
-  if (size + st.length > 60_000 && buf.length) {
+  if (size + st.length > 28_000 && buf.length) {
     writeFileSync(`${outDir}/${String(file++).padStart(2, "0")}.sql`, buf.join("\n\n"));
     buf = [];
     size = 0;
