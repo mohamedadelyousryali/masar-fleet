@@ -1,0 +1,197 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ChevronLeft, Hammer } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PlateNumber } from "@/components/fleet/plate-number";
+import { StatusBadge, expiryTone, vehicleStatusTone } from "@/components/fleet/status-badge";
+import { movementTone } from "@/components/fleet/movement";
+import { getVehicle } from "@/db/queries/fleet";
+import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
+import { formatDate, formatHijri, formatNumber } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+// Tabs from the IA (D3). Built ones render content; the rest say which
+// build phase they arrive in, so the profile's final shape is visible now.
+const TABS = ["overview", "documents", "activity", "trips", "fuel", "maintenance", "costs"] as const;
+type Tab = (typeof TABS)[number];
+const PLANNED: Partial<Record<Tab, number>> = { trips: 4, fuel: 3, maintenance: 3, costs: 6 };
+
+export default async function VehicleProfile({ params, searchParams }: PageProps<"/[lang]/vehicles/[id]">) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
+  const tab: Tab = TABS.includes(sp.tab as Tab) ? (sp.tab as Tab) : "overview";
+  const [t, locale, v] = await Promise.all([getDictionary(), getLocale(), getVehicle(id)]);
+  if (!v) notFound();
+
+  const tp = t.profile;
+  const n = (x: number) => formatNumber(x, locale);
+  const name = (x: { nameAr: string; nameEn: string }) => (locale === "ar" ? x.nameAr : x.nameEn);
+  const place = v.live.destination ? name(v.live.destination) : "";
+  const time = (ms: number) =>
+    new Intl.DateTimeFormat(locale === "ar" ? "ar-SA" : "en-SA", { hour: "numeric", minute: "2-digit" }).format(ms);
+
+  return (
+    <>
+      <Link
+        href={`/${locale}/vehicles`}
+        className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+      >
+        <ChevronLeft className="size-4 rtl:rotate-180" />
+        {tp.back}
+      </Link>
+
+      <header className="mb-6 flex flex-wrap items-center gap-4">
+        <PlateNumber letters={v.plateLetters} number={v.plateNumber} className="text-sm" />
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {v.make} {v.model}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {t.vehicleType[v.type]} · {name(v.branch)}
+          </p>
+        </div>
+        <div className="ms-auto flex gap-2">
+          {/* Availability (business decision) and movement (live telemetry) side by side, never merged (D6) */}
+          <StatusBadge tone={vehicleStatusTone[v.status]}>{t.vehicleStatus[v.status]}</StatusBadge>
+          <StatusBadge tone={movementTone[v.live.movement]}>{t.movement[v.live.movement]}</StatusBadge>
+        </div>
+      </header>
+
+      <nav className="mb-6 flex gap-1 overflow-x-auto border-b">
+        {TABS.map((key) => (
+          <Link
+            key={key}
+            href={`?tab=${key}`}
+            scroll={false}
+            className={cn(
+              "-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap",
+              key === tab ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+            )}
+          >
+            {tp.tabs[key]}
+          </Link>
+        ))}
+      </nav>
+
+      {tab === "overview" && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>{tp.liveNow}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="mb-4 text-sm">{t.phase[v.live.phase].replace("{place}", place)}</p>
+              <Specs
+                rows={[
+                  [t.map.driver, v.driver ? name(v.driver) : t.map.noDriver],
+                  [t.map.speed, `${n(v.live.speedKmh)} ${t.map.kmh}`],
+                  [t.map.fuel, `${n(v.live.fuelPct)}%`],
+                  [t.vehicles.odometer, `${n(v.live.odometerKm)} ${t.vehicles.km}`],
+                ]}
+              />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>{tp.specs}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Specs
+                rows={[
+                  [tp.make, `${v.make} ${v.model}`],
+                  [tp.type, t.vehicleType[v.type]],
+                  [tp.year, String(v.year)],
+                  [tp.capacity, `${n(v.capacityKg)} ${tp.kg}`],
+                  [tp.tank, `${n(v.tankLiters)} ${tp.liters}`],
+                  [tp.vin, v.vin, true],
+                  [tp.sequence, v.sequenceNumber, true],
+                ]}
+              />
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {tab === "documents" && (
+        <div className="overflow-x-auto rounded-xl border bg-card">
+          <table className="w-full text-sm">
+            <thead className="border-b text-muted-foreground">
+              <tr className="[&>th]:px-4 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium">
+                <th>{t.vehicles.documents}</th>
+                <th>{tp.documentNumber}</th>
+                <th>{tp.expires}</th>
+                <th>{tp.hijri}</th>
+                <th>{tp.docStatus}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {v.documents.map((d) => (
+                <tr key={d.id} className="[&>td]:px-4 [&>td]:py-3">
+                  <td className="font-medium">{t.documentType[d.type]}</td>
+                  <td dir="ltr" className="text-start font-mono text-xs">
+                    {d.number}
+                  </td>
+                  <td className="whitespace-nowrap">{formatDate(d.expiresAt, locale)}</td>
+                  <td className="whitespace-nowrap text-muted-foreground">{formatHijri(d.expiresAt, locale)}</td>
+                  <td>
+                    <StatusBadge tone={expiryTone[d.status]}>{t.expiry[d.status]}</StatusBadge>
+                    <div className="mt-1 text-xs text-muted-foreground">
+                      {d.days >= 0 ? fill(tp.daysLeft, { days: n(d.days) }) : fill(tp.daysAgo, { days: n(-d.days) })}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {tab === "activity" && (
+        <Card>
+          <CardContent>
+            {v.activity.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{tp.activityEmpty}</p>
+            ) : (
+              <>
+                <p className="mb-4 text-xs text-muted-foreground">{tp.activityHint}</p>
+                <ol className="relative border-s ps-5">
+                  {v.activity.map((e) => (
+                    <li key={e.at} className="mb-4 last:mb-0">
+                      <span className="absolute -start-1.5 mt-1.5 size-3 rounded-full border-2 border-background bg-primary" />
+                      <p className="text-sm">
+                        {t.phase[e.phase].replace("{place}", e.destination ? name(e.destination) : "")}
+                      </p>
+                      <time className="text-xs text-muted-foreground">{time(e.at)}</time>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {PLANNED[tab] && (
+        <div className="grid place-items-center rounded-xl border border-dashed py-16 text-center">
+          <Hammer className="size-6 text-muted-foreground" />
+          <p className="mt-3 font-medium">{fill(t.comingSoon.title, { phase: n(PLANNED[tab]!) })}</p>
+          <p className="mt-1 max-w-sm text-sm text-muted-foreground">{t.comingSoon.body}</p>
+        </div>
+      )}
+    </>
+  );
+}
+
+function Specs({ rows }: { rows: [string, string, boolean?][] }) {
+  return (
+    <dl className="divide-y text-sm">
+      {rows.map(([label, value, ltr]) => (
+        <div key={label} className="flex justify-between gap-4 py-2">
+          <dt className="text-muted-foreground">{label}</dt>
+          <dd dir={ltr ? "ltr" : undefined} className={cn("text-end", ltr && "font-mono text-xs")}>
+            {value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

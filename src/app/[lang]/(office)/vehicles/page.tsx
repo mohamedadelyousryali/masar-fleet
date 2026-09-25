@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   Table,
   TableBody,
@@ -37,12 +38,14 @@ export default async function VehiclesPage() {
             {vehicles.map((v) => (
               <TableRow key={v.id}>
                 <TableCell>
-                  <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
+                  <Link href={`/${locale}/vehicles/${v.id}`}>
+                    <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
+                  </Link>
                 </TableCell>
                 <TableCell>
-                  <div className="font-medium">
+                  <Link href={`/${locale}/vehicles/${v.id}`} className="font-medium hover:underline">
                     {v.make} {v.model}
-                  </div>
+                  </Link>
                   <div className="text-xs text-muted-foreground">
                     {t.vehicleType[v.type]} · {formatNumber(v.year, locale).replace(/[٬,]/g, "")}
                   </div>
