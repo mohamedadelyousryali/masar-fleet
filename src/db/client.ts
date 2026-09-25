@@ -43,12 +43,16 @@ async function connect(): Promise<Db> {
   const { migrate } = await import("drizzle-orm/pglite/migrator");
   // Vercel preview deploys get no database URL (it's Production only), so
   // each one runs its own throwaway PGlite in /tmp, the only writable folder
-  // there. Migrating on connect builds the tables; it's a no-op when they're
-  // already up to date. ensureSeeded() then fills in the demo company.
-  const path = process.env.PGLITE_PATH ?? (process.env.VERCEL ? "/tmp/pglite" : "./.data/pglite");
-  const local = drizzle(new PGlite(path), { schema });
-  await migrate(local, { migrationsFolder: "./src/db/migrations" });
-  return local as unknown as Db;
+  // there, and builds the tables on connect; ensureSeeded() then fills in the
+  // demo company. Locally we don't migrate here: `npm run db:reset` does it,
+  // and writing on every connect corrupted the folder when two dev processes
+  // opened it at once.
+  if (process.env.VERCEL) {
+    const preview = drizzle(new PGlite(process.env.PGLITE_PATH ?? "/tmp/pglite"), { schema });
+    await migrate(preview, { migrationsFolder: "./src/db/migrations" });
+    return preview as unknown as Db;
+  }
+  return drizzle(new PGlite(process.env.PGLITE_PATH ?? "./.data/pglite"), { schema }) as unknown as Db;
 }
 
 // One connection across hot reloads in dev.
