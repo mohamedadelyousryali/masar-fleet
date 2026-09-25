@@ -12,7 +12,9 @@ import * as schema from "./schema";
 type Db = PostgresJsDatabase<typeof schema>;
 
 async function connect(): Promise<Db> {
-  const url = process.env.DATABASE_URL;
+  // DATABASE_URL (set by hand) or POSTGRES_URL (set automatically by the
+  // Supabase ↔ Vercel integration; it's the pooled connection).
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   if (url) {
     const { default: postgres } = await import("postgres");
     const { drizzle } = await import("drizzle-orm/postgres-js");

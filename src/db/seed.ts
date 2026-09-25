@@ -13,7 +13,9 @@ const ENUM_NAMES = (Object.values(s) as unknown[])
   .map((x) => (x as { enumName: string }).enumName);
 
 async function openDb() {
-  const url = process.env.DATABASE_URL;
+  // DATABASE_URL (set by hand) or POSTGRES_URL (set automatically by the
+  // Supabase ↔ Vercel integration; it's the pooled connection).
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   if (url) {
     const { default: postgres } = await import("postgres");
     const { drizzle } = await import("drizzle-orm/postgres-js");
