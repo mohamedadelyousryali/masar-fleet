@@ -1,0 +1,104 @@
+// Office → driver messages as TEMPLATES, not free text. The dispatcher
+// picks "Go to workshop", and each driver reads it in their own language.
+// It's free (no translation API) and never mistranslated, because every
+// sentence was written once per language. Free text is still possible, but
+// it's shown as written and labelled "not translated".
+//
+// ⚠️ Urdu / Hindi / Bengali copy must be reviewed by native speakers before real use.
+import type { Language } from "@/db/schema";
+
+export type TemplateKey =
+  | "go_to_workshop"
+  | "trip_assigned"
+  | "trip_removed"
+  | "call_dispatcher"
+  | "issue_received"
+  | "send_fuel_receipt"
+  | "take_break";
+
+export const TEMPLATE_ICON: Record<TemplateKey, string> = {
+  go_to_workshop: "wrench",
+  trip_assigned: "package-plus",
+  trip_removed: "package-minus",
+  call_dispatcher: "phone",
+  issue_received: "check",
+  send_fuel_receipt: "receipt",
+  take_break: "coffee",
+};
+
+const T: Record<TemplateKey, Record<Language, string>> = {
+  go_to_workshop: {
+    ar: "توجّه إلى الورشة الآن: {workshop}",
+    en: "Go to the workshop now: {workshop}",
+    ur: "فوراً ورکشاپ جائیں: {workshop}",
+    hi: "तुरंत वर्कशॉप जाएँ: {workshop}",
+    bn: "এখনই ওয়ার্কশপে যান: {workshop}",
+  },
+  trip_assigned: {
+    ar: "لديك رحلة جديدة: {trip} · {customer}",
+    en: "You have a new trip: {trip} · {customer}",
+    ur: "آپ کو نیا ٹرپ ملا ہے: {trip} · {customer}",
+    hi: "आपको नई ट्रिप मिली है: {trip} · {customer}",
+    bn: "আপনি একটি নতুন ট্রিপ পেয়েছেন: {trip} · {customer}",
+  },
+  trip_removed: {
+    ar: "تم نقل الرحلة {trip} إلى سائق آخر",
+    en: "Trip {trip} was moved to another driver",
+    ur: "ٹرپ {trip} کسی اور ڈرائیور کو دے دیا گیا ہے",
+    hi: "ट्रिप {trip} किसी दूसरे ड्राइवर को दे दी गई है",
+    bn: "ট্রিপ {trip} অন্য ড্রাইভারকে দেওয়া হয়েছে",
+  },
+  call_dispatcher: {
+    ar: "من فضلك اتصل بمنسق الرحلات",
+    en: "Please call the dispatcher",
+    ur: "براہ کرم ڈسپیچر کو کال کریں",
+    hi: "कृपया डिस्पैचर को कॉल करें",
+    bn: "অনুগ্রহ করে ডিসপ্যাচারকে কল করুন",
+  },
+  issue_received: {
+    ar: "وصلنا بلاغك. شكرًا لك",
+    en: "We received your report. Thank you",
+    ur: "آپ کی رپورٹ مل گئی ہے۔ شکریہ",
+    hi: "आपकी रिपोर्ट मिल गई है। धन्यवाद",
+    bn: "আপনার রিপোর্ট পাওয়া গেছে। ধন্যবাদ",
+  },
+  send_fuel_receipt: {
+    ar: "من فضلك أرسل صورة إيصال الوقود",
+    en: "Please send a photo of the fuel receipt",
+    ur: "براہ کرم ایندھن کی رسید کی تصویر بھیجیں",
+    hi: "कृपया ईंधन की रसीद की फ़ोटो भेजें",
+    bn: "অনুগ্রহ করে জ্বালানির রসিদের ছবি পাঠান",
+  },
+  take_break: {
+    ar: "خذ استراحة ١٥ دقيقة",
+    en: "Take a 15-minute rest",
+    ur: "15 منٹ آرام کریں",
+    hi: "15 मिनट आराम करें",
+    bn: "১৫ মিনিট বিশ্রাম নিন",
+  },
+};
+
+// Templates the office can send by hand (no parameters needed). The others
+// are sent automatically by the system with the right details filled in.
+export const MANUAL_TEMPLATES: TemplateKey[] = ["call_dispatcher", "send_fuel_receipt", "take_break"];
+
+// Params can carry both scripts: { customer_ar, customer_en }. Arabic-script
+// readers (ar, ur) get the Arabic name, the others get the Latin one.
+export function renderTemplate(key: TemplateKey, lang: Language, params: Record<string, string>) {
+  const arabicScript = lang === "ar" || lang === "ur";
+  return T[key][lang].replace(/\{(\w+)\}/g, (_, k: string) => {
+    return (arabicScript ? params[`${k}_ar`] : params[`${k}_en`]) ?? params[k] ?? "";
+  });
+}
+
+// Urdu is written right-to-left like Arabic.
+export const isRtl = (lang: Language) => lang === "ar" || lang === "ur";
+
+// BCP-47 tags for the browser's speech synthesis (read-aloud for drivers).
+export const SPEECH_LANG: Record<Language, string> = {
+  ar: "ar-SA",
+  en: "en-US",
+  ur: "ur-PK",
+  hi: "hi-IN",
+  bn: "bn-BD",
+};

@@ -1,0 +1,32 @@
+// Who owns an incident, how urgent it is, and how fast someone must pick it up.
+// Routing by type means the right person is notified, instead of everyone
+// getting everything (the "alert fatigue" problem we're solving).
+import type { AlertType, Role, Severity } from "@/db/schema";
+
+export const ALERT_DEFAULTS: Record<AlertType, { severity: Severity; owner: Role }> = {
+  fuel_anomaly: { severity: "high", owner: "fuel_controller" },
+  fault_code: { severity: "medium", owner: "maintenance" },
+  idle_too_long: { severity: "low", owner: "dispatcher" },
+  tracker_offline: { severity: "medium", owner: "ops_manager" },
+  driver_issue: { severity: "medium", owner: "maintenance" },
+};
+
+// Minutes to acknowledge before the incident escalates (D7).
+export const SLA_MINUTES: Record<Severity, number> = {
+  critical: 5,
+  high: 15,
+  medium: 30,
+  low: 60,
+};
+
+// Escalation goes one step up the chain.
+export const ESCALATE_TO: Partial<Record<Role, Role>> = {
+  dispatcher: "ops_manager",
+  maintenance: "ops_manager",
+  fuel_controller: "ops_manager",
+  ops_manager: "owner",
+};
+
+const RANK: Record<Severity, number> = { critical: 4, high: 3, medium: 2, low: 1 };
+export const maxSeverity = (a: Severity, b: Severity) => (RANK[a] >= RANK[b] ? a : b);
+export const severityRank = (s: Severity) => RANK[s];
