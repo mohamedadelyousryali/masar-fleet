@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Sans_Arabic, Geist_Mono } from "next/font/google";
 import { DirectionProvider } from "@/components/ui/direction";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { dirOf, driverLocales } from "@/i18n/config";
+import { dirOf } from "@/i18n/config";
 import { getDictionary, getRootLocale } from "@/i18n/dictionary";
 import en from "@/i18n/dictionaries/en.json";
 import "../globals.css";
@@ -17,9 +17,9 @@ const sans = IBM_Plex_Sans_Arabic({
 
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
-export function generateStaticParams() {
-  return driverLocales.map((lang) => ({ lang }));
-}
+// Every page reads live data (fleet, incidents) and the demo session, so
+// nothing is pre-built at deploy time: pages render on each request.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const l = await getRootLocale();
