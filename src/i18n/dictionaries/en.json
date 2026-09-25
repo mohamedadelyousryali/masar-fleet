@@ -1,0 +1,136 @@
+{
+  "app": {
+    "name": "Masar",
+    "tagline": "Fleet operations for Saudi businesses",
+    "simulated": "Demo company · simulated data"
+  },
+  "landing": {
+    "title": "Every alert, closed.",
+    "subtitle": "Masar turns fleet alerts into incidents with an owner and a next step. Built for Saudi fleets, in Arabic and English.",
+    "pickRole": "Explore the demo as…",
+    "pickRoleHint": "Each role sees a different part of the system. No password needed."
+  },
+  "roles": {
+    "admin": "Admin",
+    "ops_manager": "Operations Manager",
+    "dispatcher": "Dispatcher",
+    "maintenance": "Maintenance Supervisor",
+    "fuel_controller": "Fuel Controller",
+    "owner": "Owner"
+  },
+  "roleHints": {
+    "admin": "Users, branches, alert rules",
+    "ops_manager": "The whole fleet at a glance",
+    "dispatcher": "Trips and reassignments",
+    "maintenance": "Work orders and downtime",
+    "fuel_controller": "Fuel spend and anomalies",
+    "owner": "Costs and performance"
+  },
+  "nav": {
+    "monitor": "Monitor",
+    "overview": "Overview",
+    "map": "Live map",
+    "incidents": "Incidents",
+    "operate": "Operate",
+    "dispatch": "Dispatch",
+    "trips": "Trips",
+    "messages": "Messages",
+    "fleet": "Fleet",
+    "vehicles": "Vehicles",
+    "drivers": "Drivers",
+    "maintain": "Maintain",
+    "maintenance": "Maintenance",
+    "fuel": "Fuel",
+    "compliance": "Compliance",
+    "analyze": "Analyze",
+    "reports": "Reports",
+    "settings": "Settings",
+    "logout": "Switch role",
+    "language": "العربية"
+  },
+  "comingSoon": {
+    "title": "Coming in phase {phase}",
+    "body": "This section is part of the build plan and isn't built yet."
+  },
+  "overview": {
+    "title": "Overview",
+    "greeting": "Good day, {name}",
+    "kpi": {
+      "total": "Total vehicles",
+      "active": "Available",
+      "maintenance": "In maintenance",
+      "blocked": "Blocked",
+      "drivers": "Drivers on duty",
+      "expiring": "Documents expiring (30 days)"
+    },
+    "attention": "Needs attention",
+    "attentionEmpty": "Nothing needs you right now.",
+    "blockedBecause": "Blocked: {doc} expired {days} days ago",
+    "expiredAgo": "{doc} expired {days} days ago",
+    "expiresIn": "{doc} expires in {days} days",
+    "byBranch": "Fleet by branch"
+  },
+  "vehicles": {
+    "title": "Vehicles",
+    "count": "{count} vehicles",
+    "plate": "Plate",
+    "vehicle": "Vehicle",
+    "branch": "Branch",
+    "driver": "Driver",
+    "odometer": "Odometer",
+    "status": "Status",
+    "documents": "Documents",
+    "unassigned": "Unassigned",
+    "km": "km",
+    "allValid": "All valid"
+  },
+  "drivers": {
+    "title": "Drivers",
+    "count": "{count} drivers",
+    "name": "Name",
+    "nationality": "Nationality",
+    "language": "App language",
+    "vehicle": "Vehicle",
+    "score": "Score",
+    "status": "Status"
+  },
+  "vehicleStatus": {
+    "active": "Available",
+    "in_maintenance": "In maintenance",
+    "blocked": "Blocked",
+    "out_of_service": "Out of service",
+    "retired": "Retired"
+  },
+  "driverStatus": {
+    "on_duty": "On duty",
+    "off_duty": "Off duty",
+    "on_leave": "On leave"
+  },
+  "vehicleType": {
+    "heavy_truck": "Heavy truck",
+    "light_truck": "Light truck",
+    "van": "Van",
+    "pickup": "Pickup"
+  },
+  "documentType": {
+    "istimara": "Istimara",
+    "insurance": "Insurance",
+    "fahas": "Fahas inspection",
+    "operating_card": "Operating card",
+    "license": "Driving license",
+    "iqama": "Iqama",
+    "driver_card": "Driver card"
+  },
+  "expiry": {
+    "valid": "Valid",
+    "expiring": "Expiring",
+    "expired": "Expired"
+  },
+  "languages": {
+    "ar": "Arabic",
+    "en": "English",
+    "ur": "Urdu",
+    "hi": "Hindi",
+    "bn": "Bengali"
+  }
+}

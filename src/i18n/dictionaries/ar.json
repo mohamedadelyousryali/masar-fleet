@@ -1,0 +1,136 @@
+{
+  "app": {
+    "name": "مسار",
+    "tagline": "إدارة عمليات الأساطيل للشركات السعودية",
+    "simulated": "شركة تجريبية · بيانات محاكاة"
+  },
+  "landing": {
+    "title": "كل تنبيه، له نهاية.",
+    "subtitle": "مسار يحوّل تنبيهات الأسطول إلى بلاغات لها مسؤول وخطوة تالية. مصمم للأساطيل السعودية، بالعربية والإنجليزية.",
+    "pickRole": "استكشف النظام بصفتك…",
+    "pickRoleHint": "كل دور يرى جزءًا مختلفًا من النظام. لا حاجة لكلمة مرور."
+  },
+  "roles": {
+    "admin": "مسؤول النظام",
+    "ops_manager": "مدير العمليات",
+    "dispatcher": "منسق الرحلات",
+    "maintenance": "مشرف الصيانة",
+    "fuel_controller": "مراقب الوقود",
+    "owner": "المالك"
+  },
+  "roleHints": {
+    "admin": "المستخدمون، الفروع، قواعد التنبيه",
+    "ops_manager": "الأسطول كاملًا في نظرة واحدة",
+    "dispatcher": "الرحلات وإعادة التوزيع",
+    "maintenance": "أوامر العمل وتوقف المركبات",
+    "fuel_controller": "مصروف الوقود والحالات غير الطبيعية",
+    "owner": "التكاليف والأداء"
+  },
+  "nav": {
+    "monitor": "المتابعة",
+    "overview": "نظرة عامة",
+    "map": "الخريطة المباشرة",
+    "incidents": "البلاغات",
+    "operate": "التشغيل",
+    "dispatch": "توزيع الرحلات",
+    "trips": "الرحلات",
+    "messages": "الرسائل",
+    "fleet": "الأسطول",
+    "vehicles": "المركبات",
+    "drivers": "السائقون",
+    "maintain": "الصيانة والتشغيل",
+    "maintenance": "الصيانة",
+    "fuel": "الوقود",
+    "compliance": "الامتثال",
+    "analyze": "التحليل",
+    "reports": "التقارير",
+    "settings": "الإعدادات",
+    "logout": "تغيير الدور",
+    "language": "English"
+  },
+  "comingSoon": {
+    "title": "قادم في المرحلة {phase}",
+    "body": "هذا القسم ضمن خطة البناء ولم يُنفَّذ بعد."
+  },
+  "overview": {
+    "title": "نظرة عامة",
+    "greeting": "أهلًا، {name}",
+    "kpi": {
+      "total": "إجمالي المركبات",
+      "active": "متاحة",
+      "maintenance": "في الصيانة",
+      "blocked": "موقوفة",
+      "drivers": "سائقون على رأس العمل",
+      "expiring": "مستندات تنتهي خلال ٣٠ يومًا"
+    },
+    "attention": "تحتاج انتباهك",
+    "attentionEmpty": "لا شيء يحتاجك الآن.",
+    "blockedBecause": "موقوفة: {doc} منتهية منذ {days} يومًا",
+    "expiredAgo": "{doc} منتهية منذ {days} يومًا",
+    "expiresIn": "{doc} تنتهي خلال {days} يومًا",
+    "byBranch": "الأسطول حسب الفرع"
+  },
+  "vehicles": {
+    "title": "المركبات",
+    "count": "{count} مركبة",
+    "plate": "اللوحة",
+    "vehicle": "المركبة",
+    "branch": "الفرع",
+    "driver": "السائق",
+    "odometer": "العداد",
+    "status": "الحالة",
+    "documents": "المستندات",
+    "unassigned": "غير مسندة",
+    "km": "كم",
+    "allValid": "جميعها سارية"
+  },
+  "drivers": {
+    "title": "السائقون",
+    "count": "{count} سائق",
+    "name": "الاسم",
+    "nationality": "الجنسية",
+    "language": "لغة التطبيق",
+    "vehicle": "المركبة",
+    "score": "التقييم",
+    "status": "الحالة"
+  },
+  "vehicleStatus": {
+    "active": "متاحة",
+    "in_maintenance": "في الصيانة",
+    "blocked": "موقوفة",
+    "out_of_service": "خارج الخدمة",
+    "retired": "مستبعدة"
+  },
+  "driverStatus": {
+    "on_duty": "على رأس العمل",
+    "off_duty": "خارج الدوام",
+    "on_leave": "في إجازة"
+  },
+  "vehicleType": {
+    "heavy_truck": "شاحنة ثقيلة",
+    "light_truck": "شاحنة خفيفة",
+    "van": "فان",
+    "pickup": "بيك أب"
+  },
+  "documentType": {
+    "istimara": "الاستمارة",
+    "insurance": "التأمين",
+    "fahas": "الفحص الدوري",
+    "operating_card": "بطاقة التشغيل",
+    "license": "رخصة القيادة",
+    "iqama": "الإقامة",
+    "driver_card": "بطاقة السائق"
+  },
+  "expiry": {
+    "valid": "سارية",
+    "expiring": "قاربت على الانتهاء",
+    "expired": "منتهية"
+  },
+  "languages": {
+    "ar": "العربية",
+    "en": "الإنجليزية",
+    "ur": "الأردية",
+    "hi": "الهندية",
+    "bn": "البنغالية"
+  }
+}
