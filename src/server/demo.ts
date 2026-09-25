@@ -1,0 +1,166 @@
+import "server-only";
+import { and, asc, desc, eq, gt, inArray, isNull } from "drizzle-orm";
+import { db } from "@/db/client";
+import * as s from "@/db/schema";
+import { insertSeed, wipeAll } from "@/db/seed-insert";
+import { checkTransaction, consumptionL100, TYPE_BASELINE_L100 } from "@/domain/fuel/anomaly";
+import { liveState } from "@/simulator/engine";
+import { DESTINATIONS } from "@/simulator/places";
+import { raiseAlert } from "./incidents";
+
+// ---------- the hero scenario (Discovery.md §4, diagram D4) ----------
+//
+// Plays the first beat of the case-study story on a real vehicle, then
+// hands over to the people: fuel controller → maintenance → dispatcher →
+// driver. Everything after this function is done by clicking in the UI.
+
+export async function findHeroVehicle() {
+  // A scenario in progress keeps its truck, even after it goes to the workshop.
+  const [running] = await db
+    .select({ vehicle: s.vehicles, driver: s.drivers })
+    .from(s.incidents)
+    .innerJoin(s.vehicles, eq(s.vehicles.id, s.incidents.vehicleId))
+    .innerJoin(s.driverAssignments, and(eq(s.driverAssignments.vehicleId, s.vehicles.id), isNull(s.driverAssignments.endedAt)))
+    .innerJoin(s.drivers, eq(s.drivers.id, s.driverAssignments.driverId))
+    .where(and(eq(s.incidents.scripted, true), inArray(s.incidents.status, ["open", "acknowledged", "escalated", "in_progress", "resolved"])))
+    .orderBy(desc(s.incidents.openedAt))
+    .limit(1);
+  if (running) return running;
+
+  const rows = await db
+    .select({ vehicle: s.vehicles, driver: s.drivers })
+    .from(s.vehicles)
+    .innerJoin(s.driverAssignments, and(eq(s.driverAssignments.vehicleId, s.vehicles.id), isNull(s.driverAssignments.endedAt)))
+    .innerJoin(s.drivers, eq(s.drivers.id, s.driverAssignments.driverId))
+    .where(and(eq(s.vehicles.branchId, "ruh"), eq(s.vehicles.status, "active")))
+    .orderBy(asc(s.vehicles.id));
+  // An Urdu-speaking driver on a truck: the multilingual part of the story.
+  return (
+    rows.find((r) => r.driver.language === "ur" && r.vehicle.type.endsWith("truck")) ??
+    rows.find((r) => r.driver.language !== "ar" && r.driver.language !== "en") ??
+    rows[0] ??
+    null
+  );
+}
+
+export async function playHeroScenario(now = new Date()) {
+  const hero = await findHeroVehicle();
+  if (!hero) throw new Error("No active vehicle available for the scenario");
+  const { vehicle, driver } = hero;
+
+  // Already running? Don't start a second copy.
+  const [running] = await db
+    .select()
+    .from(s.incidents)
+    .where(and(eq(s.incidents.vehicleId, vehicle.id), eq(s.incidents.scripted, true), inArray(s.incidents.status, ["open", "acknowledged", "escalated", "in_progress"])));
+  if (running) return running.id;
+
+  await ensureUpcomingTrips(vehicle, driver.id, now);
+  const txId = await injectHighConsumption(vehicle, driver.id, now);
+
+  // Two alerts, 1 minute apart, about the same truck: the engine groups them
+  // into ONE incident owned by the fuel controller (D13).
+  const history = await db.select().from(s.fuelTransactions).where(eq(s.fuelTransactions.vehicleId, vehicle.id));
+  const tx = history.find((t) => t.id === txId)!;
+  const flags = checkTransaction(tx, history, vehicle.tankLiters, vehicle.type);
+  const incidentId = await raiseAlert({
+    type: "fuel_anomaly",
+    vehicleId: vehicle.id,
+    at: new Date(now.getTime() - 2 * 60_000),
+    data: { transactionId: txId, flags },
+    scripted: true,
+  });
+  await raiseAlert({
+    type: "fault_code",
+    vehicleId: vehicle.id,
+    at: new Date(now.getTime() - 60_000),
+    data: { code: "P0172", descriptionEn: "Fuel system too rich (bank 1)", descriptionAr: "خليط الوقود غني جدًا (البنك ١)" },
+    scripted: true,
+  });
+  await db
+    .insert(s.systemState)
+    .values({ key: "fuel_checked_until", value: now.toISOString() })
+    .onConflictDoUpdate({ target: s.systemState.key, set: { value: now.toISOString() } });
+  return incidentId;
+}
+
+// The story needs trips to reassign, whatever the time of day.
+async function ensureUpcomingTrips(vehicle: s.Vehicle, driverId: string, now: Date) {
+  const upcoming = await db
+    .select()
+    .from(s.trips)
+    .where(and(eq(s.trips.vehicleId, vehicle.id), inArray(s.trips.status, ["assigned", "in_progress"]), gt(s.trips.windowEnd, now)));
+  const dests = DESTINATIONS[vehicle.branchId];
+  const customers: [string, string][] = [
+    ["أسواق النور", "Al-Noor Markets"],
+    ["صيدليات الشفاء", "Al-Shifa Pharmacies"],
+    ["هايبر الخليج", "Gulf Hyper"],
+  ];
+  for (let i = upcoming.length; i < 3; i++) {
+    const start = new Date(now.getTime() + (45 + i * 100) * 60_000);
+    await db.insert(s.trips).values({
+      id: `t-hero-${now.getTime()}-${i}`,
+      branchId: vehicle.branchId,
+      customerAr: customers[i][0],
+      customerEn: customers[i][1],
+      destinationId: dests[(i + 2) % dests.length].id,
+      windowStart: start,
+      windowEnd: new Date(start.getTime() + 90 * 60_000),
+      weightKg: Math.round((vehicle.capacityKg * 0.6) / 10) * 10,
+      vehicleId: vehicle.id,
+      driverId,
+      status: "assigned",
+    });
+  }
+}
+
+// The last three fill-ups show ~42% more fuel per km than this truck's own
+// history, and the truck really was at the station (so: not theft).
+async function injectHighConsumption(vehicle: s.Vehicle, driverId: string, now: Date) {
+  const since = new Date(now.getTime() - 3 * 86_400_000);
+  const all = (await db.select().from(s.fuelTransactions).where(eq(s.fuelTransactions.vehicleId, vehicle.id))).sort(
+    (a, b) => a.at.getTime() - b.at.getTime()
+  );
+  const older = all.filter((t) => t.at < since);
+  const recentIds = all.filter((t) => t.at >= since).map((t) => t.id);
+  if (recentIds.length) {
+    await db.delete(s.fuelTransactions).where(inArray(s.fuelTransactions.id, recentIds));
+  }
+  const baseline = consumptionL100(older) ?? TYPE_BASELINE_L100[vehicle.type];
+  const last = older.at(-1);
+  let odo = last?.odometerKm ?? vehicle.odometerKm;
+  const dailyKm = vehicle.type === "heavy_truck" ? 260 : 180;
+  const times = [now.getTime() - 50 * 3_600_000, now.getTime() - 26 * 3_600_000, now.getTime() - 35 * 60_000];
+  let lastId = "";
+  for (const [i, t] of times.entries()) {
+    const km = Math.round(dailyKm * (i === 0 ? 1.1 : 1));
+    odo += km;
+    const liters = Math.min(Math.round((km * baseline * 1.42) / 100), vehicle.tankLiters - 5);
+    const pos = liveState({ id: vehicle.id, branchId: vehicle.branchId, status: "active", odometerKm: vehicle.odometerKm, hasDriver: true }, t);
+    lastId = `f-hero-${now.getTime()}-${i}`;
+    await db.insert(s.fuelTransactions).values({
+      id: lastId,
+      vehicleId: vehicle.id,
+      driverId,
+      at: new Date(t),
+      liters,
+      amountSar: +(liters * 1.66).toFixed(2),
+      stationNameAr: "محطة الطريق الدائري الشرقي",
+      stationNameEn: "Eastern Ring Rd station",
+      stationLat: pos.lat,
+      stationLng: pos.lng,
+      vehicleLat: pos.lat + 0.0002,
+      vehicleLng: pos.lng - 0.0002,
+      odometerKm: odo,
+      source: "card",
+    });
+  }
+  return lastId;
+}
+
+// ---------- reset ----------
+
+export async function resetDemo() {
+  await wipeAll(db);
+  await insertSeed(db, new Date());
+}

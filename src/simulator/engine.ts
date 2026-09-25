@@ -37,6 +37,8 @@ export type LiveState = {
   phase: Phase;
   destination: Place | null;
   lastUpdate: number; // epoch ms
+  // How long the engine has been running without moving (0 when not idle).
+  idleForMs?: number;
   simulated: true;
 };
 
@@ -222,6 +224,7 @@ function runLoop(v: SimVehicle, now: number): LiveState {
       ignition: engineOn,
       fuelPct,
       movement: engineOn && into > IDLE_AFTER_MS ? "idle" : "stopped",
+      idleForMs: engineOn ? into : 0,
       phase,
     };
   }
@@ -237,6 +240,7 @@ function runLoop(v: SimVehicle, now: number): LiveState {
     ignition: engineOn,
     fuelPct,
     movement: engineOn && into > IDLE_AFTER_MS ? "idle" : "stopped",
+    idleForMs: engineOn ? into : 0,
     phase,
     destination: phase === "loading" ? destination : null,
   };

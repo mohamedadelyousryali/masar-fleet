@@ -58,6 +58,7 @@ export async function listLiveVehicles(now: number = Date.now()) {
     make: v.make,
     model: v.model,
     type: v.type,
+    capacityKg: v.capacityKg,
     branchId: v.branchId,
     status: v.status,
     driver: v.driver && { id: v.driver.id, nameAr: v.driver.nameAr, nameEn: v.driver.nameEn },
