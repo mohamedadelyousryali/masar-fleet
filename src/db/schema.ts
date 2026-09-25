@@ -5,6 +5,7 @@
 import {
   boolean,
   date,
+  index,
   integer,
   jsonb,
   pgEnum,
@@ -137,7 +138,7 @@ export const documents = pgTable("documents", {
   driverId: text("driver_id").references(() => drivers.id),
   number: text("number").notNull(),
   expiresAt: date("expires_at", { mode: "date" }).notNull(),
-}).enableRLS();
+}, (t) => [index("documents_vehicle_idx").on(t.vehicleId), index("documents_driver_idx").on(t.driverId)]).enableRLS();
 
 // =====================================================================
 // P3: alerts → incidents, fuel, maintenance
@@ -175,7 +176,7 @@ export const alerts = pgTable("alerts", {
   data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
   firedAt: timestamp("fired_at", { withTimezone: true }).notNull(),
   incidentId: text("incident_id"),
-}).enableRLS();
+}, (t) => [index("alerts_vehicle_idx").on(t.vehicleId)]).enableRLS();
 
 export const incidents = pgTable("incidents", {
   id: text("id").primaryKey(),
@@ -194,7 +195,7 @@ export const incidents = pgTable("incidents", {
   resolution: text("resolution"),
   // Part of the scripted hero scenario (demo controls) vs. fired by the rules engine.
   scripted: boolean("scripted").notNull().default(false),
-}).enableRLS();
+}, (t) => [index("incidents_vehicle_idx").on(t.vehicleId)]).enableRLS();
 
 // Everything that happened to an incident, in order: the incident page's timeline.
 export const incidentEvents = pgTable("incident_events", {
@@ -205,7 +206,7 @@ export const incidentEvents = pgTable("incident_events", {
   actorUserId: text("actor_user_id"),
   actorDriverId: text("actor_driver_id"),
   data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
-}).enableRLS();
+}, (t) => [index("incident_events_incident_idx").on(t.incidentId)]).enableRLS();
 
 export const fuelSourceEnum = pgEnum("fuel_source", ["card", "driver_log"]);
 export const fuelVerdictEnum = pgEnum("fuel_verdict", ["fraud", "mechanical", "behavior", "data_error", "ok"]);
@@ -227,7 +228,7 @@ export const fuelTransactions = pgTable("fuel_transactions", {
   vehicleLng: real("vehicle_lng").notNull(),
   odometerKm: integer("odometer_km").notNull(),
   source: fuelSourceEnum("source").notNull(),
-}).enableRLS();
+}, (t) => [index("fuel_transactions_vehicle_idx").on(t.vehicleId)]).enableRLS();
 
 export const fuelInvestigations = pgTable("fuel_investigations", {
   id: text("id").primaryKey(),
@@ -238,7 +239,7 @@ export const fuelInvestigations = pgTable("fuel_investigations", {
   note: text("note"),
   decidedByUserId: text("decided_by_user_id").references(() => users.id),
   decidedAt: timestamp("decided_at", { withTimezone: true }),
-}).enableRLS();
+}, (t) => [index("fuel_investigations_incident_idx").on(t.incidentId)]).enableRLS();
 
 export const workshops = pgTable("workshops", {
   id: text("id").primaryKey(),
@@ -268,7 +269,7 @@ export const issues = pgTable("issues", {
   workOrderId: text("work_order_id"),
   incidentId: text("incident_id"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
-}).enableRLS();
+}, (t) => [index("issues_vehicle_idx").on(t.vehicleId)]).enableRLS();
 
 // Work order lifecycle (D9).
 export const workOrderStatusEnum = pgEnum("work_order_status", [
@@ -295,7 +296,7 @@ export const workOrders = pgTable("work_orders", {
   completedAt: timestamp("completed_at", { withTimezone: true }),
   closedAt: timestamp("closed_at", { withTimezone: true }),
   costSar: real("cost_sar"),
-}).enableRLS();
+}, (t) => [index("work_orders_vehicle_idx").on(t.vehicleId)]).enableRLS();
 
 // =====================================================================
 // P4: trips, dispatch, messages
@@ -332,7 +333,7 @@ export const trips = pgTable("trips", {
   startedAt: timestamp("started_at", { withTimezone: true }),
   deliveredAt: timestamp("delivered_at", { withTimezone: true }),
   podPhoto: boolean("pod_photo").notNull().default(false),
-}).enableRLS();
+}, (t) => [index("trips_vehicle_idx").on(t.vehicleId), index("trips_driver_idx").on(t.driverId)]).enableRLS();
 
 // Messages between the office and a driver. Office → driver messages are
 // usually templates (a key + params) so they can be shown in the driver's
@@ -351,7 +352,7 @@ export const messages = pgTable("messages", {
   requiresAck: boolean("requires_ack").notNull().default(false),
   acknowledgedAt: timestamp("acknowledged_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
-}).enableRLS();
+}, (t) => [index("messages_driver_idx").on(t.driverId)]).enableRLS();
 
 // Small key/value store for app state, e.g. when the rules engine last ran.
 export const systemState = pgTable("system_state", {
