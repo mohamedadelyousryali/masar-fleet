@@ -55,10 +55,10 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   // Tilt the ground so the far end of the road leans away from the copy
   // (the eye stays in the reading flow instead of being pulled across it).
-  const rz = rtl ? -32 : 32;
+  const rz = rtl ? -18 : 18;
   // Cards sit beside the truck, on the side away from the copy.
   const side = rtl ? -1 : 1;
-  const ground = `scale(0.68) rotateX(${TILT}deg) rotateZ(${rz}deg)`;
+  const ground = `scale(0.8) rotateX(${TILT}deg) rotateZ(${rz}deg)`;
   const billboard = `rotateZ(${-rz}deg) rotateX(-${TILT}deg)`;
 
   useGSAP(
@@ -131,8 +131,10 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
       {/* Desktop: the road on a tilted ground plane. */}
       <div className="relative hidden h-[600px] [perspective:1500px] lg:block" aria-hidden>
         <div
-          className="absolute top-1/2 left-1/2 [transform-style:preserve-3d]"
-          style={{ width: W, height: H, marginLeft: -W / 2 + (rtl ? -70 : 70), marginTop: -H / 2 + 30, transform: ground }}
+          // Pushed away from the copy into the open space: more on wide
+          // screens, less on laptops so the first card stays on screen.
+          className={`absolute top-1/2 left-1/2 [transform-style:preserve-3d] ${rtl ? "[--shift:-25px] 2xl:[--shift:-70px]" : "[--shift:25px] 2xl:[--shift:70px]"}`}
+          style={{ width: W, height: H, marginLeft: `calc(${-W / 2}px + var(--shift))`, marginTop: -H / 2 - 40, transform: ground }}
         >
           {/* The ground: a soft mint field with a street grid and blocks, fading at the edges. */}
           <div className="absolute -inset-24 rounded-[48px] bg-[radial-gradient(closest-side,rgb(20_184_166/0.16),rgb(14_165_198/0.06)_60%,transparent)]" />
@@ -185,8 +187,8 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
               {/* The current step, standing beside the truck and travelling with it. */}
               {stops.map((s, i) => (
                 <div key={s.t} data-stop-card className={`absolute bottom-3 ${side < 0 ? "right-10" : "left-10"}`}>
-                  {/* Undo most of the scene's 0.68 scale so the card reads clearly. */}
-                  <div className={`scale-[1.45] ${side < 0 ? "origin-bottom-right" : "origin-bottom-left"}`}>
+                  {/* Undo most of the scene's 0.8 scale so the card reads clearly. */}
+                  <div className={`scale-[1.25] ${side < 0 ? "origin-bottom-right" : "origin-bottom-left"}`}>
                     <StopCard s={s} last={i === stops.length - 1} />
                   </div>
                 </div>
