@@ -61,6 +61,7 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
     const whoName = ownerName(a.doc);
     if (a.urgency === "blocking") return fill(tc.actions.renewBlocking, { doc, who: whoName });
     if (a.urgency === "expired") return fill(tc.actions.renewExpired, { doc, who: whoName, days: n(-a.days) });
+    if (a.days === 0) return fill(tc.actions.renewToday, { doc, who: whoName });
     return fill(tc.actions.renewSoon, { doc, who: whoName, days: n(a.days) });
   };
 

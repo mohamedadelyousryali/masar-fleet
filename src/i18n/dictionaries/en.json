@@ -68,6 +68,7 @@
     "blockedBecause": "Blocked: {doc} expired {days} days ago",
     "expiredAgo": "{doc} expired {days} days ago",
     "expiresIn": "{doc} expires in {days} days",
+    "expiresToday": "{doc} expires today",
     "byBranch": "Fleet by branch"
   },
   "vehicles": {
@@ -152,6 +153,7 @@
       "renewBlocking": "Renew the {doc}: it's blocking {who}",
       "renewExpired": "Renew the {doc} for {who}: expired {days} days ago",
       "renewSoon": "Renew the {doc} for {who}: expires in {days} days",
+      "renewToday": "Renew the {doc} for {who}: expires today",
       "waslBlocking": "Get {who} sending to WASL again: no data for {min} min",
       "waslSoon": "Check the tracker on {who}: no WASL data for {min} min (blocked at {limit} min)"
     },

@@ -68,6 +68,7 @@
     "blockedBecause": "موقوفة: {doc} منتهية منذ {days} يومًا",
     "expiredAgo": "{doc} منتهية منذ {days} يومًا",
     "expiresIn": "{doc} تنتهي خلال {days} يومًا",
+    "expiresToday": "{doc} تنتهي اليوم",
     "byBranch": "الأسطول حسب الفرع"
   },
   "vehicles": {
@@ -152,6 +153,7 @@
       "renewBlocking": "جدّد {doc}: سبب إيقاف {who}",
       "renewExpired": "جدّد {doc} لـ {who}: انتهت الصلاحية قبل {days} يومًا",
       "renewSoon": "جدّد {doc} لـ {who}: تنتهي الصلاحية بعد {days} يومًا",
+      "renewToday": "جدّد {doc} لـ {who}: تنتهي الصلاحية اليوم",
       "waslBlocking": "أعِد إرسال {who} إلى وصل: لا بيانات منذ {min} دقيقة",
       "waslSoon": "افحص جهاز التتبع في {who}: لا بيانات لوصل منذ {min} دقيقة (الإيقاف عند {limit} دقيقة)"
     },

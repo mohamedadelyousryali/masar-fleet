@@ -120,7 +120,9 @@ export default async function OverviewPage() {
                     ? fill(t.overview.blockedBecause, { doc, days: n(-d.days) })
                     : expired
                       ? fill(t.overview.expiredAgo, { doc, days: n(-d.days) })
-                      : fill(t.overview.expiresIn, { doc, days: n(d.days) });
+                      : d.days === 0
+                        ? fill(t.overview.expiresToday, { doc })
+                        : fill(t.overview.expiresIn, { doc, days: n(d.days) });
                   const who = d.vehicle
                     ? null
                     : d.driver && (locale === "ar" ? d.driver.nameAr : d.driver.nameEn);

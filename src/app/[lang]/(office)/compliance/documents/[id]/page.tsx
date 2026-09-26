@@ -98,6 +98,7 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
                   <StartRenewalButton docId={doc.id} labels={{ startRenewal: tc.startRenewal, startRenewalHint: tc.startRenewalHint }} />
                 )}
                 <RenewForm
+                  key={`${doc.id}-${doc.expiresAt}`}
                   docId={doc.id}
                   defaultExpiry={defaultExpiry}
                   locale={locale}
