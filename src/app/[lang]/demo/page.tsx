@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowUpRight, Languages, Route } from "lucide-react";
+import { LogoMark } from "@/components/brand/logo";
+import { ArrowUpRight, Languages } from "lucide-react";
 import { db } from "@/db/client";
 import { users } from "@/db/schema";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
@@ -25,9 +26,7 @@ export default async function DemoPicker() {
     <main className="mx-auto flex min-h-svh max-w-5xl flex-col px-4 py-8 sm:px-8">
       <header className="flex items-center justify-between">
         <Link href={`/${locale}`} className="flex items-center gap-2 font-semibold">
-          <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <Route className="size-4" />
-          </span>
+          <LogoMark />
           {t.app.name}
         </Link>
         <Link

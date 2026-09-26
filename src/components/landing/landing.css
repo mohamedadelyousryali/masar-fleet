@@ -77,3 +77,31 @@
 .landing details[open] [data-chevron] {
   transform: rotate(45deg);
 }
+
+/* Backgrounds: a dot field that fades out at the edges (dark sections). */
+.landing .lp-dots {
+  background-image: radial-gradient(rgb(243 238 228 / 0.12) 1px, transparent 1.3px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 20%, transparent 80%);
+}
+
+/* Hero: routes flow, the ring around the stage breathes. */
+@media (prefers-reduced-motion: no-preference) {
+  .landing .rm-flow {
+    animation: rm-flow linear infinite;
+  }
+  .landing .lp-ring {
+    animation: lp-breathe 4s ease-in-out infinite;
+  }
+}
+@keyframes rm-flow {
+  to {
+    stroke-dashoffset: -160;
+  }
+}
+@keyframes lp-breathe {
+  50% {
+    opacity: 0.55;
+    transform: scale(1.03);
+  }
+}

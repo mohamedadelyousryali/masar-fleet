@@ -33,7 +33,8 @@ import { renderTemplate } from "@/domain/messages/templates";
 import type { Language } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
 import type { LandingCopy } from "@/i18n/landing";
-import { MasarPattern, SaduBand, Wordmark } from "./brand";
+import { Logo, LogoMark } from "@/components/brand/logo";
+import { RouteMap } from "./route-map";
 import { DispatchCard, EvidenceCard, FuelCard, GroupedCard, MessageCard, ResolvedCard } from "./story-cards";
 import "./landing.css";
 
@@ -394,7 +395,7 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
       >
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
           <Link href={`/${locale}`} aria-label={appName}>
-            <Wordmark name={appName} />
+            <Logo name={appName} className="font-display text-xl" markClassName="size-8" />
           </Link>
           <nav className="hidden items-center gap-7 text-sm text-[var(--sand)]/70 lg:flex">
             {(["story", "modules", "driver", "compliance", "faq"] as const).map((k) => (
@@ -416,11 +417,14 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
 
       {/* 01 · Hero */}
       <section data-section="hero" className="t-dark relative overflow-hidden pt-28 pb-24 sm:pt-36 sm:pb-32">
-        <div data-hero-map className="absolute inset-0 text-[var(--sand)]">
-          <MasarPattern id="p-hero" opacity={0.07} />
+        <div data-hero-map className="absolute inset-0">
+          <RouteMap className="h-full w-full rtl:-scale-x-100" />
         </div>
+        {/* Keep the text side calm: the map fades out under the copy. */}
+        <div className="pointer-events-none absolute inset-0 bg-[var(--ink)]/55 lg:bg-transparent lg:from-[var(--ink)] lg:via-[var(--ink)]/75 lg:to-transparent lg:ltr:bg-gradient-to-r lg:rtl:bg-gradient-to-l" />
+        <div className="pointer-events-none absolute -top-40 start-1/4 size-[520px] rounded-full bg-[var(--route)]/10 blur-[120px]" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[var(--ink)] to-transparent" />
-        <Container className="grid items-center gap-14 lg:grid-cols-[1.05fr_1fr]">
+        <Container className="grid items-center gap-14 lg:grid-cols-[1.25fr_1fr]">
           <div>
             <div data-hero className="relative mb-7 flex items-center gap-3">
               <span data-wp className="absolute -start-[42px] grid size-7 place-items-center rounded-full border border-[var(--route)] bg-[var(--ink)] font-mono text-[10px] font-semibold text-[var(--route)] sm:-start-[58px]">
@@ -456,8 +460,9 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
           {/* Converging alerts → one incident */}
           <div data-hero className="relative">
             <div data-stage className="relative mx-auto aspect-[1/0.92] w-full max-w-[520px]">
-              <div className="absolute inset-[12%] rounded-full border border-dashed border-[var(--route)]/25" />
-              <div className="absolute inset-[30%] rounded-full border border-[var(--route)]/15" />
+              <div className="absolute inset-[4%] rounded-[28%] border border-[var(--route)]/15" />
+              <div className="lp-ring absolute inset-[14%] rounded-[28%] border border-[var(--route)]/30 shadow-[0_0_60px_-10px_rgb(224_145_58/0.45),inset_0_0_60px_-20px_rgb(224_145_58/0.35)]" />
+              <div className="absolute inset-[26%] rounded-[28%] border border-[var(--route)]/20 bg-[var(--route)]/[0.03]" />
               {t.hero.alerts.map((a, i) => {
                 const Icon = ALERT_ICON[a.k as keyof typeof ALERT_ICON];
                 return (
@@ -495,9 +500,6 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
 
       {/* 02 · Problem */}
       <section data-section="problem" className="t-light relative overflow-hidden py-28 sm:py-36">
-        <div data-band className="absolute inset-x-0 top-0 h-8 opacity-60">
-          <SaduBand className="h-full w-full" />
-        </div>
         <Container className="grid gap-16 lg:grid-cols-2 lg:items-center">
           <div>
             <Waypoint n="02" label={t.problem.eyebrow} />
@@ -535,9 +537,7 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
       {/* 03 · Story (pinned) */}
       <section id="story" data-section="story" className="t-dark relative z-[3]">
         <div data-story-pin className="relative overflow-hidden py-24 lg:flex lg:h-svh lg:items-center lg:py-0">
-          <div className="absolute inset-0 text-[var(--sand)]">
-            <MasarPattern id="p-story" opacity={0.045} />
-          </div>
+          <div className="lp-dots pointer-events-none absolute inset-0" />
           <Container>
             <Waypoint n="03" label={s.eyebrow} />
             <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
@@ -599,7 +599,7 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
             <div className="relative grid gap-4 sm:grid-cols-2 lg:block lg:h-[520px]">
               <div data-hub className="order-first mx-auto grid size-28 place-items-center rounded-3xl bg-[var(--ink)] text-[var(--sand)] shadow-2xl sm:col-span-2 lg:absolute lg:start-1/2 lg:top-1/2 lg:-translate-y-1/2 lg:ltr:-translate-x-1/2 lg:rtl:translate-x-1/2">
                 <div className="text-center">
-                  <Route className="mx-auto size-7 text-[var(--route)]" />
+                  <LogoMark className="mx-auto size-10" />
                   <div className="font-display mt-1.5 text-lg font-semibold">{t.modules.hub}</div>
                 </div>
               </div>
@@ -631,9 +631,7 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
 
       {/* 05 · Driver app */}
       <section id="driver" data-section="driver" className="t-dark relative overflow-hidden py-28 sm:py-36">
-        <div className="absolute inset-0 text-[var(--sand)]">
-          <MasarPattern id="p-driver" opacity={0.05} />
-        </div>
+        <div className="lp-dots pointer-events-none absolute inset-0" />
         <Container className="grid items-center gap-16 lg:grid-cols-2">
           <div>
             <Waypoint n="05" label={t.driver.eyebrow} />
@@ -689,9 +687,6 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
 
       {/* 06 · Compliance */}
       <section id="compliance" data-section="compliance" className="t-light relative py-28 sm:py-36">
-        <div data-band className="absolute inset-x-0 top-0 h-8 opacity-60">
-          <SaduBand className="h-full w-full" />
-        </div>
         <Container className="grid items-center gap-16 lg:grid-cols-[1fr_1.1fr]">
           <div>
             <Waypoint n="06" label={t.compliance.eyebrow} />
@@ -750,9 +745,7 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
 
       {/* 07 · Built for Saudi */}
       <section data-section="saudi" className="t-dark relative overflow-hidden py-28 sm:py-36">
-        <div className="absolute inset-0 text-[var(--route)]">
-          <MasarPattern id="p-saudi" opacity={0.06} />
-        </div>
+        <div className="lp-dots pointer-events-none absolute inset-0" />
         <Container>
           <Waypoint n="07" label={t.saudi.eyebrow} />
           <h2 data-reveal className="font-display max-w-2xl text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">{t.saudi.title}</h2>
@@ -781,9 +774,7 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
               const Icon = WHO_ICON[i];
               return (
                 <div key={it.title} data-reveal className="relative overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] p-7">
-                  <div className="absolute -end-6 -top-6 size-28 text-[var(--route)]">
-                    <MasarPattern id={`p-who-${i}`} opacity={0.25} />
-                  </div>
+                  <div className="pointer-events-none absolute -end-10 -top-10 size-36 rounded-full bg-[var(--route)]/15 blur-2xl" />
                   <Icon className="relative size-7 text-[var(--route)]" />
                   <div className="font-display relative mt-6 text-xl font-semibold">{it.title}</div>
                   <p className="relative mt-2 text-sm leading-relaxed text-[var(--muted)]">{it.body}</p>
@@ -817,9 +808,7 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
 
       {/* 10 · Destination */}
       <section data-section="cta" className="t-dark relative overflow-hidden pt-40 pb-28 text-center">
-        <div className="absolute inset-0 text-[var(--sand)]">
-          <MasarPattern id="p-cta" opacity={0.06} />
-        </div>
+        <div className="lp-dots pointer-events-none absolute inset-0" />
         <div className="relative z-[2] mx-auto max-w-3xl px-5">
           <div data-pin className="mx-auto flex w-fit flex-col items-center">
             <span className="relative grid size-16 place-items-center">
@@ -842,7 +831,7 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
 
         <footer className="relative z-[2] mx-auto mt-32 flex max-w-6xl flex-col items-center justify-between gap-6 border-t border-[var(--line)] px-5 pt-8 text-sm text-[var(--muted)] sm:flex-row sm:px-8">
           <div className="flex items-center gap-4">
-            <Wordmark name={appName} />
+            <Logo name={appName} className="font-display text-xl" markClassName="size-8" />
             <span className="hidden sm:inline">{t.footer.tagline}</span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-5">

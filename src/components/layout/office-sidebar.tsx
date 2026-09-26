@@ -1,5 +1,6 @@
 "use client";
 
+import { LogoMark } from "@/components/brand/logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -106,9 +107,7 @@ export function OfficeSidebar({
     <Sidebar side={locale === "ar" ? "right" : "left"} collapsible="icon">
       <SidebarHeader>
         <div className="flex items-center gap-2 px-2 py-1.5 font-semibold">
-          <span className="grid size-7 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground">
-            <Route className="size-4" />
-          </span>
+          <LogoMark className="size-7" />
           <span className="truncate group-data-[collapsible=icon]:hidden">{appName}</span>
         </div>
       </SidebarHeader>
