@@ -38,6 +38,18 @@ async function connect(): Promise<Db> {
     const { drizzle } = await import("drizzle-orm/postgres-js");
     return drizzle(postgres(sessionPooler(url), POOL_OPTIONS), { schema });
   }
+  // Next's dev server also imports page modules in helper processes
+  // (jest-worker children that look for generateStaticParams). PGlite is
+  // single-process: opening ./.data/pglite from a second process corrupts it.
+  // Those helpers never query, so they get a stand-in that fails loudly if one does.
+  if (process.argv[1]?.includes("jest-worker")) {
+    return new Proxy({} as Db, {
+      get(_, prop) {
+        if (prop === "then") return undefined; // not a promise
+        throw new Error("No database in Next's static-params worker");
+      },
+    });
+  }
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle } = await import("drizzle-orm/pglite");
   const { migrate } = await import("drizzle-orm/pglite/migrator");
@@ -51,19 +63,6 @@ async function connect(): Promise<Db> {
     const preview = drizzle(new PGlite(process.env.PGLITE_PATH ?? "/tmp/pglite"), { schema });
     await migrate(preview, { migrationsFolder: "./src/db/migrations" });
     return preview as unknown as Db;
-  }
-  // `next dev` also loads page modules in short-lived worker processes
-  // (jest-worker, used to look for static params). PGlite is single-process:
-  // a second process opening ./.data/pglite crashed the dev server's own
-  // connection (WASM "Aborted()") and could corrupt the folder. Those workers
-  // don't need data, so they get a stub that fails loudly if ever used.
-  if (process.argv[1]?.includes("jest-worker")) {
-    return new Proxy({} as Db, {
-      get(_, prop) {
-        if (prop === "then") return undefined; // not a promise
-        throw new Error("No database in Next's build worker process");
-      },
-    });
   }
   return drizzle(new PGlite(process.env.PGLITE_PATH ?? "./.data/pglite"), { schema }) as unknown as Db;
 }

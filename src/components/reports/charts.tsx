@@ -1,0 +1,168 @@
+"use client";
+
+import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
+import {
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
+import type { Locale } from "@/i18n/config";
+
+// One row per week. Labels are formatted on the server in the UI language.
+export type WeekPoint = {
+  label: string; // short axis label, e.g. "3 Jul"
+  title: string; // tooltip title, e.g. "Week of 3 Jul"
+  fuelPerKm: number | null;
+  maintPerKm: number | null;
+  mttr: number | null;
+  l100: number | null;
+  anomalies: number;
+  productive: number | null;
+  idle: number | null;
+  down: number | null;
+};
+
+// Categorical colors (dataviz reference palette, light/dark steps). Status
+// colors stay reserved for status, so "down" is orange, not red.
+const BLUE = { light: "#2a78d6", dark: "#3987e5" };
+const ORANGE = { light: "#eb6834", dark: "#d95926" };
+const GRAY = { light: "#b9b8b3", dark: "#5c5b57" };
+
+const intl = (l: Locale) => (l === "ar" ? "ar-SA" : "en-SA");
+
+// Recharts draws left-to-right; in Arabic, time runs right-to-left, so the
+// x-axis is reversed and the value axis moves to the right edge.
+function axes(locale: Locale, tick: (v: number) => string, domain?: [number, number]) {
+  const rtl = locale === "ar";
+  return (
+    <>
+      <CartesianGrid vertical={false} />
+      <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} reversed={rtl} minTickGap={16} />
+      <YAxis
+        orientation={rtl ? "right" : "left"}
+        tickLine={false}
+        axisLine={false}
+        width={48}
+        tickFormatter={tick}
+        domain={domain}
+      />
+    </>
+  );
+}
+
+function Tooltip({ fmt }: { fmt: (v: number, key: string) => string }) {
+  return (
+    <ChartTooltip
+      cursor={{ fillOpacity: 0.5 }}
+      content={
+        <ChartTooltipContent
+          valueFormatter={fmt}
+          labelFormatter={(_, payload) => (payload?.[0]?.payload as WeekPoint | undefined)?.title ?? ""}
+        />
+      }
+    />
+  );
+}
+
+export function CostPerKmChart({ data, locale, labels }: { data: WeekPoint[]; locale: Locale; labels: { fuel: string; maintenance: string } }) {
+  const config = {
+    fuelPerKm: { label: labels.fuel, theme: BLUE },
+    maintPerKm: { label: labels.maintenance, theme: ORANGE },
+  } satisfies ChartConfig;
+  const money = (v: number) =>
+    new Intl.NumberFormat(intl(locale), { style: "currency", currency: "SAR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+  return (
+    <ChartContainer config={config} className="aspect-auto h-64 w-full">
+      <BarChart data={data} accessibilityLayer>
+        {axes(locale, (v) => new Intl.NumberFormat(intl(locale), { maximumFractionDigits: 2 }).format(v))}
+        <Tooltip fmt={(v) => money(v)} />
+        <ChartLegend content={<ChartLegendContent />} />
+        {/* 2px surface gap between stacked segments; rounded end on the top segment only */}
+        <Bar dataKey="fuelPerKm" stackId="cost" fill="var(--color-fuelPerKm)" stroke="var(--card)" strokeWidth={2} maxBarSize={36} />
+        <Bar dataKey="maintPerKm" stackId="cost" fill="var(--color-maintPerKm)" stroke="var(--card)" strokeWidth={2} radius={[4, 4, 0, 0]} maxBarSize={36} />
+      </BarChart>
+    </ChartContainer>
+  );
+}
+
+export function SingleLineChart({
+  data,
+  locale,
+  dataKey,
+  label,
+  unit,
+  digits = 0,
+}: {
+  data: WeekPoint[];
+  locale: Locale;
+  dataKey: "mttr" | "l100";
+  label: string;
+  unit: string;
+  digits?: number;
+}) {
+  const config = { [dataKey]: { label, theme: BLUE } } satisfies ChartConfig;
+  const num = (v: number) => new Intl.NumberFormat(intl(locale), { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(v);
+  return (
+    <ChartContainer config={config} className="aspect-auto h-56 w-full">
+      <LineChart data={data} accessibilityLayer margin={{ top: 8, left: 4, right: 4 }}>
+        {axes(locale, (v) => num(v))}
+        <Tooltip fmt={(v) => `${num(v)} ${unit}`} />
+        <Line
+          dataKey={dataKey}
+          type="monotone"
+          stroke={`var(--color-${dataKey})`}
+          strokeWidth={2}
+          dot={{ r: 3, fill: `var(--color-${dataKey})`, stroke: "var(--card)", strokeWidth: 2 }}
+          activeDot={{ r: 5 }}
+          connectNulls
+        />
+      </LineChart>
+    </ChartContainer>
+  );
+}
+
+export function AnomaliesChart({ data, locale, label }: { data: WeekPoint[]; locale: Locale; label: string }) {
+  const config = { anomalies: { label, theme: BLUE } } satisfies ChartConfig;
+  const num = (v: number) => new Intl.NumberFormat(intl(locale)).format(v);
+  return (
+    <ChartContainer config={config} className="aspect-auto h-56 w-full">
+      <BarChart data={data} accessibilityLayer>
+        {axes(locale, num)}
+        <Tooltip fmt={num} />
+        <Bar dataKey="anomalies" fill="var(--color-anomalies)" radius={[4, 4, 0, 0]} maxBarSize={28} />
+      </BarChart>
+    </ChartContainer>
+  );
+}
+
+export function UtilizationChart({
+  data,
+  locale,
+  labels,
+}: {
+  data: WeekPoint[];
+  locale: Locale;
+  labels: { productive: string; idle: string; down: string };
+}) {
+  const config = {
+    productive: { label: labels.productive, theme: BLUE },
+    idle: { label: labels.idle, theme: GRAY },
+    down: { label: labels.down, theme: ORANGE },
+  } satisfies ChartConfig;
+  const pct = (v: number) => new Intl.NumberFormat(intl(locale), { style: "percent", maximumFractionDigits: 0 }).format(v / 100);
+  return (
+    <ChartContainer config={config} className="aspect-auto h-64 w-full">
+      <BarChart data={data} accessibilityLayer>
+        {axes(locale, pct, [0, 100])}
+        <Tooltip fmt={(v) => pct(v)} />
+        <ChartLegend content={<ChartLegendContent />} />
+        <Bar dataKey="productive" stackId="u" fill="var(--color-productive)" stroke="var(--card)" strokeWidth={2} maxBarSize={36} />
+        <Bar dataKey="idle" stackId="u" fill="var(--color-idle)" stroke="var(--card)" strokeWidth={2} maxBarSize={36} />
+        <Bar dataKey="down" stackId="u" fill="var(--color-down)" stroke="var(--card)" strokeWidth={2} radius={[4, 4, 0, 0]} maxBarSize={36} />
+      </BarChart>
+    </ChartContainer>
+  );
+}

@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm";
 import type { PgDatabase, PgTable } from "drizzle-orm/pg-core";
 import * as s from "./schema";
 import { buildSeed, SEED_ORDER, SEQUENCE_SQL } from "./seed-data";
+import { buildHistory, HISTORY_ORDER } from "./seed-history";
 
 const TABLE_FOR: Record<(typeof SEED_ORDER)[number], PgTable> = {
   branches: s.branches,
@@ -18,6 +19,15 @@ const TABLE_FOR: Record<(typeof SEED_ORDER)[number], PgTable> = {
   incidents: s.incidents,
   incidentEvents: s.incidentEvents,
   systemState: s.systemState,
+};
+
+// P6: twelve weeks of history on top (seed-history.ts).
+const HISTORY_TABLE: Record<(typeof HISTORY_ORDER)[number], PgTable> = {
+  fuelTransactions: s.fuelTransactions,
+  workOrders: s.workOrders,
+  trips: s.trips,
+  incidents: s.incidents,
+  incidentEvents: s.incidentEvents,
 };
 
 // Child tables first, so foreign keys never block a delete.
@@ -52,8 +62,18 @@ export async function insertSeed(db: AnyDb, now = new Date()) {
       await db.insert(TABLE_FOR[key]).values(rows.slice(i, i + 200) as never);
     }
   }
+  const history = buildHistory(data, now);
+  for (const key of HISTORY_ORDER) {
+    const rows = history[key] as Record<string, unknown>[];
+    for (let i = 0; i < rows.length; i += 200) {
+      await db.insert(HISTORY_TABLE[key]).values(rows.slice(i, i + 200) as never);
+    }
+  }
   for (const stmt of SEQUENCE_SQL) await db.execute(sql.raw(stmt));
-  return SEED_ORDER.map((k) => `${(data[k] as unknown[]).length} ${k}`).join(", ");
+  return [
+    ...SEED_ORDER.map((k) => `${(data[k] as unknown[]).length} ${k}`),
+    `history: ${HISTORY_ORDER.map((k) => `${history[k].length} ${k}`).join(", ")}`,
+  ].join(", ");
 }
 
 export async function wipeAll(db: AnyDb) {

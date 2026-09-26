@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   Table,
   TableBody,
@@ -9,20 +10,33 @@ import {
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, driverStatusTone, expiryTone } from "@/components/fleet/status-badge";
+import { ScoreNumber, ScoreTrend, reasonText } from "@/components/drivers/score";
 import { listDrivers } from "@/db/queries/fleet";
+import { driverScorecards } from "@/db/queries/scoring";
+import { mainReason } from "@/domain/drivers/score";
+import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
-import { formatNumber } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { formatNumber, requestNow } from "@/lib/format";
 
 export default async function DriversPage() {
-  const [t, locale, drivers] = await Promise.all([getDictionary(), getLocale(), listDrivers()]);
+  const [t, locale, list, cards] = await Promise.all([
+    getDictionary(),
+    getLocale(),
+    listDrivers(),
+    driverScorecards(new Date(requestNow())),
+  ]);
   const td = t.drivers;
+  const ts = getInsightsDictionary(locale).score;
+  // Lowest score first: the ranking answers "who do I coach this week?" (P6).
+  const drivers = list
+    .map((d) => ({ ...d, card: cards.get(d.id)! }))
+    .sort((a, b) => a.card.current.score - b.card.current.score);
   // Country names come from the platform, not our dictionary.
   const country = new Intl.DisplayNames([locale === "ar" ? "ar-SA" : "en"], { type: "region" });
 
   return (
     <>
-      <PageHeader title={td.title} description={fill(td.count, { count: formatNumber(drivers.length, locale) })} />
+      <PageHeader title={td.title} description={`${fill(td.count, { count: formatNumber(drivers.length, locale) })} · ${ts.sortHint}`} />
       <div className="overflow-hidden rounded-xl border bg-card">
         <Table>
           <TableHeader>
@@ -31,7 +45,8 @@ export default async function DriversPage() {
               <TableHead>{td.nationality}</TableHead>
               <TableHead>{td.language}</TableHead>
               <TableHead>{td.vehicle}</TableHead>
-              <TableHead className="text-end">{td.score}</TableHead>
+              <TableHead className="text-end">{ts.column}</TableHead>
+              <TableHead>{ts.reason}</TableHead>
               <TableHead>{t.vehicles.documents}</TableHead>
               <TableHead>{td.status}</TableHead>
             </TableRow>
@@ -40,7 +55,9 @@ export default async function DriversPage() {
             {drivers.map((d) => (
               <TableRow key={d.id}>
                 <TableCell>
-                  <div className="font-medium">{locale === "ar" ? d.nameAr : d.nameEn}</div>
+                  <Link href={`/${locale}/drivers/${d.id}`} className="font-medium hover:underline">
+                    {locale === "ar" ? d.nameAr : d.nameEn}
+                  </Link>
                   <div className="text-xs text-muted-foreground" dir="ltr">
                     {d.phone}
                   </div>
@@ -54,14 +71,17 @@ export default async function DriversPage() {
                     <span className="text-muted-foreground">—</span>
                   )}
                 </TableCell>
-                <TableCell
-                  className={cn(
-                    "text-end font-medium tabular-nums",
-                    d.score < 70 && "text-status-danger",
-                    d.score >= 85 && "text-status-ok"
-                  )}
-                >
-                  {formatNumber(d.score, locale)}
+                <TableCell className="text-end whitespace-nowrap">
+                  <Link href={`/${locale}/drivers/${d.id}`} className="inline-flex items-center gap-1.5" title={ts.open}>
+                    <ScoreTrend current={d.card.current.score} previous={d.card.previous.score} ts={ts} locale={locale} />
+                    <ScoreNumber score={d.card.current} locale={locale} />
+                  </Link>
+                </TableCell>
+                <TableCell className="max-w-64 text-xs text-muted-foreground">
+                  {(() => {
+                    const r = mainReason(d.card.current);
+                    return r ? <span className="line-clamp-2">{`${ts.parts[r.key]}: ${reasonText(r, ts, locale)}`}</span> : ts.fullMarks;
+                  })()}
                 </TableCell>
                 <TableCell>
                   {d.worstDoc ? (

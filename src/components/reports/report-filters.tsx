@@ -1,0 +1,128 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+type Labels = {
+  period: string;
+  weeks4: string;
+  weeks8: string;
+  weeks12: string;
+  custom: string;
+  from: string;
+  to: string;
+  apply: string;
+  branch: string;
+  allBranches: string;
+};
+
+// Filters live in the URL (?range=8&branch=ruh), so a filtered report can be
+// bookmarked or shared, and the server renders exactly what was asked for.
+export function ReportFilters({
+  range,
+  branch,
+  from,
+  to,
+  min,
+  max,
+  branches,
+  labels,
+}: {
+  range: string;
+  branch: string;
+  from: string;
+  to: string;
+  min: string;
+  max: string;
+  branches: { id: string; name: string }[];
+  labels: Labels;
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [pending, start] = useTransition();
+  const [custom, setCustom] = useState({ from, to });
+  const [mode, setMode] = useState(range);
+
+  const go = (next: Record<string, string>) => {
+    const params = new URLSearchParams({ range, branch, ...next });
+    if (params.get("branch") === "all") params.delete("branch");
+    if (params.get("range") !== "custom") {
+      params.delete("from");
+      params.delete("to");
+    }
+    start(() => router.push(`${pathname}?${params.toString()}`, { scroll: false }));
+  };
+
+  const select = "h-8 rounded-lg border bg-background px-2 text-sm";
+  return (
+    <div className="flex flex-wrap items-end gap-3" aria-busy={pending}>
+      <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+        {labels.period}
+        <select
+          className={select}
+          value={mode}
+          onChange={(e) => {
+            setMode(e.target.value);
+            if (e.target.value !== "custom") go({ range: e.target.value });
+          }}
+        >
+          <option value="4">{labels.weeks4}</option>
+          <option value="8">{labels.weeks8}</option>
+          <option value="12">{labels.weeks12}</option>
+          <option value="custom">{labels.custom}</option>
+        </select>
+      </label>
+      {mode === "custom" && (
+        <form
+          className="flex flex-wrap items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            go({ range: "custom", from: custom.from, to: custom.to });
+          }}
+        >
+          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+            {labels.from}
+            <input
+              type="date"
+              required
+              min={min}
+              max={custom.to || max}
+              value={custom.from}
+              onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))}
+              className={select}
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+            {labels.to}
+            <input
+              type="date"
+              required
+              min={custom.from || min}
+              max={max}
+              value={custom.to}
+              onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))}
+              className={select}
+            />
+          </label>
+          <Button type="submit" size="sm" variant="outline" disabled={pending}>
+            {labels.apply}
+          </Button>
+        </form>
+      )}
+      <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+        {labels.branch}
+        <select className={select} value={branch} onChange={(e) => go({ branch: e.target.value })}>
+          <option value="all">{labels.allBranches}</option>
+          {branches.map((b) => (
+            <option key={b.id} value={b.id}>
+              {b.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {pending && <Loader2 className="mb-2 size-4 animate-spin text-muted-foreground" aria-hidden />}
+    </div>
+  );
+}
