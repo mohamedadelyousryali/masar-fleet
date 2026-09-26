@@ -336,14 +336,16 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
 
       const progress = { len: 0 };
       const render = () => {
-        if (!line || !car) return;
+        // Nothing to draw until build() has made the path (it can run first,
+        // e.g. on a scroll event during load); an empty path throws.
+        if (!line || !car || !total) return;
         line.style.strokeDashoffset = `${total - progress.len}`;
         const p = line.getPointAtLength(progress.len);
         car.setAttribute("transform", `translate(${p.x} ${p.y})`);
         wpLens.forEach((w) => w.el.classList.toggle("is-reached", progress.len >= w.len - 2));
       };
       const target = () => {
-        if (!root.current) return 0;
+        if (!root.current || !samples.length) return 0;
         const top = root.current.getBoundingClientRect().top;
         return reduced ? total : lengthAtY(-top + window.innerHeight * 0.55);
       };
