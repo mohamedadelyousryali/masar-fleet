@@ -4,8 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarCheck, MessageSquare, TriangleAlert, User } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LinkPending } from "@/components/layout/link-pending";
 
-// Thumb-reachable tabs. "Report" is always one tap away and always red.
+// Thumb-reachable tabs. "Report" is always one tap away and always red; the
+// active tab gets a filled pill so it still stands out when it's "Report".
 export function BottomNav({ lang, labels }: { lang: string; labels: { today: string; report: string; messages: string; me: string } }) {
   const path = usePathname();
   const base = `/${lang}/driver`;
@@ -23,14 +25,20 @@ export function BottomNav({ lang, labels }: { lang: string; labels: { today: str
           <Link
             key={href}
             href={href}
+            aria-current={active ? "page" : undefined}
             className={cn(
-              "flex flex-col items-center gap-1 py-2.5 text-xs",
-              active ? "text-primary" : "text-muted-foreground",
+              "flex flex-col items-center gap-1 py-2 text-sm",
+              active ? "font-semibold text-primary" : "text-muted-foreground",
               danger && "text-status-danger"
             )}
           >
-            <Icon className={cn("size-6", danger && "fill-status-danger/15")} />
-            {label}
+            <span className={cn("grid h-8 w-14 place-items-center rounded-full", active && (danger ? "bg-status-danger/15" : "bg-primary/12"))}>
+              <Icon className={cn("size-6", danger && "fill-status-danger/15")} />
+            </span>
+            <span className="flex items-center gap-1">
+              {label}
+              <LinkPending />
+            </span>
           </Link>
         );
       })}

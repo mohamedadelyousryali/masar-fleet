@@ -83,7 +83,9 @@
     "documents": "Documents",
     "unassigned": "Unassigned",
     "km": "km",
-    "allValid": "All valid"
+    "allValid": "All valid",
+    "searchHint": "Plate, model or driver",
+    "docs": "Documents"
   },
   "drivers": {
     "title": "Drivers",
@@ -452,7 +454,11 @@
       "over_tank": "Filled {l} L into a {t} L tank",
       "location_mismatch": "Vehicle was {km} km from the station",
       "high_consumption": "Using {pct}% more fuel than normal"
-    }
+    },
+    "searchHint": "Plate or station",
+    "gpsFilter": "Location",
+    "gpsMismatch": "Away from station",
+    "branch": "Branch"
   },
   "verdict": {
     "fraud": "Likely fraud",
@@ -581,7 +587,9 @@
     "window": "Window",
     "status": "Status",
     "pod": "Proof of delivery",
-    "unassigned": "Unassigned"
+    "unassigned": "Unassigned",
+    "searchHint": "Trip no., customer, plate or driver",
+    "branch": "Branch"
   },
   "messages": {
     "title": "Messages",
@@ -631,5 +639,15 @@
     "ruh": "Riyadh",
     "jed": "Jeddah",
     "dmm": "Dammam"
+  },
+  "list": {
+    "search": "Search",
+    "all": "All",
+    "prev": "Previous",
+    "next": "Next",
+    "clear": "Clear",
+    "noResults": "Nothing matches these filters.",
+    "showing": "{from}–{to} of {total}",
+    "pageOf": "Page {page} of {pages}"
   }
 }

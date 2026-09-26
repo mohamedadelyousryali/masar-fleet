@@ -13,14 +13,42 @@ import { StatusBadge, expiryTone, vehicleStatusTone } from "@/components/fleet/s
 import { listVehicles } from "@/db/queries/fleet";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatDate, formatHijri, formatNumber } from "@/lib/format";
+import { ListShell } from "@/components/fleet/list-shell";
+import { listText } from "@/components/fleet/list-labels";
+import { matches, paginate, param, plateSearchText } from "@/domain/list/query";
 
-export default async function VehiclesPage() {
-  const [t, locale, vehicles] = await Promise.all([getDictionary(), getLocale(), listVehicles()]);
+const STATUSES = ["active", "in_maintenance", "blocked", "out_of_service"] as const;
+const DOCS = ["expired", "expiring", "valid"] as const;
+
+export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/vehicles">) {
+  const [t, locale, all, sp] = await Promise.all([getDictionary(), getLocale(), listVehicles(), searchParams]);
   const tv = t.vehicles;
+
+  const q = param(sp, "q");
+  const status = param(sp, "status");
+  const branch = param(sp, "branch");
+  const docs = param(sp, "docs");
+  const filtered = all.filter((v) => {
+    if (status && v.status !== status) return false;
+    if (branch && v.branchId !== branch) return false;
+    // "Valid" means no document needs attention (the worst one is fine or there is none).
+    if (docs && (v.worstDoc?.status ?? "valid") !== docs) return false;
+    return matches(q, v.make, v.model, `${v.make} ${v.model}`, v.driver?.nameAr, v.driver?.nameEn, ...plateSearchText(v.plateLetters, v.plateNumber));
+  });
+  const p = paginate(filtered, param(sp, "page"));
+  const vehicles = p.rows;
 
   return (
     <>
-      <PageHeader title={tv.title} description={fill(tv.count, { count: formatNumber(vehicles.length, locale) })} />
+      <PageHeader title={tv.title} description={fill(tv.count, { count: formatNumber(all.length, locale) })} />
+      <ListShell
+        {...listText(t, locale, p, tv.searchHint)}
+        filters={[
+          { key: "status", label: tv.status, options: STATUSES.map((st) => ({ value: st, label: t.vehicleStatus[st] })) },
+          { key: "branch", label: tv.branch, options: Object.entries(t.branchNames).map(([value, label]) => ({ value, label })) },
+          { key: "docs", label: tv.docs, options: DOCS.map((d) => ({ value: d, label: t.expiry[d] })) },
+        ]}
+      >
       <div className="overflow-hidden rounded-xl border bg-card">
         <Table>
           <TableHeader>
@@ -86,6 +114,7 @@ export default async function VehiclesPage() {
           </TableBody>
         </Table>
       </div>
+      </ListShell>
     </>
   );
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { and, desc, eq, gt, gte, inArray, isNull, or } from "drizzle-orm";
 import { db } from "../client";
 import * as s from "../schema";
@@ -303,7 +304,11 @@ export async function getThread(driverId: string) {
 
 // ---------- driver app ----------
 
-export async function getDriverHome(driverId: string, now = new Date()) {
+// The driver layout and each driver page both need this; cache() runs it
+// once per request.
+export const getDriverHome = cache((driverId: string) => loadDriverHome(driverId));
+
+async function loadDriverHome(driverId: string, now = new Date()) {
   const [assignment] = await db
     .select()
     .from(s.driverAssignments)

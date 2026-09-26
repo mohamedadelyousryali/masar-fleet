@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/sidebar";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/config";
+import { LinkPending } from "./link-pending";
 
 type NavKey = keyof Dictionary["nav"];
 type NavItem = { key: NavKey; href: string; icon: LucideIcon };
@@ -128,6 +129,7 @@ export function OfficeSidebar({
                     >
                       <Icon />
                       <span>{labels[key]}</span>
+                      <LinkPending className="group-data-[collapsible=icon]:hidden" />
                       {key in counts && counts[key as keyof typeof counts] > 0 && (
                         <span className="ms-auto rounded-full bg-status-danger px-1.5 text-[11px] leading-5 font-medium text-white tabular-nums group-data-[collapsible=icon]:hidden">
                           {new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en").format(counts[key as keyof typeof counts])}

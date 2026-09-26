@@ -7,11 +7,26 @@ import { listFuel } from "@/db/queries/ops";
 import { LOCATION_TOLERANCE_M } from "@/domain/fuel/anomaly";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatAgo, formatDate, formatNumber, formatTime } from "@/lib/format";
+import { ListShell } from "@/components/fleet/list-shell";
+import { listText } from "@/components/fleet/list-labels";
+import { matches, paginate, param, plateSearchText } from "@/domain/list/query";
 
-export default async function FuelPage() {
-  const [t, locale, data] = await Promise.all([getDictionary(), getLocale(), listFuel()]);
+export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel">) {
+  const [t, locale, data, sp] = await Promise.all([getDictionary(), getLocale(), listFuel(), searchParams]);
   const tf = t.fuel;
   const n = (x: number) => formatNumber(x, locale);
+
+  // The KPIs add up all 7 days; the table below is what the filters narrow.
+  // "Away from station" is the fuel controller's first check for fraud.
+  const q = param(sp, "q");
+  const gps = param(sp, "gps");
+  const branch = param(sp, "branch");
+  const filtered = data.transactions.filter((r) => {
+    if (gps === "far" && r.distanceM <= LOCATION_TOLERANCE_M) return false;
+    if (branch && r.vehicle.branchId !== branch) return false;
+    return matches(q, r.stationNameAr, r.stationNameEn, ...plateSearchText(r.vehicle.plateLetters, r.vehicle.plateNumber));
+  });
+  const p = paginate(filtered, param(sp, "page"));
 
   return (
     <>
@@ -50,12 +65,17 @@ export default async function FuelPage() {
         </Card>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            {tf.transactions} · {tf.last7}
-          </CardTitle>
-        </CardHeader>
+      <h2 className="mb-3 font-semibold">
+        {tf.transactions} · {tf.last7}
+      </h2>
+      <ListShell
+        {...listText(t, locale, p, tf.searchHint)}
+        filters={[
+          { key: "gps", label: tf.gpsFilter, options: [{ value: "far", label: tf.gpsMismatch }] },
+          { key: "branch", label: tf.branch, options: Object.entries(t.branchNames).map(([value, label]) => ({ value, label })) },
+        ]}
+      >
+      <Card className="py-0">
         <CardContent className="overflow-x-auto p-0">
           <table className="w-full text-sm">
             <thead className="border-b text-muted-foreground">
@@ -69,7 +89,7 @@ export default async function FuelPage() {
               </tr>
             </thead>
             <tbody className="divide-y">
-              {data.transactions.slice(0, 120).map((r) => (
+              {p.rows.map((r) => (
                 <tr key={r.id} className="[&>td]:px-4 [&>td]:py-2">
                   <td className="whitespace-nowrap">
                     {formatDate(r.at, locale)} <span className="text-muted-foreground">{formatTime(r.at, locale)}</span>
@@ -95,6 +115,7 @@ export default async function FuelPage() {
           </table>
         </CardContent>
       </Card>
+      </ListShell>
     </>
   );
 }

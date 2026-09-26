@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
@@ -12,19 +13,21 @@ import { drivers, users } from "@/db/schema";
 export const SESSION_COOKIE = "masar_user";
 export const DRIVER_COOKIE = "masar_driver";
 
-export async function getCurrentUser() {
+// cache(): the layout and the page both ask who's signed in; one query per
+// request is enough.
+export const getCurrentUser = cache(async () => {
   const id = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!id) return null;
   const [user] = await db.select().from(users).where(eq(users.id, id));
   return user ?? null;
-}
+});
 
-export async function getCurrentDriver() {
+export const getCurrentDriver = cache(async () => {
   const id = (await cookies()).get(DRIVER_COOKIE)?.value;
   if (!id) return null;
   const [driver] = await db.select().from(drivers).where(eq(drivers.id, id));
   return driver ?? null;
-}
+});
 
 export async function requireUser() {
   const user = await getCurrentUser();
