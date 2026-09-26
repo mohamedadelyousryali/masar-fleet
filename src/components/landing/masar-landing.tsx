@@ -535,7 +535,7 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
             <div className="relative grid gap-4 sm:grid-cols-2 lg:block lg:h-[520px]">
               <div data-hub className="order-first mx-auto grid size-28 place-items-center rounded-3xl lp-grad-bg text-white shadow-2xl sm:col-span-2 lg:absolute lg:start-1/2 lg:top-1/2 lg:-translate-y-1/2 lg:ltr:-translate-x-1/2 lg:rtl:translate-x-1/2">
                 <div className="text-center">
-                  <LogoMark className="mx-auto size-10" />
+                  <Route className="mx-auto size-7" />
                   <div className="font-display mt-1.5 text-lg font-semibold">{t.modules.hub}</div>
                 </div>
               </div>
