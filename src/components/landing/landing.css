@@ -90,8 +90,8 @@
   .landing .rm-flow {
     animation: rm-flow linear infinite;
   }
-  .landing .lp-ring {
-    animation: lp-breathe 4s ease-in-out infinite;
+  .landing .lp-core-ring {
+    animation: lp-core 2.4s ease-out infinite;
   }
 }
 @keyframes rm-flow {
@@ -99,9 +99,13 @@
     stroke-dashoffset: -160;
   }
 }
-@keyframes lp-breathe {
-  50% {
-    opacity: 0.55;
-    transform: scale(1.03);
+@keyframes lp-core {
+  from {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.4);
+    opacity: 0;
   }
 }

@@ -129,8 +129,11 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
         const alerts = q("[data-alert]");
         const incident = q("[data-incident]")[0];
         if (stage && incident) {
+          const core = q("[data-core]")[0] ?? stage;
+          // The core drifts slowly, like a vehicle on the map.
+          gsap.to(core, { x: 18, y: -12, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
           const toCenter = (el: Element) => {
-            const s = stage.getBoundingClientRect();
+            const s = core.getBoundingClientRect();
             const r = el.getBoundingClientRect();
             return { x: s.left + s.width / 2 - (r.left + r.width / 2), y: s.top + s.height / 2 - (r.top + r.height / 2) };
           };
@@ -460,9 +463,14 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
           {/* Converging alerts → one incident */}
           <div data-hero className="relative">
             <div data-stage className="relative mx-auto aspect-[1/0.92] w-full max-w-[520px]">
-              <div className="absolute inset-[4%] rounded-[28%] border border-[var(--route)]/15" />
-              <div className="lp-ring absolute inset-[14%] rounded-[28%] border border-[var(--route)]/30 shadow-[0_0_60px_-10px_rgb(224_145_58/0.45),inset_0_0_60px_-20px_rgb(224_145_58/0.35)]" />
-              <div className="absolute inset-[26%] rounded-[28%] border border-[var(--route)]/20 bg-[var(--route)]/[0.03]" />
+              {/* The core: one point on the map that the alerts gather into. */}
+              <div data-core className="absolute start-1/2 top-1/2 -mt-3 -ms-3 grid size-6 place-items-center">
+                <span className="absolute size-40 rounded-full bg-[var(--route)]/20 blur-3xl" />
+                <span className="absolute size-16 rounded-full border border-[var(--route)]/40 lp-core-ring" />
+                <span className="absolute size-28 rounded-full border border-[var(--route)]/20 lp-core-ring [animation-delay:1.2s]" />
+                <span className="relative size-4 rounded-full bg-[var(--route)] shadow-[0_0_24px_6px_rgb(224_145_58/0.6)]" />
+                <span className="absolute size-1.5 rounded-full bg-[var(--sand)]" />
+              </div>
               {t.hero.alerts.map((a, i) => {
                 const Icon = ALERT_ICON[a.k as keyof typeof ALERT_ICON];
                 return (
