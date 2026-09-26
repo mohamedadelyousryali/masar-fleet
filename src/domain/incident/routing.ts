@@ -9,6 +9,10 @@ export const ALERT_DEFAULTS: Record<AlertType, { severity: Severity; owner: Role
   idle_too_long: { severity: "low", owner: "dispatcher" },
   tracker_offline: { severity: "medium", owner: "ops_manager" },
   driver_issue: { severity: "medium", owner: "maintenance" },
+  // Compliance problems stop a vehicle from working: high, and the ops
+  // manager owns them (Features.md §0 roles: compliance = ops manager).
+  document_expired: { severity: "high", owner: "ops_manager" },
+  wasl_not_transmitting: { severity: "high", owner: "ops_manager" },
 };
 
 // Minutes to acknowledge before the incident escalates (D7).

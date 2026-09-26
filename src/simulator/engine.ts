@@ -143,6 +143,9 @@ export type SimVehicle = {
   status: VehicleStatus;
   odometerKm: number;
   hasDriver: boolean;
+  // Demo control "cut WASL signal": the moment the tracker stopped reporting
+  // (epoch ms). Stored in the DB, passed in here, so this module stays pure.
+  silentSince?: number | null;
 };
 
 // A couple of devices are "offline" (a real everyday problem: unplugged
@@ -151,34 +154,49 @@ function isOfflineDevice(vehicleId: string) {
   return hash(vehicleId) % 19 === 7;
 }
 
+// When the tracker last reported, if it has gone quiet (null = reporting
+// normally). Offline devices have been silent for 25 or 12 minutes, so the
+// demo shows both a WASL problem (past the 15-min limit) and a warning.
+export function silentSinceFor(v: Pick<SimVehicle, "id" | "silentSince">, now: number): number | null {
+  if (v.silentSince != null && v.silentSince <= now) return v.silentSince;
+  if (!isOfflineDevice(v.id)) return null;
+  return now - (hash(v.id) % 2 === 0 ? 25 : 12) * 60_000;
+}
+
+function parked(v: SimVehicle, now: number): LiveState {
+  return {
+    vehicleId: v.id,
+    simulated: true,
+    fuelPct: fuelAt(v.id, now),
+    ...depotSpot(v.id, v.branchId),
+    speedKmh: 0,
+    heading: 0,
+    ignition: false,
+    odometerKm: v.odometerKm,
+    movement: "stopped",
+    phase: "parked",
+    destination: null,
+    lastUpdate: Math.floor(now / REPORT_EVERY_MS) * REPORT_EVERY_MS,
+  };
+}
+
 export function liveState(v: SimVehicle, now: number = Date.now()): LiveState {
-  const base = { vehicleId: v.id, simulated: true as const, fuelPct: fuelAt(v.id, now) };
-  const reportedAt = Math.floor(now / REPORT_EVERY_MS) * REPORT_EVERY_MS;
-
   // Not available, or nobody to drive it: it sits in the depot, engine off.
-  if (v.status !== "active" || !v.hasDriver) {
-    return {
-      ...base,
-      ...depotSpot(v.id, v.branchId),
-      speedKmh: 0,
-      heading: 0,
-      ignition: false,
-      odometerKm: v.odometerKm,
-      movement: "stopped",
-      phase: "parked",
-      destination: null,
-      lastUpdate: reportedAt,
-    };
-  }
+  const idle = v.status !== "active" || !v.hasDriver;
 
-  // Offline devices: the last report we got was 25 minutes ago, so we show
-  // that position and time. The UI must never pretend it's live.
-  if (isOfflineDevice(v.id)) {
-    const frozen = runLoop(v, now - 25 * 60_000);
+  // A silent tracker: we show the last position and time we got. The UI
+  // must never pretend it's live. This holds whatever the vehicle's
+  // availability, so blocking a vehicle doesn't "fix" its tracker.
+  const silentAt = silentSinceFor(v, now);
+  if (silentAt !== null) {
+    // A vehicle blocked *because* it went quiet was out working: freeze it where it was.
+    const wasWorking = (v.status === "active" || v.status === "blocked") && v.hasDriver;
+    const frozen = wasWorking ? runLoop(v, silentAt) : parked(v, silentAt);
+    if (now - silentAt < OFFLINE_AFTER_MS) return frozen;
     return { ...frozen, movement: "offline", speedKmh: 0 };
   }
 
-  return runLoop(v, now);
+  return idle ? parked(v, now) : runLoop(v, now);
 }
 
 function runLoop(v: SimVehicle, now: number): LiveState {

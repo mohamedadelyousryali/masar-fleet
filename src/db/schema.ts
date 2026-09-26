@@ -138,6 +138,10 @@ export const documents = pgTable("documents", {
   driverId: text("driver_id").references(() => drivers.id),
   number: text("number").notNull(),
   expiresAt: date("expires_at", { mode: "date" }).notNull(),
+  // P5 renewal workflow: expiring → renewal started → renewed (Features.md §8).
+  renewalStartedAt: timestamp("renewal_started_at", { withTimezone: true }),
+  renewedAt: timestamp("renewed_at", { withTimezone: true }),
+  previousExpiresAt: date("previous_expires_at", { mode: "date" }),
 }, (t) => [index("documents_vehicle_idx").on(t.vehicleId), index("documents_driver_idx").on(t.driverId)]).enableRLS();
 
 // =====================================================================
@@ -154,6 +158,9 @@ export const alertTypeEnum = pgEnum("alert_type", [
   "idle_too_long",
   "tracker_offline",
   "driver_issue",
+  // P5 compliance: both block the vehicle from dispatch (D6).
+  "document_expired",
+  "wasl_not_transmitting",
 ]);
 
 // Incident lifecycle (D7).
