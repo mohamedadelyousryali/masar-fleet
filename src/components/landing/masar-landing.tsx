@@ -32,7 +32,6 @@ import type { Language } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
 import type { LandingCopy } from "@/i18n/landing";
 import { Logo, LogoMark } from "@/components/brand/logo";
-import { RouteMap } from "./route-map";
 import { HeroJourney } from "./hero-journey";
 import { DispatchCard, EvidenceCard, FuelCard, GroupedCard, MessageCard, ResolvedCard } from "./story-cards";
 import "./landing.css";
@@ -113,12 +112,6 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
         gsap
           .timeline({ defaults: { ease: "power3.out" } })
           .fromTo(q("[data-hero]"), { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.09 });
-
-        gsap.to(q("[data-hero-map]"), {
-          yPercent: 12,
-          ease: "none",
-          scrollTrigger: { trigger: q("[data-section='hero']")[0], start: "top top", end: "bottom top", scrub: true },
-        });
 
         // ——— Generic reveals.
         ScrollTrigger.batch(q("[data-reveal]"), {
@@ -377,17 +370,12 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
 
       {/* 01 · Hero */}
       <section data-section="hero" className="t-dark relative overflow-hidden pt-28 pb-24 sm:pt-36 sm:pb-32">
-        <div data-hero-map className="absolute inset-0 opacity-45">
-          <RouteMap className="h-full w-full rtl:-scale-x-100" />
-        </div>
-        {/* Keep the text side calm: the map fades out under the copy. */}
-        <div className="pointer-events-none absolute inset-0 bg-[var(--bg)]/70 lg:bg-transparent lg:from-[var(--bg)] lg:via-[var(--bg)]/75 lg:to-transparent lg:ltr:bg-gradient-to-r lg:rtl:bg-gradient-to-l" />
         {/* Soft light from the brand gradient. */}
         <div className="pointer-events-none absolute -top-48 end-[8%] size-[560px] rounded-full bg-[var(--aqua)]/20 blur-[120px]" />
         <div className="pointer-events-none absolute -bottom-40 start-[10%] size-[480px] rounded-full bg-[var(--cyan)]/15 blur-[120px]" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[var(--bg)] to-transparent" />
-        <Container>
-          <div className="max-w-3xl">
+        <Container className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
+          <div>
             <div data-hero className="relative mb-7 flex items-center gap-3">
               <span data-wp className="absolute -start-[42px] grid size-7 place-items-center rounded-full border border-[var(--route)] bg-[var(--bg)] font-mono text-[10px] font-semibold text-[var(--route)] sm:-start-[58px]">
                 01
@@ -420,7 +408,7 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
           </div>
 
           {/* The journey: one road, one truck, every step to "resolved". */}
-          <div data-hero className="mt-14 lg:mt-10">
+          <div data-hero className="lg:-my-16">
             <HeroJourney stops={t.hero.journey} rtl={locale === "ar"} />
           </div>
         </Container>

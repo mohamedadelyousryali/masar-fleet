@@ -102,16 +102,8 @@
 
 /* Hero: routes flow, the ring around the stage breathes. */
 @media (prefers-reduced-motion: no-preference) {
-  .landing .rm-flow {
-    animation: rm-flow linear infinite;
-  }
   .landing .lp-core-ring {
     animation: lp-core 2.4s ease-out infinite;
-  }
-}
-@keyframes rm-flow {
-  to {
-    stroke-dashoffset: -160;
   }
 }
 @keyframes lp-core {
