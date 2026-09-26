@@ -2,12 +2,15 @@ import { Route } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // The one Masar mark, used everywhere: office app, demo picker, landing.
-// A route glyph in a rounded square, in the brand primary (teal).
+// A route glyph in a rounded square filled with the brand gradient
+// (the logo teal → aqua → cyan).
+const BRAND_GRADIENT = "linear-gradient(135deg, #00655c 0%, #0f9d8f 50%, #0ea5c6 100%)";
 export function LogoMark({ className }: { className?: string }) {
   return (
     <span
       aria-hidden
-      className={cn("grid size-8 shrink-0 place-items-center rounded-[28%] bg-primary text-primary-foreground", className)}
+      className={cn("grid size-8 shrink-0 place-items-center rounded-[28%] text-white", className)}
+      style={{ background: BRAND_GRADIENT }}
     >
       <Route className="size-[55%]" />
     </span>

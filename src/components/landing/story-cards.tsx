@@ -23,13 +23,13 @@ export function FuelCard({ c }: { c: Cards["fuel"] }) {
           return (
             <div key={i} className="relative flex-1">
               {last && (
-                <span className="absolute -top-8 left-1/2 -translate-x-1/2 rounded-full bg-[var(--route)] px-2 py-0.5 text-xs font-semibold text-white">
+                <span className="absolute -top-8 left-1/2 -translate-x-1/2 rounded-full lp-grad-bg px-2 py-0.5 text-xs font-semibold text-white">
                   +42%
                 </span>
               )}
               <div
                 data-bar
-                className={`w-full origin-bottom rounded-md ${last ? "bg-[var(--route)]" : "bg-[var(--fg)]/15"}`}
+                className={`w-full origin-bottom rounded-md ${last ? "lp-grad-bg" : "bg-[var(--fg)]/15"}`}
                 style={{ height: `${(v / 46) * 150}px` }}
               />
             </div>
@@ -54,7 +54,7 @@ export function GroupedCard({ c, incidentId }: { c: Cards["grouped"]; incidentId
       <div className="mt-5 space-y-2.5">
         {[c.a, c.b].map((t, i) => (
           <div key={t} data-merge={i} className="flex items-center gap-3 rounded-xl bg-[var(--fg)]/5 px-3.5 py-3">
-            <span className="grid size-8 place-items-center rounded-lg bg-[var(--route)]/15 text-[var(--route)]">
+            <span className="lp-icon size-8 rounded-lg">
               {i === 0 ? <Fuel className="size-4" /> : <CircleAlert className="size-4" />}
             </span>
             <span className="text-sm font-medium">{t}</span>
@@ -62,7 +62,7 @@ export function GroupedCard({ c, incidentId }: { c: Cards["grouped"]; incidentId
         ))}
       </div>
       <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-[var(--fg)]/10">
-        <div data-fill className="h-full w-2/3 ltr:origin-left rtl:origin-right rounded-full bg-[var(--route)]" />
+        <div data-fill className="h-full w-2/3 ltr:origin-left rtl:origin-right rounded-full lp-grad-bg" />
       </div>
     </div>
   );
@@ -86,7 +86,7 @@ export function EvidenceCard({ c }: { c: Cards["evidence"] }) {
       </div>
       <div className="mt-4 flex items-center justify-between gap-3">
         <span className="rounded-full bg-[var(--fg)]/8 px-3 py-1.5 text-sm font-semibold">{c.verdict}</span>
-        <span className="flex items-center gap-1.5 rounded-lg bg-[var(--route)] px-3 py-2 text-sm font-semibold text-white">
+        <span className="flex items-center gap-1.5 rounded-lg lp-grad-bg px-3 py-2 text-sm font-semibold text-white">
           <Wrench className="size-4" /> {c.action}
         </span>
       </div>
@@ -124,14 +124,14 @@ export function MessageCard({ c }: { c: Cards["message"] }) {
     <div className={`${card} mx-auto max-w-xs`}>
       <div className="text-xs text-[var(--muted)]">{c.from}</div>
       <div className="mt-4 flex items-start gap-3" dir="rtl">
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--route)] text-white">
+        <span className="lp-icon size-12 shrink-0 rounded-2xl">
           <Wrench className="size-6" />
         </span>
         <p lang="ur" className="text-lg leading-loose font-semibold">{text}</p>
       </div>
       <div className="mt-5 flex gap-2">
         <span className="grid size-11 place-items-center rounded-xl bg-[var(--fg)]/8"><Volume2 className="size-5" /></span>
-        <span data-ack className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--brand)] text-sm font-semibold text-white">
+        <span data-ack className="flex flex-1 items-center justify-center gap-2 rounded-xl lp-grad-bg text-sm font-semibold text-white">
           <Check className="size-4" /> {c.ack}
         </span>
       </div>
@@ -143,7 +143,7 @@ export function ResolvedCard({ c, incidentId }: { c: Cards["resolved"]; incident
   return (
     <div className={card}>
       <div className="flex items-center gap-3">
-        <span data-check className="grid size-12 place-items-center rounded-full bg-[var(--brand)] text-white">
+        <span data-check className="lp-icon size-12 rounded-full">
           <CircleCheck className="size-6" />
         </span>
         <div>
@@ -163,7 +163,7 @@ export function ResolvedCard({ c, incidentId }: { c: Cards["resolved"]; incident
       </div>
       <div className="mt-5 flex items-center gap-1.5">
         {Array.from({ length: 6 }, (_, i) => (
-          <span key={i} className="h-1.5 flex-1 rounded-full bg-[var(--brand)]" />
+          <span key={i} className="h-1.5 flex-1 rounded-full lp-grad-bg" />
         ))}
       </div>
     </div>

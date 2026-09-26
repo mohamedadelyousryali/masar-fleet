@@ -64,7 +64,8 @@
   transition: background-color 0.4s, box-shadow 0.4s, color 0.4s;
 }
 .landing [data-wp].is-reached {
-  background: var(--route);
+  background: var(--grad);
+  border-color: transparent;
   color: #fff;
   box-shadow: 0 0 0 6px rgb(13 148 136 / 0.18);
 }
@@ -79,7 +80,7 @@
   }
 }
 .landing [data-step].is-active [data-step-dot] {
-  background: var(--route);
+  background: var(--grad);
   box-shadow: 0 0 0 6px rgb(13 148 136 / 0.18);
 }
 
@@ -114,5 +115,37 @@
   to {
     transform: scale(1.4);
     opacity: 0;
+  }
+}
+
+/* Soft brand light behind a section (replaces the dot field). Position the
+   two glows per section with --ax/--ay and --bx/--by. */
+.landing .lp-glows {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(620px 420px at var(--ax, 85%) var(--ay, 10%), rgb(20 184 166 / 0.14), transparent 70%),
+    radial-gradient(540px 380px at var(--bx, 10%) var(--by, 90%), rgb(14 165 198 / 0.1), transparent 70%);
+}
+
+/* Icon tile in the brand gradient. */
+.landing .lp-icon {
+  display: grid;
+  place-items: center;
+  background: var(--grad);
+  color: #fff;
+  box-shadow: 0 8px 20px -8px rgb(13 148 136 / 0.45);
+}
+
+/* Dashes flowing along a line (modules hub). */
+@media (prefers-reduced-motion: no-preference) {
+  .landing .lp-flow {
+    animation: lp-flow 1.6s linear infinite;
+  }
+}
+@keyframes lp-flow {
+  to {
+    stroke-dashoffset: -28;
   }
 }
