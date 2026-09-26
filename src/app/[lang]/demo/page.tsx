@@ -4,7 +4,7 @@ import { ArrowUpRight, Languages } from "lucide-react";
 import { db } from "@/db/client";
 import { users } from "@/db/schema";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
-import { loginAs } from "../actions";
+import { demoSignInAction } from "@/server/auth-actions";
 import { ensureSeeded } from "@/server/bootstrap";
 
 // The order a visitor should explore in: the hero scenario starts with ops.
@@ -53,7 +53,7 @@ export default async function DemoPicker() {
         <p className="mt-1 text-sm text-muted-foreground">{t.landing.pickRoleHint}</p>
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {demoUsers.map((u) => (
-            <form key={u.id} action={loginAs.bind(null, u.id, locale)}>
+            <form key={u.id} action={demoSignInAction.bind(null, u.id, locale)}>
               <button
                 type="submit"
                 className="group flex w-full items-start justify-between gap-4 rounded-xl border bg-card p-4 text-start transition hover:border-primary/50 hover:shadow-sm"

@@ -45,7 +45,7 @@
     "analyze": "Analyze",
     "reports": "Reports",
     "settings": "Settings",
-    "logout": "Switch role",
+    "logout": "Sign out",
     "language": "العربية"
   },
   "comingSoon": {
@@ -649,5 +649,36 @@
     "noResults": "Nothing matches these filters.",
     "showing": "{from}–{to} of {total}",
     "pageOf": "Page {page} of {pages}"
+  },
+  "auth": {
+    "title": "Sign in",
+    "subtitle": "Use your work email and password.",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "forgot": "Forgot password?",
+    "orDemo": "No account? Try the demo",
+    "demoAccounts": "Demo accounts",
+    "demoAccountsHint": "Every demo account uses the same password:",
+    "errors": {
+      "missing": "Enter your email and password.",
+      "invalid": "Wrong email or password.",
+      "short": "Use at least 8 characters.",
+      "mismatch": "The two passwords don't match.",
+      "expired": "This link has expired or was already used. Ask for a new one."
+    },
+    "resetDone": "Password changed. Sign in with the new one.",
+    "forgotTitle": "Reset your password",
+    "forgotSubtitle": "Enter your email and we'll send you a link to choose a new password.",
+    "sendLink": "Send link",
+    "linkSent": "If that email has an account, a link is on its way. It works once and expires in 30 minutes.",
+    "demoNoEmail": "This demo doesn't send real emails.",
+    "backToSignIn": "Back to sign in",
+    "resetTitle": "Choose a new password",
+    "newPassword": "New password",
+    "confirmPassword": "Repeat the new password",
+    "savePassword": "Save password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   }
 }

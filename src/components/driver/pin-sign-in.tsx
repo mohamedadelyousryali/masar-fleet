@@ -1,0 +1,90 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { Delete, Loader2, Phone } from "lucide-react";
+import { driverSignInAction } from "@/server/auth-actions";
+import { cn } from "@/lib/utils";
+
+type Labels = { phone: string; pin: string; signInButton: string; wrongPin: string; missingPin: string; deleteDigit: string };
+
+// Phone number, then the PIN on a big on-screen keypad: large targets, no
+// small keyboard, digits always in the same place whatever the language.
+export function PinSignIn({ lang, labels }: { lang: string; labels: Labels }) {
+  const [state, action, pending] = useActionState(driverSignInAction, undefined);
+  const [pin, setPin] = useState("");
+  // A wrong attempt clears the PIN so the next try starts fresh.
+  const [seen, setSeen] = useState(state);
+  if (state !== seen) {
+    setSeen(state);
+    setPin("");
+  }
+  const error = state?.error === "invalid" ? labels.wrongPin : state?.error ? labels.missingPin : null;
+  const press = (d: string) => setPin((p) => (p.length < 4 ? p + d : p));
+
+  return (
+    <form action={action} className="flex flex-col gap-5">
+      <input type="hidden" name="lang" value={lang} />
+      <input type="hidden" name="pin" value={pin} />
+      <label className="flex flex-col gap-2">
+        <span className="font-medium">{labels.phone}</span>
+        <span className="relative">
+          <Phone className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+          <input
+            key={state?.phone ?? ""}
+            defaultValue={state?.phone}
+            name="phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            dir="ltr"
+            placeholder="05x xxx xxxx"
+            className="h-14 w-full rounded-2xl border bg-background ps-11 pe-3 text-start text-lg tracking-wide"
+          />
+        </span>
+      </label>
+
+      <div>
+        <p className="mb-2 font-medium">{labels.pin}</p>
+        <div className="mb-3 flex justify-center gap-3" aria-live="polite" aria-label={`${pin.length}/4`}>
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className={cn("size-4 rounded-full border-2 border-primary", i < pin.length && "bg-primary")} />
+          ))}
+        </div>
+        {/* Always laid out like a phone keypad, left to right. */}
+        <div dir="ltr" className="grid grid-cols-3 gap-2">
+          {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
+            <button key={d} type="button" onClick={() => press(d)} className="h-14 rounded-2xl border bg-card text-2xl font-semibold active:bg-muted">
+              {d}
+            </button>
+          ))}
+          <span />
+          <button type="button" onClick={() => press("0")} className="h-14 rounded-2xl border bg-card text-2xl font-semibold active:bg-muted">
+            0
+          </button>
+          <button
+            type="button"
+            onClick={() => setPin((p) => p.slice(0, -1))}
+            aria-label={labels.deleteDigit}
+            className="grid h-14 place-items-center rounded-2xl text-muted-foreground active:bg-muted"
+          >
+            <Delete className="size-6" />
+          </button>
+        </div>
+      </div>
+
+      {error && (
+        <p role="alert" className="rounded-2xl bg-status-danger/10 px-4 py-3 text-status-danger">
+          {error}
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={pending || pin.length !== 4}
+        className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground disabled:opacity-50"
+      >
+        {pending && <Loader2 className="size-5 animate-spin" />}
+        {labels.signInButton}
+      </button>
+    </form>
+  );
+}

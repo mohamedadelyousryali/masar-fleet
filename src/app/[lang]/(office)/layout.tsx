@@ -8,12 +8,12 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 import { sidebarCounts } from "@/db/queries/ops";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";
-import { logout } from "../actions";
+import { signOutAction } from "@/server/auth-actions";
 
 export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">) {
   const [t, locale, user, counts] = await Promise.all([getDictionary(), getLocale(), getCurrentUser(), sidebarCounts()]);
-  // No demo role picked yet → back to the landing page to pick one.
-  if (!user) redirect(`/${locale}`);
+  // Not signed in → the sign-in page (which also offers the demo).
+  if (!user) redirect(`/${locale}/login`);
 
   return (
     <SidebarProvider>
@@ -24,7 +24,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
         userName={locale === "ar" ? user.nameAr : user.nameEn}
         roleLabel={t.roles[user.role]}
         counts={counts}
-        onLogout={logout.bind(null, locale)}
+        onLogout={signOutAction.bind(null, locale)}
       />
       {/* min-w-0: let wide tables scroll inside their card instead of stretching the page */}
       <SidebarInset className="min-w-0">

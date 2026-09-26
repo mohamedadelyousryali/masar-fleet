@@ -1,14 +1,12 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
-import { isDriverLocale } from "@/i18n/config";
 import type { TemplateKey } from "@/domain/messages/templates";
-import { DRIVER_COOKIE, requireDriver, requireUser } from "@/lib/session";
+import { requireDriver, requireUser } from "@/lib/session";
 import { addEvent, newId, transitionIncident } from "./incidents";
 import {
   acknowledgeMessage,
@@ -169,19 +167,6 @@ export async function resetDemoAction(locale: string) {
 }
 
 // ---------- driver app ----------
-
-export async function driverLoginAction(driverId: string, lang: string) {
-  (await cookies()).set(DRIVER_COOKIE, driverId, { httpOnly: true, sameSite: "lax", path: "/" });
-  const [driver] = await db.select().from(s.drivers).where(eq(s.drivers.id, driverId));
-  // The app opens in the driver's own language, whatever the URL said.
-  const target = driver && isDriverLocale(driver.language) ? driver.language : isDriverLocale(lang) ? lang : "ar";
-  redirect(`/${target}/driver`);
-}
-
-export async function driverLogoutAction(lang: string) {
-  (await cookies()).delete(DRIVER_COOKIE);
-  redirect(`/${lang}/driver/login`);
-}
 
 export async function driverAckAction(messageId: string) {
   const driver = await requireDriver();

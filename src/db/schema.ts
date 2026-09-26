@@ -82,7 +82,23 @@ export const users = pgTable("users", {
   role: roleEnum("role").notNull(),
   // null = sees all branches
   branchId: text("branch_id").references(() => branches.id),
+  // Sign-in: email + a scrypt hash of the password (src/lib/auth/secret.ts).
+  // Never the password itself.
+  email: text("email").unique(),
+  passwordHash: text("password_hash"),
 }).enableRLS();
+
+// "Forgot password": a one-time link. Only a hash of the token is stored, so
+// a database leak doesn't hand out working links.
+export const passwordResets = pgTable("password_resets", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id),
+  tokenHash: text("token_hash").notNull().unique(),
+  expiresAt: timestamp("expires_at").notNull(),
+  usedAt: timestamp("used_at"),
+}, (t) => [index("password_resets_user_idx").on(t.userId)]).enableRLS();
 
 export const vehicles = pgTable("vehicles", {
   id: text("id").primaryKey(),
@@ -116,6 +132,9 @@ export const drivers = pgTable("drivers", {
   language: languageEnum("language").notNull(),
   status: driverStatusEnum("status").notNull().default("off_duty"),
   score: integer("score").notNull(), // 0–100 driving behaviour score
+  // Driver sign-in: phone number + a 4-digit PIN the admin hands out
+  // (SMS codes would need a paid SMS provider). Stored as a scrypt hash.
+  pinHash: text("pin_hash"),
 }).enableRLS();
 
 export const driverAssignments = pgTable("driver_assignments", {

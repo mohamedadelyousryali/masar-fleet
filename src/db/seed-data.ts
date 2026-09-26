@@ -91,12 +91,12 @@ const DRIVERS: [string, string, string, s.Driver["language"]][] = [
 
 // One demo login per role ("Log in as…" on the landing page).
 const USERS: s.User[] = [
-  { id: "u-admin", nameAr: "ريم السبيعي", nameEn: "Reem Al-Subaie", role: "admin", branchId: null },
-  { id: "u-ops", nameAr: "عمر الراشد", nameEn: "Omar Al-Rashed", role: "ops_manager", branchId: null },
-  { id: "u-dispatch", nameAr: "سارة المالكي", nameEn: "Sara Al-Malki", role: "dispatcher", branchId: "ruh" },
-  { id: "u-maint", nameAr: "حسن البلوي", nameEn: "Hassan Al-Balawi", role: "maintenance", branchId: "ruh" },
-  { id: "u-fuel", nameAr: "نورة الشهراني", nameEn: "Noura Al-Shahrani", role: "fuel_controller", branchId: null },
-  { id: "u-owner", nameAr: "فيصل الحمدان", nameEn: "Faisal Al-Hamdan", role: "owner", branchId: null },
+  { id: "u-admin", nameAr: "ريم السبيعي", nameEn: "Reem Al-Subaie", role: "admin", branchId: null, email: "admin@masar.demo", passwordHash: null },
+  { id: "u-ops", nameAr: "عمر الراشد", nameEn: "Omar Al-Rashed", role: "ops_manager", branchId: null, email: "ops@masar.demo", passwordHash: null },
+  { id: "u-dispatch", nameAr: "سارة المالكي", nameEn: "Sara Al-Malki", role: "dispatcher", branchId: "ruh", email: "dispatch@masar.demo", passwordHash: null },
+  { id: "u-maint", nameAr: "حسن البلوي", nameEn: "Hassan Al-Balawi", role: "maintenance", branchId: "ruh", email: "maintenance@masar.demo", passwordHash: null },
+  { id: "u-fuel", nameAr: "نورة الشهراني", nameEn: "Noura Al-Shahrani", role: "fuel_controller", branchId: null, email: "fuel@masar.demo", passwordHash: null },
+  { id: "u-owner", nameAr: "فيصل الحمدان", nameEn: "Faisal Al-Hamdan", role: "owner", branchId: null, email: "owner@masar.demo", passwordHash: null },
 ];
 
 
@@ -211,6 +211,7 @@ export function buildSeed(now: Date = new Date()) {
     language,
     status: rand() < 0.08 ? "on_leave" : rand() < 0.75 ? "on_duty" : "off_duty",
     score: int(58, 98),
+    pinHash: null, // filled in by ensureCredentials() (src/server/bootstrap.ts)
   }));
 
   for (const dr of drivers) {

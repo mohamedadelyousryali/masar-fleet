@@ -368,6 +368,9 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
             <Link href={`/${other}`} className="rounded-lg px-3 py-2 text-sm text-[var(--fg-nav)]/70 transition hover:text-[var(--fg-nav)]">
               {t.nav.language}
             </Link>
+            <Link href={`/${locale}/login`} className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-nav)] transition hover:bg-[var(--fg-nav)]/5">
+              {t.nav.signIn}
+            </Link>
             <Link href={demo} className="rounded-lg lp-grad-bg px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110">
               {t.nav.demo}
             </Link>

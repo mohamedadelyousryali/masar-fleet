@@ -1,0 +1,65 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { CircleCheck, FlaskConical } from "lucide-react";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { SignInForm } from "@/components/auth/sign-in-form";
+import { DEMO_PASSWORD } from "@/db/demo-credentials";
+import { getDictionary, getLocale } from "@/i18n/dictionary";
+import { ROLE_HOME } from "@/lib/auth/role-home";
+import { getCurrentUser } from "@/lib/session";
+
+const DEMO_EMAILS = ["ops", "dispatch", "maintenance", "fuel", "owner", "admin"].map((r) => `${r}@masar.demo`);
+
+export default async function SignInPage({ searchParams }: PageProps<"/[lang]/login">) {
+  const [t, locale, user, sp] = await Promise.all([getDictionary(), getLocale(), getCurrentUser(), searchParams]);
+  if (user) redirect(`/${locale}/${ROLE_HOME[user.role]}`);
+  const ta = t.auth;
+  const other = locale === "ar" ? "en" : "ar";
+
+  return (
+    <AuthShell locale={locale} appName={t.app.name} languageLabel={t.nav.language} switchHref={`/${other}/login`}>
+      <h1 className="text-2xl font-semibold tracking-tight">{ta.title}</h1>
+      <p className="mt-1 mb-6 text-sm text-muted-foreground">{ta.subtitle}</p>
+      {sp.reset === "1" && (
+        <p role="status" className="mb-4 flex items-center gap-2 rounded-lg bg-status-ok/10 px-3 py-2 text-sm text-status-ok">
+          <CircleCheck className="size-4 shrink-0" />
+          {ta.resetDone}
+        </p>
+      )}
+      <SignInForm
+        locale={locale}
+        labels={{
+          email: ta.email,
+          password: ta.password,
+          submit: ta.submit,
+          forgot: ta.forgot,
+          showPassword: ta.showPassword,
+          hidePassword: ta.hidePassword,
+          errors: ta.errors,
+        }}
+      />
+      <Link
+        href={`/${locale}/demo`}
+        className="mt-6 flex items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm font-medium hover:bg-muted"
+      >
+        <FlaskConical className="size-4" />
+        {ta.orDemo}
+      </Link>
+      {/* Portfolio demo: the test accounts are listed so a reviewer can try the real sign-in. */}
+      <details className="mt-4 rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+        <summary className="cursor-pointer font-medium">{ta.demoAccounts}</summary>
+        <p className="mt-2">
+          {ta.demoAccountsHint}{" "}
+          <code dir="ltr" className="rounded bg-background px-1">
+            {DEMO_PASSWORD}
+          </code>
+        </p>
+        <ul dir="ltr" className="mt-1 grid grid-cols-2 gap-x-3 font-mono">
+          {DEMO_EMAILS.map((e) => (
+            <li key={e}>{e}</li>
+          ))}
+        </ul>
+      </details>
+    </AuthShell>
+  );
+}

@@ -1,6 +1,6 @@
 import { getDriverHome } from "@/db/queries/ops";
 import { daysUntil } from "@/domain/compliance/expiry";
-import { driverLogoutAction } from "@/server/actions";
+import { driverSignOutAction } from "@/server/auth-actions";
 import { fill } from "@/i18n/fill";
 import { getRootLocale } from "@/i18n/dictionary";
 import { LANGUAGE_NAMES, driverDictionaries } from "@/i18n/driver-dictionary";
@@ -44,7 +44,7 @@ export default async function DriverMe() {
         <p className="rounded-xl border p-3">{LANGUAGE_NAMES[driver.language]}</p>
       </section>
 
-      <form action={driverLogoutAction.bind(null, lang)}>
+      <form action={driverSignOutAction.bind(null, lang)}>
         <button type="submit" className="h-12 w-full rounded-xl border text-muted-foreground">
           {t.logout}
         </button>

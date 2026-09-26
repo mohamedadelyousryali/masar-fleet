@@ -1,7 +1,9 @@
 import "server-only";
-import { sql } from "drizzle-orm";
+import { eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { branches } from "@/db/schema";
+import { branches, drivers, users } from "@/db/schema";
+import { DEMO_PASSWORD, DEMO_PIN } from "@/db/demo-credentials";
+import { hashSecret } from "@/lib/auth/secret";
 import { insertSeed } from "@/db/seed-insert";
 
 // First run on a fresh hosted database: build the demo company once.
@@ -28,4 +30,33 @@ export async function ensureSeeded() {
   } finally {
     await db.execute(sql`select pg_advisory_unlock(424242)`);
   }
+}
+
+// Sign-in details for the demo accounts. The hosted database was seeded before
+// sign-in existed, so this fills in whatever is missing (emails, password and
+// PIN hashes) once per server instance. On a fresh database it runs right
+// after the seed.
+const DEMO_EMAILS: Record<string, string> = {
+  "u-admin": "admin@masar.demo",
+  "u-ops": "ops@masar.demo",
+  "u-dispatch": "dispatch@masar.demo",
+  "u-maint": "maintenance@masar.demo",
+  "u-fuel": "fuel@masar.demo",
+  "u-owner": "owner@masar.demo",
+};
+let credentialsDone = false;
+
+export async function ensureCredentials() {
+  if (credentialsDone) return;
+  await ensureSeeded();
+  const noEmail = await db.select({ id: users.id }).from(users).where(isNull(users.email));
+  for (const u of noEmail) if (DEMO_EMAILS[u.id]) await db.update(users).set({ email: DEMO_EMAILS[u.id] }).where(eq(users.id, u.id));
+  const noPassword = await db.select({ id: users.id }).from(users).where(isNull(users.passwordHash));
+  if (noPassword.length) {
+    const hash = await hashSecret(DEMO_PASSWORD);
+    for (const u of noPassword) await db.update(users).set({ passwordHash: hash }).where(eq(users.id, u.id));
+  }
+  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(drivers).where(isNull(drivers.pinHash));
+  if (n > 0) await db.update(drivers).set({ pinHash: await hashSecret(DEMO_PIN) }).where(isNull(drivers.pinHash));
+  credentialsDone = true;
 }

@@ -6,7 +6,7 @@ import type { Locale } from "./config";
 // facts (sourced in Discovery.md) or come from our own demo scenario.
 
 const ar = {
-  nav: { story: "كيف يشتغل", modules: "الوحدات", driver: "تطبيق السائق", compliance: "الامتثال", faq: "أسئلة", demo: "جرّب الديمو", language: "English" },
+  nav: { story: "كيف يشتغل", modules: "الوحدات", driver: "تطبيق السائق", compliance: "الامتثال", faq: "أسئلة", demo: "جرّب الديمو", signIn: "تسجيل الدخول", language: "English" },
   hero: {
     eyebrow: "منصة عمليات الأساطيل · مصممة للسعودية",
     title: ["كل تنبيه في أسطولك،", "له مسار واضح."],
@@ -146,7 +146,7 @@ const ar = {
 export type LandingCopy = typeof ar;
 
 const en: LandingCopy = {
-  nav: { story: "How it works", modules: "Modules", driver: "Driver app", compliance: "Compliance", faq: "FAQ", demo: "Try the demo", language: "العربية" },
+  nav: { story: "How it works", modules: "Modules", driver: "Driver app", compliance: "Compliance", faq: "FAQ", demo: "Try the demo", signIn: "Sign in", language: "العربية" },
   hero: {
     eyebrow: "Fleet operations platform · built for Saudi Arabia",
     title: ["Every alert in your fleet,", "with a clear path."],
