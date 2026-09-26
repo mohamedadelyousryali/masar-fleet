@@ -420,9 +420,6 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
 
       {/* 01 · Hero */}
       <section data-section="hero" className="t-dark relative overflow-hidden pt-28 pb-24 sm:pt-36 sm:pb-32">
-        <div data-hero-map className="absolute inset-0">
-          <RouteMap className="h-full w-full rtl:-scale-x-100" />
-        </div>
         {/* Keep the text side calm: the map fades out under the copy. */}
         <div className="pointer-events-none absolute inset-0 bg-[var(--bg)]/70 lg:bg-transparent lg:from-[var(--bg)] lg:via-[var(--bg)]/75 lg:to-transparent lg:ltr:bg-gradient-to-r lg:rtl:bg-gradient-to-l" />
         {/* Soft light from the brand gradient. */}
@@ -465,6 +462,12 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
           {/* Converging alerts → one incident */}
           <div data-hero className="relative">
             <div data-stage className="relative mx-auto aspect-[1/0.92] w-full max-w-[520px]">
+              {/* The city map, pinned so its central interchange sits exactly
+                  under the core: every road leads to the one incident. The
+                  hub is at x=1000 of 1600 in the map's own coordinates. */}
+              <div className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[1000px] w-[1600px] -translate-x-[62.5%] -translate-y-1/2">
+                <RouteMap data-hero-map className="h-full w-full" />
+              </div>
               {/* The core: one point on the map that the alerts gather into. */}
               <div data-core className="absolute start-1/2 top-1/2 -mt-3 -ms-3 grid size-6 place-items-center">
                 <span className="absolute size-40 rounded-full bg-[var(--route)]/20 blur-3xl" />
