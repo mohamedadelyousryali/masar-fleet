@@ -21,6 +21,9 @@ const W = 520;
 const H = 880;
 // From the near edge (bottom) winding away to the far edge (top).
 const ROAD = "M300 860 C130 780 120 660 250 590 S430 440 290 350 S110 190 240 110 S380 40 330 0";
+// How far the ground leans back (0 = facing you, 90 = flat). Lower feels
+// closer, as if the road rises towards the viewer.
+const TILT = 48;
 // Where the stops sit along the road (fraction of its length).
 const AT = [0.08, 0.25, 0.42, 0.59, 0.76, 0.93];
 // City blocks on the ground, for a sense of place.
@@ -55,8 +58,8 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
   const rz = rtl ? -32 : 32;
   // Cards sit beside the truck, on the side away from the copy.
   const side = rtl ? -1 : 1;
-  const ground = `scale(0.68) rotateX(58deg) rotateZ(${rz}deg)`;
-  const billboard = `rotateZ(${-rz}deg) rotateX(-58deg)`;
+  const ground = `scale(0.68) rotateX(${TILT}deg) rotateZ(${rz}deg)`;
+  const billboard = `rotateZ(${-rz}deg) rotateX(-${TILT}deg)`;
 
   useGSAP(
     () => {
@@ -182,7 +185,10 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
               {/* The current step, standing beside the truck and travelling with it. */}
               {stops.map((s, i) => (
                 <div key={s.t} data-stop-card className={`absolute bottom-3 ${side < 0 ? "right-10" : "left-10"}`}>
-                  <StopCard s={s} last={i === stops.length - 1} />
+                  {/* Undo most of the scene's 0.68 scale so the card reads clearly. */}
+                  <div className={`scale-[1.45] ${side < 0 ? "origin-bottom-right" : "origin-bottom-left"}`}>
+                    <StopCard s={s} last={i === stops.length - 1} />
+                  </div>
                 </div>
               ))}
               <div data-truck-body className="absolute bottom-1 -left-6">
