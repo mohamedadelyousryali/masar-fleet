@@ -505,7 +505,11 @@
     "photo": "صورة",
     "voice": "رسالة صوتية",
     "canContinue": "يمكنه المتابعة",
-    "cannotContinue": "لا يمكنه المتابعة"
+    "cannotContinue": "لا يمكنه المتابعة",
+    "released": "أُعيدت رحلات هذه المركبة إلى التوزيع: {n}.",
+    "releasedWaiting": "بانتظار مركبة: {n}.",
+    "releasedDone": "أُسندت جميعها لمركبات أخرى.",
+    "openDispatch": "فتح التوزيع"
   },
   "woStatus": {
     "open": "مفتوح",

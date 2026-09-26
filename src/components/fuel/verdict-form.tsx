@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { fuelVerdictAction } from "@/server/actions";
 import type { FuelVerdict } from "@/db/schema";
 import { cn } from "@/lib/utils";
+import { useAction } from "@/lib/use-action";
 
 const ORDER: FuelVerdict[] = ["mechanical", "fraud", "behavior", "data_error", "ok"];
 
@@ -23,13 +24,13 @@ export function VerdictForm({
 }) {
   const [choice, setChoice] = useState<FuelVerdict>(current ?? suggested);
   const [note, setNote] = useState("");
-  const [pending, start] = useTransition();
+  const { pending, run: act } = useAction();
   return (
     <form
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        start(async () => void (await fuelVerdictAction(incidentId, choice, note)));
+        act(() => fuelVerdictAction(incidentId, choice, note), { success: "saved" });
       }}
     >
       <div role="radiogroup" className="flex flex-col gap-2">

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { FlaskConical, Play, RadioTower, RotateCcw, Smartphone, X } from "lucide-react";
 import { cutWaslAction, playHeroAction, resetDemoAction, restoreWaslAction } from "@/server/actions";
 import { Button } from "@/components/ui/button";
+import { useAction } from "@/lib/use-action";
 
 type Labels = {
   title: string;
@@ -23,7 +24,7 @@ type Labels = {
 // demand, instead of waiting for something to go wrong in the simulation.
 export function DemoControls({ locale, labels }: { locale: string; labels: Labels }) {
   const [open, setOpen] = useState(false);
-  const [pending, start] = useTransition();
+  const { pending, run: act } = useAction();
   return (
     <div className="relative">
       <Button variant="outline" size="sm" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
@@ -40,7 +41,7 @@ export function DemoControls({ locale, labels }: { locale: string; labels: Label
           </div>
           <div className="flex flex-col gap-3">
             <div>
-              <Button className="w-full" disabled={pending} onClick={() => start(async () => void (await playHeroAction(locale)))}>
+              <Button className="w-full" disabled={pending} onClick={() => act(() => playHeroAction(locale))}>
                 <Play className="size-4" />
                 {labels.play}
               </Button>
@@ -48,11 +49,11 @@ export function DemoControls({ locale, labels }: { locale: string; labels: Label
             </div>
             <div className="border-t pt-3">
               <div className="flex flex-col gap-1.5">
-                <Button variant="outline" size="sm" className="w-full" disabled={pending} onClick={() => start(async () => void (await cutWaslAction(locale)))}>
+                <Button variant="outline" size="sm" className="w-full" disabled={pending} onClick={() => act(() => cutWaslAction(locale))}>
                   <RadioTower className="size-4" />
                   {labels.cutWasl}
                 </Button>
-                <Button variant="ghost" size="sm" className="w-full" disabled={pending} onClick={() => start(async () => void (await restoreWaslAction(locale)))}>
+                <Button variant="ghost" size="sm" className="w-full" disabled={pending} onClick={() => act(() => restoreWaslAction(locale))}>
                   {labels.restoreWasl}
                 </Button>
               </div>
@@ -67,7 +68,7 @@ export function DemoControls({ locale, labels }: { locale: string; labels: Label
               {labels.openDriver}
             </Link>
             <div className="border-t pt-3">
-              <Button variant="ghost" size="sm" className="w-full" disabled={pending} onClick={() => start(async () => void (await resetDemoAction(locale)))}>
+              <Button variant="ghost" size="sm" className="w-full" disabled={pending} onClick={() => act(() => resetDemoAction(locale))}>
                 <RotateCcw className="size-4" />
                 {labels.reset}
               </Button>

@@ -28,7 +28,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
   const name = (x: { nameAr: string; nameEn: string }) => (locale === "ar" ? x.nameAr : x.nameEn);
   const place = v.live.destination ? name(v.live.destination) : "";
   const time = (ms: number) =>
-    new Intl.DateTimeFormat(locale === "ar" ? "ar-SA" : "en-SA", { hour: "numeric", minute: "2-digit" }).format(ms);
+    new Intl.DateTimeFormat(locale === "ar" ? "ar-SA" : "en-SA", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Riyadh" }).format(ms);
 
   return (
     <>

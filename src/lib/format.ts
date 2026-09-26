@@ -8,12 +8,15 @@ export function formatNumber(n: number, l: Locale) {
   return new Intl.NumberFormat(intlLocale(l)).format(n);
 }
 
+// Dates are the Riyadh calendar day, like times; a 1 AM fill-up belongs to
+// that Riyadh day, not the UTC one before it.
 export function formatDate(d: Date, l: Locale) {
   return new Intl.DateTimeFormat(intlLocale(l), {
     day: "numeric",
     month: "short",
     year: "numeric",
     calendar: "gregory",
+    timeZone: "Asia/Riyadh",
   }).format(d);
 }
 
@@ -24,6 +27,7 @@ export function formatHijri(d: Date, l: Locale) {
     day: "numeric",
     month: "short",
     year: "numeric",
+    timeZone: "Asia/Riyadh",
   }).format(d);
 }
 

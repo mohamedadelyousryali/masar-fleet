@@ -1,19 +1,20 @@
 "use client";
 
-import { useRef, useTransition } from "react";
+import { useRef } from "react";
 import { Camera, Play } from "lucide-react";
 import { driverTripAction } from "@/server/actions";
+import { useAction } from "@/lib/use-action";
 
 // Start → Delivered. "Delivered" opens the camera for proof of delivery
 // (the photo stays on the phone in this demo; we only record that one was taken).
 export function TripButton({ tripId, status, labels }: { tripId: string; status: string; labels: { start: string; deliver: string } }) {
-  const [pending, start] = useTransition();
+  const { pending, run: act } = useAction();
   const file = useRef<HTMLInputElement>(null);
   if (status === "assigned") {
     return (
       <button
         disabled={pending}
-        onClick={() => start(async () => void (await driverTripAction(tripId, "in_progress")))}
+        onClick={() => act(() => driverTripAction(tripId, "in_progress"), { success: "done" })}
         className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-primary text-lg font-semibold text-primary-foreground disabled:opacity-60"
       >
         <Play className="size-5 rtl:-scale-x-100" />
@@ -30,7 +31,7 @@ export function TripButton({ tripId, status, labels }: { tripId: string; status:
           accept="image/*"
           capture="environment"
           className="hidden"
-          onChange={() => start(async () => void (await driverTripAction(tripId, "delivered")))}
+          onChange={() => act(() => driverTripAction(tripId, "delivered"), { success: "done" })}
         />
         <button
           disabled={pending}

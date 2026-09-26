@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { addIncidentNote, incidentAction } from "@/server/actions";
 import type { IncidentStatus } from "@/db/schema";
 import { Button } from "@/components/ui/button";
+import { useAction } from "@/lib/use-action";
 
 type Labels = {
   acknowledge: string;
@@ -19,10 +20,10 @@ type Labels = {
 
 // Only the buttons the lifecycle allows (D7) are shown; the server checks again.
 export function IncidentActions({ id, status, labels }: { id: string; status: IncidentStatus; labels: Labels }) {
-  const [pending, start] = useTransition();
+  const { pending, run: act } = useAction();
   const [text, setText] = useState("");
   const [mode, setMode] = useState<"resolve" | "dismiss" | null>(null);
-  const run = (fn: () => Promise<unknown>) => start(async () => void (await fn()));
+  const run = (fn: () => Promise<unknown>) => act(fn, { success: "saved" });
 
   return (
     <div className="flex flex-col gap-3">
@@ -87,16 +88,13 @@ export function IncidentActions({ id, status, labels }: { id: string; status: In
 
 function NoteForm({ id, labels }: { id: string; labels: Labels }) {
   const [note, setNote] = useState("");
-  const [pending, start] = useTransition();
+  const { pending, run: act } = useAction();
   return (
     <form
       className="flex gap-2 border-t pt-3"
       onSubmit={(e) => {
         e.preventDefault();
-        start(async () => {
-          await addIncidentNote(id, note);
-          setNote("");
-        });
+        act(() => addIncidentNote(id, note), { success: "saved", onDone: () => setNote("") });
       }}
     >
       <input

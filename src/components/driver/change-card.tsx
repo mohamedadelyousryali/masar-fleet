@@ -1,8 +1,9 @@
 "use client";
 
-import { useTransition } from "react";
+
 import { Check, Coffee, PackageMinus, PackagePlus, Phone, Receipt, Volume2, Wrench, type LucideIcon } from "lucide-react";
 import { driverAckAction } from "@/server/actions";
+import { useAction } from "@/lib/use-action";
 
 const ICONS: Record<string, LucideIcon> = {
   wrench: Wrench,
@@ -31,7 +32,7 @@ export function ChangeCard({
   rtl: boolean;
   labels: { important: string; understood: string; listen: string };
 }) {
-  const [pending, start] = useTransition();
+  const { pending, run: act } = useAction();
   const Icon = ICONS[icon] ?? Wrench;
   const speak = () => {
     const u = new SpeechSynthesisUtterance(text);
@@ -57,7 +58,7 @@ export function ChangeCard({
       <div className="mx-auto w-full max-w-md p-6">
         <button
           disabled={pending}
-          onClick={() => start(async () => void (await driverAckAction(messageId)))}
+          onClick={() => act(() => driverAckAction(messageId))}
           className="h-16 w-full rounded-2xl bg-primary-foreground text-lg font-semibold text-primary disabled:opacity-60"
         >
           {labels.understood}

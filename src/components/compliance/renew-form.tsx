@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { renewDocumentAction, startRenewalAction } from "@/server/actions";
+import { useAction } from "@/lib/use-action";
 
 type Labels = {
   startRenewal: string;
@@ -20,10 +21,10 @@ type Labels = {
 };
 
 export function StartRenewalButton({ docId, labels }: { docId: string; labels: Pick<Labels, "startRenewal" | "startRenewalHint"> }) {
-  const [pending, start] = useTransition();
+  const { pending, run: act } = useAction();
   return (
     <div>
-      <Button variant="outline" disabled={pending} onClick={() => start(async () => void (await startRenewalAction(docId)))}>
+      <Button variant="outline" disabled={pending} onClick={() => act(() => startRenewalAction(docId), { success: "saved" })}>
         {labels.startRenewal}
       </Button>
       <p className="mt-1.5 text-xs text-muted-foreground">{labels.startRenewalHint}</p>
@@ -44,7 +45,7 @@ export function RenewForm({
   labels: Labels;
   locale: "ar" | "en";
 }) {
-  const [pending, start] = useTransition();
+  const { pending, run: act } = useAction();
   const [number, setNumber] = useState("");
   const [expiresAt, setExpiresAt] = useState(defaultExpiry);
   const [error, setError] = useState<string | null>(null);
@@ -53,7 +54,8 @@ export function RenewForm({
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    start(async () => {
+    // The result is shown inline in the form; only an unexpected error toasts.
+    act(async () => {
       const res = await renewDocumentAction(docId, { number, expiresAt });
       if (res.ok) {
         const date = new Intl.DateTimeFormat(locale === "ar" ? "ar-SA" : "en-SA", {

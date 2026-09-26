@@ -3,6 +3,7 @@ import { Siren } from "lucide-react";
 import { BottomNav } from "@/components/driver/bottom-nav";
 import { ChangeCard } from "@/components/driver/change-card";
 import { LivePulse } from "@/components/layout/live-pulse";
+import { AppToaster } from "@/components/layout/app-toaster";
 import { getDriverHome } from "@/db/queries/ops";
 import { SPEECH_LANG, TEMPLATE_ICON, isRtl, renderTemplate, type TemplateKey } from "@/domain/messages/templates";
 import { getRootLocale } from "@/i18n/dictionary";
@@ -22,9 +23,10 @@ export default async function DriverAppLayout({ children }: LayoutProps<"/[lang]
     <>
       <header className="flex items-center justify-between border-b px-4 py-3">
         <span className="font-semibold">{t.appName}</span>
-        {/* SOS: always visible. Opens the safety screen; calling is a deliberate second tap. */}
-        <a href={`/${lang}/driver/report?c=accident`} className="flex items-center gap-1.5 rounded-full bg-status-danger px-3 py-1.5 text-sm font-semibold text-white">
-          <Siren className="size-4" />
+        {/* SOS: always visible and at least 48 px tall, the easiest target on the
+            screen. Opens the safety screen; calling is a deliberate second tap. */}
+        <a href={`/${lang}/driver/report?c=accident`} className="flex min-h-12 items-center gap-2 rounded-full bg-status-danger px-5 text-base font-bold text-white shadow-sm">
+          <Siren className="size-5" />
           {t.sos}
         </a>
       </header>
@@ -42,6 +44,7 @@ export default async function DriverAppLayout({ children }: LayoutProps<"/[lang]
       )}
       {/* New messages and reassignments show up within seconds */}
       <LivePulse intervalMs={5000} scope="driver" />
+      <AppToaster rtl={isRtl(driver.language)} />
     </>
   );
 }

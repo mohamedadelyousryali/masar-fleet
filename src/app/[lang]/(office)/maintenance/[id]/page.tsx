@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ArrowLeft, ChevronLeft } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, workOrderTone } from "@/components/fleet/status-badge";
@@ -67,7 +67,23 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
         ))}
       </ol>
 
-      {offRoad && <p className="mb-6 rounded-lg bg-status-info/10 px-3 py-2 text-sm text-status-info">{tm.vehicleDown}</p>}
+      {/* Check-in hands the vehicle's trips to dispatch: say how many, and link
+          there so the maintenance → dispatch handoff doesn't get lost. */}
+      {offRoad &&
+        (wo.releasedTrips.total > 0 ? (
+          <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-status-info/10 px-3 py-2 text-sm text-status-info">
+            <p>
+              {fill(tm.released, { n: formatNumber(wo.releasedTrips.total, locale) })}{" "}
+              {wo.releasedTrips.waiting > 0 ? fill(tm.releasedWaiting, { n: formatNumber(wo.releasedTrips.waiting, locale) }) : tm.releasedDone}
+            </p>
+            <Link href={`/${locale}/dispatch`} className="ms-auto inline-flex items-center gap-1 font-medium underline-offset-4 hover:underline">
+              {tm.openDispatch}
+              <ArrowLeft className="size-4 ltr:rotate-180" />
+            </Link>
+          </div>
+        ) : (
+          <p className="mb-6 rounded-lg bg-status-info/10 px-3 py-2 text-sm text-status-info">{tm.vehicleDown}</p>
+        ))}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <Card>

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { sendMessageAction } from "@/server/actions";
 import type { TemplateKey } from "@/domain/messages/templates";
+import { useAction } from "@/lib/use-action";
 
 // Templates first (translated for the driver), free text second (sent as written).
 export function Composer({
@@ -15,7 +16,7 @@ export function Composer({
   templates: { key: TemplateKey; label: string; preview: string; rtl: boolean }[];
   labels: { templates: string; freeText: string; placeholder: string; send: string; theyRead: string };
 }) {
-  const [pending, start] = useTransition();
+  const { pending, run: act } = useAction();
   const [body, setBody] = useState("");
   const [picked, setPicked] = useState<TemplateKey | null>(null);
   const preview = templates.find((x) => x.key === picked);
@@ -45,10 +46,7 @@ export function Composer({
             className="mt-2"
             disabled={pending}
             onClick={() =>
-              start(async () => {
-                await sendMessageAction(driverId, { templateKey: preview.key });
-                setPicked(null);
-              })
+              act(() => sendMessageAction(driverId, { templateKey: preview.key }), { success: "sent", onDone: () => setPicked(null) })
             }
           >
             {labels.send}
@@ -59,10 +57,7 @@ export function Composer({
         className="flex gap-2"
         onSubmit={(e) => {
           e.preventDefault();
-          start(async () => {
-            await sendMessageAction(driverId, { body });
-            setBody("");
-          });
+          act(() => sendMessageAction(driverId, { body }), { success: "sent", onDone: () => setBody("") });
         }}
       >
         <input

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { describeBlockReason, type ReasonLabels } from "@/components/compliance/describe";
 import type { Dictionary } from "@/i18n/dictionary";
 import { assignTripAction } from "@/server/actions";
+import { useAction } from "@/lib/use-action";
 
 type Option = { id: string; label: string; blocked: boolean };
 
@@ -24,17 +25,22 @@ export function ManualAssign({
   labels: Pick<Dictionary["dispatch"], "otherVehicle" | "pick" | "assign" | "refused" | "errors">;
   reasonLabels: ReasonLabels;
 }) {
-  const [pending, start] = useTransition();
+  const { pending, run: act } = useAction();
   const [vehicleId, setVehicleId] = useState("");
   const [refusal, setRefusal] = useState<string[] | null>(null);
 
-  const assign = () =>
-    start(async () => {
-      setRefusal(null);
-      const res = await assignTripAction(tripId, vehicleId);
-      if (res.ok) return;
-      setRefusal(res.code === "blocked" ? res.reasons.map((r) => describeBlockReason(r, reasonLabels, locale)) : [labels.errors[res.code]]);
-    });
+  // A refusal is explained inline, next to the picker, so it isn't also toasted.
+  const assign = () => {
+    setRefusal(null);
+    act(
+      async () => {
+        const res = await assignTripAction(tripId, vehicleId);
+        if (!res.ok) setRefusal(res.code === "blocked" ? res.reasons.map((r) => describeBlockReason(r, reasonLabels, locale)) : [labels.errors[res.code]]);
+        return res.ok ? res : undefined;
+      },
+      { success: "assigned" }
+    );
+  };
 
   return (
     <div className="mt-3 border-t pt-3">

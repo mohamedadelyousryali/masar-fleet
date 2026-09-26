@@ -6,9 +6,12 @@ import { cn } from "@/lib/utils";
 
 // Each script gets a font made for it. Urdu readers expect Nastaliq, which
 // needs extra line height; Hindi and Bengali need their own scripts.
-const urdu = Noto_Nastaliq_Urdu({ subsets: ["arabic"], weight: ["400", "700"], variable: "--font-urdu" });
-const hindi = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "600"], variable: "--font-hindi" });
-const bengali = Noto_Sans_Bengali({ subsets: ["bengali"], weight: ["400", "600"], variable: "--font-bengali" });
+// None are preloaded: a driver only downloads the one their language uses
+// (the browser fetches a font the first time a glyph needs it). Preloading
+// all three cost every driver ~690 KB on slow 3G.
+const urdu = Noto_Nastaliq_Urdu({ subsets: ["arabic"], weight: ["400", "700"], variable: "--font-urdu", preload: false });
+const hindi = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "600"], variable: "--font-hindi", preload: false });
+const bengali = Noto_Sans_Bengali({ subsets: ["bengali"], weight: ["400", "600"], variable: "--font-bengali", preload: false });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = driverDictionaries[await getRootLocale()];

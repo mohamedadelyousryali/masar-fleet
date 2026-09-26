@@ -505,7 +505,11 @@
     "photo": "Photo",
     "voice": "Voice note",
     "canContinue": "Can continue",
-    "cannotContinue": "Can't continue"
+    "cannotContinue": "Can't continue",
+    "released": "{n} trips from this vehicle went back to dispatch.",
+    "releasedWaiting": "{n} still need a vehicle.",
+    "releasedDone": "All of them have a new vehicle.",
+    "openDispatch": "Open dispatch"
   },
   "woStatus": {
     "open": "Open",

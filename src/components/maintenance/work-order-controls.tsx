@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { moveWorkOrderAction, setWorkshopAction } from "@/server/actions";
 import type { WorkOrderStatus } from "@/db/schema";
 import { workOrderTransitions } from "@/domain/maintenance/work-order";
+import { useAction } from "@/lib/use-action";
 
 type Workshop = { id: string; name: string; internal: boolean };
 type Labels = {
@@ -36,11 +37,11 @@ export function WorkOrderControls({
   workshops: Workshop[];
   labels: Labels;
 }) {
-  const [pending, start] = useTransition();
+  const { pending, run: act } = useAction();
   const [ws, setWs] = useState(workshopId ?? workshops[0]?.id ?? "");
   const [cost, setCost] = useState("");
   const next = workOrderTransitions[status];
-  const go = (to: WorkOrderStatus, c?: number) => start(async () => void (await moveWorkOrderAction(id, to, c)));
+  const go = (to: WorkOrderStatus, c?: number) => act(() => moveWorkOrderAction(id, to, c), { success: "saved" });
 
   const label: Partial<Record<WorkOrderStatus, string>> = {
     in_progress: status === "waiting_parts" ? labels.partsArrived : status === "completed" ? labels.reopen : labels.checkIn,
@@ -60,7 +61,7 @@ export function WorkOrderControls({
               </option>
             ))}
           </select>
-          <Button disabled={pending || !ws} onClick={() => start(async () => void (await setWorkshopAction(id, ws)))}>
+          <Button disabled={pending || !ws} onClick={() => act(() => setWorkshopAction(id, ws), { success: "saved" })}>
             {labels.assign}
           </Button>
         </div>

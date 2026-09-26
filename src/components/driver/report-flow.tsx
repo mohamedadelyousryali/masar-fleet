@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { Camera, Car, CircleCheck, CircleDot, Fuel, HelpCircle, Mic, OctagonAlert, Phone, ThumbsDown, ThumbsUp, Wrench, type LucideIcon } from "lucide-react";
 import { driverReportAction } from "@/server/actions";
 import type { IssueCategory } from "@/db/schema";
 import type { DriverDictionary } from "@/i18n/driver-dictionary";
 import { cn } from "@/lib/utils";
+import { useAction } from "@/lib/use-action";
 
 const CATEGORIES: { key: IssueCategory; icon: LucideIcon }[] = [
   { key: "tire", icon: CircleDot },
@@ -27,7 +28,7 @@ export function ReportFlow({ t, startWith }: { t: DriverDictionary; startWith?: 
   const [photo, setPhoto] = useState(false);
   const [voice, setVoice] = useState(false);
   const [recording, setRecording] = useState(false);
-  const [pending, start] = useTransition();
+  const { pending, run: act } = useAction();
   const fileRef = useRef<HTMLInputElement>(null);
   const recorder = useRef<MediaRecorder | null>(null);
 
@@ -60,9 +61,8 @@ export function ReportFlow({ t, startWith }: { t: DriverDictionary; startWith?: 
   };
 
   const send = (canContinue: boolean) =>
-    start(async () => {
-      await driverReportAction({ category: category ?? "other", canContinue, hasPhoto: photo, hasVoiceNote: voice });
-      setStep("sent");
+    act(() => driverReportAction({ category: category ?? "other", canContinue, hasPhoto: photo, hasVoiceNote: voice }), {
+      onDone: () => setStep("sent"),
     });
 
   if (step === "sent") {

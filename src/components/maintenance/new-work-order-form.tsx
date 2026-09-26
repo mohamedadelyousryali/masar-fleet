@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { createWorkOrderAction } from "@/server/actions";
+import { useAction } from "@/lib/use-action";
 
 export function NewWorkOrderForm({
   vehicleId,
@@ -21,23 +22,23 @@ export function NewWorkOrderForm({
 }) {
   const [title, setTitle] = useState(locale === "ar" ? defaultTitle.ar : defaultTitle.en);
   const [ws, setWs] = useState(workshops[0]?.id ?? "");
-  const [pending, start] = useTransition();
+  const { pending, run: act } = useAction();
   return (
     <form
       className="flex max-w-lg flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        start(async () => {
-          // Keep both languages: the typed title replaces the one for the current UI language.
-          await createWorkOrderAction({
+        // Keep both languages: the typed title replaces the one for the current UI language.
+        act(() =>
+          createWorkOrderAction({
             vehicleId,
             incidentId,
             titleAr: locale === "ar" ? title : defaultTitle.ar,
             titleEn: locale === "ar" ? defaultTitle.en : title,
             workshopId: ws || null,
             locale,
-          });
-        });
+          })
+        );
       }}
     >
       <label className="flex flex-col gap-1.5 text-sm">

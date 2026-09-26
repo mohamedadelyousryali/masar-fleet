@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { CheckCircle2, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_THRESHOLDS, THRESHOLD_KEYS, THRESHOLD_LIMITS, type Thresholds } from "@/domain/settings/thresholds";
 import type { InsightsDictionary } from "@/i18n/insights-dictionary";
 import { fill } from "@/i18n/fill";
 import { resetThresholdsAction, saveThresholdsAction } from "@/server/planning-actions";
+import { useAction } from "@/lib/use-action";
 
 type Labels = InsightsDictionary["settings"]["thresholds"];
 
@@ -24,11 +25,12 @@ export function ThresholdsForm({
 }) {
   const [values, setValues] = useState<Thresholds>(initial);
   const [status, setStatus] = useState<"idle" | "saved" | "failed">("idle");
-  const [pending, start] = useTransition();
+  const { pending, run: act } = useAction();
   const num = (n: number) => new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en").format(n);
 
+  // Saved / failed is shown inline under the form; a thrown error still toasts.
   const run = (fn: () => Promise<{ ok: boolean; saved?: Thresholds }>) =>
-    start(async () => {
+    act(async () => {
       const res = await fn();
       if (res.ok && res.saved) {
         setValues(res.saved);

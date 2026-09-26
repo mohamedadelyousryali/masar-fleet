@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { OfficeSidebar } from "@/components/layout/office-sidebar";
 import { DemoControls } from "@/components/layout/demo-controls";
 import { LivePulse } from "@/components/layout/live-pulse";
+import { SidebarAutoCollapse } from "@/components/layout/sidebar-auto-collapse";
+import { AppToaster } from "@/components/layout/app-toaster";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { sidebarCounts } from "@/db/queries/ops";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
@@ -36,6 +38,8 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
         <div className="flex-1 p-4 sm:p-6">{children}</div>
       </SidebarInset>
       <LivePulse />
+      <SidebarAutoCollapse />
+      <AppToaster rtl={locale === "ar"} />
     </SidebarProvider>
   );
 }

@@ -196,7 +196,22 @@ export async function getWorkOrder(id: string) {
     db.select().from(s.workshops),
     db.select().from(s.issues).where(eq(s.issues.workOrderId, id)),
   ]);
-  return { ...wo, vehicle, workshop: workshops.find((w) => w.id === wo.workshopId) ?? null, workshops, issues };
+  // Trips this vehicle gave up when it was checked in (they went to dispatch),
+  // so the work order can hand the story over to the dispatcher.
+  const released = wo.startedAt
+    ? await db
+        .select({ id: s.trips.id, needsReassignment: s.trips.needsReassignment })
+        .from(s.trips)
+        .where(and(eq(s.trips.previousVehicleId, wo.vehicleId), gte(s.trips.windowEnd, wo.startedAt)))
+    : [];
+  return {
+    ...wo,
+    vehicle,
+    workshop: workshops.find((w) => w.id === wo.workshopId) ?? null,
+    workshops,
+    issues,
+    releasedTrips: { total: released.length, waiting: released.filter((t) => t.needsReassignment).length },
+  };
 }
 
 export async function listWorkshops(branchId?: string) {

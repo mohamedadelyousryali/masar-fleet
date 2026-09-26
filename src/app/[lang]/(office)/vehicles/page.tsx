@@ -25,13 +25,15 @@ export default async function VehiclesPage() {
         <Table>
           <TableHeader>
             <TableRow>
+              {/* Status sits next to the plate so it's never pushed off-screen on
+                  a tablet; branch and odometer only show when there's room. */}
               <TableHead>{tv.plate}</TableHead>
-              <TableHead>{tv.vehicle}</TableHead>
-              <TableHead>{tv.branch}</TableHead>
-              <TableHead>{tv.driver}</TableHead>
-              <TableHead className="text-end">{tv.odometer}</TableHead>
-              <TableHead>{tv.documents}</TableHead>
               <TableHead>{tv.status}</TableHead>
+              <TableHead>{tv.vehicle}</TableHead>
+              <TableHead className="hidden xl:table-cell">{tv.branch}</TableHead>
+              <TableHead>{tv.driver}</TableHead>
+              <TableHead className="hidden text-end xl:table-cell">{tv.odometer}</TableHead>
+              <TableHead>{tv.documents}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -43,6 +45,9 @@ export default async function VehiclesPage() {
                   </Link>
                 </TableCell>
                 <TableCell>
+                  <StatusBadge tone={vehicleStatusTone[v.status]}>{t.vehicleStatus[v.status]}</StatusBadge>
+                </TableCell>
+                <TableCell>
                   <Link href={`/${locale}/vehicles/${v.id}`} className="font-medium hover:underline">
                     {v.make} {v.model}
                   </Link>
@@ -50,7 +55,7 @@ export default async function VehiclesPage() {
                     {t.vehicleType[v.type]} · {formatNumber(v.year, locale).replace(/[٬,]/g, "")}
                   </div>
                 </TableCell>
-                <TableCell>{locale === "ar" ? v.branch.nameAr : v.branch.nameEn}</TableCell>
+                <TableCell className="hidden xl:table-cell">{locale === "ar" ? v.branch.nameAr : v.branch.nameEn}</TableCell>
                 <TableCell>
                   {v.driver ? (
                     locale === "ar" ? v.driver.nameAr : v.driver.nameEn
@@ -58,7 +63,7 @@ export default async function VehiclesPage() {
                     <span className="text-muted-foreground">{tv.unassigned}</span>
                   )}
                 </TableCell>
-                <TableCell className="text-end tabular-nums">
+                <TableCell className="hidden text-end tabular-nums xl:table-cell">
                   {formatNumber(v.odometerKm, locale)} {tv.km}
                 </TableCell>
                 <TableCell>
@@ -75,9 +80,6 @@ export default async function VehiclesPage() {
                   ) : (
                     <span className="text-xs text-muted-foreground">{tv.allValid}</span>
                   )}
-                </TableCell>
-                <TableCell>
-                  <StatusBadge tone={vehicleStatusTone[v.status]}>{t.vehicleStatus[v.status]}</StatusBadge>
                 </TableCell>
               </TableRow>
             ))}
