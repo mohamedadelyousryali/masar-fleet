@@ -50,9 +50,12 @@ function StopCard({ s, last }: { s: Stop; last: boolean }) {
 
 export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
   const root = useRef<HTMLDivElement>(null);
-  // Tilt the ground so the road runs away from the text side.
-  const rz = rtl ? 32 : -32;
-  const ground = `scale(0.74) rotateX(58deg) rotateZ(${rz}deg)`;
+  // Tilt the ground so the far end of the road leans away from the copy
+  // (the eye stays in the reading flow instead of being pulled across it).
+  const rz = rtl ? -32 : 32;
+  // Cards sit beside the truck, on the side away from the copy.
+  const side = rtl ? -1 : 1;
+  const ground = `scale(0.68) rotateX(58deg) rotateZ(${rz}deg)`;
   const billboard = `rotateZ(${-rz}deg) rotateX(-58deg)`;
 
   useGSAP(
@@ -64,12 +67,14 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
       if (!path || !done || !truck) return;
 
       const total = path.getTotalLength();
-      const at = (p: number) => {
-        const pt = path.getPointAtLength(p * total);
+      // The truck drives from the far end (top) towards the viewer, so trip
+      // progress t runs backwards along the drawn path.
+      const at = (t: number) => {
+        const pt = path.getPointAtLength((1 - t) * total);
         return { left: `${pt.x}px`, top: `${pt.y}px` };
       };
       q("[data-stop]").forEach((el, i) => Object.assign((el as HTMLElement).style, at(AT[i])));
-      done.style.strokeDasharray = `${total}`;
+      done.style.strokeDasharray = `${total} ${total}`;
 
       const mm = gsap.matchMedia();
       mm.add({ motion: "(prefers-reduced-motion: no-preference)", still: "(prefers-reduced-motion: reduce)" }, (ctx) => {
@@ -78,18 +83,19 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
         const proxy = { p: 0 };
         const draw = () => {
           Object.assign(truck.style, at(proxy.p));
-          done.style.strokeDashoffset = `${total * (1 - proxy.p)}`;
+          // Paint only what's been driven: from the truck back to the far end.
+          done.style.strokeDashoffset = `${-total * (1 - proxy.p)}`;
         };
         if (ctx.conditions?.still) {
           proxy.p = 1;
           draw();
           gsap.set(cards, { opacity: 0 });
-          gsap.set(cards[cards.length - 1], { opacity: 1, y: 0 });
+          gsap.set(cards[cards.length - 1], { opacity: 1 });
           dots.forEach((d) => d.classList.add("is-reached"));
           return;
         }
         draw();
-        gsap.set(cards, { opacity: 0, y: 12 });
+        gsap.set(cards, { opacity: 0 });
         gsap.to(q("[data-truck-body]"), { y: -4, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: -1 });
         const tl = gsap.timeline({ repeat: -1, delay: 0.8 });
         tl.set(proxy, { p: 0, onComplete: draw });
@@ -99,13 +105,18 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
             .call(() => dots[i]?.classList.add("is-reached"))
             // One card at a time: the last step makes way for the new one;
             // the lit dots on the road keep the trail.
-            .to(cards[i - 1] ?? [], { opacity: 0, y: -8, duration: 0.3 }, "<")
-            .to(cards[i], { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.7)" }, "<0.1")
+            .to(cards[i - 1] ?? [], { opacity: 0, x: -side * 10, filter: "blur(4px)", duration: 0.35, ease: "power2.in" }, "<")
+            .fromTo(
+              cards[i],
+              { opacity: 0, x: side * 16, scale: 0.96, filter: "blur(6px)" },
+              { opacity: 1, x: 0, scale: 1, filter: "blur(0px)", duration: 0.6, ease: "power3.out" },
+              "<0.15"
+            )
             .to({}, { duration: 0.9 });
         });
         tl.to(proxy, { p: 1, duration: 0.5, ease: "power1.out", onUpdate: draw })
           .to({}, { duration: 2.6 })
-          .to(cards[cards.length - 1], { opacity: 0, y: -8, duration: 0.4 })
+          .to(cards[cards.length - 1], { opacity: 0, x: -side * 10, filter: "blur(4px)", duration: 0.4 })
           .call(() => dots.forEach((d) => d.classList.remove("is-reached")));
       });
     },
@@ -118,7 +129,7 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
       <div className="relative hidden h-[600px] [perspective:1500px] lg:block" aria-hidden>
         <div
           className="absolute top-1/2 left-1/2 [transform-style:preserve-3d]"
-          style={{ width: W, height: H, marginLeft: -W / 2 + (rtl ? 40 : -40), marginTop: -H / 2 + 10, transform: ground }}
+          style={{ width: W, height: H, marginLeft: -W / 2 + (rtl ? 60 : -60), marginTop: -H / 2 + 30, transform: ground }}
         >
           {/* The ground: a soft mint field with a street grid and blocks, fading at the edges. */}
           <div className="absolute -inset-24 rounded-[48px] bg-[radial-gradient(closest-side,rgb(20_184_166/0.16),rgb(14_165_198/0.06)_60%,transparent)]" />
@@ -155,25 +166,25 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
             <path data-road-done d={ROAD} fill="none" stroke="url(#hj-grad)" strokeWidth="8" strokeLinecap="round" strokeOpacity="0.9" />
           </svg>
 
-          {stops.map((s, i) => (
+          {stops.map((s) => (
             <div key={s.t} data-stop className="absolute size-0 [transform-style:preserve-3d]">
               {/* On the ground. */}
               <span
                 data-stop-dot
                 className="absolute -top-3 -left-3 size-6 rounded-full border-[3px] border-[var(--route)] bg-white transition-all duration-300 [&.is-reached]:bg-[var(--route)] [&.is-reached]:shadow-[0_0_0_10px_rgb(13_148_136/0.18)]"
               />
-              {/* Standing up, facing the viewer. */}
-              <div className="absolute top-0 left-0" style={{ transform: billboard, transformOrigin: "0 0" }}>
-                <div data-stop-card className={`absolute bottom-6 ${i % 2 ? "left-4" : "right-4"}`}>
-                  <StopCard s={s} last={i === stops.length - 1} />
-                </div>
-              </div>
             </div>
           ))}
 
           <div data-truck className="absolute size-0 [transform-style:preserve-3d]">
             <span className="absolute -top-5 -left-8 h-10 w-16 rounded-full bg-[rgb(11_42_46/0.18)] blur-md" />
             <div className="absolute top-0 left-0" style={{ transform: billboard, transformOrigin: "0 0" }}>
+              {/* The current step, standing beside the truck and travelling with it. */}
+              {stops.map((s, i) => (
+                <div key={s.t} data-stop-card className={`absolute bottom-3 ${side < 0 ? "right-10" : "left-10"}`}>
+                  <StopCard s={s} last={i === stops.length - 1} />
+                </div>
+              ))}
               <div data-truck-body className="absolute bottom-1 -left-6">
                 <span className="absolute inset-0 -m-3 rounded-full bg-[var(--aqua)]/30 blur-md" />
                 <span className="relative grid size-12 place-items-center rounded-2xl lp-grad-bg text-white shadow-xl shadow-[rgb(13_148_136/0.45)]">
