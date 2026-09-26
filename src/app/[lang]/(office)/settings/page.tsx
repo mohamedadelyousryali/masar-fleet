@@ -1,0 +1,265 @@
+import Link from "next/link";
+import { Lock } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/fleet/page-header";
+import { StatusBadge, severityTone, type Tone } from "@/components/fleet/status-badge";
+import { ThresholdsForm } from "@/components/settings/thresholds-form";
+import { db } from "@/db/client";
+import * as s from "@/db/schema";
+import { ALERT_DEFAULTS, ESCALATE_TO, SLA_MINUTES } from "@/domain/incident/routing";
+import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
+import { getInsightsDictionary } from "@/i18n/insights-dictionary";
+import { formatNumber } from "@/lib/format";
+import { getCurrentUser } from "@/lib/session";
+import { getThresholds } from "@/server/settings";
+
+type Access = "full" | "view" | "limited" | "none";
+const ROLES = ["admin", "ops_manager", "dispatcher", "maintenance", "fuel_controller", "owner"] as const;
+
+// The roles matrix from Features.md §0 (driver column left out: drivers use their own app).
+const MATRIX: Record<string, Access[]> = {
+  overview: ["full", "full", "full", "view", "view", "full"],
+  map: ["full", "full", "full", "view", "view", "view"],
+  vehicles: ["full", "full", "view", "full", "view", "view"],
+  drivers: ["full", "full", "view", "none", "none", "view"],
+  dispatch: ["full", "full", "full", "none", "none", "view"],
+  fuel: ["full", "full", "none", "view", "full", "view"],
+  maintenance: ["full", "full", "view", "full", "none", "view"],
+  compliance: ["full", "full", "view", "view", "none", "view"],
+  incidents: ["full", "full", "full", "full", "full", "view"],
+  reports: ["full", "full", "limited", "limited", "limited", "full"],
+  settings: ["full", "none", "none", "none", "none", "none"],
+};
+const ACCESS_TONE: Record<Access, Tone> = { full: "ok", view: "info", limited: "warn", none: "neutral" };
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 py-2 text-sm">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
+
+export default async function SettingsPage() {
+  const [t, locale, user, thresholds, branches, users, vehicles, drivers, workshops] = await Promise.all([
+    getDictionary(),
+    getLocale(),
+    getCurrentUser(),
+    getThresholds(),
+    db.select().from(s.branches),
+    db.select().from(s.users),
+    db.select({ branchId: s.vehicles.branchId }).from(s.vehicles),
+    db.select({ branchId: s.drivers.branchId }).from(s.drivers),
+    db.select({ branchId: s.workshops.branchId }).from(s.workshops),
+  ]);
+  const tt = getInsightsDictionary(locale).settings;
+  const canEdit = user?.role === "admin";
+  const n = (x: number) => formatNumber(x, locale);
+  const other = locale === "ar" ? "en" : "ar";
+  const branchName = (id: string | null) => {
+    const b = branches.find((x) => x.id === id);
+    return b ? (locale === "ar" ? b.nameAr : b.nameEn) : tt.users.allBranches;
+  };
+
+  return (
+    <>
+      <PageHeader title={tt.title} description={tt.subtitle} />
+      {!canEdit && (
+        <p className="mb-6 flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
+          <Lock className="size-4 shrink-0" />
+          {tt.readOnly}
+        </p>
+      )}
+
+      <div className="grid gap-6 xl:grid-cols-3">
+        <Card className="xl:col-span-2">
+          <CardHeader>
+            <CardTitle>{tt.thresholds.title}</CardTitle>
+            <CardDescription>{tt.thresholds.desc}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ThresholdsForm initial={thresholds} canEdit={canEdit} locale={locale} labels={tt.thresholds} />
+          </CardContent>
+        </Card>
+
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>{tt.company.title}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <dl className="divide-y">
+                <Row label={tt.company.name} value={tt.company.nameValue} />
+                <Row label={tt.company.currency} value={tt.company.currencyValue} />
+                <Row label={tt.company.vat} value={tt.company.vatValue} />
+                <Row label={tt.company.timezone} value={tt.company.timezoneValue} />
+                <Row label={tt.company.week} value={tt.company.weekValue} />
+                <Row label={tt.company.units} value={tt.company.unitsValue} />
+              </dl>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>{tt.language.title}</CardTitle>
+              <CardDescription>{tt.language.body}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-wrap items-center justify-between gap-3 text-sm">
+              <span>
+                <span className="text-muted-foreground">{tt.language.current}: </span>
+                <span className="font-medium">{tt.language.names[locale]}</span>
+              </span>
+              {/* Same switch as the sidebar: the URL decides the language. */}
+              <Link
+                href={`/${other}/settings`}
+                lang={other}
+                className="inline-flex h-8 items-center rounded-lg border px-2.5 font-medium hover:bg-muted"
+              >
+                {fill(tt.language.switchTo, { lang: tt.language.names[other] })}
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>{tt.sla.title}</CardTitle>
+          <CardDescription>{tt.sla.desc}</CardDescription>
+        </CardHeader>
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="border-y text-muted-foreground">
+                <tr className="[&>th]:px-4 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium">
+                  <th>{tt.sla.type}</th>
+                  <th>{tt.sla.owner}</th>
+                  <th>{tt.sla.severity}</th>
+                  <th>{tt.sla.sla}</th>
+                  <th>{tt.sla.escalatesTo}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {(Object.keys(ALERT_DEFAULTS) as s.AlertType[]).map((type) => {
+                  const d = ALERT_DEFAULTS[type];
+                  const next = ESCALATE_TO[d.owner];
+                  return (
+                    <tr key={type} className="[&>td]:px-4 [&>td]:py-2.5">
+                      <td className="font-medium">{t.alertType[type]}</td>
+                      <td>{t.roles[d.owner]}</td>
+                      <td>
+                        <StatusBadge tone={severityTone[d.severity]}>{t.severity[d.severity]}</StatusBadge>
+                      </td>
+                      <td className="tabular-nums">{fill(tt.sla.minutes, { n: n(SLA_MINUTES[d.severity]) })}</td>
+                      <td>{next ? t.roles[next] : "—"}</td>
+                    </tr>
+                  );
+                })}
+                <tr className="text-muted-foreground [&>td]:px-4 [&>td]:py-2.5">
+                  <td className="font-medium text-foreground">{tt.sla.serviceDue}</td>
+                  <td>{t.roles.maintenance}</td>
+                  <td colSpan={3}>{tt.sla.serviceDueNote}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>{tt.branches.title}</CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            <table className="w-full text-sm">
+              <thead className="border-y text-muted-foreground">
+                <tr className="[&>th]:px-4 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium">
+                  <th>{tt.branches.name}</th>
+                  <th className="text-end!">{tt.branches.vehicles}</th>
+                  <th className="text-end!">{tt.branches.drivers}</th>
+                  <th className="text-end!">{tt.branches.users}</th>
+                  <th className="text-end!">{tt.branches.workshops}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {branches.map((b) => (
+                  <tr key={b.id} className="[&>td]:px-4 [&>td]:py-2.5">
+                    <td className="font-medium">{locale === "ar" ? b.nameAr : b.nameEn}</td>
+                    <td className="text-end tabular-nums">{n(vehicles.filter((v) => v.branchId === b.id).length)}</td>
+                    <td className="text-end tabular-nums">{n(drivers.filter((d) => d.branchId === b.id).length)}</td>
+                    <td className="text-end tabular-nums">{n(users.filter((u) => u.branchId === b.id).length)}</td>
+                    <td className="text-end tabular-nums">{n(workshops.filter((w) => w.branchId === b.id).length)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>{tt.users.title}</CardTitle>
+            <CardDescription>{tt.users.note}</CardDescription>
+          </CardHeader>
+          <CardContent className="p-0">
+            <table className="w-full text-sm">
+              <thead className="border-y text-muted-foreground">
+                <tr className="[&>th]:px-4 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium">
+                  <th>{tt.users.name}</th>
+                  <th>{tt.users.role}</th>
+                  <th>{tt.users.branch}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {users.map((u) => (
+                  <tr key={u.id} className="[&>td]:px-4 [&>td]:py-2.5">
+                    <td className="font-medium">
+                      {locale === "ar" ? u.nameAr : u.nameEn}
+                      {u.id === user?.id && <span className="ms-2 text-xs font-normal text-muted-foreground">({t.incidents.you})</span>}
+                    </td>
+                    <td>{t.roles[u.role]}</td>
+                    <td>{branchName(u.branchId)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>{tt.users.matrix}</CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="border-y text-muted-foreground">
+                <tr className="[&>th]:px-4 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium [&>th]:whitespace-nowrap">
+                  <th>{tt.users.area}</th>
+                  {ROLES.map((r) => (
+                    <th key={r}>{t.roles[r]}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {Object.entries(MATRIX).map(([area, access]) => (
+                  <tr key={area} className="[&>td]:px-4 [&>td]:py-2">
+                    <td className="font-medium whitespace-nowrap">{tt.users.areas[area as keyof typeof tt.users.areas]}</td>
+                    {access.map((a, i) => (
+                      <td key={ROLES[i]}>
+                        <StatusBadge tone={ACCESS_TONE[a]}>{tt.users[a]}</StatusBadge>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+    </>
+  );
+}
