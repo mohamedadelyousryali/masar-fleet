@@ -31,7 +31,7 @@ import { renderTemplate } from "@/domain/messages/templates";
 import type { Language } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
 import type { LandingCopy } from "@/i18n/landing";
-import { Logo, LogoMark } from "@/components/brand/logo";
+import { Logo } from "@/components/brand/logo";
 import { HeroJourney } from "./hero-journey";
 import { DispatchCard, EvidenceCard, FuelCard, GroupedCard, MessageCard, ResolvedCard } from "./story-cards";
 import "./landing.css";
