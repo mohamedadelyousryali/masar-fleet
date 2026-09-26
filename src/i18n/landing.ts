@@ -21,6 +21,14 @@ const ar = {
       { k: "driver", title: "رسالة من السائق", meta: "«صوت غريب بالمحرك»" },
     ],
     incident: { id: "INC-1012", title: "بلاغ واحد، بدل أربعة تنبيهات", owner: "المسؤول: الصيانة", status: "قيد المعالجة" },
+    journey: [
+      { t: "08:14", k: "fuel", label: "الوقود +42%" },
+      { t: "08:15", k: "incident", label: "بلاغ واحد بدل أربعة" },
+      { t: "08:40", k: "workorder", label: "أمر عمل للورشة" },
+      { t: "09:05", k: "dispatch", label: "نقل 3 رحلات" },
+      { t: "09:06", k: "driver", label: "السائق أكّد الاستلام" },
+      { t: "11:02", k: "resolved", label: "تم الحل · 2س 48د" },
+    ],
   },
   problem: {
     eyebrow: "المشكلة",
@@ -153,6 +161,14 @@ const en: LandingCopy = {
       { k: "driver", title: "Message from driver", meta: "“Strange engine noise”" },
     ],
     incident: { id: "INC-1012", title: "One incident, not four alerts", owner: "Owner: Maintenance", status: "In progress" },
+    journey: [
+      { t: "08:14", k: "fuel", label: "Fuel +42%" },
+      { t: "08:15", k: "incident", label: "One incident, not four" },
+      { t: "08:40", k: "workorder", label: "Work order to the workshop" },
+      { t: "09:05", k: "dispatch", label: "3 trips reassigned" },
+      { t: "09:06", k: "driver", label: "Driver acknowledged" },
+      { t: "11:02", k: "resolved", label: "Resolved · 2h 48m" },
+    ],
   },
   problem: {
     eyebrow: "The problem",

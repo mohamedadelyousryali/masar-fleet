@@ -14,12 +14,10 @@ import {
   Fuel,
   Globe2,
   Languages,
-  MessageCircle,
   Plus,
   Receipt,
   Route,
   ShieldCheck,
-  Truck,
   Wrench,
   MapPin,
   Volume2,
@@ -35,6 +33,7 @@ import type { Locale } from "@/i18n/config";
 import type { LandingCopy } from "@/i18n/landing";
 import { Logo, LogoMark } from "@/components/brand/logo";
 import { RouteMap } from "./route-map";
+import { HeroJourney } from "./hero-journey";
 import { DispatchCard, EvidenceCard, FuelCard, GroupedCard, MessageCard, ResolvedCard } from "./story-cards";
 import "./landing.css";
 
@@ -50,19 +49,9 @@ const DRIVER_LANGS: { code: Language; label: string }[] = [
   { code: "bn", label: "বাংলা" },
 ];
 
-const ALERT_ICON = { fuel: Fuel, engine: CircleAlert, trips: Truck, driver: MessageCircle } as const;
 const MODULE_ICON = { incidents: CircleAlert, fuel: Fuel, maintenance: Wrench, dispatch: Route, compliance: ShieldCheck } as const;
 const SAUDI_ICON = [Languages, ShieldCheck, Clock3, Globe2, Building2, Receipt];
 const WHO_ICON = [Package, Warehouse, HardHat];
-
-// Where the scattered alerts sit around the hero stage before they converge
-// (percent of the stage box).
-const ALERT_POS: React.CSSProperties[] = [
-  { top: "8%", insetInlineStart: "0%" },
-  { top: "8%", insetInlineEnd: "0%" },
-  { bottom: "8%", insetInlineStart: "0%" },
-  { bottom: "8%", insetInlineEnd: "0%" },
-];
 
 const Container = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
   <div className={`relative z-[2] mx-auto w-full max-w-6xl ps-14 pe-5 sm:ps-20 sm:pe-8 ${className}`}>{children}</div>
@@ -120,43 +109,11 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
       });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // ——— Hero: text in, then four alerts converge into one incident, on a loop.
+        // ——— Hero: text in (the journey below animates itself).
         gsap
           .timeline({ defaults: { ease: "power3.out" } })
           .fromTo(q("[data-hero]"), { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.09 });
 
-        const stage = q("[data-stage]")[0];
-        const alerts = q("[data-alert]");
-        const incident = q("[data-incident]")[0];
-        if (stage && incident) {
-          const core = q("[data-core]")[0] ?? stage;
-          // The core drifts slowly, like a vehicle on the map.
-          gsap.to(core, { x: 18, y: -12, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
-          const toCenter = (el: Element) => {
-            const s = core.getBoundingClientRect();
-            const r = el.getBoundingClientRect();
-            return { x: s.left + s.width / 2 - (r.left + r.width / 2), y: s.top + s.height / 2 - (r.top + r.height / 2) };
-          };
-          gsap.set(incident, { opacity: 0, scale: 0.85 });
-          const loop = gsap.timeline({ repeat: -1, repeatDelay: 1.2, delay: 0.6 });
-          loop
-            .fromTo(alerts, { opacity: 0, scale: 0.7, y: 12 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, stagger: 0.18, ease: "back.out(1.6)" })
-            .to(alerts, { y: "-=8", duration: 1.1, ease: "sine.inOut", yoyo: true, repeat: 1, stagger: 0.1 })
-            .to(alerts, {
-              x: (_i: number, el: Element) => toCenter(el).x,
-              y: (_i: number, el: Element) => toCenter(el).y,
-              scale: 0.6,
-              opacity: 0,
-              duration: 0.7,
-              ease: "power3.in",
-              stagger: 0.06,
-            })
-            .to(incident, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.4)" }, "-=0.15")
-            .fromTo(q("[data-incident-bar]"), { scaleX: 0 }, { scaleX: 1, duration: 1.6, ease: "power2.inOut" })
-            .to({}, { duration: 2.2 })
-            .to(incident, { opacity: 0, scale: 0.92, duration: 0.45 })
-            .set(alerts, { x: 0, y: 0 });
-        }
         gsap.to(q("[data-hero-map]"), {
           yPercent: 12,
           ease: "none",
@@ -420,7 +377,7 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
 
       {/* 01 · Hero */}
       <section data-section="hero" className="t-dark relative overflow-hidden pt-28 pb-24 sm:pt-36 sm:pb-32">
-        <div data-hero-map className="absolute inset-0">
+        <div data-hero-map className="absolute inset-0 opacity-45">
           <RouteMap className="h-full w-full rtl:-scale-x-100" />
         </div>
         {/* Keep the text side calm: the map fades out under the copy. */}
@@ -429,8 +386,8 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
         <div className="pointer-events-none absolute -top-48 end-[8%] size-[560px] rounded-full bg-[var(--aqua)]/20 blur-[120px]" />
         <div className="pointer-events-none absolute -bottom-40 start-[10%] size-[480px] rounded-full bg-[var(--cyan)]/15 blur-[120px]" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[var(--bg)] to-transparent" />
-        <Container className="grid items-center gap-14 lg:grid-cols-[1.25fr_1fr]">
-          <div>
+        <Container>
+          <div className="max-w-3xl">
             <div data-hero className="relative mb-7 flex items-center gap-3">
               <span data-wp className="absolute -start-[42px] grid size-7 place-items-center rounded-full border border-[var(--route)] bg-[var(--bg)] font-mono text-[10px] font-semibold text-[var(--route)] sm:-start-[58px]">
                 01
@@ -462,48 +419,9 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
             </ul>
           </div>
 
-          {/* Converging alerts → one incident */}
-          <div data-hero className="relative">
-            <div data-stage className="relative mx-auto aspect-[1/0.92] w-full max-w-[520px]">
-              {/* The core: one point on the map that the alerts gather into. */}
-              <div data-core className="absolute start-1/2 top-1/2 -mt-3 -ms-3 grid size-6 place-items-center">
-                <span className="absolute size-40 rounded-full bg-[var(--route)]/20 blur-3xl" />
-                <span className="absolute size-16 rounded-full border border-[var(--route)]/40 lp-core-ring" />
-                <span className="absolute size-28 rounded-full border border-[var(--route)]/20 lp-core-ring [animation-delay:1.2s]" />
-                <span className="relative size-4 rounded-full bg-[var(--route)] shadow-[0_0_24px_6px_rgb(13_148_136/0.6)]" />
-                <span className="absolute size-1.5 rounded-full bg-white" />
-              </div>
-              {t.hero.alerts.map((a, i) => {
-                const Icon = ALERT_ICON[a.k as keyof typeof ALERT_ICON];
-                return (
-                  <div
-                    key={a.k}
-                    data-alert
-                    className="absolute flex w-[47%] items-center gap-2.5 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] p-3 shadow-xl shadow-[rgb(11_42_46/0.08)]"
-                    style={ALERT_POS[i]}
-                  >
-                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[var(--route)]/15 text-[var(--route)]">
-                      <Icon className="size-4" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-sm leading-snug font-semibold">{a.title}</span>
-                      <span className="block truncate text-xs text-[var(--muted)]">{a.meta}</span>
-                    </span>
-                  </div>
-                );
-              })}
-              <div data-incident className="absolute inset-x-[14%] top-1/2 -translate-y-1/2 rounded-2xl border border-[var(--route)]/50 bg-[var(--card)] p-5 shadow-[0_0_80px_-10px_rgb(13_148_136/0.45)]">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-sm font-semibold text-[var(--route)]" dir="ltr">{t.hero.incident.id}</span>
-                  <span className="rounded-full bg-[var(--route)]/15 px-2.5 py-1 text-xs text-[var(--route)]">{t.hero.incident.status}</span>
-                </div>
-                <div className="font-display mt-3 text-xl font-semibold">{t.hero.incident.title}</div>
-                <div className="mt-1 text-sm text-[var(--muted)]">{t.hero.incident.owner}</div>
-                <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[var(--fg)]/10">
-                  <div data-incident-bar className="h-full ltr:origin-left rtl:origin-right rounded-full bg-[var(--route)]" />
-                </div>
-              </div>
-            </div>
+          {/* The journey: one road, one truck, every step to "resolved". */}
+          <div data-hero className="mt-14 lg:mt-10">
+            <HeroJourney stops={t.hero.journey} rtl={locale === "ar"} />
           </div>
         </Container>
       </section>
