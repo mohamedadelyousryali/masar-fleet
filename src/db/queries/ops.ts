@@ -9,6 +9,7 @@ import { suggestFor, type Candidate } from "@/domain/dispatch/suggest";
 import { riyadhDayStart } from "@/domain/dispatch/day-plan";
 import { DEPOTS, DESTINATIONS } from "@/simulator/places";
 import { listLiveVehicles } from "./fleet";
+import { getThresholds } from "@/server/settings";
 
 const vehicleCols = {
   id: s.vehicles.id,
@@ -116,7 +117,14 @@ export async function getFuelEvidence(incidentId: string) {
     (a, b) => a.at.getTime() - b.at.getTime()
   );
   const tx = history.find((t) => t.id === txId) ?? history.at(-1) ?? null;
-  const flags = tx ? checkTransaction(tx, history, inc.vehicle.tankLiters, inc.vehicle.type) : [];
+  // Same limits the engine used (Settings → Alert rules).
+  const limits = await getThresholds();
+  const flags = tx
+    ? checkTransaction(tx, history, inc.vehicle.tankLiters, inc.vehicle.type, {
+        consumptionTolerance: limits.fuelOverPct / 100,
+        locationToleranceM: limits.fuelDistanceM,
+      })
+    : [];
   const hasFaultCode = inc.alerts.some((a) => a.type === "fault_code");
   const distanceM = tx ? metresBetween(tx.stationLat, tx.stationLng, tx.vehicleLat, tx.vehicleLng) : null;
   return {

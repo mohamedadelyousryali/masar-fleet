@@ -1,18 +1,30 @@
 import Link from "next/link";
-import { Camera, Mic } from "lucide-react";
+import { CalendarClock, Camera, CheckCircle2, Mic } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, severityTone, workOrderTone } from "@/components/fleet/status-badge";
+import { ServiceDueItem } from "@/components/maintenance/service-due-list";
 import { listMaintenance } from "@/db/queries/ops";
+import { listDueServices } from "@/db/queries/preventive";
+import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import { downtimeHours } from "@/domain/maintenance/work-order";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatAgo, formatNumber, requestNow } from "@/lib/format";
 
-export default async function MaintenancePage() {
-  const [t, locale, data] = await Promise.all([getDictionary(), getLocale(), listMaintenance()]);
-  const tm = t.maintenance;
+const CLOSED_SHOWN = 8;
+
+export default async function MaintenancePage({ searchParams }: PageProps<"/[lang]/maintenance">) {
   const now = new Date(requestNow());
+  const [sp, t, locale, data, due] = await Promise.all([searchParams, getDictionary(), getLocale(), listMaintenance(), listDueServices(now)]);
+  const tm = t.maintenance;
+  const tp = getInsightsDictionary(locale).pm;
+  // Open work first; finished orders are history (P6 seeds 12 weeks of it), so only the latest few by default.
+  const finished = (st: string) => st === "closed" || st === "cancelled";
+  const active = data.workOrders.filter((w) => !finished(w.status));
+  const closed = data.workOrders.filter((w) => finished(w.status));
+  const showAllClosed = sp.closed === "all";
+  const workOrders = [...active, ...(showAllClosed ? closed : closed.slice(0, CLOSED_SHOWN))];
 
   return (
     <>
@@ -29,17 +41,57 @@ export default async function MaintenancePage() {
         </div>
       )}
 
+      {/* P6: preventive maintenance. Overdue first; one click books the service. */}
+      <Card className="mb-6">
+        <CardHeader className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <CalendarClock className="size-4 text-muted-foreground" />
+              {tp.dueTitle}
+              {due.length > 0 && (
+                <span className="rounded-full bg-muted px-1.5 text-xs font-normal tabular-nums">{formatNumber(due.length, locale)}</span>
+              )}
+            </CardTitle>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {tp.dueDesc} {tp.alertNote}
+            </p>
+          </div>
+          <Link href={`/${locale}/maintenance/schedule`} className="text-sm text-primary hover:underline">
+            {tp.schedule} →
+          </Link>
+        </CardHeader>
+        <CardContent className="p-0">
+          {due.length === 0 ? (
+            <p className="flex items-center gap-2 px-4 pb-4 text-sm text-muted-foreground">
+              <CheckCircle2 className="size-4 text-status-ok" />
+              {tp.dueEmpty}
+            </p>
+          ) : (
+            <ul className="divide-y border-t">
+              {due.slice(0, 6).map((row) => (
+                <ServiceDueItem key={`${row.vehicle.id}-${row.service.key}`} row={row} locale={locale} t={t} tp={tp} />
+              ))}
+            </ul>
+          )}
+          {due.length > 6 && (
+            <Link href={`/${locale}/maintenance/schedule?state=due`} className="block border-t px-4 py-2.5 text-sm text-primary hover:underline">
+              {tp.showAll} ({formatNumber(due.length, locale)}) →
+            </Link>
+          )}
+        </CardContent>
+      </Card>
+
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>{tm.workOrders}</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
-            {data.workOrders.length === 0 ? (
+            {workOrders.length === 0 ? (
               <p className="px-4 pb-4 text-sm text-muted-foreground">{tm.none}</p>
             ) : (
               <ul className="divide-y">
-                {data.workOrders.map((w) => (
+                {workOrders.map((w) => (
                   <li key={w.id}>
                     <Link href={`/${locale}/maintenance/${w.id}`} className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-muted/40">
                       <PlateNumber letters={w.vehicle.plateLetters} number={w.vehicle.plateNumber} />
@@ -56,6 +108,14 @@ export default async function MaintenancePage() {
                   </li>
                 ))}
               </ul>
+            )}
+            {closed.length > CLOSED_SHOWN && (
+              <p className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-2.5 text-xs text-muted-foreground">
+                {!showAllClosed && fill(tp.closedCount, { n: formatNumber(CLOSED_SHOWN, locale), total: formatNumber(closed.length, locale) })}
+                <Link href={showAllClosed ? "?" : "?closed=all"} scroll={false} className="text-primary hover:underline">
+                  {showAllClosed ? tp.showLess : tp.showAll}
+                </Link>
+              </p>
             )}
           </CardContent>
         </Card>
@@ -74,7 +134,10 @@ export default async function MaintenancePage() {
                     <PlateNumber letters={i.vehicle.plateLetters} number={i.vehicle.plateNumber} />
                     <span className="min-w-0 flex-1">
                       <span className="block font-medium">
-                        {t.issueCategory[i.category]} · {i.canContinue ? tm.canContinue : tm.cannotContinue}
+                        {i.source === "inspection"
+                          ? // Raised by the rules engine for an overdue service (P6).
+                            (locale === "ar" ? i.descriptionAr : i.descriptionEn) ?? tp.overdueIssue
+                          : `${t.issueCategory[i.category]} · ${i.canContinue ? tm.canContinue : tm.cannotContinue}`}
                       </span>
                       <span className="flex items-center gap-2 text-xs text-muted-foreground">
                         {formatAgo(i.createdAt, locale)}

@@ -46,13 +46,17 @@ export function checkTransaction(
   tx: FuelTransaction,
   history: FuelTransaction[], // this vehicle's fills, any order, including tx
   tankLiters: number,
-  vehicleType: string
+  vehicleType: string,
+  // Settings → Alert rules can tighten or loosen these (defaults above).
+  opts: { consumptionTolerance?: number; locationToleranceM?: number } = {}
 ): FuelFlag[] {
+  const consumptionTolerance = opts.consumptionTolerance ?? CONSUMPTION_TOLERANCE;
+  const locationToleranceM = opts.locationToleranceM ?? LOCATION_TOLERANCE_M;
   const flags: FuelFlag[] = [];
   if (tx.liters > tankLiters) flags.push({ kind: "over_tank", liters: tx.liters, tankLiters });
 
   const distanceM = metresBetween(tx.stationLat, tx.stationLng, tx.vehicleLat, tx.vehicleLng);
-  if (distanceM > LOCATION_TOLERANCE_M) flags.push({ kind: "location_mismatch", distanceM });
+  if (distanceM > locationToleranceM) flags.push({ kind: "location_mismatch", distanceM });
 
   const sorted = [...history].sort((a, b) => a.at.getTime() - b.at.getTime());
   const idx = sorted.findIndex((x) => x.id === tx.id);
@@ -62,7 +66,7 @@ export function checkTransaction(
   const older = before.slice(0, -3);
   const recentL100 = consumptionL100(recent);
   const baselineL100 = consumptionL100(older) ?? TYPE_BASELINE_L100[vehicleType];
-  if (recentL100 && baselineL100 && recentL100 > baselineL100 * (1 + CONSUMPTION_TOLERANCE)) {
+  if (recentL100 && baselineL100 && recentL100 > baselineL100 * (1 + consumptionTolerance)) {
     flags.push({
       kind: "high_consumption",
       recentL100: +recentL100.toFixed(1),
