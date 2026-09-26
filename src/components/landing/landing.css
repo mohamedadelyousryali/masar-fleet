@@ -1,0 +1,79 @@
+/* Landing page theme. Scoped to .landing so the app keeps its own tokens.
+   Palette from the desert and the road at night: ink, sand, route copper,
+   palm green. */
+.landing {
+  --ink: #0c1614;
+  --sand: #f3eee4;
+  --route: #e0913a;
+  --palm: #2f7d62;
+  --danger: #d4553f;
+  overflow-x: clip;
+}
+
+.landing .t-dark {
+  --bg: var(--ink);
+  --fg: var(--sand);
+  --card: #14231f;
+  --muted: rgb(243 238 228 / 0.64);
+  --line: rgb(243 238 228 / 0.1);
+  --line-strong: rgb(243 238 228 / 0.14);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.landing .t-light {
+  --bg: var(--sand);
+  --fg: #0c1614;
+  --card: #fbf8f2;
+  --muted: rgb(12 22 20 / 0.64);
+  --line: rgb(12 22 20 / 0.08);
+  --line-strong: rgb(12 22 20 / 0.1);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.landing .font-display {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+}
+
+/* Hidden until GSAP reveals them; only when motion is allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  .landing[data-anim] [data-reveal],
+  .landing[data-anim] [data-hero] {
+    opacity: 0;
+  }
+}
+
+/* Waypoints on the route spine light up when the line reaches them. */
+.landing [data-wp] {
+  transition: background-color 0.4s, box-shadow 0.4s, color 0.4s;
+}
+.landing [data-wp].is-reached {
+  background: var(--route);
+  color: var(--ink);
+  box-shadow: 0 0 0 6px rgb(224 145 58 / 0.18);
+}
+
+.landing [data-step] {
+  transition: opacity 0.35s, color 0.35s;
+}
+/* Only the pinned desktop story dims the steps it isn't on. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .landing [data-step]:not(.is-active) {
+    opacity: 0.38;
+  }
+}
+.landing [data-step].is-active [data-step-dot] {
+  background: var(--route);
+  box-shadow: 0 0 0 6px rgb(224 145 58 / 0.18);
+}
+
+.landing details > summary {
+  list-style: none;
+}
+.landing details > summary::-webkit-details-marker {
+  display: none;
+}
+.landing details[open] [data-chevron] {
+  transform: rotate(45deg);
+}
