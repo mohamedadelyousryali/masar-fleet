@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { CircleAlert, CircleCheck, Fuel, MessageCircle, Route, Truck, Wrench } from "lucide-react";
+import { CircleAlert, CircleCheck, Fuel, MessageCircle, Route, Wrench } from "lucide-react";
 import type { LandingCopy } from "@/i18n/landing";
 
 // The hero's story as a journey on the ground: a winding road laid on a
@@ -51,6 +51,52 @@ function StopCard({ s, last }: { s: Stop; last: boolean }) {
   );
 }
 
+const WHEELS: [number, number][] = [
+  [-24, -13], [-24, 9], [-13, -13], [-13, 9], [16, -13], [16, 9],
+];
+
+// One CSS 3D box on the ground plane: x/y is its corner, z its lift, l×w×h
+// its size. c = [top, long sides, ends]. The truck's front is the +x end.
+function Box({ x, y, z, l, w, h, c, stripe, cab }: {
+  x: number; y: number; z: number; l: number; w: number; h: number;
+  c: [string, string, string]; stripe?: boolean; cab?: boolean;
+}) {
+  const face = "absolute left-0 top-0 [backface-visibility:visible]";
+  const side = stripe
+    ? `linear-gradient(to top, transparent 22%, #0f9d8f 22%, #0ea5c6 38%, transparent 38%), ${c[1]}`
+    : cab
+      ? `linear-gradient(to right, transparent 55%, #cff5f0 55%, #cff5f0 85%, transparent 85%) top 3px left 0 / 100% 45% no-repeat, ${c[1]}`
+      : c[1];
+  return (
+    <div
+      className="absolute [transform-style:preserve-3d]"
+      style={{ left: x, top: y, width: l, height: w, transform: `translateZ(${z}px)` }}
+    >
+      <div className={face} style={{ width: l, height: w, background: c[0], transform: `translateZ(${h}px)` }} />
+      {[0, w].map((t) => (
+        <div key={t} className={face} style={{ top: t, width: l, height: h, background: side, transform: "rotateX(90deg)", transformOrigin: "0 0" }} />
+      ))}
+      {[0, l].map((t) => (
+        <div
+          key={t}
+          className={face}
+          style={{
+            left: t,
+            width: h,
+            height: w,
+            background:
+              cab && t === l
+                ? `linear-gradient(to right, transparent 45%, #cff5f0 45%, #cff5f0 85%, transparent 85%) left 0 top 3px / 100% calc(100% - 6px) no-repeat, ${c[2]}`
+                : c[2],
+            transform: "rotateY(-90deg)",
+            transformOrigin: "0 0",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   // Tilt the ground so the far end of the road leans away from the copy
@@ -67,7 +113,8 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
       const path = q("[data-road]")[0] as unknown as SVGPathElement | undefined;
       const done = q("[data-road-done]")[0] as unknown as SVGPathElement | undefined;
       const truck = q("[data-truck]")[0] as HTMLElement | undefined;
-      if (!path || !done || !truck) return;
+      const car = q("[data-truck-car]")[0] as HTMLElement | undefined;
+      if (!path || !done || !truck || !car) return;
 
       const total = path.getTotalLength();
       // The truck drives from the far end (top) towards the viewer, so trip
@@ -86,6 +133,11 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
         const proxy = { p: 0 };
         const draw = () => {
           Object.assign(truck.style, at(proxy.p));
+          // Point the truck along the road, facing the way it drives.
+          const len = (1 - proxy.p) * total;
+          const a = path.getPointAtLength(Math.min(total, len + 2));
+          const b = path.getPointAtLength(Math.max(0, len - 2));
+          car.style.transform = `rotateZ(${Math.atan2(b.y - a.y, b.x - a.x)}rad)`;
           // Paint only what's been driven: from the truck back to the far end.
           done.style.strokeDashoffset = `${-total * (1 - proxy.p)}`;
         };
@@ -99,7 +151,6 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
         }
         draw();
         gsap.set(cards, { opacity: 0 });
-        gsap.to(q("[data-truck-body]"), { y: -4, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: -1 });
         const tl = gsap.timeline({ repeat: -1, delay: 0.8 });
         tl.set(proxy, { p: 0, onComplete: draw });
         AT.forEach((f, i) => {
@@ -108,7 +159,7 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
             .call(() => dots[i]?.classList.add("is-reached"))
             // One card at a time: the last step makes way for the new one;
             // the lit dots on the road keep the trail.
-            .to(cards[i - 1] ?? [], { opacity: 0, x: -side * 10, filter: "blur(4px)", duration: 0.35, ease: "power2.in" }, "<")
+            .to(cards.filter((_, j) => j !== i), { opacity: 0, x: -side * 10, filter: "blur(4px)", duration: 0.35, ease: "power2.in" }, "<")
             .fromTo(
               cards[i],
               { opacity: 0, x: side * 16, scale: 0.96, filter: "blur(6px)" },
@@ -182,23 +233,27 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
           ))}
 
           <div data-truck className="absolute size-0 [transform-style:preserve-3d]">
-            <span className="absolute -top-5 -left-8 h-10 w-16 rounded-full bg-[rgb(11_42_46/0.18)] blur-md" />
+            {/* A real 3D truck built from CSS boxes on the road, so it can turn
+                through the curves. It points along +x; draw() rotates it. */}
+            <div data-truck-car className="absolute top-0 left-0 size-0 [transform-style:preserve-3d]">
+              <span className="absolute -top-4 -left-8 h-8 w-16 rounded-full bg-[rgb(11_42_46/0.28)] blur-[6px]" />
+              {WHEELS.map(([x, y]) => (
+                <Box key={`${x}${y}`} x={x} y={y} z={0} l={9} w={4} h={9} c={["#0b2a2e", "#12383d", "#0b2a2e"]} />
+              ))}
+              <Box x={-28} y={-11} z={4} l={56} w={22} h={4} c={["#12383d", "#0b2a2e", "#12383d"]} />
+              <Box x={-28} y={-12} z={8} l={38} w={24} h={26} c={["#ffffff", "#e3f2ef", "#cfe6e2"]} stripe />
+              <Box x={12} y={-12} z={8} l={16} w={24} h={19} c={["#2cc3b1", "#0f9d8f", "#00655c"]} cab />
+            </div>
             <div className="absolute top-0 left-0" style={{ transform: billboard, transformOrigin: "0 0" }}>
               {/* The current step, standing beside the truck and travelling with it. */}
               {stops.map((s, i) => (
-                <div key={s.t} data-stop-card className={`absolute bottom-3 ${side < 0 ? "right-10" : "left-10"}`}>
+                <div key={s.t} data-stop-card className={`absolute bottom-3 ${side < 0 ? "right-14" : "left-14"}`}>
                   {/* Undo most of the scene's 0.8 scale so the card reads clearly. */}
                   <div className={`scale-[1.25] ${side < 0 ? "origin-bottom-right" : "origin-bottom-left"}`}>
                     <StopCard s={s} last={i === stops.length - 1} />
                   </div>
                 </div>
               ))}
-              <div data-truck-body className="absolute bottom-1 -left-6">
-                <span className="absolute inset-0 -m-3 rounded-full bg-[var(--aqua)]/30 blur-md" />
-                <span className="relative grid size-12 place-items-center rounded-2xl lp-grad-bg text-white shadow-xl shadow-[rgb(13_148_136/0.45)]">
-                  <Truck className="size-6 rtl:-scale-x-100" />
-                </span>
-              </div>
             </div>
           </div>
         </div>
