@@ -4,6 +4,7 @@ import { db } from "../client";
 import * as s from "../schema";
 import { daysUntil, expiryStatus, type ExpiryStatus } from "@/domain/compliance/expiry";
 import { liveState, recentActivity } from "@/simulator/engine";
+import { getWaslOutages } from "./compliance";
 
 // The fleet is small (tens of rows), so we load tables and join in JS.
 // It keeps the queries readable while learning. When the data grows
@@ -50,7 +51,7 @@ export async function listVehicles() {
 
 // Vehicles + where they are right now (from the simulator; P2).
 export async function listLiveVehicles(now: number = Date.now()) {
-  const vehicles = await listVehicles();
+  const [vehicles, outages] = await Promise.all([listVehicles(), getWaslOutages()]);
   return vehicles.map((v) => ({
     id: v.id,
     plateLetters: v.plateLetters,
@@ -63,7 +64,7 @@ export async function listLiveVehicles(now: number = Date.now()) {
     status: v.status,
     driver: v.driver && { id: v.driver.id, nameAr: v.driver.nameAr, nameEn: v.driver.nameEn },
     live: liveState(
-      { id: v.id, branchId: v.branchId, status: v.status, odometerKm: v.odometerKm, hasDriver: !!v.driver },
+      { id: v.id, branchId: v.branchId, status: v.status, odometerKm: v.odometerKm, hasDriver: !!v.driver, silentSince: outages[v.id] ?? null },
       now
     ),
   }));
@@ -78,10 +79,10 @@ export async function getLiveSnapshot() {
 }
 
 export async function getVehicle(id: string) {
-  const [vehicles, f] = await Promise.all([listVehicles(), loadFleet()]);
+  const [vehicles, f, outages] = await Promise.all([listVehicles(), loadFleet(), getWaslOutages()]);
   const v = vehicles.find((x) => x.id === id);
   if (!v) return null;
-  const sim = { id: v.id, branchId: v.branchId, status: v.status, odometerKm: v.odometerKm, hasDriver: !!v.driver };
+  const sim = { id: v.id, branchId: v.branchId, status: v.status, odometerKm: v.odometerKm, hasDriver: !!v.driver, silentSince: outages[v.id] ?? null };
   return {
     ...v,
     documents: f.docs.filter((d) => d.vehicleId === id).sort((a, b) => a.days - b.days),

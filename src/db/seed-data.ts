@@ -7,6 +7,8 @@ import * as s from "./schema";
 import { blocksVehicle, expiryStatus } from "../domain/compliance/expiry";
 import { TYPE_BASELINE_L100 } from "../domain/fuel/anomaly";
 import { buildDayPlan } from "../domain/dispatch/day-plan";
+import { waslLink } from "../integrations/wasl";
+import { silentSinceFor } from "../simulator/engine";
 
 // ---------- deterministic random ----------
 let seed = 20260925;
@@ -98,6 +100,16 @@ const USERS: s.User[] = [
 ];
 
 
+// The compliance story's cast (ids are stable because the seed is deterministic).
+const STORY = {
+  blockedTruck: "v-034", // Dammam heavy truck, insurance expired 4 days ago
+  almostBlocked: ["v-024", "v-025"], // Jeddah light trucks, 6 and 11 days left
+  blockedDriver: "dr-033", // no vehicle today; driver card expired
+  // The WASL problem comes from the simulator: v-026's tracker has been
+  // silent for 25 min (past the 15-min WASL limit), v-036's for 12 (warning).
+};
+const NOT_RENEWED = { renewalStartedAt: null, renewedAt: null, previousExpiresAt: null };
+
 export function buildSeed(now: Date = new Date()) {
   seed = 20260925;
   const today = now;
@@ -152,16 +164,34 @@ export function buildSeed(now: Date = new Date()) {
         driverId: null,
         number: String(int(10000000, 99999999)),
         expiresAt: daysFromNow(expiryOffset()),
+        ...NOT_RENEWED,
       });
     }
   }
 
-  // Availability: an expired critical document blocks the vehicle (D6).
+  // P5 compliance story, written over the random dates (no rand() here, so
+  // nothing else in the seed shifts): ONE truck blocked by an expired
+  // insurance, two vehicles a few days from being blocked (one renewal
+  // already started), and every other expired critical document pushed
+  // into the "expiring" window instead.
+  const docOf = (vehicleId: string, type: s.DocumentType) => docs.find((x) => x.vehicleId === vehicleId && x.type === type)!;
+  for (const doc of docs) {
+    if (blocksVehicle(doc.type, expiryStatus(doc.expiresAt, today))) doc.expiresAt = daysFromNow(20);
+  }
+  docOf(STORY.blockedTruck, "insurance").expiresAt = daysFromNow(-4);
+  docOf(STORY.almostBlocked[0], "operating_card").expiresAt = daysFromNow(6);
+  docOf(STORY.almostBlocked[0], "operating_card").renewalStartedAt = new Date(now.getTime() - 2 * 86_400_000);
+  docOf(STORY.almostBlocked[1], "insurance").expiresAt = daysFromNow(11);
+
+  // Availability: an expired critical document, or a tracker that stopped
+  // sending to WASL, blocks the vehicle (D6). Same rules the engine applies.
   for (const v of vehicles) {
-    const blocked = docs.some(
+    const expired = docs.some(
       (doc) => doc.vehicleId === v.id && blocksVehicle(doc.type, expiryStatus(doc.expiresAt, today))
     );
-    if (blocked) v.status = "blocked";
+    const lastReport = silentSinceFor({ id: v.id }, now.getTime()) ?? now.getTime();
+    const waslDown = waslLink(lastReport, now.getTime()).status === "not_transmitting";
+    if (expired || waslDown) v.status = "blocked";
   }
   // A few in the workshop and one written off, for realism.
   const activeOnes = vehicles.filter((v) => v.status === "active");
@@ -194,9 +224,18 @@ export function buildSeed(now: Date = new Date()) {
         driverId: dr.id,
         number: String(int(1000000000, 2999999999)),
         expiresAt: daysFromNow(expiryOffset()),
+        ...NOT_RENEWED,
       });
     }
   }
+
+  // Driver documents: no driver with a vehicle starts the day blocked (their
+  // trips are already planned). One driver without a vehicle has an expired
+  // driver card, so the dashboard shows a blocked driver too.
+  for (const doc of docs) {
+    if (doc.driverId && doc.expiresAt < daysFromNow(0)) doc.expiresAt = daysFromNow(3);
+  }
+  docs.find((x) => x.driverId === STORY.blockedDriver && x.type === "driver_card")!.expiresAt = daysFromNow(-9);
 
   // Assignments: each available driver gets one vehicle in their branch.
   // Vehicles left over are spares, which is normal in a real fleet.

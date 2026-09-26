@@ -4,7 +4,11 @@ import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { canMoveWorkOrder, vehicleStatusFor } from "@/domain/maintenance/work-order";
 import type { TemplateKey } from "@/domain/messages/templates";
+import type { BlockReason } from "@/domain/compliance/block-rules";
+import { daysUntil } from "@/domain/compliance/expiry";
+import { dispatchBlockReasonsFor } from "@/db/queries/compliance";
 import { addEvent, markInProgress, newId, raiseAlert, transitionIncident } from "./incidents";
+import { syncCompliance } from "./engine";
 
 type Actor = { userId?: string; driverId?: string };
 
@@ -142,14 +146,25 @@ export async function moveWorkOrder(id: string, to: s.WorkOrderStatus, actor: Ac
 
 // ---------- dispatch (D10) ----------
 
-export async function assignTrip(tripId: string, vehicleId: string, actor: Actor) {
+// Expected refusals come back as values (Next.js error-handling guide), so
+// the dispatcher sees the reason instead of a crash.
+export type AssignResult =
+  | { ok: true }
+  | { ok: false; code: "blocked"; reasons: BlockReason[] }
+  | { ok: false; code: "not_available" | "over_capacity" | "no_driver" };
+
+export async function assignTrip(tripId: string, vehicleId: string, actor: Actor): Promise<AssignResult> {
   const [trip] = await db.select().from(s.trips).where(eq(s.trips.id, tripId));
   const [vehicle] = await db.select().from(s.vehicles).where(eq(s.vehicles.id, vehicleId));
   if (!trip || !vehicle) throw new Error("Trip or vehicle not found");
-  if (vehicle.status !== "active") throw new Error("Vehicle is not available");
-  if (vehicle.capacityKg < trip.weightKg) throw new Error("Over capacity");
+  // Block rules are checked here, on the server, from live data: not from
+  // the vehicle's stored status and not only in the UI (P5 exit criterion).
+  const blocked = await dispatchBlockReasonsFor(vehicleId);
+  if (blocked.length) return { ok: false, code: "blocked", reasons: blocked };
+  if (vehicle.status !== "active") return { ok: false, code: "not_available" };
+  if (vehicle.capacityKg < trip.weightKg) return { ok: false, code: "over_capacity" };
   const driverId = await currentDriverOf(vehicleId);
-  if (!driverId) throw new Error("Vehicle has no driver");
+  if (!driverId) return { ok: false, code: "no_driver" };
 
   await db
     .update(s.trips)
@@ -167,6 +182,52 @@ export async function assignTrip(tripId: string, vehicleId: string, actor: Actor
   if (trip.incidentId) {
     await addEvent(trip.incidentId, "action", { action: "trip_reassigned", tripNumber: trip.number, toVehicleId: vehicleId }, actor);
   }
+  return { ok: true };
+}
+
+// ---------- compliance (P5) ----------
+
+async function complianceIncidentsFor(doc: s.Document) {
+  if (!doc.vehicleId) return [];
+  return db
+    .select()
+    .from(s.incidents)
+    .where(and(eq(s.incidents.vehicleId, doc.vehicleId), eq(s.incidents.primaryType, "document_expired"), inArray(s.incidents.status, ["open", "acknowledged", "escalated", "in_progress"])));
+}
+
+// Renewal workflow, step 1: someone owns it now (Features.md §8).
+export async function startRenewal(docId: string, actor: Actor) {
+  const [doc] = await db.select().from(s.documents).where(eq(s.documents.id, docId));
+  if (!doc) throw new Error("Document not found");
+  if (doc.renewalStartedAt) return;
+  const now = new Date();
+  await db.update(s.documents).set({ renewalStartedAt: now }).where(eq(s.documents.id, docId));
+  for (const inc of await complianceIncidentsFor(doc)) {
+    await markInProgress(inc.id, actor);
+    await addEvent(inc.id, "action", { action: "renewal_started", docType: doc.type }, actor);
+  }
+}
+
+export type RenewResult = { ok: true } | { ok: false; code: "number_required" | "date_not_future" };
+
+// Step 2: the new document is in. In the demo this records the new number
+// and expiry date (no file is stored). Then the rules run right away, so
+// the block lifts and the incident resolves without waiting for the heartbeat.
+export async function renewDocument(docId: string, input: { number: string; expiresAt: Date }, actor: Actor): Promise<RenewResult> {
+  const [doc] = await db.select().from(s.documents).where(eq(s.documents.id, docId));
+  if (!doc) throw new Error("Document not found");
+  const now = new Date();
+  if (!input.number.trim()) return { ok: false, code: "number_required" };
+  if (Number.isNaN(input.expiresAt.getTime()) || daysUntil(input.expiresAt, now) <= 0) return { ok: false, code: "date_not_future" };
+  await db
+    .update(s.documents)
+    .set({ number: input.number.trim(), expiresAt: input.expiresAt, previousExpiresAt: doc.expiresAt, renewedAt: now, renewalStartedAt: null })
+    .where(eq(s.documents.id, docId));
+  for (const inc of await complianceIncidentsFor(doc)) {
+    await addEvent(inc.id, "action", { action: "document_renewed", docType: doc.type }, actor, now);
+  }
+  await syncCompliance(now);
+  return { ok: true };
 }
 
 // ---------- fuel investigation (D11) ----------

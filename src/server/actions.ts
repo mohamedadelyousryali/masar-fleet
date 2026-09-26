@@ -16,11 +16,15 @@ import {
   createWorkOrder,
   decideFuel,
   moveWorkOrder,
+  renewDocument,
   reportIssue,
   sendTemplate,
   setTripProgress,
+  startRenewal,
+  type AssignResult,
+  type RenewResult,
 } from "./operations";
-import { playHeroScenario, resetDemo } from "./demo";
+import { cutWaslSignal, playHeroScenario, resetDemo, restoreWaslSignal } from "./demo";
 import { runEngine } from "./engine";
 
 // Every page reads fresh data; this refreshes whatever the user is looking at.
@@ -85,10 +89,33 @@ export async function setWorkshopAction(id: string, workshopId: string) {
 
 // ---------- dispatch ----------
 
-export async function assignTripAction(tripId: string, vehicleId: string) {
+export async function assignTripAction(tripId: string, vehicleId: string): Promise<AssignResult> {
   const user = await requireUser();
-  await assignTrip(tripId, vehicleId, { userId: user.id });
+  const result = await assignTrip(tripId, vehicleId, { userId: user.id });
+  if (result.ok) refresh();
+  return result;
+}
+
+// ---------- compliance ----------
+
+// Features.md §0: compliance is full access for admin + ops manager, view-only for others.
+const COMPLIANCE_EDITORS: s.Role[] = ["admin", "ops_manager"];
+
+export async function startRenewalAction(docId: string) {
+  const user = await requireUser();
+  if (!COMPLIANCE_EDITORS.includes(user.role)) throw new Error("Not allowed");
+  await startRenewal(docId, { userId: user.id });
   refresh();
+}
+
+export async function renewDocumentAction(docId: string, input: { number: string; expiresAt: string }): Promise<RenewResult> {
+  const user = await requireUser();
+  if (!COMPLIANCE_EDITORS.includes(user.role)) throw new Error("Not allowed");
+  // The form sends a calendar date (YYYY-MM-DD); store it as UTC midnight like the seed.
+  const expiresAt = new Date(`${input.expiresAt}T00:00:00Z`);
+  const result = await renewDocument(docId, { number: input.number, expiresAt }, { userId: user.id });
+  if (result.ok) refresh();
+  return result;
 }
 
 // ---------- messages ----------
@@ -117,6 +144,20 @@ export async function playHeroAction(locale: string) {
   const incidentId = await playHeroScenario();
   refresh();
   redirect(`/${locale}/incidents/${incidentId}`);
+}
+
+export async function cutWaslAction(locale: string) {
+  await requireUser();
+  const vehicleId = await cutWaslSignal();
+  refresh();
+  redirect(vehicleId ? `/${locale}/vehicles/${vehicleId}` : `/${locale}/compliance`);
+}
+
+export async function restoreWaslAction(locale: string) {
+  await requireUser();
+  await restoreWaslSignal();
+  refresh();
+  redirect(`/${locale}/compliance`);
 }
 
 export async function resetDemoAction(locale: string) {

@@ -9,6 +9,7 @@ import { suggestFor, type Candidate } from "@/domain/dispatch/suggest";
 import { riyadhDayStart } from "@/domain/dispatch/day-plan";
 import { DEPOTS, DESTINATIONS } from "@/simulator/places";
 import { listLiveVehicles } from "./fleet";
+import { blockingCount, complianceSnapshot } from "./compliance";
 
 const vehicleCols = {
   id: s.vehicles.id,
@@ -199,12 +200,18 @@ export async function listWorkshops(branchId?: string) {
 
 export async function getDispatch(now = new Date()) {
   const dayStart = riyadhDayStart(now);
-  const [trips, live, drivers] = await Promise.all([
+  const [trips, live, drivers, compliance] = await Promise.all([
     db.select().from(s.trips).where(gte(s.trips.windowEnd, dayStart)).orderBy(s.trips.windowStart),
     listLiveVehicles(now.getTime()),
     db.select().from(s.drivers),
+    complianceSnapshot(now),
   ]);
   const byVehicle = (id: string | null) => live.find((v) => v.id === id) ?? null;
+  // Block rules (P5): the same reasons the server checks when assigning.
+  const blockReasons = (vehicleId: string) => {
+    const row = compliance.vehicles.find((r) => r.vehicle.id === vehicleId);
+    return row ? [...row.reasons, ...row.driverReasons] : [];
+  };
 
   const suggestionsFor = (trip: s.Trip) => {
     const candidates: Candidate[] = live
@@ -222,7 +229,7 @@ export async function getDispatch(now = new Date()) {
           tripsInWindow: overlapping,
           tripsToday: trips.filter((t) => t.vehicleId === v.id).length,
           available: v.status === "active" && driver?.status !== "on_leave",
-          docsValid: v.status !== "blocked",
+          docsValid: blockReasons(v.id).length === 0,
         };
       });
     return suggestFor(trip, candidates);
@@ -232,7 +239,7 @@ export async function getDispatch(now = new Date()) {
   const queue = trips.filter((t) => !t.needsReassignment && t.status === "planned");
   return {
     trips: trips.map((t) => ({ ...t, place: placeById(t.destinationId) })),
-    vehicles: live,
+    vehicles: live.map((v) => ({ ...v, blockReasons: blockReasons(v.id) })),
     needsReassignment: needs.map((t) => ({
       ...t,
       place: placeById(t.destinationId),
@@ -309,12 +316,13 @@ export async function listDriversForLogin() {
 
 // Open work for the badge next to each sidebar item.
 export async function sidebarCounts() {
-  const [incidents, trips, wo] = await Promise.all([
+  const [incidents, trips, wo, compliance] = await Promise.all([
     db.select({ id: s.incidents.id }).from(s.incidents).where(inArray(s.incidents.status, ACTIVE_STATUSES)),
     db.select({ id: s.trips.id }).from(s.trips).where(and(eq(s.trips.needsReassignment, true), eq(s.trips.status, "planned"))),
     db.select({ id: s.workOrders.id }).from(s.workOrders).where(or(eq(s.workOrders.status, "open"), eq(s.workOrders.status, "assigned"))),
+    complianceSnapshot(),
   ]);
-  return { incidents: incidents.length, dispatch: trips.length, maintenance: wo.length };
+  return { incidents: incidents.length, dispatch: trips.length, maintenance: wo.length, compliance: blockingCount(compliance) };
 }
 
 export async function tripsToday(now = new Date()) {

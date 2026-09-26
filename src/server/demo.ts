@@ -7,6 +7,8 @@ import { checkTransaction, consumptionL100, TYPE_BASELINE_L100 } from "@/domain/
 import { liveState } from "@/simulator/engine";
 import { DESTINATIONS } from "@/simulator/places";
 import { raiseAlert } from "./incidents";
+import { getWaslOutages, setWaslOutages } from "@/db/queries/compliance";
+import { runEngine } from "./engine";
 
 // ---------- the hero scenario (Discovery.md §4, diagram D4) ----------
 //
@@ -156,6 +158,33 @@ async function injectHighConsumption(vehicle: s.Vehicle, driverId: string, now: 
     });
   }
   return lastId;
+}
+
+// ---------- WASL outage (P5) ----------
+// "Cut the WASL signal" on a working Riyadh truck (not the hero's): its
+// tracker goes quiet 16 minutes back, so it's already past the 15-minute
+// WASL limit. The engine then blocks it, releases its trips to dispatch, and
+// opens one incident. "Restore" brings the signal back and everything clears.
+
+export async function cutWaslSignal(now = new Date()) {
+  const hero = await findHeroVehicle();
+  const outages = await getWaslOutages();
+  const candidates = await db
+    .select({ vehicle: s.vehicles })
+    .from(s.vehicles)
+    .innerJoin(s.trips, eq(s.trips.vehicleId, s.vehicles.id))
+    .where(and(eq(s.vehicles.branchId, "ruh"), eq(s.vehicles.status, "active"), eq(s.trips.status, "assigned"), gt(s.trips.windowEnd, now)))
+    .orderBy(asc(s.vehicles.id));
+  const pick = candidates.map((c) => c.vehicle).find((v) => v.id !== hero?.vehicle.id && !(v.id in outages));
+  if (!pick) return null;
+  await setWaslOutages({ ...outages, [pick.id]: now.getTime() - 16 * 60_000 });
+  await runEngine(now, true);
+  return pick.id;
+}
+
+export async function restoreWaslSignal(now = new Date()) {
+  await setWaslOutages({});
+  await runEngine(now, true);
 }
 
 // ---------- reset ----------
