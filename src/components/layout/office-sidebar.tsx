@@ -94,7 +94,7 @@ export function OfficeSidebar({
   userName: string;
   roleLabel: string;
   // Open work per section: "what needs me" visible from anywhere.
-  counts: { incidents: number; dispatch: number; maintenance: number };
+  counts: { incidents: number; dispatch: number; maintenance: number; compliance: number };
   onLogout: () => Promise<void>;
 }) {
   const pathname = usePathname();

@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { CheckCircle2, TriangleAlert } from "lucide-react";
+import { Ban, CheckCircle2, TriangleAlert } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, tripTone } from "@/components/fleet/status-badge";
 import { AssignButton } from "@/components/dispatch/assign-button";
+import { ManualAssign } from "@/components/dispatch/manual-assign";
+import { describeBlockReason } from "@/components/compliance/describe";
 import { getDispatch } from "@/db/queries/ops";
 import { WINDOWS_H, riyadhDayStart } from "@/domain/dispatch/day-plan";
 import type { Reason } from "@/domain/dispatch/suggest";
@@ -33,6 +35,8 @@ export default async function DispatchPage({ searchParams }: PageProps<"/[lang]/
   const boardVehicles = data.vehicles.filter((v) => v.branchId === branch);
   const day = riyadhDayStart(new Date(requestNow()));
   const now = requestNow();
+  const reasonLabels = { reasons: t.compliance.reasons, documentType: t.documentType };
+  const blockedHere = boardVehicles.filter((v) => v.blockReasons.length > 0);
 
   type Pending = (typeof data.needsReassignment)[number] | (typeof data.queue)[number];
   const TripCard = ({ trip, urgent }: { trip: Pending; urgent: boolean }) => (
@@ -48,7 +52,7 @@ export default async function DispatchPage({ searchParams }: PageProps<"/[lang]/
           {"previousVehicle" in trip && trip.previousVehicle && (
             <p className="mt-1 flex items-center gap-1.5 text-xs text-status-danger">
               <TriangleAlert className="size-3.5" />
-              {td.reason} ·
+              {trip.previousVehicle.status === "blocked" ? td.reasonBlocked : td.reason} ·
               <PlateNumber letters={trip.previousVehicle.plateLetters} number={trip.previousVehicle.plateNumber} className="scale-90" />
             </p>
           )}
@@ -75,6 +79,15 @@ export default async function DispatchPage({ searchParams }: PageProps<"/[lang]/
           ))}
         </ul>
       )}
+      <ManualAssign
+        tripId={trip.id}
+        locale={locale}
+        labels={td}
+        reasonLabels={reasonLabels}
+        options={data.vehicles
+          .filter((v) => v.branchId === trip.branchId && v.driver && v.id !== ("previousVehicleId" in trip ? trip.previousVehicleId : null))
+          .map((v) => ({ id: v.id, blocked: v.blockReasons.length > 0, label: `${v.plateNumber} ${v.plateLetters} · ${name(v.driver!)}` }))}
+      />
     </li>
   );
 
@@ -126,6 +139,31 @@ export default async function DispatchPage({ searchParams }: PageProps<"/[lang]/
         </Card>
       </div>
 
+      {/* Block rules (P5): who can't take trips in this branch, and why */}
+      {blockedHere.length > 0 && (
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Ban className="size-4 text-status-danger" />
+              {td.blocked} · {t.branchNames[branch as keyof typeof t.branchNames]}
+            </CardTitle>
+            <p className="text-xs text-muted-foreground">{td.blockedHint}</p>
+          </CardHeader>
+          <CardContent>
+            <ul className="flex flex-col gap-2">
+              {blockedHere.map((v) => (
+                <li key={v.id} className="flex flex-wrap items-center gap-3 text-sm">
+                  <Link href={`/${locale}/vehicles/${v.id}`}>
+                    <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
+                  </Link>
+                  <span className="text-status-danger">{v.blockReasons.map((r) => describeBlockReason(r, reasonLabels, locale)).join(" · ")}</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
       {/* The day at a glance: vehicles × delivery windows */}
       <Card className="mt-6">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
@@ -166,6 +204,11 @@ export default async function DispatchPage({ searchParams }: PageProps<"/[lang]/
                   <td className="whitespace-nowrap">
                     <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
                     <span className="ms-2 text-xs text-muted-foreground">{v.driver ? name(v.driver) : "—"}</span>
+                    {v.blockReasons.length > 0 && (
+                      <StatusBadge tone="danger" className="ms-2">
+                        {t.vehicleStatus.blocked}
+                      </StatusBadge>
+                    )}
                   </td>
                   {WINDOWS_H.map(([a]) => {
                     const slotStart = day.getTime() + a * 3_600_000;

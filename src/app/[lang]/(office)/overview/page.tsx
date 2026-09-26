@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, expiryTone, incidentStatusTone, severityTone, type Tone } from "@/components/fleet/status-badge";
 import { getOverview } from "@/db/queries/fleet";
+import { ComplianceOverviewCard } from "@/components/compliance/overview-card";
 import { incidentMetrics, listIncidents } from "@/db/queries/ops";
 import { blocksVehicle } from "@/domain/compliance/expiry";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
@@ -38,7 +39,7 @@ export default async function OverviewPage() {
       <PageHeader title={t.overview.title} description={fill(t.overview.greeting, { name })} />
 
       {/* The North Star (MTTR) and today's open problems, first thing on screen */}
-      <div className="mb-3 grid gap-3 sm:grid-cols-2">
+      <div className="mb-3 grid gap-3 sm:grid-cols-3">
         <Link href={`/${locale}/incidents`}>
           <Card size="sm" className="transition hover:ring-foreground/20">
             <CardContent>
@@ -57,6 +58,7 @@ export default async function OverviewPage() {
             </p>
           </CardContent>
         </Card>
+        <ComplianceOverviewCard t={t} locale={locale} />
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">

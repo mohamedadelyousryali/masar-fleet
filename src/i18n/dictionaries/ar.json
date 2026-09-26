@@ -126,6 +126,111 @@
     "expiring": "قاربت على الانتهاء",
     "expired": "منتهية"
   },
+  "compliance": {
+    "title": "الامتثال",
+    "subtitle": "الوثائق وربط وصل وقواعد الإيقاف. المركبة التي عليها مشكلة موقِفة لا يمكن جدولتها حتى تُحل.",
+    "score": "نسبة الامتثال",
+    "target": "الهدف: أعلى من {n}٪",
+    "checksOk": "{ok} من {total} فحصًا سليم",
+    "categories": {
+      "wasl": "الإرسال إلى وصل",
+      "vehicle_docs": "وثائق المركبات",
+      "operating_cards": "بطاقات التشغيل",
+      "driver_docs": "وثائق السائقين"
+    },
+    "kpi": {
+      "blockedVehicles": "مركبات موقوفة",
+      "blockedDrivers": "سائقون موقوفون",
+      "expiring30": "تنتهي خلال ٣٠ يومًا",
+      "waslIssues": "مشكلات وصل"
+    },
+    "next": "ماذا تفعل الآن",
+    "nextHint": "الأهم أولًا: ما يوقف العمل الآن، ثم ما ينتهي قريبًا.",
+    "nextEmpty": "لا شيء مطلوب. كل المركبات والسائقين ممتثلون.",
+    "more": "+{n} أخرى في متابعة الانتهاء",
+    "actions": {
+      "renewBlocking": "جدّد {doc}: سبب إيقاف {who}",
+      "renewExpired": "جدّد {doc} لـ {who}: انتهت الصلاحية قبل {days} يومًا",
+      "renewSoon": "جدّد {doc} لـ {who}: تنتهي الصلاحية بعد {days} يومًا",
+      "waslBlocking": "أعِد إرسال {who} إلى وصل: لا بيانات منذ {min} دقيقة",
+      "waslSoon": "افحص جهاز التتبع في {who}: لا بيانات لوصل منذ {min} دقيقة (الإيقاف عند {limit} دقيقة)"
+    },
+    "urgency": {
+      "blocking": "موقِف",
+      "expired": "منتهية",
+      "soon": "قريبًا"
+    },
+    "renew": "تجديد",
+    "view": "عرض",
+    "incident": "الحادثة",
+    "renewalStarted": "التجديد جارٍ",
+    "blockedVehicles": "المركبات الموقوفة",
+    "blockedEmpty": "لا توجد مركبة موقوفة.",
+    "blockedDrivers": "السائقون الموقوفون",
+    "noVehicle": "بلا مركبة اليوم",
+    "reasons": {
+      "document_expired": "انتهت صلاحية {doc} منذ {days} يومًا",
+      "wasl_not_transmitting": "لا بيانات إلى وصل منذ {min} دقيقة",
+      "driver_document_expired": "السائق · انتهت صلاحية {doc} منذ {days} يومًا"
+    },
+    "cantDispatch": "لا يمكن جدولتها",
+    "wasl": "الربط مع وصل",
+    "waslSimulated": "تكامل محاكى: الحالة مأخوذة من بيانات أجهزة التتبع لدينا، كما يراها وصل.",
+    "waslStatus": {
+      "transmitting": "يرسل",
+      "delayed": "متأخر",
+      "not_transmitting": "لا يرسل"
+    },
+    "waslAllOk": "{n} مركبة ترسل بشكل طبيعي",
+    "waslSilent": "لا بيانات منذ {min} دقيقة",
+    "waslRule": "تُوقف المركبة بعد {min} دقيقة دون بيانات إلى وصل.",
+    "tracker": "متابعة الانتهاء",
+    "windows": {
+      "expired": "منتهية",
+      "d30": "٣٠ يومًا",
+      "d60": "٦٠ يومًا",
+      "d90": "٩٠ يومًا"
+    },
+    "who": {
+      "all": "الكل",
+      "vehicles": "المركبات",
+      "drivers": "السائقون"
+    },
+    "document": "الوثيقة",
+    "owner": "المركبة / السائق",
+    "number": "الرقم",
+    "expires": "تاريخ الانتهاء",
+    "status": "الحالة",
+    "trackerEmpty": "لا وثائق في هذه الفترة.",
+    "back": "الامتثال",
+    "renewTitle": "تجديد: {doc}",
+    "current": "الوثيقة الحالية",
+    "flow": "قاربت على الانتهاء ← بدأ التجديد ← جُدّدت",
+    "startRenewal": "بدء التجديد",
+    "startRenewalHint": "يوضح أن أحدًا يتابعها، فلا يتفاجأ أحد يوم انتهائها.",
+    "startedOn": "بدأ التجديد {when}",
+    "recordRenewal": "تسجيل الوثيقة الجديدة",
+    "newNumber": "رقم الوثيقة الجديدة",
+    "newExpiry": "تاريخ الانتهاء الجديد",
+    "upload": "صورة الوثيقة الجديدة",
+    "uploadHint": "محاكاة: لا يُحفظ الملف في النسخة التجريبية.",
+    "save": "حفظ التجديد",
+    "saved": "تم التجديد. سارية حتى {date}.",
+    "renewedOn": "جُدّدت {when}، وكانت سارية حتى {prev}.",
+    "blocksNow": "هذه الوثيقة توقف {who} الآن. تجديدها يرفع الإيقاف ويغلق الحادثة.",
+    "errors": {
+      "number_required": "أدخل رقم الوثيقة الجديدة.",
+      "date_not_future": "يجب أن يكون تاريخ الانتهاء الجديد في المستقبل."
+    },
+    "viewOnly": "عرض فقط: يسجل التجديدَ مديرُ العمليات أو المسؤول.",
+    "vehicleBlocked": "موقوفة: لا يمكن إسناد رحلات لهذه المركبة",
+    "vehicleWarn": "الامتثال: تحتاج إجراءً قريبًا",
+    "fixIt": "المعالجة في الامتثال",
+    "overviewTitle": "الامتثال",
+    "overviewBlocked": "{n} موقوفة",
+    "overviewOk": "لا شيء موقوف",
+    "simulatedBadge": "محاكاة"
+  },
   "languages": {
     "ar": "العربية",
     "en": "الإنجليزية",
@@ -208,7 +313,9 @@
     "fault_code": "كود عطل في المحرك",
     "idle_too_long": "خمول طويل",
     "tracker_offline": "جهاز التتبع غير متصل",
-    "driver_issue": "بلاغ من السائق"
+    "driver_issue": "بلاغ من السائق",
+    "document_expired": "وثيقة منتهية",
+    "wasl_not_transmitting": "وصل لا يستقبل بيانات"
   },
   "severity": {
     "critical": "حرج",
@@ -268,7 +375,8 @@
       "auto_cleared": "حُل تلقائيًا: انتهت الحالة",
       "work_order_closed": "حُل: اكتمل الإصلاح",
       "fuel_ok": "حُل: الاستهلاك طبيعي",
-      "fuel_data_error": "حُل: خطأ في الحساس أو البيانات"
+      "fuel_data_error": "حُل: خطأ في الحساس أو البيانات",
+      "compliance_cleared": "حُلّت: المركبة ممتثلة مجددًا"
     },
     "workOrders": "أوامر العمل",
     "trips": "الرحلات المتأثرة",
@@ -294,7 +402,10 @@
       "trip_reassigned": "{actor} أعاد إسناد TR-{trip}",
       "fuel_verdict": "{actor} قرر: {verdict}",
       "handed_to": "أُحيل إلى {role}",
-      "issue_reported": "أبلغ السائق عن: {category}"
+      "issue_reported": "أبلغ السائق عن: {category}",
+      "vehicle_blocked": "أُوقفت المركبة؛ أُعيدت {n} رحلات إلى الجدولة",
+      "renewal_started": "بدأ {actor} تجديد {doc}",
+      "document_renewed": "جدّد {actor} {doc}"
     }
   },
   "fuel": {
@@ -433,7 +544,18 @@
     "window": "الفترة",
     "weight": "{kg} كجم",
     "customer": "العميل",
-    "now": "الآن"
+    "now": "الآن",
+    "reasonBlocked": "المركبة موقوفة (الامتثال)",
+    "blocked": "موقوفة في هذا الفرع",
+    "blockedHint": "لا يمكنها أخذ رحلات حتى تُحل المشكلة. والخادم يرفض الإسناد أيضًا.",
+    "otherVehicle": "أو اختر أي مركبة",
+    "pick": "اختر مركبة…",
+    "refused": "لا يمكن إسناد هذه المركبة:",
+    "errors": {
+      "not_available": "المركبة غير متاحة.",
+      "over_capacity": "الحمولة أكبر من سعة المركبة.",
+      "no_driver": "لا يوجد سائق للمركبة."
+    }
   },
   "tripStatus": {
     "planned": "مخططة",
@@ -487,7 +609,10 @@
     "reset": "إعادة ضبط العرض",
     "resetHint": "إعادة الشركة التجريبية إلى حالتها الأولى.",
     "openDriver": "فتح تطبيق السائق",
-    "steps": "المسار المقترح"
+    "steps": "المسار المقترح",
+    "cutWasl": "اقطع إرسال وصل عن شاحنة",
+    "cutWaslHint": "يتوقف جهاز تتبع شاحنة في الرياض بعد حد وصل (١٥ دقيقة): تُوقف وتعود رحلاتها إلى الجدولة.",
+    "restoreWasl": "أعِد إرسال وصل"
   },
   "overviewP3": {
     "activeIncidents": "البلاغات النشطة",

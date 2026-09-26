@@ -2,11 +2,22 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { FlaskConical, Play, RotateCcw, Smartphone, X } from "lucide-react";
-import { playHeroAction, resetDemoAction } from "@/server/actions";
+import { FlaskConical, Play, RadioTower, RotateCcw, Smartphone, X } from "lucide-react";
+import { cutWaslAction, playHeroAction, resetDemoAction, restoreWaslAction } from "@/server/actions";
 import { Button } from "@/components/ui/button";
 
-type Labels = { title: string; hint: string; play: string; playHint: string; reset: string; resetHint: string; openDriver: string };
+type Labels = {
+  title: string;
+  hint: string;
+  play: string;
+  playHint: string;
+  reset: string;
+  resetHint: string;
+  openDriver: string;
+  cutWasl: string;
+  cutWaslHint: string;
+  restoreWasl: string;
+};
 
 // Portfolio-only panel: lets a reviewer trigger the case-study story on
 // demand, instead of waiting for something to go wrong in the simulation.
@@ -34,6 +45,18 @@ export function DemoControls({ locale, labels }: { locale: string; labels: Label
                 {labels.play}
               </Button>
               <p className="mt-1.5 text-xs text-muted-foreground">{labels.playHint}</p>
+            </div>
+            <div className="border-t pt-3">
+              <div className="flex flex-col gap-1.5">
+                <Button variant="outline" size="sm" className="w-full" disabled={pending} onClick={() => start(async () => void (await cutWaslAction(locale)))}>
+                  <RadioTower className="size-4" />
+                  {labels.cutWasl}
+                </Button>
+                <Button variant="ghost" size="sm" className="w-full" disabled={pending} onClick={() => start(async () => void (await restoreWaslAction(locale)))}>
+                  {labels.restoreWasl}
+                </Button>
+              </div>
+              <p className="mt-1.5 text-xs text-muted-foreground">{labels.cutWaslHint}</p>
             </div>
             <Link
               href={`/${locale}/driver/login`}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Fuel, MessageSquare, Route, Wrench } from "lucide-react";
+import { ChevronLeft, Fuel, MessageSquare, Route, ShieldCheck, Wrench } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import {
@@ -40,6 +40,9 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
   const mechanical = inc.investigation?.verdict === "mechanical";
   const canCreateWo =
     active && inc.workOrders.length === 0 && (mechanical || inc.alerts.some((a) => a.type === "fault_code" || a.type === "driver_issue"));
+  // P5: compliance incidents link straight to the fix (renew the document / the WASL list).
+  const expiredDoc = (inc.alerts.find((a) => a.type === "document_expired")?.data as { docs?: { docId: string }[] } | undefined)?.docs?.[0];
+  const isCompliance = !!expiredDoc || inc.alerts.some((a) => a.type === "wasl_not_transmitting");
   const mttr = minutesToResolve(i.openedAt, i.resolvedAt);
   const slaLeft = Math.round((i.openedAt.getTime() + i.slaMinutes * 60_000 - requestNow()) / 60_000);
 
@@ -150,6 +153,14 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                       icon={Wrench}
                       label={ti.createWorkOrder}
                       primary={mechanical}
+                    />
+                  )}
+                  {isCompliance && (
+                    <Shortcut
+                      href={expiredDoc ? `/${locale}/compliance/documents/${expiredDoc.docId}` : `/${locale}/compliance`}
+                      icon={ShieldCheck}
+                      label={expiredDoc ? t.compliance.renew : t.compliance.fixIt}
+                      primary
                     />
                   )}
                   {needsTrips.length > 0 && (
