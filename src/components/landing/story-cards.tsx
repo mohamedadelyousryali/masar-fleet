@@ -23,7 +23,7 @@ export function FuelCard({ c }: { c: Cards["fuel"] }) {
           return (
             <div key={i} className="relative flex-1">
               {last && (
-                <span className="absolute -top-8 left-1/2 -translate-x-1/2 rounded-full bg-[var(--route)] px-2 py-0.5 text-xs font-semibold text-[var(--ink)]">
+                <span className="absolute -top-8 left-1/2 -translate-x-1/2 rounded-full bg-[var(--route)] px-2 py-0.5 text-xs font-semibold text-white">
                   +42%
                 </span>
               )}
@@ -86,7 +86,7 @@ export function EvidenceCard({ c }: { c: Cards["evidence"] }) {
       </div>
       <div className="mt-4 flex items-center justify-between gap-3">
         <span className="rounded-full bg-[var(--fg)]/8 px-3 py-1.5 text-sm font-semibold">{c.verdict}</span>
-        <span className="flex items-center gap-1.5 rounded-lg bg-[var(--route)] px-3 py-2 text-sm font-semibold text-[var(--ink)]">
+        <span className="flex items-center gap-1.5 rounded-lg bg-[var(--route)] px-3 py-2 text-sm font-semibold text-white">
           <Wrench className="size-4" /> {c.action}
         </span>
       </div>
@@ -124,7 +124,7 @@ export function MessageCard({ c }: { c: Cards["message"] }) {
     <div className={`${card} mx-auto max-w-xs`}>
       <div className="text-xs text-[var(--muted)]">{c.from}</div>
       <div className="mt-4 flex items-start gap-3" dir="rtl">
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--route)] text-[var(--ink)]">
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--route)] text-white">
           <Wrench className="size-6" />
         </span>
         <p lang="ur" className="text-lg leading-loose font-semibold">{text}</p>

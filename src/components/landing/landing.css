@@ -1,37 +1,50 @@
 /* Landing page theme. Scoped to .landing so the app keeps its own tokens.
-   Palette: brand teal (from the logo), ink (that teal at night), sand,
-   and route copper. */
+   Light and airy; every colour comes from the logo's teal (#00655c):
+   a teal→aqua→cyan gradient is the brand's energy, ink is a deep
+   teal-slate for text, and the backgrounds are white or a faint mint. */
 .landing {
-  /* Every colour traces back to the logo: its teal (#00655c) is the brand,
-     and the dark "ink" is that same hue taken to night. Copper is the route. */
-  --ink: #031114;
-  --brand: #00655c;
-  --sand: #f3eee4;
-  --route: #e0913a;
+  --brand: #00655c; /* the logo */
+  --route: #0b7d73; /* solid accent: lines, icons, eyebrows (5:1 on white) */
+  --aqua: #14b8a6;
+  --cyan: #0ea5c6;
+  --grad: linear-gradient(120deg, #00655c 0%, #0f9d8f 45%, #0ea5c6 100%);
+  --ink: #0b2a2e; /* text */
+  --fg-nav: #0b2a2e;
   --danger: #d4553f;
   overflow-x: clip;
 }
 
+/* "Tinted" sections: a faint mint wash (they used to be dark). */
 .landing .t-dark {
-  --bg: var(--ink);
-  --fg: var(--sand);
-  --card: #0c1d21;
-  --muted: rgb(243 238 228 / 0.64);
-  --line: rgb(243 238 228 / 0.1);
-  --line-strong: rgb(243 238 228 / 0.14);
+  --bg: #f1f8f7;
+  --fg: var(--ink);
+  --card: #ffffff;
+  --muted: rgb(11 42 46 / 0.66);
+  --line: rgb(11 42 46 / 0.07);
+  --line-strong: rgb(11 42 46 / 0.1);
   background: var(--bg);
   color: var(--fg);
 }
 
 .landing .t-light {
-  --bg: var(--sand);
-  --fg: #031114;
-  --card: #fbf8f2;
-  --muted: rgb(3 17 20 / 0.64);
-  --line: rgb(3 17 20 / 0.08);
-  --line-strong: rgb(3 17 20 / 0.1);
+  --bg: #ffffff;
+  --fg: var(--ink);
+  --card: #ffffff;
+  --muted: rgb(11 42 46 / 0.66);
+  --line: rgb(11 42 46 / 0.07);
+  --line-strong: rgb(11 42 46 / 0.1);
   background: var(--bg);
   color: var(--fg);
+}
+
+.landing .lp-grad-bg {
+  background: var(--grad);
+}
+.landing .lp-grad-text {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .landing .font-display {
@@ -52,8 +65,8 @@
 }
 .landing [data-wp].is-reached {
   background: var(--route);
-  color: var(--ink);
-  box-shadow: 0 0 0 6px rgb(224 145 58 / 0.18);
+  color: #fff;
+  box-shadow: 0 0 0 6px rgb(13 148 136 / 0.18);
 }
 
 .landing [data-step] {
@@ -67,7 +80,7 @@
 }
 .landing [data-step].is-active [data-step-dot] {
   background: var(--route);
-  box-shadow: 0 0 0 6px rgb(224 145 58 / 0.18);
+  box-shadow: 0 0 0 6px rgb(13 148 136 / 0.18);
 }
 
 .landing details > summary {
@@ -82,7 +95,7 @@
 
 /* Backgrounds: a dot field that fades out at the edges (dark sections). */
 .landing .lp-dots {
-  background-image: radial-gradient(rgb(243 238 228 / 0.12) 1px, transparent 1.3px);
+  background-image: radial-gradient(rgb(11 42 46 / 0.09) 1px, transparent 1.3px);
   background-size: 24px 24px;
   mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 20%, transparent 80%);
 }

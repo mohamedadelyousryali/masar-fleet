@@ -33,7 +33,7 @@ export function RouteMap({ className }: { className?: string }) {
     <svg className={className} viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden>
       <defs>
         <pattern id="rm-streets" width="46" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
-          <path d="M0 0H46M0 0V46" stroke="var(--sand)" strokeOpacity="0.06" strokeWidth="1" fill="none" />
+          <path d="M0 0H46M0 0V46" stroke="var(--ink)" strokeOpacity="0.05" strokeWidth="1" fill="none" />
         </pattern>
         <radialGradient id="rm-fade" cx="62%" cy="50%" r="60%">
           <stop offset="0" stopColor="#fff" />
@@ -57,12 +57,12 @@ export function RouteMap({ className }: { className?: string }) {
         <rect width="1600" height="1000" fill="url(#rm-streets)" />
         {Object.entries(ROADS).map(([k, d]) => (
           <g key={k}>
-            <path d={d} fill="none" stroke="var(--sand)" strokeOpacity="0.07" strokeWidth={k.includes("Ring") ? 14 : 10} strokeLinecap="round" />
-            <path d={d} fill="none" stroke="var(--sand)" strokeOpacity="0.14" strokeWidth="1.2" strokeDasharray="10 12" />
+            <path d={d} fill="none" stroke="var(--ink)" strokeOpacity="0.07" strokeWidth={k.includes("Ring") ? 14 : 10} strokeLinecap="round" />
+            <path d={d} fill="none" stroke="var(--ink)" strokeOpacity="0.14" strokeWidth="1.2" strokeDasharray="10 12" />
           </g>
         ))}
 
-        {/* Active routes: a soft glow, a flowing copper line, and a vehicle. */}
+        {/* Active routes: a soft glow, a flowing teal line, and a vehicle. */}
         {ROUTES.map((r, i) => (
           <g key={r.id}>
             <path d={r.d} fill="none" stroke="var(--route)" strokeOpacity="0.35" strokeWidth="6" filter="url(#rm-blur)" />
@@ -79,7 +79,7 @@ export function RouteMap({ className }: { className?: string }) {
             <g>
               <circle r="14" fill="url(#rm-glow)" />
               <circle r="4.5" fill="var(--route)" />
-              <circle r="2" fill="var(--sand)" />
+              <circle r="2" fill="#fff" />
               <animateMotion dur={`${r.dur}s`} repeatCount="indefinite" rotate="auto" path={r.d} begin={`${-i * 2.3}s`} />
             </g>
           </g>
