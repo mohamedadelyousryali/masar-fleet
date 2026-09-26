@@ -28,14 +28,14 @@ const PINGS = [
   { x: 930, y: 300, delay: 4.4 },
 ];
 
-export function RouteMap({ className, ...rest }: { className?: string } & React.SVGProps<SVGSVGElement>) {
+export function RouteMap({ className }: { className?: string }) {
   return (
-    <svg {...rest} className={className} viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden>
+    <svg className={className} viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden>
       <defs>
         <pattern id="rm-streets" width="46" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
           <path d="M0 0H46M0 0V46" stroke="var(--ink)" strokeOpacity="0.05" strokeWidth="1" fill="none" />
         </pattern>
-        <radialGradient id="rm-fade" cx="62.5%" cy="50%" r="36%">
+        <radialGradient id="rm-fade" cx="62%" cy="50%" r="60%">
           <stop offset="0" stopColor="#fff" />
           <stop offset="0.7" stopColor="#fff" stopOpacity="0.55" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
