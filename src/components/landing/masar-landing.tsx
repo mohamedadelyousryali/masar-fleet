@@ -57,11 +57,11 @@ const WHO_ICON = [Package, Warehouse, HardHat];
 
 // Where the scattered alerts sit around the hero stage before they converge
 // (percent of the stage box).
-const ALERT_POS = [
-  { top: "6%", start: "4%" },
-  { top: "18%", start: "58%" },
-  { top: "68%", start: "2%" },
-  { top: "76%", start: "54%" },
+const ALERT_POS: React.CSSProperties[] = [
+  { top: "8%", insetInlineStart: "0%" },
+  { top: "8%", insetInlineEnd: "0%" },
+  { bottom: "8%", insetInlineStart: "0%" },
+  { bottom: "8%", insetInlineEnd: "0%" },
 ];
 
 const Container = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
@@ -394,7 +394,7 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
       {/* Nav */}
       <header
         data-nav
-        className="group/nav fixed inset-x-0 top-0 z-50 text-[var(--sand)] transition-colors duration-300 data-[solid]:border-b data-[solid]:border-white/10 data-[solid]:bg-[#0c1614]/80 data-[solid]:backdrop-blur-xl"
+        className="group/nav fixed inset-x-0 top-0 z-50 text-[var(--sand)] transition-colors duration-300 data-[solid]:border-b data-[solid]:border-white/10 data-[solid]:bg-[#031114]/80 data-[solid]:backdrop-blur-xl"
       >
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
           <Link href={`/${locale}`} aria-label={appName}>
@@ -477,14 +477,14 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
                   <div
                     key={a.k}
                     data-alert
-                    className="absolute flex w-[46%] items-center gap-3 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] p-3 shadow-2xl shadow-black/30"
-                    style={{ top: ALERT_POS[i].top, insetInlineStart: ALERT_POS[i].start }}
+                    className="absolute flex w-[47%] items-center gap-2.5 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] p-3 shadow-2xl shadow-black/30"
+                    style={ALERT_POS[i]}
                   >
                     <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[var(--route)]/15 text-[var(--route)]">
                       <Icon className="size-4" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-semibold">{a.title}</span>
+                      <span className="block text-sm leading-snug font-semibold">{a.title}</span>
                       <span className="block truncate text-xs text-[var(--muted)]">{a.meta}</span>
                     </span>
                   </div>
@@ -683,7 +683,7 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
                   <span className="grid size-14 place-items-center rounded-2xl bg-white/8" aria-label={t.driver.listen}>
                     <Volume2 className="size-6" />
                   </span>
-                  <span className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[var(--palm)] text-lg font-semibold text-white">
+                  <span className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[var(--brand)] text-lg font-semibold text-white">
                     <Check className="size-5" /> {t.driver.ack}
                   </span>
                 </div>
@@ -706,7 +706,7 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
               <div className="relative size-40 shrink-0">
                 <svg viewBox="0 0 160 160" className="size-full -rotate-90">
                   <circle cx="80" cy="80" r="70" fill="none" stroke="var(--fg)" strokeOpacity=".08" strokeWidth="12" />
-                  <circle data-gauge cx="80" cy="80" r="70" fill="none" stroke="var(--palm)" strokeWidth="12" strokeLinecap="round" strokeDasharray="440" strokeDashoffset="35" />
+                  <circle data-gauge cx="80" cy="80" r="70" fill="none" stroke="var(--brand)" strokeWidth="12" strokeLinecap="round" strokeDasharray="440" strokeDashoffset="35" />
                 </svg>
                 <div className="absolute inset-0 grid place-items-center text-center">
                   <div>
@@ -717,7 +717,7 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
               </div>
               <ul className="w-full space-y-3.5">
                 {t.compliance.docs.map((d) => {
-                  const color = d.state === "danger" ? "var(--danger)" : d.state === "warn" ? "var(--route)" : "var(--palm)";
+                  const color = d.state === "danger" ? "var(--danger)" : d.state === "warn" ? "var(--route)" : "var(--brand)";
                   const pct = d.days < 0 ? 100 : Math.max(8, 100 - (d.days / 60) * 100);
                   return (
                     <li key={d.name}>

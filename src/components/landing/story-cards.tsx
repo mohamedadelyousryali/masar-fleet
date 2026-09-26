@@ -131,7 +131,7 @@ export function MessageCard({ c }: { c: Cards["message"] }) {
       </div>
       <div className="mt-5 flex gap-2">
         <span className="grid size-11 place-items-center rounded-xl bg-[var(--fg)]/8"><Volume2 className="size-5" /></span>
-        <span data-ack className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--palm)] text-sm font-semibold text-white">
+        <span data-ack className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--brand)] text-sm font-semibold text-white">
           <Check className="size-4" /> {c.ack}
         </span>
       </div>
@@ -143,7 +143,7 @@ export function ResolvedCard({ c, incidentId }: { c: Cards["resolved"]; incident
   return (
     <div className={card}>
       <div className="flex items-center gap-3">
-        <span data-check className="grid size-12 place-items-center rounded-full bg-[var(--palm)] text-white">
+        <span data-check className="grid size-12 place-items-center rounded-full bg-[var(--brand)] text-white">
           <CircleCheck className="size-6" />
         </span>
         <div>
@@ -163,7 +163,7 @@ export function ResolvedCard({ c, incidentId }: { c: Cards["resolved"]; incident
       </div>
       <div className="mt-5 flex items-center gap-1.5">
         {Array.from({ length: 6 }, (_, i) => (
-          <span key={i} className="h-1.5 flex-1 rounded-full bg-[var(--palm)]" />
+          <span key={i} className="h-1.5 flex-1 rounded-full bg-[var(--brand)]" />
         ))}
       </div>
     </div>

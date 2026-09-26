@@ -1,11 +1,13 @@
 /* Landing page theme. Scoped to .landing so the app keeps its own tokens.
-   Palette from the desert and the road at night: ink, sand, route copper,
-   palm green. */
+   Palette: brand teal (from the logo), ink (that teal at night), sand,
+   and route copper. */
 .landing {
-  --ink: #0c1614;
+  /* Every colour traces back to the logo: its teal (#00655c) is the brand,
+     and the dark "ink" is that same hue taken to night. Copper is the route. */
+  --ink: #031114;
+  --brand: #00655c;
   --sand: #f3eee4;
   --route: #e0913a;
-  --palm: #2f7d62;
   --danger: #d4553f;
   overflow-x: clip;
 }
@@ -13,7 +15,7 @@
 .landing .t-dark {
   --bg: var(--ink);
   --fg: var(--sand);
-  --card: #14231f;
+  --card: #0c1d21;
   --muted: rgb(243 238 228 / 0.64);
   --line: rgb(243 238 228 / 0.1);
   --line-strong: rgb(243 238 228 / 0.14);
@@ -23,11 +25,11 @@
 
 .landing .t-light {
   --bg: var(--sand);
-  --fg: #0c1614;
+  --fg: #031114;
   --card: #fbf8f2;
-  --muted: rgb(12 22 20 / 0.64);
-  --line: rgb(12 22 20 / 0.08);
-  --line-strong: rgb(12 22 20 / 0.1);
+  --muted: rgb(3 17 20 / 0.64);
+  --line: rgb(3 17 20 / 0.08);
+  --line-strong: rgb(3 17 20 / 0.1);
   background: var(--bg);
   color: var(--fg);
 }
