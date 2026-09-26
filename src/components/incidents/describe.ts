@@ -32,6 +32,12 @@ export function describeAlert(a: Alert, t: Dictionary, l: Locale): string[] {
           d.canContinue ? t.maintenance.canContinue : t.maintenance.cannotContinue
         }`,
       ];
+    case "document_expired":
+      return ((d.docs as { docType: keyof Dictionary["documentType"]; daysAgo: number }[]) ?? []).map((x) =>
+        fill(t.compliance.reasons.document_expired, { doc: t.documentType[x.docType], days: num(x.daysAgo, l) })
+      );
+    case "wasl_not_transmitting":
+      return [fill(t.compliance.reasons.wasl_not_transmitting, { min: num(Number(d.silentMinutes ?? 0), l) })];
   }
 }
 
@@ -74,6 +80,7 @@ export function describeEvent(
         verdict: d.verdict ? t.verdict[d.verdict as keyof Dictionary["verdict"]] : "",
         role: d.role ? t.roles[d.role as keyof Dictionary["roles"]] : "",
         category: d.category ? t.issueCategory[d.category as keyof Dictionary["issueCategory"]] : "",
+        doc: d.docType ? t.documentType[d.docType as keyof Dictionary["documentType"]] : "",
       });
     }
     default:

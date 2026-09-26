@@ -126,6 +126,111 @@
     "expiring": "Expiring",
     "expired": "Expired"
   },
+  "compliance": {
+    "title": "Compliance",
+    "subtitle": "Documents, WASL and block rules. A vehicle with a blocking problem can't be dispatched until it's fixed.",
+    "score": "Compliance score",
+    "target": "Target: above {n}%",
+    "checksOk": "{ok} of {total} checks pass",
+    "categories": {
+      "wasl": "WASL transmission",
+      "vehicle_docs": "Vehicle documents",
+      "operating_cards": "Operating cards",
+      "driver_docs": "Driver documents"
+    },
+    "kpi": {
+      "blockedVehicles": "Blocked vehicles",
+      "blockedDrivers": "Blocked drivers",
+      "expiring30": "Expiring in 30 days",
+      "waslIssues": "WASL problems"
+    },
+    "next": "What to do next",
+    "nextHint": "Most urgent first: what's blocking work now, then what expires soon.",
+    "nextEmpty": "Nothing to do. Every vehicle and driver is compliant.",
+    "more": "+{n} more in the expiry tracker",
+    "actions": {
+      "renewBlocking": "Renew the {doc}: it's blocking {who}",
+      "renewExpired": "Renew the {doc} for {who}: expired {days} days ago",
+      "renewSoon": "Renew the {doc} for {who}: expires in {days} days",
+      "waslBlocking": "Get {who} sending to WASL again: no data for {min} min",
+      "waslSoon": "Check the tracker on {who}: no WASL data for {min} min (blocked at {limit} min)"
+    },
+    "urgency": {
+      "blocking": "Blocking",
+      "expired": "Expired",
+      "soon": "Soon"
+    },
+    "renew": "Renew",
+    "view": "View",
+    "incident": "Incident",
+    "renewalStarted": "Renewal in progress",
+    "blockedVehicles": "Blocked vehicles",
+    "blockedEmpty": "No vehicle is blocked.",
+    "blockedDrivers": "Blocked drivers",
+    "noVehicle": "No vehicle today",
+    "reasons": {
+      "document_expired": "{doc} expired {days} days ago",
+      "wasl_not_transmitting": "No data to WASL for {min} min",
+      "driver_document_expired": "Driver · {doc} expired {days} days ago"
+    },
+    "cantDispatch": "Can't be dispatched",
+    "wasl": "WASL connection",
+    "waslSimulated": "Simulated integration: status comes from our own tracker data, as WASL would see it.",
+    "waslStatus": {
+      "transmitting": "Transmitting",
+      "delayed": "Delayed",
+      "not_transmitting": "Not transmitting"
+    },
+    "waslAllOk": "{n} vehicles transmitting normally",
+    "waslSilent": "No data for {min} min",
+    "waslRule": "A vehicle is blocked after {min} min without WASL data.",
+    "tracker": "Expiry tracker",
+    "windows": {
+      "expired": "Expired",
+      "d30": "30 days",
+      "d60": "60 days",
+      "d90": "90 days"
+    },
+    "who": {
+      "all": "All",
+      "vehicles": "Vehicles",
+      "drivers": "Drivers"
+    },
+    "document": "Document",
+    "owner": "Vehicle / driver",
+    "number": "Number",
+    "expires": "Expires",
+    "status": "Status",
+    "trackerEmpty": "No documents in this window.",
+    "back": "Compliance",
+    "renewTitle": "Renew: {doc}",
+    "current": "Current document",
+    "flow": "Expiring → Renewal started → Renewed",
+    "startRenewal": "Start renewal",
+    "startRenewalHint": "Marks that someone is on it, so nobody is surprised on the day it expires.",
+    "startedOn": "Renewal started {when}",
+    "recordRenewal": "Record the new document",
+    "newNumber": "New document number",
+    "newExpiry": "New expiry date",
+    "upload": "Scan of the new document",
+    "uploadHint": "Simulated: the file isn't stored in the demo.",
+    "save": "Save renewal",
+    "saved": "Renewed. Valid until {date}.",
+    "renewedOn": "Renewed {when}; it was valid until {prev}.",
+    "blocksNow": "This document is blocking {who} right now. Renewing it lifts the block and resolves the incident.",
+    "errors": {
+      "number_required": "Enter the new document number.",
+      "date_not_future": "The new expiry date must be in the future."
+    },
+    "viewOnly": "View only: renewals are recorded by the operations manager or an admin.",
+    "vehicleBlocked": "Blocked: this vehicle can't be assigned trips",
+    "vehicleWarn": "Compliance: act soon",
+    "fixIt": "Fix in Compliance",
+    "overviewTitle": "Compliance",
+    "overviewBlocked": "{n} blocked",
+    "overviewOk": "Nothing blocked",
+    "simulatedBadge": "Simulated"
+  },
   "languages": {
     "ar": "Arabic",
     "en": "English",
@@ -208,7 +313,9 @@
     "fault_code": "Engine fault code",
     "idle_too_long": "Idle too long",
     "tracker_offline": "Tracker offline",
-    "driver_issue": "Driver reported a problem"
+    "driver_issue": "Driver reported a problem",
+    "document_expired": "Document expired",
+    "wasl_not_transmitting": "WASL not receiving data"
   },
   "severity": {
     "critical": "Critical",
@@ -268,7 +375,8 @@
       "auto_cleared": "Cleared automatically: the condition ended",
       "work_order_closed": "Resolved: the repair was completed",
       "fuel_ok": "Resolved: fuel use was normal",
-      "fuel_data_error": "Resolved: sensor/data error"
+      "fuel_data_error": "Resolved: sensor/data error",
+      "compliance_cleared": "Resolved: the vehicle is compliant again"
     },
     "workOrders": "Work orders",
     "trips": "Trips affected",
@@ -294,7 +402,10 @@
       "trip_reassigned": "{actor} reassigned TR-{trip}",
       "fuel_verdict": "{actor} decided: {verdict}",
       "handed_to": "Handed to the {role}",
-      "issue_reported": "Driver reported: {category}"
+      "issue_reported": "Driver reported: {category}",
+      "vehicle_blocked": "Vehicle blocked; {n} trips released to dispatch",
+      "renewal_started": "{actor} started renewing the {doc}",
+      "document_renewed": "{actor} renewed the {doc}"
     }
   },
   "fuel": {
@@ -433,7 +544,18 @@
     "window": "Window",
     "weight": "{kg} kg",
     "customer": "Customer",
-    "now": "Now"
+    "now": "Now",
+    "reasonBlocked": "Vehicle blocked (compliance)",
+    "blocked": "Blocked in this branch",
+    "blockedHint": "These can't take trips until fixed. The server refuses the assignment too.",
+    "otherVehicle": "Or pick any vehicle",
+    "pick": "Choose a vehicle…",
+    "refused": "Can't assign this vehicle:",
+    "errors": {
+      "not_available": "The vehicle isn't available.",
+      "over_capacity": "The load is over the vehicle's capacity.",
+      "no_driver": "The vehicle has no driver."
+    }
   },
   "tripStatus": {
     "planned": "Planned",
@@ -487,7 +609,10 @@
     "reset": "Reset demo",
     "resetHint": "Restore the demo company to its starting state.",
     "openDriver": "Open driver app",
-    "steps": "Suggested path"
+    "steps": "Suggested path",
+    "cutWasl": "Cut WASL signal on a truck",
+    "cutWaslHint": "A Riyadh truck's tracker goes quiet past the 15-min WASL limit: it gets blocked and its trips go back to dispatch.",
+    "restoreWasl": "Restore WASL signal"
   },
   "overviewP3": {
     "activeIncidents": "Active incidents",

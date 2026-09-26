@@ -3,11 +3,13 @@ import { and, eq, gt, inArray, lte } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { listLiveVehicles } from "@/db/queries/fleet";
+import { complianceSnapshot } from "@/db/queries/compliance";
+import { availabilityFor } from "@/domain/compliance/block-rules";
 import { buildDayPlan, riyadhDayKey } from "@/domain/dispatch/day-plan";
 import { checkTransaction } from "@/domain/fuel/anomaly";
 import { ACTIVE_STATUSES } from "@/domain/incident/lifecycle";
 import { ESCALATE_TO } from "@/domain/incident/routing";
-import { raiseAlert, transitionIncident } from "./incidents";
+import { addEvent, raiseAlert, transitionIncident } from "./incidents";
 
 // The rules engine (Features.md §9). There's no background worker (free
 // hosting): it runs when the live map polls, at most every 20 seconds.
@@ -33,6 +35,7 @@ export async function runEngine(now = new Date(), force = false) {
   await rollTripsIfNewDay(now);
   const live = await listLiveVehicles(now.getTime());
   await conditionRules(live, now);
+  await syncCompliance(now);
   await fuelRules(now);
   await escalate(now);
 }
@@ -70,7 +73,7 @@ async function conditionRules(live: Awaited<ReturnType<typeof listLiveVehicles>>
     .where(
       and(
         inArray(s.incidents.status, ACTIVE_STATUSES),
-        inArray(s.incidents.primaryType, ["idle_too_long", "tracker_offline"]),
+        inArray(s.incidents.primaryType, ["idle_too_long", "tracker_offline", "wasl_not_transmitting"]),
         eq(s.incidents.scripted, false)
       )
     );
@@ -78,7 +81,9 @@ async function conditionRules(live: Awaited<ReturnType<typeof listLiveVehicles>>
   for (const v of live) {
     const idle = v.live.movement === "idle" && (v.live.idleForMs ?? 0) > IDLE_ALERT_AFTER_MS;
     const offline = v.live.movement === "offline";
-    const has = (t: s.AlertType) => active.some((i) => i.vehicleId === v.id && i.primaryType === t);
+    // A WASL incident already covers a silent tracker (same root cause, D13).
+    const covers = (i: s.Incident, t: s.AlertType) => i.primaryType === t || (t === "tracker_offline" && i.primaryType === "wasl_not_transmitting");
+    const has = (t: s.AlertType) => active.some((i) => i.vehicleId === v.id && covers(i, t));
     if (idle && !has("idle_too_long")) {
       await raiseAlert({ type: "idle_too_long", vehicleId: v.id, at: now, data: { idleMinutes: Math.round((v.live.idleForMs ?? 0) / 60_000) } });
     }
@@ -89,6 +94,7 @@ async function conditionRules(live: Awaited<ReturnType<typeof listLiveVehicles>>
 
   // Auto-resolve when the condition is gone (the vehicle moved, the tracker is back).
   for (const inc of active) {
+    if (inc.primaryType === "wasl_not_transmitting") continue; // resolved by syncCompliance
     const v = live.find((x) => x.id === inc.vehicleId);
     if (!v) continue;
     const stillTrue =
@@ -125,5 +131,80 @@ async function escalate(now: Date) {
     const next = ESCALATE_TO[inc.ownerRole];
     await transitionIncident(inc.id, "escalated", SYSTEM, { reason: next ? `${inc.ownerRole}>${next}` : undefined });
     if (next) await db.update(s.incidents).set({ ownerRole: next }).where(eq(s.incidents.id, inc.id));
+  }
+}
+
+// ---------- compliance (P5, Features.md §8, D6) ----------
+// Expired critical documents and WASL silence are conditions, like
+// "tracker offline": they open an incident when they start, block the
+// vehicle while they last, and resolve it when they clear (e.g. the document
+// was renewed). Exported so a renewal can apply its effect immediately.
+export async function syncCompliance(now = new Date()) {
+  const snap = await complianceSnapshot(now);
+  const activeIds = snap.vehicles.flatMap((r) => r.incidents.map((i) => i.id));
+  const activeAlerts = activeIds.length
+    ? await db.select({ type: s.alerts.type, vehicleId: s.alerts.vehicleId }).from(s.alerts).where(inArray(s.alerts.incidentId, activeIds))
+    : [];
+
+  for (const r of snap.vehicles) {
+    const v = r.vehicle;
+    const covered = (t: s.AlertType) =>
+      r.incidents.some((i) => i.primaryType === t) || activeAlerts.some((a) => a.vehicleId === v.id && a.type === t);
+    // Only vehicles that would otherwise be working. One in the workshop or
+    // written off isn't news; its problems show on the dashboard instead.
+    const onRoad = v.status === "active" || v.status === "blocked";
+    let incidentId: string | null = r.incidents[0]?.id ?? null;
+
+    const expiredDocs = r.reasons.flatMap((x) => (x.kind === "document_expired" ? [x] : []));
+    if (onRoad && expiredDocs.length && !covered("document_expired")) {
+      incidentId =
+        (await raiseAlert({
+          type: "document_expired",
+          vehicleId: v.id,
+          at: now,
+          data: { docs: expiredDocs.map(({ docId, docType, daysAgo }) => ({ docId, docType, daysAgo })) },
+        })) ?? incidentId;
+    }
+    const wasl = r.reasons.find((x) => x.kind === "wasl_not_transmitting");
+    if (onRoad && wasl && !covered("wasl_not_transmitting")) {
+      incidentId =
+        (await raiseAlert({ type: "wasl_not_transmitting", vehicleId: v.id, at: now, data: { silentMinutes: wasl.silentMinutes } })) ??
+        incidentId;
+    }
+
+    // Availability follows the rules: active ⇄ blocked.
+    const next = availabilityFor(v.status, r.reasons);
+    if (next !== v.status) {
+      await db.update(s.vehicles).set({ status: next }).where(eq(s.vehicles.id, v.id));
+      if (next === "blocked") {
+        // A blocked vehicle can't legally run its remaining trips: they go
+        // back to dispatch, like a breakdown (D10). Trips already on the road finish.
+        const affected = await db
+          .select({ id: s.trips.id })
+          .from(s.trips)
+          .where(and(eq(s.trips.vehicleId, v.id), eq(s.trips.status, "assigned"), gt(s.trips.windowEnd, now)));
+        if (affected.length) {
+          await db
+            .update(s.trips)
+            .set({ status: "planned", needsReassignment: true, previousVehicleId: v.id, vehicleId: null, driverId: null, incidentId })
+            .where(inArray(s.trips.id, affected.map((t) => t.id)));
+        }
+        if (incidentId) await addEvent(incidentId, "action", { action: "vehicle_blocked", tripsReleased: affected.length }, {}, now);
+      }
+    }
+
+    // Auto-resolve when the condition is gone.
+    for (const inc of r.incidents) {
+      if (inc.scripted) continue;
+      const cleared =
+        inc.primaryType === "document_expired"
+          ? expiredDocs.length === 0
+          : inc.primaryType === "wasl_not_transmitting"
+            ? !wasl
+            : false; // "tracker offline" (with any WASL alert in it) clears in conditionRules
+      if (!cleared) continue;
+      if (inc.status === "open" || inc.status === "escalated") await transitionIncident(inc.id, "acknowledged", SYSTEM);
+      await transitionIncident(inc.id, "resolved", SYSTEM, { resolution: "compliance_cleared" });
+    }
   }
 }

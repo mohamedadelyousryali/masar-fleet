@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, expiryTone, vehicleStatusTone } from "@/components/fleet/status-badge";
 import { movementTone } from "@/components/fleet/movement";
+import { VehicleCompliance } from "@/components/compliance/vehicle-compliance";
 import { getVehicle } from "@/db/queries/fleet";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatDate, formatHijri, formatNumber } from "@/lib/format";
@@ -55,6 +56,8 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
           <StatusBadge tone={movementTone[v.live.movement]}>{t.movement[v.live.movement]}</StatusBadge>
         </div>
       </header>
+
+      <VehicleCompliance vehicleId={v.id} t={t} locale={locale} />
 
       <nav className="mb-6 flex gap-1 overflow-x-auto border-b">
         {TABS.map((key) => (
@@ -136,6 +139,11 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
                     <StatusBadge tone={expiryTone[d.status]}>{t.expiry[d.status]}</StatusBadge>
                     <div className="mt-1 text-xs text-muted-foreground">
                       {d.days >= 0 ? fill(tp.daysLeft, { days: n(d.days) }) : fill(tp.daysAgo, { days: n(-d.days) })}
+                      {d.status !== "valid" && (
+                        <Link href={`/${locale}/compliance/documents/${d.id}`} className="ms-2 text-foreground underline underline-offset-2">
+                          {t.compliance.renew}
+                        </Link>
+                      )}
                     </div>
                   </td>
                 </tr>
