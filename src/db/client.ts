@@ -52,6 +52,19 @@ async function connect(): Promise<Db> {
     await migrate(preview, { migrationsFolder: "./src/db/migrations" });
     return preview as unknown as Db;
   }
+  // `next dev` also loads page modules in short-lived worker processes
+  // (jest-worker, used to look for static params). PGlite is single-process:
+  // a second process opening ./.data/pglite crashed the dev server's own
+  // connection (WASM "Aborted()") and could corrupt the folder. Those workers
+  // don't need data, so they get a stub that fails loudly if ever used.
+  if (process.argv[1]?.includes("jest-worker")) {
+    return new Proxy({} as Db, {
+      get(_, prop) {
+        if (prop === "then") return undefined; // not a promise
+        throw new Error("No database in Next's build worker process");
+      },
+    });
+  }
   return drizzle(new PGlite(process.env.PGLITE_PATH ?? "./.data/pglite"), { schema }) as unknown as Db;
 }
 
