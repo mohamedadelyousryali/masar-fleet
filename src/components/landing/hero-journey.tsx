@@ -129,7 +129,7 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
       <div className="relative hidden h-[600px] [perspective:1500px] lg:block" aria-hidden>
         <div
           className="absolute top-1/2 left-1/2 [transform-style:preserve-3d]"
-          style={{ width: W, height: H, marginLeft: -W / 2 + (rtl ? 60 : -60), marginTop: -H / 2 + 30, transform: ground }}
+          style={{ width: W, height: H, marginLeft: -W / 2 + (rtl ? -70 : 70), marginTop: -H / 2 + 30, transform: ground }}
         >
           {/* The ground: a soft mint field with a street grid and blocks, fading at the edges. */}
           <div className="absolute -inset-24 rounded-[48px] bg-[radial-gradient(closest-side,rgb(20_184_166/0.16),rgb(14_165_198/0.06)_60%,transparent)]" />
