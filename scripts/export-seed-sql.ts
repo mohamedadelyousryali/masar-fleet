@@ -7,6 +7,7 @@ import { getTableColumns, getTableName } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import * as s from "../src/db/schema";
 import { buildSeed, SEED_ORDER, SEQUENCE_SQL } from "../src/db/seed-data";
+import { buildHistory, HISTORY_ORDER } from "../src/db/seed-history";
 
 const TABLE: Record<(typeof SEED_ORDER)[number], PgTable> = {
   branches: s.branches,
@@ -34,13 +35,26 @@ function literal(v: unknown, jsonColumn: boolean): string {
 
 const outDir = process.argv[2] ?? "./.data/seed-sql";
 mkdirSync(outDir, { recursive: true });
-const data = buildSeed(new Date());
+const now = new Date();
+const data = buildSeed(now);
+const history = buildHistory(data, now);
 const statements: string[] = [];
 
-for (const key of SEED_ORDER) {
-  const table = TABLE[key];
+// Base seed, then P6's twelve weeks of history (seed-history.ts).
+const HISTORY_TABLE: Record<(typeof HISTORY_ORDER)[number], PgTable> = {
+  fuelTransactions: s.fuelTransactions,
+  workOrders: s.workOrders,
+  trips: s.trips,
+  incidents: s.incidents,
+  incidentEvents: s.incidentEvents,
+};
+const batches: [PgTable, Record<string, unknown>[]][] = [
+  ...SEED_ORDER.map((k) => [TABLE[k], data[k] as Record<string, unknown>[]] as [PgTable, Record<string, unknown>[]]),
+  ...HISTORY_ORDER.map((k) => [HISTORY_TABLE[k], history[k] as Record<string, unknown>[]] as [PgTable, Record<string, unknown>[]]),
+];
+
+for (const [table, rows] of batches) {
   const cols = getTableColumns(table);
-  const rows = data[key] as Record<string, unknown>[];
   for (let i = 0; i < rows.length; i += 50) {
     const chunk = rows.slice(i, i + 50);
     const props = Object.keys(cols).filter((p) => chunk.some((r) => r[p] !== undefined));
