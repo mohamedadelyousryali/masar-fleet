@@ -1052,7 +1052,13 @@
         "assignee": "المسؤول",
         "officeHours": "ساعات العمل",
         "officeHoursValue": "{days}، {from}–{to}، {tz}",
-        "limits": "المهل"
+        "limits": "المهل",
+        "escalatesTo": "يُصعّد إلى",
+        "raised": {
+          "fault_code": "الرموز الحرجة: عالية",
+          "tracker_offline": "عالية أثناء الرحلة، منخفضة عند التوقف",
+          "wasl_not_transmitting": "عالية أثناء الرحلة، منخفضة عند التوقف"
+        }
       }
     },
     "branches": {
@@ -1124,7 +1130,8 @@
       "assigned": "أُسند إليك",
       "critical": "حرج",
       "escalated": "صُعّد إليك",
-      "escalation_reminder": "تذكير: لا أحد يتولاه بعد"
+      "escalation_reminder": "تذكير: لا أحد يتولاه بعد",
+      "sos": "طوارئ: نداء استغاثة"
     },
     "assignedBy": "أسنده إليك {name}"
   }

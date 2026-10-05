@@ -3,8 +3,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { NoAccess } from "@/components/fleet/no-access";
 import { StatusBadge, severityTone } from "@/components/fleet/status-badge";
 import { ThresholdsForm } from "@/components/settings/thresholds-form";
-import type { AlertType, Severity } from "@/db/schema";
-import { ALERT_DEFAULTS, ALSO_NOTIFY, ESCALATION_LADDER, RUNS_24_7, SLA_MINUTES } from "@/domain/incident/routing";
+import type { AlertType, IssueCategory, Severity } from "@/db/schema";
+import { ALERT_DEFAULTS, ALSO_NOTIFY, DRIVER_REPORT_ROUTES, ESCALATION_LADDER, RUNS_24_7, SLA_MINUTES, slaMinutesFor } from "@/domain/incident/routing";
+import { firstEscalation } from "@/domain/incident/escalation";
 import { OFFICE_HOURS } from "@/domain/time/office-hours";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatNumber } from "@/lib/format";
@@ -58,20 +59,39 @@ export default async function AlertRulesPage() {
                   <th>{how.alsoTold}</th>
                   <th>{how.severity}</th>
                   <th>{how.limit}</th>
+                  <th>{how.escalatesTo}</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {(Object.keys(ALERT_DEFAULTS) as AlertType[]).map((type) => {
                   const d = ALERT_DEFAULTS[type];
+                  // The first step up the ladder when nobody acts in time.
+                  const next = firstEscalation(d.owner);
                   return (
                     <tr key={type} className="[&>td]:px-4 [&>td]:py-2.5">
-                      <td className="font-medium">{t.alertType[type]}</td>
+                      <td className="font-medium">
+                        {t.alertType[type]}
+                        {/* Driver reports: the team depends on the category picked in the app. */}
+                        {type === "driver_issue" && (
+                          <ul className="mt-1 space-y-0.5 text-xs font-normal text-muted-foreground">
+                            {(Object.keys(DRIVER_REPORT_ROUTES) as IssueCategory[]).map((c) => (
+                              <li key={c}>
+                                {t.issueCategory[c]}: {t.roles[DRIVER_REPORT_ROUTES[c].owner]} · {t.severity[DRIVER_REPORT_ROUTES[c].severity]}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {(type === "fault_code" || type === "tracker_offline" || type === "wasl_not_transmitting") && (
+                          <p className="mt-1 text-xs font-normal text-muted-foreground">{how.raised[type]}</p>
+                        )}
+                      </td>
                       <td>{t.roles[d.owner]}</td>
                       <td>{ALSO_NOTIFY[type]?.map((r) => t.roles[r]).join(", ") ?? "—"}</td>
                       <td>
                         <StatusBadge tone={severityTone[d.severity]}>{t.severity[d.severity]}</StatusBadge>
                       </td>
-                      <td className="tabular-nums">{fill(how.minutes, { n: n(SLA_MINUTES[d.severity]) })}</td>
+                      <td className="tabular-nums">{fill(how.minutes, { n: n(slaMinutesFor(type, d.severity)) })}</td>
+                      <td>{next ? t.roles[next] : "—"}</td>
                     </tr>
                   );
                 })}
