@@ -3,6 +3,7 @@
 // every number on the screen comes from a few lines here.
 import type { DocumentType, VehicleStatus } from "@/db/schema";
 import type { WaslLink } from "@/integrations/wasl";
+import { blocksNewTrips } from "../incident/silence";
 import { CRITICAL_DRIVER_DOCS } from "./block-rules";
 import { CRITICAL_VEHICLE_DOCS, daysUntil } from "./expiry";
 
@@ -82,8 +83,8 @@ export function nextActions(vehicles: VehicleCheck[], docs: Doc[], today: Date, 
   }
   for (const v of vehicles) {
     if (v.status === "retired") continue;
-    if (v.wasl.status === "not_transmitting") out.push({ kind: "wasl", urgency: "blocking", vehicleId: v.id, silentMinutes: v.wasl.silentMinutes });
-    else if (v.wasl.status === "delayed") out.push({ kind: "wasl", urgency: "soon", vehicleId: v.id, silentMinutes: v.wasl.silentMinutes });
+    if (blocksNewTrips(v.wasl.silentMinutes)) out.push({ kind: "wasl", urgency: "blocking", vehicleId: v.id, silentMinutes: v.wasl.silentMinutes });
+    else if (v.wasl.status !== "transmitting") out.push({ kind: "wasl", urgency: "soon", vehicleId: v.id, silentMinutes: v.wasl.silentMinutes });
   }
   // WASL warnings come before documents due in days: minutes vs. days.
   const sortKey = (a: NextAction) => (a.kind === "wasl" ? -1000 - a.silentMinutes : a.days);

@@ -1,24 +1,32 @@
 // Who owns an incident, how urgent it is, and how fast someone must pick it up.
 // Routing by type means the right person is notified, instead of everyone
 // getting everything (the "alert fatigue" problem we're solving).
-import type { AlertType, Role, Severity } from "@/db/schema";
+// This is the rules table in docs/ux/incidents.md, fixed in the product.
+import type { AlertType, IssueCategory, Role, Severity } from "@/db/schema";
 import { addOfficeMinutes } from "../time/office-hours";
+import { isCriticalFaultCode } from "./fault-codes";
 
+// Each type's base severity and team. routeAlert() refines it with what is
+// known when the alert fires (critical fault code, on a trip, report category).
 export const ALERT_DEFAULTS: Record<AlertType, { severity: Severity; owner: Role }> = {
-  // There's no fuel controller any more: the Ops Manager gives the fuel verdict.
-  fuel_anomaly: { severity: "high", owner: "ops_manager" },
+  // Fill-up bigger than the tank, station far from the truck, or recent use
+  // well over the truck's normal. There's no fuel controller any more: the
+  // Ops Manager gives the verdict.
+  fuel_anomaly: { severity: "low", owner: "ops_manager" },
+  // Engine fault code; critical codes are High (fault-codes.ts).
   fault_code: { severity: "medium", owner: "maintenance" },
-  tracker_offline: { severity: "medium", owner: "ops_manager" },
-  // WASL silence stops a vehicle from working: high, owned by the ops manager.
-  wasl_not_transmitting: { severity: "high", owner: "ops_manager" },
+  // Tracker / WASL silent for 15 min: one rule (silence.ts). Low when
+  // parked, High when the vehicle is out on a trip. Clears itself.
+  tracker_offline: { severity: "low", owner: "ops_manager" },
+  wasl_not_transmitting: { severity: "low", owner: "ops_manager" },
+  // Driver report: the team depends on the category (DRIVER_REPORT_ROUTES).
   driver_issue: { severity: "medium", owner: "maintenance" },
-  // Emergencies: critical, to the Ops Manager (the Dispatcher is told too,
-  // in the SOS flow).
+  // Emergencies: critical, to the Ops Manager and the Dispatcher together.
   sos: { severity: "critical", owner: "ops_manager" },
   hard_impact: { severity: "critical", owner: "ops_manager" },
 };
 
-// Told at the same time as the owning team (SOS: Ops Manager + Dispatcher).
+// Teams told at the same moment as the owning team (SOS: Ops + Dispatcher).
 export const ALSO_NOTIFY: Partial<Record<AlertType, Role[]>> = {
   sos: ["dispatcher"],
   hard_impact: ["dispatcher"],
@@ -27,6 +35,52 @@ export const ALSO_NOTIFY: Partial<Record<AlertType, Role[]>> = {
 // Who a late incident goes to next: the assignee, then the Ops Manager, then
 // the Admin (docs/ux/incidents.md, Flow 3). With no Ops Manager, the Admin.
 export const ESCALATION_LADDER = ["assignee", "ops_manager", "admin"] as const;
+
+// Driver report → team, by the category the driver picked in the app.
+// Vehicle faults go to Maintenance, delivery problems to the Dispatcher,
+// police / medical to the Ops Manager as High. "Accident" counts as a
+// police matter until the SOS flow takes it over; "Other" goes to the Ops
+// Manager, who sees everything and can pass it on.
+export const DRIVER_REPORT_ROUTES: Record<IssueCategory, { severity: Severity; owner: Role }> = {
+  tire: { severity: "medium", owner: "maintenance" },
+  engine: { severity: "medium", owner: "maintenance" },
+  brakes: { severity: "medium", owner: "maintenance" },
+  fuel_system: { severity: "medium", owner: "maintenance" },
+  delivery: { severity: "medium", owner: "dispatcher" },
+  police: { severity: "high", owner: "ops_manager" },
+  medical: { severity: "high", owner: "ops_manager" },
+  accident: { severity: "high", owner: "ops_manager" },
+  other: { severity: "medium", owner: "ops_manager" },
+};
+
+// A report about the truck itself: it is also a maintenance issue.
+export const isVehicleFault = (c: IssueCategory) => DRIVER_REPORT_ROUTES[c].owner === "maintenance";
+
+// What is known about an alert when it fires.
+export type AlertContext = {
+  faultCode?: string; // fault_code
+  onTrip?: boolean; // tracker_offline / wasl_not_transmitting (silence.ts isOnTrip)
+  category?: IssueCategory; // driver_issue
+};
+
+export type AlertRoute = { severity: Severity; owner: Role; alsoNotify: Role[] };
+
+// The one place that turns "this fired" into severity + team.
+export function routeAlert(type: AlertType, ctx: AlertContext = {}): AlertRoute {
+  const alsoNotify = ALSO_NOTIFY[type] ?? [];
+  const base: AlertRoute = { ...ALERT_DEFAULTS[type], alsoNotify };
+  switch (type) {
+    case "fault_code":
+      return ctx.faultCode && isCriticalFaultCode(ctx.faultCode) ? { ...base, severity: "high" } : base;
+    case "tracker_offline":
+    case "wasl_not_transmitting":
+      return { ...base, severity: ctx.onTrip ? "high" : "low" };
+    case "driver_issue":
+      return ctx.category ? { ...DRIVER_REPORT_ROUTES[ctx.category], alsoNotify } : base;
+    default:
+      return base;
+  }
+}
 
 // Minutes to acknowledge before the incident escalates (D7).
 export const SLA_MINUTES: Record<Severity, number> = {

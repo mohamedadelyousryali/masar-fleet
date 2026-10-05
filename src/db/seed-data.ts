@@ -7,6 +7,7 @@ import * as s from "./schema";
 import { blocksVehicle, expiryStatus } from "../domain/compliance/expiry";
 import { TYPE_BASELINE_L100 } from "../domain/fuel/anomaly";
 import { buildDayPlan, dispatcherByBranch } from "../domain/dispatch/day-plan";
+import { blocksNewTrips } from "../domain/incident/silence";
 import { waslLink } from "../integrations/wasl";
 import { silentSinceFor } from "../simulator/engine";
 
@@ -124,7 +125,8 @@ const STORY = {
   almostBlocked: ["v-024", "v-025"], // Jeddah light trucks, 6 and 11 days left
   blockedDriver: "dr-033", // no vehicle today; driver card expired
   // The WASL problem comes from the simulator: v-026's tracker has been
-  // silent for 25 min (past the 15-min WASL limit), v-036's for 12 (warning).
+  // silent for 25 min (past the 15-min limit: an incident, not blocked
+  // until 2 h), v-036's for 12 (warning).
 };
 const NOT_RENEWED = { renewalStartedAt: null, renewedAt: null, previousExpiresAt: null };
 
@@ -208,7 +210,7 @@ export function buildSeed(now: Date = new Date()) {
       (doc) => doc.vehicleId === v.id && blocksVehicle(doc.type, expiryStatus(doc.expiresAt, today))
     );
     const lastReport = silentSinceFor({ id: v.id }, now.getTime()) ?? now.getTime();
-    const waslDown = waslLink(lastReport, now.getTime()).status === "not_transmitting";
+    const waslDown = blocksNewTrips(waslLink(lastReport, now.getTime()).silentMinutes);
     if (expired || waslDown) v.status = "blocked";
   }
   // A few in the workshop and one written off, for realism.
@@ -284,6 +286,32 @@ export function buildSeed(now: Date = new Date()) {
     { id: "ws-jed-2", branchId: "jed", nameAr: "مركز الساحل للصيانة", nameEn: "Coastal Service Center", internal: false },
     { id: "ws-dmm-1", branchId: "dmm", nameAr: "ورشة المستودع - الدمام", nameEn: "Dammam depot workshop", internal: true },
   ];
+
+  // The vehicles in the workshop are there on an open work order: new
+  // alerts about them go on that order instead of opening incidents.
+  const REPAIRS_NOW: [string, string][] = [
+    ["استبدال فحمات الفرامل", "Brake pads replacement"],
+    ["إصلاح تسريب نظام التبريد", "Cooling system leak repair"],
+    ["فحص ناقل الحركة", "Gearbox inspection"],
+  ];
+  const workOrders: (typeof s.workOrders.$inferInsert)[] = vehicles
+    .filter((v) => v.status === "in_maintenance")
+    .map((v, i) => {
+      const [titleAr, titleEn] = REPAIRS_NOW[i % REPAIRS_NOW.length];
+      const startedAt = new Date(now.getTime() - (5 + i * 7) * 3_600_000);
+      return {
+        id: `wo-now-${i + 1}`,
+        number: 2001 + i,
+        vehicleId: v.id,
+        workshopId: `ws-${v.branchId}-1`,
+        titleAr,
+        titleEn,
+        status: "in_progress",
+        incidentId: null,
+        createdAt: new Date(startedAt.getTime() - 2 * 3_600_000),
+        startedAt,
+      };
+    });
 
   // ---------- P3: fuel history (last 14 days) ----------
   // Fictional station names (no real brands).
@@ -374,10 +402,11 @@ export function buildSeed(now: Date = new Date()) {
   // One open work order the maintenance lead looks after, so changing their
   // role or deactivating them asks for a hand-over in the demo.
   const acVehicle = vehicles.find((v) => v.branchId === "jed" && v.status === "active") ?? vehicles[0];
-  const workOrders: (typeof s.workOrders.$inferInsert)[] = [
+  // (Numbered after the workshop orders above.)
+  workOrders.push(
     {
       id: "wo-open-1",
-      number: 2001,
+      number: 2001 + workOrders.length,
       vehicleId: acVehicle.id,
       workshopId: null,
       titleAr: "المكيف لا يبرد: فحص",
@@ -386,7 +415,7 @@ export function buildSeed(now: Date = new Date()) {
       createdAt: new Date(now.getTime() - 3 * 3_600_000),
       ownerUserId: "u-maint",
     },
-  ];
+  );
 
   // Users → Invites: one waiting for the person to accept, one whose link
   // ran out (it can be sent again). The tokens are random: the demo can't
@@ -424,14 +453,15 @@ export function buildSeed(now: Date = new Date()) {
   // ---------- P3: last week's resolved incidents (history for MTTR) ----------
   const past: [s.AlertType, s.Severity, s.Role, number, number][] = [
     // type, severity, owner, days ago, minutes to resolve
+    // Severity and team follow the rules table (domain/incident/routing.ts).
     ["driver_issue", "medium", "maintenance", 6, 40],
-    ["tracker_offline", "medium", "ops_manager", 5, 140],
+    ["tracker_offline", "low", "ops_manager", 5, 140],
     ["fault_code", "medium", "maintenance", 4, 310],
-    ["fuel_anomaly", "high", "ops_manager", 4, 95],
-    ["fault_code", "medium", "maintenance", 3, 120],
-    ["driver_issue", "medium", "maintenance", 2, 180],
-    ["tracker_offline", "medium", "ops_manager", 2, 65],
-    ["tracker_offline", "medium", "ops_manager", 1, 30],
+    ["fuel_anomaly", "low", "ops_manager", 4, 95],
+    ["fault_code", "high", "maintenance", 3, 120],
+    ["driver_issue", "medium", "dispatcher", 2, 180],
+    ["tracker_offline", "high", "ops_manager", 2, 65],
+    ["tracker_offline", "low", "ops_manager", 1, 30],
   ];
   const activeVehicles = vehicles.filter((v) => v.status === "active");
   const incidents: (typeof s.incidents.$inferInsert)[] = [];
@@ -499,9 +529,9 @@ export const SEED_ORDER = [
   "driverAssignments",
   "documents",
   "workshops",
+  "workOrders",
   "fuelTransactions",
   "trips",
-  "workOrders",
   "invites",
   "incidents",
   "incidentEvents",
@@ -509,9 +539,9 @@ export const SEED_ORDER = [
 ] as const;
 
 // Counters continue from the seeded numbers: next incident INC-1009,
-// next work order after WO-2001, next trip after the seeded ones.
+// next work order after the ones open today (WO-2001…), next trip after the seeded ones.
 export const SEQUENCE_SQL = [
   `select setval(pg_get_serial_sequence('incidents','number'), coalesce((select max(number) from incidents), 1000))`,
-  `select setval(pg_get_serial_sequence('work_orders','number'), greatest(2000, coalesce((select max(number) from work_orders), 0)))`,
+  `select setval(pg_get_serial_sequence('work_orders','number'), greatest(2000, coalesce((select max(number) from work_orders), 2000)))`,
   `select setval(pg_get_serial_sequence('trips','number'), coalesce((select max(number) from trips), 5000))`,
 ];

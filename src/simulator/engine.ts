@@ -10,6 +10,7 @@
 import routesJson from "./routes.json";
 import { DEPOTS, DESTINATIONS, type Place } from "./places";
 import type { VehicleStatus } from "@/db/schema";
+import { SILENT_AFTER_MIN } from "../domain/incident/silence";
 
 type Route = {
   branchId: string;
@@ -44,7 +45,7 @@ export type LiveState = {
 
 // ---------- thresholds (P2-2 acceptance criteria) ----------
 export const IDLE_AFTER_MS = 3 * 60_000; // engine on + not moving for 3 min
-export const OFFLINE_AFTER_MS = 10 * 60_000; // no data for 10 min
+export const OFFLINE_AFTER_MS = SILENT_AFTER_MIN * 60_000; // no data for 15 min (domain/incident/silence.ts)
 const REPORT_EVERY_MS = 5_000; // devices report every 5 s
 
 // ---------- deterministic helpers ----------
@@ -156,7 +157,8 @@ function isOfflineDevice(vehicleId: string) {
 
 // When the tracker last reported, if it has gone quiet (null = reporting
 // normally). Offline devices have been silent for 25 or 12 minutes, so the
-// demo shows both a WASL problem (past the 15-min limit) and a warning.
+// demo shows both a silent tracker (past the 15-min limit: an incident, not
+// yet blocked, which takes 2 h) and a warning.
 export function silentSinceFor(v: Pick<SimVehicle, "id" | "silentSince">, now: number): number | null {
   if (v.silentSince != null && v.silentSince <= now) return v.silentSince;
   if (!isOfflineDevice(v.id)) return null;

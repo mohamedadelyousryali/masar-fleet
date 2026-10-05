@@ -9,14 +9,17 @@
 //
 // Pure: no DB, no clock. A real adapter would call TGA's API and return the
 // same shape, and nothing downstream would change.
+import { BLOCK_NEW_TRIPS_AFTER_MIN, SILENT_AFTER_MIN } from "../domain/incident/silence";
 
 export type WaslStatus = "transmitting" | "delayed" | "not_transmitting";
 
 // Short gaps happen (tunnels, dead zones), so a few minutes of silence is
-// only a warning. Past this limit the vehicle counts as not transmitting
-// and is blocked from dispatch.
+// only a warning. From 15 min the vehicle counts as not transmitting (an
+// incident opens); from 2 h it is blocked from new trips
+// (domain/incident/silence.ts, fixed in the product).
 export const WASL_DELAYED_AFTER_MIN = 5;
-export const WASL_BLOCK_AFTER_MIN = 15;
+export const WASL_SILENT_AFTER_MIN = SILENT_AFTER_MIN;
+export const WASL_BLOCK_AFTER_MIN = BLOCK_NEW_TRIPS_AFTER_MIN;
 
 export type WaslLink = {
   status: WaslStatus;
@@ -28,6 +31,6 @@ export type WaslLink = {
 export function waslLink(lastReportAt: number, now: number): WaslLink {
   const silentMinutes = Math.max(0, Math.floor((now - lastReportAt) / 60_000));
   const status: WaslStatus =
-    silentMinutes >= WASL_BLOCK_AFTER_MIN ? "not_transmitting" : silentMinutes >= WASL_DELAYED_AFTER_MIN ? "delayed" : "transmitting";
+    silentMinutes >= WASL_SILENT_AFTER_MIN ? "not_transmitting" : silentMinutes >= WASL_DELAYED_AFTER_MIN ? "delayed" : "transmitting";
   return { status, silentMinutes: status === "transmitting" ? 0 : silentMinutes, lastSentAt: lastReportAt, simulated: true };
 }
