@@ -287,6 +287,7 @@ async function routeCandidates(now: Date) {
     const row = compliance.vehicles.find((r) => r.vehicle.id === vehicleId);
     return row ? [...row.reasons, ...row.driverReasons] : [];
   };
+  const wentDown = new Set(trips.filter((t) => t.needsReassignment && t.status === "planned").map((t) => t.previousVehicleId));
   const candidates: (Candidate & { vehicle: (typeof live)[number] })[] = live
     .filter((v) => v.driver)
     .map((v) => {
@@ -299,7 +300,9 @@ async function routeCandidates(now: Date) {
         branchId: v.branchId,
         capacityKg: v.capacityKg,
         loadKg: stops.reduce((sum, t) => sum + t.weightKg, 0),
-        available: v.status === "active" && driver?.status !== "on_leave",
+        // A vehicle whose stops were just taken off it (it went down) isn't
+        // offered either, even while its status still reads active.
+        available: v.status === "active" && driver?.status !== "on_leave" && !wentDown.has(v.id),
         docsValid: blockReasons(v.id).length === 0,
         origin: { lat: v.live.lat, lng: v.live.lng },
         startAt: now,
