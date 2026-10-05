@@ -29,6 +29,7 @@ import { hashSecret, newToken, tokenHash } from "@/lib/auth/secret";
 import { startUserSession } from "@/lib/session";
 import { logChange } from "./audit";
 import { addEvent, newId } from "./incidents";
+import { notifyIncident } from "./notifications";
 
 const office = (l: string) => (hasLocale(l) ? l : "ar");
 const refresh = () => revalidatePath("/[lang]", "layout");
@@ -177,9 +178,17 @@ export async function updateUserAction(input: {
     let count = 0;
     if (kinds.includes("incidents")) {
       const moved = await db.select({ id: s.incidents.id }).from(s.incidents).where(f.incidents);
-      // A fresh time limit for the new assignee, as with any reassignment.
-      await db.update(s.incidents).set({ assigneeUserId: to.id, assignedAt: now, escalationLevel: 0 }).where(f.incidents);
-      for (const m of moved) await addEvent(m.id, "assigned", { from: target.id, to: to.id, handover: true }, { userId: admin.id }, now);
+      // A fresh time limit for the new assignee, as with any reassignment:
+      // the escalation ladder starts over and they must act in time. They
+      // hear about each one through the bell (server/notifications.ts).
+      await db
+        .update(s.incidents)
+        .set({ assigneeUserId: to.id, assignedAt: now, actedAt: null, escalationLevel: 0, escalatedAt: null })
+        .where(f.incidents);
+      for (const m of moved) {
+        await addEvent(m.id, "assigned", { from: target.id, to: to.id, handover: true }, { userId: admin.id }, now);
+        await notifyIncident(m.id, "assigned", { at: now, data: { by: admin.id } });
+      }
       count += moved.length;
     }
     if (kinds.includes("workOrders")) count += (await db.update(s.workOrders).set({ ownerUserId: to.id }).where(f.workOrders).returning({ id: s.workOrders.id })).length;

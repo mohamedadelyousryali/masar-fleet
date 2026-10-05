@@ -3,13 +3,13 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { getIncident, nextStepInput } from "@/db/queries/ops";
-import { canClose, canTake } from "@/domain/incident/authority";
+import { canClose } from "@/domain/incident/authority";
 import { HAND_OFF_MODULE, availableHandOffs, workOrderTitle, type HandOffTarget } from "@/domain/incident/next-step";
 import type { CloseOutcome } from "@/domain/incident/lifecycle";
 import { canAct } from "@/lib/auth/permissions";
 import en from "@/i18n/dictionaries/en.json";
 import ar from "@/i18n/dictionaries/ar.json";
-import { addEvent, assignIncident, closeIncident, newId, takeIfOpen } from "./incidents";
+import { addEvent, closeIncident, newId, takeIfOpen } from "./incidents";
 import { createWorkOrder } from "./operations";
 
 // Flow 2, "Handle an incident" (docs/ux/incidents.md): take it, then close it
@@ -29,15 +29,8 @@ async function loadHeld(incidentId: string) {
   return { inc, assigneeRole: assignee?.role ?? null };
 }
 
-// "Assign to me".
-export async function takeIncident(incidentId: string, me: Person): Promise<HandleResult> {
-  const held = await loadHeld(incidentId);
-  if (!held) return NOT_AVAILABLE;
-  if (held.inc.assigneeUserId === me.id) return { ok: true };
-  if (!canTake(me, held.inc, held.assigneeRole)) return held.inc.status === "closed" ? NOT_AVAILABLE : NOT_ALLOWED;
-  await assignIncident(incidentId, me.id, { userId: me.id });
-  return { ok: true };
-}
+// "Assign to me" and "Assign" are assignIncidentAction (Flow 4, with
+// conflict protection); this file closes.
 
 // Only the assignee or someone above them closes; nobody on it yet → the
 // closer's team (or above) and they become the assignee first.

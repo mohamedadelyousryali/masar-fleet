@@ -22,6 +22,7 @@ const TABLE: Record<(typeof SEED_ORDER)[number], PgTable> = {
   trips: s.trips,
   invites: s.invites,
   incidents: s.incidents,
+  alerts: s.alerts,
   incidentEvents: s.incidentEvents,
   systemState: s.systemState,
 };
