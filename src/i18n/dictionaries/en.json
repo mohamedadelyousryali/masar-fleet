@@ -278,7 +278,7 @@
     "moving": "Driving",
     "idle": "Engine on, not moving for 3+ min",
     "stopped": "Engine off or a short stop",
-    "offline": "No data for 10+ min"
+    "offline": "No data for 15+ min"
   },
   "phase": {
     "loading": "Loading at depot",
