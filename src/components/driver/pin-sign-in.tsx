@@ -1,15 +1,25 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { Delete, Loader2, Phone } from "lucide-react";
 import { driverSignInAction } from "@/server/auth-actions";
 import { cn } from "@/lib/utils";
 
-type Labels = { phone: string; pin: string; signInButton: string; wrongPin: string; missingPin: string; deleteDigit: string };
+type Labels = {
+  phone: string;
+  pin: string;
+  signInButton: string;
+  wrongPin: string;
+  missingPin: string;
+  pinLocked: string;
+  forgotPin: string;
+  deleteDigit: string;
+};
 
 // Phone number, then the PIN on a big on-screen keypad: large targets, no
 // small keyboard, digits always in the same place whatever the language.
-export function PinSignIn({ lang, labels }: { lang: string; labels: Labels }) {
+export function PinSignIn({ lang, next, labels }: { lang: string; next?: string; labels: Labels }) {
   const [state, action, pending] = useActionState(driverSignInAction, undefined);
   const [pin, setPin] = useState("");
   // A wrong attempt clears the PIN so the next try starts fresh.
@@ -18,13 +28,15 @@ export function PinSignIn({ lang, labels }: { lang: string; labels: Labels }) {
     setSeen(state);
     setPin("");
   }
-  const error = state?.error === "invalid" ? labels.wrongPin : state?.error ? labels.missingPin : null;
+  const error =
+    state?.error === "invalid" ? labels.wrongPin : state?.error === "locked" ? labels.pinLocked : state?.error ? labels.missingPin : null;
   const press = (d: string) => setPin((p) => (p.length < 4 ? p + d : p));
 
   return (
     <form action={action} className="flex flex-col gap-5">
       <input type="hidden" name="lang" value={lang} />
       <input type="hidden" name="pin" value={pin} />
+      {next && <input type="hidden" name="next" value={next} />}
       <label className="flex flex-col gap-2">
         <span className="font-medium">{labels.phone}</span>
         <span className="relative">
@@ -44,7 +56,12 @@ export function PinSignIn({ lang, labels }: { lang: string; labels: Labels }) {
       </label>
 
       <div>
-        <p className="mb-2 font-medium">{labels.pin}</p>
+        <p className="mb-2 flex items-center justify-between font-medium">
+          {labels.pin}
+          <Link href={`/${lang}/driver/forgot-pin`} className="text-sm font-normal text-primary hover:underline">
+            {labels.forgotPin}
+          </Link>
+        </p>
         <div className="mb-3 flex justify-center gap-3" aria-live="polite" aria-label={`${pin.length}/4`}>
           {[0, 1, 2, 3].map((i) => (
             <span key={i} className={cn("size-4 rounded-full border-2 border-primary", i < pin.length && "bg-primary")} />
