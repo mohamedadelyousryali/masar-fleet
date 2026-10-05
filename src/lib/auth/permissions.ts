@@ -18,9 +18,14 @@ export const MODULES = [
   "fuel",
   "compliance",
   "reports",
-  "settings", // workspace settings + users
+  "users", // office users, invites, roles (sidebar item "Users")
+  "workspace", // Settings → Workspace: alert rules, branches (no sidebar item)
 ] as const;
 export type Module = (typeof MODULES)[number];
+
+// Modules reached from the sidebar. Workspace settings open from the name
+// menu (Settings), whose Account part everyone has.
+export const SIDEBAR_MODULES: readonly Module[] = MODULES.filter((m) => m !== "workspace");
 
 // "act" includes "view".
 export type Access = "act" | "view";
@@ -29,10 +34,10 @@ const all = (except: Module[] = []) =>
   Object.fromEntries(MODULES.filter((m) => !except.includes(m)).map((m) => [m, "act"])) as Partial<Record<Module, Access>>;
 
 export const PERMISSIONS: Record<Role, Partial<Record<Module, Access>>> = {
-  // 13 modules, all of them.
+  // All of them.
   admin: all(),
-  // 12: everything but workspace settings. Ops covers anyone who is absent.
-  ops_manager: all(["settings"]),
+  // Everything but users and workspace settings. Ops covers anyone who is absent.
+  ops_manager: all(["users", "workspace"]),
   dispatcher: {
     map: "act",
     incidents: "act",
@@ -64,6 +69,13 @@ export function accessTo(role: Role, module: Module): Access | null {
 
 export const canView = (role: Role, module: Module) => accessTo(role, module) !== null;
 export const canAct = (role: Role, module: Module) => accessTo(role, module) === "act";
+
+// Open work a person can hold, and the module a role must be able to act on
+// to take it over (Users → change role / deactivate → hand-over).
+export const WORK_MODULE = { incidents: "incidents", workOrders: "maintenance", trips: "trips" } as const satisfies Record<string, Module>;
+export type WorkKind = keyof typeof WORK_MODULE;
+export const WORK_KINDS = Object.keys(WORK_MODULE) as WorkKind[];
+export const canHoldWork = (role: Role, kind: WorkKind) => canAct(role, WORK_MODULE[kind]);
 
 // Inside Compliance, Maintenance only sees (and renews) the periodic
 // inspection. Roles not listed see every document type.
