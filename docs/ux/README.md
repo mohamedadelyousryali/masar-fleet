@@ -17,7 +17,7 @@ This folder holds the finished UX decisions for Masar Fleet, written so a coding
 | Maintenance | Not reviewed yet | – |
 | Fuel | Not reviewed yet | – |
 | Reports | Not reviewed yet | – |
-| Settings | Not reviewed yet | – |
+| Users & settings | Done (decided by the product owner) | [users-and-settings.md](users-and-settings.md) |
 | Driver app (mobile) | Not reviewed yet | – |
 | Compliance | Not reviewed yet | – |
 | Monitoring (Overview, Live map, Vehicles, Drivers) | Not reviewed yet | – |

@@ -32,7 +32,7 @@ Notes:
 - Landing: people who watch go to a dashboard, people who do go to their queue. Finance → Reports. Driver → mobile app.
 - Sidebar: Home first, one fixed order for everyone. Roles only hide items, never reorder them. Mirrored in Arabic.
 - Settings: the account menu is for everyone. Workspace settings are Admin only.
-- Rules, time limits and office hours are fixed in the product, not edited in Settings.
+- The Admin tunes when alerts fire (Settings → Alert rules); who gets them, escalation, time limits and office hours are fixed in code.
 - Deep links return to the requested page after sign-in.
 - A page the role cannot open shows a friendly "no access" page with a link to Home.
 
@@ -88,8 +88,8 @@ Roles
 Navigation
 - Landing: watchers → dashboard, doers → their queue. Finance → Reports. Driver → mobile app.
 - Sidebar: Home first, one fixed order. Roles only hide items. Mirrored in Arabic.
-- Settings: account menu for everyone; workspace settings Admin only.
-- Rules, time limits and office hours are fixed in the product.
+- Settings: account menu for everyone; workspace settings Admin only (see [Users & settings](users-and-settings.md)).
+- The Admin tunes when alerts fire (Settings → Alert rules); who gets them, escalation, time limits and office hours are fixed in code.
 
 Sign-in
 - Password: 5 wrong tries → locked 15 min. One message for wrong email or password.
