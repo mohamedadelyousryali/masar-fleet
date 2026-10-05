@@ -192,10 +192,13 @@ export async function listMaintenance() {
 export async function getWorkOrder(id: string) {
   const [wo] = await db.select().from(s.workOrders).where(eq(s.workOrders.id, id));
   if (!wo) return null;
-  const [[vehicle], workshops, issues] = await Promise.all([
+  const [[vehicle], workshops, issues, alerts] = await Promise.all([
     db.select(vehicleCols).from(s.vehicles).where(eq(s.vehicles.id, wo.vehicleId)),
     db.select().from(s.workshops),
     db.select().from(s.issues).where(eq(s.issues.workOrderId, id)),
+    // Alerts that fired while the vehicle was in the workshop land here
+    // instead of opening incidents (domain/incident/grouping.ts).
+    db.select().from(s.alerts).where(eq(s.alerts.workOrderId, id)).orderBy(desc(s.alerts.firedAt)),
   ]);
   // Trips this vehicle gave up when it was checked in (they went to dispatch),
   // so the work order can hand the story over to the dispatcher.
@@ -211,6 +214,7 @@ export async function getWorkOrder(id: string) {
     workshop: workshops.find((w) => w.id === wo.workshopId) ?? null,
     workshops,
     issues,
+    alerts,
     releasedTrips: { total: released.length, waiting: released.filter((t) => t.needsReassignment).length },
   };
 }

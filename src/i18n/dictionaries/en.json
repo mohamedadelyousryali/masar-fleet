@@ -193,7 +193,7 @@
     },
     "waslAllOk": "{n} vehicles transmitting normally",
     "waslSilent": "No data for {min} min",
-    "waslRule": "A vehicle is blocked after {min} min without WASL data.",
+    "waslRule": "After 15 min without WASL data an incident opens; after {min} min the vehicle is blocked from new trips (a trip already on the road finishes).",
     "tracker": "Expiry tracker",
     "windows": {
       "expired": "Expired",
@@ -500,6 +500,8 @@
     "subtitle": "Driver reports and alerts become work orders; downtime is tracked from check-in to close.",
     "workOrders": "Work orders",
     "issues": "Driver reports & defects",
+    "workshopAlerts": "Alerts while in the workshop",
+    "workshopAlertsHint": "The vehicle is here, so these were added to this work order instead of opening incidents.",
     "inWorkshop": "In the workshop now",
     "none": "Nothing here.",
     "number": "Work order",
@@ -553,7 +555,10 @@
     "brakes": "Brakes",
     "accident": "Accident",
     "fuel_system": "Fuel system",
-    "other": "Other"
+    "other": "Other",
+    "delivery": "Delivery problem",
+    "police": "Police",
+    "medical": "Medical"
   },
   "dispatch": {
     "title": "Dispatch",
@@ -646,7 +651,7 @@
     "openDriver": "Open driver app",
     "steps": "Suggested path",
     "cutWasl": "Cut WASL signal on a truck",
-    "cutWaslHint": "A Riyadh truck's tracker goes quiet past the 15-min WASL limit: it gets blocked and its trips go back to dispatch.",
+    "cutWaslHint": "A Riyadh truck's tracker has been quiet for 2 h: an incident for the Ops Manager (from 15 min), and the truck is blocked from new trips, so the ones not started go back to dispatch.",
     "restoreWasl": "Restore WASL signal"
   },
   "overviewP3": {
