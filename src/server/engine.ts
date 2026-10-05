@@ -5,7 +5,7 @@ import * as s from "@/db/schema";
 import { listLiveVehicles } from "@/db/queries/fleet";
 import { complianceSnapshot } from "@/db/queries/compliance";
 import { availabilityFor } from "@/domain/compliance/block-rules";
-import { buildDayPlan, dispatcherByBranch, riyadhDayKey, riyadhDayStart } from "@/domain/dispatch/day-plan";
+import { buildDayPlan, dispatcherByBranch, queueEvents, riyadhDayKey, riyadhDayStart } from "@/domain/dispatch/day-plan";
 import { checkTransaction } from "@/domain/fuel/anomaly";
 import { ACTIVE_STATUSES } from "@/domain/incident/lifecycle";
 import { isOnTrip } from "@/domain/incident/silence";
@@ -86,6 +86,8 @@ async function rollTripsIfNewDay(now: Date) {
   await db.delete(s.trips).where(gte(s.trips.windowEnd, dayStart));
   const owned = plan.map((t) => ({ ...t, ownerUserId: t.status === "delivered" ? null : (owner[t.branchId] ?? null) }));
   for (let i = 0; i < owned.length; i += 200) await db.insert(s.trips).values(owned.slice(i, i + 200));
+  const created = queueEvents(owned, now);
+  if (created.length) await db.insert(s.shipmentEvents).values(created);
   await setState("trips_day", key);
 }
 
