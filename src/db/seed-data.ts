@@ -90,13 +90,14 @@ const DRIVERS: [string, string, string, s.Driver["language"]][] = [
 ];
 
 // One demo login per role ("Log in as…" on the landing page).
-const USERS: s.User[] = [
-  { id: "u-admin", nameAr: "ريم السبيعي", nameEn: "Reem Al-Subaie", role: "admin", branchId: null, email: "admin@masar.demo", passwordHash: null },
-  { id: "u-ops", nameAr: "عمر الراشد", nameEn: "Omar Al-Rashed", role: "ops_manager", branchId: null, email: "ops@masar.demo", passwordHash: null },
-  { id: "u-dispatch", nameAr: "سارة المالكي", nameEn: "Sara Al-Malki", role: "dispatcher", branchId: "ruh", email: "dispatch@masar.demo", passwordHash: null },
-  { id: "u-maint", nameAr: "حسن البلوي", nameEn: "Hassan Al-Balawi", role: "maintenance", branchId: "ruh", email: "maintenance@masar.demo", passwordHash: null },
-  { id: "u-fuel", nameAr: "نورة الشهراني", nameEn: "Noura Al-Shahrani", role: "fuel_controller", branchId: null, email: "fuel@masar.demo", passwordHash: null },
-  { id: "u-owner", nameAr: "فيصل الحمدان", nameEn: "Faisal Al-Hamdan", role: "owner", branchId: null, email: "owner@masar.demo", passwordHash: null },
+// Exported so bootstrap can add a demo user that an older database lacks.
+const login = { passwordHash: null, active: true, failedSignIns: 0, lockedUntil: null };
+export const USERS: s.User[] = [
+  { id: "u-admin", nameAr: "ريم السبيعي", nameEn: "Reem Al-Subaie", role: "admin", branchId: null, email: "admin@masar.demo", ...login },
+  { id: "u-ops", nameAr: "عمر الراشد", nameEn: "Omar Al-Rashed", role: "ops_manager", branchId: null, email: "ops@masar.demo", ...login },
+  { id: "u-dispatch", nameAr: "سارة المالكي", nameEn: "Sara Al-Malki", role: "dispatcher", branchId: "ruh", email: "dispatch@masar.demo", ...login },
+  { id: "u-maint", nameAr: "حسن البلوي", nameEn: "Hassan Al-Balawi", role: "maintenance", branchId: "ruh", email: "maintenance@masar.demo", ...login },
+  { id: "u-finance", nameAr: "نورة الشهراني", nameEn: "Noura Al-Shahrani", role: "finance", branchId: null, email: "finance@masar.demo", ...login },
 ];
 
 
@@ -212,6 +213,8 @@ export function buildSeed(now: Date = new Date()) {
     status: rand() < 0.08 ? "on_leave" : rand() < 0.75 ? "on_duty" : "off_duty",
     score: int(58, 98),
     pinHash: null, // filled in by ensureCredentials() (src/server/bootstrap.ts)
+    pinFailedTries: 0,
+    pinLocked: false,
   }));
 
   for (const dr of drivers) {
@@ -353,7 +356,7 @@ export function buildSeed(now: Date = new Date()) {
     ["idle_too_long", "low", "dispatcher", 6, 22],
     ["tracker_offline", "medium", "ops_manager", 5, 140],
     ["fault_code", "medium", "maintenance", 4, 310],
-    ["fuel_anomaly", "high", "fuel_controller", 4, 95],
+    ["fuel_anomaly", "high", "ops_manager", 4, 95],
     ["idle_too_long", "low", "dispatcher", 3, 18],
     ["driver_issue", "medium", "maintenance", 2, 180],
     ["tracker_offline", "medium", "ops_manager", 2, 65],
@@ -362,7 +365,7 @@ export function buildSeed(now: Date = new Date()) {
   const activeVehicles = vehicles.filter((v) => v.status === "active");
   const incidents: (typeof s.incidents.$inferInsert)[] = [];
   const incidentEvents: (typeof s.incidentEvents.$inferInsert)[] = [];
-  const owners: Record<string, string> = { dispatcher: "u-dispatch", ops_manager: "u-ops", maintenance: "u-maint", fuel_controller: "u-fuel" };
+  const owners: Record<string, string> = { dispatcher: "u-dispatch", ops_manager: "u-ops", maintenance: "u-maint" };
   past.forEach(([type, severity, role, daysAgo, mttr], i) => {
     const id = `inc-h${i + 1}`;
     const openedAt = new Date(now.getTime() - daysAgo * 86_400_000 - int(1, 8) * 3_600_000);

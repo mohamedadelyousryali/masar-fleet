@@ -7,8 +7,13 @@ import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { getIncident, listWorkshops } from "@/db/queries/ops";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
+import { NoAccess } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 export default async function NewWorkOrder({ searchParams }: PageProps<"/[lang]/maintenance/new">) {
+  const gate = await pageAccess("maintenance", await getLocale());
+  // Opening a work order is acting, not viewing (Finance only sees costs).
+  if (!gate?.canAct) return <NoAccess />;
   const sp = await searchParams;
   const vehicleId = typeof sp.vehicle === "string" ? sp.vehicle : "";
   const incidentId = typeof sp.incident === "string" ? sp.incident : null;

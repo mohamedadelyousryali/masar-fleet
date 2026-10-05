@@ -10,6 +10,8 @@ import { getVehicle } from "@/db/queries/fleet";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatDate, formatHijri, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { NoAccess } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 // Tabs from the IA (D3). Built ones render content; the rest say which
 // build phase they arrive in, so the profile's final shape is visible now.
@@ -18,6 +20,8 @@ type Tab = (typeof TABS)[number];
 const PLANNED: Partial<Record<Tab, number>> = { trips: 4, fuel: 3, maintenance: 3, costs: 6 };
 
 export default async function VehicleProfile({ params, searchParams }: PageProps<"/[lang]/vehicles/[id]">) {
+  const gate = await pageAccess("vehicles", await getLocale());
+  if (!gate) return <NoAccess />;
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const tab: Tab = TABS.includes(sp.tab as Tab) ? (sp.tab as Tab) : "overview";
   const [t, locale, v] = await Promise.all([getDictionary(), getLocale(), getVehicle(id)]);

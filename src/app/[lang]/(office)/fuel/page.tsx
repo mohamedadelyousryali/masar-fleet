@@ -10,8 +10,12 @@ import { formatAgo, formatDate, formatNumber, formatTime } from "@/lib/format";
 import { ListShell } from "@/components/fleet/list-shell";
 import { listText } from "@/components/fleet/list-labels";
 import { matches, paginate, param, plateSearchText } from "@/domain/list/query";
+import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel">) {
+  const gate = await pageAccess("fuel", await getLocale());
+  if (!gate) return <NoAccess />;
   const [t, locale, data, sp] = await Promise.all([getDictionary(), getLocale(), listFuel(), searchParams]);
   const tf = t.fuel;
   const n = (x: number) => formatNumber(x, locale);
@@ -31,6 +35,7 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
   return (
     <>
       <PageHeader title={tf.title} description={tf.subtitle} />
+      {!gate.canAct && <ViewOnlyNote />}
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi label={`${tf.liters} · ${tf.last7}`} value={n(data.totals.liters)} />
         <Kpi label={`${tf.spend} · ${tf.last7}`} value={`${n(data.totals.sar)} ${tf.sar}`} />

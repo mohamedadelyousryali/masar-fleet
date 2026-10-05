@@ -11,10 +11,14 @@ import { driverScorecards } from "@/db/queries/scoring";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
+import { NoAccess } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 // Driver scorecard (Features.md §4): the score, every point lost, and the
 // trips and incidents behind it, so a supervisor can coach with facts.
 export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/[id]">) {
+  const gate = await pageAccess("drivers", await getLocale());
+  if (!gate) return <NoAccess />;
   const { id } = await params;
   const [t, locale, drivers, cards] = await Promise.all([
     getDictionary(),

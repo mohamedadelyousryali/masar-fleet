@@ -9,16 +9,22 @@ import { getDocument } from "@/db/queries/compliance";
 import { CRITICAL_DRIVER_DOCS, DEFAULT_VALIDITY_YEARS } from "@/domain/compliance/block-rules";
 import { CRITICAL_VEHICLE_DOCS } from "@/domain/compliance/expiry";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
-import { getCurrentUser } from "@/lib/session";
+import { canSeeDocument } from "@/lib/auth/permissions";
 import { formatAgo, formatDate, formatHijri, formatNumber, requestNow } from "@/lib/format";
+import { NoAccess } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 export default async function DocumentPage({ params }: PageProps<"/[lang]/compliance/documents/[id]">) {
+  const gate = await pageAccess("compliance", await getLocale());
+  if (!gate) return <NoAccess />;
   const { id } = await params;
-  const [t, locale, user, doc] = await Promise.all([getDictionary(), getLocale(), getCurrentUser(), getDocument(id)]);
+  const [t, locale, doc] = await Promise.all([getDictionary(), getLocale(), getDocument(id)]);
   if (!doc) notFound();
+  // Maintenance only opens its own documents (Fahas).
+  if (!canSeeDocument(gate.user.role, doc.type)) return <NoAccess />;
   const tc = t.compliance;
   const n = (x: number) => formatNumber(x, locale);
-  const canEdit = user?.role === "admin" || user?.role === "ops_manager";
+  const canEdit = gate.canAct;
   const docName = t.documentType[doc.type];
   const who = doc.vehicle ? `${doc.vehicle.make} ${doc.vehicle.model}` : doc.driver ? (locale === "ar" ? doc.driver.nameAr : doc.driver.nameEn) : "";
   const critical = doc.vehicleId ? CRITICAL_VEHICLE_DOCS.includes(doc.type) : CRITICAL_DRIVER_DOCS.includes(doc.type);

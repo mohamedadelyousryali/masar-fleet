@@ -11,10 +11,14 @@ import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import { downtimeHours } from "@/domain/maintenance/work-order";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatAgo, formatNumber, requestNow } from "@/lib/format";
+import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 const CLOSED_SHOWN = 8;
 
 export default async function MaintenancePage({ searchParams }: PageProps<"/[lang]/maintenance">) {
+  const gate = await pageAccess("maintenance", await getLocale());
+  if (!gate) return <NoAccess />;
   const now = new Date(requestNow());
   const [sp, t, locale, data, due] = await Promise.all([searchParams, getDictionary(), getLocale(), listMaintenance(), listDueServices(now)]);
   const tm = t.maintenance;
@@ -29,6 +33,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
   return (
     <>
       <PageHeader title={tm.title} description={tm.subtitle} />
+      {!gate.canAct && <ViewOnlyNote />}
 
       {data.inWorkshop.length > 0 && (
         <div className="mb-6 flex flex-wrap items-center gap-2 text-sm">
@@ -69,7 +74,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
           ) : (
             <ul className="divide-y border-t">
               {due.slice(0, 6).map((row) => (
-                <ServiceDueItem key={`${row.vehicle.id}-${row.service.key}`} row={row} locale={locale} t={t} tp={tp} />
+                <ServiceDueItem key={`${row.vehicle.id}-${row.service.key}`} row={row} locale={locale} t={t} tp={tp} canAct={gate.canAct} />
               ))}
             </ul>
           )}

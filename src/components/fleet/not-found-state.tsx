@@ -8,7 +8,7 @@ import { getFeedback } from "@/i18n/feedback";
 
 // A missing vehicle, incident or work order: say so in the user's language,
 // inside the app shell, with a way back (instead of Next's English 404).
-export function NotFoundState({ home }: { home: "overview" | "driver" }) {
+export function NotFoundState({ home }: { home: string }) {
   const { lang } = useParams<{ lang: string }>();
   const t = getFeedback(lang);
   return (

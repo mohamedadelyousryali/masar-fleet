@@ -11,10 +11,14 @@ import type { WorkOrderStatus } from "@/db/schema";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { NoAccess } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 const STEPS: WorkOrderStatus[] = ["open", "assigned", "in_progress", "completed", "closed"];
 
 export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maintenance/[id]">) {
+  const gate = await pageAccess("maintenance", await getLocale());
+  if (!gate) return <NoAccess />;
   const { id } = await params;
   const [t, locale, wo] = await Promise.all([getDictionary(), getLocale(), getWorkOrder(id)]);
   if (!wo) notFound();
@@ -102,7 +106,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
             </dl>
           </CardContent>
         </Card>
-        {!["closed", "cancelled"].includes(wo.status) && (
+        {gate.canAct && !["closed", "cancelled"].includes(wo.status) && (
           <Card className="self-start">
             <CardHeader>
               <CardTitle>{t.incidents.actions}</CardTitle>

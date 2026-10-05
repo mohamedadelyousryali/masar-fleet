@@ -41,11 +41,13 @@ export function ServiceDueItem({
   locale,
   t,
   tp,
+  canAct = true,
 }: {
   row: ServiceRow;
   locale: Locale;
   t: Dictionary;
   tp: InsightsDictionary["pm"];
+  canAct?: boolean; // view-only roles see the list without the action
 }) {
   return (
     <li className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
@@ -73,7 +75,7 @@ export function ServiceDueItem({
           <StatusBadge tone={workOrderTone[row.openWorkOrder.status]}>{t.woStatus[row.openWorkOrder.status]}</StatusBadge>
         </Link>
       ) : (
-        <ServiceDueButton
+        canAct && <ServiceDueButton
           vehicleId={row.vehicle.id}
           serviceKey={row.service.key}
           locale={locale}

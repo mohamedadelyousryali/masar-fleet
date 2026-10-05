@@ -267,7 +267,6 @@ export function buildHistory(base: Base, now: Date = new Date()) {
     dispatcher: "u-dispatch",
     ops_manager: "u-ops",
     maintenance: "u-maint",
-    fuel_controller: "u-fuel",
   };
   const TYPES: [s.AlertType, number, number][] = [
     // type, share, how long it usually takes to fix (× the week's typical MTTR)

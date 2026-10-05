@@ -16,13 +16,14 @@ type Labels = {
   errors: Record<string, string>;
 };
 
-export function SignInForm({ locale, labels }: { locale: string; labels: Labels }) {
+export function SignInForm({ locale, next, labels }: { locale: string; next?: string; labels: Labels }) {
   const [state, action, pending] = useActionState(signInAction, undefined);
   const [show, setShow] = useState(false);
   const error = state?.error ? labels.errors[state.error] : null;
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="locale" value={locale} />
+      {next && <input type="hidden" name="next" value={next} />}
       <label className="flex flex-col gap-1.5 text-sm">
         <span className="font-medium">{labels.email}</span>
         <input

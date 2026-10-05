@@ -11,12 +11,16 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import { formatNumber, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 const STATES = ["all", "due", "overdue"] as const;
 
 // Every vehicle × every scheduled service (Features.md §7), filterable by
 // branch, vehicle and state. ?vehicle=v-001 is the per-vehicle schedule.
 export default async function ServiceSchedulePage({ searchParams }: PageProps<"/[lang]/maintenance/schedule">) {
+  const gate = await pageAccess("maintenance", await getLocale());
+  if (!gate) return <NoAccess />;
   const sp = await searchParams;
   const str = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
   const state = STATES.includes(str("state") as (typeof STATES)[number]) ? (str("state") as (typeof STATES)[number]) : "all";
@@ -47,6 +51,7 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
         {tp.back}
       </Link>
       <PageHeader title={tp.scheduleTitle} description={tp.scheduleDesc} />
+      {!gate.canAct && <ViewOnlyNote />}
 
       {/* Plain GET form: works without JavaScript, and the URL is shareable. */}
       <form className="mb-4 flex flex-wrap items-end gap-3" method="get">
@@ -150,6 +155,7 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
                         <StatusBadge tone={workOrderTone[r.openWorkOrder.status]}>{t.woStatus[r.openWorkOrder.status]}</StatusBadge>
                       </Link>
                     ) : (
+                      gate.canAct &&
                       r.status.state !== "ok" && (
                         <ServiceDueButton
                           vehicleId={r.vehicle.id}

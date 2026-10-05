@@ -1,36 +1,24 @@
 import Link from "next/link";
-import { Lock } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/fleet/page-header";
 import { StatusBadge, severityTone, type Tone } from "@/components/fleet/status-badge";
 import { ThresholdsForm } from "@/components/settings/thresholds-form";
+import { UserActiveToggle } from "@/components/settings/user-active-toggle";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { ALERT_DEFAULTS, ESCALATE_TO, SLA_MINUTES } from "@/domain/incident/routing";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import { formatNumber } from "@/lib/format";
-import { getCurrentUser } from "@/lib/session";
 import { getThresholds } from "@/server/settings";
+import { NoAccess } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
+import { MODULES, PERMISSIONS } from "@/lib/auth/permissions";
 
-type Access = "full" | "view" | "limited" | "none";
-const ROLES = ["admin", "ops_manager", "dispatcher", "maintenance", "fuel_controller", "owner"] as const;
-
-// The roles matrix from Features.md §0 (driver column left out: drivers use their own app).
-const MATRIX: Record<string, Access[]> = {
-  overview: ["full", "full", "full", "view", "view", "full"],
-  map: ["full", "full", "full", "view", "view", "view"],
-  vehicles: ["full", "full", "view", "full", "view", "view"],
-  drivers: ["full", "full", "view", "none", "none", "view"],
-  dispatch: ["full", "full", "full", "none", "none", "view"],
-  fuel: ["full", "full", "none", "view", "full", "view"],
-  maintenance: ["full", "full", "view", "full", "none", "view"],
-  compliance: ["full", "full", "view", "view", "none", "view"],
-  incidents: ["full", "full", "full", "full", "full", "view"],
-  reports: ["full", "full", "limited", "limited", "limited", "full"],
-  settings: ["full", "none", "none", "none", "none", "none"],
-};
-const ACCESS_TONE: Record<Access, Tone> = { full: "ok", view: "info", limited: "warn", none: "neutral" };
+// The roles matrix comes straight from the permissions table the server
+// enforces (lib/auth/permissions.ts), so it can't drift from what really happens.
+const ROLES = s.roleEnum.enumValues;
+const ACCESS_TONE = { act: "ok", view: "info", none: "neutral" } as const satisfies Record<string, Tone>;
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -42,10 +30,12 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 export default async function SettingsPage() {
-  const [t, locale, user, thresholds, branches, users, vehicles, drivers, workshops] = await Promise.all([
+  const gate = await pageAccess("settings", await getLocale());
+  if (!gate) return <NoAccess />;
+  const { user, canAct: canEdit } = gate;
+  const [t, locale, thresholds, branches, users, vehicles, drivers, workshops] = await Promise.all([
     getDictionary(),
     getLocale(),
-    getCurrentUser(),
     getThresholds(),
     db.select().from(s.branches),
     db.select().from(s.users),
@@ -54,8 +44,7 @@ export default async function SettingsPage() {
     db.select({ branchId: s.workshops.branchId }).from(s.workshops),
   ]);
   const tt = getInsightsDictionary(locale).settings;
-  const canEdit = user?.role === "admin";
-  const n = (x: number) => formatNumber(x, locale);
+  const n =(x: number) => formatNumber(x, locale);
   const other = locale === "ar" ? "en" : "ar";
   const branchName = (id: string | null) => {
     const b = branches.find((x) => x.id === id);
@@ -65,12 +54,6 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHeader title={tt.title} description={tt.subtitle} />
-      {!canEdit && (
-        <p className="mb-6 flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
-          <Lock className="size-4 shrink-0" />
-          {tt.readOnly}
-        </p>
-      )}
 
       <div className="grid gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2">
@@ -210,6 +193,7 @@ export default async function SettingsPage() {
                   <th>{tt.users.name}</th>
                   <th>{tt.users.role}</th>
                   <th>{tt.users.branch}</th>
+                  <th>{tt.users.status}</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -217,10 +201,18 @@ export default async function SettingsPage() {
                   <tr key={u.id} className="[&>td]:px-4 [&>td]:py-2.5">
                     <td className="font-medium">
                       {locale === "ar" ? u.nameAr : u.nameEn}
-                      {u.id === user?.id && <span className="ms-2 text-xs font-normal text-muted-foreground">({t.incidents.you})</span>}
+                      {u.id === user.id && <span className="ms-2 text-xs font-normal text-muted-foreground">({t.incidents.you})</span>}
                     </td>
                     <td>{t.roles[u.role]}</td>
                     <td>{branchName(u.branchId)}</td>
+                    <td>
+                      <span className="flex items-center gap-2">
+                        <StatusBadge tone={u.active ? "ok" : "neutral"}>{u.active ? tt.users.active : tt.users.inactive}</StatusBadge>
+                        {canEdit && u.id !== user.id && (
+                          <UserActiveToggle userId={u.id} active={u.active} labels={{ activate: tt.users.activate, deactivate: tt.users.deactivate }} />
+                        )}
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -245,19 +237,23 @@ export default async function SettingsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {Object.entries(MATRIX).map(([area, access]) => (
-                  <tr key={area} className="[&>td]:px-4 [&>td]:py-2">
-                    <td className="font-medium whitespace-nowrap">{tt.users.areas[area as keyof typeof tt.users.areas]}</td>
-                    {access.map((a, i) => (
-                      <td key={ROLES[i]}>
-                        <StatusBadge tone={ACCESS_TONE[a]}>{tt.users[a]}</StatusBadge>
-                      </td>
-                    ))}
+                {MODULES.map((m) => (
+                  <tr key={m} className="[&>td]:px-4 [&>td]:py-2">
+                    <td className="font-medium whitespace-nowrap">{t.nav[m]}</td>
+                    {ROLES.map((r) => {
+                      const a = PERMISSIONS[r][m] ?? "none";
+                      return (
+                        <td key={r}>
+                          <StatusBadge tone={ACCESS_TONE[a]}>{tt.users[a]}</StatusBadge>
+                        </td>
+                      );
+                    })}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <p className="px-4 py-3 text-xs text-muted-foreground">{tt.users.matrixNote}</p>
         </CardContent>
       </Card>
     </>

@@ -9,23 +9,45 @@ import { complianceSnapshot } from "@/db/queries/compliance";
 import { SCORE_CATEGORIES, SCORE_TARGET, type NextAction } from "@/domain/compliance/dashboard";
 import { WASL_BLOCK_AFTER_MIN } from "@/integrations/wasl";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
-import { getCurrentUser } from "@/lib/session";
+import { DOCUMENT_SCOPE, canSeeDocument } from "@/lib/auth/permissions";
+import type { BlockReason } from "@/domain/compliance/block-rules";
+import type { Role } from "@/db/schema";
 import { formatDate, formatHijri, formatNumber, requestNow } from "@/lib/format";
 import { pct } from "@/components/compliance/describe";
 import { cn } from "@/lib/utils";
+import { NoAccess } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 const WINDOWS = ["expired", "d30", "d60", "d90"] as const;
 const WHO = ["all", "vehicles", "drivers"] as const;
 const WINDOW_DAYS = { d30: 30, d60: 60, d90: 90 } as const;
 const NEXT_LIMIT = 8;
 
+// A role with a document scope (Maintenance: Fahas only) sees just those
+// documents, the actions on them and the blocks they cause. The score stays
+// the fleet's.
+function scopeSnapshot(snap: Awaited<ReturnType<typeof complianceSnapshot>>, role: Role) {
+  if (!DOCUMENT_SCOPE[role]) return snap;
+  const see = (r: BlockReason) => r.kind !== "wasl_not_transmitting" && canSeeDocument(role, r.docType);
+  return {
+    ...snap,
+    docs: snap.docs.filter((d) => canSeeDocument(role, d.type)),
+    actions: snap.actions.filter((a) => a.kind === "renew" && canSeeDocument(role, a.doc.type)),
+    vehicles: snap.vehicles.map((r) => ({ ...r, reasons: r.reasons.filter(see) })),
+    drivers: snap.drivers.map((r) => ({ ...r, reasons: r.reasons.filter(see) })),
+  };
+}
+
 export default async function CompliancePage({ searchParams }: PageProps<"/[lang]/compliance">) {
+  const gate = await pageAccess("compliance", await getLocale());
+  if (!gate) return <NoAccess />;
   const sp = await searchParams;
-  const [t, locale, user, snap] = await Promise.all([getDictionary(), getLocale(), getCurrentUser(), complianceSnapshot(new Date(requestNow()))]);
+  const [t, locale, full] = await Promise.all([getDictionary(), getLocale(), complianceSnapshot(new Date(requestNow()))]);
+  const { user, canAct: canEdit } = gate;
+  const snap = scopeSnapshot(full, user.role);
   const tc = t.compliance;
   const n = (x: number) => formatNumber(x, locale);
   const name = (x: { nameAr: string; nameEn: string }) => (locale === "ar" ? x.nameAr : x.nameEn);
-  const canEdit = user?.role === "admin" || user?.role === "ops_manager";
   const win = WINDOWS.find((w) => w === sp.window) ?? "d30";
   const who = WHO.find((w) => w === sp.who) ?? "all";
   const labels = { reasons: tc.reasons, documentType: t.documentType };

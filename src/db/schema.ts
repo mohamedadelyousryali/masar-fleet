@@ -18,13 +18,15 @@ import {
 
 // ---------- Enums ----------
 
+// One person, one role (docs/ux/sign-in-and-roles.md): Admin > Ops Manager >
+// Dispatcher, Maintenance, Finance. What each role may open or change is in
+// lib/auth/permissions.ts. Drivers aren't office users: they have their own app.
 export const roleEnum = pgEnum("role", [
   "admin",
   "ops_manager",
   "dispatcher",
   "maintenance",
-  "fuel_controller",
-  "owner",
+  "finance",
 ]);
 
 export const vehicleTypeEnum = pgEnum("vehicle_type", [
@@ -86,6 +88,11 @@ export const users = pgTable("users", {
   // Never the password itself.
   email: text("email").unique(),
   passwordHash: text("password_hash"),
+  // A deactivated account can't sign in, and an open session stops working.
+  active: boolean("active").notNull().default(true),
+  // 5 wrong passwords in a row → locked for 15 minutes (server/auth-actions.ts).
+  failedSignIns: integer("failed_sign_ins").notNull().default(0),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
 }).enableRLS();
 
 // "Forgot password": a one-time link. Only a hash of the token is stored, so
@@ -132,10 +139,26 @@ export const drivers = pgTable("drivers", {
   language: languageEnum("language").notNull(),
   status: driverStatusEnum("status").notNull().default("off_duty"),
   score: integer("score").notNull(), // 0–100 driving behaviour score
-  // Driver sign-in: phone number + a 4-digit PIN the admin hands out
-  // (SMS codes would need a paid SMS provider). Stored as a scrypt hash.
+  // Driver sign-in: phone number + a 4-digit PIN, stored as a scrypt hash.
+  // 5 wrong PINs in a row lock the app until the driver sets a new PIN with
+  // a code sent by SMS ("Forgot PIN").
   pinHash: text("pin_hash"),
+  pinFailedTries: integer("pin_failed_tries").notNull().default(0),
+  pinLocked: boolean("pin_locked").notNull().default(false),
 }).enableRLS();
+
+// "Forgot PIN": a 6-digit code sent by SMS to the driver's registered phone.
+// Only a hash is stored; it expires, works once, and allows a few tries.
+export const driverPinResets = pgTable("driver_pin_resets", {
+  id: text("id").primaryKey(),
+  driverId: text("driver_id")
+    .notNull()
+    .references(() => drivers.id),
+  codeHash: text("code_hash").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  tries: integer("tries").notNull().default(0),
+}, (t) => [index("driver_pin_resets_driver_idx").on(t.driverId)]).enableRLS();
 
 export const driverAssignments = pgTable("driver_assignments", {
   id: text("id").primaryKey(),

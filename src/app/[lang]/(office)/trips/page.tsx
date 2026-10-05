@@ -8,10 +8,14 @@ import { formatTime } from "@/lib/format";
 import { ListShell } from "@/components/fleet/list-shell";
 import { listText } from "@/components/fleet/list-labels";
 import { matches, paginate, param, plateSearchText } from "@/domain/list/query";
+import { NoAccess } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 const STATUSES = ["planned", "assigned", "in_progress", "delivered", "failed", "cancelled"] as const;
 
 export default async function TripsPage({ searchParams }: PageProps<"/[lang]/trips">) {
+  const gate = await pageAccess("trips", await getLocale());
+  if (!gate) return <NoAccess />;
   const [t, locale, all, sp] = await Promise.all([getDictionary(), getLocale(), tripsToday(), searchParams]);
   const tt = t.trips;
   const name = (x: { nameAr: string; nameEn: string }) => (locale === "ar" ? x.nameAr : x.nameEn);
