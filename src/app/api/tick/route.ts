@@ -4,6 +4,7 @@ import * as s from "@/db/schema";
 import { runEngine } from "@/server/engine";
 import { ensureSeeded } from "@/server/bootstrap";
 import { sidebarCounts } from "@/db/queries/ops";
+import { unreadCount } from "@/server/notifications";
 import { getCurrentDriver, getCurrentUser } from "@/lib/session";
 
 // Heartbeat from any open page (office or driver app): runs the rules engine
@@ -26,5 +27,6 @@ export async function GET(request: Request) {
     ]);
     return Response.json({ messages: msgs.length, unacked: msgs.filter((m) => !m.ack).length, trips: trips.map((t) => `${t.id}:${t.status}`).join(",") });
   }
-  return Response.json(await sidebarCounts());
+  // The bell's count too, so a new notification shows without a reload.
+  return Response.json({ ...(await sidebarCounts()), unread: user ? await unreadCount(user.id) : 0 });
 }
