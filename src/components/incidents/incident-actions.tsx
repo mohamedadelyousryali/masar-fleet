@@ -1,101 +1,244 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { ArrowRightLeft, Check, MessageSquare, Phone, Sparkles, UserCheck, Wrench, Zap } from "lucide-react";
 import { addIncidentNote, incidentAction } from "@/server/actions";
-import type { CloseReason, IncidentStatus } from "@/db/schema";
+import type { CloseReason } from "@/db/schema";
 import { CLOSE_REASONS } from "@/domain/incident/lifecycle";
+import type { HandOffTarget } from "@/domain/incident/next-step";
 import { Button } from "@/components/ui/button";
 import { useAction } from "@/lib/use-action";
+import { cn } from "@/lib/utils";
 
-type Labels = {
-  acknowledge: string;
-  resolve: string;
-  dismiss: string;
-  resolutionPlaceholder: string;
-  dismissPlaceholder: string;
+type Need = "nothing" | "quick_fix" | "hand_off";
+
+export type HandleLabels = {
+  assignToMe: string;
+  suggestedTitle: string;
+  confirm: string;
+  editFirst: string;
+  needTitle: string;
+  nothing: string;
+  quickFix: string;
+  handOff: string;
+  quickFixHint: string;
+  handOffHint: string;
+  noHandOff: string;
+  close: string;
   reasonLabel: string;
   closeReasons: Record<CloseReason, string>;
+  quickFixPlaceholder: string;
+  nothingPlaceholder: string;
+  targets: Record<HandOffTarget, string>;
   note: string;
   notePlaceholder: string;
 };
 
-// Only the buttons the lifecycle allows are shown; the server checks again.
-// Open → take it; open or assigned → close as a quick fix (note required) or
-// as nothing needed (reason required). Hand-off happens from the linked work.
-export function IncidentActions({ id, status, labels }: { id: string; status: IncidentStatus; labels: Labels }) {
-  const { pending, run: act } = useAction();
+// What the server already worked out (domain/incident/next-step.ts,
+// authority.ts); the server checks everything again when a button is pressed.
+export type HandleProps = {
+  id: string;
+  active: boolean;
+  canTake: boolean;
+  canClose: boolean;
+  // Why this person can't close it (shown instead of the choices).
+  closeBlocked: string | null;
+  // `confirmable`: this person may close it and act in the target module.
+  suggestion:
+    | { kind: "hand_off"; target: HandOffTarget; why: string; action: string; editHref: string | null; confirmable: boolean }
+    | { kind: "contact_driver"; why: string; action: string; confirmable: boolean }
+    | null;
+  handOffs: HandOffTarget[];
+  driver: { call: string; phone: string; messageHref: string; message: string } | null;
+  labels: HandleLabels;
+};
+
+const ICON: Record<HandOffTarget, React.ComponentType<{ className?: string }>> = {
+  work_order: Wrench,
+  fuel_check: Zap,
+  trip_cover: ArrowRightLeft,
+};
+
+// Flow 2 (docs/ux/incidents.md): Assign to me → the suggested next step,
+// one click to confirm → "What does it need?": nothing (a reason), a quick
+// fix (a note) or work in another module (hand-off). Each one closes it.
+export function IncidentActions(p: HandleProps) {
+  const { pending, run: act, t } = useAction();
+  const [need, setNeed] = useState<Need | null>(null);
+  const [reason, setReason] = useState<CloseReason | null>(null);
   const [text, setText] = useState("");
-  const [reason, setReason] = useState<CloseReason>(CLOSE_REASONS[0]);
-  const [mode, setMode] = useState<"resolve" | "dismiss" | null>(null);
-  const run = (fn: () => Promise<unknown>) => act(fn, { success: "saved" });
-  if (status === "closed") return <NoteForm id={id} labels={labels} />;
+  const L = p.labels;
+  const run = (fn: () => ReturnType<typeof incidentAction>) =>
+    act(fn, {
+      success: "saved",
+      failure: (r) => (r.code === "not_allowed" || r.code === "not_available" ? t.incident[r.code] : undefined),
+      onDone: () => {
+        setNeed(null);
+        setText("");
+        setReason(null);
+      },
+    });
+
+  if (!p.active) return <NoteForm id={p.id} labels={L} />;
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap gap-2">
-        {status === "open" && (
-          <Button disabled={pending} onClick={() => run(() => incidentAction(id, { op: "take" }))}>
-            {labels.acknowledge}
-          </Button>
-        )}
-        <Button variant="outline" disabled={pending} onClick={() => setMode(mode === "resolve" ? null : "resolve")}>
-          {labels.resolve}
+    <div className="flex flex-col gap-4">
+      {p.canTake && (
+        <Button disabled={pending} onClick={() => run(() => incidentAction(p.id, { op: "take" }))}>
+          <UserCheck />
+          {L.assignToMe}
         </Button>
-        <Button variant="ghost" disabled={pending} onClick={() => setMode(mode === "dismiss" ? null : "dismiss")}>
-          {labels.dismiss}
-        </Button>
-      </div>
-
-      {mode && (
-        <form
-          className="flex flex-col gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            // A quick fix must say what was done.
-            if (mode === "resolve" && !text.trim()) return;
-            run(() =>
-              incidentAction(id, mode === "resolve" ? { op: "quick_fix", note: text } : { op: "no_action", reason, note: text })
-            );
-            setMode(null);
-            setText("");
-          }}
-        >
-          {mode === "dismiss" && (
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground">{labels.reasonLabel}</span>
-              <select
-                value={reason}
-                onChange={(e) => setReason(e.target.value as CloseReason)}
-                className="h-8 rounded-lg border bg-background px-2"
-              >
-                {CLOSE_REASONS.map((r) => (
-                  <option key={r} value={r}>
-                    {labels.closeReasons[r]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            required={mode === "resolve"}
-            rows={2}
-            placeholder={mode === "resolve" ? labels.resolutionPlaceholder : labels.dismissPlaceholder}
-            className="rounded-lg border bg-background px-3 py-2 text-sm"
-          />
-          <Button type="submit" size="sm" disabled={pending} className="self-start">
-            {mode === "resolve" ? labels.resolve : labels.dismiss}
-          </Button>
-        </form>
       )}
 
-      <NoteForm id={id} labels={labels} />
+      {p.suggestion && (
+        <div className="rounded-lg border border-primary/30 bg-primary/5 p-3">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-primary">
+            <Sparkles className="size-3.5" />
+            {L.suggestedTitle}
+          </p>
+          <p className="mt-1 text-sm">{p.suggestion.why}</p>
+          {p.suggestion.confirmable && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                disabled={pending}
+                data-testid="confirm-suggestion"
+                onClick={() => {
+                  const s = p.suggestion!;
+                  if (s.kind === "hand_off") run(() => incidentAction(p.id, { op: "hand_off", target: s.target }));
+                  else setNeed("quick_fix");
+                }}
+              >
+                <Check />
+                {p.suggestion.action}
+              </Button>
+              {p.suggestion.kind === "hand_off" && p.suggestion.editHref && (
+                <Link href={p.suggestion.editHref} className="text-xs text-muted-foreground underline-offset-2 hover:underline">
+                  {L.editFirst}
+                </Link>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {p.closeBlocked ? (
+        <p className="rounded-md bg-muted px-2 py-1.5 text-xs text-muted-foreground">{p.closeBlocked}</p>
+      ) : (
+        p.canClose && (
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-medium">{L.needTitle}</p>
+            <div role="radiogroup" className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1 text-xs">
+              {(["nothing", "quick_fix", "hand_off"] as const).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  role="radio"
+                  aria-checked={need === n}
+                  onClick={() => setNeed(need === n ? null : n)}
+                  className={cn("rounded-md px-2 py-1.5 font-medium", need === n ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground")}
+                >
+                  {n === "nothing" ? L.nothing : n === "quick_fix" ? L.quickFix : L.handOff}
+                </button>
+              ))}
+            </div>
+
+            {need === "nothing" && (
+              <form
+                className="flex flex-col gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (reason) run(() => incidentAction(p.id, { op: "no_action", reason, note: text }));
+                }}
+              >
+                <fieldset className="flex flex-col gap-1 text-sm">
+                  <legend className="mb-1 text-xs text-muted-foreground">{L.reasonLabel}</legend>
+                  {CLOSE_REASONS.map((r) => (
+                    <label key={r} className={cn("flex cursor-pointer items-center gap-2 rounded-md border px-2 py-1.5", reason === r && "border-primary bg-primary/5")}>
+                      <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} className="accent-primary" />
+                      {L.closeReasons[r]}
+                    </label>
+                  ))}
+                </fieldset>
+                <textarea
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  rows={2}
+                  placeholder={L.nothingPlaceholder}
+                  className="rounded-lg border bg-background px-3 py-2 text-sm"
+                />
+                <Button type="submit" size="sm" disabled={pending || !reason} className="self-start">
+                  {L.close}
+                </Button>
+              </form>
+            )}
+
+            {need === "quick_fix" && (
+              <form
+                className="flex flex-col gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (text.trim()) run(() => incidentAction(p.id, { op: "quick_fix", note: text }));
+                }}
+              >
+                <p className="text-xs text-muted-foreground">{L.quickFixHint}</p>
+                {p.driver && (
+                  <div className="flex flex-wrap gap-2">
+                    <a href={`tel:${p.driver.phone}`} className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium hover:bg-muted">
+                      <Phone className="size-3.5" />
+                      {p.driver.call}
+                    </a>
+                    <Link href={p.driver.messageHref} className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium hover:bg-muted">
+                      <MessageSquare className="size-3.5" />
+                      {p.driver.message}
+                    </Link>
+                  </div>
+                )}
+                <textarea
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  required
+                  rows={2}
+                  placeholder={L.quickFixPlaceholder}
+                  className="rounded-lg border bg-background px-3 py-2 text-sm"
+                />
+                <Button type="submit" size="sm" disabled={pending || !text.trim()} className="self-start">
+                  {L.close}
+                </Button>
+              </form>
+            )}
+
+            {need === "hand_off" && (
+              <div className="flex flex-col gap-2">
+                <p className="text-xs text-muted-foreground">{p.handOffs.length ? L.handOffHint : L.noHandOff}</p>
+                {p.handOffs.map((target) => {
+                  const Icon = ICON[target];
+                  return (
+                    <Button
+                      key={target}
+                      variant="outline"
+                      disabled={pending}
+                      className="justify-start"
+                      onClick={() => run(() => incidentAction(p.id, { op: "hand_off", target }))}
+                    >
+                      <Icon />
+                      {L.targets[target]}
+                    </Button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )
+      )}
+
+      <NoteForm id={p.id} labels={L} />
     </div>
   );
 }
 
-function NoteForm({ id, labels }: { id: string; labels: Labels }) {
+function NoteForm({ id, labels }: { id: string; labels: Pick<HandleLabels, "note" | "notePlaceholder"> }) {
   const [note, setNote] = useState("");
   const { pending, run: act } = useAction();
   return (

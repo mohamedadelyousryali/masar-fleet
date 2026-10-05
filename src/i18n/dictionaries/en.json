@@ -340,7 +340,7 @@
   },
   "incidents": {
     "title": "Incidents",
-    "subtitle": "Related alerts grouped into one problem, each with an owner and a next step.",
+    "subtitle": "Related alerts grouped into one problem, each with one person on it and a next step.",
     "active": "Active",
     "all": "All",
     "mine": "Mine",
@@ -348,7 +348,7 @@
     "number": "Incident",
     "vehicle": "Vehicle",
     "type": "What happened",
-    "owner": "Owner",
+    "owner": "Team",
     "opened": "Opened",
     "status": "Status",
     "alerts": "{count} alerts",
@@ -357,22 +357,14 @@
     "timeline": "Timeline",
     "actions": "Next step",
     "linked": "Linked work",
-    "sla": "Pick up within {min} min",
-    "slaBreached": "SLA passed",
-    "ownedBy": "Owned by {role}",
+    "slaBreached": "Time limit passed",
+    "ownedBy": "Team: {role}",
     "you": "(you)",
-    "acknowledge": "Take ownership",
-    "resolve": "Fixed it",
-    "dismiss": "Nothing needed",
-    "resolutionPlaceholder": "What did you do? (required)",
-    "dismissPlaceholder": "Anything to add? (optional)",
     "note": "Add note",
     "notePlaceholder": "Write a note for the team…",
-    "openInvestigation": "Open fuel investigation",
     "createWorkOrder": "Create work order",
     "goDispatch": "Reassign trips",
     "messageDriver": "Message driver",
-    "notOwner": "This incident belongs to the {role}. You can still view it.",
     "mttr": "Time to resolve: {min} min",
     "resolvedAuto": "Cleared automatically (condition ended)",
     "resolutions": {
@@ -405,12 +397,61 @@
     "systemNotes": {
       "tracker_back": "The tracker is sending again.",
       "wasl_back": "WASL is receiving data again."
+    },
+    "assignToMe": "Assign to me",
+    "nobody": "Nobody yet",
+    "timeLimit": "Time limit",
+    "timeLeft": "{min} min left",
+    "timeOver": "Over the time limit by {min} min",
+    "timePaused": "{min} min left · waits for office hours",
+    "onlyAssignee": "Only {name} or a manager above them can close this incident.",
+    "onlyTeam": "Only the {role} or a manager above them can close this incident.",
+    "takeFirst": "Nobody has this yet. Assign it to yourself to work on it.",
+    "handedOffTo": "Handed off to",
+    "openedFrom": "Opened from incident {n}",
+    "nextStep": {
+      "title": "Suggested next step",
+      "confirm": "Confirm",
+      "editFirst": "Change the details first",
+      "why": {
+        "fault_code": "Engine fault code {code}: the vehicle needs a repair.",
+        "vehicle_fault": "The driver reported a problem: {category}.",
+        "mechanical_verdict": "The fuel check found a mechanical cause.",
+        "fuel_anomaly": "Fuel use doesn't match this truck's normal. Check the fill-up.",
+        "trips_need_cover": "The truck can't go on and has {n} trips ahead.",
+        "signal_lost": "No signal from the truck. Check with the driver.",
+        "check_with_driver": "Check with the driver what happened."
+      },
+      "action": {
+        "work_order": "Open a work order",
+        "fuel_check": "Open a fuel check",
+        "trip_cover": "Send the trips to Dispatch for cover",
+        "contact_driver": "Contact the driver"
+      }
+    },
+    "need": {
+      "title": "What does it need?",
+      "nothing": "Nothing",
+      "quickFix": "A quick fix",
+      "handOff": "Work in another module",
+      "quickFixHint": "Contact the driver, fix it, then write what you did.",
+      "handOffHint": "Creates it, closes this incident and links the two.",
+      "callDriver": "Call {name}",
+      "close": "Close incident",
+      "noHandOff": "Nothing to hand off for this incident.",
+      "quickFixPlaceholder": "What did you do? (required)",
+      "nothingPlaceholder": "Anything to add? (optional)"
+    },
+    "targets": {
+      "work_order": "Work order",
+      "fuel_check": "Fuel check",
+      "trip_cover": "Trip cover (Dispatch)"
     }
   },
   "events": {
     "opened": "Incident opened by the rules engine",
     "alert_attached": "Alert grouped in: {type}",
-    "acknowledged": "{actor} took ownership",
+    "acknowledged": "{actor} took it (Assign to me)",
     "status": "Status → {to}",
     "escalated": "Escalated: no one picked it up in time",
     "note": "{actor}: {note}",
@@ -428,10 +469,13 @@
       "issue_reported": "Driver reported: {category}",
       "vehicle_blocked": "Vehicle blocked; {n} trips released to dispatch",
       "renewal_started": "{actor} started renewing the {doc}",
-      "document_renewed": "{actor} renewed the {doc}"
+      "document_renewed": "{actor} renewed the {doc}",
+      "fuel_check_opened": "{actor} opened a fuel check",
+      "trips_to_dispatch": "{actor} sent {n} trips to Dispatch for cover"
     },
-    "assigned": "{actor} assigned it",
-    "escalatedTo": "Escalated to the {role}: no one picked it up in time"
+    "assigned": "{actor} assigned it to {name}",
+    "escalatedTo": "Escalated to the {role}: no one picked it up in time",
+    "autoAssigned": "Assigned automatically to {name}, the only person on the team"
   },
   "fuel": {
     "title": "Fuel",
@@ -704,5 +748,16 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "returnHint": "Sign in to continue to the page you opened."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "Nothing new.",
+    "markAll": "Mark all read",
+    "push": "Push",
+    "kinds": {
+      "new_incident": "New in your team's queue",
+      "assigned": "Assigned to you",
+      "critical": "Critical"
+    }
   }
 }

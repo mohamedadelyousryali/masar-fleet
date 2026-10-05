@@ -40,7 +40,7 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
         <Kpi label={`${tf.liters} · ${tf.last7}`} value={n(data.totals.liters)} />
         <Kpi label={`${tf.spend} · ${tf.last7}`} value={`${n(data.totals.sar)} ${tf.sar}`} />
         <Kpi label={tf.vat} value={`${n(data.totals.vatSar)} ${tf.sar}`} />
-        <Kpi label={tf.anomalies} value={n(data.anomalies.filter((a) => !["closed", "dismissed", "resolved"].includes(a.incident.status)).length)} warn />
+        <Kpi label={tf.anomalies} value={n(data.anomalies.filter((a) => a.pending).length)} warn />
       </div>
 
       {data.anomalies.length > 0 && (
@@ -50,7 +50,7 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
           </CardHeader>
           <CardContent className="p-0">
             <ul className="divide-y">
-              {data.anomalies.map(({ incident: i, vehicle: v }) => (
+              {data.anomalies.map(({ incident: i, vehicle: v, check }) => (
                 <li key={i.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
                   <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
                   <span className="min-w-0 flex-1">
@@ -59,7 +59,14 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
                       <span dir="ltr">INC-{i.number}</span> · {formatAgo(i.openedAt, locale)}
                     </span>
                   </span>
-                  <StatusBadge tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</StatusBadge>
+                  {check ? (
+                    <StatusBadge tone={check.verdict ? (check.verdict === "fraud" ? "danger" : "info") : "warn"}>
+                      {t.incidents.targets.fuel_check}
+                      {check.verdict && `: ${t.verdict[check.verdict]}`}
+                    </StatusBadge>
+                  ) : (
+                    <StatusBadge tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</StatusBadge>
+                  )}
                   <Link href={`/${locale}/fuel/${i.id}`} className="rounded-lg border px-3 py-1.5 font-medium hover:bg-muted">
                     {tf.investigate}
                   </Link>

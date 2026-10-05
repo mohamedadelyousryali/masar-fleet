@@ -37,11 +37,11 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted-foreground">
             <span dir="ltr">WO-{wo.number}</span>
-            {wo.incidentId && (
+            {wo.incident && (
               <>
                 {" · "}
-                <Link href={`/${locale}/incidents/${wo.incidentId}`} className="hover:underline">
-                  {t.incidents.number}
+                <Link href={`/${locale}/incidents/${wo.incident.id}`} className="hover:underline" data-testid="opened-from">
+                  {fill(t.incidents.openedFrom, { n: `INC-${wo.incident.number}` })}
                 </Link>
               </>
             )}
