@@ -5,7 +5,7 @@ import * as s from "@/db/schema";
 import { listLiveVehicles } from "@/db/queries/fleet";
 import { complianceSnapshot } from "@/db/queries/compliance";
 import { availabilityFor } from "@/domain/compliance/block-rules";
-import { buildDayPlan, riyadhDayKey, riyadhDayStart } from "@/domain/dispatch/day-plan";
+import { buildDayPlan, dispatcherByBranch, riyadhDayKey, riyadhDayStart } from "@/domain/dispatch/day-plan";
 import { checkTransaction } from "@/domain/fuel/anomaly";
 import { ACTIVE_STATUSES } from "@/domain/incident/lifecycle";
 import { ESCALATE_TO } from "@/domain/incident/routing";
@@ -49,10 +49,12 @@ export async function runEngine(now = new Date(), force = false) {
 async function rollTripsIfNewDay(now: Date) {
   const key = riyadhDayKey(now);
   if ((await getState<string>("trips_day")) === key) return;
-  const [vehicles, assignments] = await Promise.all([
+  const [vehicles, assignments, users] = await Promise.all([
     db.select().from(s.vehicles),
     db.select().from(s.driverAssignments),
+    db.select().from(s.users),
   ]);
+  const owner = dispatcherByBranch(users);
   const driverOf = new Map(assignments.filter((a) => !a.endedAt).map((a) => [a.vehicleId, a.driverId]));
   const plan = buildDayPlan(
     vehicles.map((v) => ({
@@ -77,7 +79,8 @@ async function rollTripsIfNewDay(now: Date) {
     .set({ status: "cancelled", needsReassignment: false })
     .where(and(lt(s.trips.windowEnd, dayStart), eq(s.trips.status, "planned")));
   await db.delete(s.trips).where(gte(s.trips.windowEnd, dayStart));
-  for (let i = 0; i < plan.length; i += 200) await db.insert(s.trips).values(plan.slice(i, i + 200));
+  const owned = plan.map((t) => ({ ...t, ownerUserId: t.status === "delivered" ? null : (owner[t.branchId] ?? null) }));
+  for (let i = 0; i < owned.length; i += 200) await db.insert(s.trips).values(owned.slice(i, i + 200));
   await setState("trips_day", key);
 }
 

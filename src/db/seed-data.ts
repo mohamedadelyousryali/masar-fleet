@@ -6,7 +6,7 @@
 import * as s from "./schema";
 import { blocksVehicle, expiryStatus } from "../domain/compliance/expiry";
 import { TYPE_BASELINE_L100 } from "../domain/fuel/anomaly";
-import { buildDayPlan } from "../domain/dispatch/day-plan";
+import { buildDayPlan, dispatcherByBranch } from "../domain/dispatch/day-plan";
 import { waslLink } from "../integrations/wasl";
 import { silentSinceFor } from "../simulator/engine";
 
@@ -27,9 +27,9 @@ const pad = (n: number, len: number) => String(n).padStart(len, "0");
 // ---------- reference data ----------
 
 const BRANCHES: s.Branch[] = [
-  { id: "ruh", nameAr: "الرياض", nameEn: "Riyadh", lat: 24.7136, lng: 46.6753 },
-  { id: "jed", nameAr: "جدة", nameEn: "Jeddah", lat: 21.4858, lng: 39.1925 },
-  { id: "dmm", nameAr: "الدمام", nameEn: "Dammam", lat: 26.4207, lng: 50.0888 },
+  { id: "ruh", nameAr: "الرياض", nameEn: "Riyadh", city: "riyadh", lat: 24.7136, lng: 46.6753 },
+  { id: "jed", nameAr: "جدة", nameEn: "Jeddah", city: "jeddah", lat: 21.4858, lng: 39.1925 },
+  { id: "dmm", nameAr: "الدمام", nameEn: "Dammam", city: "dammam", lat: 26.4207, lng: 50.0888 },
 ];
 // How many vehicles each branch runs (40 total).
 const BRANCH_SIZE: Record<string, number> = { ruh: 18, jed: 13, dmm: 9 };
@@ -91,7 +91,7 @@ const DRIVERS: [string, string, string, s.Driver["language"]][] = [
 
 // One demo login per role ("Log in as…" on the landing page).
 // Exported so bootstrap can add a demo user that an older database lacks.
-const login = { passwordHash: null, active: true, failedSignIns: 0, lockedUntil: null };
+const login = { passwordHash: null, active: true, failedSignIns: 0, lockedUntil: null, phone: null, notifyPush: true, notifyInApp: true };
 export const USERS: s.User[] = [
   { id: "u-admin", nameAr: "ريم السبيعي", nameEn: "Reem Al-Subaie", role: "admin", branchId: null, email: "admin@masar.demo", ...login },
   { id: "u-ops", nameAr: "عمر الراشد", nameEn: "Omar Al-Rashed", role: "ops_manager", branchId: null, email: "ops@masar.demo", ...login },
@@ -367,6 +367,60 @@ export function buildSeed(now: Date = new Date()) {
     now
   );
 
+  // Today's plan is looked after by the branch's dispatcher (Users → hand-over).
+  const tripOwner = dispatcherByBranch(USERS);
+  const ownedTrips = trips.map((t) => ({ ...t, ownerUserId: t.status === "delivered" ? null : (tripOwner[t.branchId] ?? null) }));
+
+  // One open work order the maintenance lead looks after, so changing their
+  // role or deactivating them asks for a hand-over in the demo.
+  const acVehicle = vehicles.find((v) => v.branchId === "jed" && v.status === "active") ?? vehicles[0];
+  const workOrders: (typeof s.workOrders.$inferInsert)[] = [
+    {
+      id: "wo-open-1",
+      number: 2001,
+      vehicleId: acVehicle.id,
+      workshopId: null,
+      titleAr: "المكيف لا يبرد: فحص",
+      titleEn: "AC not cooling: inspect",
+      status: "open",
+      createdAt: new Date(now.getTime() - 3 * 3_600_000),
+      ownerUserId: "u-maint",
+    },
+  ];
+
+  // Users → Invites: one waiting for the person to accept, one whose link
+  // ran out (it can be sent again). The tokens are random: the demo can't
+  // accept them (no token hashes to these), but Resend issues a working link (printed to the server log).
+  const DAY_MS = 86_400_000;
+  const invites: s.Invite[] = [
+    {
+      id: "inv-demo-1",
+      email: "khalid@masar.demo",
+      name: "Khalid Al-Harbi",
+      role: "dispatcher",
+      branchId: "jed",
+      tokenHash: "seed-invite-1",
+      invitedByUserId: "u-admin",
+      sentAt: new Date(now.getTime() - DAY_MS),
+      expiresAt: new Date(now.getTime() + 6 * DAY_MS),
+      acceptedAt: null,
+      userId: null,
+    },
+    {
+      id: "inv-demo-2",
+      email: "faisal@masar.demo",
+      name: "Faisal Al-Qahtani",
+      role: "maintenance",
+      branchId: "dmm",
+      tokenHash: "seed-invite-2",
+      invitedByUserId: "u-admin",
+      sentAt: new Date(now.getTime() - 10 * DAY_MS),
+      expiresAt: new Date(now.getTime() - 3 * DAY_MS),
+      acceptedAt: null,
+      userId: null,
+    },
+  ];
+
   // ---------- P3: last week's resolved incidents (history for MTTR) ----------
   const past: [s.AlertType, s.Severity, s.Role, number, number][] = [
     // type, severity, owner, days ago, minutes to resolve
@@ -427,7 +481,9 @@ export function buildSeed(now: Date = new Date()) {
     documents: docs,
     workshops,
     fuelTransactions: fuel,
-    trips: trips.map((t, i) => ({ ...t, number: 5001 + i })),
+    trips: ownedTrips.map((t, i) => ({ ...t, number: 5001 + i })),
+    workOrders,
+    invites,
     incidents,
     incidentEvents,
     systemState,
@@ -445,15 +501,17 @@ export const SEED_ORDER = [
   "workshops",
   "fuelTransactions",
   "trips",
+  "workOrders",
+  "invites",
   "incidents",
   "incidentEvents",
   "systemState",
 ] as const;
 
 // Counters continue from the seeded numbers: next incident INC-1009,
-// first work order WO-2001, next trip after the seeded ones.
+// next work order after WO-2001, next trip after the seeded ones.
 export const SEQUENCE_SQL = [
   `select setval(pg_get_serial_sequence('incidents','number'), coalesce((select max(number) from incidents), 1000))`,
-  `select setval(pg_get_serial_sequence('work_orders','number'), 2000)`,
+  `select setval(pg_get_serial_sequence('work_orders','number'), greatest(2000, coalesce((select max(number) from work_orders), 0)))`,
   `select setval(pg_get_serial_sequence('trips','number'), coalesce((select max(number) from trips), 5000))`,
 ];
