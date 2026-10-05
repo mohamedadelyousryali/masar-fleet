@@ -2,8 +2,12 @@ import { PageHeader } from "@/components/fleet/page-header";
 import { ThreadList } from "@/components/messages/thread-list";
 import { listThreads } from "@/db/queries/ops";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
+import { NoAccess } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 export default async function MessagesPage() {
+  const gate = await pageAccess("messages", await getLocale());
+  if (!gate) return <NoAccess />;
   const [t, locale, threads] = await Promise.all([getDictionary(), getLocale(), listThreads()]);
   return (
     <>

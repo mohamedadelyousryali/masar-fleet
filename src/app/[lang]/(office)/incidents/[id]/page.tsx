@@ -19,8 +19,12 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";
 import { formatAgo, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { NoAccess } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 export default async function IncidentPage({ params }: PageProps<"/[lang]/incidents/[id]">) {
+  const gate = await pageAccess("incidents", await getLocale());
+  if (!gate) return <NoAccess />;
   const { id } = await params;
   const [t, locale, user, inc] = await Promise.all([getDictionary(), getLocale(), getCurrentUser(), getIncident(id)]);
   if (!inc) notFound();

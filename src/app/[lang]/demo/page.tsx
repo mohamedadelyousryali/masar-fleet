@@ -1,25 +1,28 @@
 import Link from "next/link";
 import { LogoMark } from "@/components/brand/logo";
 import { ArrowUpRight, Languages } from "lucide-react";
+import { inArray } from "drizzle-orm";
 import { db } from "@/db/client";
 import { users } from "@/db/schema";
+import { DEMO_ACCOUNTS } from "@/db/demo-credentials";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { demoSignInAction } from "@/server/auth-actions";
-import { ensureSeeded } from "@/server/bootstrap";
+import { ensureCredentials } from "@/server/bootstrap";
 
-// The order a visitor should explore in: the hero scenario starts with ops.
-const ROLE_ORDER = ["ops_manager", "dispatcher", "maintenance", "fuel_controller", "owner", "admin"];
+// One card per office role, in the order a visitor should explore them.
+const ORDER: string[] = DEMO_ACCOUNTS.map((a) => a.id);
 
-export default async function DemoPicker() {
-  await ensureSeeded();
-  const [t, locale, all] = await Promise.all([
+export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/demo">) {
+  await ensureCredentials();
+  const [t, locale, found, sp] = await Promise.all([
     getDictionary(),
     getLocale(),
-    db.select().from(users),
+    db.select().from(users).where(inArray(users.id, ORDER)),
+    searchParams,
   ]);
-  const demoUsers = [...all].sort(
-    (a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role)
-  );
+  const demoUsers = found.filter((u) => u.active).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  // A deep link that sent the visitor to sign in: the demo returns there too.
+  const next = typeof sp.next === "string" ? sp.next : undefined;
   const otherLocale = locale === "ar" ? "en" : "ar";
 
   return (
@@ -53,7 +56,7 @@ export default async function DemoPicker() {
         <p className="mt-1 text-sm text-muted-foreground">{t.landing.pickRoleHint}</p>
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {demoUsers.map((u) => (
-            <form key={u.id} action={demoSignInAction.bind(null, u.id, locale)}>
+            <form key={u.id} action={demoSignInAction.bind(null, u.id, locale, next)}>
               <button
                 type="submit"
                 className="group flex w-full items-start justify-between gap-4 rounded-xl border bg-card p-4 text-start transition hover:border-primary/50 hover:shadow-sm"

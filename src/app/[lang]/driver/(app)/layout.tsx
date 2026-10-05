@@ -8,11 +8,12 @@ import { getDriverHome } from "@/db/queries/ops";
 import { SPEECH_LANG, TEMPLATE_ICON, isRtl, renderTemplate, type TemplateKey } from "@/domain/messages/templates";
 import { getRootLocale } from "@/i18n/dictionary";
 import { driverDictionaries } from "@/i18n/driver-dictionary";
-import { getCurrentDriver } from "@/lib/session";
+import { requireDriverPage } from "@/lib/auth/guard";
 
 export default async function DriverAppLayout({ children }: LayoutProps<"/[lang]/driver">) {
-  const [lang, driver] = await Promise.all([getRootLocale(), getCurrentDriver()]);
-  if (!driver) redirect(`/${lang}/driver/login`);
+  const lang = await getRootLocale();
+  // Not signed in → driver sign-in, then back to the page that was opened.
+  const driver = await requireDriverPage(lang);
   // The app always speaks the driver's own language.
   if (driver.language !== lang) redirect(`/${driver.language}/driver`);
   const t = driverDictionaries[lang];

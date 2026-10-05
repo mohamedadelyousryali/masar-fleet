@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { OfficeSidebar } from "@/components/layout/office-sidebar";
 import { DemoControls } from "@/components/layout/demo-controls";
 import { LivePulse } from "@/components/layout/live-pulse";
@@ -8,12 +7,16 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 import { sidebarCounts } from "@/db/queries/ops";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";
+import { redirectToSignIn } from "@/lib/auth/guard";
+import { MODULES, canView } from "@/lib/auth/permissions";
+import { ROLE_HOME } from "@/lib/auth/role-home";
 import { signOutAction } from "@/server/auth-actions";
 
 export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">) {
   const [t, locale, user, counts] = await Promise.all([getDictionary(), getLocale(), getCurrentUser(), sidebarCounts()]);
-  // Not signed in → the sign-in page (which also offers the demo).
-  if (!user) redirect(`/${locale}/login`);
+  // Not signed in → the sign-in page (which also offers the demo), and back
+  // to the requested page afterwards.
+  if (!user) return redirectToSignIn(locale);
 
   return (
     <SidebarProvider>
@@ -23,6 +26,8 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
         appName={t.app.name}
         userName={locale === "ar" ? user.nameAr : user.nameEn}
         roleLabel={t.roles[user.role]}
+        home={ROLE_HOME[user.role]}
+        modules={MODULES.filter((m) => canView(user.role, m))}
         counts={counts}
         onLogout={signOutAction.bind(null, locale)}
       />

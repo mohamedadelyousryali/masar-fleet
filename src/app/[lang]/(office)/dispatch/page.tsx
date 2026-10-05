@@ -14,8 +14,12 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";
 import { formatNumber, formatTime, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { NoAccess } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 export default async function DispatchPage({ searchParams }: PageProps<"/[lang]/dispatch">) {
+  const gate = await pageAccess("dispatch", await getLocale());
+  if (!gate) return <NoAccess />;
   const sp = await searchParams;
   const [t, locale, user, data] = await Promise.all([getDictionary(), getLocale(), getCurrentUser(), getDispatch()]);
   const td = t.dispatch;

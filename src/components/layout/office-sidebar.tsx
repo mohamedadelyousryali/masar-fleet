@@ -8,6 +8,7 @@ import {
   CalendarClock,
   Fuel,
   Gauge,
+  House,
   Languages,
   LogOut,
   Map,
@@ -34,12 +35,16 @@ import {
 } from "@/components/ui/sidebar";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/config";
+import type { Module } from "@/lib/auth/permissions";
 import { LinkPending } from "./link-pending";
 
 type NavKey = keyof Dictionary["nav"];
-type NavItem = { key: NavKey; href: string; icon: LucideIcon };
+type NavItem = { key: Module; href: string; icon: LucideIcon };
 
 // Grouped by what the user is doing, not by database table (IA, D3).
+// One fixed order for everyone (MODULES in lib/auth/permissions.ts): a role
+// only hides the items it can't open, never reorders them. Arabic mirrors it
+// (sidebar on the right, RTL page).
 const NAV: { group: NavKey; items: NavItem[] }[] = [
   {
     group: "monitor",
@@ -87,6 +92,8 @@ export function OfficeSidebar({
   appName,
   userName,
   roleLabel,
+  home,
+  modules,
   counts,
   onLogout,
 }: {
@@ -95,6 +102,9 @@ export function OfficeSidebar({
   appName: string;
   userName: string;
   roleLabel: string;
+  // The role's landing page, and the modules it may open (from the server-side table).
+  home: string;
+  modules: Module[];
   // Open work per section: "what needs me" visible from anywhere.
   counts: { incidents: number; dispatch: number; maintenance: number; compliance: number };
   onLogout: () => Promise<void>;
@@ -103,6 +113,8 @@ export function OfficeSidebar({
   const otherLocale = locale === "ar" ? "en" : "ar";
   // Same page, other language: swap only the first path segment.
   const switchHref = pathname.replace(/^\/(ar|en)/, `/${otherLocale}`);
+  const isAt = (href: string) => pathname === `/${locale}/${href}` || pathname.startsWith(`/${locale}/${href}/`);
+  const groups = NAV.map(({ group, items }) => ({ group, items: items.filter((i) => modules.includes(i.key)) })).filter((g) => g.items.length);
 
   return (
     <Sidebar side={locale === "ar" ? "right" : "left"} collapsible="icon">
@@ -114,7 +126,24 @@ export function OfficeSidebar({
       </SidebarHeader>
 
       <SidebarContent>
-        {NAV.map(({ group, items }) => (
+        {/* Home first, for everyone: the role's own landing page. When Home is
+            also a module in the list (Overview), that item lights up instead. */}
+        <SidebarGroup className="pb-0">
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                isActive={isAt(home) && !modules.includes(home as Module)}
+                tooltip={labels.home}
+                render={<Link href={`/${locale}/${home}`} />}
+              >
+                <House />
+                <span>{labels.home}</span>
+                <LinkPending className="group-data-[collapsible=icon]:hidden" />
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
+        {groups.map(({ group, items }) => (
           <SidebarGroup key={group}>
             <SidebarGroupLabel>{labels[group]}</SidebarGroupLabel>
             <SidebarMenu>
@@ -123,7 +152,7 @@ export function OfficeSidebar({
                 return (
                   <SidebarMenuItem key={key}>
                     <SidebarMenuButton
-                      isActive={pathname === full || pathname.startsWith(`${full}/`)}
+                      isActive={isAt(href)}
                       tooltip={labels[key]}
                       render={<Link href={full} />}
                     >

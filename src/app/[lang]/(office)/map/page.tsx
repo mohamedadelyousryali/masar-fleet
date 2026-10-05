@@ -5,8 +5,12 @@ import { branches } from "@/db/schema";
 import { getLiveSnapshot } from "@/db/queries/fleet";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatNumber } from "@/lib/format";
+import { NoAccess } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 export default async function MapPage() {
+  const gate = await pageAccess("map", await getLocale());
+  if (!gate) return <NoAccess />;
   const [t, locale, { now, vehicles }, branchRows] = await Promise.all([
     getDictionary(),
     getLocale(),

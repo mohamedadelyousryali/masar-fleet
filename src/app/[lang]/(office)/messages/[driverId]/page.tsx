@@ -7,8 +7,12 @@ import { MANUAL_TEMPLATES, isRtl, renderTemplate, type TemplateKey } from "@/dom
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { NoAccess } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 export default async function ThreadPage({ params }: PageProps<"/[lang]/messages/[driverId]">) {
+  const gate = await pageAccess("messages", await getLocale());
+  if (!gate) return <NoAccess />;
   const { driverId } = await params;
   const [t, locale, threads, thread] = await Promise.all([getDictionary(), getLocale(), listThreads(), getThread(driverId)]);
   if (!thread) notFound();

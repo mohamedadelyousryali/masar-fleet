@@ -2,7 +2,8 @@ import "server-only";
 import { eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { branches, drivers, users } from "@/db/schema";
-import { DEMO_PASSWORD, DEMO_PIN } from "@/db/demo-credentials";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD, DEMO_PIN } from "@/db/demo-credentials";
+import { USERS } from "@/db/seed-data";
 import { hashSecret } from "@/lib/auth/secret";
 import { insertSeed } from "@/db/seed-insert";
 
@@ -35,20 +36,15 @@ export async function ensureSeeded() {
 // Sign-in details for the demo accounts. The hosted database was seeded before
 // sign-in existed, so this fills in whatever is missing (emails, password and
 // PIN hashes) once per server instance. On a fresh database it runs right
-// after the seed.
-const DEMO_EMAILS: Record<string, string> = {
-  "u-admin": "admin@masar.demo",
-  "u-ops": "ops@masar.demo",
-  "u-dispatch": "dispatch@masar.demo",
-  "u-maint": "maintenance@masar.demo",
-  "u-fuel": "fuel@masar.demo",
-  "u-owner": "owner@masar.demo",
-};
+// after the seed. A database seeded before the Finance role existed gets its
+// demo Finance user here too.
+const DEMO_EMAILS: Record<string, string> = Object.fromEntries(DEMO_ACCOUNTS.map((a) => [a.id, a.email]));
 let credentialsDone = false;
 
-export async function ensureCredentials() {
-  if (credentialsDone) return;
+export async function ensureCredentials(force = false) {
+  if (credentialsDone && !force) return;
   await ensureSeeded();
+  await db.insert(users).values(USERS).onConflictDoNothing();
   const noEmail = await db.select({ id: users.id }).from(users).where(isNull(users.email));
   for (const u of noEmail) if (DEMO_EMAILS[u.id]) await db.update(users).set({ email: DEMO_EMAILS[u.id] }).where(eq(users.id, u.id));
   const noPassword = await db.select({ id: users.id }).from(users).where(isNull(users.passwordHash));

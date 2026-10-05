@@ -15,18 +15,17 @@
     "ops_manager": "Operations Manager",
     "dispatcher": "Dispatcher",
     "maintenance": "Maintenance Supervisor",
-    "fuel_controller": "Fuel Controller",
-    "owner": "Owner"
+    "finance": "Finance"
   },
   "roleHints": {
-    "admin": "Users, branches, alert rules",
-    "ops_manager": "The whole fleet at a glance",
-    "dispatcher": "Trips and reassignments",
-    "maintenance": "Work orders and downtime",
-    "fuel_controller": "Fuel spend and anomalies",
-    "owner": "Costs and performance"
+    "admin": "Cost, risk and fleet health; users and settings",
+    "ops_manager": "What needs you today, across the fleet",
+    "dispatcher": "Trips waiting for a driver and a vehicle",
+    "maintenance": "Vehicles that are broken or due",
+    "finance": "Spend by vehicle, fuel and maintenance"
   },
   "nav": {
+    "home": "Home",
     "monitor": "Monitor",
     "overview": "Overview",
     "map": "Live map",
@@ -47,6 +46,13 @@
     "settings": "Settings",
     "logout": "Sign out",
     "language": "العربية"
+  },
+  "access": {
+    "title": "You don't have access to this page",
+    "body": "Your role ({role}) doesn't include this page. If you need it, ask your admin.",
+    "bodySignedOut": "Sign in to see this page.",
+    "home": "Go to Home",
+    "viewOnly": "View only: your role can see this page but not change it."
   },
   "comingSoon": {
     "title": "Coming in phase {phase}",
@@ -665,7 +671,9 @@
       "invalid": "Wrong email or password.",
       "short": "Use at least 8 characters.",
       "mismatch": "The two passwords don't match.",
-      "expired": "This link has expired or was already used. Ask for a new one."
+      "expired": "This link has expired or was already used. Ask for a new one.",
+      "locked": "Too many wrong tries. Your account is locked for 15 minutes.",
+      "inactive": "Your account is no longer active."
     },
     "resetDone": "Password changed. Sign in with the new one.",
     "forgotTitle": "Reset your password",
@@ -679,6 +687,7 @@
     "confirmPassword": "Repeat the new password",
     "savePassword": "Save password",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "returnHint": "Sign in to continue to the page you opened."
   }
 }

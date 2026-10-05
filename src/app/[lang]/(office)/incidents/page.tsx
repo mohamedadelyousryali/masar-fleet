@@ -8,10 +8,14 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";
 import { formatAgo, formatNumber, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { NoAccess } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 const VIEWS = ["active", "mine", "all"] as const;
 
 export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]/incidents">) {
+  const gate = await pageAccess("incidents", await getLocale());
+  if (!gate) return <NoAccess />;
   const sp = await searchParams;
   const view = VIEWS.includes(sp.view as (typeof VIEWS)[number]) ? (sp.view as (typeof VIEWS)[number]) : "active";
   const [t, locale, user, rows] = await Promise.all([

@@ -12,6 +12,8 @@ import { formatDate, formatNumber, requestNow } from "@/lib/format";
 import { formatDecimal, formatPct, formatSar } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
+import { NoAccess } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 const DAY = 86_400_000;
 const RIYADH = 3 * 3_600_000;
@@ -39,6 +41,8 @@ function resolvePeriod(sp: Record<string, string | string[] | undefined>, now: D
 }
 
 export default async function ReportsPage({ searchParams }: PageProps<"/[lang]/reports">) {
+  const gate = await pageAccess("reports", await getLocale());
+  if (!gate) return <NoAccess />;
   const sp = await searchParams;
   const now = new Date(requestNow());
   const period = resolvePeriod(sp, now);

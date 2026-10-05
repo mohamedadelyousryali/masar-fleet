@@ -3,21 +3,22 @@ import { redirect } from "next/navigation";
 import { CircleCheck, FlaskConical } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { SignInForm } from "@/components/auth/sign-in-form";
-import { DEMO_PASSWORD } from "@/db/demo-credentials";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/db/demo-credentials";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
-import { ROLE_HOME } from "@/lib/auth/role-home";
+import { afterSignIn } from "@/lib/auth/role-home";
 import { getCurrentUser } from "@/lib/session";
-
-const DEMO_EMAILS = ["ops", "dispatch", "maintenance", "fuel", "owner", "admin"].map((r) => `${r}@masar.demo`);
 
 export default async function SignInPage({ searchParams }: PageProps<"/[lang]/login">) {
   const [t, locale, user, sp] = await Promise.all([getDictionary(), getLocale(), getCurrentUser(), searchParams]);
-  if (user) redirect(`/${locale}/${ROLE_HOME[user.role]}`);
+  // A deep link that sent the user here: go back to it after sign-in.
+  const next = typeof sp.next === "string" ? sp.next : "";
+  if (user) redirect(afterSignIn(locale, user.role, next));
   const ta = t.auth;
   const other = locale === "ar" ? "en" : "ar";
+  const keepNext = next ? `?next=${encodeURIComponent(next)}` : "";
 
   return (
-    <AuthShell locale={locale} appName={t.app.name} languageLabel={t.nav.language} switchHref={`/${other}/login`}>
+    <AuthShell locale={locale} appName={t.app.name} languageLabel={t.nav.language} switchHref={`/${other}/login${keepNext}`}>
       <h1 className="text-2xl font-semibold tracking-tight">{ta.title}</h1>
       <p className="mt-1 mb-6 text-sm text-muted-foreground">{ta.subtitle}</p>
       {sp.reset === "1" && (
@@ -26,8 +27,14 @@ export default async function SignInPage({ searchParams }: PageProps<"/[lang]/lo
           {ta.resetDone}
         </p>
       )}
+      {next && sp.reset !== "1" && (
+        <p role="status" className="mb-4 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
+          {ta.returnHint}
+        </p>
+      )}
       <SignInForm
         locale={locale}
+        next={next}
         labels={{
           email: ta.email,
           password: ta.password,
@@ -39,7 +46,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/[lang]/lo
         }}
       />
       <Link
-        href={`/${locale}/demo`}
+        href={`/${locale}/demo${keepNext}`}
         className="mt-6 flex items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm font-medium hover:bg-muted"
       >
         <FlaskConical className="size-4" />
@@ -55,8 +62,8 @@ export default async function SignInPage({ searchParams }: PageProps<"/[lang]/lo
           </code>
         </p>
         <ul dir="ltr" className="mt-1 grid grid-cols-2 gap-x-3 font-mono">
-          {DEMO_EMAILS.map((e) => (
-            <li key={e}>{e}</li>
+          {DEMO_ACCOUNTS.map((a) => (
+            <li key={a.id}>{a.email}</li>
           ))}
         </ul>
       </details>

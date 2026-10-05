@@ -9,6 +9,7 @@ import { DESTINATIONS } from "@/simulator/places";
 import { raiseAlert } from "./incidents";
 import { getWaslOutages, setWaslOutages } from "@/db/queries/compliance";
 import { runEngine } from "./engine";
+import { ensureCredentials } from "./bootstrap";
 
 // ---------- the hero scenario (Discovery.md §4, diagram D4) ----------
 //
@@ -192,4 +193,6 @@ export async function restoreWaslSignal(now = new Date()) {
 export async function resetDemo() {
   await wipeAll(db);
   await insertSeed(db, new Date());
+  // The fresh users and drivers have no password or PIN hashes yet.
+  await ensureCredentials(true);
 }

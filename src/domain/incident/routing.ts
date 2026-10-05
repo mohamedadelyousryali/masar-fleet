@@ -4,7 +4,8 @@
 import type { AlertType, Role, Severity } from "@/db/schema";
 
 export const ALERT_DEFAULTS: Record<AlertType, { severity: Severity; owner: Role }> = {
-  fuel_anomaly: { severity: "high", owner: "fuel_controller" },
+  // There's no fuel controller any more: the Ops Manager gives the fuel verdict.
+  fuel_anomaly: { severity: "high", owner: "ops_manager" },
   fault_code: { severity: "medium", owner: "maintenance" },
   idle_too_long: { severity: "low", owner: "dispatcher" },
   tracker_offline: { severity: "medium", owner: "ops_manager" },
@@ -23,12 +24,11 @@ export const SLA_MINUTES: Record<Severity, number> = {
   low: 60,
 };
 
-// Escalation goes one step up the chain.
+// Escalation goes one step up the chain: the team → Ops Manager → Admin.
 export const ESCALATE_TO: Partial<Record<Role, Role>> = {
   dispatcher: "ops_manager",
   maintenance: "ops_manager",
-  fuel_controller: "ops_manager",
-  ops_manager: "owner",
+  ops_manager: "admin",
 };
 
 const RANK: Record<Severity, number> = { critical: 4, high: 3, medium: 2, low: 1 };

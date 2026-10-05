@@ -17,8 +17,12 @@ import { mainReason } from "@/domain/drivers/score";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatNumber, requestNow } from "@/lib/format";
+import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 export default async function DriversPage() {
+  const gate = await pageAccess("drivers", await getLocale());
+  if (!gate) return <NoAccess />;
   const [t, locale, list, cards] = await Promise.all([
     getDictionary(),
     getLocale(),
@@ -37,6 +41,7 @@ export default async function DriversPage() {
   return (
     <>
       <PageHeader title={td.title} description={`${fill(td.count, { count: formatNumber(drivers.length, locale) })} · ${ts.sortHint}`} />
+      {!gate.canAct && <ViewOnlyNote />}
       <div className="overflow-hidden rounded-xl border bg-card">
         <Table>
           <TableHeader>

@@ -16,11 +16,15 @@ import { formatDate, formatHijri, formatNumber } from "@/lib/format";
 import { ListShell } from "@/components/fleet/list-shell";
 import { listText } from "@/components/fleet/list-labels";
 import { matches, paginate, param, plateSearchText } from "@/domain/list/query";
+import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 const STATUSES = ["active", "in_maintenance", "blocked", "out_of_service"] as const;
 const DOCS = ["expired", "expiring", "valid"] as const;
 
 export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/vehicles">) {
+  const gate = await pageAccess("vehicles", await getLocale());
+  if (!gate) return <NoAccess />;
   const [t, locale, all, sp] = await Promise.all([getDictionary(), getLocale(), listVehicles(), searchParams]);
   const tv = t.vehicles;
 
@@ -41,6 +45,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
   return (
     <>
       <PageHeader title={tv.title} description={fill(tv.count, { count: formatNumber(all.length, locale) })} />
+      {!gate.canAct && <ViewOnlyNote />}
       <ListShell
         {...listText(t, locale, p, tv.searchHint)}
         filters={[

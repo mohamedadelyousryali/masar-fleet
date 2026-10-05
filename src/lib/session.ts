@@ -73,7 +73,8 @@ export const getCurrentUser = cache(async () => {
   const id = open((await cookies()).get(SESSION_COOKIE)?.value);
   if (!id) return null;
   const [user] = await db.select().from(users).where(eq(users.id, id));
-  return user ?? null;
+  // Deactivating an account ends its sessions too, not only future sign-ins.
+  return user?.active ? user : null;
 });
 
 export const getCurrentDriver = cache(async () => {

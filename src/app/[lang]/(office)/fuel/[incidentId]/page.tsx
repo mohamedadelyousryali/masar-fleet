@@ -11,9 +11,13 @@ import { LOCATION_TOLERANCE_M } from "@/domain/fuel/anomaly";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatDate, formatNumber, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { NoAccess } from "@/components/fleet/no-access";
+import { pageAccess } from "@/lib/auth/guard";
 
 // Everything needed to decide "theft or fault?" on one screen (D11).
 export default async function FuelInvestigation({ params }: PageProps<"/[lang]/fuel/[incidentId]">) {
+  const gate = await pageAccess("fuel", await getLocale());
+  if (!gate) return <NoAccess />;
   const { incidentId } = await params;
   const [t, locale, ev] = await Promise.all([getDictionary(), getLocale(), getFuelEvidence(incidentId)]);
   if (!ev || !ev.tx) notFound();
@@ -142,7 +146,7 @@ export default async function FuelInvestigation({ params }: PageProps<"/[lang]/f
             {decided ? (
               <div className="flex flex-col gap-2 text-sm">
                 <StatusBadge tone={decided === "fraud" ? "danger" : "info"}>{fill(tf.decided, { verdict: t.verdict[decided] })}</StatusBadge>
-                {decided === "mechanical" && (
+                {decided === "mechanical" && gate.canAct && (
                   <Link
                     href={`/${locale}/maintenance/new?vehicle=${v.id}&incident=${incident.incident.id}`}
                     className="rounded-lg bg-primary px-3 py-2 text-center font-medium text-primary-foreground"
@@ -152,6 +156,9 @@ export default async function FuelInvestigation({ params }: PageProps<"/[lang]/f
                 )}
                 {decided === "fraud" && <p className="text-muted-foreground">{tf.nextFraud}</p>}
               </div>
+            ) : !gate.canAct ? (
+              // Finance sees the evidence; the verdict is Ops' call.
+              <p className="text-sm text-muted-foreground">{t.access.viewOnly}</p>
             ) : (
               <VerdictForm
                 incidentId={incident.incident.id}
