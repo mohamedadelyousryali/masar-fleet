@@ -69,13 +69,25 @@ export async function endDriverSession() {
 
 // cache(): the layout and the page both ask who's signed in; one query per
 // request is enough.
-export const getCurrentUser = cache(async () => {
+const sessionUser = cache(async () => {
   const id = open((await cookies()).get(SESSION_COOKIE)?.value);
   if (!id) return null;
   const [user] = await db.select().from(users).where(eq(users.id, id));
+  return user ?? null;
+});
+
+export const getCurrentUser = cache(async () => {
+  const user = await sessionUser();
   // Deactivating an account ends its sessions too, not only future sign-ins.
   return user?.active ? user : null;
 });
+
+// A valid session whose account has since been deactivated: the office
+// layout signs them out with "Your account is no longer active".
+export async function sessionWasDeactivated() {
+  const user = await sessionUser();
+  return !!user && !user.active;
+}
 
 export const getCurrentDriver = cache(async () => {
   const id = open((await cookies()).get(DRIVER_COOKIE)?.value);
