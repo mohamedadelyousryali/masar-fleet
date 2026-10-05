@@ -6,7 +6,8 @@ import { ThresholdsForm } from "@/components/settings/thresholds-form";
 import { UserActiveToggle } from "@/components/settings/user-active-toggle";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
-import { ALERT_DEFAULTS, ESCALATE_TO, SLA_MINUTES } from "@/domain/incident/routing";
+import { ALERT_DEFAULTS, RUNS_24_7, SLA_MINUTES } from "@/domain/incident/routing";
+import { firstEscalation } from "@/domain/incident/escalation";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import { formatNumber } from "@/lib/format";
@@ -126,7 +127,7 @@ export default async function SettingsPage() {
               <tbody className="divide-y">
                 {(Object.keys(ALERT_DEFAULTS) as s.AlertType[]).map((type) => {
                   const d = ALERT_DEFAULTS[type];
-                  const next = ESCALATE_TO[d.owner];
+                  const next = firstEscalation(d.owner);
                   return (
                     <tr key={type} className="[&>td]:px-4 [&>td]:py-2.5">
                       <td className="font-medium">{t.alertType[type]}</td>
@@ -134,8 +135,11 @@ export default async function SettingsPage() {
                       <td>
                         <StatusBadge tone={severityTone[d.severity]}>{t.severity[d.severity]}</StatusBadge>
                       </td>
-                      <td className="tabular-nums">{fill(tt.sla.minutes, { n: n(SLA_MINUTES[d.severity]) })}</td>
-                      <td>{next ? t.roles[next] : "—"}</td>
+                      <td className="tabular-nums">
+                        {fill(tt.sla.minutes, { n: n(SLA_MINUTES[d.severity]) })}
+                        {!RUNS_24_7[d.severity] && <span className="ms-1 text-xs text-muted-foreground">({tt.sla.officeHours})</span>}
+                      </td>
+                      <td>{next === "admin" ? t.roles.admin : `${t.roles[next]} ${locale === "ar" ? "←" : "→"} ${t.roles.admin}`}</td>
                     </tr>
                   );
                 })}
