@@ -405,7 +405,11 @@
     "systemNotes": {
       "tracker_back": "عاد جهاز التتبع للإرسال.",
       "wasl_back": "عاد وصل لاستقبال البيانات."
-    }
+    },
+    "escalatedTo": "مُصعَّد إلى {role}",
+    "slaOffice": "متبقٍ {min} دقيقة من ساعات الدوام",
+    "slaPaused": "بانتظار ساعات الدوام (الأحد–الخميس 08:00–17:00)",
+    "slaAssignee": "يجب أن يتصرف المسؤول خلال {min} دقيقة"
   },
   "events": {
     "opened": "فتح محرك القواعد البلاغ",
@@ -431,7 +435,9 @@
       "document_renewed": "جدّد {actor} {doc}"
     },
     "assigned": "{actor} أسنده",
-    "escalatedTo": "صُعِّد إلى {role}: لم يستلمه أحد في الوقت المحدد"
+    "escalatedTo": "صُعِّد إلى {role}: لم يستلمه أحد في الوقت المحدد",
+    "escalatedAfterHours": "أُرسل مباشرة إلى {role}: خارج ساعات الدوام",
+    "escalationReminder": "تذكير إلى {role}: لم يستلمه أحد بعد"
   },
   "fuel": {
     "title": "الوقود",

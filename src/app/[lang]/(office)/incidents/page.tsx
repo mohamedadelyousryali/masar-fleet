@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, incidentTone, severityTone } from "@/components/fleet/status-badge";
 import { listIncidents } from "@/db/queries/ops";
+import { escalationDueAt } from "@/domain/incident/escalation";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";
 import { formatAgo, formatNumber, requestNow } from "@/lib/format";
@@ -72,7 +73,9 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
             </thead>
             <tbody className="divide-y">
               {visible.map(({ incident: i, vehicle: v, alertCount }) => {
-                const breached = i.status === "open" && now - i.openedAt.getTime() > i.slaMinutes * 60_000;
+                // Past the time limit of its current step (office hours for low/medium).
+                const due = escalationDueAt(i);
+                const breached = !!due && due.getTime() <= now;
                 return (
                   <tr key={i.id} className="hover:bg-muted/40 [&>td]:px-4 [&>td]:py-3">
                     <td>

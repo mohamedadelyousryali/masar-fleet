@@ -14,6 +14,8 @@ import { IncidentActions } from "@/components/incidents/incident-actions";
 import { describeAlert, describeClose, describeEvent } from "@/components/incidents/describe";
 import { getIncident } from "@/db/queries/ops";
 import { isActive, minutesToResolve } from "@/domain/incident/lifecycle";
+import { LEVEL_ROLE, minutesLeft } from "@/domain/incident/escalation";
+import { RUNS_24_7 } from "@/domain/incident/routing";
 import { renderTemplate, type TemplateKey } from "@/domain/messages/templates";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";
@@ -48,7 +50,10 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
   // WASL incidents link straight to the fix (the compliance WASL list).
   const isCompliance = inc.alerts.some((a) => a.type === "wasl_not_transmitting");
   const mttr = minutesToResolve(i.openedAt, i.closedAt);
-  const slaLeft = Math.round((i.openedAt.getTime() + i.slaMinutes * 60_000 - requestNow()) / 60_000);
+  // Time left before it climbs the escalation ladder (office minutes for low
+  // and medium); null once someone is acting on it.
+  const left = minutesLeft(i, new Date(requestNow()));
+  const escalatedTo = active && i.escalationLevel > 0 ? LEVEL_ROLE[Math.min(i.escalationLevel, 2)] : null;
 
   return (
     <>
@@ -66,6 +71,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
             <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>
             <StatusBadge tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</StatusBadge>
+            {escalatedTo && <StatusBadge tone="danger">{fill(ti.escalatedTo, { role: t.roles[escalatedTo] })}</StatusBadge>}
             <span className="text-muted-foreground">
               {fill(ti.ownedBy, { role: t.roles[i.ownerRole] })}
               {i.ownerRole === user?.role && ` ${ti.you}`} · {formatAgo(i.openedAt, locale)}
@@ -143,9 +149,13 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
               <CardTitle>{ti.actions}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
-              {active && i.status === "open" && (
-                <p className={cn("text-xs", slaLeft < 0 ? "text-status-danger" : "text-muted-foreground")}>
-                  {slaLeft < 0 ? ti.slaBreached : fill(ti.sla, { min: n(Math.max(slaLeft, 0)) })}
+              {left && (
+                <p className={cn("text-xs", left.minutes < 0 ? "text-status-danger" : "text-muted-foreground")}>
+                  {left.minutes < 0
+                    ? ti.slaBreached
+                    : left.paused
+                      ? ti.slaPaused
+                      : fill(!RUNS_24_7[i.severity] ? ti.slaOffice : i.status === "assigned" ? ti.slaAssignee : ti.sla, { min: n(left.minutes) })}
                 </p>
               )}
               {user && i.ownerRole !== user.role && active && (
