@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { FlaskConical, Play, RadioTower, RotateCcw, Smartphone, X } from "lucide-react";
-import { cutWaslAction, playHeroAction, resetDemoAction, restoreWaslAction } from "@/server/actions";
+import { CarFront, FlaskConical, Play, RadioTower, RotateCcw, Smartphone, X } from "lucide-react";
+import { cutWaslAction, hardImpactAction, playHeroAction, resetDemoAction, restoreWaslAction } from "@/server/actions";
 import { Button } from "@/components/ui/button";
+import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
 
 type Labels = {
@@ -18,6 +19,10 @@ type Labels = {
   cutWasl: string;
   cutWaslHint: string;
   restoreWasl: string;
+  hardImpact: string;
+  hardImpactHint: string;
+  hardImpactSent: string;
+  hardImpactNone: string;
 };
 
 // Portfolio-only panel: lets a reviewer trigger the case-study story on
@@ -25,6 +30,7 @@ type Labels = {
 export function DemoControls({ locale, labels }: { locale: string; labels: Labels }) {
   const [open, setOpen] = useState(false);
   const { pending, run: act } = useAction();
+  const [impact, setImpact] = useState<string | null>(null);
   return (
     <div className="relative">
       <Button variant="outline" size="sm" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
@@ -58,6 +64,30 @@ export function DemoControls({ locale, labels }: { locale: string; labels: Label
                 </Button>
               </div>
               <p className="mt-1.5 text-xs text-muted-foreground">{labels.cutWaslHint}</p>
+            </div>
+            <div className="border-t pt-3">
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full"
+                disabled={pending}
+                onClick={() =>
+                  act(() => hardImpactAction(), {
+                    failure: () => labels.hardImpactNone,
+                    onDone: (r) => {
+                      if (!r.ok) return;
+                      const driver = locale === "ar" ? r.driver.nameAr : r.driver.nameEn;
+                      setImpact(fill(labels.hardImpactSent, { driver, plate: r.plate }));
+                    },
+                  })
+                }
+              >
+                <CarFront className="size-4" />
+                {labels.hardImpact}
+              </Button>
+              <p role="status" className="mt-1.5 text-xs text-muted-foreground">
+                {impact ?? labels.hardImpactHint}
+              </p>
             </div>
             <Link
               href={`/${locale}/driver/login`}
