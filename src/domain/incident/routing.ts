@@ -5,6 +5,7 @@
 import type { AlertType, IssueCategory, Role, Severity } from "@/db/schema";
 import { addOfficeMinutes } from "../time/office-hours";
 import { isCriticalFaultCode } from "./fault-codes";
+import { EMERGENCY_TAKE_MINUTES, isEmergency } from "./sos";
 
 // Each type's base severity and team. routeAlert() refines it with what is
 // known when the alert fires (critical fault code, on a trip, report category).
@@ -21,7 +22,8 @@ export const ALERT_DEFAULTS: Record<AlertType, { severity: Severity; owner: Role
   wasl_not_transmitting: { severity: "low", owner: "ops_manager" },
   // Driver report: the team depends on the category (DRIVER_REPORT_ROUTES).
   driver_issue: { severity: "medium", owner: "maintenance" },
-  // Emergencies: critical, to the Ops Manager and the Dispatcher together.
+  // Emergencies: critical, in the Ops Manager's queue; the Dispatcher is
+  // notified together with them (ALSO_NOTIFY, sos.ts EMERGENCY_ROLES).
   sos: { severity: "critical", owner: "ops_manager" },
   hard_impact: { severity: "critical", owner: "ops_manager" },
 };
@@ -89,6 +91,12 @@ export const SLA_MINUTES: Record<Severity, number> = {
   medium: 30,
   low: 60,
 };
+
+// The time limit an incident of this type starts with. Emergencies (SOS, hard
+// impact) must be taken within 2 minutes, faster than any other critical.
+export function slaMinutesFor(type: AlertType, severity: Severity) {
+  return isEmergency(type) ? Math.min(EMERGENCY_TAKE_MINUTES, SLA_MINUTES[severity]) : SLA_MINUTES[severity];
+}
 
 // Critical and high run 24/7; low and medium count office hours only
 // (domain/time/office-hours.ts), so after hours they wait for the morning.

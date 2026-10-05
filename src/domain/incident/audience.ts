@@ -6,7 +6,8 @@ import type { AlertType, Role, Severity } from "@/db/schema";
 
 // escalated / escalation_reminder: the people at the new step of the ladder
 // (server/escalation.ts picks them and passes them in).
-export type NotificationKind = "new_incident" | "assigned" | "critical" | "escalated" | "escalation_reminder";
+// sos: an emergency, to the Ops Manager and the Dispatcher together, as a push.
+export type NotificationKind = "new_incident" | "assigned" | "critical" | "escalated" | "escalation_reminder" | "sos";
 
 type Person = { id: string; role: Role; active: boolean };
 type About = { ownerRole: Role; primaryType: AlertType; severity: Severity; assigneeUserId: string | null };

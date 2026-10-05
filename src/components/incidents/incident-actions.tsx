@@ -32,6 +32,9 @@ export type HandleLabels = {
   targets: Record<HandOffTarget, string>;
   note: string;
   notePlaceholder: string;
+  // SOS / accident only: the Najm report number, saved in the closing note.
+  najm?: string;
+  najmPlaceholder?: string;
 };
 
 // What the server already worked out (domain/incident/next-step.ts,
@@ -67,7 +70,22 @@ export function IncidentActions(p: HandleProps) {
   const [need, setNeed] = useState<Need | null>(null);
   const [reason, setReason] = useState<CloseReason | null>(null);
   const [text, setText] = useState("");
+  const [najm, setNajm] = useState("");
   const L = p.labels;
+  // SOS / accident: the Najm report number goes in the closing note.
+  const withNajm = (note: string) => (L.najm && najm.trim() ? `${L.najm}: ${najm.trim()}\n${note}` : note);
+  const najmField = L.najm ? (
+    <label className="flex flex-col gap-1 text-sm">
+      <span className="text-muted-foreground">{L.najm}</span>
+      <input
+        value={najm}
+        onChange={(e) => setNajm(e.target.value)}
+        placeholder={L.najmPlaceholder}
+        dir="ltr"
+        className="h-8 rounded-lg border bg-background px-3 text-sm"
+      />
+    </label>
+  ) : null;
   const run = (fn: () => ReturnType<typeof incidentAction>) =>
     act(fn, {
       success: "saved",
@@ -75,6 +93,7 @@ export function IncidentActions(p: HandleProps) {
       onDone: () => {
         setNeed(null);
         setText("");
+        setNajm("");
         setReason(null);
       },
     });
@@ -141,7 +160,7 @@ export function IncidentActions(p: HandleProps) {
                 className="flex flex-col gap-2"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (reason) run(() => incidentAction(p.id, { op: "no_action", reason, note: text }));
+                  if (reason) run(() => incidentAction(p.id, { op: "no_action", reason, note: withNajm(text) }));
                 }}
               >
                 <fieldset className="flex flex-col gap-1 text-sm">
@@ -171,7 +190,7 @@ export function IncidentActions(p: HandleProps) {
                 className="flex flex-col gap-2"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (text.trim()) run(() => incidentAction(p.id, { op: "quick_fix", note: text }));
+                  if (text.trim()) run(() => incidentAction(p.id, { op: "quick_fix", note: withNajm(text) }));
                 }}
               >
                 <p className="text-xs text-muted-foreground">{L.quickFixHint}</p>
@@ -187,6 +206,7 @@ export function IncidentActions(p: HandleProps) {
                     </Link>
                   </div>
                 )}
+                {najmField}
                 <textarea
                   value={text}
                   onChange={(e) => setText(e.target.value)}

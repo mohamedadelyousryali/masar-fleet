@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import type { TemplateKey } from "@/domain/messages/templates";
@@ -30,7 +30,8 @@ import {
   type AssignResult,
   type RenewResult,
 } from "./operations";
-import { cutWaslSignal, playHeroScenario, resetDemo, restoreWaslSignal } from "./demo";
+import { cutWaslSignal, playHeroScenario, resetDemo, restoreWaslSignal, simulateHardImpact } from "./demo";
+import { answerSafetyCheck, closeSafetyCheck, startSafetyCheck } from "./sos";
 import { runEngine } from "./engine";
 
 // Every page reads fresh data; this refreshes whatever the user is looking at.
@@ -252,6 +253,20 @@ export async function restoreWaslAction(locale: string) {
   redirect(demoTarget(user.role, locale, "compliance", "compliance"));
 }
 
+// The tracker reports a hard impact on a truck: its driver's phone asks "Are
+// you OK?". The office stays where it is and sees the incident if no "I'm OK" comes.
+export async function hardImpactAction() {
+  await requireUser();
+  const hit = await simulateHardImpact();
+  if (!hit) return { ok: false as const, code: "no_vehicle" };
+  refresh();
+  return {
+    ok: true as const,
+    driver: { nameAr: hit.driver.nameAr, nameEn: hit.driver.nameEn },
+    plate: `${hit.vehicle.plateLetters} ${hit.vehicle.plateNumber}`,
+  };
+}
+
 export async function resetDemoAction(locale: string) {
   const user = await requireUser();
   await resetDemo();
@@ -276,6 +291,44 @@ export async function driverReportAction(input: {
 }) {
   const driver = await requireDriver();
   await reportIssue({ driverId: driver.id, ...input });
+  refresh();
+}
+
+// SOS or accident (Flow 5). Pressing SOS (or choosing Accident) opens "Are
+// you OK?" on the phone and registers the check, so the server can still
+// raise it if the phone goes quiet before an answer.
+export async function driverSosStartAction() {
+  const driver = await requireDriver();
+  const check = await startSafetyCheck({ driverId: driver.id, trigger: "sos" });
+  refresh();
+  return { ok: true as const, id: check.id };
+}
+
+const ANSWERS: s.SafetyAnswer[] = ["ok", "help", "hurt", "no_answer"];
+
+export async function driverSosAnswerAction(input: {
+  checkId: string | null;
+  answer: s.SafetyAnswer;
+  phoneLat?: number | null;
+  phoneLng?: number | null;
+}) {
+  const driver = await requireDriver();
+  if (!ANSWERS.includes(input.answer)) throw new Error("Unknown answer");
+  // The start didn't reach the server (the connection came back just now).
+  const checkId = input.checkId ?? (await startSafetyCheck({ driverId: driver.id, trigger: "sos" })).id;
+  const num = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : null);
+  const check = await answerSafetyCheck(checkId, input.answer, {
+    driverId: driver.id,
+    phoneLat: num(input.phoneLat),
+    phoneLng: num(input.phoneLng),
+  });
+  refresh();
+  return { ok: true as const, id: check.id, incidentId: check.incidentId };
+}
+
+export async function driverSosCloseAction(checkId: string) {
+  const driver = await requireDriver();
+  await closeSafetyCheck(checkId, driver.id);
   refresh();
 }
 

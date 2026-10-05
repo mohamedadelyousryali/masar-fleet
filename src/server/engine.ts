@@ -12,6 +12,7 @@ import { isOnTrip } from "@/domain/incident/silence";
 import { addEvent, closeIncident, raiseAlert } from "./incidents";
 import { runEscalation } from "./escalation";
 import { maintenanceRules } from "./preventive";
+import { expireSafetyChecks } from "./sos";
 import { getThresholds } from "./settings";
 
 // The rules engine (Features.md §9). It runs every minute from the
@@ -38,6 +39,8 @@ export async function runEngine(now = new Date(), force = false) {
   await setState("engine_ran_at", now.toISOString());
 
   await rollTripsIfNewDay(now);
+  // "Are you OK?" with no answer in 60 s counts as "I need help" (Flow 5).
+  await expireSafetyChecks(now);
   const [live, thresholds] = await Promise.all([listLiveVehicles(now.getTime()), getThresholds()]);
   await conditionRules(live, now);
   await syncCompliance(now);

@@ -12,7 +12,6 @@ import {
   Mic,
   OctagonAlert,
   Package,
-  Phone,
   Siren,
   ThumbsDown,
   ThumbsUp,
@@ -24,6 +23,7 @@ import type { IssueCategory } from "@/db/schema";
 import type { DriverDictionary } from "@/i18n/driver-dictionary";
 import { cn } from "@/lib/utils";
 import { useAction } from "@/lib/use-action";
+import { openSafetyCheck } from "./safety-check";
 
 // The category decides who gets it (domain/incident/routing.ts): the truck
 // → Maintenance, the delivery → Dispatcher, police / medical → Ops Manager.
@@ -40,14 +40,15 @@ const CATEGORIES: { key: IssueCategory; icon: LucideIcon }[] = [
 ];
 const URGENT: IssueCategory[] = ["police", "medical", "accident"];
 
-type Step = "category" | "safety" | "details" | "continue" | "sent";
+type Step = "category" | "details" | "continue" | "sent";
 
-// Diagram D12: icon → (accident? safety first) → photo + voice (optional) →
-// "can you continue?" → sent. Built for a driver who may not read the UI
+// Diagram D12: icon → photo + voice (optional) → "can you continue?" → sent.
+// "Accident" is an emergency, not a report: it opens the same "Are you OK?"
+// screen as SOS (docs/ux/incidents.md, Flow 5). Built for a driver who may not read the UI
 // language well: icons carry the meaning, and nothing has to be typed.
-export function ReportFlow({ t, startWith }: { t: DriverDictionary; startWith?: IssueCategory }) {
-  const [step, setStep] = useState<Step>(startWith === "accident" ? "safety" : "category");
-  const [category, setCategory] = useState<IssueCategory | null>(startWith ?? null);
+export function ReportFlow({ t }: { t: DriverDictionary }) {
+  const [step, setStep] = useState<Step>("category");
+  const [category, setCategory] = useState<IssueCategory | null>(null);
   const [photo, setPhoto] = useState(false);
   const [voice, setVoice] = useState(false);
   const [recording, setRecording] = useState(false);
@@ -56,8 +57,9 @@ export function ReportFlow({ t, startWith }: { t: DriverDictionary; startWith?: 
   const recorder = useRef<MediaRecorder | null>(null);
 
   const pick = (c: IssueCategory) => {
+    if (c === "accident") return openSafetyCheck();
     setCategory(c);
-    setStep(c === "accident" ? "safety" : "details");
+    setStep("details");
   };
 
   // Hold-to-record. The audio stays on the phone in this demo; we record
@@ -116,22 +118,6 @@ export function ReportFlow({ t, startWith }: { t: DriverDictionary; startWith?: 
             </button>
           ))}
         </div>
-      </div>
-    );
-  }
-
-  if (step === "safety") {
-    return (
-      <div className="flex flex-col gap-4">
-        <h1 className="text-2xl font-semibold text-status-danger">{t.safeFirst}</h1>
-        <a href="tel:911" className="flex h-16 items-center justify-center gap-2 rounded-2xl bg-status-danger text-lg font-semibold text-white">
-          <Phone className="size-5" />
-          {t.call911}
-        </a>
-        <p className="rounded-xl bg-muted p-3 text-sm">{t.najm}</p>
-        <button onClick={() => setStep("details")} className="h-14 rounded-2xl border text-lg">
-          {t.report}
-        </button>
       </div>
     );
   }

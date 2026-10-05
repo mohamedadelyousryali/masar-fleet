@@ -472,6 +472,31 @@
       "notAssignable": "This person can't take incidents.",
       "onlyThem": "Only the assignee, the Operations Manager or the Admin can reassign it.",
       "nobody": "Nobody yet"
+    },
+    "emergency": {
+      "banner": "SOS · {driver} · {plate}",
+      "title": "Emergency",
+      "takeWithin": "Take it within {time}",
+      "overdue": "Not taken in 2 minutes: escalating",
+      "open": "Open",
+      "answer": {
+        "help": "Driver pressed: I need help",
+        "hurt": "Driver pressed: Someone is hurt",
+        "no_answer": "No answer in 60 seconds (counts as: I need help)"
+      },
+      "viaSms": "Came by SMS: the driver's phone had no internet.",
+      "callDriver": "Call the driver",
+      "noDriver": "No driver on this truck.",
+      "liveLocation": "Live location",
+      "near": "{km} km from {place}",
+      "updated": "Tracker: {ago}",
+      "phoneGps": "Phone GPS at the SOS: {lat}, {lng}",
+      "openMap": "Open in maps",
+      "step1": "Call the driver.",
+      "step2": "No answer? Call 911 (or 997 for an ambulance) yourself and read them this location.",
+      "never911": "Masar never calls 911 by itself.",
+      "najm": "Najm report number",
+      "najmPlaceholder": "If there was an accident (optional)"
     }
   },
   "events": {
@@ -497,7 +522,8 @@
       "renewal_started": "{actor} started renewing the {doc}",
       "document_renewed": "{actor} renewed the {doc}",
       "fuel_check_opened": "{actor} opened a fuel check",
-      "trips_to_dispatch": "{actor} sent {n} trips to Dispatch for cover"
+      "trips_to_dispatch": "{actor} sent {n} trips to Dispatch for cover",
+      "emergency_notified": "Ops Manager and Dispatcher notified together, live location attached"
     },
     "assigned": "{actor} assigned it to {name}",
     "escalatedTo": "Escalated to the {role}: no one picked it up in time",
@@ -728,7 +754,11 @@
     "steps": "Suggested path",
     "cutWasl": "Cut WASL signal on a truck",
     "cutWaslHint": "A Riyadh truck's tracker has been quiet for 2 h: an incident for the Ops Manager (from 15 min), and the truck is blocked from new trips, so the ones not started go back to dispatch.",
-    "restoreWasl": "Restore WASL signal"
+    "restoreWasl": "Restore WASL signal",
+    "hardImpact": "Hard impact on a truck",
+    "hardImpactHint": "Plays the tracker's hard-impact event (no real G-sensor feed). The driver's phone asks “Are you OK?”; no answer in 60 s opens a critical incident.",
+    "hardImpactSent": "{driver}'s phone ({plate}) now asks “Are you OK?”. Open the driver app as {driver}.",
+    "hardImpactNone": "No truck with a driver is available."
   },
   "overviewP3": {
     "activeIncidents": "Active incidents",

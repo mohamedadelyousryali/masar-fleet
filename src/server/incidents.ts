@@ -4,11 +4,12 @@ import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { decideGrouping } from "@/domain/incident/grouping";
 import { ACTIVE_STATUSES, canTransition, validOutcome, type CloseOutcome } from "@/domain/incident/lifecycle";
-import { SLA_MINUTES, maxSeverity, routeAlert, type AlertContext } from "@/domain/incident/routing";
+import { maxSeverity, routeAlert, slaMinutesFor, type AlertContext } from "@/domain/incident/routing";
 import { soleMember } from "@/domain/incident/audience";
 import { LEVEL, initialLevel, onSeverityUpgrade, type EscalationLevel } from "@/domain/incident/escalation";
 import { notifyIncident } from "./notifications";
 import { loadLadderPeople, notifyLevel, staffFor } from "./escalation";
+import { isEmergency } from "@/domain/incident/sos";
 
 export const newId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
 
@@ -116,7 +117,8 @@ export async function raiseAlert(input: {
         status: "open",
         ownerRole: route.owner,
         openedAt: at,
-        slaMinutes: SLA_MINUTES[severity],
+        // Emergencies must be taken within 2 minutes (sos.ts).
+        slaMinutes: slaMinutesFor(input.type, severity),
         escalationLevel: level,
         escalatedAt: level > LEVEL.holder ? at : null,
         scripted: input.scripted ?? false,
@@ -141,15 +143,18 @@ export async function raiseAlert(input: {
   if (incidentId) await addEvent(incidentId, "alert_attached", { alertId, type: input.type, ...(input.data ?? {}) }, {}, at);
   // A new incident goes to its team's queue, unless it went straight up the
   // ladder (critical / high after hours): then the on-call person is told.
-  if (decision.kind === "new" && incidentId && !escalateNow) await routeNewIncident(incidentId, route.owner, severity, at);
+  if (decision.kind === "new" && incidentId && !escalateNow) await routeNewIncident(incidentId, input.type, route.owner, severity, at);
   if (escalateNow) await notifyLevel(escalateNow.inc, escalateNow.level, "escalated", await loadLadderPeople(), branchId, at, "after_hours");
   return { alertId, incidentId, workOrderId };
 }
 
 // A new incident lands in its team's queue. A team of one gets it assigned
 // straight away (with the push); otherwise the whole team is told. Critical
-// incidents also reach everyone relevant, as a push.
-async function routeNewIncident(incidentId: string, team: s.Role, severity: s.Severity, at: Date) {
+// incidents also reach everyone relevant, as a push. An emergency (SOS, hard
+// impact) is never auto-assigned: the Ops Manager and the Dispatcher are
+// told together, and the first one to take it is the name the driver sees.
+async function routeNewIncident(incidentId: string, type: s.AlertType, team: s.Role, severity: s.Severity, at: Date) {
+  if (isEmergency(type)) return notifyIncident(incidentId, "sos", { at, body: "SOS: take it within 2 minutes" });
   const people = await db.select({ id: s.users.id, role: s.users.role, active: s.users.active }).from(s.users);
   const only = soleMember(team, people);
   if (only) await assignIncident(incidentId, only, {}, { auto: true, at });
