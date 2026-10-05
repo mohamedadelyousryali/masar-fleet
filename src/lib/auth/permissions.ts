@@ -9,8 +9,7 @@ export const MODULES = [
   "overview",
   "map",
   "incidents",
-  "dispatch",
-  "trips",
+  "shipments", // Dispatch and Trips merged (docs/ux/shipments.md)
   "messages",
   "vehicles",
   "drivers",
@@ -41,8 +40,7 @@ export const PERMISSIONS: Record<Role, Partial<Record<Module, Access>>> = {
   dispatcher: {
     map: "act",
     incidents: "act",
-    dispatch: "act",
-    trips: "act",
+    shipments: "act",
     messages: "act",
     vehicles: "view",
     drivers: "view",
@@ -72,7 +70,7 @@ export const canAct = (role: Role, module: Module) => accessTo(role, module) ===
 
 // Open work a person can hold, and the module a role must be able to act on
 // to take it over (Users → change role / deactivate → hand-over).
-export const WORK_MODULE = { incidents: "incidents", workOrders: "maintenance", trips: "trips" } as const satisfies Record<string, Module>;
+export const WORK_MODULE = { incidents: "incidents", workOrders: "maintenance", trips: "shipments" } as const satisfies Record<string, Module>;
 export type WorkKind = keyof typeof WORK_MODULE;
 export const WORK_KINDS = Object.keys(WORK_MODULE) as WorkKind[];
 export const canHoldWork = (role: Role, kind: WorkKind) => canAct(role, WORK_MODULE[kind]);

@@ -7,11 +7,8 @@ import { ACTIVE_STATUSES, minutesToResolve } from "@/domain/incident/lifecycle";
 import { severityRank } from "@/domain/incident/routing";
 import type { NextStepInput } from "@/domain/incident/next-step";
 import { checkTransaction, metresBetween, suggestVerdict } from "@/domain/fuel/anomaly";
-import { suggestFor, type Candidate } from "@/domain/dispatch/suggest";
 import { riyadhDayStart } from "@/domain/dispatch/day-plan";
-import { bestInsertion, DAY_END_H, timeRoute } from "@/domain/dispatch/route";
-import { DESTINATIONS } from "@/simulator/places";
-import { listLiveVehicles } from "./fleet";
+import { DEPOTS, DESTINATIONS } from "@/simulator/places";
 import { blockingCount, complianceSnapshot } from "./compliance";
 import { getThresholds } from "@/server/settings";
 
@@ -28,8 +25,9 @@ const vehicleCols = {
   capacityKg: s.vehicles.capacityKg,
 };
 
+// Any place a shipment can start or end at: a depot or a destination.
 export const placeById = (id: string) =>
-  Object.values(DESTINATIONS).flat().find((p) => p.id === id) ?? null;
+  [...Object.values(DEPOTS), ...Object.values(DESTINATIONS).flat()].find((p) => p.id === id) ?? null;
 
 // ---------- incidents ----------
 
@@ -261,143 +259,6 @@ export async function listWorkshops(branchId?: string) {
   return branchId ? rows.filter((w) => w.branchId === branchId) : rows;
 }
 
-// ---------- dispatch ----------
-
-const OPEN_STOP: s.Trip["status"][] = ["assigned", "in_progress"];
-const routeOrder = (a: s.Trip, b: s.Trip) =>
-  (a.plannedAt ?? a.windowStart).getTime() - (b.plannedAt ?? b.windowStart).getTime();
-const pointOf = (destinationId: string) => {
-  const p = placeById(destinationId);
-  return p ? { lat: p.lat, lng: p.lng } : null;
-};
-
-// Every vehicle as a route that might take one more stop: where it is now,
-// what it still has to deliver today (in route order) and whether it may
-// take work at all. Shared by the Dispatch page and the assign action.
-async function routeCandidates(now: Date) {
-  const dayStart = riyadhDayStart(now);
-  const [trips, live, drivers, compliance] = await Promise.all([
-    db.select().from(s.trips).where(gte(s.trips.windowEnd, dayStart)),
-    listLiveVehicles(now.getTime()),
-    db.select().from(s.drivers),
-    complianceSnapshot(now),
-  ]);
-  // Block rules (P5): the same reasons the server checks when assigning.
-  const blockReasons = (vehicleId: string) => {
-    const row = compliance.vehicles.find((r) => r.vehicle.id === vehicleId);
-    return row ? [...row.reasons, ...row.driverReasons] : [];
-  };
-  const wentDown = new Set(trips.filter((t) => t.needsReassignment && t.status === "planned").map((t) => t.previousVehicleId));
-  const candidates: (Candidate & { vehicle: (typeof live)[number] })[] = live
-    .filter((v) => v.driver)
-    .map((v) => {
-      const stops = trips.filter((t) => t.vehicleId === v.id && OPEN_STOP.includes(t.status)).sort(routeOrder);
-      const driver = drivers.find((d) => d.id === v.driver!.id);
-      return {
-        vehicle: v,
-        vehicleId: v.id,
-        driverId: v.driver!.id,
-        branchId: v.branchId,
-        capacityKg: v.capacityKg,
-        loadKg: stops.reduce((sum, t) => sum + t.weightKg, 0),
-        // A vehicle whose stops were just taken off it (it went down) isn't
-        // offered either, even while its status still reads active.
-        available: v.status === "active" && driver?.status !== "on_leave" && !wentDown.has(v.id),
-        docsValid: blockReasons(v.id).length === 0,
-        origin: { lat: v.live.lat, lng: v.live.lng },
-        startAt: now,
-        stops: stops.flatMap((t) => {
-          const p = pointOf(t.destinationId);
-          return p ? [{ id: t.id, placeId: t.destinationId, ...p, windowStart: t.windowStart, windowEnd: t.windowEnd }] : [];
-        }),
-        firstIsUnderway: stops[0]?.status === "in_progress",
-      };
-    });
-  return { trips, candidates, dayEnd: new Date(dayStart.getTime() + DAY_END_H * 3_600_000) };
-}
-
-const suggestionsFor = (trip: s.Trip, ctx: Awaited<ReturnType<typeof routeCandidates>>) => {
-  const point = pointOf(trip.destinationId);
-  return point ? suggestFor({ ...trip, point }, ctx.candidates, ctx.dayEnd) : [];
-};
-
-// Where a vehicle's route would take this trip: used by the assign action
-// to give the new stop its place (planned arrival) in that route.
-export async function plannedArrivalFor(tripId: string, vehicleId: string, now = new Date()) {
-  const ctx = await routeCandidates(now);
-  const trip = ctx.trips.find((t) => t.id === tripId);
-  const c = ctx.candidates.find((x) => x.vehicleId === vehicleId);
-  const point = trip && pointOf(trip.destinationId);
-  if (!trip || !c || !point) return null;
-  const add = { id: trip.id, ...point, windowStart: trip.windowStart, windowEnd: trip.windowEnd };
-  // The dispatcher may overrule the suggestion; the stop then goes where it
-  // adds the least driving even if it can't make the window.
-  const ins =
-    bestInsertion(c.origin, c.startAt, c.stops, add, ctx.dayEnd, c.firstIsUnderway ? 1 : 0) ??
-    bestInsertion(c.origin, c.startAt, c.stops, { ...add, windowEnd: ctx.dayEnd }, new Date(ctx.dayEnd.getTime() + 86_400_000), c.firstIsUnderway ? 1 : 0);
-  return ins?.arrive ?? null;
-}
-
-export async function getDispatch(now = new Date()) {
-  const ctx = await routeCandidates(now);
-  const usable = ctx.candidates.filter((c) => c.available && c.docsValid);
-  const waiting = ctx.trips.filter((t) => t.status === "planned");
-  const incidentIds = [...new Set(waiting.map((t) => t.incidentId).filter((x): x is string => !!x))];
-  const fromIncidents = incidentIds.length
-    ? await db.select({ id: s.incidents.id, number: s.incidents.number }).from(s.incidents).where(inArray(s.incidents.id, incidentIds))
-    : [];
-  const vehicleById = (id: string | null) => ctx.candidates.find((c) => c.vehicleId === id)?.vehicle ?? null;
-  const allVehicles = await db.select(vehicleCols).from(s.vehicles);
-
-  // Urgent (its vehicle went down) first, then by when the customer expects it.
-  const list = waiting
-    .sort((a, b) => Number(b.needsReassignment) - Number(a.needsReassignment) || a.windowEnd.getTime() - b.windowEnd.getTime())
-    .map((t) => ({
-      ...t,
-      place: placeById(t.destinationId),
-      previousVehicle: allVehicles.find((v) => v.id === t.previousVehicleId) ?? null,
-      fromIncident: fromIncidents.find((i) => i.id === t.incidentId) ?? null,
-      suggestions: suggestionsFor(t, ctx).map((sg) => ({ ...sg, vehicle: vehicleById(sg.vehicleId)! })),
-      // Manual pick: only vehicles that may take work (blocked ones never show).
-      manual: usable
-        .filter((c) => c.branchId === t.branchId && c.vehicleId !== t.previousVehicleId)
-        .map((c) => ({ id: c.vehicleId, plateLetters: c.vehicle.plateLetters, plateNumber: c.vehicle.plateNumber, driver: c.vehicle.driver! })),
-    }));
-
-  // Free = may take work and its route leaves at least an hour before the day ends.
-  const free = usable
-    .map((c) => ({ c, finish: timeRoute(c.origin, c.startAt, c.stops).finish }))
-    .filter(({ finish }) => ctx.dayEnd.getTime() - finish.getTime() >= 60 * 60_000)
-    .map(({ c, finish }) => ({ ...c.vehicle, stopsLeft: c.stops.length, spareKg: c.capacityKg - c.loadKg, freeFrom: finish }));
-
-  const late = ctx.trips.filter((t) => ["planned", ...OPEN_STOP].includes(t.status) && t.windowEnd.getTime() < now.getTime());
-  return {
-    list,
-    counts: {
-      unassigned: list.filter((t) => !t.needsReassignment).length,
-      vehicleDown: list.filter((t) => t.needsReassignment).length,
-      free: free.length,
-      late: late.length,
-    },
-    free,
-  };
-}
-
-// A vehicle's route for today: its stops in order, with what's done.
-export async function vehicleRouteToday(vehicleId: string, now = new Date()) {
-  const rows = await db
-    .select()
-    .from(s.trips)
-    .where(and(eq(s.trips.vehicleId, vehicleId), gte(s.trips.windowEnd, riyadhDayStart(now))));
-  const stops = rows.filter((t) => t.status !== "cancelled").sort(routeOrder);
-  const next = stops.find((t) => t.status === "assigned");
-  return stops.map((t) => ({
-    ...t,
-    place: placeById(t.destinationId),
-    stage: t.status === "delivered" ? "delivered" : t.status === "in_progress" ? "on_the_way" : t.id === next?.id ? "next" : t.status === "failed" ? "failed" : "later",
-  })) as (s.Trip & { place: ReturnType<typeof placeById>; stage: "delivered" | "on_the_way" | "next" | "later" | "failed" })[];
-}
-
 // ---------- messages ----------
 
 export async function listThreads() {
@@ -447,7 +308,10 @@ async function loadDriverHome(driverId: string, now = new Date()) {
   ]);
   return {
     vehicle: vehicle ?? null,
-    trips: trips.map((t) => ({ ...t, place: placeById(t.destinationId) })),
+    // Cancelled or failed shipments left this driver's route.
+    trips: trips
+      .filter((t) => t.status !== "cancelled" && t.driverId === driverId)
+      .map((t) => ({ ...t, place: placeById(t.destinationId), pickup: t.pickupId ? placeById(t.pickupId) : null })),
     messages,
     pendingCard: messages.filter((m) => m.requiresAck && !m.acknowledgedAt).at(-1) ?? null,
     documents: docs,
@@ -466,20 +330,10 @@ export async function listDriversForLogin() {
 export async function sidebarCounts() {
   const [incidents, trips, wo, compliance] = await Promise.all([
     db.select({ id: s.incidents.id }).from(s.incidents).where(inArray(s.incidents.status, ACTIVE_STATUSES)),
-    db.select({ id: s.trips.id }).from(s.trips).where(and(eq(s.trips.needsReassignment, true), eq(s.trips.status, "planned"))),
+    // Shipments today that need a vehicle (Shipments → "Needs a vehicle").
+    db.select({ id: s.trips.id }).from(s.trips).where(and(eq(s.trips.status, "planned"), gte(s.trips.windowEnd, riyadhDayStart(new Date())))),
     db.select({ id: s.workOrders.id }).from(s.workOrders).where(or(eq(s.workOrders.status, "open"), eq(s.workOrders.status, "assigned"))),
     complianceSnapshot(),
   ]);
-  return { incidents: incidents.length, dispatch: trips.length, maintenance: wo.length, compliance: blockingCount(compliance) };
-}
-
-export async function tripsToday(now = new Date()) {
-  const rows = await db
-    .select({ trip: s.trips, vehicle: vehicleCols })
-    .from(s.trips)
-    .leftJoin(s.vehicles, eq(s.vehicles.id, s.trips.vehicleId))
-    .where(gt(s.trips.windowEnd, riyadhDayStart(now)))
-    .orderBy(s.trips.windowStart);
-  const drivers = await db.select().from(s.drivers);
-  return rows.map((r) => ({ ...r, place: placeById(r.trip.destinationId), driver: drivers.find((d) => d.id === r.trip.driverId) ?? null }));
+  return { incidents: incidents.length, shipments: trips.length, maintenance: wo.length, compliance: blockingCount(compliance) };
 }

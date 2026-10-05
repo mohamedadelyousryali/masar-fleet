@@ -16,7 +16,7 @@ export function param(p: Params, key: string): string {
 }
 
 // One comparable form for search text: Arabic-Indic digits to Latin,
-// lower case, no spaces or dashes ("TR-5219", "٩٧٢٩ ن ه ر" and "nhr9729" all match).
+// lower case, no spaces or dashes ("SH-5219", "٩٧٢٩ ن ه ر" and "nhr9729" all match).
 export function normalize(text: string): string {
   return text
     .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))

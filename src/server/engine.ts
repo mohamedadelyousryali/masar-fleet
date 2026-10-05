@@ -10,6 +10,7 @@ import { checkTransaction } from "@/domain/fuel/anomaly";
 import { ACTIVE_STATUSES } from "@/domain/incident/lifecycle";
 import { isOnTrip } from "@/domain/incident/silence";
 import { addEvent, closeIncident, raiseAlert } from "./incidents";
+import { releaseStops } from "./shipments";
 import { runEscalation } from "./escalation";
 import { maintenanceRules } from "./preventive";
 import { expireSafetyChecks } from "./sos";
@@ -208,12 +209,7 @@ export async function syncCompliance(now = new Date()) {
           .select({ id: s.trips.id })
           .from(s.trips)
           .where(and(eq(s.trips.vehicleId, v.id), eq(s.trips.status, "assigned"), gt(s.trips.windowEnd, now)));
-        if (affected.length) {
-          await db
-            .update(s.trips)
-            .set({ status: "planned", needsReassignment: true, previousVehicleId: v.id, vehicleId: null, driverId: null, plannedAt: null, incidentId })
-            .where(inArray(s.trips.id, affected.map((t) => t.id)));
-        }
+        await releaseStops(v.id, affected.map((t) => t.id), incidentId, "blocked", {}, now);
         if (incidentId) await addEvent(incidentId, "action", { action: "vehicle_blocked", tripsReleased: affected.length }, {}, now);
       }
     }

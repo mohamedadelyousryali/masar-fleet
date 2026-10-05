@@ -11,6 +11,8 @@ export type TemplateKey =
   | "go_to_workshop"
   | "trip_assigned"
   | "trip_removed"
+  | "shipment_changed"
+  | "shipment_cancelled"
   | "call_dispatcher"
   | "issue_received"
   | "send_fuel_receipt"
@@ -20,6 +22,8 @@ export const TEMPLATE_ICON: Record<TemplateKey, string> = {
   go_to_workshop: "wrench",
   trip_assigned: "package-plus",
   trip_removed: "package-minus",
+  shipment_changed: "pencil",
+  shipment_cancelled: "package-x",
   call_dispatcher: "phone",
   issue_received: "check",
   send_fuel_receipt: "receipt",
@@ -35,18 +39,32 @@ const T: Record<TemplateKey, Record<Language, string>> = {
     bn: "এখনই ওয়ার্কশপে যান: {workshop}",
   },
   trip_assigned: {
-    ar: "لديك رحلة جديدة: {trip} · {customer}",
-    en: "You have a new trip: {trip} · {customer}",
-    ur: "آپ کو نیا ٹرپ ملا ہے: {trip} · {customer}",
-    hi: "आपको नई ट्रिप मिली है: {trip} · {customer}",
-    bn: "আপনি একটি নতুন ট্রিপ পেয়েছেন: {trip} · {customer}",
+    ar: "لديك شحنة جديدة: {trip} · {customer}",
+    en: "You have a new shipment: {trip} · {customer}",
+    ur: "آپ کو نئی شپمنٹ ملی ہے: {trip} · {customer}",
+    hi: "आपको नई शिपमेंट मिली है: {trip} · {customer}",
+    bn: "আপনি একটি নতুন শিপমেন্ট পেয়েছেন: {trip} · {customer}",
   },
   trip_removed: {
-    ar: "تم نقل الرحلة {trip} إلى سائق آخر",
-    en: "Trip {trip} was moved to another driver",
-    ur: "ٹرپ {trip} کسی اور ڈرائیور کو دے دیا گیا ہے",
-    hi: "ट्रिप {trip} किसी दूसरे ड्राइवर को दे दी गई है",
-    bn: "ট্রিপ {trip} অন্য ড্রাইভারকে দেওয়া হয়েছে",
+    ar: "تم نقل الشحنة {trip} إلى سائق آخر",
+    en: "Shipment {trip} was moved to another driver",
+    ur: "شپمنٹ {trip} کسی اور ڈرائیور کو دے دی گئی ہے",
+    hi: "शिपमेंट {trip} किसी दूसरे ड्राइवर को दे दी गई है",
+    bn: "শিপমেন্ট {trip} অন্য ড্রাইভারকে দেওয়া হয়েছে",
+  },
+  shipment_changed: {
+    ar: "تغيّرت الشحنة {trip} · {customer}: راجع الوقت والعنوان ({place})",
+    en: "Shipment {trip} · {customer} changed: check the time and address ({place})",
+    ur: "شپمنٹ {trip} · {customer} بدل گئی ہے: وقت اور پتہ دیکھیں ({place})",
+    hi: "शिपमेंट {trip} · {customer} बदल गई है: समय और पता देखें ({place})",
+    bn: "শিপমেন্ট {trip} · {customer} বদলেছে: সময় ও ঠিকানা দেখুন ({place})",
+  },
+  shipment_cancelled: {
+    ar: "أُلغيت الشحنة {trip} · {customer}. لا تذهب إليها",
+    en: "Shipment {trip} · {customer} was cancelled. Don't go there",
+    ur: "شپمنٹ {trip} · {customer} منسوخ ہو گئی ہے۔ وہاں نہ جائیں",
+    hi: "शिपमेंट {trip} · {customer} रद्द हो गई है। वहाँ न जाएँ",
+    bn: "শিপমেন্ট {trip} · {customer} বাতিল হয়েছে। সেখানে যাবেন না",
   },
   call_dispatcher: {
     ar: "من فضلك اتصل بمنسق الرحلات",

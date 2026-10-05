@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
-  CalendarClock,
   Fuel,
   Gauge,
   House,
@@ -57,8 +56,7 @@ const NAV: { group: NavKey; items: NavItem[] }[] = [
   {
     group: "operate",
     items: [
-      { key: "dispatch", href: "dispatch", icon: CalendarClock },
-      { key: "trips", href: "trips", icon: Route },
+      { key: "shipments", href: "shipments", icon: Route },
       { key: "messages", href: "messages", icon: MessageSquare },
     ],
   },
@@ -111,7 +109,7 @@ export function OfficeSidebar({
   home: string;
   modules: Module[];
   // Open work per section: "what needs me" visible from anywhere.
-  counts: { incidents: number; dispatch: number; maintenance: number; compliance: number };
+  counts: { incidents: number; shipments: number; maintenance: number; compliance: number };
   onLogout: () => Promise<void>;
 }) {
   const pathname = usePathname();

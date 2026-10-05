@@ -20,7 +20,7 @@
   "roleHints": {
     "admin": "Cost, risk and fleet health; users and settings",
     "ops_manager": "What needs you today, across the fleet",
-    "dispatcher": "Trips waiting for a driver and a vehicle",
+    "dispatcher": "Shipments waiting for a vehicle and a driver",
     "maintenance": "Vehicles that are broken or due",
     "finance": "Spend by vehicle, fuel and maintenance"
   },
@@ -31,8 +31,7 @@
     "map": "Live map",
     "incidents": "Incidents",
     "operate": "Operate",
-    "dispatch": "Dispatch",
-    "trips": "Trips",
+    "shipments": "Shipments",
     "messages": "Messages",
     "fleet": "Fleet",
     "vehicles": "Vehicles",
@@ -196,7 +195,7 @@
     },
     "waslAllOk": "{n} vehicles transmitting normally",
     "waslSilent": "No data for {min} min",
-    "waslRule": "After 15 min without WASL data an incident opens; after {min} min the vehicle is blocked from new trips (a trip already on the road finishes).",
+    "waslRule": "After 15 min without WASL data an incident opens; after {min} min the vehicle is blocked from new shipments (a shipment already on the road finishes).",
     "tracker": "Expiry tracker",
     "windows": {
       "expired": "Expired",
@@ -236,7 +235,7 @@
       "date_not_future": "The new expiry date must be in the future."
     },
     "viewOnly": "View only: renewals are recorded by the operations manager or an admin.",
-    "vehicleBlocked": "Blocked: this vehicle can't be assigned trips",
+    "vehicleBlocked": "Blocked: this vehicle can't be given shipments",
     "vehicleWarn": "Compliance: act soon",
     "fixIt": "Fix in Compliance",
     "overviewTitle": "Compliance",
@@ -295,7 +294,7 @@
       "overview": "Overview",
       "documents": "Documents",
       "activity": "Activity",
-      "trips": "Trips",
+      "trips": "Route",
       "fuel": "Fuel",
       "maintenance": "Maintenance",
       "costs": "Costs"
@@ -315,7 +314,7 @@
     "expires": "Expires",
     "hijri": "Hijri",
     "docStatus": "Status",
-    "activityEmpty": "This vehicle isn't running trips, so there's no recent activity.",
+    "activityEmpty": "This vehicle isn't running shipments, so there's no recent activity.",
     "activityHint": "Last 6 hours, from the vehicle's tracker (simulated).",
     "back": "Vehicles",
     "daysLeft": "{days} days left",
@@ -366,7 +365,7 @@
     "note": "Add note",
     "notePlaceholder": "Write a note for the team…",
     "createWorkOrder": "Create work order",
-    "goDispatch": "Reassign trips",
+    "goDispatch": "Find vehicles for the shipments",
     "messageDriver": "Message driver",
     "mttr": "Time to resolve: {min} min",
     "resolvedAuto": "Cleared automatically (condition ended)",
@@ -378,7 +377,7 @@
       "compliance_cleared": "Resolved: the vehicle is compliant again"
     },
     "workOrders": "Work orders",
-    "trips": "Trips affected",
+    "trips": "Shipments affected",
     "messages": "Messages to driver",
     "issues": "Driver reports",
     "noLinked": "Nothing linked yet.",
@@ -421,14 +420,14 @@
         "vehicle_fault": "The driver reported a problem: {category}.",
         "mechanical_verdict": "The fuel check found a mechanical cause.",
         "fuel_anomaly": "Fuel use doesn't match this truck's normal. Check the fill-up.",
-        "trips_need_cover": "The truck can't go on and has {n} trips ahead.",
+        "trips_need_cover": "The truck can't go on and has {n} shipments ahead.",
         "signal_lost": "No signal from the truck. Check with the driver.",
         "check_with_driver": "Check with the driver what happened."
       },
       "action": {
         "work_order": "Open a work order",
         "fuel_check": "Open a fuel check",
-        "trip_cover": "Send the trips to Dispatch for cover",
+        "trip_cover": "Send the shipments back to find another vehicle",
         "contact_driver": "Contact the driver"
       }
     },
@@ -448,7 +447,7 @@
     "targets": {
       "work_order": "Work order",
       "fuel_check": "Fuel check",
-      "trip_cover": "Trip cover (Dispatch)"
+      "trip_cover": "Shipment cover (Shipments)"
     },
     "escalatedTo": "Escalated to the {role}",
     "slaOffice": "{min} office min left",
@@ -512,17 +511,17 @@
     "action": {
       "work_order_created": "{actor} created a work order",
       "driver_sent_to_workshop": "Driver sent to the workshop",
-      "vehicle_checked_in": "Vehicle checked in at the workshop; {n} trips released to dispatch",
+      "vehicle_checked_in": "Vehicle checked in at the workshop; {n} shipments need a vehicle again",
       "work_order_closed": "Repair completed, work order closed",
-      "trip_reassigned": "{actor} reassigned TR-{trip}",
+      "trip_reassigned": "{actor} put SH-{trip} on another vehicle",
       "fuel_verdict": "{actor} decided: {verdict}",
       "handed_to": "Handed to the {role}",
       "issue_reported": "Driver reported: {category}",
-      "vehicle_blocked": "Vehicle blocked; {n} trips released to dispatch",
+      "vehicle_blocked": "Vehicle blocked; {n} shipments need a vehicle again",
       "renewal_started": "{actor} started renewing the {doc}",
       "document_renewed": "{actor} renewed the {doc}",
       "fuel_check_opened": "{actor} opened a fuel check",
-      "trips_to_dispatch": "{actor} sent {n} trips to Dispatch for cover",
+      "trips_to_dispatch": "{actor} sent {n} shipments back to find another vehicle",
       "emergency_notified": "Ops Manager and Dispatcher notified together, live location attached"
     },
     "assigned": "{actor} assigned it to {name}",
@@ -629,7 +628,7 @@
     "create": "Create work order",
     "fromIncident": "From incident {n}",
     "flow": "Open → Assigned → In progress → Completed → Closed",
-    "vehicleDown": "The vehicle is off the road while this is in progress. Its remaining trips went back to dispatch.",
+    "vehicleDown": "The vehicle is off the road while this is in progress. Its remaining shipments need a vehicle again.",
     "internal": "Internal",
     "external": "External",
     "reportedBy": "Reported by {name}",
@@ -637,10 +636,10 @@
     "voice": "Voice note",
     "canContinue": "Can continue",
     "cannotContinue": "Can't continue",
-    "released": "{n} trips from this vehicle went back to dispatch.",
+    "released": "{n} shipments from this vehicle need a vehicle again.",
     "releasedWaiting": "{n} still need a vehicle.",
     "releasedDone": "All of them have a new vehicle.",
-    "openDispatch": "Open dispatch"
+    "openDispatch": "Open Shipments"
   },
   "woStatus": {
     "open": "Open",
@@ -662,30 +661,63 @@
     "police": "Police",
     "medical": "Medical"
   },
-  "dispatch": {
-    "title": "Dispatch",
-    "subtitle": "Every shipment today has a vehicle and driver. The morning plan is made automatically; what falls out of it lands here.",
-    "summary": {
-      "unassigned": "Shipments without a vehicle",
-      "vehicleDown": "Shipments whose vehicle went down",
-      "free": "Free vehicles",
-      "late": "Late shipments"
+  "shipments": {
+    "title": "Shipments",
+    "subtitle": "Every shipment today has a vehicle and driver. The morning plan is made automatically; what falls out of it needs you.",
+    "new": "New shipment",
+    "progress": {
+      "today": "Today",
+      "delivered": "delivered",
+      "on_the_way": "on the way",
+      "not_started": "not started",
+      "late": "late",
+      "of": "of {n} shipments"
     },
-    "waiting": "Waiting shipments",
-    "showAll": "Show all",
-    "wasOn": "Vehicle went down: was on",
-    "reason": "Vehicle went to the workshop",
-    "reasonBlocked": "Vehicle blocked (compliance)",
+    "needsYou": "Needs you",
+    "noVehicle": "without a vehicle",
+    "vehicleDown": "whose vehicle went down",
+    "free": "free vehicles",
+    "chips": {
+      "needs": "Needs a vehicle",
+      "late": "Late",
+      "on_the_way": "On the way",
+      "not_started": "Not started",
+      "delivered": "Delivered",
+      "all": "All"
+    },
+    "view": {
+      "list": "Shipments",
+      "vehicle": "By vehicle"
+    },
+    "searchHint": "Number, customer or customer ref",
+    "filters": {
+      "day": "Day",
+      "today": "Today",
+      "branch": "Branch",
+      "vehicle": "Vehicle"
+    },
+    "why": {
+      "new": "New",
+      "vehicle_down": "Vehicle went down",
+      "delivery_failed": "Delivery failed"
+    },
+    "stopOf": "Stop {x} of {y}",
+    "eta": "ETA {time}",
+    "deliveredAt": "Delivered {time}",
+    "noVehicleGroup": "No vehicle yet",
+    "groupMeta": "{n} stops · {d} delivered",
+    "wasOn": "Was on",
     "assign": "Assign",
     "otherOptions": "Other options",
     "none": "Every shipment has a vehicle",
-    "noSuggestion": "No route can take it in its window. Pick a vehicle below.",
+    "noSuggestion": "No route can take it in its window. Pick a vehicle under Other options.",
     "reasons": {
-      "after_stop": "On the way to {place} at {time}",
-      "goes_first": "Can be there at {time}",
-      "arrive": "There by {time}",
-      "spare": "{kg} kg spare",
-      "extra_km": "+{km} km driving"
+      "pickup_first": "Picks up at {pickup} at {time}",
+      "pickup_after": "Picks up at {pickup} after {after} at {time}",
+      "pickup_back": "Picks up at {pickup} on its way back at {time}",
+      "drop": "then {place} by {time}",
+      "extra_km": "+{km} km",
+      "spare": "{kg} kg spare"
     },
     "weight": "{kg} kg",
     "freeTitle": "Free vehicles",
@@ -700,7 +732,8 @@
     "errors": {
       "not_available": "The vehicle isn't available.",
       "over_capacity": "The load is over the vehicle's capacity.",
-      "no_driver": "The vehicle has no driver."
+      "no_driver": "The vehicle has no driver.",
+      "not_open": "This shipment has already left or is finished."
     },
     "route": {
       "title": "Route today",
@@ -713,30 +746,110 @@
         "later": "Later",
         "failed": "Failed"
       }
+    },
+    "detail": {
+      "back": "All shipments",
+      "details": "Details",
+      "from": "From",
+      "to": "To",
+      "window": "Delivery window",
+      "weight": "Weight",
+      "cargo": "Cargo",
+      "recipient": "Recipient",
+      "customerRef": "Customer ref",
+      "addressNote": "Address note",
+      "branch": "Branch",
+      "status": "Status",
+      "vehicleDriver": "Vehicle and driver",
+      "openRoute": "See this vehicle's route",
+      "noVehicle": "No vehicle yet",
+      "suggested": "Best route for it",
+      "driverReports": "What the driver reported",
+      "noReports": "Nothing reported.",
+      "history": "History",
+      "inPlan": "In the morning plan (made by the system)",
+      "changeVehicle": "Change vehicle",
+      "edit": "Edit",
+      "cancel": "Cancel shipment",
+      "cancelReason": "Why is it cancelled?",
+      "cancelHint": "The shipment stays in the list as cancelled; it is never deleted. Its driver is told.",
+      "keep": "Keep it",
+      "cancelled": "Cancelled: {reason}",
+      "save": "Save changes",
+      "saved": "Shipment updated",
+      "editHint": "If it already has a driver, they get a change card.",
+      "incident": "From incident {n}",
+      "finished": "This shipment is finished; nothing to change.",
+      "notToday": "Suggestions and changes of vehicle are only for today's shipments.",
+      "system": "System",
+      "none": "—"
+    },
+    "events": {
+      "created": "{actor} created it",
+      "assigned": "{actor} put it on {plate}",
+      "vehicle_changed": "{actor} moved it to {plate}",
+      "edited": "{actor} changed the {fields}",
+      "cancelled": "{actor} cancelled it: {reason}",
+      "vehicle_down": "Its vehicle {plate} went down ({reason}): it needs a vehicle again",
+      "started": "{actor} set off",
+      "delivered": "{actor} delivered it",
+      "delivery_failed": "{actor} couldn't deliver: {reason}"
+    },
+    "fieldNames": {
+      "time": "time",
+      "address": "address",
+      "cargo": "cargo",
+      "contact": "contact"
+    },
+    "downReason": {
+      "workshop": "workshop",
+      "blocked": "blocked",
+      "incident": "incident"
+    },
+    "failReasons": {
+      "customer_closed": "Customer was closed",
+      "refused": "Customer refused it",
+      "wrong_address": "Wrong address",
+      "no_access": "Couldn't reach the place"
+    },
+    "form": {
+      "title": "New shipment",
+      "subtitle": "It appears under Needs a vehicle with suggested routes.",
+      "customer": "Customer",
+      "customerRef": "Customer ref / waybill",
+      "customerRefHint": "Optional: the customer's own order or waybill number.",
+      "branch": "Branch",
+      "pickup": "Pickup",
+      "depot": "{name} (depot)",
+      "destination": "Drop-off",
+      "addressNote": "Address note",
+      "day": "Day",
+      "from": "Window from",
+      "to": "Window to",
+      "weight": "Weight (kg)",
+      "cargo": "Cargo",
+      "recipientName": "Recipient name",
+      "recipientPhone": "Recipient phone",
+      "create": "Create shipment",
+      "created": "Shipment created",
+      "cancel": "Cancel",
+      "errors": {
+        "customer": "Enter the customer.",
+        "place": "Pick a pickup and a different drop-off in this branch.",
+        "window": "The window must end after it starts.",
+        "weight": "Enter a weight in kg.",
+        "phone": "Enter a Saudi mobile number, for example 05x xxx xxxx.",
+        "not_open": "This shipment can't be changed any more."
+      }
     }
   },
   "tripStatus": {
-    "planned": "Planned",
-    "assigned": "Assigned",
+    "planned": "Needs a vehicle",
+    "assigned": "Not started",
     "in_progress": "On the way",
     "delivered": "Delivered",
     "failed": "Failed",
     "cancelled": "Cancelled"
-  },
-  "trips": {
-    "title": "Trips",
-    "subtitle": "Every order for today, across branches.",
-    "trip": "Trip",
-    "destination": "Destination",
-    "vehicle": "Vehicle",
-    "driver": "Driver",
-    "window": "Window",
-    "status": "Status",
-    "pod": "Proof of delivery",
-    "unassigned": "Unassigned",
-    "searchHint": "Trip no., customer, plate or driver",
-    "branch": "Branch",
-    "late": "Late"
   },
   "messages": {
     "title": "Messages",
@@ -755,12 +868,14 @@
   },
   "templates": {
     "go_to_workshop": "Go to workshop",
-    "trip_assigned": "New trip",
-    "trip_removed": "Trip moved",
+    "trip_assigned": "New shipment",
+    "trip_removed": "Shipment moved",
     "call_dispatcher": "Call dispatcher",
     "issue_received": "Report received",
     "send_fuel_receipt": "Send fuel receipt",
-    "take_break": "Take a break"
+    "take_break": "Take a break",
+    "shipment_changed": "Shipment changed",
+    "shipment_cancelled": "Shipment cancelled"
   },
   "demo": {
     "title": "Demo controls",
@@ -772,7 +887,7 @@
     "openDriver": "Open driver app",
     "steps": "Suggested path",
     "cutWasl": "Cut WASL signal on a truck",
-    "cutWaslHint": "A Riyadh truck's tracker has been quiet for 2 h: an incident for the Ops Manager (from 15 min), and the truck is blocked from new trips, so the ones not started go back to dispatch.",
+    "cutWaslHint": "A Riyadh truck's tracker has been quiet for 2 h: an incident for the Ops Manager (from 15 min), and the truck is blocked from new shipments, so the ones not started need a vehicle again.",
     "restoreWasl": "Restore WASL signal",
     "hardImpact": "Hard impact on a truck",
     "hardImpactHint": "Plays the tracker's hard-impact event (no real G-sensor feed). The driver's phone asks “Are you OK?”; no answer in 60 s opens a critical incident.",
@@ -913,7 +1028,7 @@
       "work": {
         "incidents": "Incidents assigned: {n}",
         "workOrders": "Open work orders: {n}",
-        "trips": "Trips not finished: {n}"
+        "trips": "Shipments not finished: {n}"
       },
       "history": "Changes",
       "historyEmpty": "No changes recorded yet.",
@@ -943,7 +1058,7 @@
       "notes": {
         "admin": "The only role that manages users and workspace settings.",
         "ops_manager": "Covers anyone who is absent and is the next step when an incident escalates.",
-        "dispatcher": "Assigns trips and handles delivery problems.",
+        "dispatcher": "Makes sure every shipment has a vehicle and handles delivery problems.",
         "maintenance": "In Compliance, sees only the vehicle inspection (Fahas).",
         "finance": "Sees fuel and maintenance costs; gives no fuel verdict."
       }
@@ -1081,7 +1196,7 @@
       }
     },
     "branches": {
-      "desc": "Where the fleet works from. A new branch appears in the Dispatch and Vehicles filters and in the invite form.",
+      "desc": "Where the fleet works from. A new branch appears in the Shipments and Vehicles filters and in the invite form.",
       "name": "Branch",
       "city": "City",
       "vehicles": "Vehicles",

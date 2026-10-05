@@ -81,7 +81,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
               {fill(tm.released, { n: formatNumber(wo.releasedTrips.total, locale) })}{" "}
               {wo.releasedTrips.waiting > 0 ? fill(tm.releasedWaiting, { n: formatNumber(wo.releasedTrips.waiting, locale) }) : tm.releasedDone}
             </p>
-            <Link href={`/${locale}/dispatch`} className="ms-auto inline-flex items-center gap-1 font-medium underline-offset-4 hover:underline">
+            <Link href={`/${locale}/shipments?f=needs&why=vehicle_down`} className="ms-auto inline-flex items-center gap-1 font-medium underline-offset-4 hover:underline">
               {tm.openDispatch}
               <ArrowLeft className="size-4 ltr:rotate-180" />
             </Link>

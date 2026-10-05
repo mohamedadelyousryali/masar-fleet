@@ -50,7 +50,14 @@ export type PlannedTrip = {
   deliveredAt: Date | null;
   podPhoto: boolean;
   plannedAt: Date | null; // planned arrival; a vehicle's route is its stops in this order
+  pickupId: string | null; // null = the branch depot
+  customerRef: string | null;
+  recipientPhone: string | null;
 };
+
+// The customer's own reference (purchase order) and a recipient's mobile.
+const refFor = (h: number) => `PO-${10000 + (h % 90000)}`;
+const phoneFor = (h: number) => `05${String(10000000 + (h % 89999999)).padStart(8, "0")}`;
 
 function hash(s: string) {
   let h = 2166136261;
@@ -115,6 +122,9 @@ export function buildDayPlan(vehicles: PlanVehicle[], now: Date): PlannedTrip[] 
         deliveredAt: status === "delivered" ? new Date(eta.arrive.getTime() + (SERVICE_MIN - 10) * 60_000) : null,
         podPhoto: status === "delivered",
         plannedAt: eta.arrive,
+        pickupId: null,
+        customerRef: refFor(h),
+        recipientPhone: phoneFor(h),
       });
       prevDepart = eta.depart;
     });
@@ -145,6 +155,10 @@ export function buildDayPlan(vehicles: PlanVehicle[], now: Date): PlannedTrip[] 
       deliveredAt: null,
       podPhoto: false,
       plannedAt: null,
+      // One order is collected from a customer site, not the depot.
+      pickupId: i === 1 ? dests[(h + 3) % dests.length].id : null,
+      customerRef: i % 2 === 0 ? refFor(h) : null,
+      recipientPhone: phoneFor(h),
     });
   });
   return trips;

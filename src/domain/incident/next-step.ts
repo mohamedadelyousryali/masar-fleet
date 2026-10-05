@@ -13,7 +13,7 @@ export type HandOffTarget = (typeof HAND_OFF_TARGETS)[number];
 export const HAND_OFF_MODULE: Record<HandOffTarget, Module> = {
   work_order: "maintenance",
   fuel_check: "fuel",
-  trip_cover: "dispatch",
+  trip_cover: "shipments",
 };
 
 // Why the system suggests it, shown as one line above the button.

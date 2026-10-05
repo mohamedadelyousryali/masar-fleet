@@ -485,7 +485,7 @@ export const tripStatusEnum = pgEnum("trip_status", [
 
 export const trips = pgTable("trips", {
   id: text("id").primaryKey(),
-  number: serial("number").notNull(), // shown as TR-5001
+  number: serial("number").notNull(), // shown as SH-5001
   branchId: text("branch_id").notNull().references(() => branches.id),
   customerAr: text("customer_ar").notNull(),
   customerEn: text("customer_en").notNull(),
@@ -504,6 +504,21 @@ export const trips = pgTable("trips", {
   startedAt: timestamp("started_at", { withTimezone: true }),
   deliveredAt: timestamp("delivered_at", { withTimezone: true }),
   podPhoto: boolean("pod_photo").notNull().default(false),
+  // Shipment details (docs/ux/shipments.md). The table keeps its old name
+  // "trips"; in the UI every row is a shipment (SH-####).
+  pickupId: text("pickup_id"), // simulator/places.ts; null = the branch depot
+  customerRef: text("customer_ref"), // the customer's own reference / waybill
+  cargo: text("cargo"),
+  recipientName: text("recipient_name"),
+  recipientPhone: text("recipient_phone"),
+  addressNote: text("address_note"),
+  cancelReason: text("cancel_reason"),
+  // Last failed delivery attempt (driver's reason); the shipment goes back to
+  // "Needs a vehicle" with a "delivery failed" badge.
+  failReason: text("fail_reason"),
+  // Planned pickup, when the vehicle still has to collect it (a shipment
+  // added after the vehicle left). Null = loaded before the route started.
+  pickupPlannedAt: timestamp("pickup_planned_at", { withTimezone: true }),
   // Planned arrival at this stop. A vehicle's route for the day is its trips
   // in this order (null while the trip has no vehicle).
   plannedAt: timestamp("planned_at", { withTimezone: true }),
@@ -552,7 +567,20 @@ export type Issue = typeof issues.$inferSelect;
 export type IssueCategory = (typeof issueCategoryEnum.enumValues)[number];
 export type WorkOrder = typeof workOrders.$inferSelect;
 export type WorkOrderStatus = (typeof workOrderStatusEnum.enumValues)[number];
+// A shipment's history: created, assigned, edited, cancelled, delivery
+// failed... shown as a timeline on the shipment page.
+export const shipmentEvents = pgTable("shipment_events", {
+  id: text("id").primaryKey(),
+  tripId: text("trip_id").notNull().references(() => trips.id, { onDelete: "cascade" }),
+  at: timestamp("at", { withTimezone: true }).notNull(),
+  kind: text("kind").notNull(),
+  data: jsonb("data").$type<Record<string, string | number | null>>().notNull().default({}),
+  userId: text("user_id").references(() => users.id),
+  driverId: text("driver_id").references(() => drivers.id),
+}, (t) => [index("shipment_events_trip_idx").on(t.tripId)]).enableRLS();
+
 export type Trip = typeof trips.$inferSelect;
+export type ShipmentEvent = typeof shipmentEvents.$inferSelect;
 export type TripStatus = (typeof tripStatusEnum.enumValues)[number];
 export type Message = typeof messages.$inferSelect;
 export type Notification = typeof notifications.$inferSelect;

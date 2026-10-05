@@ -262,11 +262,20 @@ export function buildHistory(base: Base, now: Date = new Date()) {
           podPhoto: !failed,
           plannedAt: new Date(windowStart + 60 * MIN),
           ownerUserId: null,
+          pickupId: null,
+          customerRef: null,
+          cargo: null,
+          recipientName: null,
+          recipientPhone: null,
+          addressNote: null,
+          cancelReason: null,
+          failReason: failed ? "customer_closed" : null,
+          pickupPlannedAt: null,
         });
       }
     }
   }
-  // TR numbers count up to today's plan (which starts at TR-5001).
+  // SH numbers count up to today's plan (which starts at SH-5001).
   if (trips.length >= 5000) throw new Error("Too many history trips for TR numbers below 5001");
   const numberedTrips: s.Trip[] = trips.map((x, i) => ({ ...x, number: 5001 - trips.length + i }));
 

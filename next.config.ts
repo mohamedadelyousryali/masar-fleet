@@ -9,6 +9,14 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/*": ["./src/db/migrations/**/*"],
   },
+  // Dispatch and Trips merged into Shipments (docs/ux/shipments.md). Old
+  // links and bookmarks still land on the right view.
+  async redirects() {
+    return [
+      { source: "/:lang(ar|en)/dispatch", destination: "/:lang/shipments?f=needs", permanent: false },
+      { source: "/:lang(ar|en)/trips", destination: "/:lang/shipments?f=all", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;
