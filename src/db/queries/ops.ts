@@ -60,7 +60,7 @@ export async function countActiveIncidents() {
 export async function incidentMetrics(now = new Date()) {
   const since = new Date(now.getTime() - 7 * 86_400_000);
   const rows = await db.select().from(s.incidents).where(gte(s.incidents.openedAt, since));
-  const resolved = rows.map((r) => minutesToResolve(r.openedAt, r.resolvedAt)).filter((x): x is number => x !== null);
+  const resolved = rows.map((r) => minutesToResolve(r.openedAt, r.closedAt)).filter((x): x is number => x !== null);
   const alerts = await db.select({ id: s.alerts.id }).from(s.alerts).where(gte(s.alerts.firedAt, since));
   return {
     mttrMinutes: resolved.length ? Math.round(resolved.reduce((a, b) => a + b, 0) / resolved.length) : null,

@@ -1,16 +1,14 @@
-// Incident lifecycle (diagram D7). The ONLY place that says which status
-// can follow which. The UI reads it to decide which buttons to show; the
-// server refuses any transition not listed here.
-import type { IncidentStatus } from "@/db/schema";
+// Incident lifecycle (docs/ux/incidents.md). The ONLY place that says which
+// status can follow which: open (nobody on it) → assigned (one named person)
+// → closed (with an outcome). Reassigning keeps it assigned. Closed is final:
+// a problem that comes back opens a new incident. The UI reads this to decide
+// which buttons to show; the server refuses anything not listed here.
+import type { CloseKind, CloseReason, IncidentStatus } from "@/db/schema";
 
 export const incidentTransitions: Record<IncidentStatus, IncidentStatus[]> = {
-  open: ["acknowledged", "escalated", "dismissed"],
-  escalated: ["acknowledged", "dismissed"],
-  acknowledged: ["in_progress", "resolved", "dismissed"],
-  in_progress: ["resolved"],
-  resolved: ["closed", "in_progress"], // "problem came back" reopens it
+  open: ["assigned", "closed"],
+  assigned: ["assigned", "closed"],
   closed: [],
-  dismissed: [],
 };
 
 export function canTransition(from: IncidentStatus, to: IncidentStatus) {
@@ -18,13 +16,30 @@ export function canTransition(from: IncidentStatus, to: IncidentStatus) {
 }
 
 // Still needs someone: shown in "Needs attention" and counted in the badge.
-export const ACTIVE_STATUSES: IncidentStatus[] = ["open", "escalated", "acknowledged", "in_progress"];
+export const ACTIVE_STATUSES: IncidentStatus[] = ["open", "assigned"];
 
 export function isActive(status: IncidentStatus) {
   return ACTIVE_STATUSES.includes(status);
 }
 
-// Mean time to resolve (the North Star metric): detection → resolved.
-export function minutesToResolve(openedAt: Date, resolvedAt: Date | null) {
-  return resolvedAt ? Math.round((resolvedAt.getTime() - openedAt.getTime()) / 60_000) : null;
+// How an incident ends. Each kind says what it needs: "nothing needed" takes
+// a reason from the fixed list, a quick fix takes a note.
+export type CloseOutcome =
+  | { kind: "no_action"; reason: CloseReason; note?: string }
+  | { kind: "quick_fix"; note: string }
+  | { kind: "hand_off"; note?: string }
+  | { kind: "auto_cleared"; note: string };
+
+export const CLOSE_REASONS: CloseReason[] = ["data_error", "already_fixed", "duplicate", "pressed_by_mistake"];
+
+export function validOutcome(o: { kind: CloseKind; reason?: CloseReason | null; note?: string | null }) {
+  if (o.kind === "no_action") return !!o.reason && CLOSE_REASONS.includes(o.reason);
+  if (o.kind === "quick_fix" || o.kind === "auto_cleared") return !!o.note?.trim();
+  return true;
+}
+
+// Mean time to resolve (the North Star metric): first alert → closed.
+// Always from openedAt, never from assignedAt, so reassigning hides nothing.
+export function minutesToResolve(openedAt: Date, closedAt: Date | null) {
+  return closedAt ? Math.round((closedAt.getTime() - openedAt.getTime()) / 60_000) : null;
 }

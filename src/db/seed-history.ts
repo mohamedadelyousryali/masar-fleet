@@ -9,7 +9,7 @@
 // get caught, fewer vehicles break down, incidents get resolved faster and
 // more deliveries arrive on time. Reports should be able to show that.
 import type * as s from "./schema";
-import type { buildSeed } from "./seed-data";
+import { HISTORY_OUTCOME, closedEventData, type buildSeed } from "./seed-data";
 import { consumptionL100, TYPE_BASELINE_L100 } from "../domain/fuel/anomaly";
 import { riyadhDayKey, riyadhDayStart, WINDOWS_H } from "../domain/dispatch/day-plan";
 import { ALERT_DEFAULTS, SLA_MINUTES } from "../domain/incident/routing";
@@ -270,7 +270,6 @@ export function buildHistory(base: Base, now: Date = new Date()) {
   };
   const TYPES: [s.AlertType, number, number][] = [
     // type, share, how long it usually takes to fix (× the week's typical MTTR)
-    ["idle_too_long", 0.35, 0.35],
     ["tracker_offline", 0.2, 1],
     ["fuel_anomaly", 0.18, 1.1],
     ["fault_code", 0.15, 1.9],
@@ -288,7 +287,7 @@ export function buildHistory(base: Base, now: Date = new Date()) {
     for (let i = 0; i < count; i++) {
       const [type, , factor] = pickWeighted(TYPES, (x) => x[1]);
       const vehicle =
-        type === "idle_too_long" || type === "fuel_anomaly" || type === "driver_issue"
+        type === "fuel_anomaly" || type === "driver_issue"
           ? pickWeighted(withDriver, behaviourWeight)
           : pick(withDriver);
       const typical = 290 - 180 * k; // minutes to resolve: ~5 h before Masar → under 2 h now
@@ -319,19 +318,18 @@ export function buildHistory(base: Base, now: Date = new Date()) {
       severity: r.severity,
       status: "closed",
       ownerRole: role,
-      ownerUserId: owner,
+      assigneeUserId: owner,
       openedAt,
-      acknowledgedAt: ackAt,
-      resolvedAt,
-      closedAt: new Date(resolvedAt.getTime() + HOUR),
+      assignedAt: ackAt,
+      closedAt: resolvedAt,
+      ...HISTORY_OUTCOME[r.type],
       slaMinutes: SLA_MINUTES[r.severity],
-      resolution: null,
       scripted: false,
     });
     incidentEvents.push(
       { id: `${id}-e1`, incidentId: id, at: openedAt, kind: "opened", data: { type: r.type } },
-      { id: `${id}-e2`, incidentId: id, at: ackAt, kind: "acknowledged", actorUserId: owner, data: {} },
-      { id: `${id}-e3`, incidentId: id, at: resolvedAt, kind: "status", actorUserId: owner, data: { to: "resolved" } }
+      { id: `${id}-e2`, incidentId: id, at: ackAt, kind: "assigned", actorUserId: owner, data: { to: owner, self: true } },
+      { id: `${id}-e3`, incidentId: id, at: resolvedAt, kind: "closed", actorUserId: owner, data: closedEventData(r.type) }
     );
   });
   if (incidents.length > 899) throw new Error("Too many history incidents for INC-101…999");

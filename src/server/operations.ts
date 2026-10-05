@@ -7,7 +7,7 @@ import type { TemplateKey } from "@/domain/messages/templates";
 import type { BlockReason } from "@/domain/compliance/block-rules";
 import { daysUntil } from "@/domain/compliance/expiry";
 import { dispatchBlockReasonsFor } from "@/db/queries/compliance";
-import { addEvent, markInProgress, newId, raiseAlert, transitionIncident } from "./incidents";
+import { addEvent, closeIncident, newId, raiseAlert, takeIfOpen } from "./incidents";
 import { syncCompliance } from "./engine";
 
 type Actor = { userId?: string; driverId?: string };
@@ -76,8 +76,11 @@ export async function createWorkOrder(input: {
     await db.update(s.issues).set({ workOrderId: id, status: "in_work_order" }).where(inArray(s.issues.id, input.issueIds));
   }
   if (input.incidentId) {
-    await markInProgress(input.incidentId, input.actor);
+    // Hand-off: the work order owns the work now, so the incident closes.
+    // Both link to each other (workOrders.incidentId + this event).
     await addEvent(input.incidentId, "action", { action: "work_order_created", workOrderId: id }, input.actor);
+    await takeIfOpen(input.incidentId, input.actor);
+    await closeIncident(input.incidentId, { kind: "hand_off" }, input.actor);
   }
   if (input.workshopId) await moveWorkOrder(id, "assigned", input.actor);
   return id;
@@ -134,13 +137,8 @@ export async function moveWorkOrder(id: string, to: s.WorkOrderStatus, actor: Ac
 
   if (to === "closed") {
     await db.update(s.issues).set({ status: "resolved" }).where(eq(s.issues.workOrderId, id));
-    if (wo.incidentId) {
-      await addEvent(wo.incidentId, "action", { action: "work_order_closed", workOrderId: id }, actor, now);
-      const [inc] = await db.select().from(s.incidents).where(eq(s.incidents.id, wo.incidentId));
-      if (inc && (inc.status === "in_progress" || inc.status === "acknowledged")) {
-        await transitionIncident(wo.incidentId, "resolved", actor, { resolution: "work_order_closed" });
-      }
-    }
+    // The incident closed at hand-off; its timeline still shows the repair.
+    if (wo.incidentId) await addEvent(wo.incidentId, "action", { action: "work_order_closed", workOrderId: id }, actor, now);
   }
 }
 
@@ -187,25 +185,15 @@ export async function assignTrip(tripId: string, vehicleId: string, actor: Actor
 
 // ---------- compliance (P5) ----------
 
-async function complianceIncidentsFor(doc: s.Document) {
-  if (!doc.vehicleId) return [];
-  return db
-    .select()
-    .from(s.incidents)
-    .where(and(eq(s.incidents.vehicleId, doc.vehicleId), eq(s.incidents.primaryType, "document_expired"), inArray(s.incidents.status, ["open", "acknowledged", "escalated", "in_progress"])));
-}
+// Expired documents are handled here in Compliance, not as incidents.
 
 // Renewal workflow, step 1: someone owns it now (Features.md §8).
-export async function startRenewal(docId: string, actor: Actor) {
+export async function startRenewal(docId: string) {
   const [doc] = await db.select().from(s.documents).where(eq(s.documents.id, docId));
   if (!doc) throw new Error("Document not found");
   if (doc.renewalStartedAt) return;
   const now = new Date();
   await db.update(s.documents).set({ renewalStartedAt: now }).where(eq(s.documents.id, docId));
-  for (const inc of await complianceIncidentsFor(doc)) {
-    await markInProgress(inc.id, actor);
-    await addEvent(inc.id, "action", { action: "renewal_started", docType: doc.type }, actor);
-  }
 }
 
 export type RenewResult = { ok: true } | { ok: false; code: "number_required" | "date_not_future" };
@@ -213,7 +201,7 @@ export type RenewResult = { ok: true } | { ok: false; code: "number_required" | 
 // Step 2: the new document is in. In the demo this records the new number
 // and expiry date (no file is stored). Then the rules run right away, so
 // the block lifts and the incident resolves without waiting for the heartbeat.
-export async function renewDocument(docId: string, input: { number: string; expiresAt: Date }, actor: Actor): Promise<RenewResult> {
+export async function renewDocument(docId: string, input: { number: string; expiresAt: Date }): Promise<RenewResult> {
   const [doc] = await db.select().from(s.documents).where(eq(s.documents.id, docId));
   if (!doc) throw new Error("Document not found");
   const now = new Date();
@@ -223,9 +211,6 @@ export async function renewDocument(docId: string, input: { number: string; expi
     .update(s.documents)
     .set({ number: input.number.trim(), expiresAt: input.expiresAt, previousExpiresAt: doc.expiresAt, renewedAt: now, renewalStartedAt: null })
     .where(eq(s.documents.id, docId));
-  for (const inc of await complianceIncidentsFor(doc)) {
-    await addEvent(inc.id, "action", { action: "document_renewed", docType: doc.type }, actor, now);
-  }
   await syncCompliance(now);
   return { ok: true };
 }
@@ -242,17 +227,18 @@ export async function decideFuel(incidentId: string, verdict: s.FuelVerdict, not
   if (existing) await db.update(s.fuelInvestigations).set(row).where(eq(s.fuelInvestigations.id, existing.id));
   else await db.insert(s.fuelInvestigations).values({ id: newId("fi"), incidentId, vehicleId: inc.vehicleId, transactionId: txId, ...row });
 
-  await markInProgress(incidentId, actor);
+  await takeIfOpen(incidentId, actor);
   await addEvent(incidentId, "action", { action: "fuel_verdict", verdict, note }, actor);
 
-  if (verdict === "fraud") {
-    // Fraud is a people decision: it goes up to the operations manager with the evidence.
-    await db.update(s.incidents).set({ ownerRole: "ops_manager", ownerUserId: null }).where(eq(s.incidents.id, incidentId));
+  if (verdict === "fraud" && inc.ownerRole !== "ops_manager") {
+    // Fraud is a people decision: it goes to the operations manager's queue with the evidence.
+    await db.update(s.incidents).set({ ownerRole: "ops_manager", status: "open", assigneeUserId: null, assignedAt: null }).where(eq(s.incidents.id, incidentId));
     await addEvent(incidentId, "action", { action: "handed_to", role: "ops_manager" }, actor);
   }
-  if (verdict === "ok" || verdict === "data_error") {
-    await transitionIncident(incidentId, "resolved", actor, { resolution: `fuel_${verdict}` });
-  }
+  // Nothing wrong after all: close with nothing needed (Fuel section not
+  // reviewed yet; "mechanical" continues as a work order hand-off).
+  if (verdict === "ok") await closeIncident(incidentId, { kind: "no_action", reason: "already_fixed", note: note || undefined }, actor);
+  if (verdict === "data_error") await closeIncident(incidentId, { kind: "no_action", reason: "data_error", note: note || undefined }, actor);
 }
 
 // ---------- driver app ----------

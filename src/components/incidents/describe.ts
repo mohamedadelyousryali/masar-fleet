@@ -1,7 +1,7 @@
 // Turns stored facts (alert data, timeline events) into sentences in the
 // UI language. Kept in one place so the incident page, the overview and
 // the fuel pages all say the same thing the same way.
-import type { Alert, IncidentStatus } from "@/db/schema";
+import type { Alert, CloseKind, CloseReason, IncidentStatus } from "@/db/schema";
 import type { FuelFlag } from "@/domain/fuel/anomaly";
 import type { Dictionary } from "@/i18n/dictionary";
 import { fill } from "@/i18n/fill";
@@ -22,8 +22,6 @@ export function describeAlert(a: Alert, t: Dictionary, l: Locale): string[] {
       return ((d.flags as FuelFlag[]) ?? []).map((f) => describeFlag(f, t, l));
     case "fault_code":
       return [`${d.code} · ${l === "ar" ? d.descriptionAr : d.descriptionEn}`];
-    case "idle_too_long":
-      return [`${t.alertType.idle_too_long}: ${num(Number(d.idleMinutes ?? 0), l)} ${l === "ar" ? "دقيقة" : "min"}`];
     case "tracker_offline":
       return [t.movementHint.offline];
     case "driver_issue":
@@ -32,13 +30,27 @@ export function describeAlert(a: Alert, t: Dictionary, l: Locale): string[] {
           d.canContinue ? t.maintenance.canContinue : t.maintenance.cannotContinue
         }`,
       ];
-    case "document_expired":
-      return ((d.docs as { docType: keyof Dictionary["documentType"]; daysAgo: number }[]) ?? []).map((x) =>
-        fill(t.compliance.reasons.document_expired, { doc: t.documentType[x.docType], days: num(x.daysAgo, l) })
-      );
     case "wasl_not_transmitting":
       return [fill(t.compliance.reasons.wasl_not_transmitting, { min: num(Number(d.silentMinutes ?? 0), l) })];
+    case "sos":
+    case "hard_impact":
+      return [t.alertType[a.type]];
   }
+}
+
+// The outcome line of a closed incident: kind, then reason or note.
+export function describeClose(
+  c: { closeKind: CloseKind | null; closeReason: CloseReason | null; closeNote: string | null },
+  t: Dictionary
+): string {
+  if (!c.closeKind) return t.incidentStatus.closed;
+  const ti = t.incidents;
+  const note =
+    c.closeKind === "auto_cleared" && c.closeNote && c.closeNote in ti.systemNotes
+      ? ti.systemNotes[c.closeNote as keyof Dictionary["incidents"]["systemNotes"]]
+      : c.closeNote;
+  const detail = [c.closeReason ? ti.closeReasons[c.closeReason] : null, note].filter(Boolean).join(" · ");
+  return detail ? `${ti.closeKinds[c.closeKind]}: ${detail}` : ti.closeKinds[c.closeKind];
 }
 
 export function describeEvent(
@@ -54,16 +66,27 @@ export function describeEvent(
       return te.opened;
     case "alert_attached":
       return fill(te.alert_attached, { type: t.alertType[d.type as Alert["type"]] });
+    case "assigned":
+      return d.self ? fill(te.acknowledged, { actor }) : fill(te.assigned, { actor });
+    case "closed":
+      return describeClose(
+        { closeKind: (d.kind as CloseKind) ?? null, closeReason: (d.reason as CloseReason) ?? null, closeNote: (d.note as string) ?? null },
+        t
+      );
+    case "escalated":
+      return d.to ? fill(te.escalatedTo, { role: t.roles[d.to as keyof Dictionary["roles"]] ?? String(d.to) }) : te.escalated;
+    // Rows written before the open → assigned → closed lifecycle.
     case "acknowledged":
       return fill(te.acknowledged, { actor });
     case "status": {
-      const to = d.to as IncidentStatus;
+      const to = String(d.to);
       if (to === "escalated") return te.escalated;
       if (to === "resolved" && typeof d.resolution === "string" && d.resolution in t.incidents.resolutions) {
         return t.incidents.resolutions[d.resolution as keyof Dictionary["incidents"]["resolutions"]];
       }
-      const base = fill(te.status, { to: t.incidentStatus[to] });
-      return d.reason && to === "dismissed" ? `${base}: ${d.reason}` : d.resolution && to === "resolved" ? `${base}: ${d.resolution}` : base;
+      const label = to in t.incidentStatus ? t.incidentStatus[to as IncidentStatus] : to;
+      const base = fill(te.status, { to: label });
+      return d.reason ? `${base}: ${d.reason}` : d.resolution ? `${base}: ${d.resolution}` : base;
     }
     case "note":
       return fill(te.note, { actor, note: String(d.note ?? "") });

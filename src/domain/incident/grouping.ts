@@ -11,8 +11,6 @@ const RELATED: AlertType[][] = [
   ["fuel_anomaly", "fault_code", "driver_issue"],
   // A silent tracker is also why WASL stops receiving data: one root cause.
   ["tracker_offline", "wasl_not_transmitting"],
-  ["idle_too_long"],
-  ["document_expired"],
 ];
 
 export function areRelated(a: AlertType, b: AlertType) {

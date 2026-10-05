@@ -7,13 +7,14 @@ export const ALERT_DEFAULTS: Record<AlertType, { severity: Severity; owner: Role
   // There's no fuel controller any more: the Ops Manager gives the fuel verdict.
   fuel_anomaly: { severity: "high", owner: "ops_manager" },
   fault_code: { severity: "medium", owner: "maintenance" },
-  idle_too_long: { severity: "low", owner: "dispatcher" },
   tracker_offline: { severity: "medium", owner: "ops_manager" },
-  driver_issue: { severity: "medium", owner: "maintenance" },
-  // Compliance problems stop a vehicle from working: high, and the ops
-  // manager owns them (Features.md §0 roles: compliance = ops manager).
-  document_expired: { severity: "high", owner: "ops_manager" },
+  // WASL silence stops a vehicle from working: high, owned by the ops manager.
   wasl_not_transmitting: { severity: "high", owner: "ops_manager" },
+  driver_issue: { severity: "medium", owner: "maintenance" },
+  // Emergencies: critical, to the Ops Manager (the Dispatcher is told too,
+  // in the SOS flow).
+  sos: { severity: "critical", owner: "ops_manager" },
+  hard_impact: { severity: "critical", owner: "ops_manager" },
 };
 
 // Minutes to acknowledge before the incident escalates (D7).

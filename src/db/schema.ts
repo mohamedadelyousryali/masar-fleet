@@ -192,29 +192,32 @@ export const documents = pgTable("documents", {
 
 export const severityEnum = pgEnum("severity", ["critical", "high", "medium", "low"]);
 
-// What can fire an alert (Features.md §9). Each type has a default owner
-// role (domain/incident/routing.ts).
+// What can fire an alert (docs/ux/incidents.md, "Rules"). Each type has a
+// default team (domain/incident/routing.ts). "Idle too long" is gone from the
+// product, and expired documents are handled in Compliance, not as incidents.
 export const alertTypeEnum = pgEnum("alert_type", [
   "fuel_anomaly",
   "fault_code",
-  "idle_too_long",
+  // Tracker / WASL silent: one rule. A silent tracker is also why WASL gets
+  // no data, so both types land in the same incident (grouping.ts).
   "tracker_offline",
-  "driver_issue",
-  // P5 compliance: both block the vehicle from dispatch (D6).
-  "document_expired",
   "wasl_not_transmitting",
+  "driver_issue",
+  // SOS pressed in the driver app, or a hard impact with no "I'm OK" in 60 s.
+  "sos",
+  "hard_impact",
 ]);
 
-// Incident lifecycle (D7).
-export const incidentStatusEnum = pgEnum("incident_status", [
-  "open",
-  "acknowledged",
-  "escalated",
-  "in_progress",
-  "resolved",
-  "closed",
-  "dismissed",
-]);
+// Incident lifecycle (docs/ux/incidents.md): open (no one on it yet) →
+// assigned (one named person) → closed (with an outcome, see closeKindEnum).
+// Escalation doesn't change the status; it's tracked in escalationLevel.
+export const incidentStatusEnum = pgEnum("incident_status", ["open", "assigned", "closed"]);
+
+// How an incident was closed: nothing was needed (with a reason), a quick
+// fix (with a note), handed off to the module that owns the work (work order,
+// fuel check, trip cover), or the problem cleared itself (system note).
+export const closeKindEnum = pgEnum("close_kind", ["no_action", "quick_fix", "hand_off", "auto_cleared"]);
+export const closeReasonEnum = pgEnum("close_reason", ["data_error", "already_fixed", "duplicate", "pressed_by_mistake"]);
 
 export const alerts = pgTable("alerts", {
   id: text("id").primaryKey(),
@@ -234,15 +237,23 @@ export const incidents = pgTable("incidents", {
   primaryType: alertTypeEnum("primary_type").notNull(),
   severity: severityEnum("severity").notNull(),
   status: incidentStatusEnum("status").notNull().default("open"),
+  // The team the incident is routed to (its queue).
   ownerRole: roleEnum("owner_role").notNull(),
-  ownerUserId: text("owner_user_id").references(() => users.id),
+  // The one named person working on it. Set by "Assign to me", by someone
+  // assigning it, or automatically when the team has one person.
+  assigneeUserId: text("assignee_user_id").references(() => users.id),
+  // The time limit restarts from here. Reports always count the incident's
+  // age from openedAt (the first alert), so reassigning never hides a delay.
+  assignedAt: timestamp("assigned_at", { withTimezone: true }),
   openedAt: timestamp("opened_at", { withTimezone: true }).notNull(),
-  acknowledgedAt: timestamp("acknowledged_at", { withTimezone: true }),
-  resolvedAt: timestamp("resolved_at", { withTimezone: true }),
   closedAt: timestamp("closed_at", { withTimezone: true }),
+  closeKind: closeKindEnum("close_kind"),
+  closeReason: closeReasonEnum("close_reason"), // required when closeKind = no_action
+  closeNote: text("close_note"), // required for a quick fix; the system note for auto_cleared
   slaMinutes: integer("sla_minutes").notNull(),
-  resolution: text("resolution"),
-  // Part of the scripted hero scenario (demo controls) vs. fired by the rules engine.
+  // Steps climbed on the escalation ladder: 0 = with its team / assignee,
+  // 1 = Ops Manager notified, 2 = Admin notified.
+  escalationLevel: integer("escalation_level").notNull().default(0),  // Part of the scripted hero scenario (demo controls) vs. fired by the rules engine.
   scripted: boolean("scripted").notNull().default(false),
 }, (t) => [index("incidents_vehicle_idx").on(t.vehicleId)]).enableRLS();
 
@@ -251,7 +262,9 @@ export const incidentEvents = pgTable("incident_events", {
   id: text("id").primaryKey(),
   incidentId: text("incident_id").notNull().references(() => incidents.id),
   at: timestamp("at", { withTimezone: true }).notNull(),
-  kind: text("kind").notNull(), // opened | alert_attached | acknowledged | escalated | status | action | note
+  // opened | alert_attached | assigned | escalated | closed | action | note
+  // (older rows may also hold "acknowledged" and "status")
+  kind: text("kind").notNull(),
   actorUserId: text("actor_user_id"),
   actorDriverId: text("actor_driver_id"),
   data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
@@ -412,6 +425,8 @@ export const systemState = pgTable("system_state", {
 export type Alert = typeof alerts.$inferSelect;
 export type Incident = typeof incidents.$inferSelect;
 export type IncidentStatus = (typeof incidentStatusEnum.enumValues)[number];
+export type CloseKind = (typeof closeKindEnum.enumValues)[number];
+export type CloseReason = (typeof closeReasonEnum.enumValues)[number];
 export type AlertType = (typeof alertTypeEnum.enumValues)[number];
 export type Severity = (typeof severityEnum.enumValues)[number];
 export type FuelTransaction = typeof fuelTransactions.$inferSelect;

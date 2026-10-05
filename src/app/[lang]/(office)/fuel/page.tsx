@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge, incidentStatusTone } from "@/components/fleet/status-badge";
+import { StatusBadge, incidentTone } from "@/components/fleet/status-badge";
 import { listFuel } from "@/db/queries/ops";
 import { LOCATION_TOLERANCE_M } from "@/domain/fuel/anomaly";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
@@ -59,7 +59,7 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
                       <span dir="ltr">INC-{i.number}</span> · {formatAgo(i.openedAt, locale)}
                     </span>
                   </span>
-                  <StatusBadge tone={incidentStatusTone[i.status]}>{t.incidentStatus[i.status]}</StatusBadge>
+                  <StatusBadge tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</StatusBadge>
                   <Link href={`/${locale}/fuel/${i.id}`} className="rounded-lg border px-3 py-1.5 font-medium hover:bg-muted">
                     {tf.investigate}
                   </Link>

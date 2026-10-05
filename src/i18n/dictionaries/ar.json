@@ -321,11 +321,11 @@
   "alertType": {
     "fuel_anomaly": "استهلاك وقود غير طبيعي",
     "fault_code": "كود عطل في المحرك",
-    "idle_too_long": "خمول طويل",
     "tracker_offline": "جهاز التتبع غير متصل",
+    "wasl_not_transmitting": "وصل لا يستقبل بيانات",
     "driver_issue": "بلاغ من السائق",
-    "document_expired": "وثيقة منتهية",
-    "wasl_not_transmitting": "وصل لا يستقبل بيانات"
+    "sos": "استغاثة من السائق",
+    "hard_impact": "اصطدام قوي (حادث محتمل)"
   },
   "severity": {
     "critical": "حرج",
@@ -335,12 +335,8 @@
   },
   "incidentStatus": {
     "open": "مفتوح",
-    "acknowledged": "مُستلم",
-    "escalated": "مُصعَّد",
-    "in_progress": "قيد المعالجة",
-    "resolved": "تم الحل",
-    "closed": "مغلق",
-    "dismissed": "مستبعد"
+    "assigned": "مُسند",
+    "closed": "مغلق"
   },
   "incidents": {
     "title": "البلاغات",
@@ -366,12 +362,10 @@
     "ownedBy": "المسؤول: {role}",
     "you": "(أنت)",
     "acknowledge": "استلام البلاغ",
-    "resolve": "تحديد كمحلول",
-    "close": "إغلاق",
-    "dismiss": "استبعاد (إنذار كاذب)",
-    "reopen": "إعادة فتح",
-    "resolutionPlaceholder": "ما الذي حل المشكلة؟ (اختياري)",
-    "dismissPlaceholder": "لماذا هو إنذار كاذب؟ (مطلوب)",
+    "resolve": "تم الإصلاح",
+    "dismiss": "لا يلزم شيء",
+    "resolutionPlaceholder": "ماذا فعلت؟ (مطلوب)",
+    "dismissPlaceholder": "إضافة؟ (اختياري)",
     "note": "إضافة ملاحظة",
     "notePlaceholder": "اكتب ملاحظة للفريق…",
     "openInvestigation": "فتح تحقيق الوقود",
@@ -392,7 +386,26 @@
     "trips": "الرحلات المتأثرة",
     "messages": "رسائل السائق",
     "issues": "بلاغات السائق",
-    "noLinked": "لا يوجد شيء مرتبط بعد."
+    "noLinked": "لا يوجد شيء مرتبط بعد.",
+    "escalated": "مُصعَّد",
+    "assignee": "المسؤول",
+    "reasonLabel": "لماذا لا يلزم شيء؟",
+    "closeKinds": {
+      "no_action": "أُغلق: لا يلزم شيء",
+      "quick_fix": "أُغلق: تم الإصلاح",
+      "hand_off": "أُغلق: أُحيل",
+      "auto_cleared": "أغلقه النظام: زالت المشكلة من تلقاء نفسها"
+    },
+    "closeReasons": {
+      "data_error": "خطأ في البيانات",
+      "already_fixed": "تم إصلاحه مسبقًا",
+      "duplicate": "مكرر",
+      "pressed_by_mistake": "ضُغط بالخطأ"
+    },
+    "systemNotes": {
+      "tracker_back": "عاد جهاز التتبع للإرسال.",
+      "wasl_back": "عاد وصل لاستقبال البيانات."
+    }
   },
   "events": {
     "opened": "فتح محرك القواعد البلاغ",
@@ -416,7 +429,9 @@
       "vehicle_blocked": "أُوقفت المركبة؛ أُعيدت {n} رحلات إلى الجدولة",
       "renewal_started": "بدأ {actor} تجديد {doc}",
       "document_renewed": "جدّد {actor} {doc}"
-    }
+    },
+    "assigned": "{actor} أسنده",
+    "escalatedTo": "صُعِّد إلى {role}: لم يستلمه أحد في الوقت المحدد"
   },
   "fuel": {
     "title": "الوقود",
