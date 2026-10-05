@@ -101,8 +101,13 @@ export function describeEvent(
         { closeKind: (d.kind as CloseKind) ?? null, closeReason: (d.reason as CloseReason) ?? null, closeNote: (d.note as string) ?? null },
         t
       );
-    case "escalated":
-      return d.to ? fill(te.escalatedTo, { role: t.roles[d.to as keyof Dictionary["roles"]] ?? String(d.to) }) : te.escalated;
+    case "escalated": {
+      if (!d.to) return te.escalated;
+      const role = t.roles[d.to as keyof Dictionary["roles"]] ?? String(d.to);
+      return fill(d.reason === "after_hours" ? te.escalatedAfterHours : te.escalatedTo, { role });
+    }
+    case "escalation_reminder":
+      return fill(te.escalationReminder, { role: t.roles[d.to as keyof Dictionary["roles"]] ?? String(d.to) });
     // Rows written before the open → assigned → closed lifecycle.
     case "acknowledged":
       return fill(te.acknowledged, { actor });
