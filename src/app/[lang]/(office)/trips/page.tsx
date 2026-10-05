@@ -4,7 +4,7 @@ import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, tripTone } from "@/components/fleet/status-badge";
 import { tripsToday } from "@/db/queries/ops";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
-import { formatTime } from "@/lib/format";
+import { formatTime, requestNow } from "@/lib/format";
 import { ListShell } from "@/components/fleet/list-shell";
 import { listText } from "@/components/fleet/list-labels";
 import { matches, paginate, param, plateSearchText } from "@/domain/list/query";
@@ -28,8 +28,12 @@ export default async function TripsPage({ searchParams }: PageProps<"/[lang]/tri
   const q = param(sp, "q");
   const status = param(sp, "status");
   const branch = param(sp, "branch");
+  // "Late": not delivered yet and the customer's window has closed (Dispatch links here).
+  const now = requestNow();
+  const isLate = (tr: (typeof all)[number]["trip"]) =>
+    (tr.status === "planned" || tr.status === "assigned" || tr.status === "in_progress") && tr.windowEnd.getTime() < now;
   const filtered = all.filter(({ trip: tr, vehicle: v, driver }) => {
-    if (status === "unassigned" ? tr.vehicleId : status && tr.status !== status) return false;
+    if (status === "unassigned" ? tr.vehicleId : status === "late" ? !isLate(tr) : status && tr.status !== status) return false;
     if (branch && tr.branchId !== branch) return false;
     return matches(
       q,
@@ -53,7 +57,7 @@ export default async function TripsPage({ searchParams }: PageProps<"/[lang]/tri
           {
             key: "status",
             label: tt.status,
-            options: [{ value: "unassigned", label: tt.unassigned }, ...STATUSES.map((st) => ({ value: st, label: t.tripStatus[st] }))],
+            options: [{ value: "unassigned", label: tt.unassigned }, { value: "late", label: tt.late }, ...STATUSES.map((st) => ({ value: st, label: t.tripStatus[st] }))],
           },
           {
             key: "branch",
