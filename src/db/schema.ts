@@ -416,6 +416,20 @@ export const messages = pgTable("messages", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
 }, (t) => [index("messages_driver_idx").on(t.driverId)]).enableRLS();
 
+// In-app notifications for one office user (the bell in the header), e.g.
+// "Omar assigned you INC-1042". Push delivery is not built yet; this is the
+// in-app part every flow writes to.
+export const notifications = pgTable("notifications", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id),
+  // assigned (more kinds come with escalation and SOS)
+  kind: text("kind").notNull(),
+  incidentId: text("incident_id").references(() => incidents.id),
+  data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  readAt: timestamp("read_at", { withTimezone: true }),
+}, (t) => [index("notifications_user_idx").on(t.userId)]).enableRLS();
+
 // Small key/value store for app state, e.g. when the rules engine last ran.
 export const systemState = pgTable("system_state", {
   key: text("key").primaryKey(),
@@ -448,3 +462,4 @@ export type Document = typeof documents.$inferSelect;
 export type Role = (typeof roleEnum.enumValues)[number];
 export type VehicleStatus = (typeof vehicleStatusEnum.enumValues)[number];
 export type DocumentType = (typeof documentTypeEnum.enumValues)[number];
+export type Notification = typeof notifications.$inferSelect;
