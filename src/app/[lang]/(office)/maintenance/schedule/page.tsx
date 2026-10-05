@@ -13,6 +13,7 @@ import { formatNumber, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { branchOptions } from "@/db/queries/branches";
 
 const STATES = ["all", "due", "overdue"] as const;
 
@@ -24,7 +25,8 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
   const sp = await searchParams;
   const str = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
   const state = STATES.includes(str("state") as (typeof STATES)[number]) ? (str("state") as (typeof STATES)[number]) : "all";
-  const branch = ["ruh", "jed", "dmm"].includes(str("branch")) ? str("branch") : "";
+  const branchOpts = await branchOptions(await getLocale());
+  const branch = branchOpts.some((b) => b.value === str("branch")) ? str("branch") : "";
   const vehicle = str("vehicle");
   const now = new Date(requestNow());
 
@@ -60,9 +62,9 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
           {t.vehicles.branch}
           <select name="branch" defaultValue={branch} className="h-8 rounded-lg border bg-background px-2 text-sm text-foreground">
             <option value="">{t.map.allBranches}</option>
-            {(["ruh", "jed", "dmm"] as const).map((b) => (
+            {branchOpts.map(({ value: b, label }) => (
               <option key={b} value={b}>
-                {t.branchNames[b]}
+                {label}
               </option>
             ))}
           </select>

@@ -16,12 +16,16 @@ import { formatNumber, formatTime, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { branchOptions } from "@/db/queries/branches";
 
 export default async function DispatchPage({ searchParams }: PageProps<"/[lang]/dispatch">) {
   const gate = await pageAccess("dispatch", await getLocale());
   if (!gate) return <NoAccess />;
   const sp = await searchParams;
   const [t, locale, user, data] = await Promise.all([getDictionary(), getLocale(), getCurrentUser(), getDispatch()]);
+  // Branches come from the database, so one added in Settings shows up here too.
+  const branchOpts = await branchOptions(locale);
+  const branchLabel = (id: string) => branchOpts.find((b) => b.value === id)?.label ?? id;
   const td = t.dispatch;
   const n = (x: number) => formatNumber(x, locale);
   const branch = typeof sp.branch === "string" ? sp.branch : user?.branchId ?? "ruh";
@@ -149,7 +153,7 @@ export default async function DispatchPage({ searchParams }: PageProps<"/[lang]/
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Ban className="size-4 text-status-danger" />
-              {td.blocked} · {t.branchNames[branch as keyof typeof t.branchNames]}
+              {td.blocked} · {branchLabel(branch)}
             </CardTitle>
             <p className="text-xs text-muted-foreground">{td.blockedHint}</p>
           </CardHeader>
@@ -173,13 +177,13 @@ export default async function DispatchPage({ searchParams }: PageProps<"/[lang]/
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
           <CardTitle>{td.board}</CardTitle>
           <div className="flex gap-1">
-            {(["ruh", "jed", "dmm"] as const).map((b) => (
+            {branchOpts.map(({ value: b, label }) => (
               <Link
                 key={b}
                 href={`?branch=${b}`}
                 className={cn("rounded-full border px-3 py-1 text-xs", b === branch ? "border-foreground bg-foreground text-background" : "hover:bg-muted")}
               >
-                {t.branchNames[b]}
+                {label}
               </Link>
             ))}
           </div>

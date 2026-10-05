@@ -8,7 +8,7 @@ import type { Locale } from "@/i18n/config";
 import type { Movement } from "@/simulator/engine";
 
 // Free vector tiles, no API key (Architecture.md §8).
-const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
+export const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 
 // Arabic letters must be joined and shaped right-to-left, which the map's
 // text renderer can't do on its own; this official plugin handles it.
@@ -43,7 +43,7 @@ function markerHtml(v: LiveVehicle, selected: boolean) {
     </div>`;
 }
 
-function localizeLabels(map: maplibregl.Map, locale: Locale) {
+export function localizeLabels(map: maplibregl.Map, locale: Locale) {
   const field: maplibregl.ExpressionSpecification =
     locale === "ar"
       ? ["coalesce", ["get", "name:ar"], ["get", "name"], ["get", "name_en"]]

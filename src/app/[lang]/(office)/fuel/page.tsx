@@ -12,11 +12,14 @@ import { listText } from "@/components/fleet/list-labels";
 import { matches, paginate, param, plateSearchText } from "@/domain/list/query";
 import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { branchOptions } from "@/db/queries/branches";
 
 export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel">) {
   const gate = await pageAccess("fuel", await getLocale());
   if (!gate) return <NoAccess />;
   const [t, locale, data, sp] = await Promise.all([getDictionary(), getLocale(), listFuel(), searchParams]);
+  // Branches come from the database, so one added in Settings shows up here too.
+  const branchOpts = await branchOptions(locale);
   const tf = t.fuel;
   const n = (x: number) => formatNumber(x, locale);
 
@@ -77,7 +80,7 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
         {...listText(t, locale, p, tf.searchHint)}
         filters={[
           { key: "gps", label: tf.gpsFilter, options: [{ value: "far", label: tf.gpsMismatch }] },
-          { key: "branch", label: tf.branch, options: Object.entries(t.branchNames).map(([value, label]) => ({ value, label })) },
+          { key: "branch", label: tf.branch, options: branchOpts },
         ]}
       >
       <Card className="py-0">
