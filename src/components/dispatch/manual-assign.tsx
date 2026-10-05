@@ -7,11 +7,11 @@ import type { Dictionary } from "@/i18n/dictionary";
 import { assignTripAction } from "@/server/actions";
 import { useAction } from "@/lib/use-action";
 
-type Option = { id: string; label: string; blocked: boolean };
+type Option = { id: string; label: string };
 
-// "Or pick any vehicle": the dispatcher can try any vehicle in the branch,
-// including a blocked one. The server applies the block rules and answers
-// with the reason, so the rule holds even if the UI is bypassed.
+// "Or pick any vehicle": any vehicle in the branch that may take work.
+// Blocked or unavailable vehicles are never offered; the server still applies
+// the block rules and answers with the reason if the UI is bypassed.
 export function ManualAssign({
   tripId,
   options,
@@ -57,7 +57,7 @@ export function ManualAssign({
           <option value="">{labels.pick}</option>
           {options.map((o) => (
             <option key={o.id} value={o.id}>
-              {o.blocked ? `⛔ ${o.label}` : o.label}
+              {o.label}
             </option>
           ))}
         </select>

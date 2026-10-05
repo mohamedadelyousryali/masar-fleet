@@ -664,30 +664,36 @@
   },
   "dispatch": {
     "title": "Dispatch",
-    "subtitle": "Today's trips by vehicle. When a vehicle goes down, its trips come here first with suggestions.",
-    "needsReassignment": "Needs reassignment",
-    "from": "Was on {plate}",
-    "reason": "Vehicle went to the workshop",
-    "queue": "Unassigned orders",
-    "board": "Today's board",
-    "suggestions": "Suggested vehicles",
-    "assign": "Assign",
-    "none": "No trips waiting. Everything is covered.",
-    "noSuggestion": "No vehicle fits (capacity, availability, or documents).",
-    "reasons": {
-      "distance": "{km} km from depot",
-      "free_in_window": "Free in this window",
-      "busy_in_window": "{count} trips overlap",
-      "capacity": "{kg} kg spare",
-      "light_day": "Light day ({n} trips)"
+    "subtitle": "Every shipment today has a vehicle and driver. The morning plan is made automatically; what falls out of it lands here.",
+    "summary": {
+      "unassigned": "Shipments without a vehicle",
+      "vehicleDown": "Shipments whose vehicle went down",
+      "free": "Free vehicles",
+      "late": "Late shipments"
     },
-    "window": "Window",
-    "weight": "{kg} kg",
-    "customer": "Customer",
-    "now": "Now",
+    "waiting": "Waiting shipments",
+    "showAll": "Show all",
+    "wasOn": "Vehicle went down: was on",
+    "reason": "Vehicle went to the workshop",
     "reasonBlocked": "Vehicle blocked (compliance)",
-    "blocked": "Blocked in this branch",
-    "blockedHint": "These can't take trips until fixed. The server refuses the assignment too.",
+    "assign": "Assign",
+    "otherOptions": "Other options",
+    "none": "Every shipment has a vehicle",
+    "noSuggestion": "No route can take it in its window. Pick a vehicle below.",
+    "reasons": {
+      "after_stop": "On the way to {place} at {time}",
+      "goes_first": "Can be there at {time}",
+      "arrive": "There by {time}",
+      "spare": "{kg} kg spare",
+      "extra_km": "+{km} km driving"
+    },
+    "weight": "{kg} kg",
+    "freeTitle": "Free vehicles",
+    "freeHint": "Active, not blocked, has a driver and time left today.",
+    "freeFrom": "Free from {time}",
+    "stopsLeft": "{n} stops left",
+    "noFree": "No free vehicles right now.",
+    "close": "Close",
     "otherVehicle": "Or pick any vehicle",
     "pick": "Choose a vehicle…",
     "refused": "Can't assign this vehicle:",
@@ -695,6 +701,18 @@
       "not_available": "The vehicle isn't available.",
       "over_capacity": "The load is over the vehicle's capacity.",
       "no_driver": "The vehicle has no driver."
+    },
+    "route": {
+      "title": "Route today",
+      "empty": "No stops today.",
+      "planned": "Planned {time}",
+      "stage": {
+        "delivered": "Delivered",
+        "on_the_way": "On the way",
+        "next": "Next",
+        "later": "Later",
+        "failed": "Failed"
+      }
     }
   },
   "tripStatus": {
@@ -717,7 +735,8 @@
     "pod": "Proof of delivery",
     "unassigned": "Unassigned",
     "searchHint": "Trip no., customer, plate or driver",
-    "branch": "Branch"
+    "branch": "Branch",
+    "late": "Late"
   },
   "messages": {
     "title": "Messages",
