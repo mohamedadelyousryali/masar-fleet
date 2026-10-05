@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus, X } from "lucide-react";
+import { Plus, Upload, X } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/fleet/page-header";
@@ -134,10 +134,16 @@ export default async function ShipmentsPage({ searchParams }: PageProps<"/[lang]
     <>
       <PageHeader title={ts.title} description={ts.subtitle}>
         {mayAct && (
-          <Link href={`/${locale}/shipments/new`} className={buttonVariants({ size: "sm" })}>
-            <Plus className="size-4" />
-            {ts.new}
-          </Link>
+          <div className="flex gap-2">
+            <Link href={`/${locale}/shipments/import`} className={buttonVariants({ size: "sm", variant: "outline" })}>
+              <Upload className="size-4" />
+              {ts.import.button}
+            </Link>
+            <Link href={`/${locale}/shipments/new`} className={buttonVariants({ size: "sm" })}>
+              <Plus className="size-4" />
+              {ts.new}
+            </Link>
+          </div>
         )}
       </PageHeader>
 
@@ -273,7 +279,7 @@ export default async function ShipmentsPage({ searchParams }: PageProps<"/[lang]
           <div className="rounded-xl border bg-card px-4">
             <ul className="divide-y">
               {p.rows.map((r) => (
-                <ShipmentRow key={r.id} row={r} t={t} locale={locale} />
+                <ShipmentRow key={r.id} row={r} t={t} locale={locale} editable={mayAct} />
               ))}
             </ul>
           </div>
@@ -298,7 +304,7 @@ export default async function ShipmentsPage({ searchParams }: PageProps<"/[lang]
                 </header>
                 <ul className="divide-y">
                   {g.rows.map((r) => (
-                    <ShipmentRow key={r.id} row={r} t={t} locale={locale} showVehicle={false} />
+                    <ShipmentRow key={r.id} row={r} t={t} locale={locale} showVehicle={false} editable={mayAct} />
                   ))}
                 </ul>
               </section>

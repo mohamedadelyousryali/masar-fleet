@@ -70,7 +70,7 @@ export function ShipmentForm({
         for (const [k, val] of Object.entries(v)) form.set(k, val);
         run(async () => {
           const r = mode === "create" ? await createShipmentAction(form) : await editShipmentAction(shipmentId!, form);
-          if (!r.ok) return setError(r.code);
+          if (!r.ok) return setError(r.code === "has_vehicle" ? "not_open" : r.code);
           setError(null);
           if (mode === "create") router.push(`/${locale}/shipments/${r.id}`);
           else setOk(t.detail.saved);
@@ -83,7 +83,7 @@ export function ShipmentForm({
             <Field label={tf.customer} error={err(["customer"])}>
               <input value={v.customer} onChange={set("customer")} aria-invalid={error === "customer"} className={inputClass} autoComplete="off" />
             </Field>
-            <Field label={tf.customerRef} hint={tf.customerRefHint}>
+            <Field label={tf.customerRef} hint={tf.customerRefHint} error={err(["duplicate_ref"])}>
               <input value={v.customerRef} onChange={set("customerRef")} dir="ltr" className={`${inputClass} text-start`} autoComplete="off" />
             </Field>
             <Field label={tf.branch}>

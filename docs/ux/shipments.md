@@ -20,6 +20,7 @@ The morning plan is made by the system. People only handle what falls out of it:
 - The pickup defaults to the branch depot. The morning plan loads everything at the depot before the vehicle leaves; a shipment added later needs the vehicle to go to its pickup first.
 - A shipment keeps its customer's delivery window. A route has no fixed time slots.
 - Shipments are never deleted. Cancelling keeps them in the list with the reason.
+- A customer ref names one order: two shipments that aren't cancelled can't share it.
 
 Status words in the UI:
 
@@ -72,7 +73,9 @@ Needs a vehicle is ordered: vehicle went down first, then delivery failed, then 
 
 **View toggle "Shipments | By vehicle":** By vehicle groups the same filtered shipments under each vehicle in route order (plate, driver, stops, delivered), with "No vehicle yet" first. All routes in one place.
 
-**New shipment** button opens the create form.
+**New shipment** button opens the create form. **Import** (next to it) brings in many at once from a CSV (Flow 6).
+
+**Inline edit (only without a vehicle):** on a row that needs a vehicle, the window, the weight and the customer ref are dotted links; click one to edit it in place. Enter or leaving the field saves, Escape cancels; a problem shows under the row. A shipment with a vehicle has no inline edit: it is changed on its page, so the driver gets a change card (Flow 7).
 
 ## Shipment page
 
@@ -122,6 +125,35 @@ Opened from any row (`/shipments/[id]`).
 1. The vehicle is checked in at the workshop, blocked by the rules, or a person sends its shipments for cover from an incident. (start)
 2. Its shipments not yet delivered go back to **Needs a vehicle**, marked **Vehicle went down** (red), first in the list. Continue with Flow 1. (end)
 
+### Flow 6: Import shipments from a CSV
+
+1. Shipments → **Import**. (start)
+2. **Download template**: the columns `branch, customer, customer_ref, pickup, dropoff, date, from, to, weight_kg, cargo, recipient_name, recipient_phone, address_note` and two example rows. The page lists each branch's places (name and id).
+3. **Upload** the CSV (comma or semicolon; quotes allowed).
+4. **Match columns**: each field is matched to a column by its header name (English or Arabic, common variants like "Destination", "Waybill", "الوجهة"); every match can be changed. Required: branch, customer, drop-off, date, from, to, weight.
+5. **Check the rows**: every row is checked and shown as valid or with its problems:
+   - required fields present;
+   - branch known (id or name); pickup (empty = branch depot) and drop-off are places of that branch, and not the same place;
+   - date `YYYY-MM-DD` (or `DD/MM/YYYY`), times `HH:MM` Riyadh; the window ends after it starts and is not over yet;
+   - weight a number of kg above 0; phone a Saudi mobile when given;
+   - customer ref not used by another open shipment, nor by an earlier row in the file.
+6. Decision: for each row with problems
+   - **Fix it inline** in the review table: it is checked again as you type and turns valid. (continue)
+   - **Skip** it. (continue)
+7. **Import N valid shipments**. The server checks every row again with fresh data and creates the valid ones (history: "imported").
+8. Summary: "42 imported · 3 skipped" (skipped = skipped or still invalid), with a link to **Needs a vehicle**, where they wait with suggested routes. Continue with Flow 1. (end)
+
+Parsing and checks are pure (`src/domain/dispatch/import.ts`); the same code runs in the browser and on the server.
+
+### Flow 7: Quick fix in the list
+
+1. Shipments → a row under **Needs a vehicle**. (start)
+2. Click its window, weight or customer ref → edit in place.
+3. Enter / leave the field.
+   - **Valid** → saved; the suggestions are recalculated. History: "changed the time / cargo / customer ref". (end)
+   - **Invalid** (window over or reversed, weight ≤ 0, customer ref already used) → the message shows under the row; nothing is saved. (end)
+   - **It got a vehicle meanwhile** → refused: "edit it on its page" (Flow 1 → shipment page → Edit, which sends the driver a change card). (end)
+
 ## Decisions
 
 - One module, one list: no separate board, queue or trips table.
@@ -129,4 +161,6 @@ Opened from any row (`/shipments/[id]`).
 - A shipment's pickup is part of its route (pickup before drop-off), so the detour to collect it is part of the cost.
 - Editing a shipment that has a driver sends them a change card; cancelling one does too.
 - Cancel needs a reason; shipments are never deleted.
+- Inline editing only for shipments without a vehicle; once a driver has it, changes go through the shipment page and a change card.
+- Import accepts known places only (by name or id); free addresses can't be placed on a route without coordinates, so they go in the address note.
 - Customer names typed in the form are shown as typed in both languages.

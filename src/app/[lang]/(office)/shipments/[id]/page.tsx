@@ -269,7 +269,7 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
           </CardHeader>
           <CardContent>
             <ol className="relative border-s ps-5 text-sm">
-              {!sh.events.some((e) => e.kind === "created") && (
+              {!sh.events.some((e) => e.kind === "created" || e.kind === "imported") && (
                 <li className="mb-3">
                   <span className="absolute -start-1.5 mt-1.5 size-3 rounded-full border-2 border-background bg-muted-foreground" />
                   {td.inPlan}

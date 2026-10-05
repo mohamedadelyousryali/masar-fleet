@@ -4,6 +4,7 @@ import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, tripTone } from "@/components/fleet/status-badge";
 import { AssignButton } from "@/components/shipments/assign-button";
 import { ManualAssign } from "@/components/shipments/manual-assign";
+import { InlineFields } from "@/components/shipments/inline-fields";
 import type { ShipmentRow as Row } from "@/db/queries/shipments";
 import { placeById } from "@/db/queries/ops";
 import type { Reason } from "@/domain/dispatch/suggest";
@@ -37,12 +38,15 @@ export function reasonText(r: Reason, t: Dictionary, locale: Locale) {
   }
 }
 
+// "HH:MM" on the Riyadh clock, for time inputs.
+const riyadhTime = (d: Date) => new Date(d.getTime() + 3 * 3_600_000).toISOString().slice(11, 16);
+
 const WHY_TONE = { new: "info", vehicle_down: "danger", delivery_failed: "warn" } as const;
 
 // One shipment, one compact row. Without a vehicle: the best route for it
 // and Assign, the rest under "Other options". With one: plate, driver,
 // "stop X of Y" and the ETA.
-export function ShipmentRow({ row, t, locale, showVehicle = true }: { row: Row; t: Dictionary; locale: Locale; showVehicle?: boolean }) {
+export function ShipmentRow({ row, t, locale, showVehicle = true, editable = false }: { row: Row; t: Dictionary; locale: Locale; showVehicle?: boolean; editable?: boolean }) {
   const ts = t.shipments;
   const n = (x: number) => formatNumber(x, locale);
   const name = (x: { nameAr: string; nameEn: string }) => (locale === "ar" ? x.nameAr : x.nameEn);
@@ -63,11 +67,24 @@ export function ShipmentRow({ row, t, locale, showVehicle = true }: { row: Row; 
             {st.why && <StatusBadge tone={WHY_TONE[st.why]}>{ts.why[st.why]}</StatusBadge>}
             {st.late && <StatusBadge tone="danger">{ts.chips.late}</StatusBadge>}
           </p>
-          <p className="truncate text-xs text-muted-foreground">
-            {row.pickup && name(row.pickup)} {locale === "ar" ? "←" : "→"} {row.place && name(row.place)} · {time(row.windowStart)} – {time(row.windowEnd)} ·{" "}
-            {fill(ts.weight, { kg: n(row.weightKg) })}
-            {row.customerRef && <> · <span dir="ltr">{row.customerRef}</span></>}
-          </p>
+          {editable && st.needsVehicle ? (
+            // No vehicle yet: window, weight and customer ref are edited right here.
+            <InlineFields
+              id={row.id}
+              route={`${row.pickup ? name(row.pickup) : ""} ${locale === "ar" ? "←" : "→"} ${row.place ? name(row.place) : ""}`}
+              window={{ from: riyadhTime(row.windowStart), to: riyadhTime(row.windowEnd), label: `${time(row.windowStart)} – ${time(row.windowEnd)}` }}
+              weightKg={row.weightKg}
+              weightLabel={fill(ts.weight, { kg: n(row.weightKg) })}
+              customerRef={row.customerRef ?? ""}
+              t={ts.inline}
+            />
+          ) : (
+            <p className="truncate text-xs text-muted-foreground">
+              {row.pickup && name(row.pickup)} {locale === "ar" ? "←" : "→"} {row.place && name(row.place)} · {time(row.windowStart)} – {time(row.windowEnd)} ·{" "}
+              {fill(ts.weight, { kg: n(row.weightKg) })}
+              {row.customerRef && <> · <span dir="ltr">{row.customerRef}</span></>}
+            </p>
+          )}
           {st.why === "vehicle_down" && row.previousVehicle && (
             <p className="mt-0.5 flex items-center gap-1.5 text-xs text-status-danger">
               <TriangleAlert className="size-3.5" />
