@@ -14,6 +14,7 @@ const TABLE_FOR: Record<(typeof SEED_ORDER)[number], PgTable> = {
   driverAssignments: s.driverAssignments,
   documents: s.documents,
   workshops: s.workshops,
+  workOrders: s.workOrders,
   fuelTransactions: s.fuelTransactions,
   trips: s.trips,
   incidents: s.incidents,
