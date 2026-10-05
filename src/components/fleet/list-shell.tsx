@@ -6,7 +6,8 @@ import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export type ListFilter = { key: string; label: string; options: { value: string; label: string }[] };
+// `emptyLabel` names the no-choice option when it isn't "all" (e.g. a day filter defaulting to today).
+export type ListFilter = { key: string; label: string; options: { value: string; label: string }[]; emptyLabel?: string };
 
 type Labels = { search: string; all: string; prev: string; next: string; clear: string; noResults: string };
 
@@ -94,7 +95,7 @@ export function ListShell({
               className={cn("h-9 rounded-lg border bg-background px-2 text-sm", params.get(f.key) && "border-primary text-primary")}
             >
               <option value="">
-                {f.label}: {labels.all}
+                {f.label}: {f.emptyLabel ?? labels.all}
               </option>
               {f.options.map((o) => (
                 <option key={o.value} value={o.value}>

@@ -6,7 +6,7 @@ import type { Role } from "@/db/schema";
 export const ROLE_HOME: Record<Role, string> = {
   admin: "overview",
   ops_manager: "overview",
-  dispatcher: "dispatch",
+  dispatcher: "shipments",
   maintenance: "maintenance",
   finance: "reports",
 };

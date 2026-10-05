@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { getIncident, nextStepInput } from "@/db/queries/ops";
@@ -11,6 +11,7 @@ import en from "@/i18n/dictionaries/en.json";
 import ar from "@/i18n/dictionaries/ar.json";
 import { addEvent, closeIncident, newId, takeIfOpen } from "./incidents";
 import { createWorkOrder } from "./operations";
+import { releaseStops } from "./shipments";
 
 // Flow 2, "Handle an incident" (docs/ux/incidents.md): take it, then close it
 // one of three ways. Every check happens here, on the server, whatever the
@@ -93,10 +94,7 @@ export async function handOff(incidentId: string, me: Person, target: HandOffTar
   // Trip cover: a person confirmed the truck can't do its trips, so they go
   // back to Dispatch, linked to this incident. Never done automatically.
   const ids = inc.upcomingTrips.map((t) => t.id);
-  await db
-    .update(s.trips)
-    .set({ status: "planned", needsReassignment: true, previousVehicleId: inc.vehicle.id, vehicleId: null, driverId: null, plannedAt: null, incidentId, startedAt: null })
-    .where(and(inArray(s.trips.id, ids), inArray(s.trips.status, ["assigned", "in_progress"])));
+  await releaseStops(inc.vehicle.id, ids, incidentId, "incident", actor);
   await addEvent(incidentId, "action", { action: "trips_to_dispatch", tripsReleased: ids.length }, actor);
   await closeIncident(incidentId, { kind: "hand_off" }, actor);
   return { ok: true };

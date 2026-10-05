@@ -18,18 +18,30 @@ import { closeAs, handOff, mayClose, type HandleResult } from "./handle-incident
 import { markRead } from "./notifications";
 import {
   acknowledgeMessage,
-  assignTrip,
   createWorkOrder,
   decideFuel,
   moveWorkOrder,
   renewDocument,
   reportIssue,
   sendTemplate,
-  setTripProgress,
   startRenewal,
-  type AssignResult,
   type RenewResult,
 } from "./operations";
+import {
+  assignShipment,
+  cancelShipment,
+  createShipment,
+  editShipment,
+  failDelivery,
+  setShipmentProgress,
+  FAIL_REASONS,
+  type AssignResult,
+  type CancelResult,
+  type FailReason,
+  type ShipmentEdit,
+  type ShipmentInput,
+  type ShipmentResult,
+} from "./shipments";
 import { cutWaslSignal, playHeroScenario, resetDemo, restoreWaslSignal, simulateHardImpact } from "./demo";
 import { answerSafetyCheck, closeSafetyCheck, startSafetyCheck } from "./sos";
 import { runEngine } from "./engine";
@@ -171,13 +183,64 @@ export async function setWorkshopAction(id: string, workshopId: string) {
   refresh();
 }
 
-// ---------- dispatch ----------
+// ---------- shipments ----------
 
 export async function assignTripAction(tripId: string, vehicleId: string): Promise<AssignResult> {
-  const user = await requireAccess("dispatch");
-  const result = await assignTrip(tripId, vehicleId, { userId: user.id });
+  const user = await requireAccess("shipments");
+  const result = await assignShipment(tripId, vehicleId, { userId: user.id });
   if (result.ok) refresh();
   return result;
+}
+
+// Dates come from the form as Riyadh wall-clock "YYYY-MM-DD" + "HH:MM".
+const riyadh = (day: string, time: string) => new Date(`${day}T${time || "00:00"}:00+03:00`);
+const str = (f: FormData, k: string) => String(f.get(k) ?? "");
+
+export async function createShipmentAction(form: FormData): Promise<ShipmentResult> {
+  const user = await requireAccess("shipments");
+  const day = str(form, "day");
+  const input: ShipmentInput = {
+    branchId: str(form, "branchId"),
+    customer: str(form, "customer"),
+    customerRef: str(form, "customerRef"),
+    pickupId: str(form, "pickupId"),
+    destinationId: str(form, "destinationId"),
+    addressNote: str(form, "addressNote"),
+    windowStart: riyadh(day, str(form, "from")),
+    windowEnd: riyadh(day, str(form, "to")),
+    weightKg: Number(str(form, "weightKg")),
+    cargo: str(form, "cargo"),
+    recipientName: str(form, "recipientName"),
+    recipientPhone: str(form, "recipientPhone"),
+  };
+  const res = await createShipment(input, { userId: user.id });
+  if (res.ok) refresh();
+  return res;
+}
+
+export async function editShipmentAction(id: string, form: FormData): Promise<ShipmentResult> {
+  const user = await requireAccess("shipments");
+  const day = str(form, "day");
+  const input: ShipmentEdit = {
+    destinationId: str(form, "destinationId"),
+    addressNote: str(form, "addressNote"),
+    windowStart: riyadh(day, str(form, "from")),
+    windowEnd: riyadh(day, str(form, "to")),
+    weightKg: Number(str(form, "weightKg")),
+    cargo: str(form, "cargo"),
+    recipientName: str(form, "recipientName"),
+    recipientPhone: str(form, "recipientPhone"),
+  };
+  const res = await editShipment(id, input, { userId: user.id });
+  if (res.ok) refresh();
+  return res;
+}
+
+export async function cancelShipmentAction(id: string, reason: string): Promise<CancelResult> {
+  const user = await requireAccess("shipments");
+  const res = await cancelShipment(id, reason, { userId: user.id });
+  if (res.ok) refresh();
+  return res;
 }
 
 // ---------- compliance ----------
@@ -334,6 +397,13 @@ export async function driverSosCloseAction(checkId: string) {
 
 export async function driverTripAction(tripId: string, to: "in_progress" | "delivered") {
   const driver = await requireDriver();
-  await setTripProgress(tripId, driver.id, to);
+  await setShipmentProgress(tripId, driver.id, to);
+  refresh();
+}
+
+export async function driverFailAction(tripId: string, reason: FailReason) {
+  const driver = await requireDriver();
+  if (!FAIL_REASONS.includes(reason)) throw new Error("Unknown reason");
+  await failDelivery(tripId, driver.id, reason);
   refresh();
 }

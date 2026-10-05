@@ -1,7 +1,7 @@
 "use client";
 
 
-import { Check, Coffee, PackageMinus, PackagePlus, Phone, Receipt, Volume2, Wrench, type LucideIcon } from "lucide-react";
+import { Check, Coffee, PackageMinus, PackagePlus, PackageX, Pencil, Phone, Receipt, Volume2, Wrench, type LucideIcon } from "lucide-react";
 import { driverAckAction } from "@/server/actions";
 import { useAction } from "@/lib/use-action";
 
@@ -9,6 +9,8 @@ const ICONS: Record<string, LucideIcon> = {
   wrench: Wrench,
   "package-plus": PackagePlus,
   "package-minus": PackageMinus,
+  "package-x": PackageX,
+  pencil: Pencil,
   phone: Phone,
   check: Check,
   receipt: Receipt,

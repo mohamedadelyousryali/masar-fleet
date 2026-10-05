@@ -14,7 +14,7 @@ export type Feedback = {
   notFoundTitle: string;
   notFoundBody: string;
   back: string;
-  assign: Record<"blocked" | "not_available" | "over_capacity" | "no_driver", string>;
+  assign: Record<"blocked" | "not_available" | "over_capacity" | "no_driver" | "not_open", string>;
   incident: Record<"not_allowed" | "not_available", string>;
 };
 
@@ -22,7 +22,7 @@ const en: Feedback = {
   done: "Done",
   saved: "Saved",
   sent: "Sent",
-  assigned: "Trip assigned",
+  assigned: "Shipment assigned",
   failed: "That didn't go through. The data may have just changed; refresh and try again.",
   errorTitle: "This page couldn't load",
   errorBody: "Something went wrong while loading the data. Nothing was lost; try again.",
@@ -31,10 +31,11 @@ const en: Feedback = {
   notFoundBody: "It may have been removed, or the link is wrong.",
   back: "Back",
   assign: {
-    blocked: "This vehicle is blocked and can't take trips.",
+    blocked: "This vehicle is blocked and can't take shipments.",
     not_available: "This vehicle is no longer available.",
     over_capacity: "The load is heavier than this vehicle can carry.",
     no_driver: "This vehicle has no driver assigned.",
+    not_open: "This shipment has already left or is finished.",
   },
   incident: {
     not_allowed: "Only the person on this incident, or a manager above them, can do that.",
@@ -46,7 +47,7 @@ const ar: Feedback = {
   done: "تم",
   saved: "تم الحفظ",
   sent: "تم الإرسال",
-  assigned: "تم إسناد الرحلة",
+  assigned: "تم إسناد الشحنة",
   failed: "لم تتم العملية. ربما تغيّرت البيانات للتو؛ حدّث الصفحة وحاول مرة أخرى.",
   errorTitle: "تعذر تحميل الصفحة",
   errorBody: "حدث خطأ أثناء تحميل البيانات. لم يُفقد شيء؛ حاول مرة أخرى.",
@@ -55,10 +56,11 @@ const ar: Feedback = {
   notFoundBody: "ربما حُذف، أو أن الرابط غير صحيح.",
   back: "رجوع",
   assign: {
-    blocked: "هذه المركبة موقوفة ولا يمكن إسناد رحلات لها.",
+    blocked: "هذه المركبة موقوفة ولا يمكن إسناد شحنات لها.",
     not_available: "هذه المركبة لم تعد متاحة.",
     over_capacity: "الحمولة أثقل مما تتحمله هذه المركبة.",
     no_driver: "لا يوجد سائق مسند لهذه المركبة.",
+    not_open: "هذه الشحنة غادرت أو انتهت.",
   },
   incident: {
     not_allowed: "لا يقوم بذلك إلا المسؤول عن هذا البلاغ أو مدير أعلى منه.",

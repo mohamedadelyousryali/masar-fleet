@@ -22,7 +22,7 @@ export function ManualAssign({
   tripId: string;
   options: Option[];
   locale: "ar" | "en";
-  labels: Pick<Dictionary["dispatch"], "otherVehicle" | "pick" | "assign" | "refused" | "errors">;
+  labels: Pick<Dictionary["shipments"], "otherVehicle" | "pick" | "assign" | "refused" | "errors">;
   reasonLabels: ReasonLabels;
 }) {
   const { pending, run: act } = useAction();

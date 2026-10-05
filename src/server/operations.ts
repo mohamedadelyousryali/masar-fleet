@@ -4,10 +4,8 @@ import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { canMoveWorkOrder, vehicleStatusFor } from "@/domain/maintenance/work-order";
 import type { TemplateKey } from "@/domain/messages/templates";
-import type { BlockReason } from "@/domain/compliance/block-rules";
 import { daysUntil } from "@/domain/compliance/expiry";
-import { dispatchBlockReasonsFor } from "@/db/queries/compliance";
-import { plannedArrivalFor } from "@/db/queries/ops";
+import { releaseStops } from "./shipments";
 import { isVehicleFault, routeAlert } from "@/domain/incident/routing";
 import { addEvent, closeIncident, newId, raiseAlert, takeIfOpen } from "./incidents";
 import { syncCompliance } from "./engine";
@@ -130,12 +128,7 @@ export async function moveWorkOrder(id: string, to: s.WorkOrderStatus, actor: Ac
       .select()
       .from(s.trips)
       .where(and(eq(s.trips.vehicleId, wo.vehicleId), inArray(s.trips.status, ["assigned", "in_progress"]), gt(s.trips.windowEnd, now)));
-    if (affected.length) {
-      await db
-        .update(s.trips)
-        .set({ status: "planned", needsReassignment: true, previousVehicleId: wo.vehicleId, vehicleId: null, driverId: null, plannedAt: null, incidentId: wo.incidentId, startedAt: null })
-        .where(inArray(s.trips.id, affected.map((t) => t.id)));
-    }
+    await releaseStops(wo.vehicleId, affected.map((t) => t.id), wo.incidentId, "workshop", actor, now);
     if (wo.incidentId) await addEvent(wo.incidentId, "action", { action: "vehicle_checked_in", tripsReleased: affected.length }, actor, now);
   }
 
@@ -144,50 +137,6 @@ export async function moveWorkOrder(id: string, to: s.WorkOrderStatus, actor: Ac
     // The incident closed at hand-off; its timeline still shows the repair.
     if (wo.incidentId) await addEvent(wo.incidentId, "action", { action: "work_order_closed", workOrderId: id }, actor, now);
   }
-}
-
-// ---------- dispatch (D10) ----------
-
-// Expected refusals come back as values (Next.js error-handling guide), so
-// the dispatcher sees the reason instead of a crash.
-export type AssignResult =
-  | { ok: true }
-  | { ok: false; code: "blocked"; reasons: BlockReason[] }
-  | { ok: false; code: "not_available" | "over_capacity" | "no_driver" };
-
-export async function assignTrip(tripId: string, vehicleId: string, actor: Actor): Promise<AssignResult> {
-  const [trip] = await db.select().from(s.trips).where(eq(s.trips.id, tripId));
-  const [vehicle] = await db.select().from(s.vehicles).where(eq(s.vehicles.id, vehicleId));
-  if (!trip || !vehicle) throw new Error("Trip or vehicle not found");
-  // Block rules are checked here, on the server, from live data: not from
-  // the vehicle's stored status and not only in the UI (P5 exit criterion).
-  const blocked = await dispatchBlockReasonsFor(vehicleId);
-  if (blocked.length) return { ok: false, code: "blocked", reasons: blocked };
-  if (vehicle.status !== "active") return { ok: false, code: "not_available" };
-  if (vehicle.capacityKg < trip.weightKg) return { ok: false, code: "over_capacity" };
-  const driverId = await currentDriverOf(vehicleId);
-  if (!driverId) return { ok: false, code: "no_driver" };
-  // The stop joins the vehicle's route where it adds the least driving.
-  const plannedAt = await plannedArrivalFor(tripId, vehicleId);
-
-  await db
-    .update(s.trips)
-    // The dispatcher who assigns it looks after it (Users → hand-over).
-    .set({ vehicleId, driverId, status: "assigned", needsReassignment: false, plannedAt, ...(actor.userId ? { ownerUserId: actor.userId } : {}) })
-    .where(eq(s.trips.id, tripId));
-
-  const params = { trip: `TR-${trip.number}`, customer_ar: trip.customerAr, customer_en: trip.customerEn };
-  await sendTemplate(driverId, "trip_assigned", params, { fromUserId: actor.userId, tripId, incidentId: trip.incidentId ?? undefined });
-  if (trip.previousVehicleId) {
-    const previousDriver = await currentDriverOf(trip.previousVehicleId);
-    if (previousDriver && previousDriver !== driverId) {
-      await sendTemplate(previousDriver, "trip_removed", params, { fromUserId: actor.userId, tripId });
-    }
-  }
-  if (trip.incidentId) {
-    await addEvent(trip.incidentId, "action", { action: "trip_reassigned", tripNumber: trip.number, toVehicleId: vehicleId }, actor);
-  }
-  return { ok: true };
 }
 
 // ---------- compliance (P5) ----------
@@ -303,14 +252,3 @@ export async function reportIssue(input: {
   return id;
 }
 
-export async function setTripProgress(tripId: string, driverId: string, to: "in_progress" | "delivered") {
-  const [trip] = await db.select().from(s.trips).where(eq(s.trips.id, tripId));
-  if (!trip || trip.driverId !== driverId) throw new Error("Not your trip");
-  const now = new Date();
-  if (to === "in_progress" && trip.status === "assigned") {
-    await db.update(s.trips).set({ status: "in_progress", startedAt: now }).where(eq(s.trips.id, tripId));
-  }
-  if (to === "delivered" && trip.status === "in_progress") {
-    await db.update(s.trips).set({ status: "delivered", deliveredAt: now, podPhoto: true }).where(eq(s.trips.id, tripId));
-  }
-}

@@ -98,7 +98,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
       ? [
           ...inc.workOrders.map((w) => ({ href: `/${locale}/maintenance/${w.id}`, label: `${ti.targets.work_order} WO-${w.number}` })),
           ...(inc.investigation ? [{ href: `/${locale}/fuel/${i.id}`, label: ti.targets.fuel_check }] : []),
-          ...(inc.trips.length && !inc.workOrders.length && !inc.investigation ? [{ href: `/${locale}/dispatch`, label: ti.targets.trip_cover }] : []),
+          ...(inc.trips.length && !inc.workOrders.length && !inc.investigation ? [{ href: `/${locale}/shipments?f=needs&why=vehicle_down`, label: ti.targets.trip_cover }] : []),
         ]
       : [];
   // Escalated: who it climbed to on the ladder (they see it under "Mine" too).
@@ -350,7 +350,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                 <div className="flex flex-col gap-2 border-t pt-3">
                   {isCompliance && <Shortcut href={`/${locale}/compliance`} icon={ShieldCheck} label={t.compliance.fixIt} />}
                   {needsTrips.length > 0 && (
-                    <Shortcut href={`/${locale}/dispatch`} icon={Route} label={`${ti.goDispatch} (${n(needsTrips.length)})`} />
+                    <Shortcut href={`/${locale}/shipments?f=needs&why=vehicle_down`} icon={Route} label={`${ti.goDispatch} (${n(needsTrips.length)})`} />
                   )}
                 </div>
               )}
@@ -382,9 +382,9 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                 <Section title={ti.trips}>
                   {inc.trips.map((tr) => (
                     <div key={tr.id} className="flex items-center justify-between gap-2">
-                      <span>
-                        <span dir="ltr">TR-{tr.number}</span> · {locale === "ar" ? tr.customerAr : tr.customerEn}
-                      </span>
+                      <Link href={`/${locale}/shipments/${tr.id}`} className="hover:underline">
+                        <span dir="ltr">SH-{tr.number}</span> · {locale === "ar" ? tr.customerAr : tr.customerEn}
+                      </Link>
                       <StatusBadge tone={tripTone[tr.status]}>{t.tripStatus[tr.status]}</StatusBadge>
                     </div>
                   ))}
