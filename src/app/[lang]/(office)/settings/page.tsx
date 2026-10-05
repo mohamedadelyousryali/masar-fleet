@@ -6,7 +6,8 @@ import { ThresholdsForm } from "@/components/settings/thresholds-form";
 import { UserActiveToggle } from "@/components/settings/user-active-toggle";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
-import { ALERT_DEFAULTS, ESCALATE_TO, SLA_MINUTES } from "@/domain/incident/routing";
+import { ALERT_DEFAULTS, ESCALATE_TO, slaMinutesFor } from "@/domain/incident/routing";
+import { notifiedRoles } from "@/domain/incident/sos";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import { formatNumber } from "@/lib/format";
@@ -130,11 +131,11 @@ export default async function SettingsPage() {
                   return (
                     <tr key={type} className="[&>td]:px-4 [&>td]:py-2.5">
                       <td className="font-medium">{t.alertType[type]}</td>
-                      <td>{t.roles[d.owner]}</td>
+                      <td>{notifiedRoles({ primaryType: type, ownerRole: d.owner }).map((r) => t.roles[r]).join(" + ")}</td>
                       <td>
                         <StatusBadge tone={severityTone[d.severity]}>{t.severity[d.severity]}</StatusBadge>
                       </td>
-                      <td className="tabular-nums">{fill(tt.sla.minutes, { n: n(SLA_MINUTES[d.severity]) })}</td>
+                      <td className="tabular-nums">{fill(tt.sla.minutes, { n: n(slaMinutesFor(type, d.severity)) })}</td>
                       <td>{next ? t.roles[next] : "—"}</td>
                     </tr>
                   );
