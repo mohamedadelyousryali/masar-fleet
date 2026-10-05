@@ -428,8 +428,8 @@ export function buildSeed(now: Date = new Date()) {
   const invites: s.Invite[] = [
     {
       id: "inv-demo-1",
-      email: "khalid@masar.demo",
-      name: "Khalid Al-Harbi",
+      email: "majed@masar.demo",
+      name: "Majed Al-Harbi",
       role: "dispatcher",
       branchId: "jed",
       tokenHash: "seed-invite-1",

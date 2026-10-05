@@ -1052,7 +1052,13 @@
         "assignee": "Assignee",
         "officeHours": "Office hours",
         "officeHoursValue": "{days}, {from}–{to}, {tz}",
-        "limits": "Time limits"
+        "limits": "Time limits",
+        "escalatesTo": "Escalates to",
+        "raised": {
+          "fault_code": "Critical codes: High",
+          "tracker_offline": "High on a trip, Low when parked",
+          "wasl_not_transmitting": "High on a trip, Low when parked"
+        }
       }
     },
     "branches": {
@@ -1124,7 +1130,8 @@
       "assigned": "Assigned to you",
       "critical": "Critical",
       "escalated": "Escalated to you",
-      "escalation_reminder": "Reminder: still nobody on it"
+      "escalation_reminder": "Reminder: still nobody on it",
+      "sos": "SOS: emergency"
     },
     "assignedBy": "Assigned to you by {name}"
   }
