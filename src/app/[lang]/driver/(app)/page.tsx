@@ -1,6 +1,7 @@
 import { CircleCheck, MapPin, Wrench } from "lucide-react";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { TripButton } from "@/components/driver/trip-button";
+import { CantDeliver } from "@/components/driver/cant-deliver";
 import { getDriverHome } from "@/db/queries/ops";
 import { getRootLocale } from "@/i18n/dictionary";
 import { driverDictionaries } from "@/i18n/driver-dictionary";
@@ -16,7 +17,8 @@ export default async function DriverToday() {
   const time = (d: Date) =>
     new Intl.DateTimeFormat(lang === "ar" ? "ar-SA" : lang, { hour: "numeric", minute: "2-digit", timeZone: "Asia/Riyadh" }).format(d);
 
-  // One trip is "now": the one in progress, else the next one to start.
+  // One shipment is "now": the one in progress, else the next one to start.
+  // The list is the vehicle's route, in stop order.
   const open = home.trips.filter((tr) => tr.status === "assigned" || tr.status === "in_progress");
   const current = open.find((tr) => tr.status === "in_progress") ?? open[0] ?? null;
 
@@ -44,16 +46,28 @@ export default async function DriverToday() {
       {current && (
         <section className="rounded-2xl border-2 border-primary bg-primary/5 p-4">
           <p className="text-xs font-semibold text-primary uppercase">{t.now}</p>
-          <p className="mt-1 text-xl font-semibold">{name({ nameAr: current.customerAr, nameEn: current.customerEn })}</p>
+          <p className="mt-1 text-xl font-semibold">
+            <span dir="ltr" className="text-sm font-medium text-muted-foreground">
+              SH-{current.number}
+            </span>{" "}
+            {name({ nameAr: current.customerAr, nameEn: current.customerEn })}
+          </p>
+          {current.pickupId && current.pickup && (
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t.pickup}: {name(current.pickup)}
+            </p>
+          )}
           <p className="mt-1 flex items-center gap-1.5 text-muted-foreground">
             <MapPin className="size-4" />
             {current.place && name(current.place)}
           </p>
+          {current.addressNote && <p className="mt-1 text-sm text-muted-foreground">{current.addressNote}</p>}
           <p className="mt-1 text-sm text-muted-foreground" dir="ltr">
             {time(current.windowStart)} – {time(current.windowEnd)}
           </p>
           <div className="mt-4">
             <TripButton tripId={current.id} status={current.status} labels={{ start: t.start, deliver: t.deliver }} />
+            {current.status === "in_progress" && <CantDeliver tripId={current.id} labels={t} />}
           </div>
         </section>
       )}
@@ -74,8 +88,8 @@ export default async function DriverToday() {
                   {done ? <CircleCheck className="size-5 shrink-0 text-status-ok" /> : <span className="size-5 shrink-0 rounded-full border-2" />}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{name({ nameAr: tr.customerAr, nameEn: tr.customerEn })}</span>
-                    <span className="text-sm text-muted-foreground" dir="ltr">
-                      {time(tr.windowStart)}
+                    <span className="text-sm text-muted-foreground">
+                      <span dir="ltr">SH-{tr.number}</span> · {tr.place && name(tr.place)} · <span dir="ltr">{time(tr.windowStart)}</span>
                     </span>
                   </span>
                   <span className="text-xs text-muted-foreground">{done ? t.done : tr.id === current?.id ? t.now : t.next}</span>
