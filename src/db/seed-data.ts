@@ -95,6 +95,10 @@ const login = { passwordHash: null, active: true, failedSignIns: 0, lockedUntil:
 export const USERS: s.User[] = [
   { id: "u-admin", nameAr: "ريم السبيعي", nameEn: "Reem Al-Subaie", role: "admin", branchId: null, email: "admin@masar.demo", ...login },
   { id: "u-ops", nameAr: "عمر الراشد", nameEn: "Omar Al-Rashed", role: "ops_manager", branchId: null, email: "ops@masar.demo", ...login },
+  // A second Ops Manager (no demo login): with two people on the team, Ops
+  // incidents wait in the team queue for "Assign to me". Teams of one
+  // (Dispatch, Maintenance) get theirs assigned automatically.
+  { id: "u-ops-2", nameAr: "خالد العتيبي", nameEn: "Khalid Al-Otaibi", role: "ops_manager", branchId: "ruh", email: null, ...login },
   { id: "u-dispatch", nameAr: "سارة المالكي", nameEn: "Sara Al-Malki", role: "dispatcher", branchId: "ruh", email: "dispatch@masar.demo", ...login },
   { id: "u-maint", nameAr: "حسن البلوي", nameEn: "Hassan Al-Balawi", role: "maintenance", branchId: "ruh", email: "maintenance@masar.demo", ...login },
   { id: "u-finance", nameAr: "نورة الشهراني", nameEn: "Noura Al-Shahrani", role: "finance", branchId: null, email: "finance@masar.demo", ...login },
