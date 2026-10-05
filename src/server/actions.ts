@@ -2,18 +2,19 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import type { TemplateKey } from "@/domain/messages/templates";
+import { isAssignable, mayAssign } from "@/domain/incident/assign";
 import { requireDriver, requireUser } from "@/lib/session";
 import { requireAccess } from "@/lib/auth/guard";
 import { canSeeDocument, canView, type Module } from "@/lib/auth/permissions";
 import { ROLE_HOME } from "@/lib/auth/role-home";
 import { CLOSE_REASONS } from "@/domain/incident/lifecycle";
 import { HAND_OFF_TARGETS, type HandOffTarget } from "@/domain/incident/next-step";
-import { addEvent, newId } from "./incidents";
-import { closeAs, handOff, mayClose, takeIncident, type HandleResult } from "./handle-incident";
+import { addEvent, assignIncident, newId } from "./incidents";
+import { closeAs, handOff, mayClose, type HandleResult } from "./handle-incident";
 import { markRead } from "./notifications";
 import {
   acknowledgeMessage,
@@ -37,21 +38,20 @@ const refresh = () => revalidatePath("/[lang]", "layout");
 
 // ---------- incidents ----------
 
-// Flow 2 (docs/ux/incidents.md): "Assign to me", then "What does it need?":
+// Flow 2 (docs/ux/incidents.md): "What does it need?" (taking it and
+// assigning it is assignIncidentAction below):
 // nothing (a reason), a quick fix (a note) or a hand-off to another module.
 // handle-incident.ts checks who may do what; a refusal comes back as a value.
 export async function incidentAction(
   incidentId: string,
   input:
-    | { op: "take" }
     | { op: "quick_fix"; note: string }
     | { op: "no_action"; reason: s.CloseReason; note?: string }
     | { op: "hand_off"; target: HandOffTarget }
 ): Promise<HandleResult> {
   const user = await requireAccess("incidents");
   let result: HandleResult;
-  if (input.op === "take") result = await takeIncident(incidentId, user);
-  else if (input.op === "hand_off") {
+  if (input.op === "hand_off") {
     if (!HAND_OFF_TARGETS.includes(input.target)) return { ok: false, code: "not_available" };
     result = await handOff(incidentId, user, input.target);
   } else if (input.op === "quick_fix") {
@@ -77,6 +77,46 @@ export async function markAllReadAction() {
   const user = await requireUser();
   await markRead(user.id);
   refresh();
+}
+
+export type AssignActionResult =
+  | { ok: true }
+  | { ok: false; code: "taken"; nameAr: string; nameEn: string }
+  | { ok: false; code: "closed" | "not_allowed" | "not_assignable" };
+
+// Flow 4: "Assign to me" or "Assign → a person by name". `expectedAssignee`
+// is who the page showed on it (null = nobody): if that changed meanwhile,
+// nothing is written and the caller learns who has it now.
+export async function assignIncidentAction(
+  incidentId: string,
+  toUserId: string,
+  expectedAssignee: string | null
+): Promise<AssignActionResult> {
+  const user = await requireAccess("incidents");
+  const [[inc], [target]] = await Promise.all([
+    db.select().from(s.incidents).where(eq(s.incidents.id, incidentId)),
+    db.select().from(s.users).where(eq(s.users.id, toUserId)),
+  ]);
+  if (!inc) return { ok: false, code: "closed" };
+  const res = await (async (): Promise<AssignActionResult> => {
+    // Someone else got there first: say who, before anything else.
+    if (inc.status !== "closed" && inc.assigneeUserId !== expectedAssignee && inc.assigneeUserId !== toUserId) {
+      return taken(inc.assigneeUserId);
+    }
+    if (inc.status === "closed") return { ok: false, code: "closed" };
+    if (!mayAssign(user, inc, toUserId)) return { ok: false, code: "not_allowed" };
+    if (!target || !isAssignable(target)) return { ok: false, code: "not_assignable" };
+    const r = await assignIncident(incidentId, toUserId, { userId: user.id }, { expected: { assigneeUserId: expectedAssignee } });
+    if (r.ok) return { ok: true };
+    return r.code === "taken" ? taken(r.assigneeUserId) : { ok: false, code: r.code };
+  })();
+  refresh();
+  return res;
+}
+
+async function taken(userId: string | null): Promise<AssignActionResult> {
+  const [u] = userId ? await db.select().from(s.users).where(eq(s.users.id, userId)) : [];
+  return { ok: false, code: "taken", nameAr: u?.nameAr ?? "", nameEn: u?.nameEn ?? "" };
 }
 
 export async function addIncidentNote(incidentId: string, note: string) {

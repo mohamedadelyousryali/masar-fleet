@@ -14,7 +14,7 @@ import { sendPush } from "@/integrations/push";
 export async function notifyIncident(
   incidentId: string,
   kind: NotificationKind,
-  opts: { except?: string[]; to?: string[]; body?: string; at?: Date } = {}
+  opts: { except?: string[]; to?: string[]; body?: string; data?: Record<string, unknown>; at?: Date } = {}
 ) {
   const [inc] = await db.select().from(s.incidents).where(eq(s.incidents.id, incidentId));
   if (!inc) return;
@@ -36,6 +36,7 @@ export async function notifyIncident(
         incidentId,
         kind,
         push: push.some((p) => p.userId === r.userId),
+        data: opts.data ?? {},
         createdAt: at,
       }))
     );
@@ -48,18 +49,23 @@ export async function notifyIncident(
 
 // The bell: newest first, with what each one is about.
 export async function listNotifications(userId: string, limit = 15) {
-  return db
-    .select({
-      notification: s.notifications,
-      incident: { id: s.incidents.id, number: s.incidents.number, primaryType: s.incidents.primaryType, severity: s.incidents.severity },
-      plate: { letters: s.vehicles.plateLetters, number: s.vehicles.plateNumber },
-    })
-    .from(s.notifications)
-    .innerJoin(s.incidents, eq(s.incidents.id, s.notifications.incidentId))
-    .innerJoin(s.vehicles, eq(s.vehicles.id, s.incidents.vehicleId))
-    .where(eq(s.notifications.userId, userId))
-    .orderBy(desc(s.notifications.createdAt))
-    .limit(limit);
+  const [rows, users] = await Promise.all([
+    db
+      .select({
+        notification: s.notifications,
+        incident: { id: s.incidents.id, number: s.incidents.number, primaryType: s.incidents.primaryType, severity: s.incidents.severity },
+        plate: { letters: s.vehicles.plateLetters, number: s.vehicles.plateNumber },
+      })
+      .from(s.notifications)
+      .innerJoin(s.incidents, eq(s.incidents.id, s.notifications.incidentId))
+      .innerJoin(s.vehicles, eq(s.vehicles.id, s.incidents.vehicleId))
+      .where(eq(s.notifications.userId, userId))
+      .orderBy(desc(s.notifications.createdAt))
+      .limit(limit),
+    db.select({ id: s.users.id, nameAr: s.users.nameAr, nameEn: s.users.nameEn }).from(s.users),
+  ]);
+  // Who caused it (e.g. who assigned it to you), when the row says.
+  return rows.map((r) => ({ ...r, by: users.find((u) => u.id === r.notification.data.by) ?? null }));
 }
 
 export async function unreadCount(userId: string) {

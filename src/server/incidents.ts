@@ -163,21 +163,57 @@ async function load(incidentId: string) {
   return inc;
 }
 
-// Put one named person on the incident (lifecycle.ts). The time limit
-// restarts from now (assignedAt); the escalation ladder starts over. Taking
-// it yourself is acting; someone given it (by a person, or the system:
-// `auto`) must still act in time (Flow 4), and gets the push.
-export async function assignIncident(incidentId: string, assigneeUserId: string, actor: Actor, opts: { auto?: boolean; at?: Date } = {}) {
+// Put one named person on the incident (Flow 4; lifecycle.ts). The time
+// limit restarts from now (assignedAt) and the escalation ladder starts over
+// (escalationLevel 0, escalatedAt cleared); the incident's age in reports
+// still counts from openedAt. Taking it yourself is acting (actedAt); someone
+// given it, by a person or by the system (`auto`: a team of one), must still
+// act in time and gets the notification + push.
+//
+// Conflict protection: the write only lands if the incident still has the
+// assignee the caller saw (`expected`; null = nobody). When two people press
+// "Assign to me" at once, the first wins and the second gets "taken" with the
+// name of whoever has it now. Without `expected`, it replaces whoever is on it.
+export type AssignResult =
+  | { ok: true; changed: boolean }
+  | { ok: false; code: "taken" | "closed"; assigneeUserId: string | null };
+
+export async function assignIncident(
+  incidentId: string,
+  assigneeUserId: string,
+  actor: Actor,
+  opts: { auto?: boolean; at?: Date; expected?: { assigneeUserId: string | null } } = {}
+): Promise<AssignResult> {
   const inc = await load(incidentId);
-  if (!canTransition(inc.status, "assigned")) throw new Error(`Can't assign an incident that is ${inc.status}`);
-  if (inc.status === "assigned" && inc.assigneeUserId === assigneeUserId) return inc;
+  if (!canTransition(inc.status, "assigned")) return { ok: false, code: "closed", assigneeUserId: inc.assigneeUserId };
+  if (inc.status === "assigned" && inc.assigneeUserId === assigneeUserId) return { ok: true, changed: false };
+  const from = opts.expected ? opts.expected.assigneeUserId : inc.assigneeUserId;
   const now = opts.at ?? new Date();
   const self = actor.userId === assigneeUserId;
-  const patch = { status: "assigned" as const, assigneeUserId, assignedAt: now, actedAt: self ? now : null, escalationLevel: 0, escalatedAt: null };
-  await db.update(s.incidents).set(patch).where(eq(s.incidents.id, incidentId));
-  await addEvent(incidentId, "assigned", { from: inc.assigneeUserId, to: assigneeUserId, self, auto: !!opts.auto }, actor, now);
-  if (!self) await notifyIncident(incidentId, "assigned", { at: now });
-  return { ...inc, ...patch };
+  // One statement: Postgres re-checks the WHERE after waiting on the row
+  // lock, so of two simultaneous writes only the first matches.
+  const [won] = await db
+    .update(s.incidents)
+    .set({ status: "assigned", assigneeUserId, assignedAt: now, actedAt: self ? now : null, escalationLevel: 0, escalatedAt: null })
+    .where(
+      and(
+        eq(s.incidents.id, incidentId),
+        inArray(s.incidents.status, ACTIVE_STATUSES),
+        from === null ? isNull(s.incidents.assigneeUserId) : eq(s.incidents.assigneeUserId, from)
+      )
+    )
+    .returning({ id: s.incidents.id });
+  if (!won) {
+    const latest = await load(incidentId);
+    if (latest.status === "closed") return { ok: false, code: "closed", assigneeUserId: latest.assigneeUserId };
+    if (latest.assigneeUserId === assigneeUserId) return { ok: true, changed: false };
+    return { ok: false, code: "taken", assigneeUserId: latest.assigneeUserId };
+  }
+  await addEvent(incidentId, "assigned", { from, to: assigneeUserId, self, auto: !!opts.auto }, actor, now);
+  // Someone else (or the system) put your name on it: you hear about it,
+  // with a fresh time limit. The bell says who did it.
+  if (!self) await notifyIncident(incidentId, "assigned", { at: now, data: { by: actor.userId ?? null } });
+  return { ok: true, changed: true };
 }
 
 // Close with an outcome (lifecycle.ts CloseOutcome). Final: a problem that
@@ -202,5 +238,6 @@ export async function closeIncident(incidentId: string, outcome: CloseOutcome, a
 // Someone acting on an incident nobody has taken yet becomes its assignee.
 export async function takeIfOpen(incidentId: string, actor: Actor) {
   const inc = await load(incidentId);
-  if (inc.status === "open" && actor.userId) await assignIncident(incidentId, actor.userId, actor);
+  // Expects nobody on it: if someone else just took it, they keep it.
+  if (inc.status === "open" && actor.userId) await assignIncident(incidentId, actor.userId, actor, { expected: { assigneeUserId: null } });
 }

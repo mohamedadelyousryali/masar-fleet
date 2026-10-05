@@ -34,8 +34,8 @@ const HISTORY_TABLE: Record<(typeof HISTORY_ORDER)[number], PgTable> = {
 
 // Child tables first, so foreign keys never block a delete.
 const DELETE_ORDER: PgTable[] = [
-  s.messages,
   s.notifications,
+  s.messages,
   s.fuelInvestigations,
   s.issues,
   s.workOrders,

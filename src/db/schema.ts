@@ -327,9 +327,13 @@ export const notifications = pgTable("notifications", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id),
   incidentId: text("incident_id").references(() => incidents.id),
+  // new_incident, assigned, critical, escalated, escalation_reminder, sos
+  // (domain/incident/audience.ts NotificationKind).
   kind: text("kind").notNull(),
   // Also sent to the phone (integrations/push.ts), not only in-app.
   push: boolean("push").notNull().default(false),
+  // Extra facts for the bell, e.g. { by } = who assigned it.
+  data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
   readAt: timestamp("read_at", { withTimezone: true }),
 }, (t) => [index("notifications_user_idx").on(t.userId)]).enableRLS();
@@ -497,6 +501,9 @@ export const messages = pgTable("messages", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
 }, (t) => [index("messages_driver_idx").on(t.driverId)]).enableRLS();
 
+// In-app notifications for one office user (the bell in the header), e.g.
+// "Omar assigned you INC-1042". Push delivery is not built yet; this is the
+// in-app part every flow writes to.
 // Small key/value store for app state, e.g. when the rules engine last ran.
 export const systemState = pgTable("system_state", {
   key: text("key").primaryKey(),

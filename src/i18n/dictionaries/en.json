@@ -453,7 +453,26 @@
     "escalatedTo": "Escalated to the {role}",
     "slaOffice": "{min} office min left",
     "slaPaused": "Waiting for office hours (Sun–Thu 08:00–17:00)",
-    "slaAssignee": "The assignee must act within {min} min"
+    "slaAssignee": "The assignee must act within {min} min",
+    "slaAssigned": "Time left: {min} min",
+    "assign": {
+      "assignToMe": "Assign to me",
+      "assign": "Assign",
+      "who": "Who takes it?",
+      "me": "Me",
+      "ownTeam": "{role} · this incident's team",
+      "hasIt": "has it now",
+      "fresh": "They get a notification and a fresh time limit of {min} min.",
+      "confirm": "Assign",
+      "cancel": "Cancel",
+      "done": "Assigned",
+      "taken": "{name} just took it.",
+      "closed": "This incident is already closed.",
+      "notAllowed": "Only the assignee, the Operations Manager or the Admin can reassign this incident.",
+      "notAssignable": "This person can't take incidents.",
+      "onlyThem": "Only the assignee, the Operations Manager or the Admin can reassign it.",
+      "nobody": "Nobody yet"
+    }
   },
   "events": {
     "opened": "Incident opened by the rules engine",
@@ -484,7 +503,11 @@
     "escalatedTo": "Escalated to the {role}: no one picked it up in time",
     "autoAssigned": "Assigned automatically to {name}, the only person on the team",
     "escalatedAfterHours": "Sent straight to the {role}: after office hours",
-    "escalationReminder": "Reminder to the {role}: still nobody on it"
+    "escalationReminder": "Reminder to the {role}: still nobody on it",
+    "tookIt": "{actor} took it",
+    "tookOver": "{actor} took it over from {from}",
+    "assignedTo": "{actor} assigned it to {to}",
+    "reassigned": "{actor} reassigned it from {from} to {to}"
   },
   "fuel": {
     "title": "Fuel",
@@ -1069,7 +1092,10 @@
     "kinds": {
       "new_incident": "New in your team's queue",
       "assigned": "Assigned to you",
-      "critical": "Critical"
-    }
+      "critical": "Critical",
+      "escalated": "Escalated to you",
+      "escalation_reminder": "Reminder: still nobody on it"
+    },
+    "assignedBy": "Assigned to you by {name}"
   }
 }
