@@ -17,6 +17,9 @@ type Labels = {
   closeReasons: Record<CloseReason, string>;
   note: string;
   notePlaceholder: string;
+  // SOS / accident only: the Najm report number, saved in the closing note.
+  najm?: string;
+  najmPlaceholder?: string;
 };
 
 // Only the buttons the lifecycle allows are shown; the server checks again.
@@ -25,6 +28,7 @@ type Labels = {
 export function IncidentActions({ id, status, labels }: { id: string; status: IncidentStatus; labels: Labels }) {
   const { pending, run: act } = useAction();
   const [text, setText] = useState("");
+  const [najm, setNajm] = useState("");
   const [reason, setReason] = useState<CloseReason>(CLOSE_REASONS[0]);
   const [mode, setMode] = useState<"resolve" | "dismiss" | null>(null);
   const run = (fn: () => Promise<unknown>) => act(fn, { success: "saved" });
@@ -53,11 +57,13 @@ export function IncidentActions({ id, status, labels }: { id: string; status: In
             e.preventDefault();
             // A quick fix must say what was done.
             if (mode === "resolve" && !text.trim()) return;
+            const note = labels.najm && najm.trim() ? `${labels.najm}: ${najm.trim()}\n${text}` : text;
             run(() =>
-              incidentAction(id, mode === "resolve" ? { op: "quick_fix", note: text } : { op: "no_action", reason, note: text })
+              incidentAction(id, mode === "resolve" ? { op: "quick_fix", note } : { op: "no_action", reason, note })
             );
             setMode(null);
             setText("");
+            setNajm("");
           }}
         >
           {mode === "dismiss" && (
@@ -74,6 +80,18 @@ export function IncidentActions({ id, status, labels }: { id: string; status: In
                   </option>
                 ))}
               </select>
+            </label>
+          )}
+          {labels.najm && mode === "resolve" && (
+            <label className="flex flex-col gap-1 text-sm">
+              <span className="text-muted-foreground">{labels.najm}</span>
+              <input
+                value={najm}
+                onChange={(e) => setNajm(e.target.value)}
+                placeholder={labels.najmPlaceholder}
+                dir="ltr"
+                className="h-8 rounded-lg border bg-background px-3 text-sm"
+              />
             </label>
           )}
           <textarea

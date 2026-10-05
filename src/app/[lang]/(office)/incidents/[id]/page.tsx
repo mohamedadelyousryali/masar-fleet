@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Fuel, MessageSquare, Route, ShieldCheck, Wrench } from "lucide-react";
+import { ChevronLeft, ExternalLink, Fuel, MapPin, MessageSquare, Phone, Route, ShieldCheck, Siren, Wrench } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import {
@@ -13,6 +13,8 @@ import {
 import { IncidentActions } from "@/components/incidents/incident-actions";
 import { describeAlert, describeClose, describeEvent } from "@/components/incidents/describe";
 import { getIncident } from "@/db/queries/ops";
+import { getEmergencyInfo } from "@/db/queries/emergencies";
+import { isEmergency, mapLink, notifiedRoles } from "@/domain/incident/sos";
 import { isActive, minutesToResolve } from "@/domain/incident/lifecycle";
 import { renderTemplate, type TemplateKey } from "@/domain/messages/templates";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
@@ -49,6 +51,11 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
   const isCompliance = inc.alerts.some((a) => a.type === "wasl_not_transmitting");
   const mttr = minutesToResolve(i.openedAt, i.closedAt);
   const slaLeft = Math.round((i.openedAt.getTime() + i.slaMinutes * 60_000 - requestNow()) / 60_000);
+  // SOS / hard impact (Flow 5): call the driver first, the location to read to 911 if they don't answer.
+  const emergency = active && (isEmergency(i.primaryType) || inc.alerts.some((a) => isEmergency(a.type)));
+  const sos = emergency ? await getEmergencyInfo(v.id, inc.alerts, requestNow()) : null;
+  const te = ti.emergency;
+  const teams = notifiedRoles(i);
 
   return (
     <>
@@ -67,8 +74,8 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
             <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>
             <StatusBadge tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</StatusBadge>
             <span className="text-muted-foreground">
-              {fill(ti.ownedBy, { role: t.roles[i.ownerRole] })}
-              {i.ownerRole === user?.role && ` ${ti.you}`} · {formatAgo(i.openedAt, locale)}
+              {fill(ti.ownedBy, { role: teams.map((r) => t.roles[r]).join(" + ") })}
+              {user && teams.includes(user.role) && ` ${ti.you}`} · {formatAgo(i.openedAt, locale)}
             </span>
             {assignee && (
               <span className="text-muted-foreground">
@@ -89,6 +96,66 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
           </span>
         </Link>
       </header>
+
+      {sos && (
+        <section aria-labelledby="sos-title" className="mb-6 rounded-xl border-2 border-status-danger bg-status-danger/5 p-4 sm:p-5">
+          <h2 id="sos-title" className="flex flex-wrap items-center gap-2 text-lg font-semibold text-status-danger">
+            <Siren className="size-5" />
+            {te.title}
+            {sos.answer && sos.answer !== "ok" && <span className="font-normal text-foreground">· {te.answer[sos.answer]}</span>}
+          </h2>
+          {sos.channel === "sms" && <p className="mt-1 text-sm text-muted-foreground">{te.viaSms}</p>}
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div className="flex flex-col gap-3">
+              {inc.driver ? (
+                <a
+                  href={`tel:${inc.driver.phone}`}
+                  className="flex min-h-14 flex-wrap items-center justify-center gap-x-2 rounded-xl bg-status-danger px-4 py-2 text-lg font-semibold text-white hover:bg-status-danger/90"
+                >
+                  <Phone className="size-5" />
+                  {te.callDriver}
+                  <span className="font-normal opacity-90" dir="ltr">
+                    {inc.driver.phone}
+                  </span>
+                </a>
+              ) : (
+                <p className="text-sm text-muted-foreground">{te.noDriver}</p>
+              )}
+              <ol className="list-decimal ps-5 text-sm">
+                <li>{te.step1}</li>
+                <li>{te.step2}</li>
+              </ol>
+              <p className="text-xs text-muted-foreground">{te.never911}</p>
+            </div>
+            {sos.live && (
+              <div className="rounded-lg border bg-card p-3">
+                <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <MapPin className="size-3.5" />
+                  {te.liveLocation}
+                </p>
+                <p className="mt-1 font-mono text-xl font-semibold tabular-nums" dir="ltr">
+                  {sos.live.lat.toFixed(5)}, {sos.live.lng.toFixed(5)}
+                </p>
+                {sos.live.near && (
+                  <p className="text-sm">{fill(te.near, { km: n(+sos.live.near.km.toFixed(1)), place: name(sos.live.near.place) })}</p>
+                )}
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                  {sos.live.lastUpdate && <span>{fill(te.updated, { ago: formatAgo(new Date(sos.live.lastUpdate), locale) })}</span>}
+                  <a href={mapLink(sos.live.lat, sos.live.lng)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
+                    {te.openMap}
+                    <ExternalLink className="size-3" />
+                  </a>
+                </div>
+                {sos.phone && (
+                  <p className="mt-1 text-xs text-muted-foreground" dir="ltr">
+                    {fill(te.phoneGps, { lat: sos.phone.lat.toFixed(5), lng: sos.phone.lng.toFixed(5) })}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="flex flex-col gap-6">
@@ -148,7 +215,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                   {slaLeft < 0 ? ti.slaBreached : fill(ti.sla, { min: n(Math.max(slaLeft, 0)) })}
                 </p>
               )}
-              {user && i.ownerRole !== user.role && active && (
+              {user && !teams.includes(user.role) && active && (
                 <p className="rounded-md bg-muted px-2 py-1.5 text-xs text-muted-foreground">{fill(ti.notOwner, { role: t.roles[i.ownerRole] })}</p>
               )}
 
@@ -194,6 +261,8 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                   dismissPlaceholder: ti.dismissPlaceholder,
                   note: ti.note,
                   notePlaceholder: ti.notePlaceholder,
+                  // Najm (accident report): its number goes in the closing note.
+                  ...(isEmergency(i.primaryType) ? { najm: te.najm, najmPlaceholder: te.najmPlaceholder } : {}),
                 }}
               />
             </CardContent>

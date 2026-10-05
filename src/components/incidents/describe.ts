@@ -33,8 +33,15 @@ export function describeAlert(a: Alert, t: Dictionary, l: Locale): string[] {
     case "wasl_not_transmitting":
       return [fill(t.compliance.reasons.wasl_not_transmitting, { min: num(Number(d.silentMinutes ?? 0), l) })];
     case "sos":
-    case "hard_impact":
-      return [t.alertType[a.type]];
+    case "hard_impact": {
+      const te = t.incidents.emergency;
+      const answer = d.answer as keyof typeof te.answer | undefined;
+      return [
+        answer && answer in te.answer ? te.answer[answer] : t.alertType[a.type],
+        ...(d.channel === "sms" ? [te.viaSms] : []),
+        ...(typeof d.lat === "number" && typeof d.lng === "number" ? [`${d.lat.toFixed(5)}, ${d.lng.toFixed(5)}`] : []),
+      ];
+    }
   }
 }
 
