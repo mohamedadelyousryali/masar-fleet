@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { engineTickSecret } from "@/lib/auth/tick-secret";
 import { ensureSeeded } from "@/server/bootstrap";
 import { runEngine } from "@/server/engine";
 
@@ -8,8 +9,7 @@ import { runEngine } from "@/server/engine";
 // any outside scheduler (Vercel Cron, GitHub Actions, cron-job.org) that
 // sends "Authorization: Bearer $CRON_SECRET".
 function authorized(request: Request) {
-  const secret = process.env.CRON_SECRET || process.env.ENGINE_TICK_SECRET;
-  if (!secret) return false;
+  const secret = engineTickSecret();
   const given = Buffer.from(request.headers.get("authorization") ?? "");
   const expected = Buffer.from(`Bearer ${secret}`);
   return given.length === expected.length && timingSafeEqual(given, expected);
