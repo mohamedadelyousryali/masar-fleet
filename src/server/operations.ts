@@ -7,6 +7,7 @@ import type { TemplateKey } from "@/domain/messages/templates";
 import type { BlockReason } from "@/domain/compliance/block-rules";
 import { daysUntil } from "@/domain/compliance/expiry";
 import { dispatchBlockReasonsFor } from "@/db/queries/compliance";
+import { isVehicleFault, routeAlert } from "@/domain/incident/routing";
 import { addEvent, closeIncident, newId, raiseAlert, takeIfOpen } from "./incidents";
 import { syncCompliance } from "./engine";
 
@@ -259,30 +260,38 @@ export async function reportIssue(input: {
     .from(s.driverAssignments)
     .where(and(eq(s.driverAssignments.driverId, input.driverId), isNull(s.driverAssignments.endedAt)));
   if (!a) throw new Error("No vehicle assigned");
-  // Can't continue safely, or an accident → critical, the dispatcher hears about it now (D12).
-  const severity: s.Severity = !input.canContinue || input.category === "accident" ? "critical" : "medium";
-  const incidentId = await raiseAlert({
+  // Routed by the category the driver picked (routing.ts DRIVER_REPORT_ROUTES):
+  // vehicle fault → Maintenance, delivery → Dispatcher, police / medical →
+  // Ops Manager (High). Medium otherwise; emergencies go through SOS.
+  const { severity } = routeAlert("driver_issue", { category: input.category });
+  const { incidentId, workOrderId } = await raiseAlert({
     type: "driver_issue",
     vehicleId: a.vehicleId,
-    severity,
     data: { category: input.category, canContinue: input.canContinue },
+    context: { category: input.category },
   });
-  const id = newId("iss");
-  await db.insert(s.issues).values({
-    id,
-    vehicleId: a.vehicleId,
-    category: input.category,
-    source: "driver",
-    severity,
-    descriptionEn: input.note || null,
-    canContinue: input.canContinue,
-    hasPhoto: input.hasPhoto,
-    hasVoiceNote: input.hasVoiceNote,
-    reportedByDriverId: input.driverId,
-    status: "open",
-    incidentId,
-    createdAt: new Date(),
-  });
+  // A fault on the truck itself is also a maintenance issue (on the work
+  // order straight away when the truck is already in the workshop).
+  let id: string | null = null;
+  if (isVehicleFault(input.category)) {
+    id = newId("iss");
+    await db.insert(s.issues).values({
+      id,
+      vehicleId: a.vehicleId,
+      category: input.category,
+      source: "driver",
+      severity,
+      descriptionEn: input.note || null,
+      canContinue: input.canContinue,
+      hasPhoto: input.hasPhoto,
+      hasVoiceNote: input.hasVoiceNote,
+      reportedByDriverId: input.driverId,
+      status: workOrderId ? "in_work_order" : "open",
+      workOrderId,
+      incidentId,
+      createdAt: new Date(),
+    });
+  }
   if (incidentId) await addEvent(incidentId, "action", { action: "issue_reported", issueId: id, category: input.category }, { driverId: input.driverId });
   await sendTemplate(input.driverId, "issue_received", {}, { incidentId: incidentId ?? undefined });
   return id;

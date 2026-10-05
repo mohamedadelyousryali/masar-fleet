@@ -50,6 +50,13 @@
       "when": 1791170540677,
       "tag": "0006_users_and_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1791172830589,
+      "tag": "0007_rules_routing",
+      "breakpoints": true
     }
   ]
 }

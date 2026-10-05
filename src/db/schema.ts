@@ -265,6 +265,9 @@ export const alerts = pgTable("alerts", {
   data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
   firedAt: timestamp("fired_at", { withTimezone: true }).notNull(),
   incidentId: text("incident_id"),
+  // The vehicle was in the workshop: the alert went on its open work order
+  // instead of opening an incident (domain/incident/grouping.ts).
+  workOrderId: text("work_order_id"),
 }, (t) => [index("alerts_vehicle_idx").on(t.vehicleId)]).enableRLS();
 
 export const incidents = pgTable("incidents", {
@@ -348,7 +351,20 @@ export const workshops = pgTable("workshops", {
   internal: boolean("internal").notNull(),
 }).enableRLS();
 
-export const issueCategoryEnum = pgEnum("issue_category", ["tire", "engine", "brakes", "accident", "fuel_system", "other"]);
+// What a driver can report in the app. Vehicle faults (tire, engine, brakes,
+// fuel system) go to Maintenance, delivery to the Dispatcher, police and
+// medical to the Ops Manager (domain/incident/routing.ts DRIVER_REPORT_ROUTES).
+export const issueCategoryEnum = pgEnum("issue_category", [
+  "tire",
+  "engine",
+  "brakes",
+  "accident",
+  "fuel_system",
+  "other",
+  "delivery",
+  "police",
+  "medical",
+]);
 export const issueSourceEnum = pgEnum("issue_source", ["driver", "alert", "inspection"]);
 export const issueStatusEnum = pgEnum("issue_status", ["open", "in_work_order", "resolved"]);
 

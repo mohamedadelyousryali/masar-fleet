@@ -9,6 +9,7 @@ import { buildDayPlan, dispatcherByBranch, riyadhDayKey, riyadhDayStart } from "
 import { checkTransaction } from "@/domain/fuel/anomaly";
 import { ACTIVE_STATUSES } from "@/domain/incident/lifecycle";
 import { ESCALATE_TO } from "@/domain/incident/routing";
+import { isOnTrip } from "@/domain/incident/silence";
 import { addEvent, closeIncident, raiseAlert } from "./incidents";
 import { maintenanceRules } from "./preventive";
 import { getThresholds } from "./settings";
@@ -84,8 +85,17 @@ async function rollTripsIfNewDay(now: Date) {
   await setState("trips_day", key);
 }
 
-// A condition that is true "right now": the tracker is silent. It opens an
-// incident when it starts and closes it with a system note when it clears.
+// Is each vehicle out on a trip (silence.ts)? A delivery in progress, or the
+// tracker's last known position is on the day's route.
+async function onTripCheck(live: Awaited<ReturnType<typeof listLiveVehicles>>) {
+  const rows = await db.select({ vehicleId: s.trips.vehicleId }).from(s.trips).where(eq(s.trips.status, "in_progress"));
+  const delivering = new Set(rows.map((r) => r.vehicleId));
+  return (vehicleId: string) => isOnTrip(delivering.has(vehicleId), live.find((v) => v.id === vehicleId)?.live.phase);
+}
+
+// A condition that is true "right now": the tracker is silent for 15 min
+// (simulator OFFLINE_AFTER_MS). It opens an incident when it starts (High on
+// a trip, Low parked) and closes it with a system note when the signal is back.
 async function conditionRules(live: Awaited<ReturnType<typeof listLiveVehicles>>, now: Date) {
   const active = await db
     .select()
@@ -98,11 +108,18 @@ async function conditionRules(live: Awaited<ReturnType<typeof listLiveVehicles>>
       )
     );
 
+  const onTrip = await onTripCheck(live);
   for (const v of live) {
     // A WASL incident already covers a silent tracker (same root cause, D13).
     const has = active.some((i) => i.vehicleId === v.id);
     if (v.live.movement === "offline" && !has) {
-      await raiseAlert({ type: "tracker_offline", vehicleId: v.id, at: now, data: { lastSeen: new Date(v.live.lastUpdate).toISOString() } });
+      await raiseAlert({
+        type: "tracker_offline",
+        vehicleId: v.id,
+        at: now,
+        data: { lastSeen: new Date(v.live.lastUpdate).toISOString() },
+        context: { onTrip: onTrip(v.id) },
+      });
     }
   }
 
@@ -153,9 +170,11 @@ async function escalate(now: Date) {
 }
 
 // ---------- compliance (P5, Features.md §8, D6) ----------
-// Expired critical documents and WASL silence are conditions: they block the
-// vehicle while they last and lift when they clear (e.g. the document was
-// renewed). WASL silence also opens an incident, closed when data flows again.
+// Expired critical documents and long WASL silence are conditions: they
+// block the vehicle from new trips while they last and lift when they clear
+// (e.g. the document was renewed). WASL silence opens an incident after
+// 15 min and blocks after 2 h (domain/incident/silence.ts); the incident
+// closes itself when data flows again.
 // Exported so a renewal can apply its effect immediately.
 export async function syncCompliance(now = new Date()) {
   const snap = await complianceSnapshot(now);
@@ -163,23 +182,31 @@ export async function syncCompliance(now = new Date()) {
   const activeAlerts = activeIds.length
     ? await db.select({ type: s.alerts.type, vehicleId: s.alerts.vehicleId }).from(s.alerts).where(inArray(s.alerts.incidentId, activeIds))
     : [];
+  // Only looked up when a WASL alert is about to fire.
+  let onTrip: Awaited<ReturnType<typeof onTripCheck>> | null = null;
 
   for (const r of snap.vehicles) {
     const v = r.vehicle;
     const covered = (t: s.AlertType) =>
       r.incidents.some((i) => i.primaryType === t) || activeAlerts.some((a) => a.vehicleId === v.id && a.type === t);
-    // Only vehicles that would otherwise be working. One in the workshop or
-    // written off isn't news; its problems show on the dashboard instead.
-    const onRoad = v.status === "active" || v.status === "blocked";
+    // Every vehicle that can still drive, including one in the workshop
+    // (silence is a workshop exception). A written-off one isn't news.
+    const watched = v.status !== "out_of_service" && v.status !== "retired";
     let incidentId: string | null = r.incidents[0]?.id ?? null;
 
     // Expired documents still block the vehicle (below) but don't open an
     // incident: Compliance handles them (docs/ux/incidents.md).
-    const wasl = r.reasons.find((x) => x.kind === "wasl_not_transmitting");
-    if (onRoad && wasl && !covered("wasl_not_transmitting")) {
-      incidentId =
-        (await raiseAlert({ type: "wasl_not_transmitting", vehicleId: v.id, at: now, data: { silentMinutes: wasl.silentMinutes } })) ??
-        incidentId;
+    const silent = r.wasl.status === "not_transmitting";
+    if (watched && silent && !covered("wasl_not_transmitting")) {
+      onTrip ??= await onTripCheck(await listLiveVehicles(now.getTime()));
+      const raised = await raiseAlert({
+        type: "wasl_not_transmitting",
+        vehicleId: v.id,
+        at: now,
+        data: { silentMinutes: r.wasl.silentMinutes },
+        context: { onTrip: onTrip(v.id) },
+      });
+      incidentId = raised.incidentId ?? incidentId;
     }
 
     // Availability follows the rules: active ⇄ blocked.
@@ -187,8 +214,9 @@ export async function syncCompliance(now = new Date()) {
     if (next !== v.status) {
       await db.update(s.vehicles).set({ status: next }).where(eq(s.vehicles.id, v.id));
       if (next === "blocked") {
-        // A blocked vehicle can't legally run its remaining trips: they go
-        // back to dispatch, like a breakdown (D10). Trips already on the road finish.
+        // A blocked vehicle can't take new trips: the ones not started yet go
+        // back to dispatch, like a breakdown (D10). A trip already on the
+        // road (in_progress) is never stopped: it finishes.
         const affected = await db
           .select({ id: s.trips.id })
           .from(s.trips)
@@ -206,7 +234,7 @@ export async function syncCompliance(now = new Date()) {
     // Close with a system note when WASL receives data again. ("Tracker
     // offline", with any WASL alert in it, clears in conditionRules.)
     for (const inc of r.incidents) {
-      if (inc.scripted || inc.primaryType !== "wasl_not_transmitting" || wasl) continue;
+      if (inc.scripted || inc.primaryType !== "wasl_not_transmitting" || silent) continue;
       await closeIncident(inc.id, { kind: "auto_cleared", note: "wasl_back" }, SYSTEM);
     }
   }

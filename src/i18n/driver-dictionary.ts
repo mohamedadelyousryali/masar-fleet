@@ -69,7 +69,7 @@ const en = {
   expired: "Expired",
   logout: "Sign out",
   sos: "SOS",
-  categories: { tire: "Tire", engine: "Engine", brakes: "Brakes", accident: "Accident", fuel_system: "Fuel", other: "Other" },
+  categories: { tire: "Tire", engine: "Engine", brakes: "Brakes", accident: "Accident", fuel_system: "Fuel", other: "Other", delivery: "Delivery", police: "Police", medical: "Medical" },
   documentType: { license: "Driving license", iqama: "Iqama", driver_card: "Driver card" },
 };
 
@@ -141,7 +141,7 @@ const ar: DriverDictionary = {
   expired: "منتهية",
   logout: "تسجيل الخروج",
   sos: "طوارئ",
-  categories: { tire: "إطار", engine: "محرك", brakes: "فرامل", accident: "حادث", fuel_system: "وقود", other: "أخرى" },
+  categories: { tire: "إطار", engine: "محرك", brakes: "فرامل", accident: "حادث", fuel_system: "وقود", other: "أخرى", delivery: "التوصيل", police: "شرطة", medical: "طبي" },
   documentType: { license: "رخصة القيادة", iqama: "الإقامة", driver_card: "بطاقة السائق" },
 };
 
@@ -211,7 +211,7 @@ const ur: DriverDictionary = {
   expired: "ختم ہو گیا",
   logout: "باہر نکلیں",
   sos: "ایمرجنسی",
-  categories: { tire: "ٹائر", engine: "انجن", brakes: "بریک", accident: "حادثہ", fuel_system: "ایندھن", other: "دیگر" },
+  categories: { tire: "ٹائر", engine: "انجن", brakes: "بریک", accident: "حادثہ", fuel_system: "ایندھن", other: "دیگر", delivery: "ڈیلیوری", police: "پولیس", medical: "طبی" },
   documentType: { license: "ڈرائیونگ لائسنس", iqama: "اقامہ", driver_card: "ڈرائیور کارڈ" },
 };
 
@@ -281,7 +281,7 @@ const hi: DriverDictionary = {
   expired: "समाप्त",
   logout: "साइन आउट",
   sos: "आपातकाल",
-  categories: { tire: "टायर", engine: "इंजन", brakes: "ब्रेक", accident: "दुर्घटना", fuel_system: "ईंधन", other: "अन्य" },
+  categories: { tire: "टायर", engine: "इंजन", brakes: "ब्रेक", accident: "दुर्घटना", fuel_system: "ईंधन", other: "अन्य", delivery: "डिलीवरी", police: "पुलिस", medical: "चिकित्सा" },
   documentType: { license: "ड्राइविंग लाइसेंस", iqama: "इक़ामा", driver_card: "ड्राइवर कार्ड" },
 };
 
@@ -351,7 +351,7 @@ const bn: DriverDictionary = {
   expired: "মেয়াদ শেষ",
   logout: "সাইন আউট",
   sos: "জরুরি",
-  categories: { tire: "টায়ার", engine: "ইঞ্জিন", brakes: "ব্রেক", accident: "দুর্ঘটনা", fuel_system: "জ্বালানি", other: "অন্যান্য" },
+  categories: { tire: "টায়ার", engine: "ইঞ্জিন", brakes: "ব্রেক", accident: "দুর্ঘটনা", fuel_system: "জ্বালানি", other: "অন্যান্য", delivery: "ডেলিভারি", police: "পুলিশ", medical: "চিকিৎসা" },
   documentType: { license: "ড্রাইভিং লাইসেন্স", iqama: "ইকামা", driver_card: "ড্রাইভার কার্ড" },
 };
 

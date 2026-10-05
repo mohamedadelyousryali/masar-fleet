@@ -76,7 +76,7 @@ export async function playHeroScenario(now = new Date()) {
   const history = await db.select().from(s.fuelTransactions).where(eq(s.fuelTransactions.vehicleId, vehicle.id));
   const tx = history.find((t) => t.id === txId)!;
   const flags = checkTransaction(tx, history, vehicle.tankLiters, vehicle.type);
-  const incidentId = await raiseAlert({
+  const { incidentId } = await raiseAlert({
     type: "fuel_anomaly",
     vehicleId: vehicle.id,
     at: new Date(now.getTime() - 2 * 60_000),
@@ -88,6 +88,7 @@ export async function playHeroScenario(now = new Date()) {
     vehicleId: vehicle.id,
     at: new Date(now.getTime() - 60_000),
     data: { code: "P0172", descriptionEn: "Fuel system too rich (bank 1)", descriptionAr: "خليط الوقود غني جدًا (البنك ١)" },
+    context: { faultCode: "P0172" },
     scripted: true,
   });
   await db
@@ -173,9 +174,12 @@ async function injectHighConsumption(vehicle: s.Vehicle, driverId: string, now: 
 
 // ---------- WASL outage (P5) ----------
 // "Cut the WASL signal" on a working Riyadh truck (not the hero's): its
-// tracker goes quiet 16 minutes back, so it's already past the 15-minute
-// WASL limit. The engine then blocks it, releases its trips to dispatch, and
-// opens one incident. "Restore" brings the signal back and everything clears.
+// tracker went quiet 2 h 5 min back, so it's past both limits
+// (domain/incident/silence.ts): one incident for the Ops Manager (15 min)
+// and blocked from new trips (2 h), so its trips not started yet go back to
+// dispatch. "Restore" brings the signal back: the incident closes itself
+// and the block lifts.
+const WASL_CUT_MINUTES = 125;
 
 export async function cutWaslSignal(now = new Date()) {
   const hero = await findHeroVehicle();
@@ -188,7 +192,7 @@ export async function cutWaslSignal(now = new Date()) {
     .orderBy(asc(s.vehicles.id));
   const pick = candidates.map((c) => c.vehicle).find((v) => v.id !== hero?.vehicle.id && !(v.id in outages));
   if (!pick) return null;
-  await setWaslOutages({ ...outages, [pick.id]: now.getTime() - 16 * 60_000 });
+  await setWaslOutages({ ...outages, [pick.id]: now.getTime() - WASL_CUT_MINUTES * 60_000 });
   await runEngine(now, true);
   return pick.id;
 }
