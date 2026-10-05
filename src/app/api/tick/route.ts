@@ -4,7 +4,9 @@ import * as s from "@/db/schema";
 import { runEngine } from "@/server/engine";
 import { ensureSeeded } from "@/server/bootstrap";
 import { sidebarCounts } from "@/db/queries/ops";
+import { emergencyFingerprint } from "@/db/queries/emergencies";
 import { getCurrentDriver, getCurrentUser } from "@/lib/session";
+import { driverSafetyState } from "@/server/sos";
 
 // Heartbeat from any open page (office or driver app): runs the rules engine
 // (throttled inside) and returns a small fingerprint, so the page knows
@@ -17,14 +19,23 @@ export async function GET(request: Request) {
   await runEngine();
 
   if (forDriver && driver) {
-    const [msgs, trips] = await Promise.all([
+    const [msgs, trips, safety] = await Promise.all([
       db.select({ id: s.messages.id, ack: s.messages.acknowledgedAt }).from(s.messages).where(eq(s.messages.driverId, driver.id)),
       db
         .select({ id: s.trips.id, status: s.trips.status })
         .from(s.trips)
         .where(and(eq(s.trips.driverId, driver.id), isNull(s.trips.deliveredAt))),
+      driverSafetyState(driver.id),
     ]);
-    return Response.json({ messages: msgs.length, unacked: msgs.filter((m) => !m.ack).length, trips: trips.map((t) => `${t.id}:${t.status}`).join(",") });
+    // "Are you OK?" opened by a hard impact, and "Office got it – <name>" (Flow 5).
+    const sos = safety ? `${safety.check.id}:${safety.check.answer ?? "asking"}:${safety.incident?.status ?? ""}:${safety.incident?.nameEn ?? ""}` : "";
+    return Response.json({
+      messages: msgs.length,
+      unacked: msgs.filter((m) => !m.ack).length,
+      trips: trips.map((t) => `${t.id}:${t.status}`).join(","),
+      sos,
+    });
   }
-  return Response.json(await sidebarCounts());
+  const [counts, sos] = await Promise.all([sidebarCounts(), emergencyFingerprint()]);
+  return Response.json({ ...counts, sos });
 }
