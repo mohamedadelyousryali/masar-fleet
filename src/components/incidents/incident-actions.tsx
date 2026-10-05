@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRightLeft, Check, MessageSquare, Phone, Sparkles, UserCheck, Wrench, Zap } from "lucide-react";
+import { ArrowRightLeft, Check, MessageSquare, Phone, Sparkles, Wrench, Zap } from "lucide-react";
 import { addIncidentNote, incidentAction } from "@/server/actions";
 import type { CloseReason } from "@/db/schema";
 import { CLOSE_REASONS } from "@/domain/incident/lifecycle";
@@ -14,7 +14,6 @@ import { cn } from "@/lib/utils";
 type Need = "nothing" | "quick_fix" | "hand_off";
 
 export type HandleLabels = {
-  assignToMe: string;
   suggestedTitle: string;
   confirm: string;
   editFirst: string;
@@ -40,7 +39,6 @@ export type HandleLabels = {
 export type HandleProps = {
   id: string;
   active: boolean;
-  canTake: boolean;
   canClose: boolean;
   // Why this person can't close it (shown instead of the choices).
   closeBlocked: string | null;
@@ -60,7 +58,8 @@ const ICON: Record<HandOffTarget, React.ComponentType<{ className?: string }>> =
   trip_cover: ArrowRightLeft,
 };
 
-// Flow 2 (docs/ux/incidents.md): Assign to me → the suggested next step,
+// Flow 2 (docs/ux/incidents.md): the suggested next step (taking it and
+// assigning it are in assign-incident.tsx, Flow 4),
 // one click to confirm → "What does it need?": nothing (a reason), a quick
 // fix (a note) or work in another module (hand-off). Each one closes it.
 export function IncidentActions(p: HandleProps) {
@@ -84,13 +83,6 @@ export function IncidentActions(p: HandleProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      {p.canTake && (
-        <Button disabled={pending} onClick={() => run(() => incidentAction(p.id, { op: "take" }))}>
-          <UserCheck />
-          {L.assignToMe}
-        </Button>
-      )}
-
       {p.suggestion && (
         <div className="rounded-lg border border-primary/30 bg-primary/5 p-3">
           <p className="flex items-center gap-1.5 text-xs font-medium text-primary">

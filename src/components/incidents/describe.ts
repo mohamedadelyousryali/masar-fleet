@@ -78,11 +78,12 @@ export function describeClose(
 }
 
 export function describeEvent(
-  e: { kind: string; data: Record<string, unknown> },
+  e: { kind: string; data: Record<string, unknown>; actorUserId?: string | null },
   actor: string,
   t: Dictionary,
   l: Locale,
-  nameOf: (userId: string) => string = () => ""
+  // An office user's name by id, for events that mention people.
+  person: (userId: string) => string | undefined = () => undefined
 ): string {
   const d = e.data;
   const te = t.events;
@@ -92,9 +93,15 @@ export function describeEvent(
     case "alert_attached":
       return fill(te.alert_attached, { type: t.alertType[d.type as Alert["type"]] });
     case "assigned": {
-      if (d.self) return fill(te.acknowledged, { actor });
-      const name = nameOf(String(d.to ?? ""));
-      return fill(d.auto ? te.autoAssigned : te.assigned, { actor, name });
+      // From → to, by whom (Flow 4). Older rows may lack the names.
+      const from = typeof d.from === "string" ? person(d.from) || undefined : undefined;
+      const to = typeof d.to === "string" ? person(d.to) || undefined : undefined;
+      // The team has one person: the system put them on it.
+      if (d.auto) return fill(te.autoAssigned, { name: to ?? "" });
+      if (d.self) return from ? fill(te.tookOver, { actor, from }) : fill(te.tookIt, { actor });
+      if (!to) return fill(te.assigned, { actor, name: "" }).trim();
+      // Passing on your own incident reads as a plain "assigned it to".
+      return from && d.from !== e.actorUserId ? fill(te.reassigned, { actor, from, to }) : fill(te.assignedTo, { actor, to });
     }
     case "closed":
       return describeClose(

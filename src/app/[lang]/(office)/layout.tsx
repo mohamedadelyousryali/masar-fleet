@@ -5,7 +5,7 @@ import { SidebarAutoCollapse } from "@/components/layout/sidebar-auto-collapse";
 import { AppToaster } from "@/components/layout/app-toaster";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { sidebarCounts } from "@/db/queries/ops";
-import { getDictionary, getLocale } from "@/i18n/dictionary";
+import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentUser, sessionWasDeactivated } from "@/lib/session";
@@ -28,12 +28,15 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
   const theme = (await cookies()).get(THEME_COOKIE)?.value;
   const [notes, unread] = await Promise.all([listNotifications(user.id), unreadCount(user.id)]);
   const now = requestNow();
-  const bellItems: BellItem[] = notes.map(({ notification: n, incident: i }) => ({
+  const bellItems: BellItem[] = notes.map(({ notification: n, incident: i, by }) => ({
     id: n.id,
     incidentId: i.id,
     title: `INC-${i.number} · ${t.alertType[i.primaryType]}`,
-    kind: t.notifications.kinds[n.kind as keyof typeof t.notifications.kinds] ?? n.kind,
-    critical: n.kind === "critical",
+    kind:
+      n.kind === "assigned" && by
+        ? fill(t.notifications.assignedBy, { name: locale === "ar" ? by.nameAr : by.nameEn })
+        : (t.notifications.kinds[n.kind as keyof typeof t.notifications.kinds] ?? n.kind),
+    critical: n.kind === "critical" || n.kind === "sos" || n.kind.startsWith("escalat"),
     push: n.push,
     ago: formatAgo(n.createdAt, locale, now),
     read: !!n.readAt,

@@ -14,11 +14,13 @@ import { IncidentActions, type HandleProps } from "@/components/incidents/incide
 import { describeAlert, describeClose, describeEvent, describeTimeLeft, describeWhy } from "@/components/incidents/describe";
 import { getIncident, nextStepInput } from "@/db/queries/ops";
 import { isActive, minutesToResolve } from "@/domain/incident/lifecycle";
-import { canClose, canTake } from "@/domain/incident/authority";
+import { canClose } from "@/domain/incident/authority";
 import { HAND_OFF_MODULE, availableHandOffs, suggestNextStep } from "@/domain/incident/next-step";
 import { timeLeft } from "@/domain/incident/time-left";
 import { canAct } from "@/lib/auth/permissions";
 import { LEVEL_ROLE } from "@/domain/incident/escalation";
+import { assignCandidates, canReassign, canTakeIt } from "@/domain/incident/assign";
+import { AssignIncident } from "@/components/incidents/assign-incident";
 import { renderTemplate, type TemplateKey } from "@/domain/messages/templates";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";
@@ -58,7 +60,10 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
   // Flow 2: who may take / close it (authority.ts), and the next step the
   // system suggests (next-step.ts). The server checks all of it again.
   const me = gate.canAct ? gate.user : null;
-  const mayTake = !!me && canTake(me, i, assignee?.role ?? null);
+  // Flow 4: who may take or assign it (assign.ts), and to whom (own team
+  // first, never Finance).
+  const mayTake = !!me && canTakeIt(me, i);
+  const mayReassign = !!me && canReassign(me, i);
   const mayClose = !!me && canClose(me, i, assignee?.role ?? null);
   const input = nextStepInput(inc);
   const handOffs = me ? availableHandOffs(input).filter((target) => canAct(me.role, HAND_OFF_MODULE[target])) : [];
@@ -96,6 +101,11 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
       : [];
   // Escalated: who it climbed to on the ladder (they see it under "Mine" too).
   const escalatedTo = active && i.escalationLevel > 0 ? LEVEL_ROLE[Math.min(i.escalationLevel, 2)] : null;
+  const assignGroups = assignCandidates(inc.users, i.ownerRole, locale).map((g) => ({
+    role: g.role,
+    label: g.role === i.ownerRole ? fill(ti.assign.ownTeam, { role: t.roles[g.role] }) : t.roles[g.role],
+    people: g.people.map((p) => ({ id: p.id, name: name(p) })),
+  }));
 
   return (
     <>
@@ -214,11 +224,22 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                   {ti.timeLimit}: {describeTimeLeft(tl, t, locale)}
                 </p>
               )}
+              {active && me && (
+                <AssignIncident
+                  id={i.id}
+                  meId={me.id}
+                  assigneeUserId={i.assigneeUserId}
+                  canTake={mayTake}
+                  canReassign={mayReassign}
+                  groups={assignGroups}
+                  locale={locale}
+                  labels={{ ...ti.assign, fresh: fill(ti.assign.fresh, { min: n(i.slaMinutes) }) }}
+                />
+              )}
 
               <IncidentActions
                 id={i.id}
                 active={active}
-                canTake={mayTake}
                 canClose={mayClose}
                 closeBlocked={closeBlocked}
                 suggestion={suggestion}
@@ -234,7 +255,6 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                     : null
                 }
                 labels={{
-                  assignToMe: ti.assignToMe,
                   suggestedTitle: nn.title,
                   confirm: nn.confirm,
                   editFirst: nn.editFirst,

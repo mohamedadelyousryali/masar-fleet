@@ -38,6 +38,13 @@ export function validOutcome(o: { kind: CloseKind; reason?: CloseReason | null; 
   return true;
 }
 
+// Where the current time limit starts: the latest assignment gives the new
+// assignee a fresh limit (Flow 4); before anyone is on it, the first alert.
+// Only for the time limit: the incident's age always counts from openedAt.
+export function limitStartsAt(i: { openedAt: Date; assignedAt: Date | null }) {
+  return i.assignedAt ?? i.openedAt;
+}
+
 // Mean time to resolve (the North Star metric): first alert → closed.
 // Always from openedAt, never from assignedAt, so reassigning hides nothing.
 export function minutesToResolve(openedAt: Date, closedAt: Date | null) {
