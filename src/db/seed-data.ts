@@ -499,6 +499,42 @@ export function buildSeed(now: Date = new Date()) {
     );
   });
 
+  // ---------- Escalation demo (docs/ux/incidents.md, Flow 3) ----------
+  // A critical engine code nobody in Maintenance took: opened 20 min ago
+  // with a 15-min limit (High runs 24/7). The engine's first tick moves it
+  // up to the Ops Managers; ten minutes later it reaches the Admin, who is
+  // then reminded every time limit until someone takes it.
+  const agedVehicle = activeVehicles.find((v) => v.branchId === "ruh" && v.type === "heavy_truck") ?? activeVehicles[0];
+  const agedAt = new Date(now.getTime() - 20 * 60_000);
+  incidents.push({
+    id: "inc-aged",
+    number: 1001 + past.length,
+    vehicleId: agedVehicle.id,
+    primaryType: "fault_code",
+    severity: "high",
+    status: "open",
+    ownerRole: "maintenance",
+    openedAt: agedAt,
+    slaMinutes: 15,
+    escalationLevel: 0,
+    scripted: false,
+  });
+  const alerts: (typeof s.alerts.$inferInsert)[] = [
+    {
+      id: "al-aged",
+      type: "fault_code",
+      severity: "high",
+      vehicleId: agedVehicle.id,
+      data: { code: "P0217", descriptionEn: "Engine overheating", descriptionAr: "ارتفاع حرارة المحرك" },
+      firedAt: agedAt,
+      incidentId: "inc-aged",
+    },
+  ];
+  incidentEvents.push(
+    { id: "inc-aged-e1", incidentId: "inc-aged", at: agedAt, kind: "opened", data: { type: "fault_code", team: "maintenance", alsoNotify: [] } },
+    { id: "inc-aged-e2", incidentId: "inc-aged", at: agedAt, kind: "alert_attached", data: { alertId: "al-aged", type: "fault_code", code: "P0217" } }
+  );
+
   // The rules engine only looks at fuel fill-ups newer than this, so the
   // 14 days of normal history aren't re-checked on the first run.
   const systemState: (typeof s.systemState.$inferInsert)[] = [
@@ -519,6 +555,7 @@ export function buildSeed(now: Date = new Date()) {
     workOrders,
     invites,
     incidents,
+    alerts,
     incidentEvents,
     systemState,
   };
@@ -538,11 +575,12 @@ export const SEED_ORDER = [
   "trips",
   "invites",
   "incidents",
+  "alerts",
   "incidentEvents",
   "systemState",
 ] as const;
 
-// Counters continue from the seeded numbers: next incident INC-1009,
+// Counters continue from the seeded numbers: next incident INC-1010,
 // next work order after the ones open today (WO-2001…), next trip after the seeded ones.
 export const SEQUENCE_SQL = [
   `select setval(pg_get_serial_sequence('incidents','number'), coalesce((select max(number) from incidents), 1000))`,
