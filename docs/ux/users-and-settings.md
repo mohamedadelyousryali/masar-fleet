@@ -52,13 +52,13 @@ Expired invites stay in the list and can be sent again (**Resend**), which issue
 3. Decision: would this leave the company without an active Admin?
    - **Yes** → "Not allowed: the company needs one Admin." Save is disabled. (end)
    - Admins can't deactivate themselves.
-4. Decision: does the person hold open work the change takes away? (incidents assigned to them, work orders and trips they look after)
+4. Decision: does the person hold open work the change takes away? (incidents assigned to them, work orders and shipments they look after)
    - **Yes** → **Hand over open work**: pick who takes it. The Ops Manager is preselected; any active person whose role can act on that work can be chosen. The work moves when you save.
    - **No** → continue.
 5. **Save**. Every change is logged (who, what, when) and shown in the user's history.
 6. The new access applies on their next request. A deactivated user is signed out at their next click and told "Your account is no longer active". (end)
 
-What counts as "taken away": everything when deactivating; on a role change, only the work the new role can't act on (a Dispatcher promoted to Ops Manager keeps their trips).
+What counts as "taken away": everything when deactivating; on a role change, only the work the new role can't act on (a Dispatcher promoted to Ops Manager keeps their shipments).
 
 ## Settings
 
@@ -93,9 +93,9 @@ Below the form, a read-only **How alerts are handled** block, read from the code
 3. Decision: is the name unique?
    - **No** → inline "A branch with this name already exists." Everything typed is kept.
    - Missing depot, or outside Saudi Arabia → inline message under the map.
-4. Branch added. It shows up in the Dispatch and Vehicles filters and the invite form. (end)
+4. Branch added. It shows up in the Shipments and Vehicles filters and the invite form. (end)
 
-A branch that still has vehicles, drivers, users (or waiting invites, trips, repairs) can't be deleted; only an empty one shows **Delete**, which asks first.
+A branch that still has vehicles, drivers, users (or waiting invites, shipments, repairs) can't be deleted; only an empty one shows **Delete**, which asks first.
 
 ## Decisions
 
