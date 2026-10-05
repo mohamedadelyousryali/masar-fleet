@@ -56,6 +56,7 @@ export async function driverScorecards(now = new Date()): Promise<Map<string, Dr
         severity: s.incidents.severity,
         openedAt: s.incidents.openedAt,
         status: s.incidents.status,
+        closeKind: s.incidents.closeKind,
       })
       .from(s.incidents)
       .where(gte(s.incidents.openedAt, prevSince)),
@@ -68,16 +69,16 @@ export async function driverScorecards(now = new Date()): Promise<Map<string, Dr
       const inWindow = (at: Date) => at >= from && at < to;
       const mineTrips = trips.filter((t) => t.driverId === d.id && inWindow(t.windowStart));
       const onTime = (t: (typeof mineTrips)[number]) => t.status === "delivered" && !!t.deliveredAt && t.deliveredAt <= t.windowEnd;
-      // Dismissed incidents were false alarms: they don't count.
+      // Incidents closed as "nothing needed" were false alarms: they don't count.
       const vehicleIncidents = incidents.filter(
-        (i) => vehicleId && i.vehicleId === vehicleId && inWindow(i.openedAt) && i.status !== "dismissed"
+        (i) => vehicleId && i.vehicleId === vehicleId && inWindow(i.openedAt) && i.closeKind !== "no_action"
       );
       const pick = (i: (typeof vehicleIncidents)[number]) => ({ id: i.id, number: i.number, openedAt: i.openedAt });
       const evidence: Evidence = {
         lateTrips: mineTrips.filter((t) => !onTime(t)).sort((a, b) => b.windowEnd.getTime() - a.windowEnd.getTime()),
         tripsDone: mineTrips.length,
         fuel: vehicleIncidents.filter((i) => i.primaryType === "fuel_anomaly").map(pick),
-        idle: vehicleIncidents.filter((i) => i.primaryType === "idle_too_long").map(pick),
+        idle: [], // "idle too long" alerts were removed from the product
         // An accident or "can't keep driving" report is raised as a critical driver issue.
         safety: vehicleIncidents.filter((i) => i.primaryType === "driver_issue" && i.severity === "critical").map(pick),
       };

@@ -3,7 +3,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { decideGrouping } from "@/domain/incident/grouping";
-import { ACTIVE_STATUSES, canTransition } from "@/domain/incident/lifecycle";
+import { ACTIVE_STATUSES, canTransition, validOutcome, type CloseOutcome } from "@/domain/incident/lifecycle";
 import { ALERT_DEFAULTS, SLA_MINUTES, maxSeverity } from "@/domain/incident/routing";
 
 export const newId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
@@ -91,39 +91,46 @@ export async function raiseAlert(input: {
   return incidentId;
 }
 
-// The only way an incident changes status: checked against D7.
-export async function transitionIncident(
-  incidentId: string,
-  to: s.IncidentStatus,
-  actor: Actor,
-  extra: { resolution?: string; reason?: string } = {}
-) {
+async function load(incidentId: string) {
   const [inc] = await db.select().from(s.incidents).where(eq(s.incidents.id, incidentId));
   if (!inc) throw new Error("Incident not found");
-  if (inc.status === to) return inc;
-  if (!canTransition(inc.status, to)) throw new Error(`Can't move incident from ${inc.status} to ${to}`);
+  return inc;
+}
+
+// Put one named person on the incident (lifecycle.ts). The time limit
+// restarts from now (assignedAt); the escalation ladder starts over.
+export async function assignIncident(incidentId: string, assigneeUserId: string, actor: Actor) {
+  const inc = await load(incidentId);
+  if (!canTransition(inc.status, "assigned")) throw new Error(`Can't assign an incident that is ${inc.status}`);
+  if (inc.status === "assigned" && inc.assigneeUserId === assigneeUserId) return inc;
   const now = new Date();
-  const patch: Partial<s.Incident> = { status: to };
-  if (to === "acknowledged") {
-    patch.acknowledgedAt = now;
-    if (actor.userId) patch.ownerUserId = actor.userId;
-  }
-  if (to === "resolved") {
-    patch.resolvedAt = now;
-    patch.resolution = extra.resolution ?? null;
-  }
-  if (to === "closed" || to === "dismissed") patch.closedAt = now;
+  const patch = { status: "assigned" as const, assigneeUserId, assignedAt: now, escalationLevel: 0 };
   await db.update(s.incidents).set(patch).where(eq(s.incidents.id, incidentId));
-  await addEvent(incidentId, to === "acknowledged" ? "acknowledged" : "status", { from: inc.status, to, ...extra }, actor, now);
+  await addEvent(incidentId, "assigned", { from: inc.assigneeUserId, to: assigneeUserId, self: actor.userId === assigneeUserId }, actor, now);
   return { ...inc, ...patch };
 }
 
-// Linked actions (work order, reassignment, message…) move an acknowledged
-// incident to "in progress" automatically, so status reflects reality.
-export async function markInProgress(incidentId: string, actor: Actor) {
-  const [inc] = await db.select().from(s.incidents).where(eq(s.incidents.id, incidentId));
-  if (!inc) return;
-  if (inc.status === "open" || inc.status === "escalated") await transitionIncident(incidentId, "acknowledged", actor);
-  const [again] = await db.select().from(s.incidents).where(eq(s.incidents.id, incidentId));
-  if (again.status === "acknowledged") await transitionIncident(incidentId, "in_progress", actor);
+// Close with an outcome (lifecycle.ts CloseOutcome). Final: a problem that
+// comes back opens a new incident.
+export async function closeIncident(incidentId: string, outcome: CloseOutcome, actor: Actor) {
+  const inc = await load(incidentId);
+  if (inc.status === "closed") return inc;
+  if (!validOutcome(outcome)) throw new Error(`Incomplete close outcome: ${outcome.kind}`);
+  const now = new Date();
+  const patch = {
+    status: "closed" as const,
+    closedAt: now,
+    closeKind: outcome.kind,
+    closeReason: outcome.kind === "no_action" ? outcome.reason : null,
+    closeNote: outcome.note?.trim() || null,
+  };
+  await db.update(s.incidents).set(patch).where(eq(s.incidents.id, incidentId));
+  await addEvent(incidentId, "closed", { kind: patch.closeKind, reason: patch.closeReason, note: patch.closeNote }, actor, now);
+  return { ...inc, ...patch };
+}
+
+// Someone acting on an incident nobody has taken yet becomes its assignee.
+export async function takeIfOpen(incidentId: string, actor: Actor) {
+  const inc = await load(incidentId);
+  if (inc.status === "open" && actor.userId) await assignIncident(incidentId, actor.userId, actor);
 }

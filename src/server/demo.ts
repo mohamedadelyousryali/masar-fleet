@@ -1,5 +1,6 @@
 import "server-only";
-import { and, asc, desc, eq, gt, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
+import { ACTIVE_STATUSES } from "@/domain/incident/lifecycle";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { insertSeed, wipeAll } from "@/db/seed-insert";
@@ -14,8 +15,12 @@ import { ensureCredentials } from "./bootstrap";
 // ---------- the hero scenario (Discovery.md §4, diagram D4) ----------
 //
 // Plays the first beat of the case-study story on a real vehicle, then
-// hands over to the people: fuel controller → maintenance → dispatcher →
+// hands over to the people: ops manager → maintenance → dispatcher →
 // driver. Everything after this function is done by clicking in the UI.
+
+// The story's incident closes when it's handed off to a work order (D: hand-off
+// closes the incident); the story goes on until that repair is closed.
+const handedOffRepairOpen = sql`exists (select 1 from ${s.workOrders} where ${s.workOrders.incidentId} = ${s.incidents.id} and ${s.workOrders.status} not in ('closed', 'cancelled'))`;
 
 export async function findHeroVehicle() {
   // A scenario in progress keeps its truck, even after it goes to the workshop.
@@ -25,7 +30,12 @@ export async function findHeroVehicle() {
     .innerJoin(s.vehicles, eq(s.vehicles.id, s.incidents.vehicleId))
     .innerJoin(s.driverAssignments, and(eq(s.driverAssignments.vehicleId, s.vehicles.id), isNull(s.driverAssignments.endedAt)))
     .innerJoin(s.drivers, eq(s.drivers.id, s.driverAssignments.driverId))
-    .where(and(eq(s.incidents.scripted, true), inArray(s.incidents.status, ["open", "acknowledged", "escalated", "in_progress", "resolved"])))
+    .where(
+      and(
+        eq(s.incidents.scripted, true),
+        or(inArray(s.incidents.status, ACTIVE_STATUSES), and(eq(s.incidents.closeKind, "hand_off"), handedOffRepairOpen))
+      )
+    )
     .orderBy(desc(s.incidents.openedAt))
     .limit(1);
   if (running) return running;
@@ -55,14 +65,14 @@ export async function playHeroScenario(now = new Date()) {
   const [running] = await db
     .select()
     .from(s.incidents)
-    .where(and(eq(s.incidents.vehicleId, vehicle.id), eq(s.incidents.scripted, true), inArray(s.incidents.status, ["open", "acknowledged", "escalated", "in_progress"])));
+    .where(and(eq(s.incidents.vehicleId, vehicle.id), eq(s.incidents.scripted, true), inArray(s.incidents.status, ACTIVE_STATUSES)));
   if (running) return running.id;
 
   await ensureUpcomingTrips(vehicle, driver.id, now);
   const txId = await injectHighConsumption(vehicle, driver.id, now);
 
   // Two alerts, 1 minute apart, about the same truck: the engine groups them
-  // into ONE incident owned by the fuel controller (D13).
+  // into ONE incident for the Ops Manager, who gives the fuel verdict (D13).
   const history = await db.select().from(s.fuelTransactions).where(eq(s.fuelTransactions.vehicleId, vehicle.id));
   const tx = history.find((t) => t.id === txId)!;
   const flags = checkTransaction(tx, history, vehicle.tankLiters, vehicle.type);

@@ -41,7 +41,7 @@ export async function getFleetReport(opts: { from: Date; to: Date; branchId?: st
         vehicleId: s.incidents.vehicleId,
         primaryType: s.incidents.primaryType,
         openedAt: s.incidents.openedAt,
-        resolvedAt: s.incidents.resolvedAt,
+        resolvedAt: s.incidents.closedAt, // closed = resolved; age counts from the first alert
       })
       .from(s.incidents)
       .where(and(gte(s.incidents.openedAt, from), lt(s.incidents.openedAt, to))),

@@ -213,7 +213,6 @@ const en = {
       title: "Alert rules",
       desc: "Limits the rules engine uses. Changes apply on its next run (within a minute).",
       fields: {
-        idleMinutes: { label: "Idle too long", hint: "Engine on and not moving for longer than", unit: "min" },
         fuelOverPct: { label: "Fuel consumption", hint: "Recent L/100 km above the vehicle's own baseline by more than", unit: "%" },
         fuelDistanceM: { label: "Fill-up location", hint: "Fuel card used farther than this from where the tracker put the vehicle", unit: "m" },
         serviceSoonKm: { label: "Service due soon: distance", hint: "Mark a service as due soon when fewer km than this are left", unit: "km" },
@@ -480,7 +479,6 @@ const ar: InsightsDictionary = {
       title: "قواعد التنبيه",
       desc: "الحدود التي يستخدمها محرك القواعد. تُطبق التغييرات في تشغيله التالي (خلال دقيقة).",
       fields: {
-        idleMinutes: { label: "توقف طويل", hint: "المحرك يعمل والمركبة لا تتحرك لأكثر من", unit: "دقيقة" },
         fuelOverPct: { label: "استهلاك الوقود", hint: "الاستهلاك الأخير لكل ١٠٠ كم أعلى من معدل المركبة نفسها بأكثر من", unit: "٪" },
         fuelDistanceM: { label: "موقع التعبئة", hint: "استخدام بطاقة الوقود على بعد أكثر من هذا عن موقع المركبة حسب جهاز التتبع", unit: "م" },
         serviceSoonKm: { label: "صيانة مستحقة قريبًا: المسافة", hint: "اعتبر الصيانة مستحقة قريبًا عندما يتبقى أقل من هذه الكيلومترات", unit: "كم" },

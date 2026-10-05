@@ -34,7 +34,6 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
   const { evidence } = card;
   const incidents = [
     ...evidence.fuel.map((i) => ({ ...i, type: "fuel_anomaly" as const })),
-    ...evidence.idle.map((i) => ({ ...i, type: "idle_too_long" as const })),
     ...evidence.safety.map((i) => ({ ...i, type: "driver_issue" as const })),
   ].sort((a, b) => b.openedAt.getTime() - a.openedAt.getTime());
 

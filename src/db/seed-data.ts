@@ -101,6 +101,23 @@ export const USERS: s.User[] = [
 ];
 
 
+// How past incidents ended, by type (also used by seed-history.ts): repairs
+// were handed off to a work order, silent trackers came back on their own,
+// fuel alerts turned out to be data errors.
+export const HISTORY_OUTCOME: Record<s.AlertType, Pick<s.Incident, "closeKind" | "closeReason" | "closeNote">> = {
+  fuel_anomaly: { closeKind: "no_action", closeReason: "data_error", closeNote: null },
+  fault_code: { closeKind: "hand_off", closeReason: null, closeNote: null },
+  driver_issue: { closeKind: "hand_off", closeReason: null, closeNote: null },
+  tracker_offline: { closeKind: "auto_cleared", closeReason: null, closeNote: "tracker_back" },
+  wasl_not_transmitting: { closeKind: "auto_cleared", closeReason: null, closeNote: "wasl_back" },
+  sos: { closeKind: "quick_fix", closeReason: null, closeNote: "Driver called back, all fine." },
+  hard_impact: { closeKind: "no_action", closeReason: "pressed_by_mistake", closeNote: null },
+};
+export const closedEventData = (type: s.AlertType) => {
+  const o = HISTORY_OUTCOME[type];
+  return { kind: o.closeKind, reason: o.closeReason, note: o.closeNote };
+};
+
 // The compliance story's cast (ids are stable because the seed is deterministic).
 const STORY = {
   blockedTruck: "v-034", // Dammam heavy truck, insurance expired 4 days ago
@@ -353,14 +370,14 @@ export function buildSeed(now: Date = new Date()) {
   // ---------- P3: last week's resolved incidents (history for MTTR) ----------
   const past: [s.AlertType, s.Severity, s.Role, number, number][] = [
     // type, severity, owner, days ago, minutes to resolve
-    ["idle_too_long", "low", "dispatcher", 6, 22],
+    ["driver_issue", "medium", "maintenance", 6, 40],
     ["tracker_offline", "medium", "ops_manager", 5, 140],
     ["fault_code", "medium", "maintenance", 4, 310],
     ["fuel_anomaly", "high", "ops_manager", 4, 95],
-    ["idle_too_long", "low", "dispatcher", 3, 18],
+    ["fault_code", "medium", "maintenance", 3, 120],
     ["driver_issue", "medium", "maintenance", 2, 180],
     ["tracker_offline", "medium", "ops_manager", 2, 65],
-    ["idle_too_long", "low", "dispatcher", 1, 30],
+    ["tracker_offline", "medium", "ops_manager", 1, 30],
   ];
   const activeVehicles = vehicles.filter((v) => v.status === "active");
   const incidents: (typeof s.incidents.$inferInsert)[] = [];
@@ -379,19 +396,18 @@ export function buildSeed(now: Date = new Date()) {
       severity,
       status: "closed",
       ownerRole: role,
-      ownerUserId: owners[role],
+      assigneeUserId: owners[role],
       openedAt,
-      acknowledgedAt: ackAt,
-      resolvedAt,
-      closedAt: new Date(resolvedAt.getTime() + 60 * 60_000),
+      assignedAt: ackAt,
+      closedAt: resolvedAt,
+      ...HISTORY_OUTCOME[type],
       slaMinutes: { critical: 5, high: 15, medium: 30, low: 60 }[severity],
-      resolution: null,
       scripted: false,
     });
     incidentEvents.push(
       { id: `${id}-e1`, incidentId: id, at: openedAt, kind: "opened", data: { type } },
-      { id: `${id}-e2`, incidentId: id, at: ackAt, kind: "acknowledged", actorUserId: owners[role], data: {} },
-      { id: `${id}-e3`, incidentId: id, at: resolvedAt, kind: "status", actorUserId: owners[role], data: { to: "resolved" } }
+      { id: `${id}-e2`, incidentId: id, at: ackAt, kind: "assigned", actorUserId: owners[role], data: { to: owners[role], self: true } },
+      { id: `${id}-e3`, incidentId: id, at: resolvedAt, kind: "closed", actorUserId: owners[role], data: closedEventData(type) }
     );
   });
 

@@ -10,7 +10,7 @@ import { requireDriver, requireUser } from "@/lib/session";
 import { requireAccess } from "@/lib/auth/guard";
 import { canSeeDocument, canView, type Module } from "@/lib/auth/permissions";
 import { ROLE_HOME } from "@/lib/auth/role-home";
-import { addEvent, newId, transitionIncident } from "./incidents";
+import { addEvent, assignIncident, closeIncident, newId, takeIfOpen } from "./incidents";
 import {
   acknowledgeMessage,
   assignTrip,
@@ -33,13 +33,20 @@ const refresh = () => revalidatePath("/[lang]", "layout");
 
 // ---------- incidents ----------
 
+// Take it, or close it as a quick fix (note) or as nothing needed (reason).
+// Who may close (assignee or someone above) comes with the handle flow.
 export async function incidentAction(
   incidentId: string,
-  to: "acknowledged" | "resolved" | "closed" | "dismissed" | "in_progress",
-  text?: string
+  input: { op: "take" } | { op: "quick_fix"; note: string } | { op: "no_action"; reason: s.CloseReason; note?: string }
 ) {
   const user = await requireAccess("incidents");
-  await transitionIncident(incidentId, to, { userId: user.id }, to === "dismissed" ? { reason: text } : { resolution: text });
+  const actor = { userId: user.id };
+  if (input.op === "take") await assignIncident(incidentId, user.id, actor);
+  else {
+    // A person closing an incident nobody took becomes its assignee first.
+    await takeIfOpen(incidentId, actor);
+    await closeIncident(incidentId, input.op === "quick_fix" ? { kind: "quick_fix", note: input.note } : { kind: "no_action", reason: input.reason, note: input.note }, actor);
+  }
   refresh();
 }
 
@@ -109,16 +116,16 @@ async function requireDocumentEditor(docId: string) {
 }
 
 export async function startRenewalAction(docId: string) {
-  const user = await requireDocumentEditor(docId);
-  await startRenewal(docId, { userId: user.id });
+  await requireDocumentEditor(docId);
+  await startRenewal(docId);
   refresh();
 }
 
 export async function renewDocumentAction(docId: string, input: { number: string; expiresAt: string }): Promise<RenewResult> {
-  const user = await requireDocumentEditor(docId);
+  await requireDocumentEditor(docId);
   // The form sends a calendar date (YYYY-MM-DD); store it as UTC midnight like the seed.
   const expiresAt = new Date(`${input.expiresAt}T00:00:00Z`);
-  const result = await renewDocument(docId, { number: input.number, expiresAt }, { userId: user.id });
+  const result = await renewDocument(docId, { number: input.number, expiresAt });
   if (result.ok) refresh();
   return result;
 }

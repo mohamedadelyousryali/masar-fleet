@@ -26,7 +26,7 @@ export async function setWaslOutages(value: Record<string, number>) {
 
 // Incident types that are about compliance (a WASL alert can also be grouped
 // into a "tracker offline" incident: same root cause, D13).
-export const COMPLIANCE_INCIDENT_TYPES: s.AlertType[] = ["document_expired", "wasl_not_transmitting", "tracker_offline"];
+export const COMPLIANCE_INCIDENT_TYPES: s.AlertType[] = ["wasl_not_transmitting", "tracker_offline"];
 
 // Everything compliance knows about the fleet at one moment. The fleet is
 // small (tens of vehicles), so it's computed in JS from a few table reads,

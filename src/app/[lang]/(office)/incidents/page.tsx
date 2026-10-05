@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge, incidentStatusTone, severityTone } from "@/components/fleet/status-badge";
+import { StatusBadge, incidentTone, severityTone } from "@/components/fleet/status-badge";
 import { listIncidents } from "@/db/queries/ops";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";
@@ -100,7 +100,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
                     </td>
                     <td className="whitespace-nowrap text-muted-foreground">{formatAgo(i.openedAt, locale, now)}</td>
                     <td>
-                      <StatusBadge tone={incidentStatusTone[i.status]}>{t.incidentStatus[i.status]}</StatusBadge>
+                      <StatusBadge tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</StatusBadge>
                       {breached && <div className="mt-1 text-xs text-status-danger">{ti.slaBreached}</div>}
                     </td>
                   </tr>

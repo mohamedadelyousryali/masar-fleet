@@ -3,7 +3,7 @@ import { FileWarning, ShieldAlert } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge, expiryTone, incidentStatusTone, severityTone, type Tone } from "@/components/fleet/status-badge";
+import { StatusBadge, expiryTone, incidentTone, severityTone, type Tone } from "@/components/fleet/status-badge";
 import { getOverview } from "@/db/queries/fleet";
 import { ComplianceOverviewCard } from "@/components/compliance/overview-card";
 import { incidentMetrics, listIncidents } from "@/db/queries/ops";
@@ -103,7 +103,7 @@ export default async function OverviewPage() {
                         </span>
                       </span>
                       <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
-                      <StatusBadge tone={incidentStatusTone[i.status]}>{t.incidentStatus[i.status]}</StatusBadge>
+                      <StatusBadge tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</StatusBadge>
                     </Link>
                   </li>
                 ))}

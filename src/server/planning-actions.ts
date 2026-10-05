@@ -25,7 +25,7 @@ export async function createServiceWorkOrderAction(vehicleId: string, serviceKey
   redirect(`/${hasLocale(locale) ? locale : "ar"}/maintenance/${id}`);
 }
 
-// Settings → Alert rules. Only the admin may change them (Features.md §0 roles).
+// Workspace settings → Alert rules. Only the admin may change them.
 export async function saveThresholdsAction(input: Record<string, number>) {
   await requireAccess("settings");
   const saved = await saveThresholds(input);
@@ -37,7 +37,7 @@ export async function resetThresholdsAction() {
   return saveThresholdsAction({ ...DEFAULT_THRESHOLDS });
 }
 
-// Settings → Users: deactivate or reactivate an account (workspace settings
+// Users & roles → Users: deactivate or reactivate an account (workspace settings
 // are Admin only). A deactivated user can't sign in and is signed out. Nobody
 // can deactivate themselves, so a workspace always keeps its admin.
 export async function setUserActiveAction(userId: string, active: boolean) {

@@ -321,11 +321,11 @@
   "alertType": {
     "fuel_anomaly": "Fuel anomaly",
     "fault_code": "Engine fault code",
-    "idle_too_long": "Idle too long",
     "tracker_offline": "Tracker offline",
+    "wasl_not_transmitting": "WASL not receiving data",
     "driver_issue": "Driver reported a problem",
-    "document_expired": "Document expired",
-    "wasl_not_transmitting": "WASL not receiving data"
+    "sos": "SOS from the driver",
+    "hard_impact": "Hard impact (possible crash)"
   },
   "severity": {
     "critical": "Critical",
@@ -335,12 +335,8 @@
   },
   "incidentStatus": {
     "open": "Open",
-    "acknowledged": "Acknowledged",
-    "escalated": "Escalated",
-    "in_progress": "In progress",
-    "resolved": "Resolved",
-    "closed": "Closed",
-    "dismissed": "Dismissed"
+    "assigned": "Assigned",
+    "closed": "Closed"
   },
   "incidents": {
     "title": "Incidents",
@@ -366,12 +362,10 @@
     "ownedBy": "Owned by {role}",
     "you": "(you)",
     "acknowledge": "Take ownership",
-    "resolve": "Mark resolved",
-    "close": "Close",
-    "dismiss": "Dismiss (false alarm)",
-    "reopen": "Reopen",
-    "resolutionPlaceholder": "What fixed it? (optional)",
-    "dismissPlaceholder": "Why is this a false alarm? (required)",
+    "resolve": "Fixed it",
+    "dismiss": "Nothing needed",
+    "resolutionPlaceholder": "What did you do? (required)",
+    "dismissPlaceholder": "Anything to add? (optional)",
     "note": "Add note",
     "notePlaceholder": "Write a note for the team…",
     "openInvestigation": "Open fuel investigation",
@@ -392,7 +386,26 @@
     "trips": "Trips affected",
     "messages": "Messages to driver",
     "issues": "Driver reports",
-    "noLinked": "Nothing linked yet."
+    "noLinked": "Nothing linked yet.",
+    "escalated": "Escalated",
+    "assignee": "Assignee",
+    "reasonLabel": "Why is nothing needed?",
+    "closeKinds": {
+      "no_action": "Closed: nothing needed",
+      "quick_fix": "Closed: fixed",
+      "hand_off": "Closed: handed off",
+      "auto_cleared": "Closed by the system: the problem cleared itself"
+    },
+    "closeReasons": {
+      "data_error": "Data error",
+      "already_fixed": "Already fixed",
+      "duplicate": "Duplicate",
+      "pressed_by_mistake": "Pressed by mistake"
+    },
+    "systemNotes": {
+      "tracker_back": "The tracker is sending again.",
+      "wasl_back": "WASL is receiving data again."
+    }
   },
   "events": {
     "opened": "Incident opened by the rules engine",
@@ -416,7 +429,9 @@
       "vehicle_blocked": "Vehicle blocked; {n} trips released to dispatch",
       "renewal_started": "{actor} started renewing the {doc}",
       "document_renewed": "{actor} renewed the {doc}"
-    }
+    },
+    "assigned": "{actor} assigned it",
+    "escalatedTo": "Escalated to the {role}: no one picked it up in time"
   },
   "fuel": {
     "title": "Fuel",

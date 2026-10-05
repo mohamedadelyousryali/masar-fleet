@@ -5,15 +5,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import {
   StatusBadge,
-  incidentStatusTone,
+  incidentTone,
   severityTone,
   tripTone,
   workOrderTone,
 } from "@/components/fleet/status-badge";
 import { IncidentActions } from "@/components/incidents/incident-actions";
-import { describeAlert, describeEvent } from "@/components/incidents/describe";
+import { describeAlert, describeClose, describeEvent } from "@/components/incidents/describe";
 import { getIncident } from "@/db/queries/ops";
-import { minutesToResolve } from "@/domain/incident/lifecycle";
+import { isActive, minutesToResolve } from "@/domain/incident/lifecycle";
 import { renderTemplate, type TemplateKey } from "@/domain/messages/templates";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";
@@ -38,16 +38,16 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
     const d = inc.drivers.find((x) => x.id === e.actorDriverId);
     return d ? `${t.events.driver} ${name(d)}` : t.events.system;
   };
-  const active = ["open", "escalated", "acknowledged", "in_progress"].includes(i.status);
+  const active = isActive(i.status);
+  const assignee = inc.users.find((u) => u.id === i.assigneeUserId);
   const needsTrips = inc.trips.filter((tr) => tr.needsReassignment && tr.status === "planned");
   const isFuel = inc.alerts.some((a) => a.type === "fuel_anomaly");
   const mechanical = inc.investigation?.verdict === "mechanical";
   const canCreateWo =
     active && inc.workOrders.length === 0 && (mechanical || inc.alerts.some((a) => a.type === "fault_code" || a.type === "driver_issue"));
-  // P5: compliance incidents link straight to the fix (renew the document / the WASL list).
-  const expiredDoc = (inc.alerts.find((a) => a.type === "document_expired")?.data as { docs?: { docId: string }[] } | undefined)?.docs?.[0];
-  const isCompliance = !!expiredDoc || inc.alerts.some((a) => a.type === "wasl_not_transmitting");
-  const mttr = minutesToResolve(i.openedAt, i.resolvedAt);
+  // WASL incidents link straight to the fix (the compliance WASL list).
+  const isCompliance = inc.alerts.some((a) => a.type === "wasl_not_transmitting");
+  const mttr = minutesToResolve(i.openedAt, i.closedAt);
   const slaLeft = Math.round((i.openedAt.getTime() + i.slaMinutes * 60_000 - requestNow()) / 60_000);
 
   return (
@@ -65,12 +65,19 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
           <h1 className="text-2xl font-semibold tracking-tight">{t.alertType[i.primaryType]}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
             <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>
-            <StatusBadge tone={incidentStatusTone[i.status]}>{t.incidentStatus[i.status]}</StatusBadge>
+            <StatusBadge tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</StatusBadge>
             <span className="text-muted-foreground">
               {fill(ti.ownedBy, { role: t.roles[i.ownerRole] })}
               {i.ownerRole === user?.role && ` ${ti.you}`} · {formatAgo(i.openedAt, locale)}
             </span>
+            {assignee && (
+              <span className="text-muted-foreground">
+                · {ti.assignee}: <span className="text-foreground">{name(assignee)}</span>
+                {assignee.id === user?.id && ` ${ti.you}`}
+              </span>
+            )}
           </div>
+          {i.status === "closed" && <p className="mt-2 text-sm text-muted-foreground">{describeClose(i, t)}</p>}
         </div>
         <Link href={`/${locale}/vehicles/${v.id}`} className="flex items-center gap-3 rounded-xl border bg-card p-3">
           <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
@@ -117,7 +124,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                     <span
                       className={cn(
                         "absolute -start-1.5 mt-1.5 size-3 rounded-full border-2 border-background",
-                        e.kind === "opened" ? "bg-status-warn" : e.kind === "status" && e.data.to === "resolved" ? "bg-status-ok" : "bg-primary"
+                        e.kind === "opened" ? "bg-status-warn" : e.kind === "closed" || (e.kind === "status" && e.data.to === "resolved") ? "bg-status-ok" : "bg-primary"
                       )}
                     />
                     <p className="text-sm">{describeEvent(e, actorName(e), t, locale)}</p>
@@ -161,9 +168,9 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                   )}
                   {isCompliance && (
                     <Shortcut
-                      href={expiredDoc ? `/${locale}/compliance/documents/${expiredDoc.docId}` : `/${locale}/compliance`}
+                      href={`/${locale}/compliance`}
                       icon={ShieldCheck}
-                      label={expiredDoc ? t.compliance.renew : t.compliance.fixIt}
+                      label={t.compliance.fixIt}
                       primary
                     />
                   )}
@@ -180,9 +187,9 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                 labels={{
                   acknowledge: ti.acknowledge,
                   resolve: ti.resolve,
-                  close: ti.close,
                   dismiss: ti.dismiss,
-                  reopen: ti.reopen,
+                  reasonLabel: ti.reasonLabel,
+                  closeReasons: ti.closeReasons,
                   resolutionPlaceholder: ti.resolutionPlaceholder,
                   dismissPlaceholder: ti.dismissPlaceholder,
                   note: ti.note,
