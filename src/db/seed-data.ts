@@ -6,7 +6,7 @@
 import * as s from "./schema";
 import { blocksVehicle, expiryStatus } from "../domain/compliance/expiry";
 import { TYPE_BASELINE_L100 } from "../domain/fuel/anomaly";
-import { buildDayPlan, dispatcherByBranch } from "../domain/dispatch/day-plan";
+import { buildDayPlan, dispatcherByBranch, queueEvents } from "../domain/dispatch/day-plan";
 import { blocksNewTrips } from "../domain/incident/silence";
 import { waslLink } from "../integrations/wasl";
 import { silentSinceFor } from "../simulator/engine";
@@ -552,6 +552,7 @@ export function buildSeed(now: Date = new Date()) {
     workshops,
     fuelTransactions: fuel,
     trips: ownedTrips.map((t, i) => ({ ...t, number: 5001 + i })),
+    shipmentEvents: queueEvents(ownedTrips, now),
     workOrders,
     invites,
     incidents,
@@ -573,6 +574,7 @@ export const SEED_ORDER = [
   "workOrders",
   "fuelTransactions",
   "trips",
+  "shipmentEvents",
   "invites",
   "incidents",
   "alerts",

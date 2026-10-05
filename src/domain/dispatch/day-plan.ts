@@ -68,6 +68,22 @@ function hash(s: string) {
 // Each vehicle gets a route of 2–6 stops: nearest-next from its depot,
 // leaving between 06:00 and 08:00. The customer windows (2–3 h) are set
 // around the planned arrival, so the morning plan is feasible by design.
+// The orders that came in after the plan were entered by the branch's
+// dispatcher: their history starts with "created", not "in the morning plan".
+export function queueEvents(trips: { id: string; vehicleId: string | null; ownerUserId: string | null; windowStart: Date }[], now: Date) {
+  return trips
+    .filter((t) => !t.vehicleId)
+    .map((t, i) => ({
+      id: `se-${t.id}`,
+      tripId: t.id,
+      at: new Date(now.getTime() - (40 - i * 5) * 60_000),
+      kind: "created",
+      data: {},
+      userId: t.ownerUserId,
+      driverId: null,
+    }));
+}
+
 export function buildDayPlan(vehicles: PlanVehicle[], now: Date): PlannedTrip[] {
   const day = riyadhDayStart(now);
   const key = riyadhDayKey(now);
