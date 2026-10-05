@@ -211,7 +211,7 @@ export async function syncCompliance(now = new Date()) {
         if (affected.length) {
           await db
             .update(s.trips)
-            .set({ status: "planned", needsReassignment: true, previousVehicleId: v.id, vehicleId: null, driverId: null, incidentId })
+            .set({ status: "planned", needsReassignment: true, previousVehicleId: v.id, vehicleId: null, driverId: null, plannedAt: null, incidentId })
             .where(inArray(s.trips.id, affected.map((t) => t.id)));
         }
         if (incidentId) await addEvent(incidentId, "action", { action: "vehicle_blocked", tripsReleased: affected.length }, {}, now);

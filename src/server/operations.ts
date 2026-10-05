@@ -7,6 +7,7 @@ import type { TemplateKey } from "@/domain/messages/templates";
 import type { BlockReason } from "@/domain/compliance/block-rules";
 import { daysUntil } from "@/domain/compliance/expiry";
 import { dispatchBlockReasonsFor } from "@/db/queries/compliance";
+import { plannedArrivalFor } from "@/db/queries/ops";
 import { isVehicleFault, routeAlert } from "@/domain/incident/routing";
 import { addEvent, closeIncident, newId, raiseAlert, takeIfOpen } from "./incidents";
 import { syncCompliance } from "./engine";
@@ -132,7 +133,7 @@ export async function moveWorkOrder(id: string, to: s.WorkOrderStatus, actor: Ac
     if (affected.length) {
       await db
         .update(s.trips)
-        .set({ status: "planned", needsReassignment: true, previousVehicleId: wo.vehicleId, vehicleId: null, driverId: null, incidentId: wo.incidentId, startedAt: null })
+        .set({ status: "planned", needsReassignment: true, previousVehicleId: wo.vehicleId, vehicleId: null, driverId: null, plannedAt: null, incidentId: wo.incidentId, startedAt: null })
         .where(inArray(s.trips.id, affected.map((t) => t.id)));
     }
     if (wo.incidentId) await addEvent(wo.incidentId, "action", { action: "vehicle_checked_in", tripsReleased: affected.length }, actor, now);
@@ -166,11 +167,13 @@ export async function assignTrip(tripId: string, vehicleId: string, actor: Actor
   if (vehicle.capacityKg < trip.weightKg) return { ok: false, code: "over_capacity" };
   const driverId = await currentDriverOf(vehicleId);
   if (!driverId) return { ok: false, code: "no_driver" };
+  // The stop joins the vehicle's route where it adds the least driving.
+  const plannedAt = await plannedArrivalFor(tripId, vehicleId);
 
   await db
     .update(s.trips)
     // The dispatcher who assigns it looks after it (Users → hand-over).
-    .set({ vehicleId, driverId, status: "assigned", needsReassignment: false, ...(actor.userId ? { ownerUserId: actor.userId } : {}) })
+    .set({ vehicleId, driverId, status: "assigned", needsReassignment: false, plannedAt, ...(actor.userId ? { ownerUserId: actor.userId } : {}) })
     .where(eq(s.trips.id, tripId));
 
   const params = { trip: `TR-${trip.number}`, customer_ar: trip.customerAr, customer_en: trip.customerEn };
