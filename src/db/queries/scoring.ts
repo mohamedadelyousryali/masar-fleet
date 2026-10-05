@@ -79,8 +79,11 @@ export async function driverScorecards(now = new Date()): Promise<Map<string, Dr
         tripsDone: mineTrips.length,
         fuel: vehicleIncidents.filter((i) => i.primaryType === "fuel_anomaly").map(pick),
         idle: [], // "idle too long" alerts were removed from the product
-        // An accident or "can't keep driving" report is raised as a critical driver issue.
-        safety: vehicleIncidents.filter((i) => i.primaryType === "driver_issue" && i.severity === "critical").map(pick),
+        // Emergencies (SOS, hard impact). Older rows raised an accident report
+        // as a critical driver issue.
+        safety: vehicleIncidents
+          .filter((i) => i.primaryType === "sos" || i.primaryType === "hard_impact" || (i.primaryType === "driver_issue" && i.severity === "critical"))
+          .map(pick),
       };
       const score = scoreDriver({
         behaviour: d.score,

@@ -291,11 +291,13 @@ export function buildHistory(base: Base, now: Date = new Date()) {
           ? pickWeighted(withDriver, behaviourWeight)
           : pick(withDriver);
       const typical = 290 - 180 * k; // minutes to resolve: ~5 h before Masar → under 2 h now
-      const severity: s.Severity =
-        type === "driver_issue" && rand() < 0.25 ? "critical" : ALERT_DEFAULTS[type].severity;
+      // About a quarter of the driver-side problems were emergencies (SOS):
+      // critical, to the Ops Manager. The rest follow the rules table.
+      const emergency = type === "driver_issue" && rand() < 0.25;
+      const severity: s.Severity = emergency ? "critical" : ALERT_DEFAULTS[type].severity;
       raw.push({
         openedAt: day + between(6, 20) * HOUR,
-        type,
+        type: emergency ? "sos" : type,
         minutes: Math.max(8, Math.round(typical * factor * between(0.6, 1.4))),
         vehicleId: vehicle.id,
         severity,
