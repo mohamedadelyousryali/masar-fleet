@@ -11,7 +11,12 @@ const RELATED: AlertType[][] = [
   ["fuel_anomaly", "fault_code", "driver_issue"],
   // A silent tracker is also why WASL stops receiving data: one root cause.
   ["tracker_offline", "wasl_not_transmitting"],
+  // A hard impact and an SOS from the same truck are the same emergency.
+  ["sos", "hard_impact"],
 ];
+
+// These still open an incident when the vehicle is in the workshop.
+const BYPASS_WORKSHOP: AlertType[] = ["tracker_offline", "sos", "hard_impact"];
 
 export function areRelated(a: AlertType, b: AlertType) {
   return RELATED.some((group) => group.includes(a) && group.includes(b));
@@ -38,6 +43,6 @@ export function decideGrouping(
   );
   if (match) return { kind: "attach", incidentId: match.id };
   // A vehicle already in the workshop will trip sensors; that's expected, not news.
-  if (vehicleInMaintenance && alert.type !== "tracker_offline") return { kind: "suppress", reason: "vehicle_in_maintenance" };
+  if (vehicleInMaintenance && !BYPASS_WORKSHOP.includes(alert.type)) return { kind: "suppress", reason: "vehicle_in_maintenance" };
   return { kind: "new" };
 }

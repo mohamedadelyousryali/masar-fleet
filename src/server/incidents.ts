@@ -4,7 +4,7 @@ import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { decideGrouping } from "@/domain/incident/grouping";
 import { ACTIVE_STATUSES, canTransition, validOutcome, type CloseOutcome } from "@/domain/incident/lifecycle";
-import { ALERT_DEFAULTS, SLA_MINUTES, maxSeverity } from "@/domain/incident/routing";
+import { ALERT_DEFAULTS, maxSeverity, slaMinutesFor } from "@/domain/incident/routing";
 
 export const newId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
 
@@ -60,7 +60,7 @@ export async function raiseAlert(input: {
     const inc = open.find((i) => i.id === incidentId)!;
     const sev = maxSeverity(inc.severity, severity);
     if (sev !== inc.severity) {
-      await db.update(s.incidents).set({ severity: sev, slaMinutes: SLA_MINUTES[sev] }).where(eq(s.incidents.id, incidentId));
+      await db.update(s.incidents).set({ severity: sev, slaMinutes: slaMinutesFor(inc.primaryType, sev) }).where(eq(s.incidents.id, incidentId));
     }
   } else if (decision.kind === "new") {
     incidentId = newId("inc");
@@ -72,7 +72,7 @@ export async function raiseAlert(input: {
       status: "open",
       ownerRole: ALERT_DEFAULTS[input.type].owner,
       openedAt: at,
-      slaMinutes: SLA_MINUTES[severity],
+      slaMinutes: slaMinutesFor(input.type, severity),
       scripted: input.scripted ?? false,
     });
     await addEvent(incidentId, "opened", { type: input.type }, {}, at);

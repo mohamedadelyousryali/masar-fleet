@@ -270,6 +270,32 @@ export const incidentEvents = pgTable("incident_events", {
   data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
 }, (t) => [index("incident_events_incident_idx").on(t.incidentId)]).enableRLS();
 
+// Flow 5 (docs/ux/incidents.md): SOS pressed, or a hard impact from the
+// tracker, opens "Are you OK?" on the driver's phone for 60 seconds. Every
+// check is kept, also "I'm OK" (a false alarm: logged, no alert). Any other
+// answer, or none, raises a critical incident.
+export const safetyAnswerEnum = pgEnum("safety_answer", ["ok", "help", "hurt", "no_answer"]);
+// How the answer reached the office: the app, or an SMS when the phone had no internet.
+export const safetyChannelEnum = pgEnum("safety_channel", ["app", "sms"]);
+
+export const safetyChecks = pgTable("safety_checks", {
+  id: text("id").primaryKey(),
+  driverId: text("driver_id").notNull().references(() => drivers.id),
+  vehicleId: text("vehicle_id").notNull().references(() => vehicles.id),
+  // "sos" (the driver pressed SOS or chose Accident) or "hard_impact" (the tracker).
+  trigger: alertTypeEnum("trigger").notNull(),
+  channel: safetyChannelEnum("channel").notNull().default("app"),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+  answer: safetyAnswerEnum("answer"), // null = still asking
+  answeredAt: timestamp("answered_at", { withTimezone: true }),
+  incidentId: text("incident_id"),
+  // Where the tracker put the vehicle when the check started.
+  lat: real("lat"),
+  lng: real("lng"),
+  // The driver closed the screen on the phone.
+  closedAt: timestamp("closed_at", { withTimezone: true }),
+}, (t) => [index("safety_checks_driver_idx").on(t.driverId)]).enableRLS();
+
 export const fuelSourceEnum = pgEnum("fuel_source", ["card", "driver_log"]);
 export const fuelVerdictEnum = pgEnum("fuel_verdict", ["fraud", "mechanical", "behavior", "data_error", "ok"]);
 
@@ -439,6 +465,8 @@ export type Trip = typeof trips.$inferSelect;
 export type TripStatus = (typeof tripStatusEnum.enumValues)[number];
 export type Message = typeof messages.$inferSelect;
 export type Language = (typeof languageEnum.enumValues)[number];
+export type SafetyCheck = typeof safetyChecks.$inferSelect;
+export type SafetyAnswer = (typeof safetyAnswerEnum.enumValues)[number];
 
 export type Branch = typeof branches.$inferSelect;
 export type User = typeof users.$inferSelect;
