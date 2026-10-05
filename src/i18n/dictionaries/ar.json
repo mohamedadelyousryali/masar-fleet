@@ -343,7 +343,7 @@
   },
   "incidents": {
     "title": "البلاغات",
-    "subtitle": "التنبيهات المرتبطة تُجمع في مشكلة واحدة، لكل منها مسؤول وخطوة تالية.",
+    "subtitle": "التنبيهات المرتبطة تُجمع في مشكلة واحدة، لكل منها شخص مسؤول وخطوة تالية.",
     "active": "النشطة",
     "all": "الكل",
     "mine": "الخاصة بي",
@@ -351,7 +351,7 @@
     "number": "البلاغ",
     "vehicle": "المركبة",
     "type": "ماذا حدث",
-    "owner": "المسؤول",
+    "owner": "الفريق",
     "opened": "فُتح",
     "status": "الحالة",
     "alerts": "{count} تنبيهات",
@@ -360,22 +360,14 @@
     "timeline": "السجل الزمني",
     "actions": "الخطوة التالية",
     "linked": "الأعمال المرتبطة",
-    "sla": "يجب الاستلام خلال {min} دقيقة",
     "slaBreached": "تجاوز المهلة",
-    "ownedBy": "المسؤول: {role}",
+    "ownedBy": "الفريق: {role}",
     "you": "(أنت)",
-    "acknowledge": "استلام البلاغ",
-    "resolve": "تم الإصلاح",
-    "dismiss": "لا يلزم شيء",
-    "resolutionPlaceholder": "ماذا فعلت؟ (مطلوب)",
-    "dismissPlaceholder": "إضافة؟ (اختياري)",
     "note": "إضافة ملاحظة",
     "notePlaceholder": "اكتب ملاحظة للفريق…",
-    "openInvestigation": "فتح تحقيق الوقود",
     "createWorkOrder": "إنشاء أمر عمل",
     "goDispatch": "إعادة توزيع الرحلات",
     "messageDriver": "مراسلة السائق",
-    "notOwner": "هذا البلاغ مسند إلى {role}. يمكنك الاطلاع عليه.",
     "mttr": "وقت الحل: {min} دقيقة",
     "resolvedAuto": "حُل تلقائيًا (انتهت الحالة)",
     "resolutions": {
@@ -408,12 +400,61 @@
     "systemNotes": {
       "tracker_back": "عاد جهاز التتبع للإرسال.",
       "wasl_back": "عاد وصل لاستقبال البيانات."
+    },
+    "assignToMe": "أسنده إليّ",
+    "nobody": "لا أحد بعد",
+    "timeLimit": "المهلة",
+    "timeLeft": "متبقٍ {min} دقيقة",
+    "timeOver": "تجاوز المهلة بـ {min} دقيقة",
+    "timePaused": "متبقٍ {min} دقيقة · ينتظر ساعات الدوام",
+    "onlyAssignee": "لا يغلق هذا البلاغ إلا {name} أو مدير أعلى منه.",
+    "onlyTeam": "لا يغلق هذا البلاغ إلا {role} أو مدير أعلى منه.",
+    "takeFirst": "لم يستلمه أحد بعد. أسنده إلى نفسك لتعمل عليه.",
+    "handedOffTo": "أُحيل إلى",
+    "openedFrom": "فُتح من البلاغ {n}",
+    "nextStep": {
+      "title": "الخطوة التالية المقترحة",
+      "confirm": "تأكيد",
+      "editFirst": "تعديل التفاصيل أولًا",
+      "why": {
+        "fault_code": "رمز عطل في المحرك {code}: المركبة تحتاج إصلاحًا.",
+        "vehicle_fault": "أبلغ السائق عن مشكلة: {category}.",
+        "mechanical_verdict": "وجد فحص الوقود سببًا ميكانيكيًا.",
+        "fuel_anomaly": "استهلاك الوقود لا يطابق المعتاد لهذه الشاحنة. افحص التعبئة.",
+        "trips_need_cover": "لا تستطيع الشاحنة المتابعة ولديها {n} رحلات قادمة.",
+        "signal_lost": "لا إشارة من الشاحنة. تواصل مع السائق.",
+        "check_with_driver": "تواصل مع السائق لمعرفة ما حدث."
+      },
+      "action": {
+        "work_order": "فتح أمر عمل",
+        "fuel_check": "فتح فحص وقود",
+        "trip_cover": "إرسال الرحلات إلى التوزيع لتغطيتها",
+        "contact_driver": "التواصل مع السائق"
+      }
+    },
+    "need": {
+      "title": "ماذا يحتاج؟",
+      "nothing": "لا شيء",
+      "quickFix": "إصلاح سريع",
+      "handOff": "عمل في قسم آخر",
+      "quickFixHint": "تواصل مع السائق، أصلح المشكلة، ثم اكتب ما فعلت.",
+      "handOffHint": "يُنشئه، ويغلق هذا البلاغ، ويربط بينهما.",
+      "callDriver": "اتصل بـ {name}",
+      "close": "إغلاق البلاغ",
+      "noHandOff": "لا يوجد ما يُحال لهذا البلاغ.",
+      "quickFixPlaceholder": "ماذا فعلت؟ (مطلوب)",
+      "nothingPlaceholder": "إضافة؟ (اختياري)"
+    },
+    "targets": {
+      "work_order": "أمر عمل",
+      "fuel_check": "فحص وقود",
+      "trip_cover": "تغطية الرحلات (التوزيع)"
     }
   },
   "events": {
     "opened": "فتح محرك القواعد البلاغ",
     "alert_attached": "تم ضم تنبيه: {type}",
-    "acknowledged": "{actor} استلم البلاغ",
+    "acknowledged": "{actor} استلمه (أسنده إليّ)",
     "status": "الحالة ← {to}",
     "escalated": "صُعِّد: لم يستلمه أحد في الوقت المحدد",
     "note": "{actor}: {note}",
@@ -431,10 +472,13 @@
       "issue_reported": "أبلغ السائق عن: {category}",
       "vehicle_blocked": "أُوقفت المركبة؛ أُعيدت {n} رحلات إلى الجدولة",
       "renewal_started": "بدأ {actor} تجديد {doc}",
-      "document_renewed": "جدّد {actor} {doc}"
+      "document_renewed": "جدّد {actor} {doc}",
+      "fuel_check_opened": "{actor} فتح فحص وقود",
+      "trips_to_dispatch": "{actor} أرسل {n} رحلات إلى التوزيع لتغطيتها"
     },
-    "assigned": "{actor} أسنده",
-    "escalatedTo": "صُعِّد إلى {role}: لم يستلمه أحد في الوقت المحدد"
+    "assigned": "{actor} أسنده إلى {name}",
+    "escalatedTo": "صُعِّد إلى {role}: لم يستلمه أحد في الوقت المحدد",
+    "autoAssigned": "أُسند تلقائيًا إلى {name}، الشخص الوحيد في الفريق"
   },
   "fuel": {
     "title": "الوقود",
@@ -1010,5 +1054,16 @@
       "السبت"
     ],
     "dayRange": "من {from} إلى {to}"
+  },
+  "notifications": {
+    "title": "الإشعارات",
+    "empty": "لا جديد.",
+    "markAll": "تحديد الكل كمقروء",
+    "push": "تنبيه للجوال",
+    "kinds": {
+      "new_incident": "جديد في قائمة فريقك",
+      "assigned": "أُسند إليك",
+      "critical": "حرج"
+    }
   }
 }

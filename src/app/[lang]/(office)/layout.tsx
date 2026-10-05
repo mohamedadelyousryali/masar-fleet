@@ -14,6 +14,9 @@ import { SIDEBAR_MODULES, canView } from "@/lib/auth/permissions";
 import { ROLE_HOME } from "@/lib/auth/role-home";
 import { THEME_COOKIE, isTheme } from "@/lib/theme";
 import { signOutAction } from "@/server/auth-actions";
+import { NotificationBell, type BellItem } from "@/components/layout/notification-bell";
+import { listNotifications, unreadCount } from "@/server/notifications";
+import { formatAgo, requestNow } from "@/lib/format";
 
 export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">) {
   const [t, locale, user, counts] = await Promise.all([getDictionary(), getLocale(), getCurrentUser(), sidebarCounts()]);
@@ -23,6 +26,18 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
   // to the requested page afterwards.
   if (!user) return redirectToSignIn(locale);
   const theme = (await cookies()).get(THEME_COOKIE)?.value;
+  const [notes, unread] = await Promise.all([listNotifications(user.id), unreadCount(user.id)]);
+  const now = requestNow();
+  const bellItems: BellItem[] = notes.map(({ notification: n, incident: i }) => ({
+    id: n.id,
+    incidentId: i.id,
+    title: `INC-${i.number} · ${t.alertType[i.primaryType]}`,
+    kind: t.notifications.kinds[n.kind as keyof typeof t.notifications.kinds] ?? n.kind,
+    critical: n.kind === "critical",
+    push: n.push,
+    ago: formatAgo(n.createdAt, locale, now),
+    read: !!n.readAt,
+  }));
 
   return (
     <SidebarProvider>
@@ -46,6 +61,12 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
           <span className="ms-auto hidden rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground sm:inline">
             {t.app.simulated}
           </span>
+          <NotificationBell
+            locale={locale}
+            items={bellItems}
+            unread={unread}
+            labels={{ title: t.notifications.title, empty: t.notifications.empty, markAll: t.notifications.markAll, push: t.notifications.push }}
+          />
           <DemoControls locale={locale} labels={t.demo} />
         </header>
         <div className="flex-1 p-4 sm:p-6">{children}</div>

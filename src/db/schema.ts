@@ -310,6 +310,21 @@ export const incidentEvents = pgTable("incident_events", {
   data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
 }, (t) => [index("incident_events_incident_idx").on(t.incidentId)]).enableRLS();
 
+// The bell: one row per person told about an incident. Before anyone is
+// assigned the whole team hears about it (in-app); after that only the
+// assignee does, as a push. Critical incidents push to everyone relevant.
+// kind: new_incident | assigned | critical
+export const notifications = pgTable("notifications", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id),
+  incidentId: text("incident_id").references(() => incidents.id),
+  kind: text("kind").notNull(),
+  // Also sent to the phone (integrations/push.ts), not only in-app.
+  push: boolean("push").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  readAt: timestamp("read_at", { withTimezone: true }),
+}, (t) => [index("notifications_user_idx").on(t.userId)]).enableRLS();
+
 export const fuelSourceEnum = pgEnum("fuel_source", ["card", "driver_log"]);
 export const fuelVerdictEnum = pgEnum("fuel_verdict", ["fraud", "mechanical", "behavior", "data_error", "ok"]);
 
@@ -495,6 +510,7 @@ export type WorkOrderStatus = (typeof workOrderStatusEnum.enumValues)[number];
 export type Trip = typeof trips.$inferSelect;
 export type TripStatus = (typeof tripStatusEnum.enumValues)[number];
 export type Message = typeof messages.$inferSelect;
+export type Notification = typeof notifications.$inferSelect;
 export type Language = (typeof languageEnum.enumValues)[number];
 
 export type Branch = typeof branches.$inferSelect;

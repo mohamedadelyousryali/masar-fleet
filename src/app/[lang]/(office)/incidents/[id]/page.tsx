@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Fuel, MessageSquare, Route, ShieldCheck, Wrench } from "lucide-react";
+import { ChevronLeft, Clock, Route, ShieldCheck } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import {
@@ -10,10 +10,14 @@ import {
   tripTone,
   workOrderTone,
 } from "@/components/fleet/status-badge";
-import { IncidentActions } from "@/components/incidents/incident-actions";
-import { describeAlert, describeClose, describeEvent } from "@/components/incidents/describe";
-import { getIncident } from "@/db/queries/ops";
+import { IncidentActions, type HandleProps } from "@/components/incidents/incident-actions";
+import { describeAlert, describeClose, describeEvent, describeTimeLeft, describeWhy } from "@/components/incidents/describe";
+import { getIncident, nextStepInput } from "@/db/queries/ops";
 import { isActive, minutesToResolve } from "@/domain/incident/lifecycle";
+import { canClose, canTake } from "@/domain/incident/authority";
+import { HAND_OFF_MODULE, availableHandOffs, suggestNextStep } from "@/domain/incident/next-step";
+import { timeLeft } from "@/domain/incident/time-left";
+import { canAct } from "@/lib/auth/permissions";
 import { renderTemplate, type TemplateKey } from "@/domain/messages/templates";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";
@@ -40,15 +44,55 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
   };
   const active = isActive(i.status);
   const assignee = inc.users.find((u) => u.id === i.assigneeUserId);
+  const userName = (id: string) => {
+    const u = inc.users.find((x) => x.id === id);
+    return u ? name(u) : "";
+  };
   const needsTrips = inc.trips.filter((tr) => tr.needsReassignment && tr.status === "planned");
-  const isFuel = inc.alerts.some((a) => a.type === "fuel_anomaly");
-  const mechanical = inc.investigation?.verdict === "mechanical";
-  const canCreateWo =
-    active && inc.workOrders.length === 0 && (mechanical || inc.alerts.some((a) => a.type === "fault_code" || a.type === "driver_issue"));
   // WASL incidents link straight to the fix (the compliance WASL list).
   const isCompliance = inc.alerts.some((a) => a.type === "wasl_not_transmitting");
   const mttr = minutesToResolve(i.openedAt, i.closedAt);
-  const slaLeft = Math.round((i.openedAt.getTime() + i.slaMinutes * 60_000 - requestNow()) / 60_000);
+  const tl = timeLeft(i, new Date(requestNow()));
+
+  // Flow 2: who may take / close it (authority.ts), and the next step the
+  // system suggests (next-step.ts). The server checks all of it again.
+  const me = gate.canAct ? gate.user : null;
+  const mayTake = !!me && canTake(me, i, assignee?.role ?? null);
+  const mayClose = !!me && canClose(me, i, assignee?.role ?? null);
+  const input = nextStepInput(inc);
+  const handOffs = me ? availableHandOffs(input).filter((target) => canAct(me.role, HAND_OFF_MODULE[target])) : [];
+  const step = active ? suggestNextStep(input) : { kind: "none" as const };
+  const nn = ti.nextStep;
+  const suggestion: HandleProps["suggestion"] =
+    step.kind === "hand_off"
+      ? {
+          kind: "hand_off",
+          target: step.target,
+          why: describeWhy(step.why, t, locale),
+          action: nn.action[step.target],
+          editHref: step.target === "work_order" ? `/${locale}/maintenance/new?vehicle=${v.id}&incident=${i.id}` : null,
+          confirmable: mayClose && handOffs.includes(step.target),
+        }
+      : step.kind === "contact_driver"
+        ? { kind: "contact_driver", why: describeWhy(step.why, t, locale), action: nn.action.contact_driver, confirmable: mayClose }
+        : null;
+  const closeBlocked =
+    !active || mayClose || !me
+      ? null
+      : mayTake && !assignee
+        ? ti.takeFirst
+        : assignee
+          ? fill(ti.onlyAssignee, { name: name(assignee) })
+          : fill(ti.onlyTeam, { role: t.roles[i.ownerRole] });
+  // Where a hand-off went: the closed incident links to it.
+  const handedTo =
+    i.closeKind === "hand_off"
+      ? [
+          ...inc.workOrders.map((w) => ({ href: `/${locale}/maintenance/${w.id}`, label: `${ti.targets.work_order} WO-${w.number}` })),
+          ...(inc.investigation ? [{ href: `/${locale}/fuel/${i.id}`, label: ti.targets.fuel_check }] : []),
+          ...(inc.trips.length && !inc.workOrders.length && !inc.investigation ? [{ href: `/${locale}/dispatch`, label: ti.targets.trip_cover }] : []),
+        ]
+      : [];
 
   return (
     <>
@@ -70,14 +114,31 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
               {fill(ti.ownedBy, { role: t.roles[i.ownerRole] })}
               {i.ownerRole === user?.role && ` ${ti.you}`} · {formatAgo(i.openedAt, locale)}
             </span>
-            {assignee && (
-              <span className="text-muted-foreground">
-                · {ti.assignee}: <span className="text-foreground">{name(assignee)}</span>
-                {assignee.id === user?.id && ` ${ti.you}`}
+            <span className="text-muted-foreground" data-testid="assignee">
+              · {ti.assignee}: <span className="text-foreground">{assignee ? name(assignee) : ti.nobody}</span>
+              {assignee && assignee.id === user?.id && ` ${ti.you}`}
+            </span>
+            {tl && (
+              <span className={cn("inline-flex items-center gap-1", tl.breached ? "text-status-danger" : "text-muted-foreground")}>
+                · <Clock className="size-3.5" />
+                {describeTimeLeft(tl, t, locale)}
               </span>
             )}
           </div>
-          {i.status === "closed" && <p className="mt-2 text-sm text-muted-foreground">{describeClose(i, t)}</p>}
+          {i.status === "closed" && (
+            <p className="mt-2 text-sm text-muted-foreground" data-testid="close-outcome">
+              {describeClose(i, t)}
+              {handedTo.map((h) => (
+                <span key={h.href}>
+                  {" · "}
+                  {ti.handedOffTo}{" "}
+                  <Link href={h.href} className="font-medium text-foreground underline-offset-2 hover:underline">
+                    {h.label}
+                  </Link>
+                </span>
+              ))}
+            </p>
+          )}
         </div>
         <Link href={`/${locale}/vehicles/${v.id}`} className="flex items-center gap-3 rounded-xl border bg-card p-3">
           <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
@@ -127,7 +188,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                         e.kind === "opened" ? "bg-status-warn" : e.kind === "closed" || (e.kind === "status" && e.data.to === "resolved") ? "bg-status-ok" : "bg-primary"
                       )}
                     />
-                    <p className="text-sm">{describeEvent(e, actorName(e), t, locale)}</p>
+                    <p className="text-sm">{describeEvent(e, actorName(e), t, locale, userName)}</p>
                     <time className="text-xs text-muted-foreground">{formatTime(e.at, locale)}</time>
                   </li>
                 ))}
@@ -143,59 +204,63 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
               <CardTitle>{ti.actions}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
-              {active && i.status === "open" && (
-                <p className={cn("text-xs", slaLeft < 0 ? "text-status-danger" : "text-muted-foreground")}>
-                  {slaLeft < 0 ? ti.slaBreached : fill(ti.sla, { min: n(Math.max(slaLeft, 0)) })}
+              {tl && (
+                <p className={cn("flex items-center gap-1.5 text-xs", tl.breached ? "text-status-danger" : "text-muted-foreground")} data-testid="time-left">
+                  <Clock className="size-3.5" />
+                  {ti.timeLimit}: {describeTimeLeft(tl, t, locale)}
                 </p>
-              )}
-              {user && i.ownerRole !== user.role && active && (
-                <p className="rounded-md bg-muted px-2 py-1.5 text-xs text-muted-foreground">{fill(ti.notOwner, { role: t.roles[i.ownerRole] })}</p>
-              )}
-
-              {/* Shortcuts into the other modules: this is where "closing the loop" happens. */}
-              {active && (
-                <div className="flex flex-col gap-2">
-                  {isFuel && (
-                    <Shortcut href={`/${locale}/fuel/${i.id}`} icon={Fuel} label={ti.openInvestigation} primary={!inc.investigation?.verdict} />
-                  )}
-                  {canCreateWo && (
-                    <Shortcut
-                      href={`/${locale}/maintenance/new?vehicle=${v.id}&incident=${i.id}`}
-                      icon={Wrench}
-                      label={ti.createWorkOrder}
-                      primary={mechanical}
-                    />
-                  )}
-                  {isCompliance && (
-                    <Shortcut
-                      href={`/${locale}/compliance`}
-                      icon={ShieldCheck}
-                      label={t.compliance.fixIt}
-                      primary
-                    />
-                  )}
-                  {needsTrips.length > 0 && (
-                    <Shortcut href={`/${locale}/dispatch`} icon={Route} label={`${ti.goDispatch} (${n(needsTrips.length)})`} primary />
-                  )}
-                  {inc.driver && <Shortcut href={`/${locale}/messages/${inc.driver.id}`} icon={MessageSquare} label={ti.messageDriver} />}
-                </div>
               )}
 
               <IncidentActions
                 id={i.id}
-                status={i.status}
+                active={active}
+                canTake={mayTake}
+                canClose={mayClose}
+                closeBlocked={closeBlocked}
+                suggestion={suggestion}
+                handOffs={handOffs}
+                driver={
+                  inc.driver
+                    ? {
+                        call: fill(ti.need.callDriver, { name: name(inc.driver) }),
+                        phone: inc.driver.phone,
+                        messageHref: `/${locale}/messages/${inc.driver.id}`,
+                        message: ti.messageDriver,
+                      }
+                    : null
+                }
                 labels={{
-                  acknowledge: ti.acknowledge,
-                  resolve: ti.resolve,
-                  dismiss: ti.dismiss,
+                  assignToMe: ti.assignToMe,
+                  suggestedTitle: nn.title,
+                  confirm: nn.confirm,
+                  editFirst: nn.editFirst,
+                  needTitle: ti.need.title,
+                  nothing: ti.need.nothing,
+                  quickFix: ti.need.quickFix,
+                  handOff: ti.need.handOff,
+                  quickFixHint: ti.need.quickFixHint,
+                  handOffHint: ti.need.handOffHint,
+                  noHandOff: ti.need.noHandOff,
+                  close: ti.need.close,
                   reasonLabel: ti.reasonLabel,
                   closeReasons: ti.closeReasons,
-                  resolutionPlaceholder: ti.resolutionPlaceholder,
-                  dismissPlaceholder: ti.dismissPlaceholder,
+                  quickFixPlaceholder: ti.need.quickFixPlaceholder,
+                  nothingPlaceholder: ti.need.nothingPlaceholder,
+                  targets: ti.targets,
                   note: ti.note,
                   notePlaceholder: ti.notePlaceholder,
                 }}
               />
+
+              {/* Where the work continues outside this page. */}
+              {active && (isCompliance || needsTrips.length > 0) && (
+                <div className="flex flex-col gap-2 border-t pt-3">
+                  {isCompliance && <Shortcut href={`/${locale}/compliance`} icon={ShieldCheck} label={t.compliance.fixIt} />}
+                  {needsTrips.length > 0 && (
+                    <Shortcut href={`/${locale}/dispatch`} icon={Route} label={`${ti.goDispatch} (${n(needsTrips.length)})`} />
+                  )}
+                </div>
+              )}
             </CardContent>
           </Card>
 

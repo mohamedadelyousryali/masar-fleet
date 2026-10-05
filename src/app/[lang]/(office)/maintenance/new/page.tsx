@@ -9,6 +9,9 @@ import { getIncident, listWorkshops } from "@/db/queries/ops";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { workOrderTitle } from "@/domain/incident/next-step";
+import en from "@/i18n/dictionaries/en.json";
+import ar from "@/i18n/dictionaries/ar.json";
 
 export default async function NewWorkOrder({ searchParams }: PageProps<"/[lang]/maintenance/new">) {
   const gate = await pageAccess("maintenance", await getLocale());
@@ -27,13 +30,9 @@ export default async function NewWorkOrder({ searchParams }: PageProps<"/[lang]/
   const workshops = await listWorkshops(vehicle.branchId);
   const tm = t.maintenance;
 
-  // Pre-fill the title from what the incident already knows.
-  const fault = incident?.alerts.find((a) => a.type === "fault_code")?.data as
-    | { code: string; descriptionAr: string; descriptionEn: string }
-    | undefined;
-  const title = fault
-    ? { ar: `فحص نظام الوقود: ${fault.code} ${fault.descriptionAr}`, en: `Inspect fuel system: ${fault.code} ${fault.descriptionEn}` }
-    : { ar: "فحص وإصلاح", en: "Inspect and repair" };
+  // Pre-fill the title from what the incident already knows (the same title
+  // the one-click hand-off on the incident page uses).
+  const title = workOrderTitle(incident?.alerts ?? [], { ar: ar.issueCategory, en: en.issueCategory });
 
   return (
     <>
