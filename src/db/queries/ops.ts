@@ -5,6 +5,7 @@ import { db } from "../client";
 import * as s from "../schema";
 import { ACTIVE_STATUSES, minutesToResolve } from "@/domain/incident/lifecycle";
 import { severityRank } from "@/domain/incident/routing";
+import type { NextStepInput } from "@/domain/incident/next-step";
 import { checkTransaction, metresBetween, suggestVerdict } from "@/domain/fuel/anomaly";
 import { suggestFor, type Candidate } from "@/domain/dispatch/suggest";
 import { riyadhDayStart } from "@/domain/dispatch/day-plan";
@@ -33,9 +34,10 @@ export const placeById = (id: string) =>
 
 export async function listIncidents(filter: "active" | "all" = "active") {
   const rows = await db
-    .select({ incident: s.incidents, vehicle: vehicleCols })
+    .select({ incident: s.incidents, vehicle: vehicleCols, assignee: { id: s.users.id, nameAr: s.users.nameAr, nameEn: s.users.nameEn } })
     .from(s.incidents)
     .innerJoin(s.vehicles, eq(s.vehicles.id, s.incidents.vehicleId))
+    .leftJoin(s.users, eq(s.users.id, s.incidents.assigneeUserId))
     .where(filter === "active" ? inArray(s.incidents.status, ACTIVE_STATUSES) : undefined)
     .orderBy(desc(s.incidents.openedAt))
     .limit(200);
@@ -77,7 +79,7 @@ export async function getIncident(id: string) {
     .innerJoin(s.vehicles, eq(s.vehicles.id, s.incidents.vehicleId))
     .where(eq(s.incidents.id, id));
   if (!row) return null;
-  const [alerts, events, investigations, workOrders, trips, messages, issues, users, drivers, assignment] = await Promise.all([
+  const [alerts, events, investigations, workOrders, trips, messages, issues, users, drivers, assignment, upcomingTrips] = await Promise.all([
     db.select().from(s.alerts).where(eq(s.alerts.incidentId, id)).orderBy(s.alerts.firedAt),
     db.select().from(s.incidentEvents).where(eq(s.incidentEvents.incidentId, id)).orderBy(s.incidentEvents.at),
     db.select().from(s.fuelInvestigations).where(eq(s.fuelInvestigations.incidentId, id)),
@@ -91,6 +93,11 @@ export async function getIncident(id: string) {
       .select()
       .from(s.driverAssignments)
       .where(and(eq(s.driverAssignments.vehicleId, row.vehicle.id), isNull(s.driverAssignments.endedAt))),
+    // The vehicle's trips still ahead: what "trip cover" would hand to Dispatch.
+    db
+      .select()
+      .from(s.trips)
+      .where(and(eq(s.trips.vehicleId, row.vehicle.id), inArray(s.trips.status, ["assigned", "in_progress"]), gt(s.trips.windowEnd, new Date()))),
   ]);
   const driver = drivers.find((d) => d.id === assignment[0]?.driverId) ?? null;
   return {
@@ -105,9 +112,22 @@ export async function getIncident(id: string) {
     issues,
     users,
     drivers,
+    upcomingTrips,
   };
 }
 export type IncidentDetail = NonNullable<Awaited<ReturnType<typeof getIncident>>>;
+
+// What the next-step suggestion (domain/incident/next-step.ts) reads.
+export function nextStepInput(inc: IncidentDetail): NextStepInput {
+  return {
+    alerts: inc.alerts,
+    fuelVerdict: inc.investigation?.verdict ?? null,
+    hasFuelCheck: !!inc.investigation,
+    hasWorkOrder: inc.workOrders.length > 0,
+    upcomingTrips: inc.upcomingTrips.length,
+    hasDriver: !!inc.driver,
+  };
+}
 
 // Everything the fuel controller needs to decide in minutes (D11).
 export async function getFuelEvidence(incidentId: string) {
@@ -155,13 +175,24 @@ export async function listFuel(now = new Date()) {
       .orderBy(desc(s.incidents.openedAt)),
   ]);
   const vehicle = (id: string) => vehicles.find((v) => v.id === id)!;
+  // Fuel checks handed off from an incident (the incident is closed by then).
+  const checks = anomalies.length
+    ? await db
+        .select({ incidentId: s.fuelInvestigations.incidentId, verdict: s.fuelInvestigations.verdict })
+        .from(s.fuelInvestigations)
+        .where(inArray(s.fuelInvestigations.incidentId, anomalies.map((a) => a.incident.id)))
+    : [];
   return {
     transactions: tx.map((t) => ({
       ...t,
       vehicle: vehicle(t.vehicleId),
       distanceM: metresBetween(t.stationLat, t.stationLng, t.vehicleLat, t.vehicleLng),
     })),
-    anomalies,
+    anomalies: anomalies.map((a) => {
+      const check = checks.find((c) => c.incidentId === a.incident.id) ?? null;
+      // Still needs someone: the incident is open, or its fuel check has no verdict yet.
+      return { ...a, check, pending: ACTIVE_STATUSES.includes(a.incident.status) || (!!check && !check.verdict) };
+    }),
     totals: {
       liters: Math.round(tx.reduce((a, t) => a + t.liters, 0)),
       sar: Math.round(tx.reduce((a, t) => a + t.amountSar, 0)),
@@ -192,10 +223,14 @@ export async function listMaintenance() {
 export async function getWorkOrder(id: string) {
   const [wo] = await db.select().from(s.workOrders).where(eq(s.workOrders.id, id));
   if (!wo) return null;
-  const [[vehicle], workshops, issues] = await Promise.all([
+  const [[vehicle], workshops, issues, [incident]] = await Promise.all([
     db.select(vehicleCols).from(s.vehicles).where(eq(s.vehicles.id, wo.vehicleId)),
     db.select().from(s.workshops),
     db.select().from(s.issues).where(eq(s.issues.workOrderId, id)),
+    // "Opened from incident INC-…": the other half of the hand-off link.
+    wo.incidentId
+      ? db.select({ id: s.incidents.id, number: s.incidents.number }).from(s.incidents).where(eq(s.incidents.id, wo.incidentId))
+      : Promise.resolve([]),
   ]);
   // Trips this vehicle gave up when it was checked in (they went to dispatch),
   // so the work order can hand the story over to the dispatcher.
@@ -211,6 +246,7 @@ export async function getWorkOrder(id: string) {
     workshop: workshops.find((w) => w.id === wo.workshopId) ?? null,
     workshops,
     issues,
+    incident: incident ?? null,
     releasedTrips: { total: released.length, waiting: released.filter((t) => t.needsReassignment).length },
   };
 }
@@ -261,6 +297,11 @@ export async function getDispatch(now = new Date()) {
 
   const needs = trips.filter((t) => t.needsReassignment && t.status === "planned");
   const queue = trips.filter((t) => !t.needsReassignment && t.status === "planned");
+  // Trips handed over from an incident link back to it.
+  const incidentIds = [...new Set(needs.map((t) => t.incidentId).filter((x): x is string => !!x))];
+  const fromIncidents = incidentIds.length
+    ? await db.select({ id: s.incidents.id, number: s.incidents.number }).from(s.incidents).where(inArray(s.incidents.id, incidentIds))
+    : [];
   return {
     trips: trips.map((t) => ({ ...t, place: placeById(t.destinationId) })),
     vehicles: live.map((v) => ({ ...v, blockReasons: blockReasons(v.id) })),
@@ -268,6 +309,7 @@ export async function getDispatch(now = new Date()) {
       ...t,
       place: placeById(t.destinationId),
       previousVehicle: byVehicle(t.previousVehicleId),
+      fromIncident: fromIncidents.find((i) => i.id === t.incidentId) ?? null,
       suggestions: suggestionsFor(t).map((sg) => ({ ...sg, vehicle: byVehicle(sg.vehicleId)! })),
     })),
     queue: queue.map((t) => ({

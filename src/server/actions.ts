@@ -10,7 +10,11 @@ import { requireDriver, requireUser } from "@/lib/session";
 import { requireAccess } from "@/lib/auth/guard";
 import { canSeeDocument, canView, type Module } from "@/lib/auth/permissions";
 import { ROLE_HOME } from "@/lib/auth/role-home";
-import { addEvent, assignIncident, closeIncident, newId, takeIfOpen } from "./incidents";
+import { CLOSE_REASONS } from "@/domain/incident/lifecycle";
+import { HAND_OFF_TARGETS, type HandOffTarget } from "@/domain/incident/next-step";
+import { addEvent, newId } from "./incidents";
+import { closeAs, handOff, mayClose, takeIncident, type HandleResult } from "./handle-incident";
+import { markRead } from "./notifications";
 import {
   acknowledgeMessage,
   assignTrip,
@@ -33,20 +37,45 @@ const refresh = () => revalidatePath("/[lang]", "layout");
 
 // ---------- incidents ----------
 
-// Take it, or close it as a quick fix (note) or as nothing needed (reason).
-// Who may close (assignee or someone above) comes with the handle flow.
+// Flow 2 (docs/ux/incidents.md): "Assign to me", then "What does it need?":
+// nothing (a reason), a quick fix (a note) or a hand-off to another module.
+// handle-incident.ts checks who may do what; a refusal comes back as a value.
 export async function incidentAction(
   incidentId: string,
-  input: { op: "take" } | { op: "quick_fix"; note: string } | { op: "no_action"; reason: s.CloseReason; note?: string }
-) {
+  input:
+    | { op: "take" }
+    | { op: "quick_fix"; note: string }
+    | { op: "no_action"; reason: s.CloseReason; note?: string }
+    | { op: "hand_off"; target: HandOffTarget }
+): Promise<HandleResult> {
   const user = await requireAccess("incidents");
-  const actor = { userId: user.id };
-  if (input.op === "take") await assignIncident(incidentId, user.id, actor);
-  else {
-    // A person closing an incident nobody took becomes its assignee first.
-    await takeIfOpen(incidentId, actor);
-    await closeIncident(incidentId, input.op === "quick_fix" ? { kind: "quick_fix", note: input.note } : { kind: "no_action", reason: input.reason, note: input.note }, actor);
+  let result: HandleResult;
+  if (input.op === "take") result = await takeIncident(incidentId, user);
+  else if (input.op === "hand_off") {
+    if (!HAND_OFF_TARGETS.includes(input.target)) return { ok: false, code: "not_available" };
+    result = await handOff(incidentId, user, input.target);
+  } else if (input.op === "quick_fix") {
+    if (!input.note?.trim()) return { ok: false, code: "not_available" };
+    result = await closeAs(incidentId, user, { kind: "quick_fix", note: input.note });
+  } else {
+    if (!CLOSE_REASONS.includes(input.reason)) return { ok: false, code: "not_available" };
+    result = await closeAs(incidentId, user, { kind: "no_action", reason: input.reason, note: input.note });
   }
+  if (result.ok) refresh();
+  return result;
+}
+
+// The bell: opening a notification reads it and goes to the incident.
+export async function openNotificationAction(incidentId: string, locale: string) {
+  const user = await requireUser();
+  await markRead(user.id, [incidentId]);
+  refresh();
+  redirect(`/${locale}/incidents/${incidentId}`);
+}
+
+export async function markAllReadAction() {
+  const user = await requireUser();
+  await markRead(user.id);
   refresh();
 }
 
@@ -77,6 +106,12 @@ export async function createWorkOrderAction(input: {
   locale: string;
 }) {
   const user = await requireAccess("maintenance");
+  // Opening it from an incident is a hand-off, which closes the incident:
+  // only its assignee or someone above them may do that.
+  if (input.incidentId && !(await mayClose(input.incidentId, user))) {
+    const [inc] = await db.select({ status: s.incidents.status }).from(s.incidents).where(eq(s.incidents.id, input.incidentId));
+    if (inc?.status !== "closed") throw new Error("Not allowed");
+  }
   const id = await createWorkOrder({ ...input, actor: { userId: user.id } });
   refresh();
   redirect(`/${input.locale}/maintenance/${id}`);

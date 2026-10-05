@@ -4,6 +4,8 @@ import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, incidentTone, severityTone } from "@/components/fleet/status-badge";
 import { listIncidents } from "@/db/queries/ops";
+import { describeTimeLeft } from "@/components/incidents/describe";
+import { timeLeft } from "@/domain/incident/time-left";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";
 import { formatAgo, formatNumber, requestNow } from "@/lib/format";
@@ -25,9 +27,11 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
     listIncidents(view === "all" ? "all" : "active"),
   ]);
   const ti = t.incidents;
-  // "Mine" = routed to my role. Routing by type is what keeps each person's list short.
-  const visible = view === "mine" ? rows.filter((r) => r.incident.ownerRole === user?.role) : rows;
+  // "Mine" = assigned to me: the one named person on it.
+  const mine = rows.filter((r) => !!user && r.incident.assigneeUserId === user.id);
+  const visible = view === "mine" ? mine : rows;
   const now = requestNow();
+  const nowDate = new Date(now);
 
   return (
     <>
@@ -45,7 +49,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
             {ti[v]}
             {v !== "all" && (
               <span className="ms-1.5 rounded-full bg-muted px-1.5 text-xs tabular-nums">
-                {formatNumber(v === "mine" ? rows.filter((r) => r.incident.ownerRole === user?.role).length : rows.length, locale)}
+                {formatNumber(v === "mine" ? mine.length : rows.length, locale)}
               </span>
             )}
           </Link>
@@ -66,13 +70,15 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
                 <th>{ti.type}</th>
                 <th>{ti.vehicle}</th>
                 <th>{ti.owner}</th>
+                <th>{ti.assignee}</th>
                 <th>{ti.opened}</th>
                 <th>{ti.status}</th>
               </tr>
             </thead>
             <tbody className="divide-y">
-              {visible.map(({ incident: i, vehicle: v, alertCount }) => {
-                const breached = i.status === "open" && now - i.openedAt.getTime() > i.slaMinutes * 60_000;
+              {visible.map(({ incident: i, vehicle: v, assignee, alertCount }) => {
+                // Time limit with office hours (low / medium wait for the morning).
+                const tl = timeLeft(i, nowDate);
                 return (
                   <tr key={i.id} className="hover:bg-muted/40 [&>td]:px-4 [&>td]:py-3">
                     <td>
@@ -98,10 +104,24 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
                       {t.roles[i.ownerRole]}
                       {i.ownerRole === user?.role && <span className="ms-1 text-xs text-muted-foreground">{ti.you}</span>}
                     </td>
+                    <td className="whitespace-nowrap">
+                      {assignee ? (
+                        <>
+                          {locale === "ar" ? assignee.nameAr : assignee.nameEn}
+                          {assignee.id === user?.id && <span className="ms-1 text-xs text-muted-foreground">{ti.you}</span>}
+                        </>
+                      ) : (
+                        <span className="text-muted-foreground">{ti.nobody}</span>
+                      )}
+                    </td>
                     <td className="whitespace-nowrap text-muted-foreground">{formatAgo(i.openedAt, locale, now)}</td>
                     <td>
                       <StatusBadge tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</StatusBadge>
-                      {breached && <div className="mt-1 text-xs text-status-danger">{ti.slaBreached}</div>}
+                      {tl && (
+                        <div className={cn("mt-1 text-xs whitespace-nowrap", tl.breached ? "text-status-danger" : "text-muted-foreground")}>
+                          {tl.breached ? ti.slaBreached : describeTimeLeft(tl, t, locale)}
+                        </div>
+                      )}
                     </td>
                   </tr>
                 );

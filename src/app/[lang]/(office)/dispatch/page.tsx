@@ -60,6 +60,11 @@ export default async function DispatchPage({ searchParams }: PageProps<"/[lang]/
               <PlateNumber letters={trip.previousVehicle.plateLetters} number={trip.previousVehicle.plateNumber} className="scale-90" />
             </p>
           )}
+          {"fromIncident" in trip && trip.fromIncident && (
+            <Link href={`/${locale}/incidents/${trip.fromIncident.id}`} className="mt-1 block text-xs text-muted-foreground hover:underline">
+              {fill(t.incidents.openedFrom, { n: `INC-${trip.fromIncident.number}` })}
+            </Link>
+          )}
         </div>
       </div>
       <p className="mt-3 mb-2 text-xs font-medium text-muted-foreground">{td.suggestions}</p>
