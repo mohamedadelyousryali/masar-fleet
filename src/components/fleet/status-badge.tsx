@@ -70,9 +70,9 @@ export const incidentStatusTone = {
   closed: "neutral",
 } as const satisfies Record<string, Tone>;
 
-// An open incident that already climbed the escalation ladder shows red.
+// An active incident that already climbed the escalation ladder shows red.
 export const incidentTone = (i: { status: keyof typeof incidentStatusTone; escalationLevel: number }): Tone =>
-  i.status === "open" && i.escalationLevel > 0 ? "danger" : incidentStatusTone[i.status];
+  i.status !== "closed" && i.escalationLevel > 0 ? "danger" : incidentStatusTone[i.status];
 
 export const workOrderTone = {
   open: "warn",

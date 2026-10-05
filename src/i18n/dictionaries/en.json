@@ -405,7 +405,11 @@
     "systemNotes": {
       "tracker_back": "The tracker is sending again.",
       "wasl_back": "WASL is receiving data again."
-    }
+    },
+    "escalatedTo": "Escalated to the {role}",
+    "slaOffice": "{min} office min left",
+    "slaPaused": "Waiting for office hours (Sun–Thu 08:00–17:00)",
+    "slaAssignee": "The assignee must act within {min} min"
   },
   "events": {
     "opened": "Incident opened by the rules engine",
@@ -431,7 +435,9 @@
       "document_renewed": "{actor} renewed the {doc}"
     },
     "assigned": "{actor} assigned it",
-    "escalatedTo": "Escalated to the {role}: no one picked it up in time"
+    "escalatedTo": "Escalated to the {role}: no one picked it up in time",
+    "escalatedAfterHours": "Sent straight to the {role}: after office hours",
+    "escalationReminder": "Reminder to the {role}: still nobody on it"
   },
   "fuel": {
     "title": "Fuel",
