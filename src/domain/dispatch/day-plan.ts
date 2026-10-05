@@ -33,6 +33,14 @@ export const WINDOWS_H: [number, number][] = [
 ];
 
 type PlanVehicle = { id: string; branchId: string; capacityKg: number; driverId: string | null; runsTrips: boolean };
+// Today's plan is looked after by the branch's dispatcher: the first active
+// one, if there are several (Users → hand-over moves it to someone else).
+export function dispatcherByBranch(users: { id: string; role: string; branchId: string | null; active: boolean }[]) {
+  const out: Record<string, string> = {};
+  for (const u of users) if (u.role === "dispatcher" && u.active && u.branchId && !out[u.branchId]) out[u.branchId] = u.id;
+  return out;
+}
+
 export type PlannedTrip = {
   id: string;
   branchId: string;

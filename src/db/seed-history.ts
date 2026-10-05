@@ -252,6 +252,7 @@ export function buildHistory(base: Base, now: Date = new Date()) {
           startedAt: new Date(windowStart + between(0, 30) * MIN),
           deliveredAt: failed ? null : new Date(windowEnd + (onTime ? -between(10, 100) : between(10, 120)) * MIN),
           podPhoto: !failed,
+          ownerUserId: null,
         });
       }
     }

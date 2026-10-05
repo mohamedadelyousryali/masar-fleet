@@ -71,6 +71,8 @@ export async function createWorkOrder(input: {
     status: "open",
     incidentId: input.incidentId ?? null,
     createdAt: new Date(),
+    // Whoever opens it looks after it until it's handed over (Users → hand-over).
+    ownerUserId: input.actor.userId ?? null,
   });
   if (input.issueIds?.length) {
     await db.update(s.issues).set({ workOrderId: id, status: "in_work_order" }).where(inArray(s.issues.id, input.issueIds));
@@ -166,7 +168,8 @@ export async function assignTrip(tripId: string, vehicleId: string, actor: Actor
 
   await db
     .update(s.trips)
-    .set({ vehicleId, driverId, status: "assigned", needsReassignment: false })
+    // The dispatcher who assigns it looks after it (Users → hand-over).
+    .set({ vehicleId, driverId, status: "assigned", needsReassignment: false, ...(actor.userId ? { ownerUserId: actor.userId } : {}) })
     .where(eq(s.trips.id, tripId));
 
   const params = { trip: `TR-${trip.number}`, customer_ar: trip.customerAr, customer_en: trip.customerEn };
