@@ -8,8 +8,8 @@ import { availabilityFor } from "@/domain/compliance/block-rules";
 import { buildDayPlan, riyadhDayKey, riyadhDayStart } from "@/domain/dispatch/day-plan";
 import { checkTransaction } from "@/domain/fuel/anomaly";
 import { ACTIVE_STATUSES } from "@/domain/incident/lifecycle";
-import { ESCALATE_TO } from "@/domain/incident/routing";
 import { addEvent, closeIncident, raiseAlert } from "./incidents";
+import { runEscalation } from "./escalation";
 import { maintenanceRules } from "./preventive";
 import { getThresholds } from "./settings";
 
@@ -41,7 +41,7 @@ export async function runEngine(now = new Date(), force = false) {
   await conditionRules(live, now);
   await syncCompliance(now);
   await fuelRules(now, { consumptionTolerance: thresholds.fuelOverPct / 100, locationToleranceM: thresholds.fuelDistanceM });
-  await escalate(now);
+  await runEscalation(now);
   await serviceRules(now, force);
 }
 
@@ -130,24 +130,8 @@ async function fuelRules(now: Date, limits: { consumptionTolerance: number; loca
   await setState("fuel_checked_until", now.toISOString());
 }
 
-// Nobody picked it up within the time limit → hand it one level up. One
-// step for now; the full ladder (assignee → Ops Manager → Admin, office
-// hours) comes with the escalation flow.
-async function escalate(now: Date) {
-  const open = await db
-    .select()
-    .from(s.incidents)
-    .where(and(eq(s.incidents.status, "open"), eq(s.incidents.escalationLevel, 0)));
-  for (const inc of open) {
-    if (now.getTime() - inc.openedAt.getTime() < inc.slaMinutes * 60_000) continue;
-    const next = ESCALATE_TO[inc.ownerRole];
-    await db
-      .update(s.incidents)
-      .set({ escalationLevel: 1, ...(next ? { ownerRole: next } : {}) })
-      .where(eq(s.incidents.id, inc.id));
-    await addEvent(inc.id, "escalated", { from: inc.ownerRole, to: next ?? inc.ownerRole }, SYSTEM, now);
-  }
-}
+// Escalation (Flow 3) runs every tick: server/escalation.ts applies the
+// ladder from domain/incident/escalation.ts.
 
 // ---------- compliance (P5, Features.md §8, D6) ----------
 // Expired critical documents and WASL silence are conditions: they block the
