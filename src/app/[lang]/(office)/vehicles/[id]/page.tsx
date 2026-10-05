@@ -7,8 +7,9 @@ import { StatusBadge, expiryTone, vehicleStatusTone } from "@/components/fleet/s
 import { movementTone } from "@/components/fleet/movement";
 import { VehicleCompliance } from "@/components/compliance/vehicle-compliance";
 import { getVehicle } from "@/db/queries/fleet";
+import { vehicleRouteToday } from "@/db/queries/ops";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
-import { formatDate, formatHijri, formatNumber } from "@/lib/format";
+import { formatDate, formatHijri, formatNumber, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
@@ -17,14 +18,14 @@ import { pageAccess } from "@/lib/auth/guard";
 // build phase they arrive in, so the profile's final shape is visible now.
 const TABS = ["overview", "documents", "activity", "trips", "fuel", "maintenance", "costs"] as const;
 type Tab = (typeof TABS)[number];
-const PLANNED: Partial<Record<Tab, number>> = { trips: 4, fuel: 3, maintenance: 3, costs: 6 };
+const PLANNED: Partial<Record<Tab, number>> = { fuel: 3, maintenance: 3, costs: 6 };
 
 export default async function VehicleProfile({ params, searchParams }: PageProps<"/[lang]/vehicles/[id]">) {
   const gate = await pageAccess("vehicles", await getLocale());
   if (!gate) return <NoAccess />;
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const tab: Tab = TABS.includes(sp.tab as Tab) ? (sp.tab as Tab) : "overview";
-  const [t, locale, v] = await Promise.all([getDictionary(), getLocale(), getVehicle(id)]);
+  const [t, locale, v, route] = await Promise.all([getDictionary(), getLocale(), getVehicle(id), vehicleRouteToday(id)]);
   if (!v) notFound();
 
   const tp = t.profile;
@@ -33,6 +34,40 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
   const place = v.live.destination ? name(v.live.destination) : "";
   const time = (ms: number) =>
     new Intl.DateTimeFormat(locale === "ar" ? "ar-SA" : "en-SA", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Riyadh" }).format(ms);
+
+  // Today's route: the vehicle's stops in order (Dispatch plate links land here).
+  const tr = t.dispatch.route;
+  const stageTone = { delivered: "ok", on_the_way: "info", next: "warn", later: "neutral", failed: "danger" } as const;
+  const routeCard = (
+    <Card className="lg:col-span-2">
+      <CardHeader>
+        <CardTitle>{tr.title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {route.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{tr.empty}</p>
+        ) : (
+          <ol className="divide-y">
+            {route.map((stop, i) => (
+              <li key={stop.id} className="flex flex-wrap items-center gap-3 py-2 text-sm">
+                <span className="w-5 text-xs font-semibold text-muted-foreground tabular-nums">{n(i + 1)}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">
+                    {locale === "ar" ? stop.customerAr : stop.customerEn} · {stop.place && name(stop.place)}
+                  </span>
+                  <span className="block text-xs text-muted-foreground">
+                    <span dir="ltr">TR-{stop.number}</span> · {formatTime(stop.windowStart, locale)} – {formatTime(stop.windowEnd, locale)}
+                    {stop.plannedAt && <> · {fill(tr.planned, { time: formatTime(stop.plannedAt, locale) })}</>}
+                  </span>
+                </span>
+                <StatusBadge tone={stageTone[stop.stage]}>{tr.stage[stop.stage]}</StatusBadge>
+              </li>
+            ))}
+          </ol>
+        )}
+      </CardContent>
+    </Card>
+  );
 
   return (
     <>
@@ -115,8 +150,11 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
               />
             </CardContent>
           </Card>
+          {routeCard}
         </div>
       )}
+
+      {tab === "trips" && routeCard}
 
       {tab === "documents" && (
         <div className="overflow-x-auto rounded-xl border bg-card">
