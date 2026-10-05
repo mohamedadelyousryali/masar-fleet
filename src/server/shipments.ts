@@ -1,10 +1,11 @@
 import "server-only";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import type { BlockReason } from "@/domain/compliance/block-rules";
 import { dispatchBlockReasonsFor } from "@/db/queries/compliance";
-import { plannedStopsFor } from "@/db/queries/shipments";
+import { importContext, plannedStopsFor } from "@/db/queries/shipments";
+import { checkRows, type RowValues } from "@/domain/dispatch/import";
 import { placeById } from "@/db/queries/ops";
 import { DEPOTS, DESTINATIONS } from "@/simulator/places";
 import { shipmentNo } from "@/domain/dispatch/shipment";
@@ -119,8 +120,8 @@ export type ShipmentInput = {
   recipientName: string;
   recipientPhone: string;
 };
-export type ShipmentError = "customer" | "place" | "window" | "weight" | "phone";
-export type ShipmentResult = { ok: true; id: string } | { ok: false; code: ShipmentError } | { ok: false; code: "not_open" };
+export type ShipmentError = "customer" | "place" | "window" | "weight" | "phone" | "duplicate_ref";
+export type ShipmentResult = { ok: true; id: string } | { ok: false; code: ShipmentError } | { ok: false; code: "not_open" | "has_vehicle" };
 
 const branchPlaces = (branchId: string) => [DEPOTS[branchId], ...(DESTINATIONS[branchId] ?? [])].filter(Boolean);
 
@@ -133,10 +134,22 @@ function check(input: Pick<ShipmentInput, "branchId" | "destinationId" | "pickup
   return null;
 }
 
-export async function createShipment(input: ShipmentInput, actor: Actor): Promise<ShipmentResult> {
+// A customer ref names one order: no two open shipments share it.
+async function refTaken(ref: string, exceptId?: string) {
+  const r = ref.trim().toLowerCase();
+  if (!r) return false;
+  const rows = await db
+    .select({ id: s.trips.id, ref: s.trips.customerRef, status: s.trips.status })
+    .from(s.trips)
+    .where(sql`lower(${s.trips.customerRef}) = ${r}`);
+  return rows.some((x) => x.id !== exceptId && x.status !== "cancelled");
+}
+
+export async function createShipment(input: ShipmentInput, actor: Actor, source: "form" | "import" = "form"): Promise<ShipmentResult> {
   if (!input.customer.trim()) return { ok: false, code: "customer" };
   const err = check(input);
   if (err) return { ok: false, code: err };
+  if (await refTaken(input.customerRef)) return { ok: false, code: "duplicate_ref" };
   const id = newId("t");
   // One name for the customer, shown in both languages as typed.
   await db.insert(s.trips).values({
@@ -157,7 +170,45 @@ export async function createShipment(input: ShipmentInput, actor: Actor): Promis
     status: "planned",
     ownerUserId: actor.userId ?? null,
   });
-  await logShipment([id], "created", {}, actor);
+  await logShipment([id], source === "import" ? "imported" : "created", {}, actor);
+  return { ok: true, id };
+}
+
+// Import (Flow 6): the rows are checked again here with fresh data (the
+// browser's check is only a preview); the valid ones are created.
+export async function importShipments(rows: RowValues[], actor: Actor, now = new Date()) {
+  const checked = checkRows(rows, await importContext(now));
+  const ids: string[] = [];
+  for (const row of checked) {
+    if (!row.parsed) continue;
+    const res = await createShipment(row.parsed, actor, "import");
+    if (res.ok) ids.push(res.id);
+  }
+  return { imported: ids.length, skipped: rows.length - ids.length, ids };
+}
+
+// Inline edit in the list: only a shipment without a vehicle (one with a
+// driver is changed on its page, so the driver gets a change card).
+export type QuickEdit = { from: string; to: string; weightKg: number; customerRef: string };
+export async function quickEditShipment(id: string, input: QuickEdit, actor: Actor): Promise<ShipmentResult> {
+  const [trip] = await db.select().from(s.trips).where(eq(s.trips.id, id));
+  if (!trip) throw new Error("Shipment not found");
+  if (trip.vehicleId || trip.status !== "planned") return { ok: false, code: "has_vehicle" };
+  const day = new Date(trip.windowStart.getTime() + 3 * 3_600_000).toISOString().slice(0, 10);
+  const windowStart = new Date(`${day}T${input.from}:00+03:00`);
+  const windowEnd = new Date(`${day}T${input.to}:00+03:00`);
+  if (Number.isNaN(windowStart.getTime()) || Number.isNaN(windowEnd.getTime()) || windowEnd <= windowStart || windowEnd <= new Date()) return { ok: false, code: "window" };
+  if (!Number.isFinite(input.weightKg) || input.weightKg <= 0 || input.weightKg > 40_000) return { ok: false, code: "weight" };
+  const customerRef = input.customerRef.trim() || null;
+  if (customerRef && (await refTaken(customerRef, id))) return { ok: false, code: "duplicate_ref" };
+  const fields = [
+    ...(windowStart.getTime() !== trip.windowStart.getTime() || windowEnd.getTime() !== trip.windowEnd.getTime() ? ["time"] : []),
+    ...(Math.round(input.weightKg) !== trip.weightKg ? ["cargo"] : []),
+    ...(customerRef !== trip.customerRef ? ["ref"] : []),
+  ];
+  if (!fields.length) return { ok: true, id };
+  await db.update(s.trips).set({ windowStart, windowEnd, weightKg: Math.round(input.weightKg), customerRef }).where(eq(s.trips.id, id));
+  await logShipment([id], "edited", { fields: fields.join(",") }, actor);
   return { ok: true, id };
 }
 

@@ -1,12 +1,13 @@
 import "server-only";
-import { and, desc, eq, gte, lt } from "drizzle-orm";
+import { and, desc, eq, gte, isNotNull, lt } from "drizzle-orm";
 import { db } from "../client";
 import * as s from "../schema";
 import { pickupStopId, suggestFor, type Candidate } from "@/domain/dispatch/suggest";
 import { riyadhDayStart } from "@/domain/dispatch/day-plan";
 import { bestInsertion, DAY_END_H, peakLoad, timeRoute } from "@/domain/dispatch/route";
 import { shipmentState, type NeedsWhy } from "@/domain/dispatch/shipment";
-import { DEPOTS } from "@/simulator/places";
+import { DEPOTS, DESTINATIONS } from "@/simulator/places";
+import type { ImportContext } from "@/domain/dispatch/import";
 import { listLiveVehicles } from "./fleet";
 import { complianceSnapshot } from "./compliance";
 import { placeById } from "./ops";
@@ -271,6 +272,20 @@ export async function getShipment(id: string, now = new Date()) {
   };
 }
 export type ShipmentDetail = NonNullable<Awaited<ReturnType<typeof getShipment>>>;
+
+// What an import is checked against: branches, their places, and the
+// customer refs already used by shipments that aren't cancelled.
+export async function importContext(now = new Date()): Promise<ImportContext> {
+  const [branches, refs] = await Promise.all([
+    db.select({ id: s.branches.id, nameAr: s.branches.nameAr, nameEn: s.branches.nameEn }).from(s.branches),
+    db.select({ ref: s.trips.customerRef, status: s.trips.status }).from(s.trips).where(isNotNull(s.trips.customerRef)),
+  ]);
+  const places = Object.entries(DEPOTS).flatMap(([branchId, depot]) => [
+    { id: depot.id, branchId, nameAr: depot.nameAr, nameEn: depot.nameEn, depot: true },
+    ...(DESTINATIONS[branchId] ?? []).map((p) => ({ id: p.id, branchId, nameAr: p.nameAr, nameEn: p.nameEn, depot: false })),
+  ]);
+  return { now, branches, places, existingRefs: refs.filter((r) => r.status !== "cancelled").map((r) => r.ref!) };
+}
 
 // A vehicle's route for today: its stops in order, with what's done.
 export async function vehicleRouteToday(vehicleId: string, now = new Date()) {

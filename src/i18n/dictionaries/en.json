@@ -793,13 +793,15 @@
       "vehicle_down": "Its vehicle {plate} went down ({reason}): it needs a vehicle again",
       "started": "{actor} set off",
       "delivered": "{actor} delivered it",
-      "delivery_failed": "{actor} couldn't deliver: {reason}"
+      "delivery_failed": "{actor} couldn't deliver: {reason}",
+      "imported": "{actor} imported it"
     },
     "fieldNames": {
       "time": "time",
       "address": "address",
       "cargo": "cargo",
-      "contact": "contact"
+      "contact": "contact",
+      "ref": "customer ref"
     },
     "downReason": {
       "workshop": "workshop",
@@ -839,8 +841,81 @@
         "window": "The window must end after it starts.",
         "weight": "Enter a weight in kg.",
         "phone": "Enter a Saudi mobile number, for example 05x xxx xxxx.",
-        "not_open": "This shipment can't be changed any more."
+        "not_open": "This shipment can't be changed any more.",
+        "duplicate_ref": "Another shipment already uses this customer ref."
       }
+    },
+    "import": {
+      "button": "Import",
+      "title": "Import shipments",
+      "subtitle": "From a CSV file. Valid rows go under Needs a vehicle with suggested routes.",
+      "step1": "1. Get the template",
+      "template": "Download template (CSV)",
+      "templateHint": "One row per shipment. Place names or ids must match the branch's places (list below). Dates YYYY-MM-DD, times HH:MM (Riyadh).",
+      "places": "Places by branch",
+      "step2": "2. Upload your file",
+      "choose": "Choose a CSV file",
+      "empty": "The file has no rows under the header.",
+      "read": "{n} rows read from {file}",
+      "step3": "3. Match columns",
+      "notInFile": "— not in the file —",
+      "required": "required",
+      "step4": "4. Check the rows",
+      "valid": "{n} valid",
+      "invalid": "{n} with problems",
+      "skipped": "{n} skipped",
+      "skip": "Skip",
+      "row": "Row",
+      "status": "Status",
+      "ok": "OK",
+      "fixHint": "Fix a cell and the row is checked again as you type.",
+      "importN": "Import {n} valid shipments",
+      "nothing": "Nothing to import yet: fix or skip the rows with problems.",
+      "importing": "Importing…",
+      "done": "{imported} imported · {skipped} skipped",
+      "openList": "See them under Needs a vehicle",
+      "again": "Import another file",
+      "back": "Back",
+      "fields": {
+        "branch": "Branch",
+        "customer": "Customer",
+        "customer_ref": "Customer ref",
+        "pickup": "Pickup",
+        "dropoff": "Drop-off",
+        "date": "Date",
+        "from": "From",
+        "to": "To",
+        "weight_kg": "Weight (kg)",
+        "cargo": "Cargo",
+        "recipient_name": "Recipient",
+        "recipient_phone": "Phone",
+        "address_note": "Address note"
+      },
+      "errors": {
+        "required": "{field} is required",
+        "unknown_branch": "Unknown branch: use its id or name",
+        "unknown_place": "{field}: not a place of this branch",
+        "same_place": "Drop-off is the same as the pickup",
+        "bad_date": "Date must be YYYY-MM-DD",
+        "bad_time": "{field} must be HH:MM",
+        "window_order": "The window must end after it starts",
+        "window_past": "The window is already over",
+        "bad_weight": "Weight must be a number of kg above 0",
+        "bad_phone": "Phone must be a Saudi mobile (05x xxx xxxx)",
+        "duplicate_ref": "Customer ref already used by another shipment",
+        "duplicate_ref_file": "Customer ref repeats an earlier row"
+      }
+    },
+    "inline": {
+      "edit": "Click to edit",
+      "save": "Enter to save",
+      "errors": {
+        "window": "The window must end after it starts, and not be over",
+        "weight": "Weight must be above 0",
+        "duplicate_ref": "Customer ref already used",
+        "has_vehicle": "It has a vehicle now: edit it on its page"
+      },
+      "refEmpty": "+ ref"
     }
   },
   "tripStatus": {
