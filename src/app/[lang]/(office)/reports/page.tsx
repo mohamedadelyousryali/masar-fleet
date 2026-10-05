@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
 import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { branchOptions } from "@/db/queries/branches";
 
 const DAY = 86_400_000;
 const RIYADH = 3 * 3_600_000;
@@ -46,7 +47,8 @@ export default async function ReportsPage({ searchParams }: PageProps<"/[lang]/r
   const sp = await searchParams;
   const now = new Date(requestNow());
   const period = resolvePeriod(sp, now);
-  const branch = typeof sp.branch === "string" && ["ruh", "jed", "dmm"].includes(sp.branch) ? sp.branch : null;
+  const branchOpts = await branchOptions(await getLocale());
+  const branch = typeof sp.branch === "string" && branchOpts.some((b) => b.value === sp.branch) ? sp.branch : null;
 
   const [t, locale, { report, vehicles, branches }, earliest] = await Promise.all([
     getDictionary(),

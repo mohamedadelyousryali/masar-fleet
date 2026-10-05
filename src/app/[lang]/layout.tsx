@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { IBM_Plex_Sans_Arabic, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { DirectionProvider } from "@/components/ui/direction";
@@ -6,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { dirOf } from "@/i18n/config";
 import { getDictionary, getRootLocale } from "@/i18n/dictionary";
 import en from "@/i18n/dictionaries/en.json";
+import { THEME_COOKIE, THEME_SCRIPT, isTheme } from "@/lib/theme";
 import "../globals.css";
 
 // One family for both scripts, so Arabic and Latin share the same rhythm.
@@ -31,12 +33,21 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const locale = await getRootLocale();
   const dir = dirOf(locale);
+  // Name menu → Theme. Light unless the user picked something else.
+  const saved = (await cookies()).get(THEME_COOKIE)?.value;
+  const theme = isTheme(saved) ? saved : "light";
   return (
     <html
       lang={locale}
       dir={dir}
-      className={`${sans.variable} ${mono.variable} h-full antialiased`}
+      data-theme={theme}
+      className={`${sans.variable} ${mono.variable} h-full antialiased${theme === "dark" ? " dark" : ""}`}
+      // "system" adds the dark class in the browser before React hydrates.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full">
         <DirectionProvider direction={dir}>
           <TooltipProvider>{children}</TooltipProvider>

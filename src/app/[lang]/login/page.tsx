@@ -27,6 +27,11 @@ export default async function SignInPage({ searchParams }: PageProps<"/[lang]/lo
           {ta.resetDone}
         </p>
       )}
+      {sp.inactive === "1" && (
+        <p role="alert" className="mb-4 rounded-lg bg-status-danger/10 px-3 py-2 text-sm text-status-danger">
+          {ta.signedOutInactive}
+        </p>
+      )}
       {next && sp.reset !== "1" && (
         <p role="status" className="mb-4 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
           {ta.returnHint}

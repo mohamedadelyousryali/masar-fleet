@@ -73,6 +73,9 @@ export const branches = pgTable("branches", {
   id: text("id").primaryKey(),
   nameAr: text("name_ar").notNull(),
   nameEn: text("name_en").notNull(),
+  // A key from domain/settings/cities.ts (the label is translated there).
+  city: text("city").notNull().default("riyadh"),
+  // The depot: where the branch's trucks start and end the day.
   lat: real("lat").notNull(),
   lng: real("lng").notNull(),
 }).enableRLS();
@@ -93,7 +96,41 @@ export const users = pgTable("users", {
   // 5 wrong passwords in a row → locked for 15 minutes (server/auth-actions.ts).
   failedSignIns: integer("failed_sign_ins").notNull().default(0),
   lockedUntil: timestamp("locked_until", { withTimezone: true }),
+  // Settings → Account (everyone edits their own).
+  phone: text("phone"),
+  notifyPush: boolean("notify_push").notNull().default(true),
+  notifyInApp: boolean("notify_in_app").notNull().default(true),
 }).enableRLS();
+
+// Users → Invite: an office user who hasn't set a password yet. The emailed
+// link (only its hash is stored) is valid 7 days; accepting it creates the
+// user. An expired invite can be sent again, which issues a new link.
+export const invites = pgTable("invites", {
+  id: text("id").primaryKey(),
+  email: text("email").notNull(),
+  name: text("name").notNull(),
+  role: roleEnum("role").notNull(),
+  branchId: text("branch_id").references(() => branches.id), // null = all branches
+  tokenHash: text("token_hash").notNull().unique(),
+  invitedByUserId: text("invited_by_user_id").references(() => users.id),
+  sentAt: timestamp("sent_at", { withTimezone: true }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+  userId: text("user_id").references(() => users.id), // set when accepted
+}, (t) => [index("invites_email_idx").on(t.email)]).enableRLS();
+
+// Who changed what, for changes that aren't on an incident timeline:
+// invites, role changes, deactivations, hand-overs, alert rules, branches.
+export const auditLog = pgTable("audit_log", {
+  id: text("id").primaryKey(),
+  at: timestamp("at", { withTimezone: true }).notNull(),
+  actorUserId: text("actor_user_id").references(() => users.id),
+  // e.g. user.invited, user.role_changed, user.deactivated, work.handed_over,
+  // alert_rules.saved, branch.added, branch.deleted
+  action: text("action").notNull(),
+  targetId: text("target_id"),
+  data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
+}, (t) => [index("audit_log_target_idx").on(t.targetId)]).enableRLS();
 
 // "Forgot password": a one-time link. Only a hash of the token is stored, so
 // a database leak doesn't hand out working links.
@@ -358,6 +395,8 @@ export const workOrders = pgTable("work_orders", {
   completedAt: timestamp("completed_at", { withTimezone: true }),
   closedAt: timestamp("closed_at", { withTimezone: true }),
   costSar: real("cost_sar"),
+  // The office person looking after it (who opened it, or who it was handed over to).
+  ownerUserId: text("owner_user_id").references(() => users.id),
 }, (t) => [index("work_orders_vehicle_idx").on(t.vehicleId)]).enableRLS();
 
 // =====================================================================
@@ -395,6 +434,8 @@ export const trips = pgTable("trips", {
   startedAt: timestamp("started_at", { withTimezone: true }),
   deliveredAt: timestamp("delivered_at", { withTimezone: true }),
   podPhoto: boolean("pod_photo").notNull().default(false),
+  // The dispatcher looking after it (who assigned it, or who it was handed over to).
+  ownerUserId: text("owner_user_id").references(() => users.id),
 }, (t) => [index("trips_vehicle_idx").on(t.vehicleId), index("trips_driver_idx").on(t.driverId)]).enableRLS();
 
 // Messages between the office and a driver. Office → driver messages are
@@ -441,6 +482,7 @@ export type Message = typeof messages.$inferSelect;
 export type Language = (typeof languageEnum.enumValues)[number];
 
 export type Branch = typeof branches.$inferSelect;
+export type Invite = typeof invites.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type Vehicle = typeof vehicles.$inferSelect;
 export type Driver = typeof drivers.$inferSelect;

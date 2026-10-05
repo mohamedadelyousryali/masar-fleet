@@ -25,7 +25,7 @@ The Incidents page tracks and coordinates problems. Small fixes happen on the in
 | Driver report | The driver picks a category in the app | Medium (police / medical: High) | Vehicle fault → Maintenance · Delivery → Dispatcher · Police / medical → Ops Manager | – |
 | SOS / hard impact | SOS pressed, or a hard impact with no "I'm OK" within 60 s | Critical | Ops Manager + Dispatcher | – |
 
-These rules, thresholds and time limits are fixed in the product. They are not editable in Settings.
+The Admin tunes when alerts fire (Settings → Alert rules); who gets them, escalation, time limits and office hours are fixed in code.
 
 Not incidents:
 - **Idle too long** is removed from the system.
@@ -154,7 +154,7 @@ Routing
 - One problem on one vehicle; related alerts within 30 min join it.
 - Goes to the right team by type, with one named assignee.
   - Assign: the assignee, Ops or Admin. Any team except Finance.
-- Rules are fixed in the product (see the rules table).
+- The Admin tunes when alerts fire (Settings → Alert rules); who gets them, escalation, time limits and office hours are fixed in code.
 
 Time & escalation
 - Critical 5 · High 15 · Medium 30 · Low 60 min.
@@ -212,7 +212,7 @@ Gaps between this spec and `main`. Grouped so each group can be built on its own
 - [ ] `src/server/engine.ts` `conditionRules`: remove the idle rule. `syncCompliance`: stop raising `document_expired` incidents (Compliance handles them).
 - [ ] `src/domain/incident/grouping.ts`: remove the `idle_too_long` and `document_expired` groups; workshop exception today is only `tracker_offline` → also WASL silent, SOS, hard impact.
 - [ ] Workshop: today alerts on a vehicle `in_maintenance` are **dropped** (`suppress`, `incidentId` null). They must be **added to the vehicle's open work order** (link alert → work order, show on the work order).
-- [ ] Remove editable thresholds: `src/domain/settings/thresholds.ts`, `src/server/settings.ts` `getThresholds`, `src/components/settings/thresholds-form.tsx`, Settings page section. Fuel limits become constants in `src/domain/fuel/anomaly.ts` (25%, 800 m); drop `idleMinutes`. (`serviceSoonKm/Days` belong to Maintenance, not reviewed yet; leave them but note the "fixed in product" decision.)
+- [x] Editable thresholds stay (decision changed, see [Users & settings](users-and-settings.md)): the Admin tunes when alerts fire in Settings → Alert rules, with an impact preview; `idleMinutes` is gone. Who gets them, escalation, time limits and office hours stay fixed in code.
 - [ ] Self-clearing: tracker back online closes the incident with a system note (today it goes `acknowledged` → `resolved` with `auto_cleared`; must end in closed with `closeKind = auto_cleared`).
 
 ### C. Flow 2: Handle an incident

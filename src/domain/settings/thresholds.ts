@@ -1,7 +1,8 @@
-// Alert thresholds the rules engine uses (Settings → Alert rules, Features.md §0/§9).
-// The admin may tune them within these limits. What stays fixed in code:
-// routing, the escalation chain, time limits (SLA), office hours and the
-// tracker / WASL timings ("idle too long" is gone from the product).
+// Alert thresholds the rules engine uses (Settings → Alert rules,
+// docs/ux/users-and-settings.md). The Admin tunes when alerts fire, within
+// these limits. What stays fixed in code: who gets each alert, the
+// escalation chain, time limits (SLA), office hours and the tracker / WASL
+// timings ("idle too long" is gone from the product).
 // Pure: defaults, limits, and a clean-up function. Stored in system_state
 // (key "alert_thresholds"), so changing them needs no schema change.
 import { CONSUMPTION_TOLERANCE, LOCATION_TOLERANCE_M } from "../fuel/anomaly";
@@ -41,4 +42,28 @@ export function cleanThresholds(input: unknown): Thresholds {
     out[key] = Math.round(Math.min(max, Math.max(min, n)));
   }
   return out;
+}
+
+// Save refuses a value outside its range instead of clamping it, so the form
+// can keep what was typed and say what's allowed. Returns the bad keys.
+export function outOfRange(input: Record<string, unknown>): (keyof Thresholds)[] {
+  return THRESHOLD_KEYS.filter((key) => {
+    const n = Number(input[key]);
+    const { min, max } = THRESHOLD_LIMITS[key];
+    return input[key] === "" || input[key] === null || !Number.isFinite(n) || n < min || n > max;
+  });
+}
+
+// Reset: the values that would change, [key, from, to].
+export function resetChanges(current: Thresholds) {
+  return THRESHOLD_KEYS.filter((k) => current[k] !== DEFAULT_THRESHOLDS[k]).map((k) => [k, current[k], DEFAULT_THRESHOLDS[k]] as const);
+}
+
+// Impact preview: services that would show as "due soon" (not yet overdue)
+// with these limits, from each service's km and days left today.
+export function countDueSoon(rows: { kmLeft: number | null; daysLeft: number }[], t: Pick<Thresholds, "serviceSoonKm" | "serviceSoonDays">) {
+  return rows.filter((r) => {
+    const overdue = r.daysLeft < 0 || (r.kmLeft !== null && r.kmLeft < 0);
+    return !overdue && (r.daysLeft <= t.serviceSoonDays || (r.kmLeft !== null && r.kmLeft <= t.serviceSoonKm));
+  }).length;
 }

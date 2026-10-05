@@ -45,7 +45,10 @@
     "reports": "Reports",
     "settings": "Settings",
     "logout": "Sign out",
-    "language": "العربية"
+    "language": "العربية",
+    "users": "Users",
+    "workspace": "Workspace settings",
+    "manage": "Manage"
   },
   "access": {
     "title": "You don't have access to this page",
@@ -656,11 +659,6 @@
     "viewAll": "View all incidents",
     "docs": "Paperwork"
   },
-  "branchNames": {
-    "ruh": "Riyadh",
-    "jed": "Jeddah",
-    "dmm": "Dammam"
-  },
   "list": {
     "search": "Search",
     "all": "All",
@@ -703,6 +701,309 @@
     "savePassword": "Save password",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "returnHint": "Sign in to continue to the page you opened."
+    "returnHint": "Sign in to continue to the page you opened.",
+    "signedOutInactive": "Your account is no longer active, so you've been signed out. Ask your admin if this is a mistake."
+  },
+  "nameMenu": {
+    "open": "Account menu",
+    "language": "Language",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "settings": "Settings",
+    "logout": "Log out"
+  },
+  "users": {
+    "title": "Users",
+    "subtitle": "Office staff who use Masar and what each role can do. Drivers are managed in Drivers.",
+    "tabs": {
+      "users": "Users",
+      "roles": "Roles"
+    },
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "branch": "Branch",
+    "status": "Status",
+    "allBranches": "All branches",
+    "active": "Active",
+    "inactive": "Deactivated",
+    "you": "you",
+    "manage": "Manage",
+    "invites": "Invites",
+    "invitesEmpty": "No invites waiting.",
+    "pending": "Pending",
+    "expired": "Expired",
+    "sentOn": "Sent {date}",
+    "expiresOn": "Link works until {date}",
+    "expiredOn": "Link expired {date}",
+    "resend": "Resend",
+    "resent": "Invite sent again to {email}. The new link works for {days} days.",
+    "invite": {
+      "title": "Invite a user",
+      "desc": "They get an email with a link to set their password. The link works for {days} days.",
+      "name": "Name",
+      "email": "Work email",
+      "role": "Role",
+      "branch": "Branch",
+      "submit": "Send invite",
+      "sending": "Sending…",
+      "sent": "Invite sent to {email}. The link works for {days} days.",
+      "demoNoEmail": "This demo doesn't send real emails: the link is written to the server log.",
+      "errors": {
+        "name": "Enter their name.",
+        "email": "Enter a valid email address.",
+        "alreadyUser": "{email} already has an account.",
+        "pending": "An invite to {email} is already waiting.",
+        "failed": "The invite couldn't be sent. Try again."
+      }
+    },
+    "detail": {
+      "back": "Users",
+      "access": "Role and branch",
+      "accessDesc": "New access applies from their next click. Drivers are managed in Drivers, not here.",
+      "account": "Account",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "saved": "Saved. The new access applies from their next click.",
+      "noChange": "Nothing to save: change the role or branch first.",
+      "deactivate": "Deactivate account",
+      "deactivateHint": "They're signed out right away and can't sign in again. Their history stays.",
+      "deactivated": "Account deactivated. They've been signed out.",
+      "reactivate": "Reactivate account",
+      "reactivateHint": "They can sign in again with their password.",
+      "reactivated": "Account reactivated.",
+      "lastAdmin": "Not allowed: the company needs one Admin.",
+      "self": "You can't deactivate your own account.",
+      "handover": "Hand over open work",
+      "handoverBody": "{name} has open work their new access won't cover. Choose who takes it; it moves when you save.",
+      "handoverTo": "Hand over to",
+      "handoverNone": "Nobody else can take this work. Invite or reactivate someone first.",
+      "handoverMissing": "Choose who takes the open work first.",
+      "openWork": "Open work",
+      "openWorkNone": "No open work.",
+      "work": {
+        "incidents": "Incidents assigned: {n}",
+        "workOrders": "Open work orders: {n}",
+        "trips": "Trips not finished: {n}"
+      },
+      "history": "Changes",
+      "historyEmpty": "No changes recorded yet.",
+      "by": "by {name}",
+      "system": "Masar"
+    },
+    "log": {
+      "user.invited": "Invited as {role}",
+      "user.invite_resent": "Invite sent again",
+      "user.joined": "Accepted the invite and set a password",
+      "user.role_changed": "Role changed: {from} → {to}",
+      "user.branch_changed": "Branch changed: {from} → {to}",
+      "user.deactivated": "Deactivated",
+      "user.reactivated": "Reactivated",
+      "work.handed_over": "Open work handed over to {to} (items: {count})",
+      "profile.updated": "Updated their profile",
+      "password.changed": "Changed their password"
+    },
+    "roles": {
+      "intro": "Read from the permission table the server enforces, so it always matches what each role can really do.",
+      "lands": "Lands on",
+      "modules": "Modules",
+      "act": "Can act",
+      "view": "View only",
+      "count": "{n} modules",
+      "people": "{n} people",
+      "notes": {
+        "admin": "The only role that manages users and workspace settings.",
+        "ops_manager": "Covers anyone who is absent and is the next step when an incident escalates.",
+        "dispatcher": "Assigns trips and handles delivery problems.",
+        "maintenance": "In Compliance, sees only the vehicle inspection (Fahas).",
+        "finance": "Sees fuel and maintenance costs; gives no fuel verdict."
+      }
+    }
+  },
+  "invitePage": {
+    "title": "Join Masar",
+    "subtitle": "{inviter} invited you as {role}. Choose a password to finish.",
+    "email": "Email",
+    "submit": "Set password and sign in",
+    "expired": "This invite has expired or was already used. Ask your admin to send it again.",
+    "alreadyUser": "This email already has an account. Sign in instead."
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Your account, and for Admins the workspace.",
+    "groups": {
+      "account": "Account",
+      "workspace": "Workspace"
+    },
+    "nav": {
+      "profile": "Profile",
+      "notifications": "Notifications",
+      "password": "Password",
+      "alertRules": "Alert rules",
+      "branches": "Branches"
+    },
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "profile": {
+      "desc": "How you appear to the rest of the team.",
+      "nameAr": "Name in Arabic",
+      "nameEn": "Name in English",
+      "email": "Email",
+      "emailHint": "You sign in with this email.",
+      "phone": "Phone",
+      "phoneHint": "Optional. Saudi mobile, for example 05x xxx xxxx.",
+      "saved": "Profile saved.",
+      "errors": {
+        "name": "Enter your name in both languages.",
+        "email": "Enter a valid email address.",
+        "emailTaken": "Another account already uses this email.",
+        "phone": "Enter a Saudi mobile number, for example 05x xxx xxxx."
+      }
+    },
+    "notifications": {
+      "desc": "How Masar tells you about work assigned to you.",
+      "push": "Push notifications",
+      "pushHint": "On your phone or browser: incidents assigned to you, escalations and emergencies.",
+      "inApp": "In-app alerts",
+      "inAppHint": "The bell and the badges inside Masar.",
+      "saved": "Notification settings saved."
+    },
+    "password": {
+      "desc": "Use at least 8 characters.",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Repeat the new password",
+      "submit": "Change password",
+      "saved": "Password changed.",
+      "errors": {
+        "wrong": "Your current password is wrong.",
+        "short": "Use at least 8 characters.",
+        "mismatch": "The two passwords don't match."
+      }
+    },
+    "alertRules": {
+      "desc": "When the rules engine raises an alert. Changes apply to new alerts from its next run (within a minute).",
+      "fields": {
+        "fuelOverPct": {
+          "label": "Fuel consumption",
+          "hint": "Recent L/100 km above the vehicle's own baseline by more than",
+          "unit": "%"
+        },
+        "fuelDistanceM": {
+          "label": "Fill-up location",
+          "hint": "Fuel card used farther than this from where the tracker put the vehicle",
+          "unit": "m"
+        },
+        "serviceSoonKm": {
+          "label": "Service due soon: distance",
+          "hint": "Mark a service as due soon when fewer km than this are left",
+          "unit": "km"
+        },
+        "serviceSoonDays": {
+          "label": "Service due soon: time",
+          "hint": "…or when fewer days than this are left",
+          "unit": "days"
+        }
+      },
+      "default": "Default {n}",
+      "range": "Allowed {min}–{max}",
+      "outOfRange": "Allowed {min}–{max}. Nothing was saved.",
+      "saved": "Saved. New alerts use these values from the next run.",
+      "failed": "Couldn't save. Check the values and try again.",
+      "reset": "Back to defaults",
+      "resetTitle": "Go back to the defaults?",
+      "resetBody": "These values will change:",
+      "resetNone": "Everything is already at its default.",
+      "resetConfirm": "Reset",
+      "resetDone": "Back to the defaults.",
+      "preview": {
+        "title": "Impact before you save",
+        "fuel": "Last 7 days: {next} fill-ups would have raised a fuel alert with the new value, {current} with the current one ({total} fill-ups checked).",
+        "service": "Today: {next} services would show as due soon with the new value, {current} with the current one.",
+        "same": "Same as the current value.",
+        "loading": "Counting…",
+        "basis": "Counted from the stored fuel transactions and service history."
+      },
+      "how": {
+        "title": "How alerts are handled",
+        "desc": "Fixed in the product. You tune when alerts fire (above); who gets them, escalation, time limits and office hours don't change here.",
+        "type": "Alert",
+        "goesTo": "Goes to",
+        "alsoTold": "Also told",
+        "severity": "Severity",
+        "limit": "Time limit",
+        "clock": "Clock",
+        "minutes": "{n} min",
+        "always": "24/7",
+        "officeOnly": "Office hours only",
+        "ladder": "Escalation",
+        "ladderBody": "When the person holding it doesn't act in time, it moves one step up:",
+        "assignee": "Assignee",
+        "officeHours": "Office hours",
+        "officeHoursValue": "{days}, {from}–{to}, {tz}",
+        "limits": "Time limits"
+      }
+    },
+    "branches": {
+      "desc": "Where the fleet works from. A new branch appears in the Dispatch and Vehicles filters and in the invite form.",
+      "name": "Branch",
+      "city": "City",
+      "vehicles": "Vehicles",
+      "drivers": "Drivers",
+      "users": "Users",
+      "workshops": "Workshops",
+      "add": "Add branch",
+      "addTitle": "New branch",
+      "nameField": "Branch name",
+      "cityField": "City",
+      "depot": "Depot location",
+      "depotHint": "Click the map to place the depot; click again to move it.",
+      "depotPicked": "Depot at {lat}, {lng}",
+      "workshop": "Workshop",
+      "workshopHint": "Optional: the name of the branch's own workshop.",
+      "submit": "Add branch",
+      "added": "Branch {name} added.",
+      "delete": "Delete",
+      "deleteConfirm": "Delete {name}? This can't be undone.",
+      "deleted": "Branch deleted.",
+      "inUse": "Can't delete: it still has vehicles, drivers or users.",
+      "errors": {
+        "name": "Enter the branch name.",
+        "nameTaken": "A branch with this name already exists.",
+        "city": "Choose a city.",
+        "depot": "Pick the depot location on the map.",
+        "depotOutside": "The depot must be in Saudi Arabia."
+      }
+    },
+    "cities": {
+      "riyadh": "Riyadh",
+      "jeddah": "Jeddah",
+      "dammam": "Dammam",
+      "makkah": "Makkah",
+      "madinah": "Madinah",
+      "khobar": "Al Khobar",
+      "jubail": "Jubail",
+      "ahsa": "Al Ahsa",
+      "qassim": "Buraydah",
+      "taif": "Taif",
+      "tabuk": "Tabuk",
+      "abha": "Abha",
+      "jazan": "Jazan",
+      "hail": "Hail",
+      "yanbu": "Yanbu"
+    },
+    "weekdays": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "dayRange": "{from} to {to}"
   }
 }

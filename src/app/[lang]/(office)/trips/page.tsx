@@ -10,6 +10,7 @@ import { listText } from "@/components/fleet/list-labels";
 import { matches, paginate, param, plateSearchText } from "@/domain/list/query";
 import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { branchOptions } from "@/db/queries/branches";
 
 const STATUSES = ["planned", "assigned", "in_progress", "delivered", "failed", "cancelled"] as const;
 
@@ -17,6 +18,9 @@ export default async function TripsPage({ searchParams }: PageProps<"/[lang]/tri
   const gate = await pageAccess("trips", await getLocale());
   if (!gate) return <NoAccess />;
   const [t, locale, all, sp] = await Promise.all([getDictionary(), getLocale(), tripsToday(), searchParams]);
+  // Branches come from the database, so one added in Settings shows up here too.
+  const branchOpts = await branchOptions(locale);
+  const branchLabel = (id: string) => branchOpts.find((b) => b.value === id)?.label ?? id;
   const tt = t.trips;
   const name = (x: { nameAr: string; nameEn: string }) => (locale === "ar" ? x.nameAr : x.nameEn);
 
@@ -54,10 +58,7 @@ export default async function TripsPage({ searchParams }: PageProps<"/[lang]/tri
           {
             key: "branch",
             label: tt.branch,
-            options: Object.entries(t.branchNames).map(([value, label]) => ({
-              value,
-              label,
-            })),
+            options: branchOpts,
           },
         ]}
       >
@@ -83,7 +84,7 @@ export default async function TripsPage({ searchParams }: PageProps<"/[lang]/tri
                     <div className="text-xs text-muted-foreground">{locale === "ar" ? tr.customerAr : tr.customerEn}</div>
                   </td>
                   <td>
-                    {place && name(place)} · {t.branchNames[tr.branchId as keyof typeof t.branchNames]}
+                    {place && name(place)} · {branchLabel(tr.branchId)}
                   </td>
                   <td className="whitespace-nowrap">
                     {formatTime(tr.windowStart, locale)} – {formatTime(tr.windowEnd, locale)}

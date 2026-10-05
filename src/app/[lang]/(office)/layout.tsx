@@ -6,28 +6,36 @@ import { AppToaster } from "@/components/layout/app-toaster";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { sidebarCounts } from "@/db/queries/ops";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
-import { getCurrentUser } from "@/lib/session";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { getCurrentUser, sessionWasDeactivated } from "@/lib/session";
 import { redirectToSignIn } from "@/lib/auth/guard";
-import { MODULES, canView } from "@/lib/auth/permissions";
+import { SIDEBAR_MODULES, canView } from "@/lib/auth/permissions";
 import { ROLE_HOME } from "@/lib/auth/role-home";
+import { THEME_COOKIE, isTheme } from "@/lib/theme";
 import { signOutAction } from "@/server/auth-actions";
 
 export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">) {
   const [t, locale, user, counts] = await Promise.all([getDictionary(), getLocale(), getCurrentUser(), sidebarCounts()]);
+  // Deactivated while signed in → signed out, and told why.
+  if (!user && (await sessionWasDeactivated())) redirect(`/api/signed-out?locale=${locale}`);
   // Not signed in → the sign-in page (which also offers the demo), and back
   // to the requested page afterwards.
   if (!user) return redirectToSignIn(locale);
+  const theme = (await cookies()).get(THEME_COOKIE)?.value;
 
   return (
     <SidebarProvider>
       <OfficeSidebar
         locale={locale}
         labels={t.nav}
+        menuLabels={t.nameMenu}
+        theme={isTheme(theme) ? theme : "light"}
         appName={t.app.name}
         userName={locale === "ar" ? user.nameAr : user.nameEn}
         roleLabel={t.roles[user.role]}
         home={ROLE_HOME[user.role]}
-        modules={MODULES.filter((m) => canView(user.role, m))}
+        modules={SIDEBAR_MODULES.filter((m) => canView(user.role, m))}
         counts={counts}
         onLogout={signOutAction.bind(null, locale)}
       />
