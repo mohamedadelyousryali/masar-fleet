@@ -12,12 +12,12 @@ Order: **Admin > Ops Manager > Dispatcher, Maintenance, Finance**. Drivers are n
 
 | Role | Lands on | Modules | Can act | View only |
 |---|---|---|---|---|
-| Admin | Overview (executive view: cost, risk, fleet health) | 13: Overview, Map, Incidents, Dispatch, Trips, Messages, Vehicles, Drivers, Maintenance, Fuel, Compliance, Reports, Settings + Users | All | – |
-| Ops Manager | Overview (operational view: what needs me today) | 12: Overview, Map, Incidents, Dispatch, Trips, Messages, Vehicles, Drivers, Maintenance, Fuel, Compliance, Reports | All 12 | – |
-| Dispatcher | Dispatch (trips waiting for a driver + vehicle) | 7: Dispatch, Trips, Map, Messages, Incidents, Vehicles, Drivers | Dispatch, Trips, Map, Messages, Incidents | Vehicles, Drivers |
+| Admin | Overview (executive view: cost, risk, fleet health) | 12: Overview, Map, Incidents, Shipments, Messages, Vehicles, Drivers, Maintenance, Fuel, Compliance, Reports, Settings + Users | All | – |
+| Ops Manager | Overview (operational view: what needs me today) | 11: Overview, Map, Incidents, Shipments, Messages, Vehicles, Drivers, Maintenance, Fuel, Compliance, Reports | All 11 | – |
+| Dispatcher | Shipments, filter "Needs a vehicle" ([shipments.md](shipments.md)) | 6: Shipments, Map, Messages, Incidents, Vehicles, Drivers | Shipments, Map, Messages, Incidents | Vehicles, Drivers |
 | Maintenance | Maintenance (broken or due vehicles) | 4: Maintenance, Vehicles, Incidents, Compliance | All 4 | – |
 | Finance | Reports (spend by vehicle, fuel, maintenance) | 4: Reports, Fuel, Maintenance costs, Vehicles | Reports | Fuel, Maintenance costs, Vehicles |
-| Driver (mobile app) | Today (my trips) | 4: Today, Report a problem, Messages, Me | All 4 | – |
+| Driver (mobile app) | Today (my shipments, in route order) | 4: Today, Report a problem, Messages, Me | All 4 | – |
 
 Notes:
 - Maintenance sees only its own documents in Compliance (Fahas, the periodic inspection). It has no Reports; its numbers are on its own page.

@@ -13,7 +13,7 @@ The system watches every vehicle all the time. Without grouping, one broken truc
 - puts one named person on it (the assignee),
 - escalates it if nobody picks it up.
 
-The Incidents page tracks and coordinates problems. Small fixes happen on the incident itself (false alarm, driver contacted). Everything else happens in the module that owns it (Maintenance, Fuel, Dispatch).
+The Incidents page tracks and coordinates problems. Small fixes happen on the incident itself (false alarm, driver contacted). Everything else happens in the module that owns it (Maintenance, Fuel, Shipments).
 
 ## Rules: when an incident opens
 
@@ -70,7 +70,7 @@ Steps:
    - **Nothing** → pick a reason: data error, already fixed, duplicate, pressed by mistake.
    - **A quick fix** → contact the driver, fix it, write a note.
    - **Work in another module** → hand it off: create a work order, fuel check or trip cover.
-     - Continues in the Maintenance, Fuel or Dispatch flows (dashed; those sections are not reviewed yet).
+     - Continues in the Maintenance, Fuel or Shipments flows (dashed; see [shipments.md](shipments.md)).
 6. Incident closed. The reason or note is saved. (end)
 
 End states:

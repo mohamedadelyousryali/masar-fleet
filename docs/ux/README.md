@@ -13,7 +13,8 @@ This folder holds the finished UX decisions for Masar Fleet, written so a coding
 |---|---|---|
 | Sign in & roles | Done | [sign-in-and-roles.md](sign-in-and-roles.md) |
 | Incidents | Done | [incidents.md](incidents.md) |
-| Dispatch, Trips & Messages | Not reviewed yet | – |
+| Shipments (Dispatch and Trips merged) | Done (decided by the product owner) | [shipments.md](shipments.md) |
+| Messages | Not reviewed yet | – |
 | Maintenance | Not reviewed yet | – |
 | Fuel | Not reviewed yet | – |
 | Reports | Not reviewed yet | – |
@@ -56,4 +57,4 @@ Lines:
 | SLA (time limit) | Minutes someone has to act before the incident escalates: Critical 5, High 15, Medium 30, Low 60. |
 | Office hours | Sunday to Thursday, 08:00–17:00, Asia/Riyadh. Fixed in code. Low and medium time limits only count inside office hours. |
 | Escalation | When the holder does not act in time, the incident moves one step up: assignee → Ops Manager → Admin. |
-| Hand-off | Sending the work to the module that owns it (work order, fuel check, trip cover). The incident closes at hand-off and both records link to each other. |
+| Hand-off | Sending the work to the module that owns it (work order, fuel check, shipment cover). The incident closes at hand-off and both records link to each other. |
