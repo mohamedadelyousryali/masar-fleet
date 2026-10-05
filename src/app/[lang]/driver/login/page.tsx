@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Truck } from "lucide-react";
+import { CircleCheck, Truck } from "lucide-react";
 import { PinSignIn } from "@/components/driver/pin-sign-in";
 import { DEMO_PIN } from "@/db/demo-credentials";
 import { listDriversForLogin } from "@/db/queries/ops";
@@ -12,10 +12,11 @@ import { LANGUAGE_NAMES, driverDictionaries } from "@/i18n/driver-dictionary";
 import { getCurrentDriver } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
-export default async function DriverLogin() {
-  const lang = await getRootLocale();
-  const current = await getCurrentDriver();
+export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/driver/login">) {
+  const [lang, current, sp] = await Promise.all([getRootLocale(), getCurrentDriver(), searchParams]);
   if (current) redirect(`/${current.language}/driver`);
+  // A deep link into the app that sent the driver here: go back to it after.
+  const next = typeof sp.next === "string" ? sp.next : undefined;
   const t = driverDictionaries[lang];
   const [rows, hero] = await Promise.all([listDriversForLogin(), findHeroVehicle()]);
   // The hero scenario's driver first: that's who a reviewer should open.
@@ -48,9 +49,25 @@ export default async function DriverLogin() {
       </nav>
 
       <h1 className="text-2xl font-semibold">{t.signIn}</h1>
+      {sp.reset === "1" && (
+        <p role="status" className="flex items-center gap-2 rounded-2xl bg-status-ok/10 px-4 py-3 text-status-ok">
+          <CircleCheck className="size-5 shrink-0" />
+          {t.pinSaved}
+        </p>
+      )}
       <PinSignIn
         lang={lang}
-        labels={{ phone: t.phone, pin: t.pin, signInButton: t.signInButton, wrongPin: t.wrongPin, missingPin: t.missingPin, deleteDigit: t.deleteDigit }}
+        next={next}
+        labels={{
+          phone: t.phone,
+          pin: t.pin,
+          signInButton: t.signInButton,
+          wrongPin: t.wrongPin,
+          missingPin: t.missingPin,
+          pinLocked: t.pinLocked,
+          forgotPin: t.forgotPin,
+          deleteDigit: t.deleteDigit,
+        }}
       />
 
       {/* Portfolio demo: open the app as any demo driver without a PIN. */}
