@@ -6,6 +6,7 @@ import { StatusBadge, incidentTone, severityTone } from "@/components/fleet/stat
 import { listIncidents } from "@/db/queries/ops";
 import { describeTimeLeft } from "@/components/incidents/describe";
 import { timeLeft } from "@/domain/incident/time-left";
+import { LEVEL_ROLE } from "@/domain/incident/escalation";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";
 import { formatAgo, formatNumber, requestNow } from "@/lib/format";
@@ -27,8 +28,15 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
     listIncidents(view === "all" ? "all" : "active"),
   ]);
   const ti = t.incidents;
-  // "Mine" = assigned to me: the one named person on it.
-  const mine = rows.filter((r) => !!user && r.incident.assigneeUserId === user.id);
+  // "Mine" = assigned to me: the one named person on it. An incident that
+  // climbed the escalation ladder is also on the plate of the Ops Manager /
+  // Admin it was escalated to (Flow 3), for their branch or company-wide.
+  const escalatedToMe = (r: (typeof rows)[number]) =>
+    !!user &&
+    r.incident.escalationLevel > 0 &&
+    LEVEL_ROLE[Math.min(r.incident.escalationLevel, 2)] === user.role &&
+    (!user.branchId || user.branchId === r.vehicle.branchId);
+  const mine = rows.filter((r) => !!user && (r.incident.assigneeUserId === user.id || escalatedToMe(r)));
   const visible = view === "mine" ? mine : rows;
   const now = requestNow();
   const nowDate = new Date(now);

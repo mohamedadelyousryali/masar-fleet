@@ -6,18 +6,44 @@ import { audience, type NotificationKind } from "@/domain/incident/audience";
 import { sendPush } from "@/integrations/push";
 
 // Tell the right people about an incident (domain/incident/audience.ts):
-// one bell row each, and a phone push where the rules say so.
-export async function notifyIncident(incidentId: string, kind: NotificationKind, opts: { except?: string[]; at?: Date } = {}) {
+// one bell row each, and a phone push where the rules say so. The one way
+// every incident flow notifies (new, assigned, critical, escalation, SOS).
+// `to` names the people explicitly (escalation picks the next step on the
+// ladder); they all get the push. Each person's Settings > Notifications
+// choices apply: no push when push is off, no bell row when in-app is off.
+export async function notifyIncident(
+  incidentId: string,
+  kind: NotificationKind,
+  opts: { except?: string[]; to?: string[]; body?: string; at?: Date } = {}
+) {
   const [inc] = await db.select().from(s.incidents).where(eq(s.incidents.id, incidentId));
   if (!inc) return;
-  const people = await db.select({ id: s.users.id, role: s.users.role, active: s.users.active }).from(s.users);
-  const to = audience(kind, inc, people).filter((r) => !opts.except?.includes(r.userId));
+  const people = await db
+    .select({ id: s.users.id, role: s.users.role, active: s.users.active, notifyPush: s.users.notifyPush, notifyInApp: s.users.notifyInApp })
+    .from(s.users);
+  const pref = new Map(people.map((p) => [p.id, p]));
+  const picked = opts.to ? [...new Set(opts.to)].map((userId) => ({ userId, push: true })) : audience(kind, inc, people);
+  const to = picked.filter((r) => !opts.except?.includes(r.userId) && pref.get(r.userId)?.active);
   if (!to.length) return;
   const at = opts.at ?? new Date();
-  await db.insert(s.notifications).values(
-    to.map((r) => ({ id: `ntf-${crypto.randomUUID().slice(0, 8)}`, userId: r.userId, incidentId, kind, push: r.push, createdAt: at }))
+  const bell = to.filter((r) => pref.get(r.userId)?.notifyInApp !== false);
+  const push = to.filter((r) => r.push && pref.get(r.userId)?.notifyPush !== false);
+  if (bell.length) {
+    await db.insert(s.notifications).values(
+      bell.map((r) => ({
+        id: `ntf-${crypto.randomUUID().slice(0, 8)}`,
+        userId: r.userId,
+        incidentId,
+        kind,
+        push: push.some((p) => p.userId === r.userId),
+        createdAt: at,
+      }))
+    );
+  }
+  await sendPush(
+    push.map((r) => r.userId),
+    { title: `INC-${inc.number}`, body: opts.body ?? kind, url: `/incidents/${incidentId}` }
   );
-  for (const r of to.filter((x) => x.push)) await sendPush(r.userId, `INC-${inc.number}: ${kind}`, `/incidents/${incidentId}`);
 }
 
 // The bell: newest first, with what each one is about.

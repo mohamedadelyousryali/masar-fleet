@@ -18,6 +18,7 @@ import { canClose, canTake } from "@/domain/incident/authority";
 import { HAND_OFF_MODULE, availableHandOffs, suggestNextStep } from "@/domain/incident/next-step";
 import { timeLeft } from "@/domain/incident/time-left";
 import { canAct } from "@/lib/auth/permissions";
+import { LEVEL_ROLE } from "@/domain/incident/escalation";
 import { renderTemplate, type TemplateKey } from "@/domain/messages/templates";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";
@@ -93,6 +94,8 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
           ...(inc.trips.length && !inc.workOrders.length && !inc.investigation ? [{ href: `/${locale}/dispatch`, label: ti.targets.trip_cover }] : []),
         ]
       : [];
+  // Escalated: who it climbed to on the ladder (they see it under "Mine" too).
+  const escalatedTo = active && i.escalationLevel > 0 ? LEVEL_ROLE[Math.min(i.escalationLevel, 2)] : null;
 
   return (
     <>
@@ -110,6 +113,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
             <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>
             <StatusBadge tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</StatusBadge>
+            {escalatedTo && <StatusBadge tone="danger">{fill(ti.escalatedTo, { role: t.roles[escalatedTo] })}</StatusBadge>}
             <span className="text-muted-foreground">
               {fill(ti.ownedBy, { role: t.roles[i.ownerRole] })}
               {i.ownerRole === user?.role && ` ${ti.you}`} · {formatAgo(i.openedAt, locale)}

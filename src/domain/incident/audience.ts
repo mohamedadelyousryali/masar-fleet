@@ -4,7 +4,9 @@
 // critical goes to everyone relevant, as a push. Pure.
 import type { AlertType, Role, Severity } from "@/db/schema";
 
-export type NotificationKind = "new_incident" | "assigned" | "critical";
+// escalated / escalation_reminder: the people at the new step of the ladder
+// (server/escalation.ts picks them and passes them in).
+export type NotificationKind = "new_incident" | "assigned" | "critical" | "escalated" | "escalation_reminder";
 
 type Person = { id: string; role: Role; active: boolean };
 type About = { ownerRole: Role; primaryType: AlertType; severity: Severity; assigneeUserId: string | null };
@@ -18,6 +20,7 @@ export function criticalRoles(i: Pick<About, "ownerRole" | "primaryType">): Role
 
 export function audience(kind: NotificationKind, i: About, people: Person[]): { userId: string; push: boolean }[] {
   const active = people.filter((p) => p.active);
+  if (kind === "escalated" || kind === "escalation_reminder") return [];
   if (kind === "assigned") return i.assigneeUserId ? [{ userId: i.assigneeUserId, push: true }] : [];
   if (kind === "new_incident") return active.filter((p) => p.role === i.ownerRole).map((p) => ({ userId: p.id, push: false }));
   const roles = criticalRoles(i);

@@ -99,12 +99,7 @@ export function slaDueAt(severity: Severity, start: Date, minutes = SLA_MINUTES[
   return RUNS_24_7[severity] ? new Date(start.getTime() + minutes * 60_000) : addOfficeMinutes(start, minutes);
 }
 
-// Escalation goes one step up the chain: the team → Ops Manager → Admin.
-export const ESCALATE_TO: Partial<Record<Role, Role>> = {
-  dispatcher: "ops_manager",
-  maintenance: "ops_manager",
-  ops_manager: "admin",
-};
+// The escalation ladder (assignee → Ops Manager → Admin) is in escalation.ts.
 
 const RANK: Record<Severity, number> = { critical: 4, high: 3, medium: 2, low: 1 };
 export const maxSeverity = (a: Severity, b: Severity) => (RANK[a] >= RANK[b] ? a : b);
