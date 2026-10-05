@@ -138,6 +138,8 @@ async function injectHighConsumption(vehicle: s.Vehicle, driverId: string, now: 
   const older = all.filter((t) => t.at < since);
   const recentIds = all.filter((t) => t.at >= since).map((t) => t.id);
   if (recentIds.length) {
+    // A fuel check from an earlier run may point at these fill-ups.
+    await db.update(s.fuelInvestigations).set({ transactionId: null }).where(inArray(s.fuelInvestigations.transactionId, recentIds));
     await db.delete(s.fuelTransactions).where(inArray(s.fuelTransactions.id, recentIds));
   }
   const baseline = consumptionL100(older) ?? TYPE_BASELINE_L100[vehicle.type];

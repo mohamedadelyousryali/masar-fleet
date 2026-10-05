@@ -15,6 +15,7 @@ export type Feedback = {
   notFoundBody: string;
   back: string;
   assign: Record<"blocked" | "not_available" | "over_capacity" | "no_driver", string>;
+  incident: Record<"not_allowed" | "not_available", string>;
 };
 
 const en: Feedback = {
@@ -35,6 +36,10 @@ const en: Feedback = {
     over_capacity: "The load is heavier than this vehicle can carry.",
     no_driver: "This vehicle has no driver assigned.",
   },
+  incident: {
+    not_allowed: "Only the person on this incident, or a manager above them, can do that.",
+    not_available: "This incident just changed. Refresh to see where it is now.",
+  },
 };
 
 const ar: Feedback = {
@@ -54,6 +59,10 @@ const ar: Feedback = {
     not_available: "هذه المركبة لم تعد متاحة.",
     over_capacity: "الحمولة أثقل مما تتحمله هذه المركبة.",
     no_driver: "لا يوجد سائق مسند لهذه المركبة.",
+  },
+  incident: {
+    not_allowed: "لا يقوم بذلك إلا المسؤول عن هذا البلاغ أو مدير أعلى منه.",
+    not_available: "تغيّر هذا البلاغ للتو. حدّث الصفحة لترى حالته الآن.",
   },
 };
 

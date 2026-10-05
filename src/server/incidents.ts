@@ -5,6 +5,8 @@ import * as s from "@/db/schema";
 import { decideGrouping } from "@/domain/incident/grouping";
 import { ACTIVE_STATUSES, canTransition, validOutcome, type CloseOutcome } from "@/domain/incident/lifecycle";
 import { SLA_MINUTES, maxSeverity, routeAlert, type AlertContext } from "@/domain/incident/routing";
+import { soleMember } from "@/domain/incident/audience";
+import { notifyIncident } from "./notifications";
 
 export const newId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
 
@@ -76,6 +78,8 @@ export async function raiseAlert(input: {
     const sev = maxSeverity(inc.severity, severity);
     if (sev !== inc.severity) {
       await db.update(s.incidents).set({ severity: sev, slaMinutes: SLA_MINUTES[sev] }).where(eq(s.incidents.id, incidentId));
+      // Became critical: everyone relevant hears about it now.
+      if (sev === "critical") await notifyIncident(incidentId, "critical", { at });
     }
   } else if (decision.kind === "new") {
     incidentId = newId("inc");
@@ -106,7 +110,19 @@ export async function raiseAlert(input: {
     workOrderId,
   });
   if (incidentId) await addEvent(incidentId, "alert_attached", { alertId, type: input.type, ...(input.data ?? {}) }, {}, at);
+  if (decision.kind === "new" && incidentId) await routeNewIncident(incidentId, route.owner, severity, at);
   return { alertId, incidentId, workOrderId };
+}
+
+// A new incident lands in its team's queue. A team of one gets it assigned
+// straight away (with the push); otherwise the whole team is told. Critical
+// incidents also reach everyone relevant, as a push.
+async function routeNewIncident(incidentId: string, team: s.Role, severity: s.Severity, at: Date) {
+  const people = await db.select({ id: s.users.id, role: s.users.role, active: s.users.active }).from(s.users);
+  const only = soleMember(team, people);
+  if (only) await assignIncident(incidentId, only, {}, { auto: true, at });
+  if (severity === "critical") await notifyIncident(incidentId, "critical", { except: only ? [only] : [], at });
+  else if (!only) await notifyIncident(incidentId, "new_incident", { at });
 }
 
 async function load(incidentId: string) {
@@ -117,14 +133,18 @@ async function load(incidentId: string) {
 
 // Put one named person on the incident (lifecycle.ts). The time limit
 // restarts from now (assignedAt); the escalation ladder starts over.
-export async function assignIncident(incidentId: string, assigneeUserId: string, actor: Actor) {
+// When someone else (or the system, `auto`) puts a person on it, that
+// person gets the push; from now on only the assignee is notified.
+export async function assignIncident(incidentId: string, assigneeUserId: string, actor: Actor, opts: { auto?: boolean; at?: Date } = {}) {
   const inc = await load(incidentId);
   if (!canTransition(inc.status, "assigned")) throw new Error(`Can't assign an incident that is ${inc.status}`);
   if (inc.status === "assigned" && inc.assigneeUserId === assigneeUserId) return inc;
-  const now = new Date();
+  const now = opts.at ?? new Date();
+  const self = actor.userId === assigneeUserId;
   const patch = { status: "assigned" as const, assigneeUserId, assignedAt: now, escalationLevel: 0 };
   await db.update(s.incidents).set(patch).where(eq(s.incidents.id, incidentId));
-  await addEvent(incidentId, "assigned", { from: inc.assigneeUserId, to: assigneeUserId, self: actor.userId === assigneeUserId }, actor, now);
+  await addEvent(incidentId, "assigned", { from: inc.assigneeUserId, to: assigneeUserId, self, auto: !!opts.auto }, actor, now);
+  if (!self) await notifyIncident(incidentId, "assigned", { at: now });
   return { ...inc, ...patch };
 }
 

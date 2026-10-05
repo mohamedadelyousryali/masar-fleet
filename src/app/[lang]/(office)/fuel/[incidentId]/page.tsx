@@ -36,7 +36,11 @@ export default async function FuelInvestigation({ params }: PageProps<"/[lang]/f
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
         <ChevronLeft className="size-4 rtl:rotate-180" />
-        <span dir="ltr">INC-{incident.incident.number}</span>
+        {incident.investigation ? (
+          fill(t.incidents.openedFrom, { n: `INC-${incident.incident.number}` })
+        ) : (
+          <span dir="ltr">INC-{incident.incident.number}</span>
+        )}
       </Link>
       <header className="mb-6 flex flex-wrap items-center gap-4">
         <h1 className="text-2xl font-semibold tracking-tight">{tf.investigation}</h1>

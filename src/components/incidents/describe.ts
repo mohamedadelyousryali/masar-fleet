@@ -3,6 +3,8 @@
 // the fuel pages all say the same thing the same way.
 import type { Alert, CloseKind, CloseReason, IncidentStatus } from "@/db/schema";
 import type { FuelFlag } from "@/domain/fuel/anomaly";
+import type { TimeLeft } from "@/domain/incident/time-left";
+import type { NextStepWhy } from "@/domain/incident/next-step";
 import type { Dictionary } from "@/i18n/dictionary";
 import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/config";
@@ -38,6 +40,28 @@ export function describeAlert(a: Alert, t: Dictionary, l: Locale): string[] {
   }
 }
 
+// "12 min left", "Over the time limit by 4 min", or paused until office hours.
+export function describeTimeLeft(tl: TimeLeft, t: Dictionary, l: Locale): string {
+  const ti = t.incidents;
+  if (tl.breached) return fill(ti.timeOver, { min: num(-tl.minutes, l) });
+  return fill(tl.paused ? ti.timePaused : ti.timeLeft, { min: num(tl.minutes, l) });
+}
+
+// Why the system suggests a next step (domain/incident/next-step.ts).
+export function describeWhy(why: NextStepWhy, t: Dictionary, l: Locale): string {
+  const w = t.incidents.nextStep.why;
+  switch (why.key) {
+    case "fault_code":
+      return fill(w.fault_code, { code: why.code });
+    case "vehicle_fault":
+      return fill(w.vehicle_fault, { category: t.issueCategory[why.category] });
+    case "trips_need_cover":
+      return fill(w.trips_need_cover, { n: num(why.trips, l) });
+    default:
+      return w[why.key];
+  }
+}
+
 // The outcome line of a closed incident: kind, then reason or note.
 export function describeClose(
   c: { closeKind: CloseKind | null; closeReason: CloseReason | null; closeNote: string | null },
@@ -57,7 +81,8 @@ export function describeEvent(
   e: { kind: string; data: Record<string, unknown> },
   actor: string,
   t: Dictionary,
-  l: Locale
+  l: Locale,
+  nameOf: (userId: string) => string = () => ""
 ): string {
   const d = e.data;
   const te = t.events;
@@ -66,8 +91,11 @@ export function describeEvent(
       return te.opened;
     case "alert_attached":
       return fill(te.alert_attached, { type: t.alertType[d.type as Alert["type"]] });
-    case "assigned":
-      return d.self ? fill(te.acknowledged, { actor }) : fill(te.assigned, { actor });
+    case "assigned": {
+      if (d.self) return fill(te.acknowledged, { actor });
+      const name = nameOf(String(d.to ?? ""));
+      return fill(d.auto ? te.autoAssigned : te.assigned, { actor, name });
+    }
     case "closed":
       return describeClose(
         { closeKind: (d.kind as CloseKind) ?? null, closeReason: (d.reason as CloseReason) ?? null, closeNote: (d.note as string) ?? null },

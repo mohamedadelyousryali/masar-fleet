@@ -231,8 +231,11 @@ export async function decideFuel(incidentId: string, verdict: s.FuelVerdict, not
   if (existing) await db.update(s.fuelInvestigations).set(row).where(eq(s.fuelInvestigations.id, existing.id));
   else await db.insert(s.fuelInvestigations).values({ id: newId("fi"), incidentId, vehicleId: inc.vehicleId, transactionId: txId, ...row });
 
-  await takeIfOpen(incidentId, actor);
   await addEvent(incidentId, "action", { action: "fuel_verdict", verdict, note }, actor);
+  // Handed off to this fuel check: the incident is already closed and stays
+  // closed; the verdict lives on the check (linked from the incident).
+  if (inc.status === "closed") return;
+  await takeIfOpen(incidentId, actor);
 
   if (verdict === "fraud" && inc.ownerRole !== "ops_manager") {
     // Fraud is a people decision: it goes to the operations manager's queue with the evidence.
