@@ -18,6 +18,7 @@ import { listText } from "@/components/fleet/list-labels";
 import { matches, paginate, param, plateSearchText } from "@/domain/list/query";
 import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { branchOptions } from "@/db/queries/branches";
 
 const STATUSES = ["active", "in_maintenance", "blocked", "out_of_service"] as const;
 const DOCS = ["expired", "expiring", "valid"] as const;
@@ -26,6 +27,8 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
   const gate = await pageAccess("vehicles", await getLocale());
   if (!gate) return <NoAccess />;
   const [t, locale, all, sp] = await Promise.all([getDictionary(), getLocale(), listVehicles(), searchParams]);
+  // Branches come from the database, so one added in Settings shows up here too.
+  const branchOpts = await branchOptions(locale);
   const tv = t.vehicles;
 
   const q = param(sp, "q");
@@ -50,7 +53,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
         {...listText(t, locale, p, tv.searchHint)}
         filters={[
           { key: "status", label: tv.status, options: STATUSES.map((st) => ({ value: st, label: t.vehicleStatus[st] })) },
-          { key: "branch", label: tv.branch, options: Object.entries(t.branchNames).map(([value, label]) => ({ value, label })) },
+          { key: "branch", label: tv.branch, options: branchOpts },
           { key: "docs", label: tv.docs, options: DOCS.map((d) => ({ value: d, label: t.expiry[d] })) },
         ]}
       >

@@ -17,6 +17,7 @@ import { pct } from "@/components/compliance/describe";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { branchOptions } from "@/db/queries/branches";
 
 const WINDOWS = ["expired", "d30", "d60", "d90"] as const;
 const WHO = ["all", "vehicles", "drivers"] as const;
@@ -43,6 +44,9 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
   if (!gate) return <NoAccess />;
   const sp = await searchParams;
   const [t, locale, full] = await Promise.all([getDictionary(), getLocale(), complianceSnapshot(new Date(requestNow()))]);
+  // Branches come from the database, so one added in Settings shows up here too.
+  const branchOpts = await branchOptions(locale);
+  const branchLabel = (id: string) => branchOpts.find((b) => b.value === id)?.label ?? id;
   const { user, canAct: canEdit } = gate;
   const snap = scopeSnapshot(full, user.role);
   const tc = t.compliance;
@@ -221,7 +225,7 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
                     <div className="min-w-0 flex-1 text-sm">
                       <p className="font-medium">
                         {r.vehicle.make} {r.vehicle.model}
-                        <span className="font-normal text-muted-foreground"> · {t.branchNames[r.vehicle.branchId as keyof typeof t.branchNames]}</span>
+                        <span className="font-normal text-muted-foreground"> · {branchLabel(r.vehicle.branchId)}</span>
                       </p>
                       <ul className="mt-1 space-y-0.5 text-status-danger">
                         {r.reasons.map((x) => (

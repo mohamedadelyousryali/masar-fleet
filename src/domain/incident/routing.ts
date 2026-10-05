@@ -18,6 +18,16 @@ export const ALERT_DEFAULTS: Record<AlertType, { severity: Severity; owner: Role
   hard_impact: { severity: "critical", owner: "ops_manager" },
 };
 
+// Told at the same time as the owning team (SOS: Ops Manager + Dispatcher).
+export const ALSO_NOTIFY: Partial<Record<AlertType, Role[]>> = {
+  sos: ["dispatcher"],
+  hard_impact: ["dispatcher"],
+};
+
+// Who a late incident goes to next: the assignee, then the Ops Manager, then
+// the Admin (docs/ux/incidents.md, Flow 3). With no Ops Manager, the Admin.
+export const ESCALATION_LADDER = ["assignee", "ops_manager", "admin"] as const;
+
 // Minutes to acknowledge before the incident escalates (D7).
 export const SLA_MINUTES: Record<Severity, number> = {
   critical: 5,

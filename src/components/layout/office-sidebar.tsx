@@ -9,15 +9,13 @@ import {
   Fuel,
   Gauge,
   House,
-  Languages,
-  LogOut,
   Map,
   MessageSquare,
   Route,
-  Settings,
   ShieldCheck,
   Siren,
   Truck,
+  UserCog,
   Users,
   Wrench,
   type LucideIcon,
@@ -36,7 +34,9 @@ import {
 import type { Dictionary } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/config";
 import type { Module } from "@/lib/auth/permissions";
+import type { Theme } from "@/lib/theme";
 import { LinkPending } from "./link-pending";
+import { NameMenu } from "./name-menu";
 
 type NavKey = keyof Dictionary["nav"];
 type NavItem = { key: Module; href: string; icon: LucideIcon };
@@ -81,17 +81,20 @@ const NAV: { group: NavKey; items: NavItem[] }[] = [
     group: "analyze",
     items: [
       { key: "reports", href: "reports", icon: BarChart3 },
-      { key: "settings", href: "settings", icon: Settings },
     ],
   },
+  // Settings is no longer a sidebar item: it opens from the name menu.
+  { group: "manage", items: [{ key: "users", href: "users", icon: UserCog }] },
 ];
 
 export function OfficeSidebar({
   locale,
   labels,
+  menuLabels,
   appName,
   userName,
   roleLabel,
+  theme,
   home,
   modules,
   counts,
@@ -99,6 +102,8 @@ export function OfficeSidebar({
 }: {
   locale: Locale;
   labels: Dictionary["nav"];
+  menuLabels: Dictionary["nameMenu"];
+  theme: Theme;
   appName: string;
   userName: string;
   roleLabel: string;
@@ -110,9 +115,6 @@ export function OfficeSidebar({
   onLogout: () => Promise<void>;
 }) {
   const pathname = usePathname();
-  const otherLocale = locale === "ar" ? "en" : "ar";
-  // Same page, other language: swap only the first path segment.
-  const switchHref = pathname.replace(/^\/(ar|en)/, `/${otherLocale}`);
   const isAt = (href: string) => pathname === `/${locale}/${href}` || pathname.startsWith(`/${locale}/${href}/`);
   const groups = NAV.map(({ group, items }) => ({ group, items: items.filter((i) => modules.includes(i.key)) })).filter((g) => g.items.length);
 
@@ -176,33 +178,7 @@ export function OfficeSidebar({
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip={labels.language}
-              render={
-                <Link
-                  href={switchHref}
-                  onClick={() => {
-                    document.cookie = `NEXT_LOCALE=${otherLocale}; path=/; max-age=31536000`;
-                  }}
-                />
-              }
-            >
-              <Languages />
-              <span>{labels.language}</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <form action={onLogout}>
-              <SidebarMenuButton type="submit" tooltip={labels.logout} className="h-auto py-2">
-                <LogOut />
-                <span className="flex min-w-0 flex-col text-start">
-                  <span className="truncate text-sm">{userName}</span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    {roleLabel} · {labels.logout}
-                  </span>
-                </span>
-              </SidebarMenuButton>
-            </form>
+            <NameMenu locale={locale} userName={userName} roleLabel={roleLabel} labels={menuLabels} theme={theme} onLogout={onLogout} />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
