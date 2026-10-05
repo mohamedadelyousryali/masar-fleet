@@ -95,7 +95,7 @@ export async function handOff(incidentId: string, me: Person, target: HandOffTar
   const ids = inc.upcomingTrips.map((t) => t.id);
   await db
     .update(s.trips)
-    .set({ status: "planned", needsReassignment: true, previousVehicleId: inc.vehicle.id, vehicleId: null, driverId: null, incidentId, startedAt: null })
+    .set({ status: "planned", needsReassignment: true, previousVehicleId: inc.vehicle.id, vehicleId: null, driverId: null, plannedAt: null, incidentId, startedAt: null })
     .where(and(inArray(s.trips.id, ids), inArray(s.trips.status, ["assigned", "in_progress"])));
   await addEvent(incidentId, "action", { action: "trips_to_dispatch", tripsReleased: ids.length }, actor);
   await closeIncident(incidentId, { kind: "hand_off" }, actor);

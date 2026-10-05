@@ -1,6 +1,7 @@
 // Builds one working day of trips for the demo company. Called by the seed
 // and again whenever a new day starts, so the dispatch board is never stale.
-import { DESTINATIONS } from "@/simulator/places";
+import { DEPOTS, DESTINATIONS } from "@/simulator/places";
+import { SERVICE_MIN, timeRoute, roadKm } from "./route";
 
 // Saudi Arabia is UTC+3 all year (no daylight saving).
 export const RIYADH_OFFSET_MS = 3 * 3_600_000;
@@ -22,14 +23,6 @@ const CUSTOMERS: [string, string][] = [
   ["مستلزمات الواحة الطبية", "Oasis Medical Supplies"],
   ["مطاعم السنبلة", "Sunbula Restaurants"],
   ["هايبر الخليج", "Gulf Hyper"],
-];
-
-// Four delivery windows (Riyadh time): 06–09, 09–12, 12–15, 15–18.
-export const WINDOWS_H: [number, number][] = [
-  [6, 9],
-  [9, 12],
-  [12, 15],
-  [15, 18],
 ];
 
 type PlanVehicle = { id: string; branchId: string; capacityKg: number; driverId: string | null; runsTrips: boolean };
@@ -56,6 +49,7 @@ export type PlannedTrip = {
   startedAt: Date | null;
   deliveredAt: Date | null;
   podPhoto: boolean;
+  plannedAt: Date | null; // planned arrival; a vehicle's route is its stops in this order
 };
 
 function hash(s: string) {
@@ -64,48 +58,75 @@ function hash(s: string) {
   return h >>> 0;
 }
 
+// Each vehicle gets a route of 2–6 stops: nearest-next from its depot,
+// leaving between 06:00 and 08:00. The customer windows (2–3 h) are set
+// around the planned arrival, so the morning plan is feasible by design.
 export function buildDayPlan(vehicles: PlanVehicle[], now: Date): PlannedTrip[] {
   const day = riyadhDayStart(now);
   const key = riyadhDayKey(now);
-  const at = (h: number) => new Date(day.getTime() + h * 3_600_000);
+  const H = 3_600_000;
+  const at = (h: number) => new Date(day.getTime() + h * H);
   const trips: PlannedTrip[] = [];
   let n = 0;
 
-  const statusFor = (start: Date, end: Date) =>
-    end <= now ? "delivered" : start <= now ? "in_progress" : "assigned";
-
   for (const v of vehicles.filter((x) => x.runsTrips && x.driverId)) {
+    const depot = DEPOTS[v.branchId];
     const dests = DESTINATIONS[v.branchId];
-    WINDOWS_H.forEach(([s, e], w) => {
-      const h = hash(`${key}:${v.id}:${w}`);
+    const hv = hash(`${key}:${v.id}`);
+    const count = 2 + (hv % 5);
+    // Pick the places, then order them nearest-next from the depot.
+    const picked = Array.from({ length: count }, (_, i) => dests[hash(`${key}:${v.id}:${i}`) % dests.length]);
+    const ordered: typeof picked = [];
+    let here: { lat: number; lng: number } = depot;
+    while (picked.length) {
+      picked.sort((a, b) => roadKm(here, a) - roadKm(here, b));
+      const nextStop = picked.shift()!;
+      ordered.push(nextStop);
+      here = nextStop;
+    }
+    const leave = at(6 + (hv % 3));
+    const open = { windowStart: at(0), windowEnd: at(24) };
+    const { etas } = timeRoute(depot, leave, ordered.map((p, i) => ({ ...p, id: String(i), ...open })));
+    const share = 0.85 / count;
+    let prevDepart = leave;
+    let underway = false;
+    ordered.forEach((place, i) => {
+      const h = hash(`${key}:${v.id}:${i}:w`);
+      const eta = etas[i];
+      const startH = Math.floor((eta.arrive.getTime() - day.getTime()) / H) - (h % 2);
+      const windowStart = at(startH);
+      const windowEnd = at(startH + 2 + (h % 2));
       const [customerAr, customerEn] = CUSTOMERS[h % CUSTOMERS.length];
-      const start = at(s);
-      const end = at(e);
-      const status = statusFor(start, end);
+      const status = eta.depart <= now ? "delivered" : !underway && prevDepart <= now ? "in_progress" : "assigned";
+      if (status === "in_progress") underway = true;
       trips.push({
         id: `t-${key}-${String(++n).padStart(3, "0")}`,
         branchId: v.branchId,
         customerAr,
         customerEn,
-        destinationId: dests[h % dests.length].id,
-        windowStart: start,
-        windowEnd: end,
-        weightKg: Math.round((v.capacityKg * (0.4 + (h % 50) / 100)) / 10) * 10,
+        destinationId: place.id,
+        windowStart,
+        windowEnd,
+        weightKg: Math.round((v.capacityKg * share * (0.6 + (h % 40) / 100)) / 10) * 10,
         vehicleId: v.id,
         driverId: v.driverId,
         status,
-        startedAt: status === "assigned" ? null : new Date(start.getTime() + 20 * 60_000),
-        deliveredAt: status === "delivered" ? new Date(end.getTime() - 25 * 60_000) : null,
+        startedAt: status === "assigned" ? null : prevDepart,
+        deliveredAt: status === "delivered" ? new Date(eta.arrive.getTime() + (SERVICE_MIN - 10) * 60_000) : null,
         podPhoto: status === "delivered",
+        plannedAt: eta.arrive,
       });
+      prevDepart = eta.depart;
     });
   }
 
-  // A few orders nobody has taken yet: the dispatcher's queue.
+  // A few orders that came in after the plan was made: the dispatcher's queue.
+  // Their windows sit a little ahead of now, so there is always time to place them.
+  const nowH = Math.floor((now.getTime() - day.getTime()) / H);
   const branches = ["ruh", "ruh", "ruh", "jed", "jed", "dmm"];
   branches.forEach((b, i) => {
     const h = hash(`${key}:queue:${i}`);
-    const [s, e] = WINDOWS_H[2 + (i % 2)];
+    const startH = Math.min(20, Math.max(9, nowH + 1 + (i % 3)));
     const dests = DESTINATIONS[b];
     const [customerAr, customerEn] = CUSTOMERS[h % CUSTOMERS.length];
     trips.push({
@@ -114,15 +135,16 @@ export function buildDayPlan(vehicles: PlanVehicle[], now: Date): PlannedTrip[] 
       customerAr,
       customerEn,
       destinationId: dests[h % dests.length].id,
-      windowStart: at(s),
-      windowEnd: at(e),
-      weightKg: 800 + (h % 30) * 100,
+      windowStart: at(startH),
+      windowEnd: at(startH + 3),
+      weightKg: 300 + (h % 12) * 100,
       vehicleId: null,
       driverId: null,
       status: "planned",
       startedAt: null,
       deliveredAt: null,
       podPhoto: false,
+      plannedAt: null,
     });
   });
   return trips;

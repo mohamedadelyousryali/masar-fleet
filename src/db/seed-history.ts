@@ -11,7 +11,15 @@
 import type * as s from "./schema";
 import { HISTORY_OUTCOME, closedEventData, type buildSeed } from "./seed-data";
 import { consumptionL100, TYPE_BASELINE_L100 } from "../domain/fuel/anomaly";
-import { riyadhDayKey, riyadhDayStart, WINDOWS_H } from "../domain/dispatch/day-plan";
+import { riyadhDayKey, riyadhDayStart } from "../domain/dispatch/day-plan";
+
+// Typical customer delivery windows in past days (Riyadh time).
+const WINDOWS_H: [number, number][] = [
+  [6, 9],
+  [9, 12],
+  [12, 15],
+  [15, 18],
+];
 import { ALERT_DEFAULTS, SLA_MINUTES } from "../domain/incident/routing";
 import { SERVICES } from "../domain/maintenance/preventive";
 import { DESTINATIONS } from "../simulator/places";
@@ -252,6 +260,7 @@ export function buildHistory(base: Base, now: Date = new Date()) {
           startedAt: new Date(windowStart + between(0, 30) * MIN),
           deliveredAt: failed ? null : new Date(windowEnd + (onTime ? -between(10, 100) : between(10, 120)) * MIN),
           podPhoto: !failed,
+          plannedAt: new Date(windowStart + 60 * MIN),
           ownerUserId: null,
         });
       }

@@ -504,6 +504,9 @@ export const trips = pgTable("trips", {
   startedAt: timestamp("started_at", { withTimezone: true }),
   deliveredAt: timestamp("delivered_at", { withTimezone: true }),
   podPhoto: boolean("pod_photo").notNull().default(false),
+  // Planned arrival at this stop. A vehicle's route for the day is its trips
+  // in this order (null while the trip has no vehicle).
+  plannedAt: timestamp("planned_at", { withTimezone: true }),
   // The dispatcher looking after it (who assigned it, or who it was handed over to).
   ownerUserId: text("owner_user_id").references(() => users.id),
 }, (t) => [index("trips_vehicle_idx").on(t.vehicleId), index("trips_driver_idx").on(t.driverId)]).enableRLS();
