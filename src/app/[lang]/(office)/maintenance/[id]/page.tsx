@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ChevronLeft } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge, workOrderTone } from "@/components/fleet/status-badge";
+import { StatusBadge, severityTone, workOrderTone } from "@/components/fleet/status-badge";
+import { describeAlert } from "@/components/incidents/describe";
 import { WorkOrderControls } from "@/components/maintenance/work-order-controls";
 import { getWorkOrder } from "@/db/queries/ops";
 import { downtimeHours } from "@/domain/maintenance/work-order";
@@ -106,6 +107,29 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
             </dl>
           </CardContent>
         </Card>
+        {wo.alerts.length > 0 && (
+          <Card className="lg:col-start-1">
+            <CardHeader>
+              <CardTitle>{tm.workshopAlerts}</CardTitle>
+              <p className="text-xs text-muted-foreground">{tm.workshopAlertsHint}</p>
+            </CardHeader>
+            <CardContent className="p-0">
+              <ul className="divide-y">
+                {wo.alerts.map((a) => (
+                  <li key={a.id} className="flex items-center gap-3 px-4 py-3 text-sm">
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium">{t.alertType[a.type]}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {describeAlert(a, t, locale).join(" · ")} · {formatDate(a.firedAt, locale)} {formatTime(a.firedAt, locale)}
+                      </span>
+                    </span>
+                    <StatusBadge tone={severityTone[a.severity]}>{t.severity[a.severity]}</StatusBadge>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        )}
         {gate.canAct && !["closed", "cancelled"].includes(wo.status) && (
           <Card className="self-start">
             <CardHeader>
