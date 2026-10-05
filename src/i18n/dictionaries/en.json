@@ -405,6 +405,25 @@
     "systemNotes": {
       "tracker_back": "The tracker is sending again.",
       "wasl_back": "WASL is receiving data again."
+    },
+    "slaAssigned": "Time left: {min} min",
+    "assign": {
+      "assignToMe": "Assign to me",
+      "assign": "Assign",
+      "who": "Who takes it?",
+      "me": "Me",
+      "ownTeam": "{role} · this incident's team",
+      "hasIt": "has it now",
+      "fresh": "They get a notification and a fresh time limit of {min} min.",
+      "confirm": "Assign",
+      "cancel": "Cancel",
+      "done": "Assigned",
+      "taken": "{name} just took it.",
+      "closed": "This incident is already closed.",
+      "notAllowed": "Only the assignee, the Operations Manager or the Admin can reassign this incident.",
+      "notAssignable": "This person can't take incidents.",
+      "onlyThem": "Only the assignee, the Operations Manager or the Admin can reassign it.",
+      "nobody": "Nobody yet"
     }
   },
   "events": {
@@ -431,7 +450,11 @@
       "document_renewed": "{actor} renewed the {doc}"
     },
     "assigned": "{actor} assigned it",
-    "escalatedTo": "Escalated to the {role}: no one picked it up in time"
+    "escalatedTo": "Escalated to the {role}: no one picked it up in time",
+    "tookIt": "{actor} took it",
+    "tookOver": "{actor} took it over from {from}",
+    "assignedTo": "{actor} assigned it to {to}",
+    "reassigned": "{actor} reassigned it from {from} to {to}"
   },
   "fuel": {
     "title": "Fuel",
@@ -704,5 +727,10 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "returnHint": "Sign in to continue to the page you opened."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "Nothing new.",
+    "assigned": "{actor} assigned you INC-{number}: {type}"
   }
 }

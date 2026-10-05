@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { useAction } from "@/lib/use-action";
 
 type Labels = {
-  acknowledge: string;
   resolve: string;
   dismiss: string;
   resolutionPlaceholder: string;
@@ -20,8 +19,9 @@ type Labels = {
 };
 
 // Only the buttons the lifecycle allows are shown; the server checks again.
-// Open → take it; open or assigned → close as a quick fix (note required) or
-// as nothing needed (reason required). Hand-off happens from the linked work.
+// Open or assigned → close as a quick fix (note required) or as nothing
+// needed (reason required). Hand-off happens from the linked work. Taking it
+// and assigning it are in assign-incident.tsx.
 export function IncidentActions({ id, status, labels }: { id: string; status: IncidentStatus; labels: Labels }) {
   const { pending, run: act } = useAction();
   const [text, setText] = useState("");
@@ -33,11 +33,6 @@ export function IncidentActions({ id, status, labels }: { id: string; status: In
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
-        {status === "open" && (
-          <Button disabled={pending} onClick={() => run(() => incidentAction(id, { op: "take" }))}>
-            {labels.acknowledge}
-          </Button>
-        )}
         <Button variant="outline" disabled={pending} onClick={() => setMode(mode === "resolve" ? null : "resolve")}>
           {labels.resolve}
         </Button>
