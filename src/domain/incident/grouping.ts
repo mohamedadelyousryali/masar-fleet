@@ -11,7 +11,7 @@ const RELATED: AlertType[][] = [
   ["fuel_anomaly", "fault_code", "driver_issue"],
   // A silent tracker is also why WASL stops receiving data: one root cause.
   ["tracker_offline", "wasl_not_transmitting"],
-  // An SOS right after a hard impact is the same emergency.
+  // A hard impact and an SOS from the same truck are the same emergency.
   ["sos", "hard_impact"],
 ];
 

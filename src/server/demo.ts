@@ -11,6 +11,7 @@ import { raiseAlert } from "./incidents";
 import { getWaslOutages, setWaslOutages } from "@/db/queries/compliance";
 import { runEngine } from "./engine";
 import { ensureCredentials } from "./bootstrap";
+import { startSafetyCheck } from "./sos";
 
 // ---------- the hero scenario (Discovery.md §4, diagram D4) ----------
 //
@@ -202,6 +203,30 @@ export async function cutWaslSignal(now = new Date()) {
 export async function restoreWaslSignal(now = new Date()) {
   await setWaslOutages({});
   await runEngine(now, true);
+}
+
+// ---------- hard impact (Flow 5) ----------
+// There's no real G-sensor feed (Tech backlog 12), so this plays the
+// tracker's "hard impact" event on the hero driver's truck (the first driver
+// on the driver app's demo sign-in). Their phone asks "Are you OK?"; with no
+// answer in 60 s it becomes a critical incident.
+
+export async function simulateHardImpact(now = new Date()) {
+  const hero = await findHeroVehicle();
+  let pick = hero?.vehicle.status === "active" ? hero : null;
+  if (!pick) {
+    [pick] = await db
+      .select({ vehicle: s.vehicles, driver: s.drivers })
+      .from(s.vehicles)
+      .innerJoin(s.driverAssignments, and(eq(s.driverAssignments.vehicleId, s.vehicles.id), isNull(s.driverAssignments.endedAt)))
+      .innerJoin(s.drivers, eq(s.drivers.id, s.driverAssignments.driverId))
+      .where(eq(s.vehicles.status, "active"))
+      .orderBy(asc(s.vehicles.id))
+      .limit(1);
+  }
+  if (!pick) return null;
+  await startSafetyCheck({ driverId: pick.driver.id, trigger: "hard_impact", at: now });
+  return { driver: pick.driver, vehicle: pick.vehicle };
 }
 
 // ---------- reset ----------

@@ -8,3 +8,14 @@ import "server-only";
 export async function sendPinResetSms(to: string, code: string) {
   if (process.env.NODE_ENV !== "production") console.info(`[sms] PIN reset code for ${to}: ${code}`);
 }
+
+// Incoming SMS (only the driver's offline SOS). A real gateway would POST it
+// to app/api/sms/inbound; in the demo that route is called by hand, and the
+// message is logged so the path can be followed end to end.
+export function logInboundSms(from: string, summary: string) {
+  if (process.env.NODE_ENV !== "production") console.info(`[sms] inbound from ${from}: ${summary}`);
+}
+
+// The office number the driver app texts when the phone has no internet.
+// Made-up in the demo; a real company sets its gateway number here.
+export const OFFICE_SOS_NUMBER = process.env.OFFICE_SOS_NUMBER || "+966110000000";
