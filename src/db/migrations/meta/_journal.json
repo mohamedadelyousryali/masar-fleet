@@ -43,6 +43,13 @@
       "when": 1791168799075,
       "tag": "0005_incident_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1791170531589,
+      "tag": "0006_assign_notifications",
+      "breakpoints": true
     }
   ]
 }
