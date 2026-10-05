@@ -251,9 +251,17 @@ export const incidents = pgTable("incidents", {
   closeReason: closeReasonEnum("close_reason"), // required when closeKind = no_action
   closeNote: text("close_note"), // required for a quick fix; the system note for auto_cleared
   slaMinutes: integer("sla_minutes").notNull(),
+  // When the assignee first acted on the current assignment. Until then the
+  // time limit keeps running (domain/incident/escalation.ts); taking it
+  // yourself counts as acting.
+  actedAt: timestamp("acted_at", { withTimezone: true }),
   // Steps climbed on the escalation ladder: 0 = with its team / assignee,
-  // 1 = Ops Manager notified, 2 = Admin notified.
-  escalationLevel: integer("escalation_level").notNull().default(0),  // Part of the scripted hero scenario (demo controls) vs. fired by the rules engine.
+  // 1 = Ops Manager notified, 2 = Admin notified (and reminded every limit).
+  escalationLevel: integer("escalation_level").notNull().default(0),
+  // When the current escalation step (or the last Admin reminder) started:
+  // the next time limit counts from here. Null = still on the first step.
+  escalatedAt: timestamp("escalated_at", { withTimezone: true }),
+  // Part of the scripted hero scenario (demo controls) vs. fired by the rules engine.
   scripted: boolean("scripted").notNull().default(false),
 }, (t) => [index("incidents_vehicle_idx").on(t.vehicleId)]).enableRLS();
 
@@ -262,7 +270,8 @@ export const incidentEvents = pgTable("incident_events", {
   id: text("id").primaryKey(),
   incidentId: text("incident_id").notNull().references(() => incidents.id),
   at: timestamp("at", { withTimezone: true }).notNull(),
-  // opened | alert_attached | assigned | escalated | closed | action | note
+  // opened | alert_attached | assigned | escalated | escalation_reminder |
+  // closed | action | note
   // (older rows may also hold "acknowledged" and "status")
   kind: text("kind").notNull(),
   actorUserId: text("actor_user_id"),
