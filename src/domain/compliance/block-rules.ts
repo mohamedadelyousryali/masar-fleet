@@ -4,6 +4,7 @@
 // reason a dispatcher sees is exactly the reason the server refused.
 import type { DocumentType, VehicleStatus } from "@/db/schema";
 import type { WaslLink } from "@/integrations/wasl";
+import { blocksNewTrips } from "../incident/silence";
 import { CRITICAL_VEHICLE_DOCS, daysUntil } from "./expiry";
 
 // A driver can't legally drive a commercial trip without these.
@@ -30,7 +31,8 @@ export function vehicleBlockReasons(docs: Doc[], wasl: WaslLink | null, today: D
     docType: d.type,
     daysAgo: -daysUntil(d.expiresAt, today),
   }));
-  if (wasl?.status === "not_transmitting") reasons.push({ kind: "wasl_not_transmitting", silentMinutes: wasl.silentMinutes });
+  // 15 min of silence opens an incident; only 2 h blocks new trips (silence.ts).
+  if (wasl && blocksNewTrips(wasl.silentMinutes)) reasons.push({ kind: "wasl_not_transmitting", silentMinutes: wasl.silentMinutes });
   return reasons;
 }
 
