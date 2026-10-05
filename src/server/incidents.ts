@@ -1,10 +1,10 @@
 import "server-only";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, notInArray } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { decideGrouping } from "@/domain/incident/grouping";
 import { ACTIVE_STATUSES, canTransition, validOutcome, type CloseOutcome } from "@/domain/incident/lifecycle";
-import { ALERT_DEFAULTS, SLA_MINUTES, maxSeverity } from "@/domain/incident/routing";
+import { SLA_MINUTES, maxSeverity, routeAlert, type AlertContext } from "@/domain/incident/routing";
 
 export const newId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
 
@@ -28,32 +28,47 @@ export async function addEvent(
   });
 }
 
-// An alert fires → store it → group it (D13) → maybe open a new incident.
-// Returns the incident it ended up in (or null if suppressed).
+// The open work order of a vehicle that is in the workshop, if any.
+async function workshopOrderOf(vehicle: s.Vehicle | undefined) {
+  if (vehicle?.status !== "in_maintenance") return null;
+  const [wo] = await db
+    .select({ id: s.workOrders.id })
+    .from(s.workOrders)
+    .where(and(eq(s.workOrders.vehicleId, vehicle.id), notInArray(s.workOrders.status, ["closed", "cancelled"])))
+    .orderBy(desc(s.workOrders.createdAt))
+    .limit(1);
+  return wo?.id ?? null;
+}
+
+export type RaisedAlert = { alertId: string; incidentId: string | null; workOrderId: string | null };
+
+// An alert fires → route it (severity + team, routing.ts) → store it →
+// group it (D13): it joins an open related incident, goes on the vehicle's
+// work order when the vehicle is in the workshop, or opens a new incident.
 export async function raiseAlert(input: {
   type: s.AlertType;
   vehicleId: string;
   data?: Record<string, unknown>;
-  severity?: s.Severity;
+  // What's known when it fires: critical fault code, on a trip, report category.
+  context?: AlertContext;
+  severity?: s.Severity; // the scripted demo may force one
   at?: Date;
   scripted?: boolean;
-}) {
+}): Promise<RaisedAlert> {
   const at = input.at ?? new Date();
-  const severity = input.severity ?? ALERT_DEFAULTS[input.type].severity;
+  const route = routeAlert(input.type, input.context);
+  const severity = input.severity ?? route.severity;
   const [vehicle] = await db.select().from(s.vehicles).where(eq(s.vehicles.id, input.vehicleId));
   const open = await db
     .select()
     .from(s.incidents)
     .where(and(eq(s.incidents.vehicleId, input.vehicleId), inArray(s.incidents.status, ACTIVE_STATUSES)));
 
-  const decision = decideGrouping(
-    { vehicleId: input.vehicleId, type: input.type, firedAt: at },
-    open,
-    vehicle?.status === "in_maintenance"
-  );
+  const decision = decideGrouping({ vehicleId: input.vehicleId, type: input.type, firedAt: at }, open, await workshopOrderOf(vehicle));
 
   const alertId = newId("al");
   let incidentId: string | null = null;
+  const workOrderId = decision.kind === "work_order" ? decision.workOrderId : null;
 
   if (decision.kind === "attach") {
     incidentId = decision.incidentId;
@@ -70,12 +85,14 @@ export async function raiseAlert(input: {
       primaryType: input.type,
       severity,
       status: "open",
-      ownerRole: ALERT_DEFAULTS[input.type].owner,
+      ownerRole: route.owner,
       openedAt: at,
       slaMinutes: SLA_MINUTES[severity],
       scripted: input.scripted ?? false,
     });
-    await addEvent(incidentId, "opened", { type: input.type }, {}, at);
+    // Who hears about it: the team's queue, plus any team told at the same
+    // moment (SOS: Ops Manager + Dispatcher). Notifications read this.
+    await addEvent(incidentId, "opened", { type: input.type, team: route.owner, alsoNotify: route.alsoNotify }, {}, at);
   }
 
   await db.insert(s.alerts).values({
@@ -86,9 +103,10 @@ export async function raiseAlert(input: {
     data: input.data ?? {},
     firedAt: at,
     incidentId,
+    workOrderId,
   });
   if (incidentId) await addEvent(incidentId, "alert_attached", { alertId, type: input.type, ...(input.data ?? {}) }, {}, at);
-  return incidentId;
+  return { alertId, incidentId, workOrderId };
 }
 
 async function load(incidentId: string) {

@@ -1,21 +1,44 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Camera, Car, CircleCheck, CircleDot, Fuel, HelpCircle, Mic, OctagonAlert, Phone, ThumbsDown, ThumbsUp, Wrench, type LucideIcon } from "lucide-react";
+import {
+  Camera,
+  Car,
+  CircleCheck,
+  CircleDot,
+  Fuel,
+  HeartPulse,
+  HelpCircle,
+  Mic,
+  OctagonAlert,
+  Package,
+  Phone,
+  Siren,
+  ThumbsDown,
+  ThumbsUp,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 import { driverReportAction } from "@/server/actions";
 import type { IssueCategory } from "@/db/schema";
 import type { DriverDictionary } from "@/i18n/driver-dictionary";
 import { cn } from "@/lib/utils";
 import { useAction } from "@/lib/use-action";
 
+// The category decides who gets it (domain/incident/routing.ts): the truck
+// → Maintenance, the delivery → Dispatcher, police / medical → Ops Manager.
 const CATEGORIES: { key: IssueCategory; icon: LucideIcon }[] = [
   { key: "tire", icon: CircleDot },
   { key: "engine", icon: Wrench },
   { key: "brakes", icon: OctagonAlert },
   { key: "fuel_system", icon: Fuel },
+  { key: "delivery", icon: Package },
+  { key: "police", icon: Siren },
+  { key: "medical", icon: HeartPulse },
   { key: "accident", icon: Car },
   { key: "other", icon: HelpCircle },
 ];
+const URGENT: IssueCategory[] = ["police", "medical", "accident"];
 
 type Step = "category" | "safety" | "details" | "continue" | "sent";
 
@@ -85,7 +108,7 @@ export function ReportFlow({ t, startWith }: { t: DriverDictionary; startWith?: 
               onClick={() => pick(key)}
               className={cn(
                 "flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-2 text-lg font-medium",
-                key === "accident" ? "border-status-danger/40 text-status-danger" : "hover:border-primary"
+                URGENT.includes(key) ? "border-status-danger/40 text-status-danger" : "hover:border-primary"
               )}
             >
               <Icon className="size-12" />
