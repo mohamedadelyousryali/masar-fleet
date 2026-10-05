@@ -13,7 +13,9 @@ import {
 import { IncidentActions } from "@/components/incidents/incident-actions";
 import { describeAlert, describeClose, describeEvent } from "@/components/incidents/describe";
 import { getIncident } from "@/db/queries/ops";
-import { isActive, minutesToResolve } from "@/domain/incident/lifecycle";
+import { isActive, limitStartsAt, minutesToResolve } from "@/domain/incident/lifecycle";
+import { assignCandidates, canReassign, canTakeIt } from "@/domain/incident/assign";
+import { AssignIncident } from "@/components/incidents/assign-incident";
 import { renderTemplate, type TemplateKey } from "@/domain/messages/templates";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";
@@ -48,7 +50,19 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
   // WASL incidents link straight to the fix (the compliance WASL list).
   const isCompliance = inc.alerts.some((a) => a.type === "wasl_not_transmitting");
   const mttr = minutesToResolve(i.openedAt, i.closedAt);
-  const slaLeft = Math.round((i.openedAt.getTime() + i.slaMinutes * 60_000 - requestNow()) / 60_000);
+  // The time limit restarts at each assignment; the incident's age doesn't.
+  const slaLeft = Math.round((limitStartsAt(i).getTime() + i.slaMinutes * 60_000 - requestNow()) / 60_000);
+  // Flow 4: who may assign, and to whom (own team first, never Finance).
+  const me = user ? { id: user.id, role: user.role } : null;
+  const assignGroups = assignCandidates(inc.users, i.ownerRole, locale).map((g) => ({
+    role: g.role,
+    label: g.role === i.ownerRole ? fill(ti.assign.ownTeam, { role: t.roles[g.role] }) : t.roles[g.role],
+    people: g.people.map((p) => ({ id: p.id, name: name(p) })),
+  }));
+  const person = (id: string) => {
+    const u = inc.users.find((x) => x.id === id);
+    return u ? name(u) : undefined;
+  };
 
   return (
     <>
@@ -70,11 +84,17 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
               {fill(ti.ownedBy, { role: t.roles[i.ownerRole] })}
               {i.ownerRole === user?.role && ` ${ti.you}`} · {formatAgo(i.openedAt, locale)}
             </span>
-            {assignee && (
-              <span className="text-muted-foreground">
+            {assignee ? (
+              <span className="text-muted-foreground" data-testid="assignee">
                 · {ti.assignee}: <span className="text-foreground">{name(assignee)}</span>
                 {assignee.id === user?.id && ` ${ti.you}`}
               </span>
+            ) : (
+              active && (
+                <span className="text-muted-foreground" data-testid="assignee">
+                  · {ti.assignee}: {ti.assign.nobody}
+                </span>
+              )
             )}
           </div>
           {i.status === "closed" && <p className="mt-2 text-sm text-muted-foreground">{describeClose(i, t)}</p>}
@@ -127,7 +147,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                         e.kind === "opened" ? "bg-status-warn" : e.kind === "closed" || (e.kind === "status" && e.data.to === "resolved") ? "bg-status-ok" : "bg-primary"
                       )}
                     />
-                    <p className="text-sm">{describeEvent(e, actorName(e), t, locale)}</p>
+                    <p className="text-sm">{describeEvent(e, actorName(e), t, locale, person)}</p>
                     <time className="text-xs text-muted-foreground">{formatTime(e.at, locale)}</time>
                   </li>
                 ))}
@@ -143,10 +163,22 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
               <CardTitle>{ti.actions}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
-              {active && i.status === "open" && (
+              {active && (
                 <p className={cn("text-xs", slaLeft < 0 ? "text-status-danger" : "text-muted-foreground")}>
-                  {slaLeft < 0 ? ti.slaBreached : fill(ti.sla, { min: n(Math.max(slaLeft, 0)) })}
+                  {slaLeft < 0 ? ti.slaBreached : fill(i.status === "open" ? ti.sla : ti.slaAssigned, { min: n(Math.max(slaLeft, 0)) })}
                 </p>
+              )}
+              {active && me && gate.canAct && (
+                <AssignIncident
+                  id={i.id}
+                  meId={me.id}
+                  assigneeUserId={i.assigneeUserId}
+                  canTake={canTakeIt(me, i)}
+                  canReassign={canReassign(me, i)}
+                  groups={assignGroups}
+                  locale={locale}
+                  labels={{ ...ti.assign, fresh: fill(ti.assign.fresh, { min: n(i.slaMinutes) }) }}
+                />
               )}
               {user && i.ownerRole !== user.role && active && (
                 <p className="rounded-md bg-muted px-2 py-1.5 text-xs text-muted-foreground">{fill(ti.notOwner, { role: t.roles[i.ownerRole] })}</p>
@@ -185,7 +217,6 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                 id={i.id}
                 status={i.status}
                 labels={{
-                  acknowledge: ti.acknowledge,
                   resolve: ti.resolve,
                   dismiss: ti.dismiss,
                   reasonLabel: ti.reasonLabel,

@@ -2,10 +2,11 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import type { TemplateKey } from "@/domain/messages/templates";
+import { isAssignable, mayAssign } from "@/domain/incident/assign";
 import { requireDriver, requireUser } from "@/lib/session";
 import { requireAccess } from "@/lib/auth/guard";
 import { canSeeDocument, canView, type Module } from "@/lib/auth/permissions";
@@ -33,21 +34,70 @@ const refresh = () => revalidatePath("/[lang]", "layout");
 
 // ---------- incidents ----------
 
-// Take it, or close it as a quick fix (note) or as nothing needed (reason).
+// Close it as a quick fix (note) or as nothing needed (reason).
 // Who may close (assignee or someone above) comes with the handle flow.
 export async function incidentAction(
   incidentId: string,
-  input: { op: "take" } | { op: "quick_fix"; note: string } | { op: "no_action"; reason: s.CloseReason; note?: string }
+  input: { op: "quick_fix"; note: string } | { op: "no_action"; reason: s.CloseReason; note?: string }
 ) {
   const user = await requireAccess("incidents");
   const actor = { userId: user.id };
-  if (input.op === "take") await assignIncident(incidentId, user.id, actor);
-  else {
-    // A person closing an incident nobody took becomes its assignee first.
-    await takeIfOpen(incidentId, actor);
-    await closeIncident(incidentId, input.op === "quick_fix" ? { kind: "quick_fix", note: input.note } : { kind: "no_action", reason: input.reason, note: input.note }, actor);
-  }
+  // A person closing an incident nobody took becomes its assignee first.
+  await takeIfOpen(incidentId, actor);
+  await closeIncident(incidentId, input.op === "quick_fix" ? { kind: "quick_fix", note: input.note } : { kind: "no_action", reason: input.reason, note: input.note }, actor);
   refresh();
+}
+
+export type AssignActionResult =
+  | { ok: true }
+  | { ok: false; code: "taken"; nameAr: string; nameEn: string }
+  | { ok: false; code: "closed" | "not_allowed" | "not_assignable" };
+
+// Flow 4: "Assign to me" or "Assign → a person by name". `expectedAssignee`
+// is who the page showed on it (null = nobody): if that changed meanwhile,
+// nothing is written and the caller learns who has it now.
+export async function assignIncidentAction(
+  incidentId: string,
+  toUserId: string,
+  expectedAssignee: string | null
+): Promise<AssignActionResult> {
+  const user = await requireAccess("incidents");
+  const [[inc], [target]] = await Promise.all([
+    db.select().from(s.incidents).where(eq(s.incidents.id, incidentId)),
+    db.select().from(s.users).where(eq(s.users.id, toUserId)),
+  ]);
+  if (!inc) return { ok: false, code: "closed" };
+  const res = await (async (): Promise<AssignActionResult> => {
+    // Someone else got there first: say who, before anything else.
+    if (inc.status !== "closed" && inc.assigneeUserId !== expectedAssignee && inc.assigneeUserId !== toUserId) {
+      return taken(inc.assigneeUserId);
+    }
+    if (inc.status === "closed") return { ok: false, code: "closed" };
+    if (!mayAssign(user, inc, toUserId)) return { ok: false, code: "not_allowed" };
+    if (!target || !isAssignable(target)) return { ok: false, code: "not_assignable" };
+    const r = await assignIncident(incidentId, toUserId, { userId: user.id }, { assigneeUserId: expectedAssignee });
+    if (r.ok) return { ok: true };
+    return r.code === "taken" ? taken(r.assigneeUserId) : { ok: false, code: r.code };
+  })();
+  refresh();
+  return res;
+}
+
+async function taken(userId: string | null): Promise<AssignActionResult> {
+  const [u] = userId ? await db.select().from(s.users).where(eq(s.users.id, userId)) : [];
+  return { ok: false, code: "taken", nameAr: u?.nameAr ?? "", nameEn: u?.nameEn ?? "" };
+}
+
+// Opening a notification marks it read and goes to what it's about.
+export async function openNotificationAction(id: string, locale: string) {
+  const user = await requireUser();
+  const [n] = await db
+    .update(s.notifications)
+    .set({ readAt: new Date() })
+    .where(and(eq(s.notifications.id, id), eq(s.notifications.userId, user.id)))
+    .returning();
+  refresh();
+  redirect(n?.incidentId ? `/${locale}/incidents/${n.incidentId}` : `/${locale}/incidents`);
 }
 
 export async function addIncidentNote(incidentId: string, note: string) {
