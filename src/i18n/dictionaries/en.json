@@ -1006,7 +1006,9 @@
     "send_fuel_receipt": "Send fuel receipt",
     "take_break": "Take a break",
     "shipment_changed": "Shipment changed",
-    "shipment_cancelled": "Shipment cancelled"
+    "shipment_cancelled": "Shipment cancelled",
+    "fuel_question": "Fuel question",
+    "fuel_behavior_warning": "Fuel warning"
   },
   "demo": {
     "title": "Demo controls",

@@ -1006,7 +1006,9 @@
     "send_fuel_receipt": "أرسل إيصال الوقود",
     "take_break": "خذ استراحة",
     "shipment_changed": "تغيّرت الشحنة",
-    "shipment_cancelled": "أُلغيت الشحنة"
+    "shipment_cancelled": "أُلغيت الشحنة",
+    "fuel_question": "سؤال عن الوقود",
+    "fuel_behavior_warning": "تنبيه وقود"
   },
   "demo": {
     "title": "أدوات العرض",

@@ -19,7 +19,10 @@ import { markRead } from "./notifications";
 import {
   acknowledgeMessage,
   createWorkOrder,
+  askDriverAboutFuel,
+  confirmFuelWorkOrder,
   decideFuel,
+  recordFuelAnswer,
   moveWorkOrder,
   renewDocument,
   reportIssue,
@@ -148,8 +151,28 @@ export async function addIncidentNote(incidentId: string, note: string) {
 
 export async function fuelVerdictAction(incidentId: string, verdict: s.FuelVerdict, note: string) {
   const user = await requireAccess("fuel");
-  await decideFuel(incidentId, verdict, note, { userId: user.id });
+  const r = await decideFuel(incidentId, verdict, note, { userId: user.id });
   refresh();
+  return r;
+}
+
+export async function askDriverFuelAction(incidentId: string) {
+  const user = await requireAccess("fuel");
+  await askDriverAboutFuel(incidentId, { userId: user.id });
+  refresh();
+}
+
+export async function fuelAnswerAction(incidentId: string, answer: string) {
+  const user = await requireAccess("fuel");
+  await recordFuelAnswer(incidentId, answer, { userId: user.id });
+  refresh();
+}
+
+export async function confirmFuelWorkOrderAction(incidentId: string) {
+  const user = await requireAccess("fuel");
+  const id = await confirmFuelWorkOrder(incidentId, { userId: user.id });
+  refresh();
+  return id;
 }
 
 // ---------- maintenance ----------
