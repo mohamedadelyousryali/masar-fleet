@@ -856,7 +856,7 @@
       "step2": "2. Upload your file",
       "choose": "Choose a CSV file",
       "empty": "The file has no rows under the header.",
-      "read": "{n} rows read from {file}",
+      "read": "{n, plural, one {# row} other {# rows}} read from {file}",
       "step3": "3. Match columns",
       "notInFile": "— not in the file —",
       "required": "required",
@@ -908,18 +908,18 @@
       "dropTitle": "Drop a CSV file here, or click to browse",
       "dropHint": "One row per shipment, with a header row.",
       "replace": "Replace",
-      "allMatched": "All {n} columns matched",
+      "allMatched": "{n, plural, one {The column matched} other {All # columns matched}}",
       "show": "Show",
       "hide": "Hide",
       "needMatch": "Match these columns",
-      "ready": "{n} rows ready",
+      "ready": "{n, plural, one {# row ready} other {# rows ready}}",
       "problemsTitle": "Rows with problems",
       "problem": "Problem",
-      "stillProblems": "{n} rows still have problems and won't be imported",
+      "stillProblems": "{n, plural, one {# row still has problems and won't be imported} other {# rows still have problems and won't be imported}}",
       "fixNow": "Fix them now",
       "downloadCsv": "Download as CSV",
       "pendingFrom": "Rows from {file} that weren't imported",
-      "rows": "{n} rows"
+      "rows": "{n, plural, one {# row} other {# rows}}"
     },
     "inline": {
       "edit": "Click to edit",
@@ -966,10 +966,10 @@
     "choose": "Choose",
     "whySuggested": "Why this vehicle",
     "pending": {
-      "notice": "{n} rows from the last import weren't imported",
+      "notice": "{n, plural, one {# row from the last import wasn't imported} other {# rows from the last import weren't imported}}",
       "fix": "Fix them",
       "del": "Delete rows",
-      "confirm": "Delete these {n} rows? They won't be imported.",
+      "confirm": "{n, plural, one {Delete this row? It won't be imported.} other {Delete these # rows? They won't be imported.}}",
       "cancel": "Keep them"
     }
   },
