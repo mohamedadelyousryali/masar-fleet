@@ -51,14 +51,28 @@ export function ShipmentForm({
   const [error, setError] = useState<keyof T["form"]["errors"] | null>(null);
   const [ok, setOk] = useState<string | null>(null);
   const { pending, run } = useAction();
-  const set = (k: keyof ShipmentFormValues) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    setOk(null);
-    const value = e.target.value;
-    // A new branch has other places: start again from its depot.
-    setV((x) => (k === "branchId" ? { ...x, branchId: value, pickupId: "", destinationId: "" } : { ...x, [k]: value }));
+  const set =
+    (k: keyof ShipmentFormValues) =>
+    (
+      e: React.ChangeEvent<
+        HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+      >,
+    ) => {
+      setOk(null);
+      const value = e.target.value;
+      // A new branch has other places: start again from its depot.
+      setV((x) =>
+        k === "branchId"
+          ? { ...x, branchId: value, pickupId: "", destinationId: "" }
+          : { ...x, [k]: value },
+      );
+    };
+  const branchPlaces = places[v.branchId] ?? {
+    depot: { id: "", name: "" },
+    destinations: [],
   };
-  const branchPlaces = places[v.branchId] ?? { depot: { id: "", name: "" }, destinations: [] };
-  const err = (codes: (keyof T["form"]["errors"])[]) => (error && codes.includes(error) ? tf.errors[error] : null);
+  const err = (codes: (keyof T["form"]["errors"])[]) =>
+    error && codes.includes(error) ? tf.errors[error] : null;
 
   return (
     <form
@@ -69,8 +83,12 @@ export function ShipmentForm({
         const form = new FormData();
         for (const [k, val] of Object.entries(v)) form.set(k, val);
         run(async () => {
-          const r = mode === "create" ? await createShipmentAction(form) : await editShipmentAction(shipmentId!, form);
-          if (!r.ok) return setError(r.code === "has_vehicle" ? "not_open" : r.code);
+          const r =
+            mode === "create"
+              ? await createShipmentAction(form)
+              : await editShipmentAction(shipmentId!, form);
+          if (!r.ok)
+            return setError(r.code === "has_vehicle" ? "not_open" : r.code);
           setError(null);
           if (mode === "create") router.push(`/${locale}/shipments/${r.id}`);
           else setOk(t.detail.saved);
@@ -81,13 +99,33 @@ export function ShipmentForm({
         {mode === "create" && (
           <>
             <Field label={tf.customer} error={err(["customer"])}>
-              <input value={v.customer} onChange={set("customer")} aria-invalid={error === "customer"} className={inputClass} autoComplete="off" />
+              <input
+                value={v.customer}
+                onChange={set("customer")}
+                aria-invalid={error === "customer"}
+                className={inputClass}
+                autoComplete="off"
+              />
             </Field>
-            <Field label={tf.customerRef} hint={tf.customerRefHint} error={err(["duplicate_ref"])}>
-              <input value={v.customerRef} onChange={set("customerRef")} dir="ltr" className={`${inputClass} text-start`} autoComplete="off" />
+            <Field
+              label={tf.customerRef}
+              hint={tf.customerRefHint}
+              error={err(["duplicate_ref"])}
+            >
+              <input
+                value={v.customerRef}
+                onChange={set("customerRef")}
+                dir="ltr"
+                className={`${inputClass} text-start`}
+                autoComplete="off"
+              />
             </Field>
             <Field label={tf.branch}>
-              <select value={v.branchId} onChange={set("branchId")} className={`${inputClass} px-2`}>
+              <select
+                value={v.branchId}
+                onChange={set("branchId")}
+                className={`${inputClass} px-2`}
+              >
                 {branches.map((b) => (
                   <option key={b.value} value={b.value}>
                     {b.label}
@@ -96,8 +134,14 @@ export function ShipmentForm({
               </select>
             </Field>
             <Field label={tf.pickup}>
-              <select value={v.pickupId} onChange={set("pickupId")} className={`${inputClass} px-2`}>
-                <option value="">{tf.depot.replace("{name}", branchPlaces.depot.name)}</option>
+              <select
+                value={v.pickupId}
+                onChange={set("pickupId")}
+                className={`${inputClass} px-2`}
+              >
+                <option value="">
+                  {tf.depot.replace("{name}", branchPlaces.depot.name)}
+                </option>
                 {branchPlaces.destinations.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -108,7 +152,12 @@ export function ShipmentForm({
           </>
         )}
         <Field label={tf.destination} error={err(["place"])}>
-          <select value={v.destinationId} onChange={set("destinationId")} aria-invalid={error === "place"} className={`${inputClass} px-2`}>
+          <select
+            value={v.destinationId}
+            onChange={set("destinationId")}
+            aria-invalid={error === "place"}
+            className={`${inputClass} px-2`}
+          >
             <option value="">—</option>
             {branchPlaces.destinations.map((p) => (
               <option key={p.id} value={p.id}>
@@ -118,27 +167,71 @@ export function ShipmentForm({
           </select>
         </Field>
         <Field label={tf.addressNote}>
-          <input value={v.addressNote} onChange={set("addressNote")} className={inputClass} autoComplete="off" />
+          <input
+            value={v.addressNote}
+            onChange={set("addressNote")}
+            className={inputClass}
+            autoComplete="off"
+          />
         </Field>
         <div className="grid grid-cols-3 gap-2 sm:col-span-2">
           <Field label={tf.day} error={err(["window"])}>
-            <input type="date" value={v.day} onChange={set("day")} disabled={mode === "edit"} dir="ltr" className={inputClass} />
+            <input
+              type="date"
+              value={v.day}
+              onChange={set("day")}
+              disabled={mode === "edit"}
+              dir="ltr"
+              className={inputClass}
+            />
           </Field>
           <Field label={tf.from}>
-            <input type="time" value={v.from} onChange={set("from")} aria-invalid={error === "window"} dir="ltr" className={inputClass} />
+            <input
+              type="time"
+              value={v.from}
+              onChange={set("from")}
+              aria-invalid={error === "window"}
+              dir="ltr"
+              className={inputClass}
+            />
           </Field>
           <Field label={tf.to}>
-            <input type="time" value={v.to} onChange={set("to")} aria-invalid={error === "window"} dir="ltr" className={inputClass} />
+            <input
+              type="time"
+              value={v.to}
+              onChange={set("to")}
+              aria-invalid={error === "window"}
+              dir="ltr"
+              className={inputClass}
+            />
           </Field>
         </div>
         <Field label={tf.weight} error={err(["weight"])}>
-          <input type="number" min={1} value={v.weightKg} onChange={set("weightKg")} aria-invalid={error === "weight"} dir="ltr" className={inputClass} />
+          <input
+            type="number"
+            min={1}
+            value={v.weightKg}
+            onChange={set("weightKg")}
+            aria-invalid={error === "weight"}
+            dir="ltr"
+            className={inputClass}
+          />
         </Field>
         <Field label={tf.cargo}>
-          <input value={v.cargo} onChange={set("cargo")} className={inputClass} autoComplete="off" />
+          <input
+            value={v.cargo}
+            onChange={set("cargo")}
+            className={inputClass}
+            autoComplete="off"
+          />
         </Field>
         <Field label={tf.recipientName}>
-          <input value={v.recipientName} onChange={set("recipientName")} className={inputClass} autoComplete="off" />
+          <input
+            value={v.recipientName}
+            onChange={set("recipientName")}
+            className={inputClass}
+            autoComplete="off"
+          />
         </Field>
         <Field label={tf.recipientPhone} error={err(["phone"])}>
           <input
@@ -156,9 +249,14 @@ export function ShipmentForm({
         <Button type="submit" disabled={pending}>
           {mode === "create" ? tf.create : t.detail.save}
         </Button>
-        <FormStatus ok={ok} error={error === "not_open" ? tf.errors.not_open : null} />
+        <FormStatus
+          ok={ok}
+          error={error === "not_open" ? tf.errors.not_open : null}
+        />
       </div>
-      {mode === "edit" && <p className="text-xs text-muted-foreground">{t.detail.editHint}</p>}
+      {mode === "edit" && (
+        <p className="text-xs text-muted-foreground">{t.detail.editHint}</p>
+      )}
     </form>
   );
 }

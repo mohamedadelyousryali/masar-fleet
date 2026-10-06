@@ -22,11 +22,21 @@ export function InlineCell({
 }: {
   id: string;
   field: "window" | "weight" | "ref";
-  value: { from?: string; to?: string; weightKg?: number; customerRef?: string };
+  value: {
+    from?: string;
+    to?: string;
+    weightKg?: number;
+    customerRef?: string;
+  };
   label: React.ReactNode;
   t: T;
 }) {
-  const initial = { from: value.from ?? "", to: value.to ?? "", weight: String(value.weightKg ?? ""), ref: value.customerRef ?? "" };
+  const initial = {
+    from: value.from ?? "",
+    to: value.to ?? "",
+    weight: String(value.weightKg ?? ""),
+    ref: value.customerRef ?? "",
+  };
   const [editing, setEditing] = useState(false);
   const [v, setV] = useState(initial);
   const [error, setError] = useState<Code | null>(null);
@@ -54,7 +64,14 @@ export function InlineCell({
     // Problems are shown in the cell, not as a toast.
     run(async () => {
       const r = await quickEditShipmentAction(id, patch);
-      if (!r.ok) return setError(r.code === "weight" || r.code === "duplicate_ref" || r.code === "has_vehicle" ? r.code : "window");
+      if (!r.ok)
+        return setError(
+          r.code === "weight" ||
+            r.code === "duplicate_ref" ||
+            r.code === "has_vehicle"
+            ? r.code
+            : "window",
+        );
       setError(null);
       setEditing(false);
     });
@@ -70,7 +87,10 @@ export function InlineCell({
   const blur = (e: React.FocusEvent<HTMLSpanElement>) => {
     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) save();
   };
-  const input = cn("h-7 rounded border bg-background px-1 text-xs text-foreground", error && "border-status-danger");
+  const input = cn(
+    "h-7 rounded border bg-background px-1 text-xs text-foreground",
+    error && "border-status-danger",
+  );
 
   if (!editing)
     return (
@@ -89,20 +109,62 @@ export function InlineCell({
       <span onBlur={blur} className="inline-flex items-center gap-1">
         {field === "window" && (
           <>
-            <input aria-label="from" type="time" dir="ltr" autoFocus value={v.from} onKeyDown={keys} onChange={(e) => setV({ ...v, from: e.target.value })} className={input} disabled={pending} />
+            <input
+              aria-label="from"
+              type="time"
+              dir="ltr"
+              autoFocus
+              value={v.from}
+              onKeyDown={keys}
+              onChange={(e) => setV({ ...v, from: e.target.value })}
+              className={input}
+              disabled={pending}
+            />
             –
-            <input aria-label="to" type="time" dir="ltr" value={v.to} onKeyDown={keys} onChange={(e) => setV({ ...v, to: e.target.value })} className={input} disabled={pending} />
+            <input
+              aria-label="to"
+              type="time"
+              dir="ltr"
+              value={v.to}
+              onKeyDown={keys}
+              onChange={(e) => setV({ ...v, to: e.target.value })}
+              className={input}
+              disabled={pending}
+            />
           </>
         )}
         {field === "weight" && (
-          <input aria-label="kg" type="number" min={1} dir="ltr" autoFocus value={v.weight} onKeyDown={keys} onChange={(e) => setV({ ...v, weight: e.target.value })} className={cn(input, "w-20")} disabled={pending} />
+          <input
+            aria-label="kg"
+            type="number"
+            min={1}
+            dir="ltr"
+            autoFocus
+            value={v.weight}
+            onKeyDown={keys}
+            onChange={(e) => setV({ ...v, weight: e.target.value })}
+            className={cn(input, "w-20")}
+            disabled={pending}
+          />
         )}
         {field === "ref" && (
-          <input aria-label="ref" dir="ltr" autoFocus value={v.ref} onKeyDown={keys} onChange={(e) => setV({ ...v, ref: e.target.value })} className={cn(input, "w-28")} disabled={pending} />
+          <input
+            aria-label="ref"
+            dir="ltr"
+            autoFocus
+            value={v.ref}
+            onKeyDown={keys}
+            onChange={(e) => setV({ ...v, ref: e.target.value })}
+            className={cn(input, "w-28")}
+            disabled={pending}
+          />
         )}
       </span>
       {error && (
-        <span role="alert" className="text-[11px] whitespace-normal text-status-danger">
+        <span
+          role="alert"
+          className="text-[11px] whitespace-normal text-status-danger"
+        >
           {t.errors[error]}
         </span>
       )}

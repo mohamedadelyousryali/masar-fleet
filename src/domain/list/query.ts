@@ -8,6 +8,13 @@
 
 export const PAGE_SIZE = 50;
 
+// <DataTable> pages: 10, 20 or 30 rows (?size=), 20 when unset.
+export const PAGE_SIZES = [10, 20, 30] as const;
+export function pageSize(sizeParam: string): number {
+  const n = Number.parseInt(sizeParam, 10);
+  return (PAGE_SIZES as readonly number[]).includes(n) ? n : 20;
+}
+
 type Params = Record<string, string | string[] | undefined>;
 
 export function param(p: Params, key: string): string {

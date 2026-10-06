@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { describeBlockReason, type ReasonLabels } from "@/components/compliance/describe";
+import {
+  describeBlockReason,
+  type ReasonLabels,
+} from "@/components/compliance/describe";
 import type { Dictionary } from "@/i18n/dictionary";
 import { assignTripAction } from "@/server/actions";
 import { useAction } from "@/lib/use-action";
@@ -22,7 +25,10 @@ export function ManualAssign({
   tripId: string;
   options: Option[];
   locale: "ar" | "en";
-  labels: Pick<Dictionary["shipments"], "otherVehicle" | "pick" | "assign" | "refused" | "errors">;
+  labels: Pick<
+    Dictionary["shipments"],
+    "otherVehicle" | "pick" | "assign" | "refused" | "errors"
+  >;
   reasonLabels: ReasonLabels;
 }) {
   const { pending, run: act } = useAction();
@@ -35,16 +41,25 @@ export function ManualAssign({
     act(
       async () => {
         const res = await assignTripAction(tripId, vehicleId);
-        if (!res.ok) setRefusal(res.code === "blocked" ? res.reasons.map((r) => describeBlockReason(r, reasonLabels, locale)) : [labels.errors[res.code]]);
+        if (!res.ok)
+          setRefusal(
+            res.code === "blocked"
+              ? res.reasons.map((r) =>
+                  describeBlockReason(r, reasonLabels, locale),
+                )
+              : [labels.errors[res.code]],
+          );
         return res.ok ? res : undefined;
       },
-      { success: "assigned" }
+      { success: "assigned" },
     );
   };
 
   return (
     <div className="mt-3 border-t pt-3">
-      <p className="mb-2 text-xs font-medium text-muted-foreground">{labels.otherVehicle}</p>
+      <p className="mb-2 text-xs font-medium text-muted-foreground">
+        {labels.otherVehicle}
+      </p>
       <div className="flex flex-wrap items-center gap-2">
         <select
           value={vehicleId}
@@ -61,12 +76,20 @@ export function ManualAssign({
             </option>
           ))}
         </select>
-        <Button size="sm" variant="outline" disabled={!vehicleId || pending} onClick={assign}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!vehicleId || pending}
+          onClick={assign}
+        >
           {labels.assign}
         </Button>
       </div>
       {refusal && (
-        <div role="alert" className="mt-2 rounded-lg border border-status-danger/40 bg-status-danger/5 p-2 text-xs text-status-danger">
+        <div
+          role="alert"
+          className="mt-2 rounded-lg border border-status-danger/40 bg-status-danger/5 p-2 text-xs text-status-danger"
+        >
           <p className="font-medium">{labels.refused}</p>
           <ul className="mt-0.5 list-inside list-disc">
             {refusal.map((r) => (
