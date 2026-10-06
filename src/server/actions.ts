@@ -329,16 +329,16 @@ async function requireDocumentEditor(docId: string) {
 }
 
 export async function startRenewalAction(docId: string) {
-  await requireDocumentEditor(docId);
-  await startRenewal(docId);
+  const user = await requireDocumentEditor(docId);
+  await startRenewal(docId, user.id);
   refresh();
 }
 
 export async function renewDocumentAction(docId: string, input: { number: string; expiresAt: string }): Promise<RenewResult> {
-  await requireDocumentEditor(docId);
+  const user = await requireDocumentEditor(docId);
   // The form sends a calendar date (YYYY-MM-DD); store it as UTC midnight like the seed.
   const expiresAt = new Date(`${input.expiresAt}T00:00:00Z`);
-  const result = await renewDocument(docId, { number: input.number, expiresAt });
+  const result = await renewDocument(docId, { number: input.number, expiresAt }, user.id);
   if (result.ok) refresh();
   return result;
 }

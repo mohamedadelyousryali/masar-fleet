@@ -193,12 +193,14 @@ export async function dismissIssue(issueId: string, note: string, actor: Actor) 
 // Expired documents are handled here in Compliance, not as incidents.
 
 // Renewal workflow, step 1: someone owns it now (Features.md §8).
-export async function startRenewal(docId: string) {
+// The first person to start it is its owner (docs/ux/compliance.md).
+export async function startRenewal(docId: string, actorUserId: string | null) {
   const [doc] = await db.select().from(s.documents).where(eq(s.documents.id, docId));
   if (!doc) throw new Error("Document not found");
   if (doc.renewalStartedAt) return;
   const now = new Date();
   await db.update(s.documents).set({ renewalStartedAt: now }).where(eq(s.documents.id, docId));
+  await logChange(actorUserId, "doc.renewal_started", docId);
 }
 
 export type RenewResult = { ok: true } | { ok: false; code: "number_required" | "date_not_future" };
@@ -206,7 +208,7 @@ export type RenewResult = { ok: true } | { ok: false; code: "number_required" | 
 // Step 2: the new document is in. In the demo this records the new number
 // and expiry date (no file is stored). Then the rules run right away, so
 // the block lifts and the incident resolves without waiting for the heartbeat.
-export async function renewDocument(docId: string, input: { number: string; expiresAt: Date }): Promise<RenewResult> {
+export async function renewDocument(docId: string, input: { number: string; expiresAt: Date }, actorUserId: string | null = null): Promise<RenewResult> {
   const [doc] = await db.select().from(s.documents).where(eq(s.documents.id, docId));
   if (!doc) throw new Error("Document not found");
   const now = new Date();
@@ -216,6 +218,11 @@ export async function renewDocument(docId: string, input: { number: string; expi
     .update(s.documents)
     .set({ number: input.number.trim(), expiresAt: input.expiresAt, previousExpiresAt: doc.expiresAt, renewedAt: now, renewalStartedAt: null })
     .where(eq(s.documents.id, docId));
+  await logChange(actorUserId, "doc.renewed", docId, {
+    from: doc.expiresAt.toISOString().slice(0, 10),
+    to: input.expiresAt.toISOString().slice(0, 10),
+    number: input.number.trim(),
+  });
   await syncCompliance(now);
   return { ok: true };
 }

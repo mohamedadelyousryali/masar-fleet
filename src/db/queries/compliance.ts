@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "../client";
 import * as s from "../schema";
 import { daysUntil, expiryStatus } from "@/domain/compliance/expiry";
@@ -94,13 +94,78 @@ export function blockingCount(snap: ComplianceSnapshot) {
   return snap.actions.filter((a) => a.urgency === "blocking").length;
 }
 
+type Person = { nameAr: string; nameEn: string };
+export type DocumentHistoryItem =
+  | { at: Date; kind: "started"; actor: Person | null }
+  | { at: Date; kind: "renewed"; actor: Person | null; from?: string; to?: string; number?: string };
+
+const actorOf = (r: { nameAr: string | null; nameEn: string | null }): Person | null =>
+  r.nameAr && r.nameEn ? { nameAr: r.nameAr, nameEn: r.nameEn } : null;
+
+// Who started each renewal still in progress: the latest "renewal started"
+// line in the audit log (docs/ux/compliance.md, "In renewal").
+export async function renewalOwners(docIds: string[]): Promise<Map<string, Person>> {
+  const out = new Map<string, Person>();
+  if (!docIds.length) return out;
+  const rows = await db
+    .select({ targetId: s.auditLog.targetId, nameAr: s.users.nameAr, nameEn: s.users.nameEn })
+    .from(s.auditLog)
+    .leftJoin(s.users, eq(s.users.id, s.auditLog.actorUserId))
+    .where(and(eq(s.auditLog.action, "doc.renewal_started"), inArray(s.auditLog.targetId, docIds)))
+    .orderBy(desc(s.auditLog.at));
+  for (const r of rows) {
+    const who = actorOf(r);
+    if (r.targetId && who && !out.has(r.targetId)) out.set(r.targetId, who);
+  }
+  return out;
+}
+
+async function documentHistory(doc: s.Document): Promise<DocumentHistoryItem[]> {
+  const rows = await db
+    .select({ at: s.auditLog.at, action: s.auditLog.action, data: s.auditLog.data, nameAr: s.users.nameAr, nameEn: s.users.nameEn })
+    .from(s.auditLog)
+    .leftJoin(s.users, eq(s.users.id, s.auditLog.actorUserId))
+    .where(and(eq(s.auditLog.targetId, doc.id), inArray(s.auditLog.action, ["doc.renewal_started", "doc.renewed"])))
+    .orderBy(desc(s.auditLog.at));
+  if (rows.length)
+    return rows.map((r) => {
+      const d = r.data as { from?: string; to?: string; number?: string };
+      return r.action === "doc.renewed"
+        ? { at: r.at, kind: "renewed", actor: actorOf(r), from: d.from, to: d.to, number: d.number }
+        : { at: r.at, kind: "started", actor: actorOf(r) };
+    });
+  // Seeded documents have no logged steps: show what the row remembers.
+  const out: DocumentHistoryItem[] = [];
+  if (doc.renewalStartedAt) out.push({ at: doc.renewalStartedAt, kind: "started", actor: null });
+  if (doc.renewedAt)
+    out.push({ at: doc.renewedAt, kind: "renewed", actor: null, from: doc.previousExpiresAt?.toISOString().slice(0, 10), to: doc.expiresAt.toISOString().slice(0, 10) });
+  return out;
+}
+
 export async function getDocument(id: string) {
   const [doc] = await db.select().from(s.documents).where(eq(s.documents.id, id));
   if (!doc) return null;
-  const [[vehicle], [driver]] = await Promise.all([
+  const now = new Date();
+  const [[vehicle], [driver], history, owners, snap] = await Promise.all([
     doc.vehicleId ? db.select().from(s.vehicles).where(eq(s.vehicles.id, doc.vehicleId)) : Promise.resolve([]),
     doc.driverId ? db.select().from(s.drivers).where(eq(s.drivers.id, doc.driverId)) : Promise.resolve([]),
+    documentHistory(doc),
+    doc.renewalStartedAt ? renewalOwners([doc.id]) : Promise.resolve(new Map<string, Person>()),
+    complianceSnapshot(now),
   ]);
-  const now = new Date();
-  return { ...doc, days: daysUntil(doc.expiresAt, now), status: expiryStatus(doc.expiresAt, now), vehicle: vehicle ?? null, driver: driver ?? null };
+  // "Can it work?": the live block state of whoever this document belongs to.
+  // A vehicle also carries its current driver's reasons, like Dispatch.
+  const vRow = doc.vehicleId ? snap.vehicles.find((r) => r.vehicle.id === doc.vehicleId) : null;
+  const dRow = doc.driverId ? snap.drivers.find((r) => r.driver.id === doc.driverId) : null;
+  const blockers: BlockReason[] = vRow ? [...vRow.reasons, ...vRow.driverReasons] : (dRow?.reasons ?? []);
+  return {
+    ...doc,
+    days: daysUntil(doc.expiresAt, now),
+    status: expiryStatus(doc.expiresAt, now),
+    vehicle: vehicle ?? null,
+    driver: driver ?? null,
+    history,
+    renewalOwner: owners.get(doc.id) ?? null,
+    blockers,
+  };
 }

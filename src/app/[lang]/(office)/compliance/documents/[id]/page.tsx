@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ShieldAlert } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ShieldAlert } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, expiryTone } from "@/components/fleet/status-badge";
@@ -12,6 +12,8 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { canSeeDocument } from "@/lib/auth/permissions";
 import { formatAgo, formatDate, formatHijri, formatNumber, requestNow } from "@/lib/format";
 import { NoAccess } from "@/components/fleet/no-access";
+import { describeBlockReason } from "@/components/compliance/describe";
+import { getComplianceDictionary } from "@/i18n/compliance-dictionary";
 import { pageAccess } from "@/lib/auth/guard";
 
 export default async function DocumentPage({ params }: PageProps<"/[lang]/compliance/documents/[id]">) {
@@ -23,10 +25,15 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
   // Maintenance only opens its own documents (Fahas).
   if (!canSeeDocument(gate.user.role, doc.type)) return <NoAccess />;
   const tc = t.compliance;
+  const cd = getComplianceDictionary(locale);
+  const person = (p: { nameAr: string; nameEn: string } | null) => (p ? (locale === "ar" ? p.nameAr : p.nameEn) : cd.history.system);
+  const day = (iso?: string) => (iso ? formatDate(new Date(`${iso}T00:00:00Z`), locale) : "–");
   const n = (x: number) => formatNumber(x, locale);
   const canEdit = gate.canAct;
   const docName = t.documentType[doc.type];
   const who = doc.vehicle ? `${doc.vehicle.make} ${doc.vehicle.model}` : doc.driver ? (locale === "ar" ? doc.driver.nameAr : doc.driver.nameEn) : "";
+  // Who the "Can it work?" answer is about: the vehicle (by plate) or the driver.
+  const ownerLabel = doc.vehicle ? `${doc.vehicle.plateLetters} ${doc.vehicle.plateNumber}` : who;
   const critical = doc.vehicleId ? CRITICAL_VEHICLE_DOCS.includes(doc.type) : CRITICAL_DRIVER_DOCS.includes(doc.type);
   const blocking = critical && doc.status === "expired";
 
@@ -64,7 +71,7 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>{tc.current}</CardTitle>
@@ -81,7 +88,11 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
               />
             </dl>
             {doc.renewalStartedAt && (
-              <p className="mt-3 text-sm text-status-info">{fill(tc.startedOn, { when: formatAgo(doc.renewalStartedAt, locale, requestNow()) })}</p>
+              <p className="mt-3 text-sm text-status-info" data-testid="renewal-owner">
+                {doc.renewalOwner
+                  ? fill(cd.startedBy, { name: person(doc.renewalOwner), when: formatAgo(doc.renewalStartedAt, locale, requestNow()) })
+                  : fill(tc.startedOn, { when: formatAgo(doc.renewalStartedAt, locale, requestNow()) })}
+              </p>
             )}
             {doc.renewedAt && doc.previousExpiresAt && (
               <p className="mt-3 text-sm text-status-ok">
@@ -91,7 +102,7 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="lg:col-start-2 lg:row-span-3 lg:row-start-1">
           <CardHeader>
             <CardTitle>{tc.recordRenewal}</CardTitle>
           </CardHeader>
@@ -122,6 +133,81 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
                   }}
                 />
               </>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Can it work? The live block state after this document (docs/ux/compliance.md) */}
+        <Card data-testid="can-work">
+          <CardHeader>
+            <CardTitle>{cd.canWork.title}</CardTitle>
+          </CardHeader>
+          <CardContent className="text-sm">
+            {doc.blockers.length === 0 ? (
+              <p className="flex items-center gap-2 text-status-ok" data-testid="can-work-clear">
+                <CheckCircle2 className="size-4 shrink-0" />
+                {fill(cd.canWork.clear, { who: ownerLabel })}
+              </p>
+            ) : (
+              <>
+                <p className="flex items-center gap-2 text-status-danger" data-testid="can-work-blocked">
+                  <ShieldAlert className="size-4 shrink-0" />
+                  {fill(cd.canWork.blocked, { who: ownerLabel })}
+                </p>
+                <ul className="mt-2 divide-y">
+                  {doc.blockers.map((r) => (
+                    <li key={r.kind === "wasl_not_transmitting" ? "wasl" : r.docId} className="flex items-center justify-between gap-3 py-2">
+                      <span>{describeBlockReason(r, { reasons: tc.reasons, documentType: t.documentType }, locale)}</span>
+                      {r.kind === "wasl_not_transmitting" ? (
+                        <Link href={`/${locale}/compliance`} className="text-xs font-medium underline-offset-4 hover:underline">
+                          {cd.canWork.wasl}
+                        </Link>
+                      ) : (
+                        r.docId !== doc.id &&
+                        canSeeDocument(gate.user.role, r.docType) && (
+                          <Link href={`/${locale}/compliance/documents/${r.docId}`} className="text-xs font-medium underline-offset-4 hover:underline">
+                            {cd.canWork.fix}
+                          </Link>
+                        )
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card data-testid="doc-history">
+          <CardHeader>
+            <CardTitle>{cd.history.title}</CardTitle>
+          </CardHeader>
+          <CardContent className="text-sm">
+            {doc.history.length === 0 ? (
+              <p className="text-muted-foreground">{cd.history.empty}</p>
+            ) : (
+              <ol className="space-y-3 border-s ps-4">
+                {doc.history.map((h, i) => (
+                  <li key={i}>
+                    <p className="font-medium">
+                      {h.kind === "renewed" ? cd.history.renewed : cd.history.started}{" "}
+                      <span className="font-normal text-muted-foreground">{fill(cd.history.by, { name: person(h.actor) })}</span>
+                    </p>
+                    {h.kind === "renewed" && (
+                      <p className="text-xs text-muted-foreground">
+                        {fill(cd.history.range, { from: day(h.from), to: day(h.to) })}
+                        {h.number && (
+                          <>
+                            {" · "}
+                            {fill(cd.history.number, { number: h.number })}
+                          </>
+                        )}
+                      </p>
+                    )}
+                    <p className="text-xs text-muted-foreground">{formatAgo(h.at, locale, requestNow())}</p>
+                  </li>
+                ))}
+              </ol>
             )}
           </CardContent>
         </Card>
