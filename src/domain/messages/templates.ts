@@ -16,7 +16,9 @@ export type TemplateKey =
   | "call_dispatcher"
   | "issue_received"
   | "send_fuel_receipt"
-  | "take_break";
+  | "take_break"
+  | "fuel_question"
+  | "fuel_behavior_warning";
 
 export const TEMPLATE_ICON: Record<TemplateKey, string> = {
   go_to_workshop: "wrench",
@@ -28,6 +30,8 @@ export const TEMPLATE_ICON: Record<TemplateKey, string> = {
   issue_received: "check",
   send_fuel_receipt: "receipt",
   take_break: "coffee",
+  fuel_question: "fuel",
+  fuel_behavior_warning: "triangle-alert",
 };
 
 const T: Record<TemplateKey, Record<Language, string>> = {
@@ -93,6 +97,20 @@ const T: Record<TemplateKey, Record<Language, string>> = {
     ur: "15 منٹ آرام کریں",
     hi: "15 मिनट आराम करें",
     bn: "১৫ মিনিট বিশ্রাম নিন",
+  },
+  fuel_question: {
+    ar: "لدينا سؤال عن تعبئة الوقود {date} في {station} ({liters} لتر). من فضلك اتصل بمدير العمليات",
+    en: "We have a question about the fuel fill on {date} at {station} ({liters} L). Please call the operations manager",
+    ur: "{date} کو {station} پر ایندھن ({liters} لیٹر) کے بارے میں سوال ہے۔ براہ کرم آپریشنز مینیجر کو کال کریں",
+    hi: "{date} को {station} पर ईंधन ({liters} लीटर) के बारे में एक सवाल है। कृपया ऑपरेशंस मैनेजर को कॉल करें",
+    bn: "{date} তারিখে {station}-এ জ্বালানি ({liters} লিটার) নিয়ে একটি প্রশ্ন আছে। অনুগ্রহ করে অপারেশনস ম্যানেজারকে কল করুন",
+  },
+  fuel_behavior_warning: {
+    ar: "تنبيه: استهلاك الوقود في شاحنتك أعلى من الطبيعي. تجنّب ترك المحرك يعمل أثناء التوقف والقيادة العنيفة",
+    en: "Warning: your truck is using more fuel than normal. Don't leave the engine running when stopped, and drive smoothly",
+    ur: "انتباہ: آپ کے ٹرک میں ایندھن معمول سے زیادہ خرچ ہو رہا ہے۔ رکتے وقت انجن بند کریں اور آرام سے چلائیں",
+    hi: "चेतावनी: आपके ट्रक में सामान्य से ज़्यादा ईंधन खर्च हो रहा है। रुकने पर इंजन बंद करें और आराम से चलाएँ",
+    bn: "সতর্কতা: আপনার ট্রাকে স্বাভাবিকের চেয়ে বেশি জ্বালানি খরচ হচ্ছে। থামলে ইঞ্জিন বন্ধ রাখুন এবং ধীরে চালান",
   },
 };
 

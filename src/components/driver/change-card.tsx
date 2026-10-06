@@ -1,7 +1,7 @@
 "use client";
 
 
-import { Check, Coffee, PackageMinus, PackagePlus, PackageX, Pencil, Phone, Receipt, Volume2, Wrench, type LucideIcon } from "lucide-react";
+import { Check, Coffee, Fuel, PackageMinus, PackagePlus, PackageX, Pencil, Phone, Receipt, TriangleAlert, Volume2, Wrench, type LucideIcon } from "lucide-react";
 import { driverAckAction } from "@/server/actions";
 import { useAction } from "@/lib/use-action";
 
@@ -15,6 +15,8 @@ const ICONS: Record<string, LucideIcon> = {
   check: Check,
   receipt: Receipt,
   coffee: Coffee,
+  fuel: Fuel,
+  "triangle-alert": TriangleAlert,
 };
 
 // Full-screen until the driver confirms: a change in plan must never be

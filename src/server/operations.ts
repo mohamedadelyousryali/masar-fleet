@@ -180,33 +180,87 @@ export async function renewDocument(docId: string, input: { number: string; expi
   return { ok: true };
 }
 
-// ---------- fuel investigation (D11) ----------
+// ---------- fuel checks (docs/ux/fuel.md) ----------
 
-export async function decideFuel(incidentId: string, verdict: s.FuelVerdict, note: string, actor: Actor) {
-  const [inc] = await db.select().from(s.incidents).where(eq(s.incidents.id, incidentId));
-  if (!inc) throw new Error("Incident not found");
-  const alertRows = await db.select().from(s.alerts).where(eq(s.alerts.incidentId, incidentId));
-  const txId = (alertRows.find((a) => a.type === "fuel_anomaly")?.data as { transactionId?: string } | undefined)?.transactionId ?? null;
-  const [existing] = await db.select().from(s.fuelInvestigations).where(eq(s.fuelInvestigations.incidentId, incidentId));
-  const row = { verdict, note: note || null, decidedByUserId: actor.userId ?? null, decidedAt: new Date() };
-  if (existing) await db.update(s.fuelInvestigations).set(row).where(eq(s.fuelInvestigations.id, existing.id));
-  else await db.insert(s.fuelInvestigations).values({ id: newId("fi"), incidentId, vehicleId: inc.vehicleId, transactionId: txId, ...row });
+// A verdict can be changed for 30 days after the first one, then it's read-only.
+export const FUEL_REVISE_DAYS = 30;
 
-  await addEvent(incidentId, "action", { action: "fuel_verdict", verdict, note }, actor);
-  // Handed off to this fuel check: the incident is already closed and stays
-  // closed; the verdict lives on the check (linked from the incident).
-  if (inc.status === "closed") return;
-  await takeIfOpen(incidentId, actor);
+export type FuelVerdictResult =
+  | { ok: true }
+  | { ok: false; code: "not_found" | "note_required" | "driver_not_heard" | "locked" };
 
-  if (verdict === "fraud" && inc.ownerRole !== "ops_manager") {
-    // Fraud is a people decision: it goes to the operations manager's queue with the evidence.
-    await db.update(s.incidents).set({ ownerRole: "ops_manager", status: "open", assigneeUserId: null, assignedAt: null }).where(eq(s.incidents.id, incidentId));
-    await addEvent(incidentId, "action", { action: "handed_to", role: "ops_manager" }, actor);
+async function fuelCheck(incidentId: string) {
+  const [check] = await db.select().from(s.fuelInvestigations).where(eq(s.fuelInvestigations.incidentId, incidentId));
+  const [tx] = check?.transactionId ? await db.select().from(s.fuelTransactions).where(eq(s.fuelTransactions.id, check.transactionId)) : [];
+  return { check, tx, driverId: check?.driverId ?? tx?.driverId ?? null };
+}
+
+// The system only suggests; the Ops Manager decides. Each verdict does one
+// thing: fraud is recorded on the driver (counted from these rows), behavior
+// warns the driver in their language, mechanical prepares a work order to
+// confirm. Revising undoes nothing already sent.
+export async function decideFuel(incidentId: string, verdict: s.FuelVerdict, note: string, actor: Actor): Promise<FuelVerdictResult> {
+  const { check, driverId } = await fuelCheck(incidentId);
+  if (!check) return { ok: false, code: "not_found" };
+  const now = new Date();
+  const revising = !!check.verdict;
+  if (revising && check.firstDecidedAt && now.getTime() - check.firstDecidedAt.getTime() > FUEL_REVISE_DAYS * 86_400_000) {
+    return { ok: false, code: "locked" };
   }
-  // Nothing wrong after all: close with nothing needed (Fuel section not
-  // reviewed yet; "mechanical" continues as a work order hand-off).
-  if (verdict === "ok") await closeIncident(incidentId, { kind: "no_action", reason: "already_fixed", note: note || undefined }, actor);
-  if (verdict === "data_error") await closeIncident(incidentId, { kind: "no_action", reason: "data_error", note: note || undefined }, actor);
+  note = note.trim();
+  if ((verdict === "fraud" || revising) && !note) return { ok: false, code: "note_required" };
+  if (verdict === "fraud" && !check.driverAnswer) return { ok: false, code: "driver_not_heard" };
+
+  await db
+    .update(s.fuelInvestigations)
+    .set({ verdict, note: note || null, decidedByUserId: actor.userId ?? null, decidedAt: now, firstDecidedAt: check.firstDecidedAt ?? now, driverId })
+    .where(eq(s.fuelInvestigations.id, check.id));
+  await addEvent(incidentId, "action", { action: revising ? "fuel_verdict_revised" : "fuel_verdict", verdict, note }, actor, now);
+
+  // Behavior: the warning goes out once, even if the verdict is revised back to it.
+  if (verdict === "behavior" && driverId && check.verdict !== "behavior") {
+    await sendTemplate(driverId, "fuel_behavior_warning", {}, { fromUserId: actor.userId, incidentId });
+  }
+  return { ok: true };
+}
+
+// "Ask the driver": a message in the app about this fill-up. The answer comes
+// back by phone or message and the Ops Manager records it on the check.
+export async function askDriverAboutFuel(incidentId: string, actor: Actor) {
+  const { check, tx, driverId } = await fuelCheck(incidentId);
+  if (!check || !driverId || !tx) return;
+  const date = tx.at.toISOString().slice(0, 10);
+  await sendTemplate(
+    driverId,
+    "fuel_question",
+    { date, station_ar: tx.stationNameAr, station_en: tx.stationNameEn, liters: String(Math.round(tx.liters)) },
+    { fromUserId: actor.userId, incidentId, requiresAck: true }
+  );
+  await db.update(s.fuelInvestigations).set({ askedAt: new Date(), driverId }).where(eq(s.fuelInvestigations.id, check.id));
+  await addEvent(incidentId, "action", { action: "fuel_driver_asked" }, actor);
+}
+
+export async function recordFuelAnswer(incidentId: string, answer: string, actor: Actor) {
+  const { check } = await fuelCheck(incidentId);
+  if (!check || !answer.trim()) return;
+  await db.update(s.fuelInvestigations).set({ driverAnswer: answer.trim() }).where(eq(s.fuelInvestigations.id, check.id));
+  await addEvent(incidentId, "action", { action: "fuel_driver_answer", answer: answer.trim() }, actor);
+}
+
+// Mechanical: one click turns the prepared work order into a real one. The
+// incident already closed at hand-off; the work order links back to it.
+export async function confirmFuelWorkOrder(incidentId: string, actor: Actor) {
+  const { check } = await fuelCheck(incidentId);
+  if (!check || check.verdict !== "mechanical" || check.workOrderId) return check?.workOrderId ?? null;
+  const id = await createWorkOrder({
+    vehicleId: check.vehicleId,
+    titleAr: "نظام الوقود: استهلاك أعلى من الطبيعي",
+    titleEn: "Fuel system: using more fuel than normal",
+    incidentId,
+    actor,
+  });
+  await db.update(s.fuelInvestigations).set({ workOrderId: id }).where(eq(s.fuelInvestigations.id, check.id));
+  return id;
 }
 
 // ---------- driver app ----------

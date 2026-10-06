@@ -395,7 +395,17 @@ export const fuelInvestigations = pgTable("fuel_investigations", {
   note: text("note"),
   decidedByUserId: text("decided_by_user_id").references(() => users.id),
   decidedAt: timestamp("decided_at", { withTimezone: true }),
-}, (t) => [index("fuel_investigations_incident_idx").on(t.incidentId)]).enableRLS();
+  // The driver of the fill-up: fraud verdicts are counted on them.
+  driverId: text("driver_id").references(() => drivers.id),
+  // "Ask the driver": when the message went out, and their answer as the
+  // Ops Manager recorded it. Fraud needs an answer first.
+  askedAt: timestamp("asked_at", { withTimezone: true }),
+  driverAnswer: text("driver_answer"),
+  // The first verdict starts the 30-day window for revising it.
+  firstDecidedAt: timestamp("first_decided_at", { withTimezone: true }),
+  // Mechanical: the work order it prepared, once confirmed.
+  workOrderId: text("work_order_id"),
+}, (t) => [index("fuel_investigations_incident_idx").on(t.incidentId), index("fuel_investigations_driver_idx").on(t.driverId)]).enableRLS();
 
 export const workshops = pgTable("workshops", {
   id: text("id").primaryKey(),

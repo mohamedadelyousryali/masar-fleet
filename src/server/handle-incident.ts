@@ -84,8 +84,9 @@ export async function handOff(incidentId: string, me: Person, target: HandOffTar
 
   if (target === "fuel_check") {
     const txId = (inc.alerts.find((a) => a.type === "fuel_anomaly")?.data as { transactionId?: string } | undefined)?.transactionId ?? null;
+    const [tx] = txId ? await db.select().from(s.fuelTransactions).where(eq(s.fuelTransactions.id, txId)) : [];
     const id = newId("fi");
-    await db.insert(s.fuelInvestigations).values({ id, incidentId, vehicleId: inc.vehicle.id, transactionId: txId });
+    await db.insert(s.fuelInvestigations).values({ id, incidentId, vehicleId: inc.vehicle.id, transactionId: txId, driverId: tx?.driverId ?? null });
     await addEvent(incidentId, "action", { action: "fuel_check_opened", investigationId: id }, actor);
     await closeIncident(incidentId, { kind: "hand_off" }, actor);
     return { ok: true, id };
