@@ -7,49 +7,56 @@ import { cn } from "@/lib/utils";
 import { quickEditShipmentAction } from "@/server/actions";
 
 type T = Dictionary["shipments"]["inline"];
-type Field = "window" | "weight" | "ref";
 type Code = keyof T["errors"];
 
-// The meta line of a shipment that has no vehicle yet: click the window, the
-// weight or the customer ref to change it in place. Enter or leaving the
-// field saves; Escape cancels. A shipment with a vehicle is edited on its
-// page instead, so its driver gets a change card.
-export function InlineFields({
+// One cell of a shipment that has no vehicle yet (window, weight or customer
+// ref), edited in place: click it, Enter or leaving it saves, Escape cancels.
+// A shipment with a vehicle is changed on its page instead, so its driver
+// gets a change card.
+export function InlineCell({
   id,
-  route,
-  window,
-  weightKg,
-  weightLabel,
-  customerRef,
+  field,
+  value,
+  label,
   t,
 }: {
   id: string;
-  route: string;
-  window: { from: string; to: string; label: string };
-  weightKg: number;
-  weightLabel: string;
-  customerRef: string;
+  field: "window" | "weight" | "ref";
+  value: { from?: string; to?: string; weightKg?: number; customerRef?: string };
+  label: React.ReactNode;
   t: T;
 }) {
-  const [editing, setEditing] = useState<Field | null>(null);
-  const [v, setV] = useState({ from: window.from, to: window.to, weight: String(weightKg), ref: customerRef });
+  const initial = { from: value.from ?? "", to: value.to ?? "", weight: String(value.weightKg ?? ""), ref: value.customerRef ?? "" };
+  const [editing, setEditing] = useState(false);
+  const [v, setV] = useState(initial);
   const [error, setError] = useState<Code | null>(null);
   const { pending, run } = useAction();
 
   const reset = () => {
-    setV({ from: window.from, to: window.to, weight: String(weightKg), ref: customerRef });
-    setEditing(null);
+    setV(initial);
+    setEditing(false);
     setError(null);
   };
   const save = () => {
-    const unchanged = v.from === window.from && v.to === window.to && Number(v.weight) === weightKg && v.ref.trim() === customerRef;
-    if (unchanged) return reset();
-    // Errors are shown inline next to the field, not as a toast.
+    const patch =
+      field === "window"
+        ? v.from === initial.from && v.to === initial.to
+          ? null
+          : { from: v.from, to: v.to }
+        : field === "weight"
+          ? v.weight === initial.weight
+            ? null
+            : { weightKg: Number(v.weight) }
+          : v.ref.trim() === initial.ref
+            ? null
+            : { customerRef: v.ref };
+    if (!patch) return reset();
+    // Problems are shown in the cell, not as a toast.
     run(async () => {
-      const r = await quickEditShipmentAction(id, { from: v.from, to: v.to, weightKg: Number(v.weight), customerRef: v.ref });
+      const r = await quickEditShipmentAction(id, patch);
       if (!r.ok) return setError(r.code === "weight" || r.code === "duplicate_ref" || r.code === "has_vehicle" ? r.code : "window");
       setError(null);
-      setEditing(null);
+      setEditing(false);
     });
   };
   const keys = (e: React.KeyboardEvent) => {
@@ -59,63 +66,46 @@ export function InlineFields({
     }
     if (e.key === "Escape") reset();
   };
-  // Leaving the field (not moving between its own inputs) saves.
+  // Leaving the cell (not moving between its own inputs) saves.
   const blur = (e: React.FocusEvent<HTMLSpanElement>) => {
     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) save();
   };
-  const chip = (field: Field, label: React.ReactNode) => (
-    <button
-      type="button"
-      title={t.edit}
-      data-inline={field}
-      onClick={() => {
-        setError(null);
-        setEditing(field);
-      }}
-      className="rounded px-0.5 underline decoration-dotted underline-offset-2 hover:bg-muted hover:text-foreground"
-    >
-      {label}
-    </button>
-  );
-  const input = "h-6 rounded border bg-background px-1 text-xs text-foreground";
+  const input = cn("h-7 rounded border bg-background px-1 text-xs text-foreground", error && "border-status-danger");
 
+  if (!editing)
+    return (
+      <button
+        type="button"
+        title={t.edit}
+        data-inline={field}
+        onClick={() => setEditing(true)}
+        className="rounded px-0.5 text-start underline decoration-dotted decoration-muted-foreground/60 underline-offset-4 hover:bg-muted"
+      >
+        {label}
+      </button>
+    );
   return (
-    <div className="text-xs text-muted-foreground">
-      <p className="flex flex-wrap items-center gap-x-1 gap-y-1">
-        <span className="truncate">{route}</span>
-        <span>·</span>
-        {editing === "window" ? (
-          <span onBlur={blur} className="inline-flex items-center gap-1">
-            <input aria-label="from" type="time" dir="ltr" autoFocus value={v.from} onKeyDown={keys} onChange={(e) => setV({ ...v, from: e.target.value })} className={cn(input, error === "window" && "border-status-danger")} disabled={pending} />
+    <span className="inline-flex flex-col gap-0.5">
+      <span onBlur={blur} className="inline-flex items-center gap-1">
+        {field === "window" && (
+          <>
+            <input aria-label="from" type="time" dir="ltr" autoFocus value={v.from} onKeyDown={keys} onChange={(e) => setV({ ...v, from: e.target.value })} className={input} disabled={pending} />
             –
-            <input aria-label="to" type="time" dir="ltr" value={v.to} onKeyDown={keys} onChange={(e) => setV({ ...v, to: e.target.value })} className={cn(input, error === "window" && "border-status-danger")} disabled={pending} />
-          </span>
-        ) : (
-          chip("window", window.label)
+            <input aria-label="to" type="time" dir="ltr" value={v.to} onKeyDown={keys} onChange={(e) => setV({ ...v, to: e.target.value })} className={input} disabled={pending} />
+          </>
         )}
-        <span>·</span>
-        {editing === "weight" ? (
-          <span onBlur={blur}>
-            <input aria-label="kg" type="number" min={1} dir="ltr" autoFocus value={v.weight} onKeyDown={keys} onChange={(e) => setV({ ...v, weight: e.target.value })} className={cn(input, "w-20", error === "weight" && "border-status-danger")} disabled={pending} />
-          </span>
-        ) : (
-          chip("weight", weightLabel)
+        {field === "weight" && (
+          <input aria-label="kg" type="number" min={1} dir="ltr" autoFocus value={v.weight} onKeyDown={keys} onChange={(e) => setV({ ...v, weight: e.target.value })} className={cn(input, "w-20")} disabled={pending} />
         )}
-        <span>·</span>
-        {editing === "ref" ? (
-          <span onBlur={blur}>
-            <input aria-label="ref" dir="ltr" autoFocus value={v.ref} onKeyDown={keys} onChange={(e) => setV({ ...v, ref: e.target.value })} className={cn(input, "w-28", error === "duplicate_ref" && "border-status-danger")} disabled={pending} />
-          </span>
-        ) : (
-          chip("ref", customerRef ? <span dir="ltr">{customerRef}</span> : t.refEmpty)
+        {field === "ref" && (
+          <input aria-label="ref" dir="ltr" autoFocus value={v.ref} onKeyDown={keys} onChange={(e) => setV({ ...v, ref: e.target.value })} className={cn(input, "w-28")} disabled={pending} />
         )}
-        {editing && <span className="text-[10px]">{t.save}</span>}
-      </p>
+      </span>
       {error && (
-        <p role="alert" className="mt-0.5 text-status-danger">
+        <span role="alert" className="text-[11px] whitespace-normal text-status-danger">
           {t.errors[error]}
-        </p>
+        </span>
       )}
-    </div>
+    </span>
   );
 }

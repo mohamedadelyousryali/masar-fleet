@@ -126,6 +126,7 @@ async function ensureUpcomingTrips(vehicle: s.Vehicle, driverId: string, now: Da
       driverId,
       status: "assigned",
       plannedAt: new Date(start.getTime() + 30 * 60_000),
+      confirmedAt: now,
     });
   }
 }

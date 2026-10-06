@@ -519,6 +519,9 @@ export const trips = pgTable("trips", {
   // Planned pickup, when the vehicle still has to collect it (a shipment
   // added after the vehicle left). Null = loaded before the route started.
   pickupPlannedAt: timestamp("pickup_planned_at", { withTimezone: true }),
+  // The driver confirmed it (acknowledged the "new shipment" card, or got it
+  // in the morning plan). Assigned → Confirmed.
+  confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
   // Planned arrival at this stop. A vehicle's route for the day is its trips
   // in this order (null while the trip has no vehicle).
   plannedAt: timestamp("planned_at", { withTimezone: true }),
@@ -578,6 +581,17 @@ export const shipmentEvents = pgTable("shipment_events", {
   userId: text("user_id").references(() => users.id),
   driverId: text("driver_id").references(() => drivers.id),
 }, (t) => [index("shipment_events_trip_idx").on(t.tripId)]).enableRLS();
+
+// Rows of a CSV import that weren't imported (still had problems), kept for
+// the person who imported them until they fix and import them or delete them.
+export const importPending = pgTable("import_pending", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  fileName: text("file_name").notNull(),
+  rowNumber: integer("row_number").notNull(), // line in the file
+  values: jsonb("values").$type<Record<string, string>>().notNull(),
+}, (t) => [index("import_pending_user_idx").on(t.userId)]).enableRLS();
 
 export type Trip = typeof trips.$inferSelect;
 export type ShipmentEvent = typeof shipmentEvents.$inferSelect;

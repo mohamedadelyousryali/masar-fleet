@@ -185,7 +185,6 @@ export async function listShipments(dayKey: string | null, now = new Date()) {
       stop: route.length ? { index: route.findIndex((x) => x.id === t.id) + 1, count: route.length } : null,
       eta: routes.eta.get(t.id) ?? null,
       suggestions: needs && ctx ? suggestionsFor(t, ctx) : [],
-      manual: needs && ctx ? manualFor(t, ctx) : [],
     };
   });
 
@@ -285,6 +284,11 @@ export async function importContext(now = new Date()): Promise<ImportContext> {
     ...(DESTINATIONS[branchId] ?? []).map((p) => ({ id: p.id, branchId, nameAr: p.nameAr, nameEn: p.nameEn, depot: false })),
   ]);
   return { now, branches, places, existingRefs: refs.filter((r) => r.status !== "cancelled").map((r) => r.ref!) };
+}
+
+// Rows of this person's last import that weren't imported yet.
+export async function pendingImport(userId: string) {
+  return db.select().from(s.importPending).where(eq(s.importPending.userId, userId)).orderBy(s.importPending.rowNumber);
 }
 
 // A vehicle's route for today: its stops in order, with what's done.

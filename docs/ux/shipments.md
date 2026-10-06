@@ -22,16 +22,19 @@ The morning plan is made by the system. People only handle what falls out of it:
 - Shipments are never deleted. Cancelling keeps them in the list with the reason.
 - A customer ref names one order: two shipments that aren't cancelled can't share it.
 
-Status words in the UI:
+Status words in the UI. Each row shows **one** status:
 
 | Status | Means |
 |---|---|
-| Needs a vehicle | No vehicle yet. Why it is here: **New**, **Vehicle went down** (urgent), or **Delivery failed**. |
-| Not started | On a route, the vehicle hasn't reached it yet. |
+| Needs a vehicle | No vehicle yet (a new order). |
+| Vehicle went down | No vehicle because its vehicle went down. Red, urgent. |
+| Delivery failed | No vehicle because the driver couldn't deliver; the reason is on the shipment page. |
+| Assigned | On a route; the driver hasn't confirmed the "new shipment" card yet. |
+| Confirmed | The driver confirmed it (or got it in the morning plan). |
 | On the way | The driver tapped Start for it. |
 | Delivered | Delivered with a photo (proof of delivery). |
-| Late | Not delivered and its window has closed (a badge on top of the status). |
 | Cancelled | Cancelled by the office, with a reason. |
+| Late | Not delivered and its window has closed. Shown instead of Needs a vehicle / Assigned / Confirmed / On the way; Vehicle went down and Delivery failed keep their own status (they say what to do). |
 
 ## How a route takes one more shipment (suggestions)
 
@@ -56,26 +59,27 @@ The server still checks block rules, availability, capacity and driver when assi
 
 ## Shipments page
 
-One list with filters. No tabs.
+One table with filters. No tabs, no second level of filters.
 
-**Summary, two lines:**
+**Four stat tiles** (big number, plain label), and they are the filters: **Needs a vehicle** · **Vehicle went down** (red when > 0) · **Late** · **Delivered today** (shown as "31 / 42": delivered of all shipments that day). Clicking a tile selects it (clear selected state); clicking it again clears it and shows all. A small link under the tiles, "28 free vehicles", opens the list of free vehicles (active, not blocked, has a driver, time left today).
 
-1. One progress bar for the day with numbers: delivered · on the way · not started · late, of the total. Each part is clickable and filters the list.
-2. **Needs you:** N without a vehicle · N whose vehicle went down (red when > 0) · N free vehicles (opens the list of free vehicles: active, not blocked, has a driver, time left today).
+**One toolbar row:** search (SH number, customer, customer ref, driver, plate), day (today or the six days before), branch, vehicle, the **Shipments | By vehicle** toggle, **Import** and **New shipment**. Everything is kept in the URL.
 
-**Filters** (all in the URL, so a view can be shared): chips **Needs a vehicle (N)** · **Late (N)** · **On the way (N)** · **All**; search (SH number, customer, customer ref, driver, plate); day (today or the six days before); branch; vehicle.
+**The table**, with a header row, one fact per column:
 
-**Each row:** SH number, customer, from → to, window, weight, status badge, and the "why it's here" badge when it needs a vehicle.
-- No vehicle: the best route for it (plate, driver, reason) and **Assign**. **Other options** opens the other routes and a manual picker (only vehicles that may take work).
-- Has a vehicle: plate, driver, "Stop X of Y", ETA (or delivered time).
+| SH | Customer | From → To | Window | Weight | Vehicle | Status | Action |
+|---|---|---|---|---|---|---|---|
 
-Needs a vehicle is ordered: vehicle went down first, then delivery failed, then new; within each, by the end of the window.
+- Vehicle: plate and driver name. On a row that needs a vehicle it shows the **suggested** vehicle (marked as suggested); the reason ("Picks up at … · then … by … · +18 km") shows in a tooltip on hover or keyboard focus.
+- Action: **Assign** (to the suggested vehicle) on rows that need a vehicle; **Choose** when no route fits; otherwise a link to the shipment page.
+- Alternatives and the manual vehicle picker are only on the shipment page.
+- Rows that need a vehicle: urgent first (vehicle went down, then delivery failed, then new), then by the end of the window.
 
-**View toggle "Shipments | By vehicle":** By vehicle groups the same filtered shipments under each vehicle in route order (plate, driver, stops, delivered), with "No vehicle yet" first. All routes in one place.
+**Inline edit (only without a vehicle):** on a row that needs a vehicle, the window, the weight and the customer ref (a small "+ ref" after the customer) can be edited in place: click, Enter or leaving the cell saves, Escape cancels; a problem shows in the cell. A shipment with a vehicle has no inline edit: it is changed on its page, so the driver gets a change card (Flow 7).
 
-**New shipment** button opens the create form. **Import** (next to it) brings in many at once from a CSV (Flow 6).
+**By vehicle** groups the same filtered shipments under each vehicle in route order (plate, driver, stops, delivered), with "No vehicle yet" first. All routes in one place.
 
-**Inline edit (only without a vehicle):** on a row that needs a vehicle, the window, the weight and the customer ref are dotted links; click one to edit it in place. Enter or leaving the field saves, Escape cancels; a problem shows under the row. A shipment with a vehicle has no inline edit: it is changed on its page, so the driver gets a change card (Flow 7).
+**Import notice:** when rows of your last import weren't imported, a notice above the tiles says "2 rows from the last import weren't imported", with **Fix them** and **Delete rows** (asks first). It has no close button: it goes away only when the rows are imported or deleted.
 
 ## Shipment page
 
@@ -94,8 +98,8 @@ Opened from any row (`/shipments/[id]`).
 1. Shipments → **Needs a vehicle** (Dispatcher's landing). (start)
 2. Read the top row: urgent ones first.
 3. Decision: is the suggested route fine?
-   - **Yes** → **Assign**. The driver gets a "new shipment" card; a driver who lost it gets a "moved" card. The history records it. If it came from an incident, the incident timeline does too. (end)
-   - **No** → **Other options** → another route's **Assign**, or pick a vehicle by hand.
+   - **Yes** → **Assign** (the suggested vehicle; the reason is in the tooltip). Status **Assigned**; the driver gets a "new shipment" card, and confirming it makes it **Confirmed**. A driver who lost it gets a "moved" card. The history records it. If it came from an incident, the incident timeline does too. (end)
+   - **No** → open the shipment page → another route's **Assign**, or pick a vehicle by hand.
      - The server refuses a blocked or unavailable vehicle, over capacity or no driver, and says why. (end)
 
 ### Flow 2: New shipment
@@ -108,7 +112,7 @@ Opened from any row (`/shipments/[id]`).
 
 1. A shipment shows "No route can take it in its window". (start)
 2. Decision:
-   - **Pick a vehicle anyway** (Other options → manual picker): the stop goes where it adds the least driving; it may be late. (end)
+   - **Pick a vehicle anyway** (row action **Choose** → shipment page → manual picker): the stop goes where it adds the least driving; it may be late. (end)
    - **Change the shipment** (Edit → a later window): suggestions are recalculated. (end)
    - **Cancel** with a reason (e.g. the customer agreed to tomorrow). (end)
 
@@ -127,21 +131,24 @@ Opened from any row (`/shipments/[id]`).
 
 ### Flow 6: Import shipments from a CSV
 
-1. Shipments → **Import**. (start)
-2. **Download template**: the columns `branch, customer, customer_ref, pickup, dropoff, date, from, to, weight_kg, cargo, recipient_name, recipient_phone, address_note` and two example rows. The page lists each branch's places (name and id).
-3. **Upload** the CSV (comma or semicolon; quotes allowed).
-4. **Match columns**: each field is matched to a column by its header name (English or Arabic, common variants like "Destination", "Waybill", "الوجهة"); every match can be changed. Required: branch, customer, drop-off, date, from, to, weight.
-5. **Check the rows**: every row is checked and shown as valid or with its problems:
-   - required fields present;
+1. Shipments → **Import**. (start) A small **Download template** link sits at the top right: the columns `branch, customer, customer_ref, pickup, dropoff, date, from, to, weight_kg, cargo, recipient_name, recipient_phone, address_note` and two example rows.
+2. **Drop the CSV** on the large drop zone (or click to browse). Comma or semicolon; quotes allowed. The zone collapses to the file name with **Replace**.
+3. Columns match themselves by header name (English or Arabic, common variants like "Destination", "Waybill", "الوجهة").
+   - **All matched, none ambiguous** → one line "All 9 columns matched · Show"; nothing to do.
+   - **A required column has no match, or a field could be two columns** (e.g. "Date" and "Delivery date") → "Match these columns" shows only those fields.
+4. Every row is checked:
+   - required fields present (branch, customer, drop-off, date, from, to, weight);
    - branch known (id or name); pickup (empty = branch depot) and drop-off are places of that branch, and not the same place;
    - date `YYYY-MM-DD` (or `DD/MM/YYYY`), times `HH:MM` Riyadh; the window ends after it starts and is not over yet;
    - weight a number of kg above 0; phone a Saudi mobile when given;
    - customer ref not used by another open shipment, nor by an earlier row in the file.
-6. Decision: for each row with problems
-   - **Fix it inline** in the review table: it is checked again as you type and turns valid. (continue)
-   - **Skip** it. (continue)
-7. **Import N valid shipments**. The server checks every row again with fresh data and creates the valid ones (history: "imported").
-8. Summary: "42 imported · 3 skipped" (skipped = skipped or still invalid), with a link to **Needs a vehicle**, where they wait with suggested routes. Continue with Flow 1. (end)
+5. The review shows "38 rows ready" and, under it, **only the rows with problems**, each with its reason and editable cells; a fixed row is checked again as you type and leaves the list.
+6. **Import 38**, with "2 rows still have problems and won't be imported" under it. The server checks every row again with fresh data, creates the ready ones (history: "imported") and keeps the rest, saved on the server for the person who imported.
+7. Summary: "38 imported · 2 not imported".
+   - **Fix them now** → back to just those rows (step 5). (continue)
+   - **Download as CSV** → the rows not imported, with a "problem" column. (end)
+   - **Leave** → Shipments shows "2 rows from the last import weren't imported" (Fix them / Delete rows) until they are imported or deleted. (end)
+8. The imported shipments are under **Needs a vehicle** with a suggested vehicle. Continue with Flow 1. (end)
 
 Parsing and checks are pure (`src/domain/dispatch/import.ts`); the same code runs in the browser and on the server.
 
@@ -161,6 +168,9 @@ Parsing and checks are pure (`src/domain/dispatch/import.ts`); the same code run
 - A shipment's pickup is part of its route (pickup before drop-off), so the detour to collect it is part of the cost.
 - Editing a shipment that has a driver sends them a change card; cancelling one does too.
 - Cancel needs a reason; shipments are never deleted.
+- One status per row; the list is a real table, details live on the shipment page.
+- The four tiles are the only quick filters.
+- Import: no Skip; a row with problems is fixed or left behind (saved, with a notice) and can be deleted on purpose.
 - Inline editing only for shipments without a vehicle; once a driver has it, changes go through the shipment page and a change card.
 - Import accepts known places only (by name or id); free addresses can't be placed on a route without coordinates, so they go in the address note.
 - Customer names typed in the form are shown as typed in both languages.

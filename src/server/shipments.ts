@@ -39,7 +39,7 @@ export async function releaseStops(vehicleId: string, tripIds: string[], inciden
   if (!tripIds.length) return;
   await db
     .update(s.trips)
-    .set({ status: "planned", needsReassignment: true, previousVehicleId: vehicleId, vehicleId: null, driverId: null, plannedAt: null, pickupPlannedAt: null, incidentId, startedAt: null })
+    .set({ status: "planned", needsReassignment: true, previousVehicleId: vehicleId, vehicleId: null, driverId: null, plannedAt: null, pickupPlannedAt: null, confirmedAt: null, incidentId, startedAt: null })
     .where(and(inArray(s.trips.id, tripIds), inArray(s.trips.status, ["assigned", "in_progress"])));
   await logShipment(tripIds, "vehicle_down", { vehicleId, reason, incidentId }, actor, at);
 }
@@ -82,12 +82,14 @@ export async function assignShipment(tripId: string, vehicleId: string, actor: A
       needsReassignment: false,
       plannedAt: planned.dropAt,
       pickupPlannedAt: planned.pickupAt,
+      // Assigned until the driver confirms the "new shipment" card.
+      confirmedAt: null,
       ...(fromVehicle && fromVehicle !== vehicleId ? { previousVehicleId: fromVehicle } : {}),
       ...(actor.userId ? { ownerUserId: actor.userId } : {}),
     })
     .where(eq(s.trips.id, tripId));
 
-  await sendTemplate(driverId, "trip_assigned", params(trip), { fromUserId: actor.userId, tripId, incidentId: trip.incidentId ?? undefined });
+  await sendTemplate(driverId, "trip_assigned", params(trip), { fromUserId: actor.userId, tripId, incidentId: trip.incidentId ?? undefined, requiresAck: true });
   // Whoever had it before is told it's gone: the driver whose vehicle went
   // down, or the one it was just moved away from.
   const before = fromVehicle ?? (trip.needsReassignment ? trip.previousVehicleId : null);
@@ -176,23 +178,47 @@ export async function createShipment(input: ShipmentInput, actor: Actor, source:
 
 // Import (Flow 6): the rows are checked again here with fresh data (the
 // browser's check is only a preview); the valid ones are created.
-export async function importShipments(rows: RowValues[], actor: Actor, now = new Date()) {
-  const checked = checkRows(rows, await importContext(now));
+// Every row sent is checked; the valid ones are created and the rest are
+// kept, server-side, for the person who imported them ("N rows from the last
+// import weren't imported") until they fix and import them or delete them.
+export type ImportRow = { rowNumber: number; values: RowValues };
+export async function importShipments(rows: ImportRow[], fileName: string, userId: string, now = new Date()) {
+  const actor = { userId };
+  const checked = checkRows(rows.map((r) => r.values), await importContext(now));
   const ids: string[] = [];
-  for (const row of checked) {
-    if (!row.parsed) continue;
-    const res = await createShipment(row.parsed, actor, "import");
-    if (res.ok) ids.push(res.id);
+  const failed: ImportRow[] = [];
+  for (const [i, row] of checked.entries()) {
+    const res = row.parsed ? await createShipment(row.parsed, actor, "import") : null;
+    if (res?.ok) ids.push(res.id);
+    else failed.push(rows[i]);
   }
-  return { imported: ids.length, skipped: rows.length - ids.length, ids };
+  await db.delete(s.importPending).where(eq(s.importPending.userId, userId));
+  if (failed.length) {
+    await db.insert(s.importPending).values(
+      failed.map((r) => ({ id: newId("ip"), userId, createdAt: now, fileName, rowNumber: r.rowNumber, values: r.values }))
+    );
+  }
+  return { imported: ids.length, failed: failed.length };
+}
+
+export async function deletePendingImport(userId: string) {
+  await db.delete(s.importPending).where(eq(s.importPending.userId, userId));
 }
 
 // Inline edit in the list: only a shipment without a vehicle (one with a
 // driver is changed on its page, so the driver gets a change card).
-export type QuickEdit = { from: string; to: string; weightKg: number; customerRef: string };
-export async function quickEditShipment(id: string, input: QuickEdit, actor: Actor): Promise<ShipmentResult> {
+// One field at a time (the cell being edited); the others keep their values.
+export type QuickEdit = Partial<{ from: string; to: string; weightKg: number; customerRef: string }>;
+export async function quickEditShipment(id: string, patch: QuickEdit, actor: Actor): Promise<ShipmentResult> {
   const [trip] = await db.select().from(s.trips).where(eq(s.trips.id, id));
   if (!trip) throw new Error("Shipment not found");
+  const hhmm = (d: Date) => new Date(d.getTime() + 3 * 3_600_000).toISOString().slice(11, 16);
+  const input = {
+    from: patch.from ?? hhmm(trip.windowStart),
+    to: patch.to ?? hhmm(trip.windowEnd),
+    weightKg: patch.weightKg ?? trip.weightKg,
+    customerRef: patch.customerRef ?? trip.customerRef ?? "",
+  };
   if (trip.vehicleId || trip.status !== "planned") return { ok: false, code: "has_vehicle" };
   const day = new Date(trip.windowStart.getTime() + 3 * 3_600_000).toISOString().slice(0, 10);
   const windowStart = new Date(`${day}T${input.from}:00+03:00`);
@@ -307,7 +333,7 @@ export async function failDelivery(tripId: string, driverId: string, reason: Fai
   if (trip.status !== "in_progress" && trip.status !== "assigned") return;
   await db
     .update(s.trips)
-    .set({ status: "planned", failReason: reason, previousVehicleId: trip.vehicleId, vehicleId: null, driverId: null, plannedAt: null, pickupPlannedAt: null, startedAt: null, needsReassignment: false })
+    .set({ status: "planned", failReason: reason, previousVehicleId: trip.vehicleId, vehicleId: null, driverId: null, plannedAt: null, pickupPlannedAt: null, confirmedAt: null, startedAt: null, needsReassignment: false })
     .where(eq(s.trips.id, tripId));
   await logShipment([tripId], "delivery_failed", { reason, vehicleId: trip.vehicleId }, { driverId });
 }

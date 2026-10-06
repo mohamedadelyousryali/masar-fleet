@@ -22,6 +22,7 @@ export function ListShell({
   pages,
   empty,
   labels,
+  actions,
   children,
 }: {
   filters: ListFilter[];
@@ -31,6 +32,8 @@ export function ListShell({
   pages: number;
   empty: boolean;
   labels: Labels;
+  // Extra controls at the end of the same toolbar row (view toggle, buttons).
+  actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const router = useRouter();
@@ -118,9 +121,18 @@ export function ListShell({
             {labels.clear}
           </Button>
         )}
-        <p className="ms-auto text-sm text-muted-foreground tabular-nums" aria-live="polite">
-          {summary}
-        </p>
+        {actions ? (
+          <>
+            <p className="text-sm whitespace-nowrap text-muted-foreground tabular-nums" aria-live="polite">
+              {summary}
+            </p>
+            <div className="ms-auto flex flex-wrap items-center gap-2">{actions}</div>
+          </>
+        ) : (
+          <p className="ms-auto text-sm text-muted-foreground tabular-nums" aria-live="polite">
+            {summary}
+          </p>
+        )}
       </div>
 
       {/* A thin bar and dimmed rows while the new results load. */}

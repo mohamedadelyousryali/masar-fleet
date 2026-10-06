@@ -271,6 +271,7 @@ export function buildHistory(base: Base, now: Date = new Date()) {
           cancelReason: null,
           failReason: failed ? "customer_closed" : null,
           pickupPlannedAt: null,
+          confirmedAt: new Date(windowStart - 60 * MIN),
         });
       }
     }
