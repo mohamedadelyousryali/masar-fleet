@@ -70,7 +70,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
       />
       {/* min-w-0: let wide tables scroll inside their card instead of stretching the page */}
       <SidebarInset className="h-svh min-w-0 overflow-hidden">
-        <header className="flex h-12 items-center gap-2 border-b px-4">
+        <header data-print="hide" className="flex h-12 items-center gap-2 border-b px-4">
           <SidebarTrigger className="-ms-1" />
           <span className="ms-auto hidden rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground sm:inline">
             {t.app.simulated}
@@ -98,7 +98,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
           labels={{ take: t.incidents.assign.assignToMe, open: te.open, takeWithin: te.takeWithin, overdue: te.overdue, taken: t.incidents.assign.taken }}
         />
         {/* The content area scrolls, not the window, so a page can pin a table to the height left. */}
-        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">{children}</div>
+        <div data-print="flow" className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">{children}</div>
       </SidebarInset>
       <LivePulse />
       <SidebarAutoCollapse />

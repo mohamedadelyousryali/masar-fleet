@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -41,12 +41,15 @@ export function ReportFilters({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const current = useSearchParams();
   const [pending, start] = useTransition();
   const [custom, setCustom] = useState({ from, to });
   const [mode, setMode] = useState(range);
 
   const go = (next: Record<string, string>) => {
-    const params = new URLSearchParams({ range, branch, ...next });
+    // Keep everything else in the URL (the tab, the builder's settings).
+    const params = new URLSearchParams(current.toString());
+    for (const [k, v] of Object.entries({ range, branch, ...next })) params.set(k, v);
     if (params.get("branch") === "all") params.delete("branch");
     if (params.get("range") !== "custom") {
       params.delete("from");

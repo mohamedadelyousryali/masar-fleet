@@ -114,6 +114,4 @@ One screen, everything needed for the verdict:
 - Kept from the earlier board review: the system only suggests; hear the driver before fraud; revise within 30 days; driver-logged fills need receipt + GPS; no VAT recovery without a tax invoice; anomalies are Low (1 business day).
 - Replaced: the "driver case" flow (warnings logged in Masar, HR) and the rule "2 fraud or behavior verdicts in 90 days → Driver review + suggest suspending the fuel card". Fraud is now only recorded on the driver and shown in Reports. Masar never calculates salary deductions.
 
-## Open questions
-
-1. Card company files give a station name, not a location: we need a station list per provider to place the station on the map.
+- Where an imported fill-up's station is: a station already known by name gives its location; otherwise the file's `station_lat` / `station_lng` columns. Without either, the row is listed as "Unknown station" in the import's check step, to fix or skip. A per-provider station list can replace this later without changing the flow.

@@ -606,6 +606,21 @@ export const importPending = pgTable("import_pending", {
   values: jsonb("values").$type<Record<string, string>>().notNull(),
 }, (t) => [index("import_pending_user_idx").on(t.userId)]).enableRLS();
 
+// Reports → custom reports saved under a name (docs/ux/reports.md, Flow 4).
+// config is the builder's query string (source, group, measures, period…),
+// so a saved report opens exactly as it was built.
+export const savedReports = pgTable("saved_reports", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id),
+  name: text("name").notNull(),
+  config: text("config").notNull(),
+  shared: boolean("shared").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+}, (t) => [index("saved_reports_user_idx").on(t.userId)]).enableRLS();
+
+export type SavedReport = typeof savedReports.$inferSelect;
+
 export type Trip = typeof trips.$inferSelect;
 export type ShipmentEvent = typeof shipmentEvents.$inferSelect;
 export type TripStatus = (typeof tripStatusEnum.enumValues)[number];
