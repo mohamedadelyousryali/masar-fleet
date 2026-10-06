@@ -16,8 +16,8 @@ This folder holds the finished UX decisions for Masar Fleet, written so a coding
 | Shipments (Dispatch and Trips merged) | Done (decided by the product owner) | [shipments.md](shipments.md) |
 | Messages | Not reviewed yet | – |
 | Maintenance | Not reviewed yet | – |
-| Fuel | In review (decided by the product owner) | [fuel.md](fuel.md) |
-| Reports | Not reviewed yet | – |
+| Fuel | Done (decided by the product owner) | [fuel.md](fuel.md) |
+| Reports | Done (decided by the product owner) | [reports.md](reports.md) |
 | Users & settings | Done (decided by the product owner) | [users-and-settings.md](users-and-settings.md) |
 | Driver app (mobile) | Not reviewed yet | – |
 | Compliance | Not reviewed yet | – |
