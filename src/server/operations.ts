@@ -5,7 +5,7 @@ import * as s from "@/db/schema";
 import { canMoveWorkOrder, vehicleStatusFor } from "@/domain/maintenance/work-order";
 import type { TemplateKey } from "@/domain/messages/templates";
 import { daysUntil } from "@/domain/compliance/expiry";
-import { releaseStops } from "./shipments";
+import { logShipment, releaseStops } from "./shipments";
 import { isVehicleFault, routeAlert } from "@/domain/incident/routing";
 import { addEvent, closeIncident, newId, raiseAlert, takeIfOpen } from "./incidents";
 import { syncCompliance } from "./engine";
@@ -48,6 +48,15 @@ export async function acknowledgeMessage(messageId: string, driverId: string) {
   const now = new Date();
   await db.update(s.messages).set({ acknowledgedAt: now }).where(eq(s.messages.id, messageId));
   if (m.incidentId) await addEvent(m.incidentId, "driver_ack", { template: m.templateKey }, { driverId }, now);
+  // "You have a new shipment" confirmed: the shipment goes Assigned → Confirmed.
+  if (m.tripId && m.templateKey === "trip_assigned") {
+    const done = await db
+      .update(s.trips)
+      .set({ confirmedAt: now })
+      .where(and(eq(s.trips.id, m.tripId), eq(s.trips.driverId, driverId), isNull(s.trips.confirmedAt)))
+      .returning({ id: s.trips.id });
+    if (done.length) await logShipment([m.tripId], "confirmed", {}, { driverId }, now);
+  }
 }
 
 // ---------- maintenance (D9) ----------

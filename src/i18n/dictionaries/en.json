@@ -850,7 +850,7 @@
       "title": "Import shipments",
       "subtitle": "From a CSV file. Valid rows go under Needs a vehicle with suggested routes.",
       "step1": "1. Get the template",
-      "template": "Download template (CSV)",
+      "template": "Download template",
       "templateHint": "One row per shipment. Place names or ids must match the branch's places (list below). Dates YYYY-MM-DD, times HH:MM (Riyadh).",
       "places": "Places by branch",
       "step2": "2. Upload your file",
@@ -869,10 +869,10 @@
       "status": "Status",
       "ok": "OK",
       "fixHint": "Fix a cell and the row is checked again as you type.",
-      "importN": "Import {n} valid shipments",
+      "importN": "Import {n}",
       "nothing": "Nothing to import yet: fix or skip the rows with problems.",
       "importing": "Importing…",
-      "done": "{imported} imported · {skipped} skipped",
+      "done": "{imported} imported · {failed} not imported",
       "openList": "See them under Needs a vehicle",
       "again": "Import another file",
       "back": "Back",
@@ -904,7 +904,22 @@
         "bad_phone": "Phone must be a Saudi mobile (05x xxx xxxx)",
         "duplicate_ref": "Customer ref already used by another shipment",
         "duplicate_ref_file": "Customer ref repeats an earlier row"
-      }
+      },
+      "dropTitle": "Drop a CSV file here, or click to browse",
+      "dropHint": "One row per shipment, with a header row.",
+      "replace": "Replace",
+      "allMatched": "All {n} columns matched",
+      "show": "Show",
+      "hide": "Hide",
+      "needMatch": "Match these columns",
+      "ready": "{n} rows ready",
+      "problemsTitle": "Rows with problems",
+      "problem": "Problem",
+      "stillProblems": "{n} rows still have problems and won't be imported",
+      "fixNow": "Fix them now",
+      "downloadCsv": "Download as CSV",
+      "pendingFrom": "Rows from {file} that weren't imported",
+      "rows": "{n} rows"
     },
     "inline": {
       "edit": "Click to edit",
@@ -916,6 +931,46 @@
         "has_vehicle": "It has a vehicle now: edit it on its page"
       },
       "refEmpty": "+ ref"
+    },
+    "tiles": {
+      "needs": "Needs a vehicle",
+      "down": "Vehicle went down",
+      "late": "Late",
+      "delivered": "Delivered today"
+    },
+    "freeLink": "{n} free vehicles",
+    "statuses": {
+      "needs": "Needs a vehicle",
+      "vehicle_down": "Vehicle went down",
+      "delivery_failed": "Delivery failed",
+      "assigned": "Assigned",
+      "confirmed": "Confirmed",
+      "on_the_way": "On the way",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled",
+      "late": "Late",
+      "failed": "Failed"
+    },
+    "cols": {
+      "sh": "SH",
+      "customer": "Customer",
+      "route": "From → To",
+      "window": "Window",
+      "weight": "Weight",
+      "vehicle": "Vehicle",
+      "status": "Status",
+      "action": "Action"
+    },
+    "suggested": "Suggested",
+    "noRoute": "No route fits",
+    "choose": "Choose",
+    "whySuggested": "Why this vehicle",
+    "pending": {
+      "notice": "{n} rows from the last import weren't imported",
+      "fix": "Fix them",
+      "del": "Delete rows",
+      "confirm": "Delete these {n} rows? They won't be imported.",
+      "cancel": "Keep them"
     }
   },
   "tripStatus": {

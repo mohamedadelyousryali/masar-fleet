@@ -53,6 +53,7 @@ export type PlannedTrip = {
   pickupId: string | null; // null = the branch depot
   customerRef: string | null;
   recipientPhone: string | null;
+  confirmedAt: Date | null; // the driver got it in the morning plan
 };
 
 // The customer's own reference (purchase order) and a recipient's mobile.
@@ -141,6 +142,7 @@ export function buildDayPlan(vehicles: PlanVehicle[], now: Date): PlannedTrip[] 
         pickupId: null,
         customerRef: refFor(h),
         recipientPhone: phoneFor(h),
+        confirmedAt: at(5),
       });
       prevDepart = eta.depart;
     });
@@ -175,6 +177,7 @@ export function buildDayPlan(vehicles: PlanVehicle[], now: Date): PlannedTrip[] 
       pickupId: i === 1 ? dests[(h + 3) % dests.length].id : null,
       customerRef: i % 2 === 0 ? refFor(h) : null,
       recipientPhone: phoneFor(h),
+      confirmedAt: null,
     });
   });
   return trips;

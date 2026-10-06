@@ -6,7 +6,6 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import type { TemplateKey } from "@/domain/messages/templates";
-import type { RowValues } from "@/domain/dispatch/import";
 import { isAssignable, mayAssign } from "@/domain/incident/assign";
 import { requireDriver, requireUser } from "@/lib/session";
 import { requireAccess } from "@/lib/auth/guard";
@@ -35,6 +34,8 @@ import {
   editShipment,
   failDelivery,
   importShipments,
+  deletePendingImport,
+  type ImportRow,
   quickEditShipment,
   type QuickEdit,
   setShipmentProgress,
@@ -240,11 +241,17 @@ export async function editShipmentAction(id: string, form: FormData): Promise<Sh
   return res;
 }
 
-export async function importShipmentsAction(rows: RowValues[]) {
+export async function importShipmentsAction(rows: ImportRow[], fileName: string) {
   const user = await requireAccess("shipments");
-  const res = await importShipments(rows.slice(0, 2000), { userId: user.id });
-  if (res.imported) refresh();
+  const res = await importShipments(rows.slice(0, 2000), fileName.slice(0, 200), user.id);
+  refresh();
   return res;
+}
+
+export async function deletePendingImportAction() {
+  const user = await requireAccess("shipments");
+  await deletePendingImport(user.id);
+  refresh();
 }
 
 export async function quickEditShipmentAction(id: string, input: QuickEdit): Promise<ShipmentResult> {

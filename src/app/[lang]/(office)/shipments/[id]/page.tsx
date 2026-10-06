@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeft, ChevronDown, TriangleAlert } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge, tripTone } from "@/components/fleet/status-badge";
+import { StatusBadge } from "@/components/fleet/status-badge";
 import { AssignButton } from "@/components/shipments/assign-button";
 import { ManualAssign } from "@/components/shipments/manual-assign";
 import { ShipmentForm } from "@/components/shipments/shipment-form";
@@ -11,7 +11,7 @@ import { CancelShipment } from "@/components/shipments/cancel-shipment";
 import { reasonText } from "@/components/shipments/shipment-row";
 import { getShipment } from "@/db/queries/shipments";
 import { branchOptions } from "@/db/queries/branches";
-import { shipmentNo } from "@/domain/dispatch/shipment";
+import { STATUS_TONE, shipmentNo } from "@/domain/dispatch/shipment";
 import { renderTemplate, type TemplateKey } from "@/domain/messages/templates";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatDate, formatNumber, formatTime } from "@/lib/format";
@@ -21,7 +21,6 @@ import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { formPlaces, riyadhParts } from "../form-data";
 
-const WHY_TONE = { new: "info", vehicle_down: "danger", delivery_failed: "warn" } as const;
 
 // One shipment: its details, its vehicle and place in the route, what the
 // driver reported, its history, and every action (assign / change vehicle,
@@ -128,9 +127,7 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
         <h1 className="text-2xl font-semibold tracking-tight">
           <span dir="ltr">{shipmentNo(sh.number)}</span> · {locale === "ar" ? sh.customerAr : sh.customerEn}
         </h1>
-        <StatusBadge tone={tripTone[sh.status]}>{t.tripStatus[sh.status]}</StatusBadge>
-        {st.why && <StatusBadge tone={WHY_TONE[st.why]}>{ts.why[st.why]}</StatusBadge>}
-        {st.late && <StatusBadge tone="danger">{ts.chips.late}</StatusBadge>}
+        <StatusBadge tone={STATUS_TONE[st.status]}>{ts.statuses[st.status]}</StatusBadge>
         {sh.incident && (
           <Link href={`/${locale}/incidents/${sh.incident.id}`} className="text-sm text-muted-foreground hover:underline">
             {fill(td.incident, { n: `INC-${sh.incident.number}` })}

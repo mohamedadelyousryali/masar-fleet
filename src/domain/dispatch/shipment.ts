@@ -5,12 +5,16 @@ export type Bucket = "delivered" | "on_the_way" | "not_started" | "late" | "canc
 // Why a shipment is waiting for a vehicle.
 export type NeedsWhy = "new" | "vehicle_down" | "delivery_failed";
 
+// The one status a row shows (docs/ux/shipments.md, "Status").
+export type Status = "needs" | "vehicle_down" | "delivery_failed" | "assigned" | "confirmed" | "on_the_way" | "delivered" | "cancelled" | "late" | "failed";
+
 type Row = {
   status: "planned" | "assigned" | "in_progress" | "delivered" | "failed" | "cancelled";
   vehicleId: string | null;
   windowEnd: Date;
   needsReassignment: boolean;
   failReason: string | null;
+  confirmedAt?: Date | null;
 };
 
 export function shipmentState(t: Row, now: number) {
@@ -30,23 +34,54 @@ export function shipmentState(t: Row, now: number) {
               : "not_started";
   const needsVehicle = t.status === "planned" && !t.vehicleId;
   const why: NeedsWhy | null = !needsVehicle ? null : t.needsReassignment ? "vehicle_down" : t.failReason ? "delivery_failed" : "new";
-  return { bucket, late, needsVehicle, why };
+  // One status per row. A shipment whose vehicle went down or whose delivery
+  // failed keeps that (it says what to do); otherwise a closed window wins.
+  const status: Status =
+    t.status === "delivered"
+      ? "delivered"
+      : t.status === "cancelled"
+        ? "cancelled"
+        : t.status === "failed"
+          ? "failed"
+          : why === "vehicle_down" || why === "delivery_failed"
+            ? why
+            : late
+              ? "late"
+              : needsVehicle
+                ? "needs"
+                : t.status === "in_progress"
+                  ? "on_the_way"
+                  : t.confirmedAt
+                    ? "confirmed"
+                    : "assigned";
+  return { bucket, late, needsVehicle, why, status };
 }
 
-// The list's quick filters (chips and progress-bar segments).
-export const FILTERS = ["needs", "late", "on_the_way", "not_started", "delivered", "all"] as const;
+export const STATUS_TONE: Record<Status, "ok" | "info" | "warn" | "danger" | "neutral"> = {
+  needs: "warn",
+  vehicle_down: "danger",
+  delivery_failed: "warn",
+  assigned: "neutral",
+  confirmed: "info",
+  on_the_way: "info",
+  delivered: "ok",
+  cancelled: "neutral",
+  late: "danger",
+  failed: "danger",
+};
+
+// The four stat tiles are the list's filters.
+export const FILTERS = ["needs", "down", "late", "delivered", "all"] as const;
 export type Filter = (typeof FILTERS)[number];
 
-export function matchesFilter(state: ReturnType<typeof shipmentState>, f: Filter, why?: string) {
+export function matchesFilter(state: ReturnType<typeof shipmentState>, f: Filter) {
   switch (f) {
     case "needs":
-      return state.needsVehicle && (!why || state.why === why);
+      return state.needsVehicle;
+    case "down":
+      return state.why === "vehicle_down";
     case "late":
       return state.late;
-    case "on_the_way":
-      return state.bucket === "on_the_way";
-    case "not_started":
-      return state.bucket === "not_started";
     case "delivered":
       return state.bucket === "delivered";
     default:

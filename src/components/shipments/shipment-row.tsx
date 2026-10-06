@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { ChevronDown, TriangleAlert } from "lucide-react";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge, tripTone } from "@/components/fleet/status-badge";
+import { ChevronRight } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { StatusBadge } from "@/components/fleet/status-badge";
 import { AssignButton } from "@/components/shipments/assign-button";
-import { ManualAssign } from "@/components/shipments/manual-assign";
-import { InlineFields } from "@/components/shipments/inline-fields";
+import { InlineCell } from "@/components/shipments/inline-fields";
+import { SuggestedVehicle } from "@/components/shipments/suggested-vehicle";
 import type { ShipmentRow as Row } from "@/db/queries/shipments";
 import { placeById } from "@/db/queries/ops";
 import type { Reason } from "@/domain/dispatch/suggest";
-import { shipmentNo } from "@/domain/dispatch/shipment";
+import { STATUS_TONE, shipmentNo } from "@/domain/dispatch/shipment";
 import { fill, type Dictionary } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/config";
 import { formatNumber, formatTime } from "@/lib/format";
@@ -37,149 +37,124 @@ export function reasonText(r: Reason, t: Dictionary, locale: Locale) {
       return fill(tr.spare, { kg: formatNumber(r.kg, locale) });
   }
 }
-
 // "HH:MM" on the Riyadh clock, for time inputs.
 const riyadhTime = (d: Date) => new Date(d.getTime() + 3 * 3_600_000).toISOString().slice(11, 16);
 
-const WHY_TONE = { new: "info", vehicle_down: "danger", delivery_failed: "warn" } as const;
+// The table's header: one fact per column.
+export function ShipmentHead({ t }: { t: Dictionary }) {
+  const c = t.shipments.cols;
+  return (
+    <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
+      <tr className="[&>th]:px-2.5 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium [&>th]:whitespace-nowrap">
+        <th>{c.sh}</th>
+        <th>{c.customer}</th>
+        <th>{c.route}</th>
+        <th>{c.window}</th>
+        <th className="text-end!">{c.weight}</th>
+        <th>{c.vehicle}</th>
+        <th>{c.status}</th>
+        <th>
+          <span className="sr-only">{c.action}</span>
+        </th>
+      </tr>
+    </thead>
+  );
+}
 
-// One shipment, one compact row. Without a vehicle: the best route for it
-// and Assign, the rest under "Other options". With one: plate, driver,
-// "stop X of Y" and the ETA.
-export function ShipmentRow({ row, t, locale, showVehicle = true, editable = false }: { row: Row; t: Dictionary; locale: Locale; showVehicle?: boolean; editable?: boolean }) {
+// One shipment, one table row. Details live on the shipment page. A row that
+// needs a vehicle shows the suggested one (reason on hover) and Assign; its
+// window, weight and customer ref can be fixed right here.
+export function ShipmentRow({ row, t, locale, editable = false }: { row: Row; t: Dictionary; locale: Locale; editable?: boolean }) {
   const ts = t.shipments;
   const n = (x: number) => formatNumber(x, locale);
   const name = (x: { nameAr: string; nameEn: string }) => (locale === "ar" ? x.nameAr : x.nameEn);
   const time = (d: Date) => formatTime(d, locale);
-  const [best, ...others] = row.suggestions;
+  const best = row.suggestions[0];
   const st = row.state;
   const href = `/${locale}/shipments/${row.id}`;
-  return (
-    <li className={cn("py-2", st.why === "vehicle_down" && "-mx-2 rounded-lg bg-status-danger/5 px-2")}>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        {/* The shipment */}
-        <div className="min-w-0 flex-1 basis-72">
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-            <Link href={href} className="font-medium hover:underline">
-              <span dir="ltr">{shipmentNo(row.number)}</span> · {locale === "ar" ? row.customerAr : row.customerEn}
-            </Link>
-            <StatusBadge tone={tripTone[row.status]}>{t.tripStatus[row.status]}</StatusBadge>
-            {st.why && <StatusBadge tone={WHY_TONE[st.why]}>{ts.why[st.why]}</StatusBadge>}
-            {st.late && <StatusBadge tone="danger">{ts.chips.late}</StatusBadge>}
-          </p>
-          {editable && st.needsVehicle ? (
-            // No vehicle yet: window, weight and customer ref are edited right here.
-            <InlineFields
-              id={row.id}
-              route={`${row.pickup ? name(row.pickup) : ""} ${locale === "ar" ? "←" : "→"} ${row.place ? name(row.place) : ""}`}
-              window={{ from: riyadhTime(row.windowStart), to: riyadhTime(row.windowEnd), label: `${time(row.windowStart)} – ${time(row.windowEnd)}` }}
-              weightKg={row.weightKg}
-              weightLabel={fill(ts.weight, { kg: n(row.weightKg) })}
-              customerRef={row.customerRef ?? ""}
-              t={ts.inline}
-            />
-          ) : (
-            <p className="truncate text-xs text-muted-foreground">
-              {row.pickup && name(row.pickup)} {locale === "ar" ? "←" : "→"} {row.place && name(row.place)} · {time(row.windowStart)} – {time(row.windowEnd)} ·{" "}
-              {fill(ts.weight, { kg: n(row.weightKg) })}
-              {row.customerRef && <> · <span dir="ltr">{row.customerRef}</span></>}
-            </p>
-          )}
-          {st.why === "vehicle_down" && row.previousVehicle && (
-            <p className="mt-0.5 flex items-center gap-1.5 text-xs text-status-danger">
-              <TriangleAlert className="size-3.5" />
-              {ts.wasOn}{" "}
-              <span dir="ltr">
-                {row.previousVehicle.plateNumber} {row.previousVehicle.plateLetters}
-              </span>
-            </p>
-          )}
-          {st.why === "delivery_failed" && row.failReason && (
-            <p className="mt-0.5 text-xs text-status-warn-foreground">{ts.failReasons[row.failReason as keyof typeof ts.failReasons] ?? row.failReason}</p>
-          )}
-        </div>
+  const inline = editable && st.needsVehicle;
+  const plate = (v: { plateNumber: string; plateLetters: string }) => `${v.plateNumber} ${v.plateLetters}`;
+  const windowLabel = `${time(row.windowStart)} – ${time(row.windowEnd)}`;
+  const weightLabel = fill(ts.weight, { kg: n(row.weightKg) });
 
-        {/* Its vehicle, or the best route to add it to */}
-        {st.needsVehicle ? (
+  return (
+    <tr data-shipment={row.number} className={cn("[&>td]:px-2.5 [&>td]:py-2 [&>td]:whitespace-nowrap", st.status === "vehicle_down" && "bg-status-danger/5")}>
+      <td>
+        <Link href={href} dir="ltr" className="font-medium hover:underline">
+          {shipmentNo(row.number)}
+        </Link>
+      </td>
+      <td className="max-w-44">
+        <span className="flex items-center gap-2">
+          <span className="truncate" title={locale === "ar" ? row.customerAr : row.customerEn}>
+            {locale === "ar" ? row.customerAr : row.customerEn}
+          </span>
+          {inline && (
+            <span className="shrink-0 text-xs text-muted-foreground">
+              <InlineCell
+                id={row.id}
+                field="ref"
+                value={{ customerRef: row.customerRef ?? "" }}
+                label={row.customerRef ? <span dir="ltr">{row.customerRef}</span> : ts.inline.refEmpty}
+                t={ts.inline}
+              />
+            </span>
+          )}
+        </span>
+      </td>
+      <td className="max-w-52 truncate text-muted-foreground" title={`${row.pickup ? name(row.pickup) : ""} → ${row.place ? name(row.place) : ""}`}>
+        {row.pickup && name(row.pickup)} {locale === "ar" ? "←" : "→"} {row.place && name(row.place)}
+      </td>
+      <td className="tabular-nums">
+        {inline ? (
+          <InlineCell id={row.id} field="window" value={{ from: riyadhTime(row.windowStart), to: riyadhTime(row.windowEnd) }} label={windowLabel} t={ts.inline} />
+        ) : (
+          windowLabel
+        )}
+      </td>
+      <td className="text-end tabular-nums">
+        {inline ? <InlineCell id={row.id} field="weight" value={{ weightKg: row.weightKg }} label={weightLabel} t={ts.inline} /> : weightLabel}
+      </td>
+      <td className="max-w-52">
+        {row.vehicle ? (
+          <span className="flex items-center gap-1.5">
+            <span dir="ltr" className="shrink-0 tabular-nums">
+              {plate(row.vehicle)}
+            </span>
+            <span className="truncate text-muted-foreground">{row.driver && name(row.driver)}</span>
+          </span>
+        ) : st.needsVehicle && best ? (
+          <SuggestedVehicle
+            plate={plate(best.vehicle)}
+            driver={best.vehicle.driver ? name(best.vehicle.driver) : ""}
+            tag={ts.suggested}
+            title={ts.whySuggested}
+            why={best.reasons.map((r) => reasonText(r, t, locale))}
+          />
+        ) : st.needsVehicle ? (
+          <span className="text-xs text-muted-foreground">{ts.noRoute}</span>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        )}
+      </td>
+      <td>
+        <StatusBadge tone={STATUS_TONE[st.status]}>{ts.statuses[st.status]}</StatusBadge>
+      </td>
+      <td className="text-end">
+        {st.needsVehicle && editable ? (
           best ? (
-            <div className="flex min-w-0 flex-1 basis-80 items-center gap-3">
-              <Link href={`/${locale}/vehicles/${best.vehicleId}`} className="shrink-0">
-                <PlateNumber letters={best.vehicle.plateLetters} number={best.vehicle.plateNumber} />
-              </Link>
-              <span className="min-w-0 flex-1 text-sm">
-                <span className="block truncate">{best.vehicle.driver && name(best.vehicle.driver)}</span>
-                <span className="block line-clamp-2 text-xs text-muted-foreground">
-                  {best.reasons
-                    .slice(0, 3)
-                    .map((r) => reasonText(r, t, locale))
-                    .join(" · ")}
-                </span>
-              </span>
-              <AssignButton tripId={row.id} vehicleId={best.vehicleId} label={ts.assign} primary />
-            </div>
+            <AssignButton tripId={row.id} vehicleId={best.vehicleId} label={ts.assign} primary />
           ) : (
-            <p className="flex-1 basis-80 text-xs text-muted-foreground">{row.manual.length ? ts.noSuggestion : ""}</p>
+            <Link href={href} className={buttonVariants({ size: "sm", variant: "outline" })}>
+              {ts.choose}
+            </Link>
           )
         ) : (
-          showVehicle && (
-            <div className="flex min-w-0 flex-1 basis-80 items-center gap-3">
-              {row.vehicle ? (
-                <>
-                  <Link href={`/${locale}/vehicles/${row.vehicle.id}`} className="shrink-0">
-                    <PlateNumber letters={row.vehicle.plateLetters} number={row.vehicle.plateNumber} />
-                  </Link>
-                  <span className="min-w-0 flex-1 text-sm">
-                    <span className="block truncate">{row.driver && name(row.driver)}</span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {row.stop && fill(ts.stopOf, { x: n(row.stop.index), y: n(row.stop.count) })}
-                      {row.status === "delivered" && row.deliveredAt
-                        ? ` · ${fill(ts.deliveredAt, { time: time(row.deliveredAt) })}`
-                        : row.eta
-                          ? ` · ${fill(ts.eta, { time: time(row.eta) })}`
-                          : ""}
-                    </span>
-                  </span>
-                </>
-              ) : (
-                <span className="text-xs text-muted-foreground">{row.cancelReason ? fill(ts.detail.cancelled, { reason: row.cancelReason }) : ""}</span>
-              )}
-            </div>
-          )
+          <Link href={href} aria-label={shipmentNo(row.number)} className="inline-flex rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground">
+            <ChevronRight className="size-4 rtl:rotate-180" />
+          </Link>
         )}
-      </div>
-
-      {/* Other routes and the manual picker, only when needed */}
-      {st.needsVehicle && (others.length > 0 || row.manual.length > 0) && (
-        <details className="group mt-1">
-          <summary className="flex w-fit cursor-pointer list-none items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-            <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" />
-            {ts.otherOptions}
-          </summary>
-          {others.length > 0 && (
-            <ul className="mt-2 flex flex-col gap-1.5">
-              {others.map((sg) => (
-                <li key={sg.vehicleId} className="flex flex-wrap items-center gap-3 rounded-lg bg-muted/50 p-2">
-                  <Link href={`/${locale}/vehicles/${sg.vehicleId}`}>
-                    <PlateNumber letters={sg.vehicle.plateLetters} number={sg.vehicle.plateNumber} />
-                  </Link>
-                  <span className="min-w-0 flex-1 text-sm">
-                    <span className="block">{sg.vehicle.driver && name(sg.vehicle.driver)}</span>
-                    <span className="text-xs text-muted-foreground">{sg.reasons.map((r) => reasonText(r, t, locale)).join(" · ")}</span>
-                  </span>
-                  <AssignButton tripId={row.id} vehicleId={sg.vehicleId} label={ts.assign} />
-                </li>
-              ))}
-            </ul>
-          )}
-          <ManualAssign
-            tripId={row.id}
-            locale={locale}
-            labels={ts}
-            reasonLabels={{ reasons: t.compliance.reasons, documentType: t.documentType }}
-            options={row.manual.map((v) => ({ id: v.id, label: `${v.plateNumber} ${v.plateLetters} · ${name(v.driver)}` }))}
-          />
-        </details>
-      )}
-    </li>
+      </td>
+    </tr>
   );
 }
