@@ -25,6 +25,8 @@ import {
   decideFuel,
   recordFuelAnswer,
   moveWorkOrder,
+  addIssueToWorkOrder,
+  dismissIssue,
   renewDocument,
   reportIssue,
   sendTemplate,
@@ -206,17 +208,33 @@ export async function createWorkOrderAction(input: {
   redirect(`/${input.locale}/maintenance/${id}`);
 }
 
-export async function moveWorkOrderAction(id: string, to: s.WorkOrderStatus, costSar?: number) {
+export async function moveWorkOrderAction(id: string, to: s.WorkOrderStatus, extra: { costSar?: number; reason?: string } = {}) {
   const user = await requireAccess("maintenance");
-  await moveWorkOrder(id, to, { userId: user.id }, { costSar });
-  refresh();
+  const r = await moveWorkOrder(id, to, { userId: user.id }, extra);
+  if (r.ok) refresh();
+  return r;
 }
 
 export async function setWorkshopAction(id: string, workshopId: string) {
   const user = await requireAccess("maintenance");
   await db.update(s.workOrders).set({ workshopId }).where(eq(s.workOrders.id, id));
-  await moveWorkOrder(id, "assigned", { userId: user.id });
-  refresh();
+  const r = await moveWorkOrder(id, "assigned", { userId: user.id });
+  if (r.ok) refresh();
+  return r;
+}
+
+export async function addIssueToWorkOrderAction(issueId: string, workOrderId: string) {
+  const user = await requireAccess("maintenance");
+  const r = await addIssueToWorkOrder(issueId, workOrderId, { userId: user.id });
+  if (r.ok) refresh();
+  return r;
+}
+
+export async function dismissIssueAction(issueId: string, note: string) {
+  const user = await requireAccess("maintenance");
+  const r = await dismissIssue(issueId, note, { userId: user.id });
+  if (r.ok) refresh();
+  return r;
 }
 
 // ---------- shipments ----------

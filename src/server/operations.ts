@@ -2,13 +2,14 @@ import "server-only";
 import { and, eq, gt, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
-import { canMoveWorkOrder, vehicleStatusFor } from "@/domain/maintenance/work-order";
+import { checkMove, vehicleStatusFor, type MoveCheck } from "@/domain/maintenance/work-order";
 import type { TemplateKey } from "@/domain/messages/templates";
 import { daysUntil } from "@/domain/compliance/expiry";
 import { logShipment, releaseStops } from "./shipments";
 import { isVehicleFault, routeAlert } from "@/domain/incident/routing";
 import { addEvent, closeIncident, newId, raiseAlert, takeIfOpen } from "./incidents";
 import { syncCompliance } from "./engine";
+import { logChange } from "./audit";
 
 type Actor = { userId?: string; driverId?: string };
 
@@ -86,6 +87,8 @@ export async function createWorkOrder(input: {
   if (input.issueIds?.length) {
     await db.update(s.issues).set({ workOrderId: id, status: "in_work_order" }).where(inArray(s.issues.id, input.issueIds));
   }
+  // The work order's History (docs/ux/maintenance.md) reads these lines.
+  await logChange(input.actor.userId ?? null, "wo.created", id, { incidentId: input.incidentId ?? null, issues: input.issueIds?.length ?? 0 });
   if (input.incidentId) {
     // Hand-off: the work order owns the work now, so the incident closes.
     // Both link to each other (workOrders.incidentId + this event).
@@ -97,19 +100,31 @@ export async function createWorkOrder(input: {
   return id;
 }
 
-export async function moveWorkOrder(id: string, to: s.WorkOrderStatus, actor: Actor, extra: { costSar?: number } = {}) {
+export async function moveWorkOrder(
+  id: string,
+  to: s.WorkOrderStatus,
+  actor: Actor,
+  extra: { costSar?: number; reason?: string } = {}
+): Promise<MoveCheck> {
   const [wo] = await db.select().from(s.workOrders).where(eq(s.workOrders.id, id));
   if (!wo) throw new Error("Work order not found");
-  if (!canMoveWorkOrder(wo.status, to)) throw new Error(`Can't move work order from ${wo.status} to ${to}`);
+  const cost = extra.costSar ?? wo.costSar;
+  const check = checkMove(wo.status, to, { cost, reason: extra.reason });
+  if (!check.ok) return check;
   const now = new Date();
   const patch: Partial<s.WorkOrder> = { status: to };
   if (to === "in_progress" && !wo.startedAt) patch.startedAt = now;
-  if (to === "completed") {
-    patch.completedAt = now;
-    if (extra.costSar !== undefined) patch.costSar = extra.costSar;
-  }
+  if (to === "completed") patch.completedAt = now;
+  if ((to === "completed" || to === "closed") && extra.costSar !== undefined) patch.costSar = extra.costSar;
   if (to === "closed") patch.closedAt = now;
   await db.update(s.workOrders).set(patch).where(eq(s.workOrders.id, id));
+  await logChange(actor.userId ?? null, "wo.moved", id, {
+    from: wo.status,
+    to,
+    ...(extra.costSar !== undefined && { cost: extra.costSar }),
+    ...(extra.reason?.trim() && { reason: extra.reason.trim() }),
+    ...(to === "assigned" && { workshopId: wo.workshopId }),
+  });
 
   const [vehicle] = await db.select().from(s.vehicles).where(eq(s.vehicles.id, wo.vehicleId));
   const nextStatus = vehicleStatusFor(to, vehicle.status);
@@ -146,6 +161,31 @@ export async function moveWorkOrder(id: string, to: s.WorkOrderStatus, actor: Ac
     // The incident closed at hand-off; its timeline still shows the repair.
     if (wo.incidentId) await addEvent(wo.incidentId, "action", { action: "work_order_closed", workOrderId: id }, actor, now);
   }
+  if (to === "cancelled") {
+    // Its reports go back to New reports, so nothing is lost.
+    await db.update(s.issues).set({ status: "open", workOrderId: null }).where(eq(s.issues.workOrderId, id));
+  }
+  return { ok: true };
+}
+
+// A report joins a vehicle's open work order instead of opening a second one.
+export async function addIssueToWorkOrder(issueId: string, workOrderId: string, actor: Actor) {
+  const [[issue], [wo]] = await Promise.all([
+    db.select().from(s.issues).where(eq(s.issues.id, issueId)),
+    db.select().from(s.workOrders).where(eq(s.workOrders.id, workOrderId)),
+  ]);
+  if (!issue || !wo || issue.vehicleId !== wo.vehicleId || ["closed", "cancelled"].includes(wo.status)) return { ok: false as const, code: "not_allowed" as const };
+  await db.update(s.issues).set({ workOrderId, status: "in_work_order" }).where(eq(s.issues.id, issueId));
+  await logChange(actor.userId ?? null, "wo.issue_added", workOrderId, { issueId, category: issue.category });
+  return { ok: true as const };
+}
+
+// "No work needed": the report closes with a note and stays on record.
+export async function dismissIssue(issueId: string, note: string, actor: Actor) {
+  if (!note.trim()) return { ok: false as const, code: "reason_required" as const };
+  await db.update(s.issues).set({ status: "resolved" }).where(and(eq(s.issues.id, issueId), eq(s.issues.status, "open")));
+  await logChange(actor.userId ?? null, "issue.dismissed", issueId, { note: note.trim() });
+  return { ok: true as const };
 }
 
 // ---------- compliance (P5) ----------

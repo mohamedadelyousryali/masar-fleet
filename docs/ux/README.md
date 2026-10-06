@@ -15,7 +15,7 @@ This folder holds the finished UX decisions for Masar Fleet, written so a coding
 | Incidents | Done | [incidents.md](incidents.md) |
 | Shipments (Dispatch and Trips merged) | Done (decided by the product owner) | [shipments.md](shipments.md) |
 | Messages | Not reviewed yet | – |
-| Maintenance | Not reviewed yet | – |
+| Maintenance | Done (decided by the product owner) | [maintenance.md](maintenance.md) |
 | Fuel | Done (decided by the product owner) | [fuel.md](fuel.md) |
 | Reports | Done (decided by the product owner) | [reports.md](reports.md) |
 | Users & settings | Done (decided by the product owner) | [users-and-settings.md](users-and-settings.md) |

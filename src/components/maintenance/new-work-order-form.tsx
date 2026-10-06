@@ -8,6 +8,7 @@ import { useAction } from "@/lib/use-action";
 export function NewWorkOrderForm({
   vehicleId,
   incidentId,
+  issueIds,
   defaultTitle,
   workshops,
   locale,
@@ -15,13 +16,14 @@ export function NewWorkOrderForm({
 }: {
   vehicleId: string;
   incidentId: string | null;
+  issueIds: string[];
   defaultTitle: { ar: string; en: string };
   workshops: { id: string; name: string; internal: boolean }[];
   locale: string;
-  labels: { titleLabel: string; workshop: string; create: string; internal: string; external: string };
+  labels: { titleLabel: string; workshop: string; noWorkshop: string; create: string; internal: string; external: string };
 }) {
   const [title, setTitle] = useState(locale === "ar" ? defaultTitle.ar : defaultTitle.en);
-  const [ws, setWs] = useState(workshops[0]?.id ?? "");
+  const [ws, setWs] = useState("");
   const { pending, run: act } = useAction();
   return (
     <form
@@ -33,6 +35,7 @@ export function NewWorkOrderForm({
           createWorkOrderAction({
             vehicleId,
             incidentId,
+            issueIds,
             titleAr: locale === "ar" ? title : defaultTitle.ar,
             titleEn: locale === "ar" ? defaultTitle.en : title,
             workshopId: ws || null,
@@ -47,7 +50,8 @@ export function NewWorkOrderForm({
       </label>
       <label className="flex flex-col gap-1.5 text-sm">
         <span className="font-medium">{labels.workshop}</span>
-        <select value={ws} onChange={(e) => setWs(e.target.value)} className="h-9 rounded-lg border bg-background px-2">
+        <select value={ws} onChange={(e) => setWs(e.target.value)} className="h-9 rounded-lg border bg-background px-2" data-testid="new-wo-workshop">
+          <option value="">{labels.noWorkshop}</option>
           {workshops.map((w) => (
             <option key={w.id} value={w.id}>
               {w.name} · {w.internal ? labels.internal : labels.external}
@@ -55,7 +59,7 @@ export function NewWorkOrderForm({
           ))}
         </select>
       </label>
-      <Button type="submit" disabled={pending || !title.trim()} className="self-start">
+      <Button type="submit" disabled={pending || !title.trim()} className="self-start" data-testid="new-wo-create">
         {labels.create}
       </Button>
     </form>

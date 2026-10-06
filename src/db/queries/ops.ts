@@ -276,25 +276,78 @@ export async function listFuel(days = 7, now = new Date()) {
 // ---------- maintenance ----------
 
 export async function listMaintenance() {
-  const [workOrders, issues, vehicles, workshops] = await Promise.all([
+  const [workOrders, issues, vehicles, workshops, drivers, users] = await Promise.all([
     db.select().from(s.workOrders).orderBy(desc(s.workOrders.createdAt)),
     db.select().from(s.issues).orderBy(desc(s.issues.createdAt)),
     db.select(vehicleCols).from(s.vehicles),
     db.select().from(s.workshops),
+    db.select({ id: s.drivers.id, nameAr: s.drivers.nameAr, nameEn: s.drivers.nameEn }).from(s.drivers),
+    db.select({ id: s.users.id, nameAr: s.users.nameAr, nameEn: s.users.nameEn }).from(s.users),
   ]);
   const vehicle = (id: string) => vehicles.find((v) => v.id === id)!;
+  const finished = (st: s.WorkOrderStatus) => st === "closed" || st === "cancelled";
+  // The newest unfinished work order per vehicle: a new report joins it
+  // instead of opening a second one (docs/ux/maintenance.md, Flow 1).
+  const openByVehicle = new Map<string, { id: string; number: number }>();
+  for (const w of workOrders) if (!finished(w.status) && !openByVehicle.has(w.vehicleId)) openByVehicle.set(w.vehicleId, { id: w.id, number: w.number });
   return {
-    workOrders: workOrders.map((w) => ({ ...w, vehicle: vehicle(w.vehicleId), workshop: workshops.find((x) => x.id === w.workshopId) ?? null })),
-    issues: issues.map((i) => ({ ...i, vehicle: vehicle(i.vehicleId) })),
+    workOrders: workOrders.map((w) => ({
+      ...w,
+      vehicle: vehicle(w.vehicleId),
+      workshop: workshops.find((x) => x.id === w.workshopId) ?? null,
+      owner: users.find((u) => u.id === w.ownerUserId) ?? null,
+    })),
+    issues: issues.map((i) => ({
+      ...i,
+      vehicle: vehicle(i.vehicleId),
+      reporter: drivers.find((d) => d.id === i.reportedByDriverId) ?? null,
+      openWorkOrder: openByVehicle.get(i.vehicleId) ?? null,
+    })),
     inWorkshop: vehicles.filter((v) => v.status === "in_maintenance"),
     workshops,
   };
 }
 
+export type WorkOrderHistoryItem = {
+  at: Date;
+  kind: "created" | "moved" | "issue_added";
+  to?: s.WorkOrderStatus;
+  from?: s.WorkOrderStatus;
+  cost?: number;
+  reason?: string;
+  workshopId?: string | null;
+  actor: { nameAr: string; nameEn: string } | null;
+};
+
+// The work order's History: logged steps, or for older orders without them,
+// the dates the row itself keeps.
+async function workOrderHistory(wo: s.WorkOrder): Promise<WorkOrderHistoryItem[]> {
+  const rows = await db
+    .select({ at: s.auditLog.at, action: s.auditLog.action, data: s.auditLog.data, nameAr: s.users.nameAr, nameEn: s.users.nameEn })
+    .from(s.auditLog)
+    .leftJoin(s.users, eq(s.users.id, s.auditLog.actorUserId))
+    .where(eq(s.auditLog.targetId, wo.id))
+    .orderBy(s.auditLog.at);
+  const actor = (r: { nameAr: string | null; nameEn: string | null }) => (r.nameAr && r.nameEn ? { nameAr: r.nameAr, nameEn: r.nameEn } : null);
+  if (rows.length) {
+    return rows.map((r) => {
+      const d = r.data as Record<string, never>;
+      if (r.action === "wo.created") return { at: r.at, kind: "created", actor: actor(r) };
+      if (r.action === "wo.issue_added") return { at: r.at, kind: "issue_added", actor: actor(r) };
+      return { at: r.at, kind: "moved", from: d.from, to: d.to, cost: d.cost, reason: d.reason, workshopId: d.workshopId, actor: actor(r) };
+    });
+  }
+  const out: WorkOrderHistoryItem[] = [{ at: wo.createdAt, kind: "created", actor: null }];
+  if (wo.startedAt) out.push({ at: wo.startedAt, kind: "moved", to: "in_progress", actor: null });
+  if (wo.completedAt) out.push({ at: wo.completedAt, kind: "moved", to: "completed", actor: null });
+  if (wo.closedAt) out.push({ at: wo.closedAt, kind: "moved", to: "closed", cost: wo.costSar ?? undefined, actor: null });
+  return out;
+}
+
 export async function getWorkOrder(id: string) {
   const [wo] = await db.select().from(s.workOrders).where(eq(s.workOrders.id, id));
   if (!wo) return null;
-  const [[vehicle], workshops, issues, alerts, [incident]] = await Promise.all([
+  const [[vehicle], workshops, issues, alerts, [incident], history, [owner]] = await Promise.all([
     db.select(vehicleCols).from(s.vehicles).where(eq(s.vehicles.id, wo.vehicleId)),
     db.select().from(s.workshops),
     db.select().from(s.issues).where(eq(s.issues.workOrderId, id)),
@@ -304,6 +357,10 @@ export async function getWorkOrder(id: string) {
     // "Opened from incident INC-…": the other half of the hand-off link.
     wo.incidentId
       ? db.select({ id: s.incidents.id, number: s.incidents.number }).from(s.incidents).where(eq(s.incidents.id, wo.incidentId))
+      : Promise.resolve([]),
+    workOrderHistory(wo),
+    wo.ownerUserId
+      ? db.select({ nameAr: s.users.nameAr, nameEn: s.users.nameEn }).from(s.users).where(eq(s.users.id, wo.ownerUserId))
       : Promise.resolve([]),
   ]);
   // Trips this vehicle gave up when it was checked in (they went to dispatch),
@@ -322,6 +379,8 @@ export async function getWorkOrder(id: string) {
     issues,
     alerts,
     incident: incident ?? null,
+    history,
+    owner: owner ?? null,
     releasedTrips: { total: released.length, waiting: released.filter((t) => t.needsReassignment).length },
   };
 }
