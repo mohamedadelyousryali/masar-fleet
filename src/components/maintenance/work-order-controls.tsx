@@ -2,20 +2,21 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { inputClass } from "@/components/settings/field";
 import { moveWorkOrderAction, setWorkshopAction } from "@/server/actions";
 import type { WorkOrderStatus } from "@/db/schema";
 import { workOrderTransitions } from "@/domain/maintenance/work-order";
+import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { useAction } from "@/lib/use-action";
 
 type Workshop = { id: string; name: string; internal: boolean };
 type Labels = {
   chooseWorkshop: string;
-  assign: string;
   checkIn: string;
   waitingParts: string;
   partsArrived: string;
   complete: string;
-  closeWo: string;
   cancel: string;
   reopen: string;
   cost: string;
@@ -23,46 +24,75 @@ type Labels = {
   external: string;
 };
 
-// The buttons come straight from the lifecycle (D9): only valid next steps appear.
+// The buttons come straight from the lifecycle (docs/ux/maintenance.md,
+// Flow 2): only valid next steps appear. Close asks for the cost and cancel
+// for a reason, each in a sheet so the step can't be taken by a stray click.
 export function WorkOrderControls({
   id,
   status,
   workshopId,
+  costSar,
   workshops,
   labels,
+  mt,
 }: {
   id: string;
   status: WorkOrderStatus;
   workshopId: string | null;
+  costSar: number | null;
   workshops: Workshop[];
   labels: Labels;
+  mt: Pick<MaintenanceDictionary, "wo" | "errors">;
 }) {
   const { pending, run: act } = useAction();
   const [ws, setWs] = useState(workshopId ?? workshops[0]?.id ?? "");
   const [cost, setCost] = useState("");
+  const [sheet, setSheet] = useState<"close" | "cancel" | null>(null);
+  const [closeCost, setCloseCost] = useState("");
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const next = workOrderTransitions[status];
-  const go = (to: WorkOrderStatus, c?: number) => act(() => moveWorkOrderAction(id, to, c), { success: "saved" });
+  const failure = (r: { code?: string }) => mt.errors[r.code as keyof typeof mt.errors];
+
+  const go = (to: WorkOrderStatus, extra: { costSar?: number; reason?: string } = {}, onDone?: () => void) =>
+    act(() => moveWorkOrderAction(id, to, extra), { success: "saved", failure, onDone });
+
+  const openSheet = (which: "close" | "cancel") => {
+    setCloseCost(costSar !== null ? String(costSar) : "");
+    setReason("");
+    setError(null);
+    setSheet(which);
+  };
+
+  const submitSheet = () => {
+    if (sheet === "close") {
+      const n = Number(closeCost);
+      if (closeCost.trim() === "" || !Number.isFinite(n) || n < 0) return setError(mt.errors.cost_required);
+      go("closed", { costSar: n }, () => setSheet(null));
+    } else if (sheet === "cancel") {
+      if (!reason.trim()) return setError(mt.errors.reason_required);
+      go("cancelled", { reason: reason.trim() }, () => setSheet(null));
+    }
+  };
 
   const label: Partial<Record<WorkOrderStatus, string>> = {
     in_progress: status === "waiting_parts" ? labels.partsArrived : status === "completed" ? labels.reopen : labels.checkIn,
     waiting_parts: labels.waitingParts,
-    closed: labels.closeWo,
-    cancelled: labels.cancel,
   };
 
   return (
     <div className="flex flex-col gap-3">
       {status === "open" && (
         <div className="flex flex-col gap-2">
-          <select value={ws} onChange={(e) => setWs(e.target.value)} className="h-9 rounded-lg border bg-background px-2 text-sm" aria-label={labels.chooseWorkshop}>
+          <select value={ws} onChange={(e) => setWs(e.target.value)} className="h-9 rounded-lg border bg-background px-2 text-sm" aria-label={labels.chooseWorkshop} data-testid="wo-workshop">
             {workshops.map((w) => (
               <option key={w.id} value={w.id}>
                 {w.name} · {w.internal ? labels.internal : labels.external}
               </option>
             ))}
           </select>
-          <Button disabled={pending || !ws} onClick={() => act(() => setWorkshopAction(id, ws), { success: "saved" })}>
-            {labels.assign}
+          <Button disabled={pending || !ws} onClick={() => act(() => setWorkshopAction(id, ws), { success: "saved", failure })} data-testid="wo-send">
+            {mt.wo.send}
           </Button>
         </div>
       )}
@@ -72,7 +102,7 @@ export function WorkOrderControls({
           className="flex gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            go("completed", cost ? Number(cost) : undefined);
+            go("completed", cost ? { costSar: Number(cost) } : {});
           }}
         >
           <input
@@ -81,24 +111,96 @@ export function WorkOrderControls({
             inputMode="decimal"
             value={cost}
             onChange={(e) => setCost(e.target.value)}
-            placeholder={labels.cost}
-            className="h-9 w-32 rounded-lg border bg-background px-3 text-sm"
+            placeholder={mt.wo.costKnown}
+            aria-label={mt.wo.costKnown}
+            className="h-9 min-w-0 flex-1 rounded-lg border bg-background px-3 text-sm"
           />
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} data-testid="wo-complete">
             {labels.complete}
           </Button>
         </form>
       )}
 
       <div className="flex flex-wrap gap-2">
+        {next.includes("closed") && (
+          <Button disabled={pending} onClick={() => openSheet("close")} data-testid="wo-close">
+            {mt.wo.closeTitle}
+          </Button>
+        )}
         {next
-          .filter((to) => to !== "assigned" && to !== "completed")
+          .filter((to) => to === "in_progress" || to === "waiting_parts")
           .map((to) => (
-            <Button key={to} variant={to === "cancelled" ? "ghost" : to === "closed" || to === "in_progress" ? "default" : "outline"} disabled={pending} onClick={() => go(to)}>
-              {label[to] ?? to}
+            <Button key={to} variant={to === "in_progress" && status !== "completed" ? "default" : "outline"} disabled={pending} onClick={() => go(to)} data-testid={`wo-to-${to}`}>
+              {label[to]}
             </Button>
           ))}
+        {next.includes("cancelled") && (
+          <Button variant="ghost" disabled={pending} onClick={() => openSheet("cancel")} data-testid="wo-cancel">
+            {labels.cancel}
+          </Button>
+        )}
       </div>
+
+      <Sheet open={sheet !== null} onOpenChange={(o) => !o && setSheet(null)}>
+        <SheetContent>
+          <form
+            className="flex h-full flex-col"
+            onSubmit={(e) => {
+              e.preventDefault();
+              submitSheet();
+            }}
+          >
+            <SheetHeader>
+              <SheetTitle>{sheet === "close" ? mt.wo.closeTitle : mt.wo.cancelTitle}</SheetTitle>
+              <SheetDescription>{sheet === "close" ? mt.wo.closeHint : mt.wo.cancelHint}</SheetDescription>
+            </SheetHeader>
+            <div className="space-y-4 px-4">
+              {sheet === "close" ? (
+                <label className="block space-y-1.5">
+                  <span className="text-sm font-medium">{labels.cost}</span>
+                  <input
+                    autoFocus
+                    type="number"
+                    min={0}
+                    step="any"
+                    inputMode="decimal"
+                    value={closeCost}
+                    onChange={(e) => (setCloseCost(e.target.value), setError(null))}
+                    className={inputClass}
+                    aria-invalid={!!error}
+                    data-testid="close-cost"
+                  />
+                  {error && <span className="block text-xs text-destructive">{error}</span>}
+                </label>
+              ) : (
+                <label className="block space-y-1.5">
+                  <span className="text-sm font-medium">{mt.wo.reasonLabel}</span>
+                  <textarea
+                    autoFocus
+                    rows={3}
+                    maxLength={300}
+                    value={reason}
+                    onChange={(e) => (setReason(e.target.value), setError(null))}
+                    placeholder={mt.wo.reasonPlaceholder}
+                    className={inputClass + " h-auto py-2"}
+                    aria-invalid={!!error}
+                    data-testid="cancel-reason"
+                  />
+                  {error && <span className="block text-xs text-destructive">{error}</span>}
+                </label>
+              )}
+            </div>
+            <SheetFooter className="mt-auto">
+              <Button type="submit" variant={sheet === "cancel" ? "destructive" : "default"} disabled={pending} data-testid="sheet-submit">
+                {sheet === "close" ? mt.wo.confirmClose : mt.wo.confirmCancel}
+              </Button>
+              <Button type="button" variant="outline" onClick={() => setSheet(null)}>
+                {mt.wo.back}
+              </Button>
+            </SheetFooter>
+          </form>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

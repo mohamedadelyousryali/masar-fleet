@@ -6,10 +6,11 @@ import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, severityTone, workOrderTone } from "@/components/fleet/status-badge";
 import { describeAlert } from "@/components/incidents/describe";
 import { WorkOrderControls } from "@/components/maintenance/work-order-controls";
-import { getWorkOrder } from "@/db/queries/ops";
+import { getWorkOrder, type WorkOrderHistoryItem } from "@/db/queries/ops";
 import { downtimeHours } from "@/domain/maintenance/work-order";
 import type { WorkOrderStatus } from "@/db/schema";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
+import { getMaintenanceDictionary, type MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/fleet/no-access";
@@ -24,6 +25,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
   const [t, locale, wo] = await Promise.all([getDictionary(), getLocale(), getWorkOrder(id)]);
   if (!wo) notFound();
   const tm = t.maintenance;
+  const mt = getMaintenanceDictionary(locale);
   const stepIndex = STEPS.indexOf(wo.status === "waiting_parts" ? "in_progress" : wo.status);
   const down = downtimeHours(wo.startedAt, wo.closedAt, new Date(requestNow()));
   const offRoad = ["in_progress", "waiting_parts", "completed"].includes(wo.status);
@@ -95,6 +97,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
           <CardContent>
             <dl className="divide-y text-sm">
               <Row label={tm.workshop}>{wo.workshop ? (locale === "ar" ? wo.workshop.nameAr : wo.workshop.nameEn) : "—"}</Row>
+              {wo.owner && <Row label={mt.owner}>{locale === "ar" ? wo.owner.nameAr : wo.owner.nameEn}</Row>}
               <Row label={tm.created}>
                 {formatDate(wo.createdAt, locale)} {formatTime(wo.createdAt, locale)}
               </Row>
@@ -107,6 +110,31 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
             </dl>
           </CardContent>
         </Card>
+        {wo.issues.length > 0 && (
+          <Card className="lg:col-start-1" data-testid="wo-reports">
+            <CardHeader>
+              <CardTitle>{mt.wo.reports}</CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <ul className="divide-y border-t">
+                {wo.issues.map((i) => (
+                  <li key={i.id} className="flex items-center gap-3 px-4 py-3 text-sm">
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium">
+                        {i.source === "inspection" ? (locale === "ar" ? i.descriptionAr : i.descriptionEn) ?? t.issueCategory[i.category] : t.issueCategory[i.category]}
+                      </span>
+                      <span className="block text-xs text-muted-foreground">
+                        {i.source !== "inspection" && (locale === "ar" ? i.descriptionAr : i.descriptionEn) && `${locale === "ar" ? i.descriptionAr : i.descriptionEn} · `}
+                        {formatDate(i.createdAt, locale)} {formatTime(i.createdAt, locale)}
+                      </span>
+                    </span>
+                    <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        )}
         {wo.alerts.length > 0 && (
           <Card className="lg:col-start-1">
             <CardHeader>
@@ -131,7 +159,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
           </Card>
         )}
         {gate.canAct && !["closed", "cancelled"].includes(wo.status) && (
-          <Card className="self-start">
+          <Card className="self-start lg:col-start-2 lg:row-span-4 lg:row-start-1">
             <CardHeader>
               <CardTitle>{t.incidents.actions}</CardTitle>
             </CardHeader>
@@ -140,17 +168,17 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
                 id={wo.id}
                 status={wo.status}
                 workshopId={wo.workshopId}
+                costSar={wo.costSar}
+                mt={mt}
                 workshops={wo.workshops
                   .filter((w) => w.branchId === wo.vehicle.branchId)
                   .map((w) => ({ id: w.id, name: locale === "ar" ? w.nameAr : w.nameEn, internal: w.internal }))}
                 labels={{
                   chooseWorkshop: tm.chooseWorkshop,
-                  assign: tm.assign,
                   checkIn: tm.checkIn,
                   waitingParts: tm.waitingParts,
                   partsArrived: tm.partsArrived,
                   complete: tm.complete,
-                  closeWo: tm.closeWo,
                   cancel: tm.cancel,
                   reopen: tm.reopen,
                   cost: tm.cost,
@@ -161,9 +189,47 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
             </CardContent>
           </Card>
         )}
+        <Card className="lg:col-start-1" data-testid="wo-history">
+          <CardHeader>
+            <CardTitle>{mt.wo.history}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ol className="relative space-y-4 border-s ps-5">
+              {wo.history.map((h, idx) => (
+                <li key={idx} className="relative text-sm">
+                  <span className="absolute -start-[1.6rem] top-1.5 size-2.5 rounded-full border-2 border-background bg-primary" aria-hidden />
+                  <span className="block font-medium">{historyText(h, mt, wo.workshops, locale)}</span>
+                  {h.cost !== undefined && <span className="block text-xs">{fill(mt.wo.costLine, { cost: formatNumber(h.cost, locale) })}</span>}
+                  {h.reason && <span className="block text-xs">{fill(mt.wo.reasonLine, { reason: h.reason })}</span>}
+                  <span className="block text-xs text-muted-foreground">
+                    {formatDate(h.at, locale)} {formatTime(h.at, locale)} · {fill(mt.wo.by, { name: h.actor ? (locale === "ar" ? h.actor.nameAr : h.actor.nameEn) : mt.wo.system })}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </CardContent>
+        </Card>
       </div>
     </>
   );
+}
+
+function historyText(
+  h: WorkOrderHistoryItem,
+  mt: MaintenanceDictionary,
+  workshops: { id: string; nameAr: string; nameEn: string }[],
+  locale: string
+) {
+  if (h.kind === "created") return mt.wo.created;
+  if (h.kind === "issue_added") return mt.wo.issueAdded;
+  if (!h.to) return "";
+  if (h.to === "in_progress" && h.from === "waiting_parts") return mt.wo.partsArrived;
+  if (h.to === "in_progress" && h.from === "completed") return mt.wo.reopened;
+  if (h.to === "assigned") {
+    const w = workshops.find((x) => x.id === h.workshopId);
+    return fill(mt.wo.to.assigned, { workshop: w ? (locale === "ar" ? w.nameAr : w.nameEn) : "—" });
+  }
+  return mt.wo.to[h.to];
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {

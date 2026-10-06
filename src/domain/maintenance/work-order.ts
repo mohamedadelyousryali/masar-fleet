@@ -27,3 +27,26 @@ export function downtimeHours(startedAt: Date | null, closedAt: Date | null, now
   if (!startedAt) return 0;
   return +(((closedAt ?? now).getTime() - startedAt.getTime()) / 3_600_000).toFixed(1);
 }
+
+// Stages on the Maintenance page (docs/ux/maintenance.md): what someone has
+// to do next, not the raw status.
+export const STAGES = ["needs_workshop", "waiting_checkin", "in_workshop", "to_approve", "history"] as const;
+export type Stage = (typeof STAGES)[number];
+
+export function stageOf(status: WorkOrderStatus): Stage {
+  if (status === "open") return "needs_workshop";
+  if (status === "assigned") return "waiting_checkin";
+  if (status === "in_progress" || status === "waiting_parts") return "in_workshop";
+  if (status === "completed") return "to_approve";
+  return "history";
+}
+
+export type MoveCheck = { ok: true } | { ok: false; code: "not_allowed" | "cost_required" | "reason_required" };
+
+// Rules on top of the lifecycle: closing needs the cost, cancelling a reason.
+export function checkMove(from: WorkOrderStatus, to: WorkOrderStatus, input: { cost: number | null; reason?: string }): MoveCheck {
+  if (!canMoveWorkOrder(from, to)) return { ok: false, code: "not_allowed" };
+  if (to === "closed" && (input.cost === null || !Number.isFinite(input.cost) || input.cost < 0)) return { ok: false, code: "cost_required" };
+  if (to === "cancelled" && !input.reason?.trim()) return { ok: false, code: "reason_required" };
+  return { ok: true };
+}
