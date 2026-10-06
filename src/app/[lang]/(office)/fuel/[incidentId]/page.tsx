@@ -1,130 +1,177 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, CircleCheck, Gauge, MapPin, TriangleAlert, Wrench } from "lucide-react";
+import { ChevronLeft, Gauge, MapPin, MessageSquare, TriangleAlert, User, Wrench } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge } from "@/components/fleet/status-badge";
 import { VerdictForm } from "@/components/fuel/verdict-form";
+import { AskDriverButton, ConfirmWorkOrderButton, DriverAnswerForm } from "@/components/fuel/check-actions";
+import { FillMap } from "@/components/fuel/fill-map";
 import { describeFlag } from "@/components/incidents/describe";
 import { getFuelEvidence } from "@/db/queries/ops";
+import type { FuelVerdict } from "@/db/schema";
+import { FUEL_REVISE_DAYS } from "@/server/operations";
 import { LOCATION_TOLERANCE_M } from "@/domain/fuel/anomaly";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
-import { formatDate, formatNumber, formatTime } from "@/lib/format";
+import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 
-// Everything needed to decide "theft or fault?" on one screen (D11).
-export default async function FuelInvestigation({ params }: PageProps<"/[lang]/fuel/[incidentId]">) {
+const VERDICT_TONE: Record<FuelVerdict, "danger" | "warn" | "info" | "ok"> = {
+  fraud: "danger",
+  mechanical: "warn",
+  behavior: "warn",
+  data_error: "info",
+  ok: "ok",
+};
+
+// Check page (docs/ux/fuel.md): what looked wrong, the evidence, the driver
+// heard, and the verdict with what it will do, on one screen.
+export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/[incidentId]">) {
   const gate = await pageAccess("fuel", await getLocale());
   if (!gate) return <NoAccess />;
   const { incidentId } = await params;
   const [t, locale, ev] = await Promise.all([getDictionary(), getLocale(), getFuelEvidence(incidentId)]);
   if (!ev || !ev.tx) notFound();
-  const { incident, tx, flags, distanceM, faultCodes, suggested, recent } = ev;
+  const { incident, check, tx, flags, distanceM, faultCodes, suggested, recent, driver, onRoute, pastFraud, question, warning, workOrder } = ev;
   const v = incident.vehicle;
   const tf = t.fuel;
+  const tc = tf.check;
   const n = (x: number) => formatNumber(x, locale);
-  const consumption = flags.find((f) => f.kind === "high_consumption");
-  const decided = incident.investigation?.verdict ?? null;
+  const name = (x: { nameAr: string; nameEn: string }) => (locale === "ar" ? x.nameAr : x.nameEn);
+  const when = (d: Date) => `${formatDate(d, locale)} ${formatTime(d, locale)}`;
+  const now = requestNow();
+  const decided = check?.verdict ?? null;
   const locationOk = distanceM !== null && distanceM <= LOCATION_TOLERANCE_M;
+  const consumption = flags.find((f) => f.kind === "high_consumption");
+  const normal = consumption?.kind === "high_consumption" ? consumption.baselineL100 : null;
+  const reviseUntil = check?.firstDecidedAt ? new Date(check.firstDecidedAt.getTime() + FUEL_REVISE_DAYS * 86_400_000) : null;
+  const locked = !!reviseUntil && reviseUntil.getTime() < now;
+  const decider = incident.users.find((u) => u.id === check?.decidedByUserId);
+  const heard = !!check?.driverAnswer;
+  const askLabels = { placeholder: tc.answerHint, save: tc.saveAnswer, edit: tc.editAnswer, cancel: tc.cancel };
 
   return (
     <>
-      <Link
-        href={`/${locale}/incidents/${incident.incident.id}`}
-        className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
+      <Link href={`/${locale}/fuel`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ChevronLeft className="size-4 rtl:rotate-180" />
-        {incident.investigation ? (
-          fill(t.incidents.openedFrom, { n: `INC-${incident.incident.number}` })
-        ) : (
-          <span dir="ltr">INC-{incident.incident.number}</span>
-        )}
+        {tc.back}
       </Link>
       <header className="mb-6 flex flex-wrap items-center gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">{tf.investigation}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight" dir="ltr">
+          FC-{incident.incident.number}
+        </h1>
         <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
         <span className="text-sm text-muted-foreground">
           {v.make} {v.model}
         </span>
+        {decided ? (
+          <StatusBadge tone={VERDICT_TONE[decided]}>{t.verdict[decided]}</StatusBadge>
+        ) : (
+          <StatusBadge tone="warn">{tf.waiting}</StatusBadge>
+        )}
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="grid gap-4 sm:grid-cols-2">
-          {/* 1. The fill-up itself */}
-          <Evidence icon={Gauge} title={tf.theFill} tone={flags.some((f) => f.kind === "over_tank") ? "bad" : "neutral"}>
-            <p className="text-2xl font-semibold tabular-nums">
-              {n(Math.round(tx.liters))} <span className="text-sm font-normal">{tf.liters}</span>
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {tf.tank}: {n(v.tankLiters)} {tf.liters}
-            </p>
-            <p className="mt-2 text-sm">
-              {locale === "ar" ? tx.stationNameAr : tx.stationNameEn} · {formatDate(tx.at, locale)} {formatTime(tx.at, locale)}
-            </p>
-          </Evidence>
+      {/* 1. What looked wrong, big. */}
+      <Card className="mb-6">
+        <CardContent className="flex flex-wrap gap-x-10 gap-y-4">
+          {flags.map((f) => (
+            <div key={f.kind}>
+              <p className="flex items-center gap-1.5 text-xs font-medium text-status-warn-foreground">
+                <TriangleAlert className="size-3.5" />
+                {tf.rules[f.kind]}
+              </p>
+              <p className="text-xl font-semibold tabular-nums">{describeFlag(f, t, locale)}</p>
+            </div>
+          ))}
+          {flags.length === 0 && <p className="text-sm text-muted-foreground">{t.verdict.ok}</p>}
+        </CardContent>
+      </Card>
 
-          {/* 2. Was the vehicle actually there? */}
-          <Evidence icon={MapPin} title={tf.location} tone={locationOk ? "good" : "bad"}>
-            <p className="text-sm">
-              {locationOk
-                ? fill(tf.locationOk, { m: n(distanceM ?? 0) })
-                : fill(tf.locationBad, { km: n(+((distanceM ?? 0) / 1000).toFixed(1)) })}
-            </p>
-          </Evidence>
+      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+        {/* 2. Evidence */}
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Card className={cn("gap-0 overflow-hidden py-0", !locationOk && "ring-status-danger/30")}>
+              <div className="h-56">
+                <FillMap
+                  locale={locale}
+                  station={{ lat: tx.stationLat, lng: tx.stationLng }}
+                  truck={{ lat: tx.vehicleLat, lng: tx.vehicleLng }}
+                  labels={{ station: `${tc.mapStation}: ${name({ nameAr: tx.stationNameAr, nameEn: tx.stationNameEn })}`, truck: tc.mapTruck }}
+                />
+              </div>
+              <p className={cn("flex items-center gap-2 px-4 py-3 text-sm", !locationOk && "text-status-danger")}>
+                <MapPin className="size-4 shrink-0" />
+                {locationOk
+                  ? fill(tf.locationOk, { m: n(Math.round(distanceM ?? 0)) })
+                  : fill(tf.locationBad, { km: n(+((distanceM ?? 0) / 1000).toFixed(1)) })}
+              </p>
+            </Card>
 
-          {/* 3. Consumption vs this vehicle's own normal */}
-          <Evidence icon={TriangleAlert} title={tf.consumption} tone={consumption ? "bad" : "good"}>
-            {consumption && consumption.kind === "high_consumption" ? (
-              <>
-                <p className="text-2xl font-semibold text-status-danger tabular-nums">{fill(tf.over, { pct: n(consumption.overPct) })}</p>
-                <p className="text-sm text-muted-foreground">{tf.recentVsBaseline}</p>
-                <div className="mt-3 flex items-end gap-3 text-xs">
-                  <Bar label={n(consumption.baselineL100)} value={consumption.baselineL100} max={consumption.recentL100} muted />
-                  <Bar label={n(consumption.recentL100)} value={consumption.recentL100} max={consumption.recentL100} />
-                  <span className="text-muted-foreground">{tf.l100}</span>
-                </div>
-              </>
-            ) : (
-              <p className="text-sm text-muted-foreground">{t.verdict.ok}</p>
-            )}
-          </Evidence>
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Gauge className="size-4 text-muted-foreground" />
+                  {tc.fill}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-3 text-sm">
+                <p>
+                  <span className={cn("text-2xl font-semibold tabular-nums", flags.some((f) => f.kind === "over_tank") && "text-status-danger")}>
+                    {n(Math.round(tx.liters))}
+                  </span>{" "}
+                  {tf.liters}
+                  <span className="text-muted-foreground">
+                    {" "}
+                    / {tf.tank} {n(v.tankLiters)}
+                  </span>
+                </p>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                  <dt className="text-muted-foreground">{tc.amount}</dt>
+                  <dd className="tabular-nums">
+                    {n(Math.round(tx.amountSar))} {tf.sar}
+                  </dd>
+                  <dt className="text-muted-foreground">{tf.station}</dt>
+                  <dd>{name({ nameAr: tx.stationNameAr, nameEn: tx.stationNameEn })}</dd>
+                  <dt className="text-muted-foreground">{tf.when}</dt>
+                  <dd className="tabular-nums">{when(tx.at)}</dd>
+                  <dt className="text-muted-foreground">{tc.odometer}</dt>
+                  <dd className="tabular-nums">
+                    {n(tx.odometerKm)} {t.vehicles.km}
+                  </dd>
+                </dl>
+              </CardContent>
+            </Card>
+          </div>
 
-          {/* 4. Engine fault codes around the same time */}
-          <Evidence icon={Wrench} title={tf.faultCodes} tone={faultCodes.length ? "bad" : "neutral"}>
-            {faultCodes.length ? (
-              faultCodes.map((a) => {
-                const d = a.data as { code: string; descriptionAr: string; descriptionEn: string };
-                return (
-                  <p key={a.id} className="text-sm">
-                    <span className="font-mono font-medium" dir="ltr">
-                      {d.code}
-                    </span>{" "}
-                    · {locale === "ar" ? d.descriptionAr : d.descriptionEn}
-                  </p>
-                );
-              })
-            ) : (
-              <p className="text-sm text-muted-foreground">{tf.noFault}</p>
-            )}
-          </Evidence>
-
-          <Card className="sm:col-span-2">
+          <Card>
             <CardHeader>
-              <CardTitle>{tf.history}</CardTitle>
+              <CardTitle className="flex flex-wrap items-baseline justify-between gap-2">
+                {tc.consumption}
+                {normal !== null && <span className="text-sm font-normal text-muted-foreground">{fill(tc.normal, { n: n(normal) })}</span>}
+              </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <table className="w-full text-sm">
                 <tbody className="divide-y">
                   {recent.map((r) => (
-                    <tr key={r.id} className={cn("[&>td]:px-4 [&>td]:py-2", r.id === tx.id && "bg-status-warn/10")}>
-                      <td className="whitespace-nowrap">{formatDate(r.at, locale)}</td>
-                      <td>{locale === "ar" ? r.stationNameAr : r.stationNameEn}</td>
+                    <tr key={r.id} className={cn("[&>td]:px-4 [&>td]:py-2", r.id === tx.id && "bg-status-warn/10 font-medium")}>
+                      <td className="whitespace-nowrap tabular-nums">{formatDate(r.at, locale)}</td>
+                      <td className="max-w-48 truncate">{name({ nameAr: r.stationNameAr, nameEn: r.stationNameEn })}</td>
                       <td className="text-end tabular-nums">
                         {n(Math.round(r.liters))} {tf.liters}
                       </td>
-                      <td className="text-end text-muted-foreground tabular-nums">
+                      <td
+                        className={cn(
+                          "text-end whitespace-nowrap tabular-nums",
+                          normal !== null && r.l100 !== null && r.l100 > normal * 1.25 && "text-status-danger"
+                        )}
+                      >
+                        {r.l100 !== null ? `${n(r.l100)} ${tf.l100}` : "—"}
+                      </td>
+                      <td className="text-end whitespace-nowrap text-muted-foreground tabular-nums">
                         {n(r.odometerKm)} {t.vehicles.km}
                       </td>
                     </tr>
@@ -133,88 +180,193 @@ export default async function FuelInvestigation({ params }: PageProps<"/[lang]/f
               </table>
             </CardContent>
           </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <User className="size-4 text-muted-foreground" />
+                {tc.driver}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3 text-sm">
+              {driver ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link href={`/${locale}/drivers/${driver.id}`} className="font-medium hover:underline">
+                    {name(driver)}
+                  </Link>
+                  <span dir="ltr" className="text-muted-foreground">
+                    {driver.phone}
+                  </span>
+                  {pastFraud.length > 0 ? (
+                    <StatusBadge tone="danger">{fill(tc.pastFraud, { n: n(pastFraud.length) })}</StatusBadge>
+                  ) : (
+                    <span className="text-muted-foreground">{tc.noPastFraud}</span>
+                  )}
+                </div>
+              ) : (
+                <p className="text-muted-foreground">{tc.noDriver}</p>
+              )}
+              <div>
+                <p className="mb-1 text-xs text-muted-foreground">{tc.onRoute}</p>
+                {onRoute.length ? (
+                  <ul className="flex flex-col gap-1">
+                    {onRoute.map((r) => (
+                      <li key={r.id} className="flex gap-2">
+                        <Link href={`/${locale}/shipments/${r.id}`} dir="ltr" className="font-medium hover:underline">
+                          SH-{r.number}
+                        </Link>
+                        <span className="truncate">{locale === "ar" ? r.customerAr : r.customerEn}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-muted-foreground">{tc.noShipments}</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {faultCodes.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Wrench className="size-4 text-muted-foreground" />
+                  {tf.faultCodes}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-1">
+                {faultCodes.map((a) => {
+                  const d = a.data as { code: string; descriptionAr: string; descriptionEn: string };
+                  return (
+                    <p key={a.id} className="text-sm">
+                      <span className="font-mono font-medium" dir="ltr">
+                        {d.code}
+                      </span>{" "}
+                      · {locale === "ar" ? d.descriptionAr : d.descriptionEn}
+                    </p>
+                  );
+                })}
+              </CardContent>
+            </Card>
+          )}
         </div>
 
-        <Card className="self-start">
-          <CardHeader>
-            <CardTitle>{tf.verdictTitle}</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            {flags.length > 0 && (
-              <ul className="list-inside list-disc text-sm text-muted-foreground">
-                {flags.map((f) => (
-                  <li key={f.kind}>{describeFlag(f, t, locale)}</li>
-                ))}
-              </ul>
-            )}
-            {decided ? (
-              <div className="flex flex-col gap-2 text-sm">
-                <StatusBadge tone={decided === "fraud" ? "danger" : "info"}>{fill(tf.decided, { verdict: t.verdict[decided] })}</StatusBadge>
-                {decided === "mechanical" && gate.canAct && (
-                  <Link
-                    href={`/${locale}/maintenance/new?vehicle=${v.id}&incident=${incident.incident.id}`}
-                    className="rounded-lg bg-primary px-3 py-2 text-center font-medium text-primary-foreground"
-                  >
-                    {t.incidents.createWorkOrder}
-                  </Link>
-                )}
-                {decided === "fraud" && <p className="text-muted-foreground">{tf.nextFraud}</p>}
-              </div>
-            ) : !gate.canAct ? (
-              // Finance sees the evidence; the verdict is Ops' call.
-              <p className="text-sm text-muted-foreground">{t.access.viewOnly}</p>
-            ) : (
-              <VerdictForm
-                incidentId={incident.incident.id}
-                suggested={suggested}
-                current={decided}
-                labels={{
-                  verdict: t.verdict,
-                  hint: t.verdictHint,
-                  note: tf.notePlaceholder,
-                  decide: tf.decide,
-                  suggestedTag: locale === "ar" ? "مقترح" : "Suggested",
-                }}
-              />
-            )}
-          </CardContent>
-        </Card>
+        <div className="flex flex-col gap-4 self-start">
+          {/* The driver heard: needed before fraud. */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MessageSquare className="size-4 text-muted-foreground" />
+                {tc.answer}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3 text-sm">
+              {check?.askedAt ? (
+                <p className="text-muted-foreground">
+                  {fill(tc.asked, { when: when(check.askedAt) })} ·{" "}
+                  {question?.acknowledgedAt ? fill(tc.seen, { when: formatTime(question.acknowledgedAt, locale) }) : tc.notSeen}
+                </p>
+              ) : (
+                <p className="text-muted-foreground">{driver ? tc.askHint : tc.noDriver}</p>
+              )}
+              {gate.canAct && driver && (
+                <>
+                  {check?.askedAt || check?.driverAnswer ? (
+                    <DriverAnswerForm incidentId={incidentId} answer={check?.driverAnswer ?? null} labels={askLabels} />
+                  ) : null}
+                  {!check?.driverAnswer && (
+                    <div>
+                      <AskDriverButton incidentId={incidentId} label={check?.askedAt ? tc.askAgain : tc.ask} variant={check?.askedAt ? "outline" : "default"} />
+                    </div>
+                  )}
+                </>
+              )}
+              {!gate.canAct && <p className="whitespace-pre-wrap">{check?.driverAnswer ?? tc.notAsked}</p>}
+            </CardContent>
+          </Card>
+
+          {/* 3. Verdict */}
+          <Card>
+            <CardHeader>
+              <CardTitle>{tf.verdictTitle}</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3 text-sm">
+              {decided && check && (
+                <div className="flex flex-col gap-1">
+                  <StatusBadge tone={VERDICT_TONE[decided]} className="self-start">
+                    {t.verdict[decided]}
+                  </StatusBadge>
+                  {check.decidedAt && (
+                    <p className="text-xs text-muted-foreground">
+                      {fill(tc.decidedBy, { actor: decider ? name(decider) : "—", when: when(check.decidedAt) })}
+                    </p>
+                  )}
+                  {check.note && <p className="rounded-lg bg-muted px-3 py-2 whitespace-pre-wrap">{check.note}</p>}
+                </div>
+              )}
+
+              {decided === "mechanical" && !workOrder && gate.canAct && (
+                <div className="flex flex-col gap-2 rounded-lg border border-dashed p-3">
+                  <p>{tc.woPrepared}</p>
+                  <ConfirmWorkOrderButton incidentId={incidentId} label={tc.confirmWo} />
+                </div>
+              )}
+
+              {!gate.canAct ? (
+                !decided && <p className="text-muted-foreground">{t.access.viewOnly}</p>
+              ) : locked ? (
+                <p className="text-muted-foreground">{tc.locked}</p>
+              ) : (
+                <>
+                  {decided && reviseUntil && <p className="text-xs text-muted-foreground">{fill(tc.reviseUntil, { date: formatDate(reviseUntil, locale) })}</p>}
+                  <VerdictForm
+                    key={decided ?? "new"}
+                    incidentId={incidentId}
+                    suggested={suggested}
+                    current={decided}
+                    heard={heard}
+                    labels={{
+                      verdict: t.verdict,
+                      hint: t.verdictHint,
+                      effect: tc.effect,
+                      errors: tc.errors,
+                      noteRequired: tc.noteRequired,
+                      noteOptional: tc.noteOptional,
+                      fraudNeedsAnswer: tc.fraudNeedsAnswer,
+                      decide: tf.decide,
+                      revise: tc.revise,
+                      cancel: tc.cancel,
+                      suggestedTag: tc.suggestedTag,
+                    }}
+                  />
+                </>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* 4. Links */}
+          <Card>
+            <CardContent className="flex flex-col gap-2 text-sm">
+              <Link href={`/${locale}/incidents/${incidentId}`} className="flex justify-between gap-2 hover:underline">
+                <span className="text-muted-foreground">{tc.fromIncident}</span>
+                <span dir="ltr">INC-{incident.incident.number}</span>
+              </Link>
+              {workOrder && (
+                <Link href={`/${locale}/maintenance/${workOrder.id}`} className="flex justify-between gap-2 hover:underline">
+                  <span className="text-muted-foreground">{tc.workOrder}</span>
+                  <span dir="ltr">WO-{workOrder.number}</span>
+                </Link>
+              )}
+              {warning && driver && (
+                <Link href={`/${locale}/messages/${driver.id}`} className="flex justify-between gap-2 hover:underline">
+                  <span className="text-muted-foreground">{tc.warningSent}</span>
+                  <span>{formatDate(warning.createdAt, locale)}</span>
+                </Link>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </>
-  );
-}
-
-function Evidence({
-  icon: Icon,
-  title,
-  tone,
-  children,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  title: string;
-  tone: "good" | "bad" | "neutral";
-  children: React.ReactNode;
-}) {
-  const Mark = tone === "good" ? CircleCheck : tone === "bad" ? TriangleAlert : null;
-  return (
-    <Card className={cn(tone === "bad" && "ring-status-danger/30", tone === "good" && "ring-status-ok/30")}>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Icon className="size-4 text-muted-foreground" />
-          {title}
-          {Mark && <Mark className={cn("ms-auto size-4", tone === "good" ? "text-status-ok" : "text-status-danger")} />}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
-  );
-}
-
-function Bar({ label, value, max, muted }: { label: string; value: number; max: number; muted?: boolean }) {
-  return (
-    <div className="flex flex-col items-center gap-1">
-      <span className="tabular-nums">{label}</span>
-      <span className={cn("w-8 rounded-t", muted ? "bg-muted-foreground/30" : "bg-status-danger")} style={{ height: `${(value / max) * 64}px` }} />
-    </div>
   );
 }
