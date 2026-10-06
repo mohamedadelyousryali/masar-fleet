@@ -6,7 +6,7 @@ import * as s from "../schema";
 import { ACTIVE_STATUSES, minutesToResolve } from "@/domain/incident/lifecycle";
 import { severityRank } from "@/domain/incident/routing";
 import type { NextStepInput } from "@/domain/incident/next-step";
-import { checkTransaction, metresBetween, suggestVerdict } from "@/domain/fuel/anomaly";
+import { checkTransaction, metresBetween, suggestVerdict, type FuelFlag } from "@/domain/fuel/anomaly";
 import { riyadhDayStart } from "@/domain/dispatch/day-plan";
 import { DEPOTS, DESTINATIONS } from "@/simulator/places";
 import { blockingCount, complianceSnapshot } from "./compliance";
@@ -161,43 +161,62 @@ export async function getFuelEvidence(incidentId: string) {
 
 // ---------- fuel ----------
 
-export async function listFuel(now = new Date()) {
-  const since = new Date(now.getTime() - 7 * 86_400_000);
-  const [tx, vehicles, anomalies] = await Promise.all([
+// The Fuel page (docs/ux/fuel.md): the checks, and every fill-up in the
+// period with the rules it broke (from its fuel_anomaly alert).
+export async function listFuel(days = 7, now = new Date()) {
+  const since = new Date(now.getTime() - days * 86_400_000);
+  const [tx, vehicles, drivers, alerts, checks] = await Promise.all([
     db.select().from(s.fuelTransactions).where(gte(s.fuelTransactions.at, since)).orderBy(desc(s.fuelTransactions.at)),
     db.select(vehicleCols).from(s.vehicles),
+    db.select({ id: s.drivers.id, nameAr: s.drivers.nameAr, nameEn: s.drivers.nameEn }).from(s.drivers),
+    db.select({ incidentId: s.alerts.incidentId, data: s.alerts.data }).from(s.alerts).where(eq(s.alerts.type, "fuel_anomaly")),
     db
-      .select({ incident: s.incidents, vehicle: vehicleCols })
-      .from(s.incidents)
-      .innerJoin(s.vehicles, eq(s.vehicles.id, s.incidents.vehicleId))
-      .where(eq(s.incidents.primaryType, "fuel_anomaly"))
-      .orderBy(desc(s.incidents.openedAt)),
+      .select({ check: s.fuelInvestigations, number: s.incidents.number, openedAt: s.incidents.openedAt })
+      .from(s.fuelInvestigations)
+      .innerJoin(s.incidents, eq(s.incidents.id, s.fuelInvestigations.incidentId)),
   ]);
   const vehicle = (id: string) => vehicles.find((v) => v.id === id)!;
-  // Fuel checks handed off from an incident (the incident is closed by then).
-  const checks = anomalies.length
-    ? await db
-        .select({ incidentId: s.fuelInvestigations.incidentId, verdict: s.fuelInvestigations.verdict })
-        .from(s.fuelInvestigations)
-        .where(inArray(s.fuelInvestigations.incidentId, anomalies.map((a) => a.incident.id)))
-    : [];
+  const driver = (id: string | null) => drivers.find((d) => d.id === id) ?? null;
+  type AlertData = { transactionId?: string; flags?: FuelFlag[] };
+  const flagsByTx = new Map<string, FuelFlag[]>();
+  const flagsByIncident = new Map<string, { txId: string | null; flags: FuelFlag[] }>();
+  for (const a of alerts) {
+    const d = (a.data ?? {}) as AlertData;
+    if (d.transactionId) flagsByTx.set(d.transactionId, d.flags ?? []);
+    if (a.incidentId) flagsByIncident.set(a.incidentId, { txId: d.transactionId ?? null, flags: d.flags ?? [] });
+  }
+  const checkTx = checks.map((c) => c.check.transactionId).filter((x): x is string => !!x);
+  const checkTxRows = checkTx.length ? await db.select().from(s.fuelTransactions).where(inArray(s.fuelTransactions.id, checkTx)) : [];
+
   return {
-    transactions: tx.map((t) => ({
+    checks: checks
+      .map(({ check, number, openedAt }) => {
+        const t = checkTxRows.find((x) => x.id === check.transactionId) ?? null;
+        return {
+          ...check,
+          number,
+          openedAt,
+          at: t?.at ?? openedAt,
+          vehicle: vehicle(check.vehicleId),
+          driver: driver(check.driverId ?? t?.driverId ?? null),
+          flags: flagsByIncident.get(check.incidentId)?.flags ?? [],
+        };
+      })
+      // Waiting first, oldest first; then decided, newest first.
+      .sort((a, b) =>
+        !a.verdict !== !b.verdict
+          ? Number(!b.verdict) - Number(!a.verdict)
+          : !a.verdict
+            ? a.openedAt.getTime() - b.openedAt.getTime()
+            : (b.decidedAt?.getTime() ?? 0) - (a.decidedAt?.getTime() ?? 0)
+      ),
+    fills: tx.map((t) => ({
       ...t,
       vehicle: vehicle(t.vehicleId),
-      distanceM: metresBetween(t.stationLat, t.stationLng, t.vehicleLat, t.vehicleLng),
+      driver: driver(t.driverId),
+      flags: flagsByTx.get(t.id) ?? [],
     })),
-    anomalies: anomalies.map((a) => {
-      const check = checks.find((c) => c.incidentId === a.incident.id) ?? null;
-      // Still needs someone: the incident is open, or its fuel check has no verdict yet.
-      return { ...a, check, pending: ACTIVE_STATUSES.includes(a.incident.status) || (!!check && !check.verdict) };
-    }),
-    totals: {
-      liters: Math.round(tx.reduce((a, t) => a + t.liters, 0)),
-      sar: Math.round(tx.reduce((a, t) => a + t.amountSar, 0)),
-      // 15% VAT is included in Saudi pump prices; this much is recoverable.
-      vatSar: Math.round(tx.reduce((a, t) => a + t.amountSar, 0) * (15 / 115)),
-    },
+    vehicles,
   };
 }
 
@@ -328,12 +347,14 @@ export async function listDriversForLogin() {
 
 // Open work for the badge next to each sidebar item.
 export async function sidebarCounts() {
-  const [incidents, trips, wo, compliance] = await Promise.all([
+  const [incidents, trips, wo, compliance, fuel] = await Promise.all([
     db.select({ id: s.incidents.id }).from(s.incidents).where(inArray(s.incidents.status, ACTIVE_STATUSES)),
     // Shipments today that need a vehicle (Shipments → "Needs a vehicle").
     db.select({ id: s.trips.id }).from(s.trips).where(and(eq(s.trips.status, "planned"), gte(s.trips.windowEnd, riyadhDayStart(new Date())))),
     db.select({ id: s.workOrders.id }).from(s.workOrders).where(or(eq(s.workOrders.status, "open"), eq(s.workOrders.status, "assigned"))),
     complianceSnapshot(),
+    // Fuel checks waiting for a verdict.
+    db.select({ id: s.fuelInvestigations.id }).from(s.fuelInvestigations).where(isNull(s.fuelInvestigations.verdict)),
   ]);
-  return { incidents: incidents.length, shipments: trips.length, maintenance: wo.length, compliance: blockingCount(compliance) };
+  return { incidents: incidents.length, shipments: trips.length, maintenance: wo.length, compliance: blockingCount(compliance), fuel: fuel.length };
 }

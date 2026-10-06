@@ -12,9 +12,13 @@ import type { Locale } from "@/i18n/config";
 const num = (n: number, l: Locale) => new Intl.NumberFormat(l === "ar" ? "ar-SA" : "en-SA").format(n);
 
 export function describeFlag(f: FuelFlag, t: Dictionary, l: Locale) {
-  if (f.kind === "over_tank") return fill(t.fuel.flags.over_tank, { l: num(f.liters, l), t: num(f.tankLiters, l) });
+  if (f.kind === "over_tank") return fill(t.fuel.flags.over_tank, { l: num(Math.round(f.liters), l), t: num(f.tankLiters, l) });
   if (f.kind === "location_mismatch") return fill(t.fuel.flags.location_mismatch, { km: num(+(f.distanceM / 1000).toFixed(1), l) });
-  return fill(t.fuel.flags.high_consumption, { pct: num(f.overPct, l) });
+  return fill(t.fuel.flags.high_consumption, {
+    now: num(Math.round(f.recentL100), l),
+    normal: num(Math.round(f.baselineL100), l),
+    pct: num(f.overPct, l),
+  });
 }
 
 export function describeAlert(a: Alert, t: Dictionary, l: Locale): string[] {
