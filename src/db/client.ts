@@ -36,6 +36,8 @@ async function connect(): Promise<Db> {
   if (url) {
     const { default: postgres } = await import("postgres");
     const { drizzle } = await import("drizzle-orm/postgres-js");
+    const { migrateHosted } = await import("./hosted-migrate");
+    await migrateHosted(sessionPooler(url));
     return drizzle(postgres(sessionPooler(url), POOL_OPTIONS), { schema });
   }
   // Next's dev server also imports page modules in helper processes
