@@ -148,6 +148,18 @@ export function autoMap(headers: string[]): Mapping {
   return out;
 }
 
+// The automatic match, and where it needs a person: a field that more than
+// one column could be (e.g. "Date" and "Delivery date") is ambiguous; a
+// required field that no column matched is missing.
+export function matchColumns(headers: string[]) {
+  const h = headers.map(norm);
+  const mapping = autoMap(headers);
+  const ambiguous = IMPORT_FIELDS.filter((f) => h.filter((x) => ALIASES[f].map(norm).includes(x)).length > 1);
+  const missing = REQUIRED_FIELDS.filter((f) => mapping[f] < 0);
+  const matched = IMPORT_FIELDS.filter((f) => mapping[f] >= 0).length;
+  return { mapping, ambiguous, missing, matched };
+}
+
 export function rowsFrom(table: string[][], mapping: Mapping): RowValues[] {
   return table.slice(1).map((cells) => Object.fromEntries(IMPORT_FIELDS.map((f) => [f, mapping[f] >= 0 ? (cells[mapping[f]] ?? "") : ""])) as RowValues);
 }
