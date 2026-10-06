@@ -2,15 +2,9 @@
 // Writes to Supabase when DATABASE_URL is set (in .env.local), otherwise to
 // the local PGlite folder. The data itself comes from seed-data.ts.
 import { mkdirSync, rmSync } from "node:fs";
-import { getTableName, is, sql } from "drizzle-orm";
-import { PgTable } from "drizzle-orm/pg-core";
 import * as s from "./schema";
+import { dropOurTables } from "./hosted-migrate";
 import { insertSeed } from "./seed-insert";
-
-const TABLES = Object.values(s).filter((x) => is(x, PgTable)) as PgTable[];
-const ENUM_NAMES = (Object.values(s) as unknown[])
-  .filter((x) => typeof x === "function" && "enumName" in (x as object))
-  .map((x) => (x as { enumName: string }).enumName);
 
 async function openDb() {
   // DATABASE_URL (set by hand) or POSTGRES_URL (set automatically by the
@@ -22,10 +16,7 @@ async function openDb() {
     const { migrate } = await import("drizzle-orm/postgres-js/migrator");
     const client = postgres(url, { prepare: false, max: 1 });
     const db = drizzle(client, { schema: s });
-    // Drop only our own tables and types; Supabase's own schemas stay untouched.
-    for (const t of TABLES) await db.execute(sql.raw(`drop table if exists "${getTableName(t)}" cascade`));
-    for (const name of ENUM_NAMES) await db.execute(sql.raw(`drop type if exists "${name}" cascade`));
-    await db.execute(sql.raw(`drop schema if exists drizzle cascade`));
+    await dropOurTables(db);
     await migrate(db, { migrationsFolder: "./src/db/migrations" });
     return { db, close: () => client.end(), target: "Supabase (DATABASE_URL)" };
   }
