@@ -8,6 +8,7 @@ import { StatusBadge, driverStatusTone } from "@/components/fleet/status-badge";
 import { ScoreBreakdown, ScoreNumber, ScoreTrend, bandTone } from "@/components/drivers/score";
 import { listDrivers } from "@/db/queries/fleet";
 import { driverScorecards } from "@/db/queries/scoring";
+import { fraudVerdicts } from "@/db/queries/ops";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
@@ -20,11 +21,12 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
   const gate = await pageAccess("drivers", await getLocale());
   if (!gate) return <NoAccess />;
   const { id } = await params;
-  const [t, locale, drivers, cards] = await Promise.all([
+  const [t, locale, drivers, cards, fraud] = await Promise.all([
     getDictionary(),
     getLocale(),
     listDrivers(),
     driverScorecards(new Date(requestNow())),
+    fraudVerdicts(id),
   ]);
   const driver = drivers.find((d) => d.id === id);
   const card = cards.get(id);
@@ -55,6 +57,8 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
 
       <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
         <StatusBadge tone={driverStatusTone[driver.status]}>{t.driverStatus[driver.status]}</StatusBadge>
+        {/* Fraud is recorded on the driver (docs/ux/fuel.md); the checks are on Fuel. */}
+        {fraud.length > 0 && <StatusBadge tone="danger">{fill(t.fuel.driverFraud, { n: formatNumber(fraud.length, locale) })}</StatusBadge>}
         <span>
           <span className="text-muted-foreground">{ts.phone}: </span>
           <span dir="ltr">{driver.phone}</span>

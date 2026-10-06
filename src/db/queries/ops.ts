@@ -148,10 +148,36 @@ export async function getFuelEvidence(incidentId: string) {
     : [];
   const hasFaultCode = inc.alerts.some((a) => a.type === "fault_code");
   const distanceM = tx ? metresBetween(tx.stationLat, tx.stationLng, tx.vehicleLat, tx.vehicleLng) : null;
+  const check = inc.investigation;
+  const driverId = check?.driverId ?? tx?.driverId ?? null;
+  const driver = inc.drivers.find((d) => d.id === driverId) ?? null;
+  // The shipments the truck was carrying at the fill-up: started, not yet delivered.
+  const onRoute = tx
+    ? (await db.select().from(s.trips).where(eq(s.trips.vehicleId, inc.vehicle.id))).filter(
+        (r) => r.startedAt && r.startedAt <= tx.at && (!r.deliveredAt || r.deliveredAt >= tx.at)
+      )
+    : [];
+  const pastFraud = driverId ? (await fraudVerdicts(driverId)).filter((c) => c.id !== check?.id) : [];
+  // L/100 km for each fill, from the odometer since the previous one.
+  const recent = history
+    .map((r, i) => {
+      const km = i > 0 ? r.odometerKm - history[i - 1].odometerKm : 0;
+      return { ...r, l100: km > 0 ? +((r.liters / km) * 100).toFixed(1) : null };
+    })
+    .slice(-8)
+    .reverse();
+  const byTemplate = (key: string) => inc.messages.filter((m) => m.templateKey === key).at(-1) ?? null;
   return {
     incident: inc,
+    check,
     tx,
-    recent: history.slice(-8).reverse(),
+    driver,
+    onRoute,
+    pastFraud,
+    question: byTemplate("fuel_question"),
+    warning: byTemplate("fuel_behavior_warning"),
+    workOrder: inc.workOrders.find((w) => w.id === check?.workOrderId) ?? null,
+    recent,
     flags,
     distanceM,
     faultCodes: inc.alerts.filter((a) => a.type === "fault_code"),
@@ -160,6 +186,15 @@ export async function getFuelEvidence(incidentId: string) {
 }
 
 // ---------- fuel ----------
+
+// Fraud is recorded on the driver as these verdicts (docs/ux/fuel.md): the
+// driver page and Reports count them.
+export async function fraudVerdicts(driverId: string) {
+  return db
+    .select()
+    .from(s.fuelInvestigations)
+    .where(and(eq(s.fuelInvestigations.driverId, driverId), eq(s.fuelInvestigations.verdict, "fraud")));
+}
 
 // The Fuel page (docs/ux/fuel.md): the checks, and every fill-up in the
 // period with the rules it broke (from its fuel_anomaly alert).
