@@ -573,14 +573,54 @@
     "nextMechanical": "Next: send the vehicle to maintenance.",
     "nextFraud": "Handed to the operations manager with the evidence.",
     "flags": {
-      "over_tank": "Filled {l} L into a {t} L tank",
-      "location_mismatch": "Vehicle was {km} km from the station",
-      "high_consumption": "Using {pct}% more fuel than normal"
+      "over_tank": "{l} L into a {t} L tank",
+      "location_mismatch": "Truck was {km} km away",
+      "high_consumption": "{now} L/100 km, normal {normal} (+{pct}%)"
     },
     "searchHint": "Plate or station",
     "gpsFilter": "Location",
     "gpsMismatch": "Away from station",
-    "branch": "Branch"
+    "branch": "Branch",
+    "rules": {
+      "over_tank": "More than the tank",
+      "location_mismatch": "Not at the station",
+      "high_consumption": "More than normal"
+    },
+    "tabs": {
+      "checks": "Checks",
+      "fills": "All fill-ups"
+    },
+    "cols": {
+      "check": "Check",
+      "vehicle": "Vehicle",
+      "driver": "Driver",
+      "rule": "Rule",
+      "wrong": "What looked wrong",
+      "date": "Date",
+      "status": "Status",
+      "station": "Station",
+      "liters": "Litres",
+      "sar": "SAR",
+      "flagged": "Flagged"
+    },
+    "filters": {
+      "rule": "Rule",
+      "status": "Status",
+      "vehicle": "Vehicle",
+      "period": "Period",
+      "flagged": "Flagged"
+    },
+    "waiting": "Waiting",
+    "decidedShort": "Decided",
+    "flaggedOnly": "Flagged only",
+    "periods": {
+      "7": "Last 7 days",
+      "30": "Last 30 days",
+      "90": "Last 90 days"
+    },
+    "noChecks": "No fuel checks yet.",
+    "searchChecks": "Check, plate or driver",
+    "searchFills": "Plate, driver or station"
   },
   "verdict": {
     "fraud": "Likely fraud",

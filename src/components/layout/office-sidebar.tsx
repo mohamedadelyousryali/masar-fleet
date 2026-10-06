@@ -109,7 +109,7 @@ export function OfficeSidebar({
   home: string;
   modules: Module[];
   // Open work per section: "what needs me" visible from anywhere.
-  counts: { incidents: number; shipments: number; maintenance: number; compliance: number };
+  counts: { incidents: number; shipments: number; maintenance: number; compliance: number; fuel: number };
   onLogout: () => Promise<void>;
 }) {
   const pathname = usePathname();
