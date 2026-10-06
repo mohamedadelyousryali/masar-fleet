@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/components/fleet/status-badge";
-import { AssignCells } from "@/components/shipments/assign-cells";
+import { AssignPicker } from "@/components/shipments/assign-picker";
 import { InlineCell } from "@/components/shipments/inline-fields";
 import type { ShipmentRow as Row } from "@/db/queries/shipments";
 import { placeById } from "@/db/queries/ops";
@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 // Reason lines under a suggestion: "On the way to Granada Mall at 13:00 · 2,500 kg spare".
 // The action column sticks to the end edge, so Assign stays in reach when the
-// table is wider than the screen and scrolls sideways. (Same classes in AssignCells.)
+// table is wider than the screen and scrolls sideways.
 const ACTION_CELL =
   "sticky end-0 bg-card text-end shadow-[inset_1px_0_0_var(--border)] rtl:shadow-[inset_-1px_0_0_var(--border)]";
 
@@ -185,69 +185,60 @@ export function ShipmentRow({
           weightLabel
         )}
       </td>
-      {st.needsVehicle && editable && best ? (
-        <AssignCells
-          key={row.suggestions.map((sg) => sg.vehicleId).join()}
-          tripId={row.id}
-          status={status}
-          otherHref={href}
-          options={row.suggestions.map((sg) => ({
-            vehicleId: sg.vehicleId,
-            plate: plate(sg.vehicle),
-            driver: sg.vehicle.driver ? name(sg.vehicle.driver) : "",
-            extra: fill(ts.reasons.extra_km, { km: n(sg.insertion.extraKm) }),
-            why: sg.reasons
-              .filter((r) => r.kind !== "extra_km")
-              .map((r) => reasonText(r, t, locale)),
-          }))}
-          labels={{
-            assign: ts.assign,
-            suggested: ts.suggested,
-            why: ts.whySuggested,
-            other: ts.otherVehicle,
-          }}
-        />
-      ) : (
-        <>
-          <td className="max-w-52">
-            {row.vehicle ? (
-              <span className="flex items-center gap-1.5">
-                <span dir="ltr" className="shrink-0 tabular-nums">
-                  {plate(row.vehicle)}
-                </span>
-                <span className="truncate text-muted-foreground">
-                  {row.driver && name(row.driver)}
-                </span>
-              </span>
-            ) : st.needsVehicle ? (
-              <span className="text-xs text-muted-foreground">
-                {ts.noRoute}
-              </span>
-            ) : (
-              <span className="text-muted-foreground">—</span>
-            )}
-          </td>
-          <td>{status}</td>
-          <td className={ACTION_CELL}>
-            {st.needsVehicle && editable ? (
-              <Link
-                href={href}
-                className={buttonVariants({ size: "sm", variant: "outline" })}
-              >
-                {ts.choose}
-              </Link>
-            ) : (
-              <Link
-                href={href}
-                aria-label={shipmentNo(row.number)}
-                className="inline-flex rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-              >
-                <ChevronRight className="size-4 rtl:rotate-180" />
-              </Link>
-            )}
-          </td>
-        </>
-      )}
+      <td className="max-w-52">
+        {st.needsVehicle && editable && best ? (
+          <AssignPicker
+            key={row.suggestions.map((sg) => sg.vehicleId).join()}
+            tripId={row.id}
+            otherHref={href}
+            options={row.suggestions.map((sg) => ({
+              vehicleId: sg.vehicleId,
+              plate: plate(sg.vehicle),
+              driver: sg.vehicle.driver ? name(sg.vehicle.driver) : "",
+              extra: fill(ts.reasons.extra_km, {
+                km: n(sg.insertion.extraKm),
+              }),
+              why: sg.reasons
+                .filter((r) => r.kind !== "extra_km")
+                .map((r) => reasonText(r, t, locale)),
+            }))}
+            labels={{
+              pick: ts.pickVehicle,
+              suggested: ts.suggested,
+              other: ts.otherVehicle,
+            }}
+          />
+        ) : st.needsVehicle && editable ? (
+          <Link
+            href={href}
+            title={ts.noRoute}
+            className={cn(buttonVariants({ size: "sm", variant: "outline" }))}
+          >
+            {ts.choose}
+          </Link>
+        ) : row.vehicle ? (
+          <span className="flex items-center gap-1.5">
+            <span dir="ltr" className="shrink-0 tabular-nums">
+              {plate(row.vehicle)}
+            </span>
+            <span className="truncate text-muted-foreground">
+              {row.driver && name(row.driver)}
+            </span>
+          </span>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        )}
+      </td>
+      <td>{status}</td>
+      <td className={ACTION_CELL}>
+        <Link
+          href={href}
+          aria-label={shipmentNo(row.number)}
+          className="inline-flex rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <ChevronRight className="size-4 rtl:rotate-180" />
+        </Link>
+      </td>
     </tr>
   );
 }

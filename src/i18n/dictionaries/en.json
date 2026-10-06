@@ -726,6 +726,7 @@
     "stopsLeft": "{n} stops left",
     "noFree": "No free vehicles right now.",
     "close": "Close",
+    "pickVehicle": "Assign vehicle",
     "otherVehicle": "Other vehicle…",
     "pick": "Choose a vehicle…",
     "refused": "Can't assign this vehicle:",
@@ -965,7 +966,6 @@
     "suggested": "Suggested",
     "noRoute": "No route fits",
     "choose": "Choose",
-    "whySuggested": "Why this vehicle",
     "pending": {
       "notice": "{n, plural, one {# row from the last import wasn't imported} other {# rows from the last import weren't imported}}",
       "fix": "Fix them",
