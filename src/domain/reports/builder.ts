@@ -206,7 +206,7 @@ export function runReport(c: ReportConfig, data: ReportData, otherLabel: string)
   // Split: the biggest MAX_SERIES values become series, the rest is "Other".
   // Fixed lists keep their own order, so a series keeps its colour.
   let series: DimValue[] | null = null;
-  let seriesOf = (_r: ReportRow) => "";
+  let seriesOf: (r: ReportRow) => string = () => "";
   if (c.split) {
     const by = new Map<string, { v: DimValue; rows: ReportRow[] }>();
     for (const r of rows) {
