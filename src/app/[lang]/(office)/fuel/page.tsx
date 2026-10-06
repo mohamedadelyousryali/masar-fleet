@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Upload } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/fleet/page-header";
 import { StatusBadge } from "@/components/fleet/status-badge";
 import { DataTable } from "@/components/ui/data-table";
@@ -89,7 +90,14 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
   return (
     // The page never scrolls: the table takes the height left and scrolls inside.
     <div className="flex h-full min-h-0 flex-col">
-      <PageHeader title={tf.title} description={tf.subtitle} />
+      <PageHeader title={tf.title} description={tf.subtitle}>
+        {tab === "fills" && gate.canAct && (
+          <Link href={`/${locale}/fuel/import`} className={buttonVariants({ size: "sm", variant: "outline" })}>
+            <Upload className="size-4" />
+            {tf.import.button}
+          </Link>
+        )}
+      </PageHeader>
       {!gate.canAct && <ViewOnlyNote />}
 
       <nav className="mb-3 flex gap-1 border-b text-sm">

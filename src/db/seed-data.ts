@@ -346,6 +346,7 @@ export function buildSeed(now: Date = new Date()) {
       fills.push({
         id: `f-${pad(f++, 4)}`,
         vehicleId: v.id,
+        cardRef: null, // the seed predates card imports
         driverId: assignedDriver.get(v.id) ?? null,
         at: new Date(now.getTime() - hoursAgo * 3_600_000),
         liters: Math.min(liters, v.tankLiters - 5),

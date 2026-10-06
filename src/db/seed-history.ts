@@ -119,6 +119,7 @@ export function buildHistory(base: Base, now: Date = new Date()) {
       older.push({
         id: `fh-${String(f++).padStart(5, "0")}`,
         vehicleId: v.id,
+        cardRef: null, // the seed predates card imports
         driverId: first.driverId,
         at: new Date(Math.round(at)),
         liters,
