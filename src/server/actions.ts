@@ -16,6 +16,7 @@ import { HAND_OFF_TARGETS, type HandOffTarget } from "@/domain/incident/next-ste
 import { addEvent, assignIncident, newId } from "./incidents";
 import { closeAs, handOff, mayClose, type HandleResult } from "./handle-incident";
 import { markRead } from "./notifications";
+import { importFuel, type FuelImportRow } from "./fuel-import";
 import {
   acknowledgeMessage,
   createWorkOrder,
@@ -154,6 +155,13 @@ export async function fuelVerdictAction(incidentId: string, verdict: s.FuelVerdi
   const r = await decideFuel(incidentId, verdict, note, { userId: user.id });
   refresh();
   return r;
+}
+
+export async function importFuelAction(rows: FuelImportRow[]) {
+  await requireAccess("fuel");
+  const res = await importFuel(rows.slice(0, 5000));
+  refresh();
+  return res;
 }
 
 export async function askDriverFuelAction(incidentId: string) {

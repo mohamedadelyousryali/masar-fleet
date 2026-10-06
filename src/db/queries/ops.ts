@@ -187,6 +187,24 @@ export async function getFuelEvidence(incidentId: string) {
 
 // ---------- fuel ----------
 
+// What the fill-ups import checks rows against (domain/fuel/import.ts).
+// Stations: every place we've seen a fill-up at, by name.
+export async function fuelImportContext(now: Date) {
+  const [vehicles, stationRows, refs] = await Promise.all([
+    db.select({ id: s.vehicles.id, plateLetters: s.vehicles.plateLetters, plateNumber: s.vehicles.plateNumber }).from(s.vehicles),
+    db
+      .selectDistinctOn([s.fuelTransactions.stationNameEn], {
+        nameAr: s.fuelTransactions.stationNameAr,
+        nameEn: s.fuelTransactions.stationNameEn,
+        lat: s.fuelTransactions.stationLat,
+        lng: s.fuelTransactions.stationLng,
+      })
+      .from(s.fuelTransactions),
+    db.select({ ref: s.fuelTransactions.cardRef }).from(s.fuelTransactions).where(sql`${s.fuelTransactions.cardRef} is not null`),
+  ]);
+  return { now, vehicles, stations: stationRows, knownRefs: refs.map((r) => r.ref!) };
+}
+
 // Fraud is recorded on the driver as these verdicts (docs/ux/fuel.md): the
 // driver page and Reports count them.
 export async function fraudVerdicts(driverId: string) {

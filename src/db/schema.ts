@@ -14,6 +14,7 @@ import {
   serial,
   text,
   timestamp,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 // ---------- Enums ----------
@@ -384,7 +385,9 @@ export const fuelTransactions = pgTable("fuel_transactions", {
   vehicleLng: real("vehicle_lng").notNull(),
   odometerKm: integer("odometer_km").notNull(),
   source: fuelSourceEnum("source").notNull(),
-}, (t) => [index("fuel_transactions_vehicle_idx").on(t.vehicleId)]).enableRLS();
+  // The card company's transaction id: an import never adds the same one twice.
+  cardRef: text("card_ref"),
+}, (t) => [index("fuel_transactions_vehicle_idx").on(t.vehicleId), uniqueIndex("fuel_transactions_card_ref_idx").on(t.cardRef)]).enableRLS();
 
 export const fuelInvestigations = pgTable("fuel_investigations", {
   id: text("id").primaryKey(),
