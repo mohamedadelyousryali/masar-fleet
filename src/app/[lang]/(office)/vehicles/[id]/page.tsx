@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Hammer } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, expiryTone, vehicleStatusTone } from "@/components/fleet/status-badge";
@@ -10,16 +10,20 @@ import { getVehicle } from "@/db/queries/fleet";
 import { vehicleRouteToday } from "@/db/queries/shipments";
 import { shipmentNo } from "@/domain/dispatch/shipment";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
-import { formatDate, formatHijri, formatNumber, formatTime } from "@/lib/format";
+import { formatDate, formatHijri, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { accessTo } from "@/lib/auth/permissions";
+import { vehicleUpkeep } from "@/db/queries/vehicle-upkeep";
+import { getMonitoringDictionary } from "@/i18n/monitoring-dictionary";
+import { CostsTab, FuelTab, MaintenanceTab } from "@/components/fleet/vehicle-upkeep";
 
-// Tabs from the IA (D3). Built ones render content; the rest say which
-// build phase they arrive in, so the profile's final shape is visible now.
+// Tabs from the IA (D3). Fuel, Maintenance and Costs read the last 30 days
+// (docs/ux/monitoring.md).
 const TABS = ["overview", "documents", "activity", "trips", "fuel", "maintenance", "costs"] as const;
 type Tab = (typeof TABS)[number];
-const PLANNED: Partial<Record<Tab, number>> = { fuel: 3, maintenance: 3, costs: 6 };
+const UPKEEP_TABS: Tab[] = ["fuel", "maintenance", "costs"];
 
 export default async function VehicleProfile({ params, searchParams }: PageProps<"/[lang]/vehicles/[id]">) {
   const gate = await pageAccess("vehicles", await getLocale());
@@ -28,6 +32,15 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
   const tab: Tab = TABS.includes(sp.tab as Tab) ? (sp.tab as Tab) : "overview";
   const [t, locale, v, route] = await Promise.all([getDictionary(), getLocale(), getVehicle(id), vehicleRouteToday(id)]);
   if (!v) notFound();
+  const upkeep = UPKEEP_TABS.includes(tab) ? await vehicleUpkeep(v.id, new Date(requestNow())) : null;
+  const role = gate.user.role;
+  const can = {
+    fuel: !!accessTo(role, "fuel"),
+    maintenance: !!accessTo(role, "maintenance"),
+    maintenanceAct: accessTo(role, "maintenance") === "act",
+    reports: !!accessTo(role, "reports"),
+  };
+  const upkeepProps = upkeep && { data: upkeep, vehicleId: v.id, t, tm: getMonitoringDictionary(locale), locale, can };
 
   const tp = t.profile;
   const n = (x: number) => formatNumber(x, locale);
@@ -221,13 +234,9 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
         </Card>
       )}
 
-      {PLANNED[tab] && (
-        <div className="grid place-items-center rounded-xl border border-dashed py-16 text-center">
-          <Hammer className="size-6 text-muted-foreground" />
-          <p className="mt-3 font-medium">{fill(t.comingSoon.title, { phase: n(PLANNED[tab]!) })}</p>
-          <p className="mt-1 max-w-sm text-sm text-muted-foreground">{t.comingSoon.body}</p>
-        </div>
-      )}
+      {tab === "fuel" && upkeepProps && <FuelTab {...upkeepProps} />}
+      {tab === "maintenance" && upkeepProps && <MaintenanceTab {...upkeepProps} />}
+      {tab === "costs" && upkeepProps && <CostsTab {...upkeepProps} />}
     </>
   );
 }

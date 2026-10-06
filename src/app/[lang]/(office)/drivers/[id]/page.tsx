@@ -4,16 +4,18 @@ import { ChevronLeft, CheckCircle2, MessageSquare } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge, driverStatusTone } from "@/components/fleet/status-badge";
+import { StatusBadge, driverStatusTone, expiryTone } from "@/components/fleet/status-badge";
 import { ScoreBreakdown, ScoreNumber, ScoreTrend, bandTone } from "@/components/drivers/score";
 import { listDrivers } from "@/db/queries/fleet";
 import { driverScorecards } from "@/db/queries/scoring";
 import { fraudVerdicts } from "@/db/queries/ops";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
-import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
+import { formatDate, formatHijri, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { canSeeDocument, canView } from "@/lib/auth/permissions";
+import { getMonitoringDictionary } from "@/i18n/monitoring-dictionary";
 
 // Driver scorecard (Features.md §4): the score, every point lost, and the
 // trips and incidents behind it, so a supervisor can coach with facts.
@@ -32,6 +34,9 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
   const card = cards.get(id);
   if (!driver || !card) notFound();
   const ts = getInsightsDictionary(locale).score;
+  const tdoc = getMonitoringDictionary(locale).driverDocs;
+  const role = gate.user.role;
+  const canRenew = (type: (typeof driver.documents)[number]["type"]) => canView(role, "compliance") && canSeeDocument(role, type);
   const name = locale === "ar" ? driver.nameAr : driver.nameEn;
   const { evidence } = card;
   const incidents = [
@@ -175,6 +180,39 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
           </Card>
         </div>
       </div>
+
+      <Card className="mt-6" data-testid="driver-docs">
+        <CardHeader>
+          <CardTitle>{tdoc.title}</CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          {driver.documents.length === 0 ? (
+            <p className="px-4 pb-4 text-sm text-muted-foreground">{tdoc.empty}</p>
+          ) : (
+            <ul className="divide-y border-t">
+              {driver.documents.map((d) => (
+                <li key={d.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm">
+                  <span className="min-w-40 font-medium">{t.documentType[d.type]}</span>
+                  <span dir="ltr" className="font-mono text-xs text-muted-foreground">
+                    {d.number}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {tdoc.expires}: {formatDate(d.expiresAt, locale)} · {formatHijri(d.expiresAt, locale)}
+                  </span>
+                  <span className="ms-auto flex items-center gap-3">
+                    <StatusBadge tone={expiryTone[d.status]}>{t.expiry[d.status]}</StatusBadge>
+                    {d.status !== "valid" && canRenew(d.type) && (
+                      <Link href={`/${locale}/compliance/documents/${d.id}`} className="text-sm underline underline-offset-2" data-testid="driver-doc-renew">
+                        {tdoc.renew}
+                      </Link>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
     </>
   );
 }

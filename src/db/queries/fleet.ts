@@ -100,6 +100,7 @@ export async function listDrivers() {
       branch: f.branches.find((b) => b.id === d.branchId)!,
       vehicle: a ? f.vehicles.find((v) => v.id === a.vehicleId) ?? null : null,
       worstDoc: worstDoc(f.docs.filter((x) => x.driverId === d.id)) ?? null,
+      documents: f.docs.filter((x) => x.driverId === d.id).sort((a, b) => a.days - b.days),
     };
   });
 }
