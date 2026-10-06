@@ -5,21 +5,23 @@ import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, expiryTone, type Tone } from "@/components/fleet/status-badge";
 import { describeBlockReason } from "@/components/compliance/describe";
-import { complianceSnapshot } from "@/db/queries/compliance";
+import { complianceSnapshot, renewalOwners } from "@/db/queries/compliance";
+import { CsvDownload } from "@/components/compliance/csv-download";
+import { getComplianceDictionary } from "@/i18n/compliance-dictionary";
 import { SCORE_CATEGORIES, SCORE_TARGET, type NextAction } from "@/domain/compliance/dashboard";
 import { WASL_BLOCK_AFTER_MIN } from "@/integrations/wasl";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { DOCUMENT_SCOPE, canSeeDocument } from "@/lib/auth/permissions";
 import type { BlockReason } from "@/domain/compliance/block-rules";
 import type { Role } from "@/db/schema";
-import { formatDate, formatHijri, formatNumber, requestNow } from "@/lib/format";
+import { formatAgo, formatDate, formatHijri, formatNumber, requestNow } from "@/lib/format";
 import { pct } from "@/components/compliance/describe";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { branchOptions } from "@/db/queries/branches";
 
-const WINDOWS = ["expired", "d30", "d60", "d90"] as const;
+const WINDOWS = ["expired", "d30", "d60", "d90", "renewing"] as const;
 const WHO = ["all", "vehicles", "drivers"] as const;
 const WINDOW_DAYS = { d30: 30, d60: 60, d90: 90 } as const;
 const NEXT_LIMIT = 8;
@@ -50,6 +52,9 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
   const { user, canAct: canEdit } = gate;
   const snap = scopeSnapshot(full, user.role);
   const tc = t.compliance;
+  const cd = getComplianceDictionary(locale);
+  const owners = await renewalOwners(snap.docs.filter((d) => d.renewalStartedAt).map((d) => d.id));
+  const renewingCount = snap.docs.filter((d) => d.renewalStartedAt).length;
   const n = (x: number) => formatNumber(x, locale);
   const name = (x: { nameAr: string; nameEn: string }) => (locale === "ar" ? x.nameAr : x.nameEn);
   const win = WINDOWS.find((w) => w === sp.window) ?? "d30";
@@ -73,9 +78,30 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
   const scoreTone: Tone = snap.score.score > SCORE_TARGET ? "ok" : snap.score.score >= 85 ? "warn" : "danger";
 
   const tracked = snap.docs
-    .filter((d) => (win === "expired" ? d.days < 0 : d.days >= 0 && d.days <= WINDOW_DAYS[win]))
+    .filter((d) => (win === "renewing" ? !!d.renewalStartedAt : win === "expired" ? d.days < 0 : d.days >= 0 && d.days <= WINDOW_DAYS[win]))
     .filter((d) => (who === "vehicles" ? !!d.vehicleId : who === "drivers" ? !!d.driverId : true))
     .sort((a, b) => a.days - b.days);
+
+  const ownerOf = (id: string) => {
+    const o = owners.get(id);
+    return o ? name(o) : null;
+  };
+  const csvRows = [
+    [cd.csv.document, cd.csv.number, cd.csv.owner, cd.csv.expires, cd.csv.hijri, cd.csv.days, cd.csv.status, cd.csv.renewingBy],
+    ...tracked.map((d) => {
+      const v = vehicleById(d.vehicleId)?.vehicle;
+      return [
+        t.documentType[d.type],
+        d.number,
+        v ? `${v.plateLetters} ${v.plateNumber}` : ownerName(d),
+        d.expiresAt.toISOString().slice(0, 10),
+        formatHijri(d.expiresAt, locale),
+        d.days,
+        t.expiry[d.status],
+        d.renewalStartedAt ? (ownerOf(d.id) ?? cd.renewing) : "",
+      ];
+    }),
+  ];
 
   const actionText = (a: NextAction) => {
     if (a.kind === "wasl") {
@@ -169,7 +195,9 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
                       <span className="min-w-0 flex-1 text-sm">
                         <span className="block">{actionText(a)}</span>
                         {a.kind === "renew" && a.doc.renewalStartedAt && (
-                          <span className="text-xs text-status-info">{tc.renewalStarted}</span>
+                          <span className="text-xs text-status-info">
+                            {ownerOf(a.doc.id) ? fill(cd.renewingBy, { name: ownerOf(a.doc.id)! }) : tc.renewalStarted}
+                          </span>
                         )}
                       </span>
                       {vehicle && (
@@ -328,10 +356,15 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
           <CardTitle>{tc.tracker}</CardTitle>
           <div className="flex flex-wrap gap-3">
             <Pills
-              items={WINDOWS.map((w) => ({ key: w, label: tc.windows[w], href: `?window=${w}&who=${who}` }))}
+              items={WINDOWS.map((w) => ({
+                key: w,
+                label: w === "renewing" ? `${cd.renewing} (${n(renewingCount)})` : tc.windows[w],
+                href: `?window=${w}&who=${who}`,
+              }))}
               active={win}
             />
             <Pills items={WHO.map((w) => ({ key: w, label: tc.who[w], href: `?window=${win}&who=${w}` }))} active={who} />
+            {tracked.length > 0 && <CsvDownload rows={csvRows} fileName={`${cd.csv.file}-${win}`} label={cd.download} />}
           </div>
         </CardHeader>
         <CardContent className="overflow-x-auto p-0">
@@ -377,7 +410,13 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
                         <StatusBadge tone={expiryTone[d.status]}>{t.expiry[d.status]}</StatusBadge>
                         <div className="mt-1 text-xs text-muted-foreground">
                           {d.days >= 0 ? fill(t.profile.daysLeft, { days: n(d.days) }) : fill(t.profile.daysAgo, { days: n(-d.days) })}
-                          {d.renewalStartedAt && <span className="text-status-info"> · {tc.renewalStarted}</span>}
+                          {d.renewalStartedAt && (
+                            <span className="block text-status-info" data-testid="tracker-owner">
+                              {ownerOf(d.id)
+                                ? fill(cd.renewingSince, { name: ownerOf(d.id)!, when: formatAgo(d.renewalStartedAt, locale, requestNow()) })
+                                : tc.renewalStarted}
+                            </span>
+                          )}
                         </div>
                       </td>
                       <td className="text-end">
