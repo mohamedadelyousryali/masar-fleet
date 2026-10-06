@@ -19,29 +19,61 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatNumber, requestNow } from "@/lib/format";
 import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { ListShell } from "@/components/fleet/list-shell";
+import { listText } from "@/components/fleet/list-labels";
+import { matches, paginate, param, plateSearchText } from "@/domain/list/query";
+import { branchOptions } from "@/db/queries/branches";
+import { getMonitoringDictionary } from "@/i18n/monitoring-dictionary";
 
-export default async function DriversPage() {
+const DOCS = ["expired", "expiring", "valid"] as const;
+
+export default async function DriversPage({ searchParams }: PageProps<"/[lang]/drivers">) {
   const gate = await pageAccess("drivers", await getLocale());
   if (!gate) return <NoAccess />;
-  const [t, locale, list, cards] = await Promise.all([
+  const [t, locale, list, cards, sp] = await Promise.all([
     getDictionary(),
     getLocale(),
     listDrivers(),
     driverScorecards(new Date(requestNow())),
+    searchParams,
   ]);
+  const branchOpts = await branchOptions(locale);
+  const tm = getMonitoringDictionary(locale).drivers;
   const td = t.drivers;
   const ts = getInsightsDictionary(locale).score;
   // Lowest score first: the ranking answers "who do I coach this week?" (P6).
-  const drivers = list
+  // Search and filters as on Vehicles (docs/ux/monitoring.md).
+  const q = param(sp, "q");
+  const status = param(sp, "status");
+  const branch = param(sp, "branch");
+  const docs = param(sp, "docs");
+  const filtered = list
+    .filter((d) => {
+      if (status && d.status !== status) return false;
+      if (branch && d.branchId !== branch) return false;
+      if (docs && (d.worstDoc?.status ?? "valid") !== docs) return false;
+      return matches(q, d.nameAr, d.nameEn, d.phone, ...(d.vehicle ? plateSearchText(d.vehicle.plateLetters, d.vehicle.plateNumber) : []));
+    })
     .map((d) => ({ ...d, card: cards.get(d.id)! }))
     .sort((a, b) => a.card.current.score - b.card.current.score);
+  const p = paginate(filtered, param(sp, "page"));
+  const drivers = p.rows;
+  const statuses = Object.keys(t.driverStatus) as (keyof typeof t.driverStatus)[];
   // Country names come from the platform, not our dictionary.
   const country = new Intl.DisplayNames([locale === "ar" ? "ar-SA" : "en"], { type: "region" });
 
   return (
     <>
-      <PageHeader title={td.title} description={`${fill(td.count, { count: formatNumber(drivers.length, locale) })} · ${ts.sortHint}`} />
+      <PageHeader title={td.title} description={`${fill(td.count, { count: formatNumber(list.length, locale) })} · ${ts.sortHint}`} />
       {!gate.canAct && <ViewOnlyNote />}
+      <ListShell
+        {...listText(t, locale, p, tm.searchHint)}
+        filters={[
+          { key: "status", label: tm.status, options: statuses.map((st) => ({ value: st, label: t.driverStatus[st] })) },
+          { key: "branch", label: tm.branch, options: branchOpts },
+          { key: "docs", label: tm.docs, options: DOCS.map((d) => ({ value: d, label: t.expiry[d] })) },
+        ]}
+      >
       <div className="overflow-hidden rounded-xl border bg-card">
         <Table>
           <TableHeader>
@@ -105,6 +137,7 @@ export default async function DriversPage() {
           </TableBody>
         </Table>
       </div>
+      </ListShell>
     </>
   );
 }

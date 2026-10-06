@@ -21,7 +21,8 @@ This folder holds the finished UX decisions for Masar Fleet, written so a coding
 | Users & settings | Done (decided by the product owner) | [users-and-settings.md](users-and-settings.md) |
 | Driver app (mobile) | Not reviewed yet | – |
 | Compliance | Done (decided by the product owner) | [compliance.md](compliance.md) |
-| Monitoring (Overview, Live map, Vehicles, Drivers) | Not reviewed yet | – |
+| Monitoring (Live map, Vehicles, Drivers) | Done (decided by the product owner) | [monitoring.md](monitoring.md) |
+| Overview | Not reviewed yet (out of scope for this pass) | – |
 
 Do not build from a section that is not reviewed yet. Where a done section links to one (for example "continues in the Maintenance flow"), build only the link.
 

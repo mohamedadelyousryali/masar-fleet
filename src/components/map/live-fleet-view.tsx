@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Fuel, Gauge, List, Map as MapIcon, MapPin, User, X } from "lucide-react";
+import { AlertTriangle, Fuel, Gauge, List, Map as MapIcon, MapPin, MessageSquare, User, X } from "lucide-react";
 import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge } from "@/components/fleet/status-badge";
+import { StatusBadge, vehicleStatusTone } from "@/components/fleet/status-badge";
 import { MOVEMENTS, movementIcon, movementTone } from "@/components/fleet/movement";
 import type { LiveVehicle } from "@/db/queries/fleet";
 import type { Dictionary } from "@/i18n/dictionary";
+import type { MonitoringDictionary } from "@/i18n/monitoring-dictionary";
 import type { Locale } from "@/i18n/config";
 import type { Movement } from "@/simulator/engine";
 import { cn } from "@/lib/utils";
@@ -22,27 +23,50 @@ const FleetMap = dynamic(() => import("./fleet-map").then((m) => m.FleetMap), {
 const POLL_MS = 4000; // P2-1: at least every 5 s
 
 type Branch = { id: string; nameAr: string; nameEn: string };
-type T = Pick<Dictionary, "map" | "movement" | "movementHint" | "phase" | "vehicleStatus">;
+type T = Pick<Dictionary, "map" | "movement" | "movementHint" | "phase" | "vehicleStatus" | "alertType">;
+type Filters = { branch: string; movement: Movement | "all"; view: "map" | "list" };
+type ActiveIncident = { id: string; number: number; type: keyof Dictionary["alertType"] };
 
 export function LiveFleetView({
   initial,
   initialNow,
   branches,
   locale,
+  filters,
+  incidents,
+  canMessage,
   t,
+  tm,
 }: {
   initial: LiveVehicle[];
   initialNow: number;
   branches: Branch[];
   locale: Locale;
+  filters: Filters;
+  // Read once on page load (docs/ux/monitoring.md); a refresh updates it.
+  incidents: Record<string, ActiveIncident>;
+  canMessage: boolean;
   t: T;
+  tm: MonitoringDictionary["map"];
 }) {
   const [vehicles, setVehicles] = useState(initial);
   const [serverNow, setServerNow] = useState(initialNow);
-  const [branch, setBranch] = useState<string>("all");
-  const [movement, setMovement] = useState<Movement | "all">("all");
-  const [view, setView] = useState<"map" | "list">("map");
+  const [branch, setBranch] = useState<string>(filters.branch);
+  const [movement, setMovement] = useState<Movement | "all">(filters.movement);
+  const [view, setView] = useState<"map" | "list">(filters.view);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  // Keep the filters in the URL so a refresh or a shared link opens the same
+  // view. replaceState: filter changes don't pile up in the back button.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const set = (key: string, value: string, fallback: string) =>
+      value === fallback ? url.searchParams.delete(key) : url.searchParams.set(key, value);
+    set("branch", branch, "all");
+    set("movement", movement, "all");
+    set("view", view, "map");
+    window.history.replaceState(window.history.state, "", url);
+  }, [branch, movement, view]);
 
   // Poll for fresh positions; pause while the tab is hidden.
   useEffect(() => {
@@ -77,6 +101,7 @@ export function LiveFleetView({
   }, [inBranch]);
 
   const selected = vehicles.find((v) => v.id === selectedId) ?? null;
+  const incident = selected ? incidents[selected.id] : undefined;
   const nf = useMemo(() => new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en-SA"), [locale]);
   const rtf = useMemo(() => new Intl.RelativeTimeFormat(locale === "ar" ? "ar-SA" : "en", { numeric: "auto" }), [locale]);
   const ago = (ms: number) => {
@@ -157,7 +182,11 @@ export function LiveFleetView({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <StatusBadge tone={movementTone[selected.live.movement]}>{t.movement[selected.live.movement]}</StatusBadge>
+                {/* Movement and availability are two badges, never merged (D6). */}
+                <div className="flex flex-wrap gap-1.5" data-testid="panel-badges">
+                  <StatusBadge tone={movementTone[selected.live.movement]}>{t.movement[selected.live.movement]}</StatusBadge>
+                  <StatusBadge tone={vehicleStatusTone[selected.status]}>{t.vehicleStatus[selected.status]}</StatusBadge>
+                </div>
                 <p className="text-sm text-muted-foreground">{phaseText(selected)}</p>
                 {selected.live.movement === "offline" && (
                   <p className="rounded-md bg-status-danger/10 px-2 py-1.5 text-xs text-status-danger">{t.map.offlineWarning}</p>
@@ -189,12 +218,40 @@ export function LiveFleetView({
                 </Row>
               </dl>
 
-              <Link
-                href={`/${locale}/vehicles/${selected.id}`}
-                className="mt-auto rounded-lg bg-primary px-3 py-2 text-center text-sm font-medium text-primary-foreground hover:bg-primary/90"
-              >
-                {t.map.openProfile}
-              </Link>
+              {incident && (
+                <Link
+                  href={`/${locale}/incidents/${incident.id}`}
+                  data-testid="panel-incident"
+                  className="flex items-center gap-2 rounded-lg border border-status-danger/30 bg-status-danger/5 px-3 py-2 text-sm hover:bg-status-danger/10"
+                >
+                  <AlertTriangle className="size-4 shrink-0 text-status-danger" />
+                  <span className="min-w-0">
+                    <span className="block text-xs text-muted-foreground">{tm.openIncident}</span>
+                    <span className="block truncate font-medium">
+                      <bdi dir="ltr">INC-{incident.number}</bdi> · {t.alertType[incident.type]}
+                    </span>
+                  </span>
+                </Link>
+              )}
+
+              <div className="mt-auto flex flex-col gap-2">
+                <Link
+                  href={`/${locale}/vehicles/${selected.id}`}
+                  className="rounded-lg bg-primary px-3 py-2 text-center text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                >
+                  {t.map.openProfile}
+                </Link>
+                {canMessage && selected.driver && (
+                  <Link
+                    href={`/${locale}/messages/${selected.driver.id}`}
+                    data-testid="panel-message"
+                    className="flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium hover:bg-muted"
+                  >
+                    <MessageSquare className="size-4" />
+                    {tm.messageDriver}
+                  </Link>
+                )}
+              </div>
             </aside>
           )}
         </div>
