@@ -8,7 +8,13 @@ import { useAction } from "@/lib/use-action";
 import { cancelShipmentAction } from "@/server/actions";
 
 // Cancel with a reason; the shipment is never deleted.
-export function CancelShipment({ shipmentId, t }: { shipmentId: string; t: Dictionary["shipments"]["detail"] }) {
+export function CancelShipment({
+  shipmentId,
+  t,
+}: {
+  shipmentId: string;
+  t: Dictionary["shipments"]["detail"];
+}) {
   const [reason, setReason] = useState("");
   const [missing, setMissing] = useState(false);
   const { pending, run } = useAction();
@@ -18,10 +24,16 @@ export function CancelShipment({ shipmentId, t }: { shipmentId: string; t: Dicti
       onSubmit={(e) => {
         e.preventDefault();
         if (!reason.trim()) return setMissing(true);
-        run(() => cancelShipmentAction(shipmentId, reason), { success: "done" });
+        run(() => cancelShipmentAction(shipmentId, reason), {
+          success: "done",
+        });
       }}
     >
-      <Field label={t.cancelReason} hint={t.cancelHint} error={missing ? t.cancelReason : null}>
+      <Field
+        label={t.cancelReason}
+        hint={t.cancelHint}
+        error={missing ? t.cancelReason : null}
+      >
         <input
           value={reason}
           onChange={(e) => {
@@ -33,7 +45,12 @@ export function CancelShipment({ shipmentId, t }: { shipmentId: string; t: Dicti
         />
       </Field>
       <div>
-        <Button type="submit" variant="destructive" size="sm" disabled={pending}>
+        <Button
+          type="submit"
+          variant="destructive"
+          size="sm"
+          disabled={pending}
+        >
           {t.cancel}
         </Button>
       </div>

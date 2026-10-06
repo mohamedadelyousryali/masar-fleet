@@ -726,7 +726,7 @@
     "stopsLeft": "{n} stops left",
     "noFree": "No free vehicles right now.",
     "close": "Close",
-    "otherVehicle": "Or pick any vehicle",
+    "otherVehicle": "Other vehicle…",
     "pick": "Choose a vehicle…",
     "refused": "Can't assign this vehicle:",
     "errors": {
@@ -954,6 +954,7 @@
     "cols": {
       "sh": "SH",
       "customer": "Customer",
+      "ref": "Customer ref",
       "route": "From → To",
       "window": "Window",
       "weight": "Weight",
@@ -1039,7 +1040,8 @@
     "clear": "Clear",
     "noResults": "Nothing matches these filters.",
     "showing": "{from}–{to} of {total}",
-    "pageOf": "Page {page} of {pages}"
+    "pageOf": "Page {page} of {pages}",
+    "rows": "Rows"
   },
   "auth": {
     "title": "Sign in",
