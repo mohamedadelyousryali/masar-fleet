@@ -1,5 +1,6 @@
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { InfoTip } from "@/components/ui/info-tip";
 import { fill } from "@/i18n/fill";
 import { formatPct } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,7 @@ export function Kpi({
   hint,
   change,
   goodWhenDown,
+  info,
   locale,
   labels,
 }: {
@@ -23,6 +25,8 @@ export function Kpi({
   hint?: string;
   change?: number | null;
   goodWhenDown?: boolean;
+  // How the number is worked out, behind an "i" beside the label.
+  info?: { text: string; label: string };
   locale: Locale;
   labels?: KpiLabels;
 }) {
@@ -31,7 +35,10 @@ export function Kpi({
   return (
     <Card size="sm" className="break-inside-avoid">
       <CardContent>
-        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className="flex items-center gap-1 text-xs text-muted-foreground">
+          {label}
+          {info && <InfoTip text={info.text} label={info.label} />}
+        </p>
         <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>
         {labels && change != null && change !== 0 ? (
           <div className="mt-1.5" title={labels.changeHint}>

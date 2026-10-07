@@ -1,8 +1,9 @@
-import { BarChart3, Info } from "lucide-react";
+import { BarChart3 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { AnomaliesChart, CostPerKmChart, SingleLineChart, UtilizationChart, type WeekPoint } from "@/components/reports/charts";
 import { Kpi } from "@/components/reports/kpi";
+import { TitleWithInfo } from "@/components/ui/info-tip";
 import { getFleetReport } from "@/db/queries/reports";
 import { fill, type Dictionary } from "@/i18n/dictionary";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
@@ -26,6 +27,7 @@ export async function fleetTab(ctx: {
   const { period, branch, now, earliest, locale, t } = ctx;
   const { report, vehicles, branches } = await getFleetReport({ from: period.from, to: period.to, branchId: branch }, now);
   const tr = getInsightsDictionary(locale).reports;
+  const info = (text: string) => ({ text, label: tr.howTitle });
   const n = (x: number) => formatNumber(x, locale);
   const sum = report.summary;
   const branchName = (id: string) => {
@@ -122,7 +124,7 @@ export async function fleetTab(ctx: {
         {/* The owner's question first: what does a km cost, and is it going down? */}
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           <Kpi
-            label={tr.costPerKm}
+            label={tr.costPerKm} info={info(tr.how.costPerKm)}
             value={sum.costPerKm === null ? "—" : fill(tr.perKm, { amount: formatSar(sum.costPerKm, locale, 2) })}
             change={report.trend.costPerKm.changePct}
             goodWhenDown
@@ -130,15 +132,15 @@ export async function fleetTab(ctx: {
             labels={tr}
           />
           <Kpi
-            label={tr.totalSpend}
+            label={tr.totalSpend} info={info(tr.how.maintenance)}
             value={formatSar(sum.totalSar, locale)}
             hint={fill(tr.split, { fuel: formatSar(sum.fuelSar, locale), maint: formatSar(sum.maintSar, locale) })}
             locale={locale}
             labels={tr}
           />
-          <Kpi label={tr.distance} value={fill(tr.km, { n: n(sum.km) })} locale={locale} labels={tr} />
+          <Kpi label={tr.distance} info={info(tr.how.distance)} value={fill(tr.km, { n: n(sum.km) })} locale={locale} labels={tr} />
           <Kpi
-            label={tr.mttr}
+            label={tr.mttr} info={info(tr.how.mttr)}
             value={sum.mttrMinutes === null ? "—" : fill(tr.minutes, { n: n(sum.mttrMinutes) })}
             change={report.trend.mttr.changePct}
             goodWhenDown
@@ -146,14 +148,14 @@ export async function fleetTab(ctx: {
             labels={tr}
           />
           <Kpi
-            label={tr.onTime}
+            label={tr.onTime} info={info(tr.how.onTime)}
             value={sum.onTimePct === null ? "—" : formatPct(sum.onTimePct, locale)}
             hint={fill(tr.trips, { n: n(sum.tripsDone) })}
             locale={locale}
             labels={tr}
           />
           <Kpi
-            label={tr.utilization}
+            label={tr.utilization} info={info(tr.how.utilization)}
             value={sum.utilizationPct === null ? "—" : formatPct(sum.utilizationPct, locale)}
             hint={tr.utilizationHint}
             locale={locale}
@@ -164,7 +166,9 @@ export async function fleetTab(ctx: {
         <div className="mt-6 grid gap-6 xl:grid-cols-3">
           <Card className="break-inside-avoid xl:col-span-2">
             <CardHeader>
-              <CardTitle>{tr.costChart}</CardTitle>
+              <CardTitle>
+                <TitleWithInfo title={tr.costChart} info={tr.how.costPerKm} label={tr.howTitle} />
+              </CardTitle>
               <CardDescription>{tr.costChartDesc}</CardDescription>
             </CardHeader>
             <CardContent>
@@ -174,7 +178,9 @@ export async function fleetTab(ctx: {
 
           <Card className="break-inside-avoid">
             <CardHeader>
-              <CardTitle>{tr.moneyTitle}</CardTitle>
+              <CardTitle>
+                <TitleWithInfo title={tr.moneyTitle} info={tr.how.maintenance} label={tr.howTitle} />
+              </CardTitle>
               <CardDescription>{tr.moneyDesc}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -209,7 +215,9 @@ export async function fleetTab(ctx: {
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
           <Card className="break-inside-avoid">
             <CardHeader>
-              <CardTitle>{tr.mttrChart}</CardTitle>
+              <CardTitle>
+                <TitleWithInfo title={tr.mttrChart} info={tr.how.mttr} label={tr.howTitle} />
+              </CardTitle>
               <CardDescription>{tr.mttrChartDesc}</CardDescription>
             </CardHeader>
             <CardContent>
@@ -218,7 +226,9 @@ export async function fleetTab(ctx: {
           </Card>
           <Card className="break-inside-avoid">
             <CardHeader>
-              <CardTitle>{tr.fuelChart}</CardTitle>
+              <CardTitle>
+                <TitleWithInfo title={tr.fuelChart} info={tr.how.l100} label={tr.howTitle} />
+              </CardTitle>
               <CardDescription>{tr.fuelChartDesc}</CardDescription>
             </CardHeader>
             <CardContent>
@@ -239,7 +249,9 @@ export async function fleetTab(ctx: {
         <div className="mt-6 grid gap-6 xl:grid-cols-3">
           <Card className="break-inside-avoid xl:col-span-2">
             <CardHeader>
-              <CardTitle>{tr.utilChart}</CardTitle>
+              <CardTitle>
+                <TitleWithInfo title={tr.utilChart} info={tr.how.utilization} label={tr.howTitle} />
+              </CardTitle>
               <CardDescription>{tr.utilChartDesc}</CardDescription>
             </CardHeader>
             <CardContent>
@@ -333,17 +345,6 @@ export async function fleetTab(ctx: {
           </CardContent>
         </Card>
 
-        <details className="mt-6 rounded-xl border bg-card p-4 text-sm print:hidden">
-          <summary className="flex cursor-pointer items-center gap-2 font-medium">
-            <Info className="size-4 text-muted-foreground" />
-            {tr.howTitle}
-          </summary>
-          <ul className="mt-3 list-disc space-y-1 ps-5 text-muted-foreground">
-            {tr.how.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </details>
       </>
     )}
     </>

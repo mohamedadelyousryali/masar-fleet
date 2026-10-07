@@ -22,7 +22,7 @@ import {
 import type { ReportBuilderDictionary } from "@/i18n/report-builder-dictionary";
 import { cn } from "@/lib/utils";
 
-const select = "h-8 w-full rounded-lg border bg-background px-2 text-sm disabled:opacity-50";
+const select = "h-9 w-full rounded-lg border border-transparent bg-muted/60 px-2 text-sm disabled:opacity-50";
 const CHART_ICONS: Record<ChartKind, typeof BarChart3> = { bar: BarChart3, hbar: BarChartHorizontal, line: LineChart, donut: PieChart, table: Table2 };
 // Params that aren't the report itself: period, branch, the saved report.
 const KEEP = ["range", "from", "to", "branch", "saved"];
