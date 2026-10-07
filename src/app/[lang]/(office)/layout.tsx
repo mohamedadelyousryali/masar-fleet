@@ -70,8 +70,8 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
         onLogout={signOutAction.bind(null, locale)}
       />
       {/* min-w-0: let wide tables scroll inside their card instead of stretching the page */}
-      <SidebarInset className="h-svh min-w-0 overflow-hidden">
-        <header data-print="hide" className="flex h-12 items-center gap-2 border-b px-4">
+      <SidebarInset className="h-svh min-w-0 overflow-hidden bg-canvas">
+        <header data-print="hide" className="flex h-12 items-center gap-2 px-4 dark:border-b">
           <SidebarTrigger className="-ms-1" />
           <HeaderTitle titles={{ users: t.users.title, reports: getInsightsDictionary(locale).reports.title }} />
           <span className="ms-auto" />

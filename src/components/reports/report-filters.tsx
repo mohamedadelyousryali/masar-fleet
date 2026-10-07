@@ -61,7 +61,7 @@ export function ReportFilters({
 
   // Same controls as the DataTable toolbar: muted fill, the label inside the
   // option text, and a primary border once a filter narrows the data.
-  const select = "h-9 rounded-lg border bg-muted/60 px-2 text-sm";
+  const select = "h-9 rounded-lg border bg-card px-2 text-sm shadow-xs dark:bg-muted/60 dark:shadow-none";
   const dateLabel = "flex items-center gap-1.5 text-xs text-muted-foreground";
   return (
     <div className="flex flex-wrap items-center gap-3" aria-busy={pending}>
