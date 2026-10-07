@@ -1,4 +1,5 @@
 import { OfficeSidebar } from "@/components/layout/office-sidebar";
+import { HEADER_ACTIONS_ID } from "@/components/layout/header-actions";
 import { HeaderTitle } from "@/components/layout/header-title";
 import { LivePulse } from "@/components/layout/live-pulse";
 import { SidebarAutoCollapse } from "@/components/layout/sidebar-auto-collapse";
@@ -75,6 +76,8 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
           <SidebarTrigger className="-ms-1" />
           <HeaderTitle titles={{ users: t.users.title, reports: getInsightsDictionary(locale).reports.title }} />
           <span className="ms-auto" />
+          {/* Page actions portal in here; the divider sets them apart from the global bell. */}
+          <div id={HEADER_ACTIONS_ID} className="me-1 flex items-center gap-2 border-e pe-3 empty:hidden" />
           <NotificationBell
             locale={locale}
             items={bellItems}

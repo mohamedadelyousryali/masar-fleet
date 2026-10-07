@@ -18,6 +18,7 @@ import { pageAccess } from "@/lib/auth/guard";
 import { formatDate, requestNow } from "@/lib/format";
 import { fileTag, periodParams, resolvePeriod } from "@/lib/report-period";
 import { cn } from "@/lib/utils";
+import { HeaderActions } from "@/components/layout/header-actions";
 import type { Sheet } from "@/lib/xlsx";
 
 const TABS = ["fleet", "fuel", "maintenance", "shipments", "incidents", "saved"] as const;
@@ -72,9 +73,24 @@ export default async function ReportsPage({ searchParams }: PageProps<"/[lang]/r
         lines={[periodLabel, branchLabel ?? "", fill(rb.printed, { date: formatDate(now, locale) })]}
       />
 
-      {/* Tabs, with the page actions at the end of the same row; the page
-          title itself lives in the top header. */}
-      <div className="mb-5 flex items-end gap-4 border-b border-border/60 print:hidden">
+      {/* Page actions sit in the top bar next to the title: secondary first,
+          primary last (closest to the end edge). */}
+      <HeaderActions>
+        {tab !== "saved" && (
+          <DownloadMenu
+            sheets={sheets}
+            fileBase={`masar-${tab}_${fileTag(period, branch)}`}
+            rtl={locale === "ar"}
+            labels={{ download: rb.download, excel: rb.excel, excelHint: rb.excelHint, csv: rb.csv, pdf: rb.pdf, pdfHint: rb.pdfHint }}
+          />
+        )}
+        <Link href={builderHref()} className={buttonVariants({ size: "sm" })} data-testid="new-report">
+          <Plus className="size-4" />
+          {rb.newReport}
+        </Link>
+      </HeaderActions>
+
+      <div className="mb-5 border-b border-border/60 print:hidden">
         <nav className="-mb-px flex min-w-0 gap-1 overflow-x-auto" aria-label={tr.title}>
           {TABS.map((k) => (
             <Link
@@ -90,20 +106,6 @@ export default async function ReportsPage({ searchParams }: PageProps<"/[lang]/r
             </Link>
           ))}
         </nav>
-        <div className="ms-auto flex shrink-0 gap-2 pb-1.5">
-          <Link href={builderHref()} className={buttonVariants({ size: "sm" })} data-testid="new-report">
-            <Plus className="size-4" />
-            {rb.newReport}
-          </Link>
-          {tab !== "saved" && (
-            <DownloadMenu
-              sheets={sheets}
-              fileBase={`masar-${tab}_${fileTag(period, branch)}`}
-              rtl={locale === "ar"}
-              labels={{ download: rb.download, excel: rb.excel, excelHint: rb.excelHint, csv: rb.csv, pdf: rb.pdf, pdfHint: rb.pdfHint }}
-            />
-          )}
-        </div>
       </div>
 
       {tab !== "saved" && <PeriodBar period={period} branch={branch} branches={branchOpts} earliest={earliest} now={now} tr={tr} />}
