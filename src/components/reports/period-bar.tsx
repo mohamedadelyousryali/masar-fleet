@@ -43,7 +43,7 @@ export function PeriodBar({
           allBranches: tr.allBranches,
         }}
       />
-      {children ?? <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">{tr.simulated}</span>}
+      {children}
     </div>
   );
 }
