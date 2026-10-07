@@ -90,7 +90,7 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
   return (
     // The page never scrolls: the table takes the height left and scrolls inside.
     <div className="flex h-full min-h-0 flex-col">
-      <PageHeader title={tf.title} description={tf.subtitle}>
+      <PageHeader title={tf.title}>
         {tab === "fills" && gate.canAct && (
           <Link href={`/${locale}/fuel/import`} className={buttonVariants({ size: "sm", variant: "outline" })}>
             <Upload className="size-4" />

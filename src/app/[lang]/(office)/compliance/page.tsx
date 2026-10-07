@@ -119,7 +119,7 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
 
   return (
     <>
-      <PageHeader title={tc.title} description={tc.subtitle} />
+      <PageHeader title={tc.title} />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi label={tc.kpi.blockedVehicles} value={n(blockedVehicles.length)} alert={blockedVehicles.length > 0} tone="danger" />

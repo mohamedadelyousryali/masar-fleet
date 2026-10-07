@@ -9,7 +9,6 @@ import { ComplianceOverviewCard } from "@/components/compliance/overview-card";
 import { incidentMetrics, listIncidents } from "@/db/queries/ops";
 import { blocksVehicle } from "@/domain/compliance/expiry";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
-import { getCurrentUser } from "@/lib/session";
 import { formatAgo, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/fleet/no-access";
@@ -18,16 +17,14 @@ import { pageAccess } from "@/lib/auth/guard";
 export default async function OverviewPage() {
   const gate = await pageAccess("overview", await getLocale());
   if (!gate) return <NoAccess />;
-  const [t, locale, user, data, incidents, metrics] = await Promise.all([
+  const [t, locale, data, incidents, metrics] = await Promise.all([
     getDictionary(),
     getLocale(),
-    getCurrentUser(),
     getOverview(),
     listIncidents("active"),
     incidentMetrics(),
   ]);
   const n = (x: number) => formatNumber(x, locale);
-  const name = user ? (locale === "ar" ? user.nameAr : user.nameEn).split(" ")[0] : "";
 
   const kpis: { key: keyof typeof data.kpis; tone: Tone }[] = [
     { key: "total", tone: "neutral" },
@@ -40,7 +37,7 @@ export default async function OverviewPage() {
 
   return (
     <>
-      <PageHeader title={t.overview.title} description={fill(t.overview.greeting, { name })} />
+      <PageHeader title={t.overview.title} />
 
       {/* The North Star (MTTR) and today's open problems, first thing on screen */}
       <div className="mb-3 grid gap-3 sm:grid-cols-3">

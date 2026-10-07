@@ -73,7 +73,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
       <SidebarInset className="h-svh min-w-0 overflow-hidden bg-canvas">
         <header data-print="hide" className="flex h-12 items-center gap-2 border-b px-4">
           <SidebarTrigger className="-ms-1" />
-          <div id={HEADER_TITLE_ID} className="flex min-w-0 items-baseline gap-2" />
+          <div id={HEADER_TITLE_ID} className="flex min-w-0 shrink items-center" />
           <span className="ms-auto" />
           {/* Page actions portal in here; the divider sets them apart from the global bell. */}
           <div id={HEADER_ACTIONS_ID} className="me-1 flex items-center gap-2 border-e pe-3 empty:hidden" />

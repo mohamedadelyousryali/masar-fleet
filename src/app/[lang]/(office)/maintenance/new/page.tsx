@@ -39,7 +39,7 @@ export default async function NewWorkOrder({ searchParams }: PageProps<"/[lang]/
       .orderBy(asc(s.vehicles.plateNumber));
     return (
       <>
-        <PageHeader title={tm.newTitle} description={mt.newWo.pickVehicleHint} />
+        <PageHeader title={tm.newTitle} />
         <form method="get" className="flex max-w-lg flex-col gap-4">
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="font-medium">{mt.newWo.pickVehicle}</span>
@@ -87,16 +87,7 @@ export default async function NewWorkOrder({ searchParams }: PageProps<"/[lang]/
 
   return (
     <>
-      <PageHeader
-        title={tm.newTitle}
-        description={
-          incident
-            ? fill(tm.fromIncident, { n: `INC-${incident.incident.number}` })
-            : issue
-              ? fill(mt.newWo.fromReport, { what: locale === "ar" ? title.ar : title.en })
-              : undefined
-        }
-      />
+      <PageHeader title={tm.newTitle} />
       {openWo && (
         <div className="mb-6 flex max-w-lg flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-status-warn/10 px-3 py-2 text-sm" data-testid="already-open">
           <p className="flex-1">

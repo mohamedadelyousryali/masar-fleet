@@ -43,7 +43,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
 
   return (
     <>
-      <PageHeader title={ti.title} description={ti.subtitle} />
+      <PageHeader title={ti.title} />
       <div className="mb-4 flex gap-1 border-b">
         {VIEWS.map((v) => (
           <Link

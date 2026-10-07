@@ -38,7 +38,7 @@ export default async function ImportShipmentsPage() {
         <ChevronLeft className="size-4 rtl:rotate-180" />
         {t.shipments.detail.back}
       </Link>
-      <PageHeader title={ti.title} description={ti.subtitle}>
+      <PageHeader title={ti.title}>
         <TemplateLink today={riyadhDayKey(now)} label={ti.template} />
       </PageHeader>
       <ImportWizard key={pendingRows.map((r) => r.id).join(",") || "new"} ctx={ctx} locale={locale} t={ti} pending={pending} />

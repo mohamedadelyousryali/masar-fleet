@@ -50,7 +50,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
         <ChevronLeft className="size-4 rtl:rotate-180" />
         {ts.back}
       </Link>
-      <PageHeader title={name} description={`${locale === "ar" ? driver.branch.nameAr : driver.branch.nameEn} · ${t.languages[driver.language]}`}>
+      <PageHeader title={name}>
         <Link
           href={`/${locale}/messages/${driver.id}`}
           className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium hover:bg-muted"

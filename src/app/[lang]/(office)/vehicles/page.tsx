@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, expiryTone, vehicleStatusTone } from "@/components/fleet/status-badge";
 import { listVehicles } from "@/db/queries/fleet";
-import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
+import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatDate, formatHijri, formatNumber } from "@/lib/format";
 import { ListShell } from "@/components/fleet/list-shell";
 import { listText } from "@/components/fleet/list-labels";
@@ -47,7 +47,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
 
   return (
     <>
-      <PageHeader title={tv.title} description={fill(tv.count, { count: formatNumber(all.length, locale) })} />
+      <PageHeader title={tv.title} />
       {!gate.canAct && <ViewOnlyNote />}
       <ListShell
         {...listText(t, locale, p, tv.searchHint)}
