@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Eye, Pencil } from "lucide-react";
 import { NoAccess } from "@/components/fleet/no-access";
-import { PageHeader } from "@/components/fleet/page-header";
 import { UsersView } from "@/components/users/users-view";
 import type { HistoryLine, Status, UserRow } from "@/components/users/user-sheets";
 import * as s from "@/db/schema";
@@ -128,10 +127,8 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/use
   return (
     // The page never scrolls: the table takes the height left and scrolls inside.
     <div className="flex h-full min-h-0 flex-col">
-      {/* Spacing steps on this page: 32 between sections, 16 within, 8 between small parts. */}
-      <div className="pb-2">
-        <PageHeader title={tu.title} description={tu.subtitle} />
-      </div>
+      {/* Spacing steps on this page: 24 under the title, 24 under the tabs, 16 within a group. */}
+      <h1 className="mb-6 text-xl font-semibold tracking-tight">{tu.title}</h1>
       <nav className="mb-6 flex gap-2 border-b border-border/60 text-sm" aria-label={tu.title}>
         {(["users", "roles"] as const).map((k) => (
           <Link
