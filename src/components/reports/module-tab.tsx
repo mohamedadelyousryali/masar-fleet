@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { Info, SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Kpi, type KpiLabels } from "@/components/reports/kpi";
+import { TitleWithInfo } from "@/components/ui/info-tip";
 import { ReportChart } from "@/components/reports/report-chart";
 import { loadReportData, type ReportScope } from "@/db/queries/report-data";
 import {
@@ -23,81 +24,85 @@ import type { Sheet } from "@/lib/xlsx";
 
 export type ModuleTabKey = "fuel" | "maintenance" | "shipments" | "incidents";
 
-type KpiDef = { label: string; source: SourceKey; measure: string; goodWhenDown?: boolean; hint?: string };
-type ChartDef = { title: string; desc: string; q: string; wide?: boolean };
+type KpiDef = { label: string; source: SourceKey; measure: string; goodWhenDown?: boolean; hint?: string; how?: string };
+type ChartDef = { title: string; desc: string; q: string; wide?: boolean; how?: string };
 
 // What each tab shows (docs/ux/reports.md, "Tabs"). Every chart is a
 // builder config, so "Customize" opens the same chart in the builder.
 function presets(tab: ModuleTabKey, rb: ReportBuilderDictionary): { kpis: KpiDef[]; charts: ChartDef[] } {
   if (tab === "fuel") {
     const x = rb.tab.fuel;
+    const h = rb.how.fuel;
     return {
       kpis: [
-        { label: x.spend, source: "fuel", measure: "sar", goodWhenDown: true },
-        { label: x.liters, source: "fuel", measure: "liters", goodWhenDown: true },
-        { label: x.sarPerL, source: "fuel", measure: "sarPerL", goodWhenDown: true },
-        { label: x.l100, source: "fuel", measure: "l100", goodWhenDown: true },
-        { label: x.waiting, source: "checks", measure: "waiting", goodWhenDown: true },
-        { label: x.fraud, source: "checks", measure: "fraud", goodWhenDown: true },
+        { label: x.spend, source: "fuel", measure: "sar", goodWhenDown: true, how: h.spend },
+        { label: x.liters, source: "fuel", measure: "liters", goodWhenDown: true, how: h.spend },
+        { label: x.sarPerL, source: "fuel", measure: "sarPerL", goodWhenDown: true, how: h.spend },
+        { label: x.l100, source: "fuel", measure: "l100", goodWhenDown: true, how: h.l100 },
+        { label: x.waiting, source: "checks", measure: "waiting", goodWhenDown: true, how: h.checks },
+        { label: x.fraud, source: "checks", measure: "fraud", goodWhenDown: true, how: h.checks },
       ],
       charts: [
-        { title: x.spendWeek, desc: x.spendWeekDesc, q: "src=fuel&by=week&m=sar&chart=bar", wide: true },
-        { title: x.verdicts, desc: x.verdictsDesc, q: "src=checks&by=verdict&m=checks&chart=donut&sort=name" },
-        { title: x.l100Week, desc: x.l100WeekDesc, q: "src=fuel&by=week&m=l100&chart=line" },
-        { title: x.topVehicles, desc: x.topVehiclesDesc, q: "src=fuel&by=vehicle&m=sar&chart=hbar" },
-        { title: x.fraudDrivers, desc: x.fraudDriversDesc, q: "src=checks&by=driver&m=checks&chart=hbar&f=verdict:fraud" },
+        { title: x.spendWeek, desc: x.spendWeekDesc, q: "src=fuel&by=week&m=sar&chart=bar", wide: true, how: h.spend },
+        { title: x.verdicts, desc: x.verdictsDesc, q: "src=checks&by=verdict&m=checks&chart=donut&sort=name", how: h.checks },
+        { title: x.l100Week, desc: x.l100WeekDesc, q: "src=fuel&by=week&m=l100&chart=line", how: h.l100 },
+        { title: x.topVehicles, desc: x.topVehiclesDesc, q: "src=fuel&by=vehicle&m=sar&chart=hbar", how: h.spend },
+        { title: x.fraudDrivers, desc: x.fraudDriversDesc, q: "src=checks&by=driver&m=checks&chart=hbar&f=verdict:fraud", how: h.checks },
       ],
     };
   }
   if (tab === "maintenance") {
     const x = rb.tab.maintenance;
+    const h = rb.how.maintenance;
     return {
       kpis: [
-        { label: x.opened, source: "work_orders", measure: "orders", goodWhenDown: true },
-        { label: x.completed, source: "work_orders", measure: "completed" },
-        { label: x.cost, source: "work_orders", measure: "cost", goodWhenDown: true },
-        { label: x.avgCost, source: "work_orders", measure: "avgCost", goodWhenDown: true },
-        { label: x.downtime, source: "work_orders", measure: "downtime", goodWhenDown: true },
+        { label: x.opened, source: "work_orders", measure: "orders", goodWhenDown: true, how: h.scope },
+        { label: x.completed, source: "work_orders", measure: "completed", how: h.scope },
+        { label: x.cost, source: "work_orders", measure: "cost", goodWhenDown: true, how: h.cost },
+        { label: x.avgCost, source: "work_orders", measure: "avgCost", goodWhenDown: true, how: h.cost },
+        { label: x.downtime, source: "work_orders", measure: "downtime", goodWhenDown: true, how: h.downtime },
       ],
       charts: [
-        { title: x.byWeek, desc: x.byWeekDesc, q: "src=work_orders&by=week&m=orders&split=kind&chart=bar", wide: true },
-        { title: x.costKind, desc: x.costKindDesc, q: "src=work_orders&by=kind&m=cost&chart=donut&sort=name" },
-        { title: x.downVehicle, desc: x.downVehicleDesc, q: "src=work_orders&by=vehicle&m=downtime&chart=hbar" },
-        { title: x.byWorkshop, desc: x.byWorkshopDesc, q: "src=work_orders&by=workshop&m=orders,cost&chart=hbar" },
+        { title: x.byWeek, desc: x.byWeekDesc, q: "src=work_orders&by=week&m=orders&split=kind&chart=bar", wide: true, how: h.scope },
+        { title: x.costKind, desc: x.costKindDesc, q: "src=work_orders&by=kind&m=cost&chart=donut&sort=name", how: h.kind },
+        { title: x.downVehicle, desc: x.downVehicleDesc, q: "src=work_orders&by=vehicle&m=downtime&chart=hbar", how: h.downtime },
+        { title: x.byWorkshop, desc: x.byWorkshopDesc, q: "src=work_orders&by=workshop&m=orders,cost&chart=hbar", how: h.cost },
       ],
     };
   }
   if (tab === "shipments") {
     const x = rb.tab.shipments;
+    const h = rb.how.shipments;
     return {
       kpis: [
-        { label: x.count, source: "shipments", measure: "shipments" },
-        { label: x.delivered, source: "shipments", measure: "delivered" },
-        { label: x.failed, source: "shipments", measure: "failed", goodWhenDown: true },
-        { label: x.onTime, source: "shipments", measure: "onTime" },
-        { label: x.weight, source: "shipments", measure: "weight" },
+        { label: x.count, source: "shipments", measure: "shipments", how: h.scope },
+        { label: x.delivered, source: "shipments", measure: "delivered", how: h.scope },
+        { label: x.failed, source: "shipments", measure: "failed", goodWhenDown: true, how: h.scope },
+        { label: x.onTime, source: "shipments", measure: "onTime", how: h.onTime },
+        { label: x.weight, source: "shipments", measure: "weight", how: h.scope },
       ],
       charts: [
-        { title: x.byWeek, desc: x.byWeekDesc, q: "src=shipments&by=week&m=shipments&split=status&chart=bar", wide: true },
-        { title: x.onTimeWeek, desc: x.onTimeWeekDesc, q: "src=shipments&by=week&m=onTime&chart=line" },
-        { title: x.customers, desc: x.customersDesc, q: "src=shipments&by=customer&m=shipments&chart=hbar" },
-        { title: x.onTimeDriver, desc: x.onTimeDriverDesc, q: "src=shipments&by=driver&m=onTime,shipments&chart=table&top=0", wide: true },
+        { title: x.byWeek, desc: x.byWeekDesc, q: "src=shipments&by=week&m=shipments&split=status&chart=bar", wide: true, how: h.scope },
+        { title: x.onTimeWeek, desc: x.onTimeWeekDesc, q: "src=shipments&by=week&m=onTime&chart=line", how: h.onTime },
+        { title: x.customers, desc: x.customersDesc, q: "src=shipments&by=customer&m=shipments&chart=hbar", how: h.scope },
+        { title: x.onTimeDriver, desc: x.onTimeDriverDesc, q: "src=shipments&by=driver&m=onTime,shipments&chart=table&top=0", wide: true, how: h.onTime },
       ],
     };
   }
   const x = rb.tab.incidents;
+  const h = rb.how.incidents;
   return {
     kpis: [
-      { label: x.count, source: "incidents", measure: "incidents", goodWhenDown: true },
-      { label: x.mttr, source: "incidents", measure: "mttr", goodWhenDown: true },
-      { label: x.slaMet, source: "incidents", measure: "slaMet" },
-      { label: x.escalated, source: "incidents", measure: "escalated", goodWhenDown: true },
+      { label: x.count, source: "incidents", measure: "incidents", goodWhenDown: true, how: h.scope },
+      { label: x.mttr, source: "incidents", measure: "mttr", goodWhenDown: true, how: h.mttr },
+      { label: x.slaMet, source: "incidents", measure: "slaMet", how: h.sla },
+      { label: x.escalated, source: "incidents", measure: "escalated", goodWhenDown: true, how: h.sla },
     ],
     charts: [
-      { title: x.byWeek, desc: x.byWeekDesc, q: "src=incidents&by=week&m=incidents&split=severity&chart=bar", wide: true },
-      { title: x.byType, desc: x.byTypeDesc, q: "src=incidents&by=type&m=incidents&chart=hbar" },
-      { title: x.mttrWeek, desc: x.mttrWeekDesc, q: "src=incidents&by=week&m=mttr&chart=line" },
-      { title: x.slaType, desc: x.slaTypeDesc, q: "src=incidents&by=type&m=slaMet&chart=hbar" },
+      { title: x.byWeek, desc: x.byWeekDesc, q: "src=incidents&by=week&m=incidents&split=severity&chart=bar", wide: true, how: h.scope },
+      { title: x.byType, desc: x.byTypeDesc, q: "src=incidents&by=type&m=incidents&chart=hbar", how: h.scope },
+      { title: x.mttrWeek, desc: x.mttrWeekDesc, q: "src=incidents&by=week&m=mttr&chart=line", how: h.mttr },
+      { title: x.slaType, desc: x.slaTypeDesc, q: "src=incidents&by=type&m=slaMet&chart=hbar", how: h.sla },
     ],
   };
 }
@@ -165,7 +170,7 @@ export async function moduleTab(
     <>
       <div className={cn("grid grid-cols-2 gap-3 md:grid-cols-3", kpis.length > 5 ? "xl:grid-cols-6" : kpis.length === 5 ? "xl:grid-cols-5" : "xl:grid-cols-4")}>
         {kpis.map((k) => (
-          <Kpi key={k.label} label={k.label} value={k.value} change={k.change} goodWhenDown={k.goodWhenDown} hint={k.hint} locale={locale} labels={ctx.kpiLabels} />
+          <Kpi key={k.label} label={k.label} value={k.value} change={k.change} goodWhenDown={k.goodWhenDown} hint={k.hint} info={k.how ? { text: k.how, label: rb.howTitle } : undefined} locale={locale} labels={ctx.kpiLabels} />
         ))}
       </div>
 
@@ -173,7 +178,9 @@ export async function moduleTab(
         {cards.map((c) => (
           <Card key={c.title} className={cn("break-inside-avoid", c.wide && "xl:col-span-2")} data-testid="report-card">
             <CardHeader>
-              <CardTitle>{c.title}</CardTitle>
+              <CardTitle>
+                <TitleWithInfo title={c.title} info={c.how} label={rb.howTitle} />
+              </CardTitle>
               <CardDescription>{c.desc}</CardDescription>
               <CardAction>
                 <Link
@@ -199,18 +206,6 @@ export async function moduleTab(
           </Card>
         ))}
       </div>
-
-      <details className="mt-6 rounded-xl border bg-card p-4 text-sm print:hidden">
-        <summary className="flex cursor-pointer items-center gap-2 font-medium">
-          <Info className="size-4 text-muted-foreground" />
-          {rb.howTitle}
-        </summary>
-        <ul className="mt-3 list-disc space-y-1 ps-5 text-muted-foreground">
-          {rb.how[tab].map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      </details>
     </>
   );
   return { content, sheets };

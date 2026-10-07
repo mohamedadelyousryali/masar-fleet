@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 type Labels = {
@@ -58,34 +59,37 @@ export function ReportFilters({
     start(() => router.push(`${pathname}?${params.toString()}`, { scroll: false }));
   };
 
-  const select = "h-8 rounded-lg border bg-background px-2 text-sm";
+  // Same controls as the DataTable toolbar: muted fill, the label inside the
+  // option text, and a primary border once a filter narrows the data.
+  const select = "h-9 rounded-lg border bg-muted/60 px-2 text-sm";
+  const dateLabel = "flex items-center gap-1.5 text-xs text-muted-foreground";
   return (
-    <div className="flex flex-wrap items-end gap-3" aria-busy={pending}>
-      <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-        {labels.period}
+    <div className="flex flex-wrap items-center gap-3" aria-busy={pending}>
+      <label className="flex items-center">
+        <span className="sr-only">{labels.period}</span>
         <select
-          className={select}
+          className={cn(select, "border-transparent")}
           value={mode}
           onChange={(e) => {
             setMode(e.target.value);
             if (e.target.value !== "custom") go({ range: e.target.value });
           }}
         >
-          <option value="4">{labels.weeks4}</option>
-          <option value="8">{labels.weeks8}</option>
-          <option value="12">{labels.weeks12}</option>
-          <option value="custom">{labels.custom}</option>
+          <option value="4">{labels.period}: {labels.weeks4}</option>
+          <option value="8">{labels.period}: {labels.weeks8}</option>
+          <option value="12">{labels.period}: {labels.weeks12}</option>
+          <option value="custom">{labels.period}: {labels.custom}</option>
         </select>
       </label>
       {mode === "custom" && (
         <form
-          className="flex flex-wrap items-end gap-2"
+          className="flex flex-wrap items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             go({ range: "custom", from: custom.from, to: custom.to });
           }}
         >
-          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+          <label className={dateLabel}>
             {labels.from}
             <input
               type="date"
@@ -94,10 +98,10 @@ export function ReportFilters({
               max={custom.to || max}
               value={custom.from}
               onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))}
-              className={select}
+              className={cn(select, "border-transparent text-foreground")}
             />
           </label>
-          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+          <label className={dateLabel}>
             {labels.to}
             <input
               type="date"
@@ -106,26 +110,30 @@ export function ReportFilters({
               max={max}
               value={custom.to}
               onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))}
-              className={select}
+              className={cn(select, "border-transparent text-foreground")}
             />
           </label>
-          <Button type="submit" size="sm" variant="outline" disabled={pending}>
+          <Button type="submit" variant="outline" className="h-9" disabled={pending}>
             {labels.apply}
           </Button>
         </form>
       )}
-      <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-        {labels.branch}
-        <select className={select} value={branch} onChange={(e) => go({ branch: e.target.value })}>
-          <option value="all">{labels.allBranches}</option>
+      <label className="flex items-center">
+        <span className="sr-only">{labels.branch}</span>
+        <select
+          className={cn(select, branch !== "all" ? "border-primary text-primary" : "border-transparent")}
+          value={branch}
+          onChange={(e) => go({ branch: e.target.value })}
+        >
+          <option value="all">{labels.branch}: {labels.allBranches}</option>
           {branches.map((b) => (
             <option key={b.id} value={b.id}>
-              {b.name}
+              {labels.branch}: {b.name}
             </option>
           ))}
         </select>
       </label>
-      {pending && <Loader2 className="mb-2 size-4 animate-spin text-muted-foreground" aria-hidden />}
+      {pending && <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden />}
     </div>
   );
 }

@@ -353,7 +353,7 @@ function DataTable({
     <div className="max-h-96 overflow-auto rounded-lg border print:max-h-none print:overflow-visible">
       <table className="w-full text-sm">
         <thead className="sticky top-0 bg-muted text-muted-foreground">
-          <tr className="[&>th]:px-3 [&>th]:py-2 [&>th]:font-medium [&>th]:whitespace-nowrap">
+          <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap">
             {t.head.map((h, i) => (
               <th key={i} className={i === 0 ? "text-start" : "text-end"}>
                 {h}
@@ -361,9 +361,9 @@ function DataTable({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y">
+        <tbody className="divide-y divide-border/50">
           {t.rows.map((r, ri) => (
-            <tr key={ri} className="[&>td]:px-3 [&>td]:py-1.5">
+            <tr key={ri} className="hover:bg-muted/50 [&>td]:px-4 [&>td]:py-3">
               <td className="max-w-64 truncate">{r.label}</td>
               {r.cells.map((v, i) => (
                 <td key={i} className="text-end whitespace-nowrap tabular-nums">
@@ -375,7 +375,7 @@ function DataTable({
         </tbody>
         {t.total && (
           <tfoot className="border-t bg-muted/50 font-medium">
-            <tr className="[&>td]:px-3 [&>td]:py-1.5">
+            <tr className="[&>td]:px-4 [&>td]:py-3">
               <td>{totalLabel}</td>
               {t.total.map((v, i) => (
                 <td key={i} className="text-end whitespace-nowrap tabular-nums">

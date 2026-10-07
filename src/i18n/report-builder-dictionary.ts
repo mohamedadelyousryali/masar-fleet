@@ -214,26 +214,26 @@ const en = {
   },
   howTitle: "How these numbers are calculated",
   how: {
-    fuel: [
-      "Spend and litres: every fill-up in the period, card or driver-logged.",
-      "L/100 km: litres ÷ distance since the vehicle's previous fill-up × 100; fills without a previous one are left out.",
-      "Checks: fuel checks whose incident opened in the period; Waiting means no verdict yet.",
-    ],
-    maintenance: [
-      "Work orders opened in the period, whatever their status now.",
-      "Kind: a scheduled service from the preventive plan, or an unplanned repair.",
-      "Downtime: from check-in at the workshop to completed (or now, if still in the workshop).",
-      "Cost: the cost entered on the work order; orders without a cost are left out of the average.",
-    ],
-    shipments: [
-      "Shipments whose delivery window starts in the period.",
-      "On time: delivered before the window closed. Failed counts as late. Shipments not finished don't count.",
-    ],
-    incidents: [
-      "Incidents opened in the period.",
-      "MTTR: minutes from opening to closing, closed incidents only.",
-      "Met time limit: the incident was never escalated (escalation happens exactly when the time limit runs out).",
-    ],
+    fuel: {
+      spend: "Every fill-up in the period, card or driver-logged.",
+      l100: "Litres ÷ distance since the vehicle's previous fill-up × 100; fills without a previous one are left out.",
+      checks: "Fuel checks whose incident opened in the period; Waiting means no verdict yet.",
+    },
+    maintenance: {
+      scope: "Work orders opened in the period, whatever their status now.",
+      kind: "A scheduled service from the preventive plan, or an unplanned repair.",
+      downtime: "From check-in at the workshop to completed (or now, if still in the workshop).",
+      cost: "The cost entered on the work order; orders without a cost are left out of the average.",
+    },
+    shipments: {
+      scope: "Shipments whose delivery window starts in the period.",
+      onTime: "Delivered before the window closed. Failed counts as late. Shipments not finished don't count.",
+    },
+    incidents: {
+      scope: "Incidents opened in the period.",
+      mttr: "Minutes from opening to closing, closed incidents only.",
+      sla: "The incident was never escalated (escalation happens exactly when the time limit runs out).",
+    },
   },
 };
 
@@ -451,26 +451,26 @@ const ar: ReportBuilderDictionary = {
   },
   howTitle: "كيف تُحسب هذه الأرقام",
   how: {
-    fuel: [
-      "الإنفاق واللترات: كل تعبئة في الفترة، بالبطاقة أو سجّلها السائق.",
-      "لتر/100 كم: اللترات ÷ المسافة منذ التعبئة السابقة للمركبة × 100؛ تُستبعد التعبئات بلا تعبئة سابقة.",
-      "الفحوص: فحوص الوقود التي فُتح بلاغها في الفترة؛ «بانتظار الحكم» يعني لا حكم بعد.",
-    ],
-    maintenance: [
-      "أوامر العمل التي فُتحت في الفترة، أيًا كانت حالتها الآن.",
-      "النوع: صيانة دورية من الخطة الوقائية، أو إصلاح غير مخطط.",
-      "التوقف: من دخول الورشة حتى الاكتمال (أو حتى الآن إن كانت ما زالت في الورشة).",
-      "التكلفة: المسجلة على أمر العمل؛ الأوامر بلا تكلفة لا تدخل في المتوسط.",
-    ],
-    shipments: [
-      "الشحنات التي تبدأ نافذة تسليمها في الفترة.",
-      "في الموعد: سُلّمت قبل انتهاء النافذة. الفاشلة تُحسب متأخرة. الشحنات غير المنتهية لا تُحسب.",
-    ],
-    incidents: [
-      "البلاغات التي فُتحت في الفترة.",
-      "متوسط زمن الحل: الدقائق من الفتح حتى الإغلاق، للبلاغات المغلقة فقط.",
-      "ضمن المهلة: لم يُصعَّد البلاغ أبدًا (التصعيد يحدث بالضبط عند انتهاء المهلة).",
-    ],
+    fuel: {
+      spend: "الإنفاق واللترات: كل تعبئة في الفترة، بالبطاقة أو سجّلها السائق.",
+      l100: "لتر/100 كم: اللترات ÷ المسافة منذ التعبئة السابقة للمركبة × 100؛ تُستبعد التعبئات بلا تعبئة سابقة.",
+      checks: "الفحوص: فحوص الوقود التي فُتح بلاغها في الفترة؛ «بانتظار الحكم» يعني لا حكم بعد.",
+    },
+    maintenance: {
+      scope: "أوامر العمل التي فُتحت في الفترة، أيًا كانت حالتها الآن.",
+      kind: "النوع: صيانة دورية من الخطة الوقائية، أو إصلاح غير مخطط.",
+      downtime: "التوقف: من دخول الورشة حتى الاكتمال (أو حتى الآن إن كانت ما زالت في الورشة).",
+      cost: "التكلفة: المسجلة على أمر العمل؛ الأوامر بلا تكلفة لا تدخل في المتوسط.",
+    },
+    shipments: {
+      scope: "الشحنات التي تبدأ نافذة تسليمها في الفترة.",
+      onTime: "في الموعد: سُلّمت قبل انتهاء النافذة. الفاشلة تُحسب متأخرة. الشحنات غير المنتهية لا تُحسب.",
+    },
+    incidents: {
+      scope: "البلاغات التي فُتحت في الفترة.",
+      mttr: "متوسط زمن الحل: الدقائق من الفتح حتى الإغلاق، للبلاغات المغلقة فقط.",
+      sla: "ضمن المهلة: لم يُصعَّد البلاغ أبدًا (التصعيد يحدث بالضبط عند انتهاء المهلة).",
+    },
   },
 };
 

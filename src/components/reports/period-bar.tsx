@@ -21,7 +21,7 @@ export function PeriodBar({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 print:hidden">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
       <ReportFilters
         range={period.range}
         branch={branch ?? "all"}
