@@ -13,7 +13,6 @@ export type KpiLabels = { change: string; changeHint: string; better: string; wo
 export function Kpi({
   label,
   value,
-  hint,
   change,
   goodWhenDown,
   info,
@@ -22,7 +21,6 @@ export function Kpi({
 }: {
   label: string;
   value: string;
-  hint?: string;
   change?: number | null;
   goodWhenDown?: boolean;
   // How the number is worked out, behind an "i" beside the label.
@@ -39,20 +37,23 @@ export function Kpi({
           {label}
           {info && <InfoTip text={info.text} label={info.label} />}
         </p>
-        <p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p>
-        {/* The change as colored text, no pill: green when it moved the right way. */}
-        {labels && change != null && Math.abs(change) >= 0.05 ? (
-          <p
-            className={cn("mt-2 inline-flex items-center gap-1 text-xs font-medium", good ? "text-status-ok" : "text-status-danger")}
-            title={labels.changeHint}
-          >
-            <Icon className="size-3.5 rtl:-scale-x-100" aria-hidden />
-            {fill(labels.change, { pct: formatPct(change, locale, true) })}
-            <span className="sr-only">({good ? labels.better : labels.worse})</span>
-          </p>
-        ) : (
-          hint && <p className="mt-2 text-xs text-muted-foreground">{hint}</p>
-        )}
+        {/* The number, and beside it only how much it moved (colored: green
+            when it moved the right way). What it's compared with is in the title. */}
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+          <p className="text-2xl font-semibold tabular-nums">{value}</p>
+          {labels && change != null && Math.abs(change) >= 0.05 && (
+            <p
+              className={cn("inline-flex items-center gap-1 text-xs font-medium tabular-nums", good ? "text-status-ok" : "text-status-danger")}
+              title={labels.changeHint}
+            >
+              <Icon className="size-3.5 self-center rtl:-scale-x-100" aria-hidden />
+              {formatPct(change, locale, true)}
+              <span className="sr-only">
+                {fill(labels.change, { pct: "" })} ({good ? labels.better : labels.worse})
+              </span>
+            </p>
+          )}
+        </div>
       </CardContent>
     </Card>
   );

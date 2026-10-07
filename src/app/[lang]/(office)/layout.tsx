@@ -1,5 +1,4 @@
 import { OfficeSidebar } from "@/components/layout/office-sidebar";
-import { DemoControls } from "@/components/layout/demo-controls";
 import { HeaderTitle } from "@/components/layout/header-title";
 import { LivePulse } from "@/components/layout/live-pulse";
 import { SidebarAutoCollapse } from "@/components/layout/sidebar-auto-collapse";
@@ -7,6 +6,7 @@ import { AppToaster } from "@/components/layout/app-toaster";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { sidebarCounts } from "@/db/queries/ops";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
+import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentUser, sessionWasDeactivated } from "@/lib/session";
@@ -73,17 +73,14 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
       <SidebarInset className="h-svh min-w-0 overflow-hidden">
         <header data-print="hide" className="flex h-12 items-center gap-2 border-b px-4">
           <SidebarTrigger className="-ms-1" />
-          <HeaderTitle titles={{ users: t.users.title }} />
-          <span className="ms-auto hidden rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground sm:inline">
-            {t.app.simulated}
-          </span>
+          <HeaderTitle titles={{ users: t.users.title, reports: getInsightsDictionary(locale).reports.title }} />
+          <span className="ms-auto" />
           <NotificationBell
             locale={locale}
             items={bellItems}
             unread={unread}
             labels={{ title: t.notifications.title, empty: t.notifications.empty, markAll: t.notifications.markAll, push: t.notifications.push }}
           />
-          <DemoControls locale={locale} labels={t.demo} />
         </header>
         <EmergencyBanner
           locale={locale}

@@ -24,7 +24,7 @@ import type { Sheet } from "@/lib/xlsx";
 
 export type ModuleTabKey = "fuel" | "maintenance" | "shipments" | "incidents";
 
-type KpiDef = { label: string; source: SourceKey; measure: string; goodWhenDown?: boolean; hint?: string; how?: string };
+type KpiDef = { label: string; source: SourceKey; measure: string; goodWhenDown?: boolean; how?: string };
 type ChartDef = { title: string; desc: string; q: string; wide?: boolean; how?: string };
 
 // What each tab shows (docs/ux/reports.md, "Tabs"). Every chart is a
@@ -168,7 +168,7 @@ export async function moduleTab(
     <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map((k) => (
-          <Kpi key={k.label} label={k.label} value={k.value} change={k.change} goodWhenDown={k.goodWhenDown} hint={k.hint} info={k.how ? { text: k.how, label: rb.howTitle } : undefined} locale={locale} labels={ctx.kpiLabels} />
+          <Kpi key={k.label} label={k.label} value={k.value} change={k.change} goodWhenDown={k.goodWhenDown} info={k.how ? { text: k.how, label: rb.howTitle } : undefined} locale={locale} labels={ctx.kpiLabels} />
         ))}
       </div>
 
