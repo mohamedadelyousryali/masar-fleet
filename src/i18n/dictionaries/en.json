@@ -1345,7 +1345,6 @@
       "act": "Edit",
       "view": "View only",
       "count": "{n} modules",
-      "people": "{n} people",
       "notes": {
         "admin": "The only role that manages users and workspace settings.",
         "ops_manager": "Covers anyone who is absent and is the next step when an incident escalates.",
