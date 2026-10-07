@@ -69,7 +69,7 @@ function SideSheet({ open, onClose, locale, children }: { open: boolean; onClose
   );
 }
 
-// Role as radio cards: the name and one line on what it's for.
+// Role as radio cards, name only: whoever adds people knows the roles.
 function RolePicker({ value, onChange, ctx, disabled }: { value: Role; onChange: (r: Role) => void; ctx: UsersCtx; disabled?: boolean }) {
   return (
     <fieldset className="flex flex-col gap-1.5" disabled={disabled}>
@@ -78,15 +78,12 @@ function RolePicker({ value, onChange, ctx, disabled }: { value: Role; onChange:
         <label
           key={r}
           className={cn(
-            "flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors has-disabled:cursor-default has-disabled:opacity-60",
+            "flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors has-disabled:cursor-default has-disabled:opacity-60",
             value === r ? "border-primary bg-primary/5" : "hover:bg-muted/60",
           )}
         >
-          <input type="radio" name="role" value={r} checked={value === r} onChange={() => onChange(r)} className="mt-0.5 accent-primary" />
-          <span className="min-w-0">
-            <span className="block font-medium">{ctx.roleLabels[r]}</span>
-            <span className="block text-xs text-muted-foreground">{ctx.t.roles.notes[r]}</span>
-          </span>
+          <input type="radio" name="role" value={r} checked={value === r} onChange={() => onChange(r)} className="accent-primary" />
+          <span className="font-medium">{ctx.roleLabels[r]}</span>
         </label>
       ))}
     </fieldset>
@@ -388,7 +385,7 @@ function InviteSheetBody({ row, ctx, onClose }: { row: UserRow | null; ctx: User
           <SheetTitle className="text-base">{row ? row.name : ti.title}</SheetTitle>
           {row && <StatusBadge tone={STATUS_TONE[row.status]}>{statusLabel(t, row.status)}</StatusBadge>}
         </div>
-        <SheetDescription>{row ? row.inviteLine : fill(ti.desc, { days: "7" })}</SheetDescription>
+        {row && <SheetDescription>{row.inviteLine}</SheetDescription>}
       </SheetHeader>
 
       <div className="flex-1 space-y-5 overflow-y-auto p-4">
@@ -471,7 +468,6 @@ function InviteSheetBody({ row, ctx, onClose }: { row: UserRow | null; ctx: User
             </div>
           </section>
         )}
-        {!row && <p className="text-xs text-muted-foreground">{ti.demoNoEmail}</p>}
       </div>
 
       <SheetFooter className="flex-row border-t">
