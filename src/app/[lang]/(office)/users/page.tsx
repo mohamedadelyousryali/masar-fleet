@@ -1,52 +1,143 @@
 import Link from "next/link";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Eye, Pencil } from "lucide-react";
 import { NoAccess } from "@/components/fleet/no-access";
 import { PageHeader } from "@/components/fleet/page-header";
-import { StatusBadge } from "@/components/fleet/status-badge";
-import { InviteForm, ResendButton } from "@/components/users/invite-form";
+import { UsersView } from "@/components/users/users-view";
+import type { HistoryLine, Status, UserRow } from "@/components/users/user-sheets";
 import * as s from "@/db/schema";
 import { branchName, listBranches } from "@/db/queries/branches";
-import { listOfficeUsers, listOpenInvites } from "@/db/queries/users";
-import { INVITE_TTL_DAYS, inviteState } from "@/domain/users/rules";
+import { activeAdminCount, listOfficeUsers, listOpenInvites, openWorkByUser, userHistory } from "@/db/queries/users";
+import { matches, pageSize, paginate, param } from "@/domain/list/query";
+import { inviteState } from "@/domain/users/rules";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatAgo, formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { pageAccess } from "@/lib/auth/guard";
-import { MODULES, PERMISSIONS } from "@/lib/auth/permissions";
-import { ROLE_HOME } from "@/lib/auth/role-home";
+import { DOCUMENT_SCOPE, MODULES, PERMISSIONS } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils";
 
 const ROLES = s.roleEnum.enumValues;
+const STATUSES: Status[] = ["active", "invited", "inactive", "expired"];
+const NO_WORK = { incidents: 0, workOrders: 0, trips: 0 };
 
-// Users (Admin only): office staff and invites, and a read-only Roles tab
-// generated from the permissions table the server enforces. Drivers aren't
-// managed here; they stay in Drivers.
+// Users (Admin only): office staff and invites in one list, and a read-only
+// Roles tab generated from the permissions table the server enforces.
+// Drivers aren't managed here; they stay in Drivers.
 export default async function UsersPage({ searchParams }: PageProps<"/[lang]/users">) {
   const locale = await getLocale();
   const gate = await pageAccess("users", locale);
   if (!gate) return <NoAccess />;
-  const [t, sp, users, invites, branches] = await Promise.all([getDictionary(), searchParams, listOfficeUsers(), listOpenInvites(), listBranches()]);
+  const sp = await searchParams;
+  const focusId = param(sp, "user");
+  const [t, users, invites, branches, work, admins, history] = await Promise.all([
+    getDictionary(),
+    listOfficeUsers(),
+    listOpenInvites(),
+    listBranches(),
+    openWorkByUser(),
+    activeAdminCount(),
+    focusId ? userHistory(focusId) : Promise.resolve(null),
+  ]);
   const tu = t.users;
-  const tab = sp.tab === "roles" ? "roles" : "users";
+  const tab = param(sp, "tab") === "roles" ? "roles" : "users";
   const name = (u: { nameAr: string; nameEn: string }) => (locale === "ar" ? u.nameAr : u.nameEn);
-  const branchLabel = (id: string | null) => {
-    const b = branches.find((x) => x.id === id);
+  const n = (x: number) => formatNumber(x, locale);
+  const now = requestNow();
+  const exact = (d: Date) => `${formatDate(d, locale)} ${formatTime(d, locale)}`;
+
+  const all: UserRow[] = [
+    ...users.map(
+      (u): UserRow => ({
+        kind: "user",
+        id: u.id,
+        name: name(u),
+        nameAr: u.nameAr,
+        nameEn: u.nameEn,
+        email: u.email,
+        role: u.role,
+        branchId: u.branchId,
+        status: u.active ? "active" : "inactive",
+        ago: u.lastSeenAt ? formatAgo(u.lastSeenAt, locale, now) : tu.never,
+        exact: u.lastSeenAt ? exact(u.lastSeenAt) : null,
+        self: u.id === gate.user.id,
+        work: work.get(u.id) ?? NO_WORK,
+      }),
+    ),
+    ...invites.map((i): UserRow => {
+      const expired = inviteState(i, new Date(now)) === "expired";
+      return {
+        kind: "invite",
+        id: i.id,
+        name: i.name,
+        nameAr: i.name,
+        nameEn: i.name,
+        email: i.email,
+        role: i.role,
+        branchId: i.branchId,
+        status: expired ? "expired" : "invited",
+        ago: fill(tu.invitedAgo, { ago: formatAgo(i.sentAt, locale, now) }),
+        exact: exact(i.sentAt),
+        self: false,
+        work: NO_WORK,
+        inviteLine: fill(expired ? tu.sheet.inviteExpired : tu.sheet.inviteStatus, {
+          sent: formatDate(i.sentAt, locale),
+          until: formatDate(i.expiresAt, locale),
+        }),
+      };
+    }),
+  ];
+
+  const q = param(sp, "q");
+  const role = param(sp, "role");
+  const status = param(sp, "status");
+  const size = pageSize(param(sp, "size"));
+  const p = paginate(
+    all.filter((r) => (!role || r.role === role) && (!status || r.status === status) && matches(q, r.nameAr, r.nameEn, r.email)),
+    param(sp, "page"),
+    size,
+  );
+  const focus = all.find((r) => r.kind === "user" && r.id === focusId) ?? null;
+
+  // The open user's change log, one plain line per change.
+  const personName = (uid: unknown) => {
+    const u = users.find((x) => x.id === uid);
+    return u ? name(u) : tu.detail.system;
+  };
+  const branchLabel = (bid: unknown) => {
+    const b = branches.find((x) => x.id === bid);
     return b ? branchName(b, locale) : tu.allBranches;
   };
-  const n = (x: number) => formatNumber(x, locale);
-  const now = new Date();
+  const roleLabel = (r: unknown) => (typeof r === "string" && r in t.roles ? t.roles[r as s.Role] : String(r ?? ""));
+  const lines: HistoryLine[] | null =
+    focus && history
+      ? history.map((e) => {
+          const d = e.data;
+          const branch = e.action === "user.branch_changed";
+          return {
+            id: e.id,
+            text: fill(tu.log[e.action as keyof typeof tu.log] ?? e.action, {
+              role: roleLabel(d.role),
+              from: branch ? branchLabel(d.from) : roleLabel(d.from),
+              to: branch ? branchLabel(d.to) : e.action === "work.handed_over" ? personName(d.to) : roleLabel(d.to),
+              count: n(Number(d.count ?? 0)),
+            }),
+            meta: `${exact(e.at)} · ${fill(tu.detail.by, { name: personName(e.actorUserId) })}`,
+          };
+        })
+      : null;
 
   return (
-    <>
+    // The page never scrolls: the table takes the height left and scrolls inside.
+    <div className="flex h-full min-h-0 flex-col">
       <PageHeader title={tu.title} description={tu.subtitle} />
-      <nav className="mb-6 flex gap-1 border-b" aria-label={tu.title}>
+      <nav className="mb-3 flex gap-1 border-b text-sm" aria-label={tu.title}>
         {(["users", "roles"] as const).map((k) => (
           <Link
             key={k}
-            href={`/${locale}/users${k === "roles" ? "?tab=roles" : ""}`}
+            href={k === "roles" ? "?tab=roles" : "?"}
             aria-current={tab === k ? "page" : undefined}
             className={cn(
-              "-mb-px border-b-2 px-3 py-2 text-sm",
-              tab === k ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+              "-mb-px border-b-2 px-3 py-2",
+              tab === k ? "border-foreground font-medium" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
             {tu.tabs[k]}
@@ -55,147 +146,95 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/use
       </nav>
 
       {tab === "users" ? (
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <div className="space-y-6">
-            <Card>
-              <CardContent className="p-0">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead className="border-b text-muted-foreground">
-                      <tr className="[&>th]:px-4 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium">
-                        <th>{tu.name}</th>
-                        <th>{tu.role}</th>
-                        <th>{tu.branch}</th>
-                        <th>{tu.status}</th>
-                        <th />
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y">
-                      {users.map((u) => (
-                        <tr key={u.id} className="[&>td]:px-4 [&>td]:py-2.5">
-                          <td>
-                            <span className="font-medium">{name(u)}</span>
-                            {u.id === gate.user.id && <span className="ms-1.5 text-xs text-muted-foreground">({tu.you})</span>}
-                            <span dir="ltr" className="block text-xs text-muted-foreground">
-                              {u.email}
-                            </span>
-                          </td>
-                          <td>{t.roles[u.role]}</td>
-                          <td>{branchLabel(u.branchId)}</td>
-                          <td>
-                            <StatusBadge tone={u.active ? "ok" : "neutral"}>{u.active ? tu.active : tu.inactive}</StatusBadge>
-                          </td>
-                          <td className="text-end">
-                            <Link href={`/${locale}/users/${u.id}`} className="text-sm font-medium text-primary hover:underline">
-                              {tu.manage}
-                            </Link>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>{tu.invites}</CardTitle>
-              </CardHeader>
-              <CardContent className="p-0">
-                {invites.length === 0 ? (
-                  <p className="px-4 pb-2 text-sm text-muted-foreground">{tu.invitesEmpty}</p>
-                ) : (
-                  <ul className="divide-y border-t">
-                    {invites.map((i) => {
-                      const state = inviteState(i, now);
-                      return (
-                        <li key={i.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm">
-                          <div className="min-w-0 flex-1">
-                            <p className="font-medium">
-                              {i.name} <span className="font-normal text-muted-foreground">· {t.roles[i.role]} · {branchLabel(i.branchId)}</span>
-                            </p>
-                            <p dir="ltr" className="text-xs text-muted-foreground [unicode-bidi:plaintext]">
-                              {i.email}
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                              {fill(tu.sentOn, { date: formatDate(i.sentAt, locale) })} ·{" "}
-                              {fill(state === "pending" ? tu.expiresOn : tu.expiredOn, { date: formatDate(i.expiresAt, locale) })}
-                            </p>
-                          </div>
-                          <StatusBadge tone={state === "pending" ? "info" : "warn"}>{state === "pending" ? tu.pending : tu.expired}</StatusBadge>
-                          <ResendButton inviteId={i.id} locale={locale} label={tu.resend} t={tu} />
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-
-          <Card className="self-start">
-            <CardHeader>
-              <CardTitle>{tu.invite.title}</CardTitle>
-              <CardDescription>{fill(tu.invite.desc, { days: n(INVITE_TTL_DAYS) })}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <InviteForm
-                locale={locale}
-                roles={[...ROLES]}
-                branches={branches.map((b) => ({ id: b.id, name: branchName(b, locale) }))}
-                t={tu}
-                roleLabels={t.roles}
-              />
-            </CardContent>
-          </Card>
-        </div>
+        <UsersView
+          table={{
+            summary: fill(t.list.showing, { from: n(p.from), to: n(p.to), total: n(p.total) }),
+            page: p.page,
+            pages: p.pages,
+            size,
+            empty: p.total === 0,
+            labels: { ...t.list, search: tu.searchHint },
+            filters: [
+              { key: "role", label: tu.role, options: ROLES.map((r) => ({ value: r, label: t.roles[r] })) },
+              { key: "status", label: tu.status, options: STATUSES.map((x) => ({ value: x, label: { active: tu.active, invited: tu.invited, inactive: tu.inactive, expired: tu.expired }[x] })) },
+            ],
+          }}
+          rows={p.rows}
+          focus={focus}
+          details={focus && lines ? { id: focus.id, history: lines } : null}
+          ctx={{
+            locale,
+            t: tu,
+            roles: [...ROLES],
+            roleLabels: t.roles,
+            branches: branches.map((b) => ({ id: b.id, name: branchName(b, locale) })),
+            people: users.map((u) => ({ id: u.id, name: name(u), role: u.role, active: u.active })),
+            activeAdmins: admins,
+          }}
+        />
       ) : (
-        <>
-          <p className="mb-4 text-sm text-muted-foreground">{tu.roles.intro}</p>
-          <div className="grid gap-4 lg:grid-cols-2">
-            {ROLES.map((role) => {
-              const modules = MODULES.filter((m) => PERMISSIONS[role][m]);
-              const people = users.filter((u) => u.role === role && u.active).length;
-              return (
-                <Card key={role}>
-                  <CardHeader>
-                    <CardTitle className="flex flex-wrap items-center gap-2">
-                      {t.roles[role]}
-                      <span className="text-xs font-normal text-muted-foreground">
-                        {fill(tu.roles.count, { n: n(modules.length) })} · {fill(tu.roles.people, { n: n(people) })}
-                      </span>
-                    </CardTitle>
-                    <CardDescription>{tu.roles.notes[role]}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-3 text-sm">
-                    <p>
-                      <span className="text-muted-foreground">{tu.roles.lands}: </span>
-                      <span className="font-medium">{t.nav[ROLE_HOME[role] as keyof typeof t.nav]}</span>
-                    </p>
-                    <div>
-                      <p className="mb-1.5 text-muted-foreground">{tu.roles.modules}</p>
-                      <ul className="flex flex-wrap gap-1.5">
-                        {modules.map((m) => {
-                          const access = PERMISSIONS[role][m]!;
-                          return (
-                            <li key={m}>
-                              <StatusBadge tone={access === "act" ? "ok" : "info"}>
-                                {t.nav[m]}
-                                <span className="font-normal opacity-80">· {tu.roles[access]}</span>
-                              </StatusBadge>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        </>
+        <RolesMatrix t={t} people={(r) => users.filter((u) => u.role === r && u.active).length} n={n} />
       )}
-    </>
+    </div>
+  );
+}
+
+type Dict = Awaited<ReturnType<typeof getDictionary>>;
+
+// Roles as columns, modules as rows (sidebar order). One value per cell.
+function RolesMatrix({ t, people, n }: { t: Dict; people: (r: s.Role) => number; n: (x: number) => string }) {
+  const tr = t.users.roles;
+  return (
+    <div className="min-h-0 flex-1 overflow-auto">
+      <p className="mb-3 text-sm text-muted-foreground">{tr.intro}</p>
+      <div className="overflow-auto rounded-xl border bg-card">
+        <table className="w-full text-sm">
+          <thead className="bg-muted text-muted-foreground">
+            <tr className="[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:font-medium">
+              <th>{tr.module}</th>
+              {ROLES.map((r) => (
+                <th key={r} className="whitespace-nowrap">
+                  <span className="block text-foreground">{t.roles[r]}</span>
+                  <span className="block text-xs font-normal">{fill(tr.people, { n: n(people(r)) })}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {MODULES.map((m) => (
+              <tr key={m} className="[&>td]:px-4 [&>td]:py-2.5">
+                <td className="font-medium whitespace-nowrap">{t.nav[m]}</td>
+                {ROLES.map((r) => {
+                  const access = PERMISSIONS[r][m];
+                  const scoped = m === "compliance" && access && DOCUMENT_SCOPE[r];
+                  return (
+                    <td key={r} className="whitespace-nowrap">
+                      {access === "act" ? (
+                        <span className="inline-flex items-center gap-1.5 font-medium text-primary">
+                          <Pencil className="size-3.5" />
+                          {tr.act}
+                          {scoped && <span aria-hidden>*</span>}
+                        </span>
+                      ) : access === "view" ? (
+                        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                          <Eye className="size-3.5" />
+                          {tr.view}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground/60">
+                          <span aria-hidden>—</span>
+                          <span className="sr-only">{tr.none}</span>
+                        </span>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">* {tr.scope}</p>
+    </div>
   );
 }

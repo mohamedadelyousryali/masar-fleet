@@ -141,26 +141,42 @@ export async function acceptInviteAction(_: AcceptResult, form: FormData): Promi
 
 export type UpdateUserResult =
   | { ok: true }
-  | { ok: false; code: "self" | "lastAdmin" | "handover" | "noChange" };
+  | { ok: false; code: "name" | "self" | "lastAdmin" | "handover" | "noChange" };
 
-// A user's page → change role / branch, or deactivate / reactivate. The last
-// active Admin can't be removed or downgraded. Open work the person will no
-// longer be able to act on is handed over first (Ops Manager by default).
-// Access is read from the database on every request, so the change applies
-// from their next click; a deactivated user is signed out (lib/session.ts).
+type Change = { role: s.Role; branchId: string | null; active: boolean; nameAr?: string; nameEn?: string };
+
+// Users → edit sheet: rename, change role / branch, or deactivate /
+// reactivate. The last active Admin can't be removed or downgraded. Open
+// work the person will no longer be able to act on is handed over first
+// (Ops Manager by default). Access is read from the database on every
+// request, so the change applies from their next click; a deactivated user
+// is signed out (lib/session.ts).
 export async function updateUserAction(input: {
   userId: string;
   role: string;
   branchId: string | null;
   active: boolean;
+  nameAr?: string;
+  nameEn?: string;
   handOverTo?: string | null;
 }): Promise<UpdateUserResult> {
   const admin = await requireAccess("users");
   if (!isRole(input.role)) throw new Error("Unknown role");
   const [target] = await db.select().from(s.users).where(eq(s.users.id, input.userId));
   if (!target) throw new Error("User not found");
-  const change = { role: input.role, branchId: await branchOrNull(input.branchId), active: input.active };
-  if (change.role === target.role && change.branchId === target.branchId && change.active === target.active) return { ok: false, code: "noChange" };
+  const clean = (v: string | undefined) => (v === undefined ? undefined : v.trim().replace(/\s+/g, " "));
+  const change: Change = { role: input.role, branchId: await branchOrNull(input.branchId), active: input.active, nameAr: clean(input.nameAr), nameEn: clean(input.nameEn) };
+  if (change.nameAr === "" || change.nameEn === "") return { ok: false, code: "name" };
+  const r = await applyChange(admin, target, change, input.handOverTo ?? null);
+  if (r.ok) refresh();
+  return r;
+}
+
+async function applyChange(admin: s.User, target: s.User, change: Change, handOverTo: string | null): Promise<UpdateUserResult> {
+  const nameAr = change.nameAr ?? target.nameAr;
+  const nameEn = change.nameEn ?? target.nameEn;
+  const renamed = nameAr !== target.nameAr || nameEn !== target.nameEn;
+  if (!renamed && change.role === target.role && change.branchId === target.branchId && change.active === target.active) return { ok: false, code: "noChange" };
   if (target.id === admin.id && !change.active) return { ok: false, code: "self" };
   if (removesLastAdmin(target, change, await activeAdminCount())) return { ok: false, code: "lastAdmin" };
 
@@ -168,7 +184,7 @@ export async function updateUserAction(input: {
   let to: s.User | undefined;
   if (kinds.length) {
     const everyone = await db.select().from(s.users);
-    to = handOverCandidates(everyone, target.id, kinds).find((u) => u.id === input.handOverTo);
+    to = handOverCandidates(everyone, target.id, kinds).find((u) => u.id === handOverTo);
     if (!to) return { ok: false, code: "handover" };
   }
 
@@ -198,11 +214,98 @@ export async function updateUserAction(input: {
 
   await db
     .update(s.users)
-    .set({ ...change, ...(change.active && !target.active ? { failedSignIns: 0, lockedUntil: null } : {}) })
+    .set({
+      nameAr,
+      nameEn,
+      role: change.role,
+      branchId: change.branchId,
+      active: change.active,
+      ...(change.active && !target.active ? { failedSignIns: 0, lockedUntil: null } : {}),
+    })
     .where(eq(s.users.id, target.id));
+  if (renamed) await logChange(admin.id, "user.renamed", target.id, { from: target.nameEn, to: nameEn });
   if (change.role !== target.role) await logChange(admin.id, "user.role_changed", target.id, { from: target.role, to: change.role });
   if (change.branchId !== target.branchId) await logChange(admin.id, "user.branch_changed", target.id, { from: target.branchId, to: change.branchId });
   if (change.active !== target.active) await logChange(admin.id, change.active ? "user.reactivated" : "user.deactivated", target.id);
-  refresh();
   return { ok: true };
+}
+
+export type InviteEditResult =
+  | { ok: true; resent: boolean; email: string; days: number }
+  | { ok: false; code: "name" | "email" | "alreadyUser" | "pending" | "noChange"; email?: string };
+
+// Users → an invited row → edit sheet. Changing the email sends the invite
+// again to the new address (the old link stops working).
+export async function updateInviteAction(input: { inviteId: string; name: string; email: string; role: string; branchId: string | null; locale: string }): Promise<InviteEditResult> {
+  const admin = await requireAccess("users");
+  const [invite] = await db.select().from(s.invites).where(and(eq(s.invites.id, input.inviteId), isNull(s.invites.acceptedAt)));
+  if (!invite) throw new Error("Invite not found");
+  const name = input.name.trim().replace(/\s+/g, " ");
+  const email = normalEmail(input.email);
+  if (!name) return { ok: false, code: "name" };
+  if (!looksLikeEmail(email)) return { ok: false, code: "email" };
+  if (!isRole(input.role)) throw new Error("Unknown role");
+  const branchId = await branchOrNull(input.branchId);
+  const emailChanged = email !== invite.email;
+  if (!emailChanged && name === invite.name && input.role === invite.role && branchId === invite.branchId) return { ok: false, code: "noChange" };
+  if (emailChanged) {
+    const [user] = await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.email, email));
+    if (user) return { ok: false, code: "alreadyUser", email };
+    const [other] = await db.select({ id: s.invites.id }).from(s.invites).where(and(eq(s.invites.email, email), isNull(s.invites.acceptedAt)));
+    if (other) return { ok: false, code: "pending", email };
+  }
+  await db.update(s.invites).set({ name, email, role: input.role, branchId }).where(eq(s.invites.id, invite.id));
+  if (emailChanged) await issueInvite({ id: invite.id, email }, admin, input.locale);
+  await logChange(admin.id, "user.invite_updated", invite.id, { emailChanged, role: input.role, branchId });
+  refresh();
+  return { ok: true, resent: emailChanged, email, days: INVITE_TTL_DAYS };
+}
+
+// Users → an invited row → Revoke: the link stops working and the row goes.
+export async function revokeInviteAction(inviteId: string) {
+  const admin = await requireAccess("users");
+  const [invite] = await db.select().from(s.invites).where(and(eq(s.invites.id, inviteId), isNull(s.invites.acceptedAt)));
+  if (!invite) throw new Error("Invite not found");
+  await db.delete(s.invites).where(eq(s.invites.id, invite.id));
+  await logChange(admin.id, "user.invite_revoked", invite.id, { email: invite.email });
+  refresh();
+  return { ok: true as const, email: invite.email };
+}
+
+// Users → bulk bar. Each row is changed on its own; the ones a rule stops
+// (yourself, the last Admin, open work that needs a hand-over, an invite
+// for activate/deactivate) are skipped and counted, never half-done.
+export async function bulkUsersAction(input: {
+  userIds: string[];
+  inviteIds: string[];
+  op: "role" | "activate" | "deactivate";
+  role?: string;
+}): Promise<{ ok: true; done: number; skipped: number }> {
+  const admin = await requireAccess("users");
+  if (input.op === "role" && !isRole(input.role ?? "")) throw new Error("Unknown role");
+  let done = 0;
+  let skipped = 0;
+  for (const id of input.userIds) {
+    const [target] = await db.select().from(s.users).where(eq(s.users.id, id));
+    if (!target) continue;
+    const change: Change = {
+      role: input.op === "role" ? (input.role as s.Role) : target.role,
+      branchId: target.branchId,
+      active: input.op === "role" ? target.active : input.op === "activate",
+    };
+    const r = await applyChange(admin, target, change, null);
+    if (r.ok) done++;
+    else if (r.code !== "noChange") skipped++;
+  }
+  if (input.op === "role") {
+    for (const id of input.inviteIds) {
+      const [invite] = await db.select().from(s.invites).where(and(eq(s.invites.id, id), isNull(s.invites.acceptedAt)));
+      if (!invite || invite.role === input.role) continue;
+      await db.update(s.invites).set({ role: input.role as s.Role }).where(eq(s.invites.id, id));
+      await logChange(admin.id, "user.invite_updated", id, { emailChanged: false, role: input.role, branchId: invite.branchId });
+      done++;
+    }
+  } else skipped += input.inviteIds.length;
+  refresh();
+  return { ok: true, done, skipped };
 }
