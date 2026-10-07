@@ -127,8 +127,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/use
   return (
     // The page never scrolls: the table takes the height left and scrolls inside.
     <div className="flex h-full min-h-0 flex-col">
-      {/* Spacing steps on this page: 24 under the title, 24 under the tabs, 16 within a group. */}
-      <h1 className="mb-6 text-xl font-semibold tracking-tight">{tu.title}</h1>
+      {/* The title lives in the top bar. Spacing: 24 under the tabs, 16 within a group. */}
       <nav className="mb-6 flex gap-2 border-b border-border/60 text-sm" aria-label={tu.title}>
         {(["users", "roles"] as const).map((k) => (
           <Link
