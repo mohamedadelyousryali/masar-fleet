@@ -21,7 +21,9 @@ function sessionPooler(url: string) {
 
 const POOL_OPTIONS = {
   prepare: false,
-  max: 3, // small pool per function instance; the free tier caps total connections
+  // Session mode allows 15 clients in all, shared by every function instance
+  // (old deployments' instances too, until they're reclaimed): keep it tiny.
+  max: 2,
   fetch_types: false, // skip the type-lookup query on connect
   connect_timeout: 10,
   idle_timeout: 20,
@@ -69,9 +71,10 @@ async function connect(): Promise<Db> {
   return drizzle(new PGlite(process.env.PGLITE_PATH ?? "./.data/pglite"), { schema }) as unknown as Db;
 }
 
-// One connection across hot reloads in dev.
+// One pool per process: across hot reloads in dev, and in production across
+// the separate server bundles (pages, route handlers) that each load this file.
 const globalForDb = globalThis as unknown as { db?: Promise<Db> };
 const dbPromise = globalForDb.db ?? connect();
-if (process.env.NODE_ENV !== "production") globalForDb.db = dbPromise;
+globalForDb.db = dbPromise;
 
 export const db = await dbPromise;
