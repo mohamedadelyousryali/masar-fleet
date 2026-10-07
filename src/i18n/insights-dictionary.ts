@@ -13,7 +13,6 @@ const en = {
   reports: {
     title: "Reports",
     subtitle: "Is the fleet getting cheaper to run? Cost, fuel, incidents and utilization from day-to-day activity.",
-    simulated: "Demo data: 12 weeks of simulated history.",
     period: "Period",
     weeks4: "Last 4 weeks",
     weeks8: "Last 8 weeks",
@@ -198,7 +197,6 @@ const ar: InsightsDictionary = {
   reports: {
     title: "التقارير",
     subtitle: "هل أصبح تشغيل الأسطول أرخص؟ التكلفة والوقود والبلاغات والاستخدام من العمل اليومي.",
-    simulated: "بيانات تجريبية: ١٢ أسبوعًا من السجل المحاكى.",
     period: "الفترة",
     weeks4: "آخر ٤ أسابيع",
     weeks8: "آخر ٨ أسابيع",
