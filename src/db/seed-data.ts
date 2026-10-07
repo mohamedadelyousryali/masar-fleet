@@ -92,7 +92,7 @@ const DRIVERS: [string, string, string, s.Driver["language"]][] = [
 
 // One demo login per role ("Log in as…" on the landing page).
 // Exported so bootstrap can add a demo user that an older database lacks.
-const login = { passwordHash: null, active: true, failedSignIns: 0, lockedUntil: null, phone: null, notifyPush: true, notifyInApp: true };
+const login = { passwordHash: null, active: true, failedSignIns: 0, lockedUntil: null, phone: null, notifyPush: true, notifyInApp: true, lastSeenAt: null };
 export const USERS: s.User[] = [
   { id: "u-admin", nameAr: "ريم السبيعي", nameEn: "Reem Al-Subaie", role: "admin", branchId: null, email: "admin@masar.demo", ...login },
   { id: "u-ops", nameAr: "عمر الراشد", nameEn: "Omar Al-Rashed", role: "ops_manager", branchId: null, email: "ops@masar.demo", ...login },
@@ -104,6 +104,8 @@ export const USERS: s.User[] = [
   { id: "u-maint", nameAr: "حسن البلوي", nameEn: "Hassan Al-Balawi", role: "maintenance", branchId: "ruh", email: "maintenance@masar.demo", ...login },
   { id: "u-finance", nameAr: "نورة الشهراني", nameEn: "Noura Al-Shahrani", role: "finance", branchId: null, email: "finance@masar.demo", ...login },
 ];
+// Users → Latest activity, in minutes before the seed runs.
+const SEEN_MIN_AGO: Record<string, number> = { "u-admin": 4, "u-ops": 38, "u-ops-2": 26 * 60, "u-dispatch": 3 * 60, "u-maint": 9 * 24 * 60, "u-finance": 2 * 24 * 60 };
 
 
 // How past incidents ended, by type (also used by seed-history.ts): repairs
@@ -545,7 +547,7 @@ export function buildSeed(now: Date = new Date()) {
 
   return {
     branches: BRANCHES,
-    users: USERS,
+    users: USERS.map((u) => ({ ...u, lastSeenAt: SEEN_MIN_AGO[u.id] === undefined ? null : new Date(now.getTime() - SEEN_MIN_AGO[u.id] * 60_000) })),
     vehicles,
     drivers,
     driverAssignments: assignments,

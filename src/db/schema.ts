@@ -101,6 +101,9 @@ export const users = pgTable("users", {
   phone: text("phone"),
   notifyPush: boolean("notify_push").notNull().default(true),
   notifyInApp: boolean("notify_in_app").notNull().default(true),
+  // Users → "Latest activity": set on sign-in and, at most every few
+  // minutes, on any office request (lib/session.ts).
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
 }).enableRLS();
 
 // Users → Invite: an office user who hasn't set a password yet. The emailed

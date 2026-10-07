@@ -41,6 +41,30 @@ export async function openWorkOf(userId: string): Promise<OpenWork> {
   return { incidents: i.n, workOrders: w.n, trips: t.n };
 }
 
+// Everyone's open work at once (Users list: can Deactivate go straight
+// through, or does it need a hand-over first?).
+export async function openWorkByUser(): Promise<Map<string, OpenWork>> {
+  const n = sql<number>`count(*)::int`;
+  const [inc, wo, tr] = await Promise.all([
+    db.select({ id: s.incidents.assigneeUserId, n }).from(s.incidents).where(inArray(s.incidents.status, ACTIVE_STATUSES)).groupBy(s.incidents.assigneeUserId),
+    db.select({ id: s.workOrders.ownerUserId, n }).from(s.workOrders).where(notInArray(s.workOrders.status, OPEN_WO)).groupBy(s.workOrders.ownerUserId),
+    db.select({ id: s.trips.ownerUserId, n }).from(s.trips).where(inArray(s.trips.status, OPEN_TRIPS)).groupBy(s.trips.ownerUserId),
+  ]);
+  const out = new Map<string, OpenWork>();
+  const add = (rows: { id: string | null; n: number }[], k: keyof OpenWork) => {
+    for (const r of rows) {
+      if (!r.id) continue;
+      const w = out.get(r.id) ?? { incidents: 0, workOrders: 0, trips: 0 };
+      w[k] = r.n;
+      out.set(r.id, w);
+    }
+  };
+  add(inc, "incidents");
+  add(wo, "workOrders");
+  add(tr, "trips");
+  return out;
+}
+
 // The change log for one user: things done to them and by them on their account.
 export async function userHistory(userId: string, limit = 20) {
   return db

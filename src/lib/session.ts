@@ -53,6 +53,7 @@ const cookieOptions = {
 
 export async function startUserSession(userId: string) {
   (await cookies()).set(SESSION_COOKIE, seal(userId), cookieOptions);
+  await db.update(users).set({ lastSeenAt: new Date() }).where(eq(users.id, userId));
 }
 
 export async function startDriverSession(driverId: string) {
@@ -76,10 +77,18 @@ const sessionUser = cache(async () => {
   return user ?? null;
 });
 
+const SEEN_EVERY_MS = 5 * 60_000;
+
 export const getCurrentUser = cache(async () => {
   const user = await sessionUser();
   // Deactivating an account ends its sessions too, not only future sign-ins.
-  return user?.active ? user : null;
+  if (!user?.active) return null;
+  // Users → "Latest activity": one write per person every few minutes at most.
+  const now = new Date();
+  if (!user.lastSeenAt || now.getTime() - user.lastSeenAt.getTime() > SEEN_EVERY_MS) {
+    await db.update(users).set({ lastSeenAt: now }).where(eq(users.id, user.id));
+  }
+  return user;
 });
 
 // A valid session whose account has since been deactivated: the office
