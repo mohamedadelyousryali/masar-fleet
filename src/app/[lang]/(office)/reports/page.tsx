@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { PageHeader } from "@/components/fleet/page-header";
 import { NoAccess } from "@/components/fleet/no-access";
 import { DownloadMenu, PrintHeader } from "@/components/reports/download-menu";
 import { fleetTab } from "@/components/reports/fleet-tab";
@@ -52,7 +51,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/[lang]/r
   let content: React.ReactNode;
   let sheets: Sheet[] = [];
   if (tab === "fleet") {
-    ({ content, sheets } = await fleetTab({ period, branch, now, earliest, locale, t }));
+    ({ content, sheets } = await fleetTab({ period, branch, now, earliest, locale, t, sp }));
   } else if (tab === "saved") {
     content = await savedTab(gate.user.id, gate.user.role === "admin", locale, rb, builderHref(), (r) => `/${locale}/reports/builder?saved=${r.id}&${pp}`);
   } else {
@@ -67,8 +66,31 @@ export default async function ReportsPage({ searchParams }: PageProps<"/[lang]/r
 
   return (
     <>
-      <PageHeader title={tr.title} description={tr.subtitle}>
-        <div className="flex flex-wrap gap-2 print:hidden">
+      <PrintHeader
+        appName={t.app.name}
+        title={`${tr.title} · ${rb.tabs[tab]}`}
+        lines={[periodLabel, branchLabel ?? "", fill(rb.printed, { date: formatDate(now, locale) })]}
+      />
+
+      {/* Tabs, with the page actions at the end of the same row; the page
+          title itself lives in the top header. */}
+      <div className="mb-5 flex items-end gap-4 border-b print:hidden">
+        <nav className="-mb-px flex min-w-0 gap-1 overflow-x-auto" aria-label={tr.title}>
+          {TABS.map((k) => (
+            <Link
+              key={k}
+              href={tabHref(k)}
+              aria-current={k === tab ? "page" : undefined}
+              className={cn(
+                "-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap transition-colors",
+                k === tab ? "border-foreground font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {rb.tabs[k]}
+            </Link>
+          ))}
+        </nav>
+        <div className="ms-auto flex shrink-0 gap-2 pb-1.5">
           <Link href={builderHref()} className={buttonVariants({ size: "sm" })} data-testid="new-report">
             <Plus className="size-4" />
             {rb.newReport}
@@ -82,29 +104,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/[lang]/r
             />
           )}
         </div>
-      </PageHeader>
-
-      <PrintHeader
-        appName={t.app.name}
-        title={`${tr.title} · ${rb.tabs[tab]}`}
-        lines={[periodLabel, branchLabel ?? "", fill(rb.printed, { date: formatDate(now, locale) })]}
-      />
-
-      <nav className="-mt-2 mb-5 flex gap-1 overflow-x-auto border-b print:hidden" aria-label={tr.title}>
-        {TABS.map((k) => (
-          <Link
-            key={k}
-            href={tabHref(k)}
-            aria-current={k === tab ? "page" : undefined}
-            className={cn(
-              "-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap transition-colors",
-              k === tab ? "border-foreground font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {rb.tabs[k]}
-          </Link>
-        ))}
-      </nav>
+      </div>
 
       {tab !== "saved" && <PeriodBar period={period} branch={branch} branches={branchOpts} earliest={earliest} now={now} tr={tr} />}
       {content}

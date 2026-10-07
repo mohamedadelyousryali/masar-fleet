@@ -3,6 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { CostPerKmChart, UtilizationChart, type WeekPoint } from "@/components/reports/charts";
 import { Kpi } from "@/components/reports/kpi";
+import { DataTable } from "@/components/ui/data-table";
+import { matches, pageSize, paginate, param, plateSearchText } from "@/domain/list/query";
 import { TitleWithInfo } from "@/components/ui/info-tip";
 import { getFleetReport } from "@/db/queries/reports";
 import { fill, type Dictionary } from "@/i18n/dictionary";
@@ -23,6 +25,7 @@ export async function fleetTab(ctx: {
   earliest: Date | null;
   locale: Locale;
   t: Dictionary;
+  sp: Record<string, string | string[] | undefined>;
 }): Promise<{ content: React.ReactNode; sheets: Sheet[] }> {
   const { period, branch, now, earliest, locale, t } = ctx;
   const { report, vehicles, branches } = await getFleetReport({ from: period.from, to: period.to, branchId: branch }, now);
@@ -72,6 +75,21 @@ export async function fleetTab(ctx: {
     .sort((a, b) => b.vsType - a.vsType)
     .slice(0, 5);
   const topMax = Math.max(...top.map((r) => r.vsType), 1);
+
+  // The table's search, type filter and page live in the URL like every list.
+  const q = param(ctx.sp, "q");
+  const type = param(ctx.sp, "type");
+  const size = pageSize(param(ctx.sp, "size"));
+  const types = [...new Set(vehicleRows.map((r) => r.vehicle.type))];
+  const list = paginate(
+    vehicleRows.filter(
+      (r) =>
+        (!type || r.vehicle.type === type) &&
+        matches(q, r.vehicle.make, r.vehicle.model, ...plateSearchText(r.vehicle.plateLetters, r.vehicle.plateNumber))
+    ),
+    param(ctx.sp, "page"),
+    size
+  );
 
   const empty = sum.km === 0 && sum.tripsDone === 0 && sum.incidentsResolved === 0;
 
@@ -135,7 +153,6 @@ export async function fleetTab(ctx: {
           <Kpi
             label={tr.totalSpend} info={info(tr.how.maintenance)}
             value={formatSar(sum.totalSar, locale)}
-            hint={fill(tr.split, { fuel: formatSar(sum.fuelSar, locale), maint: formatSar(sum.maintSar, locale) })}
             locale={locale}
             labels={tr}
           />
@@ -143,7 +160,6 @@ export async function fleetTab(ctx: {
           <Kpi
             label={tr.utilization} info={info(tr.how.utilization)}
             value={sum.utilizationPct === null ? "—" : formatPct(sum.utilizationPct, locale)}
-            hint={tr.utilizationHint}
             locale={locale}
             labels={tr}
           />
@@ -185,13 +201,6 @@ export async function fleetTab(ctx: {
                   </div>
                 </div>
               ))}
-              {sum.preventiveSharePct !== null && (
-                <p className="text-xs text-muted-foreground">{fill(tr.preventiveShare, { pct: formatPct(sum.preventiveSharePct, locale) })}</p>
-              )}
-              <div className="flex justify-between border-t pt-3 text-sm">
-                <span className="text-muted-foreground">{tr.downtime}</span>
-                <span className="tabular-nums">{fill(tr.hours, { n: n(Math.round(sum.downtimeH)) })}</span>
-              </div>
             </CardContent>
           </Card>
         </div>
@@ -239,59 +248,65 @@ export async function fleetTab(ctx: {
           </Card>
         </div>
 
-        <Card className="mt-6">
-          <CardHeader>
-            <CardTitle>
-              <TitleWithInfo title={tr.vehiclesTitle} info={tr.vehiclesDesc} label={tr.howTitle} />
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="bg-muted text-muted-foreground">
-                  <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap">
-                    <th>{tr.vehicle}</th>
-                    <th>{tr.branch}</th>
-                    <th className="text-end!">{tr.distance}</th>
-                    <th className="text-end!">{tr.fuelSar}</th>
-                    <th className="text-end!">{tr.maintSar}</th>
-                    <th className="text-end!">{tr.total}</th>
-                    <th className="text-end!">{tr.costPerKm}</th>
-                    <th className="text-end!">{tr.utilization}</th>
+        {/* Every vehicle: the shared list table (search, type, 10/20/30 rows),
+            scrolling inside its own box. */}
+        <section className="mt-6 flex flex-col">
+          <h2 className="mb-3 font-semibold">
+            <TitleWithInfo title={tr.vehiclesTitle} info={tr.vehiclesDesc} label={tr.howTitle} />
+          </h2>
+          <DataTable
+            summary={fill(t.list.showing, { from: n(list.from), to: n(list.to), total: n(list.total) })}
+            page={list.page}
+            pages={list.pages}
+            size={size}
+            empty={list.total === 0}
+            labels={{ ...t.list, search: tr.searchVehicle }}
+            filters={[{ key: "type", label: tr.type, options: types.map((k) => ({ value: k, label: t.vehicleType[k] })) }]}
+            classNames={{ box: "max-h-[32rem]" }}
+          >
+            <table className="w-full text-sm">
+              <thead className="text-muted-foreground">
+                <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap">
+                  <th>{tr.vehicle}</th>
+                  <th>{tr.branch}</th>
+                  <th className="text-end!">{tr.distance}</th>
+                  <th className="text-end!">{tr.fuelSar}</th>
+                  <th className="text-end!">{tr.maintSar}</th>
+                  <th className="text-end!">{tr.total}</th>
+                  <th className="text-end!">{tr.costPerKm}</th>
+                  <th className="text-end!">{tr.utilization}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/50">
+                {list.rows.map((r) => (
+                  <tr key={r.vehicleId} className="hover:bg-muted/50 [&>td]:px-4 [&>td]:py-3 [&>td]:whitespace-nowrap">
+                    <td>
+                      <div className="flex items-center gap-2">
+                        <PlateNumber letters={r.vehicle.plateLetters} number={r.vehicle.plateNumber} />
+                        <span className="text-xs text-muted-foreground">
+                          {r.vehicle.make} {r.vehicle.model}
+                        </span>
+                      </div>
+                    </td>
+                    <td>{branchName(r.vehicle.branchId)}</td>
+                    <td className="text-end tabular-nums">{n(r.km)}</td>
+                    <td className="text-end tabular-nums">{formatSar(r.fuelSar, locale)}</td>
+                    <td className="text-end tabular-nums">{formatSar(r.maintSar, locale)}</td>
+                    <td className="text-end font-medium tabular-nums">{formatSar(r.totalSar, locale)}</td>
+                    <td className="text-end tabular-nums">
+                      {r.costPerKm === null ? (
+                        <span className="text-xs text-muted-foreground">{tr.noDistance}</span>
+                      ) : (
+                        formatSar(r.costPerKm, locale, 2)
+                      )}
+                    </td>
+                    <td className="text-end tabular-nums">{r.utilizationPct === null ? "—" : formatPct(r.utilizationPct, locale)}</td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-border/50">
-                  {vehicleRows.map((r) => (
-                    <tr key={r.vehicleId} className="hover:bg-muted/50 [&>td]:px-4 [&>td]:py-3 [&>td]:whitespace-nowrap">
-                      <td>
-                        <div className="flex items-center gap-2">
-                          <PlateNumber letters={r.vehicle.plateLetters} number={r.vehicle.plateNumber} />
-                          <span className="text-xs text-muted-foreground">
-                            {r.vehicle.make} {r.vehicle.model}
-                          </span>
-                        </div>
-                      </td>
-                      <td>{branchName(r.vehicle.branchId)}</td>
-                      <td className="text-end tabular-nums">{n(r.km)}</td>
-                      <td className="text-end tabular-nums">{formatSar(r.fuelSar, locale)}</td>
-                      <td className="text-end tabular-nums">{formatSar(r.maintSar, locale)}</td>
-                      <td className="text-end font-medium tabular-nums">{formatSar(r.totalSar, locale)}</td>
-                      <td className="text-end tabular-nums">
-                        {r.costPerKm === null ? (
-                          <span className="text-xs text-muted-foreground">{tr.noDistance}</span>
-                        ) : (
-                          formatSar(r.costPerKm, locale, 2)
-                        )}
-                      </td>
-                      <td className="text-end tabular-nums">{r.utilizationPct === null ? "—" : formatPct(r.utilizationPct, locale)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
-
+                ))}
+              </tbody>
+            </table>
+          </DataTable>
+        </section>
       </>
     )}
     </>
