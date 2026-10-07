@@ -122,7 +122,8 @@ export async function fleetTab(ctx: {
     ) : (
       <>
         {/* The owner's question first: what does a km cost, and is it going down? */}
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        {/* Six numbers: two rows of three, so each card has room. */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Kpi
             label={tr.costPerKm} info={info(tr.how.costPerKm)}
             value={sum.costPerKm === null ? "—" : fill(tr.perKm, { amount: formatSar(sum.costPerKm, locale, 2) })}

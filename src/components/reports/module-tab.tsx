@@ -29,6 +29,8 @@ type ChartDef = { title: string; desc: string; q: string; wide?: boolean; how?: 
 
 // What each tab shows (docs/ux/reports.md, "Tabs"). Every chart is a
 // builder config, so "Customize" opens the same chart in the builder.
+// Four headline numbers per tab, the ones a manager acts on; litres, checks
+// waiting, completed orders and weight live in the charts and the builder.
 function presets(tab: ModuleTabKey, rb: ReportBuilderDictionary): { kpis: KpiDef[]; charts: ChartDef[] } {
   if (tab === "fuel") {
     const x = rb.tab.fuel;
@@ -36,10 +38,8 @@ function presets(tab: ModuleTabKey, rb: ReportBuilderDictionary): { kpis: KpiDef
     return {
       kpis: [
         { label: x.spend, source: "fuel", measure: "sar", goodWhenDown: true, how: h.spend },
-        { label: x.liters, source: "fuel", measure: "liters", goodWhenDown: true, how: h.spend },
         { label: x.sarPerL, source: "fuel", measure: "sarPerL", goodWhenDown: true, how: h.spend },
         { label: x.l100, source: "fuel", measure: "l100", goodWhenDown: true, how: h.l100 },
-        { label: x.waiting, source: "checks", measure: "waiting", goodWhenDown: true, how: h.checks },
         { label: x.fraud, source: "checks", measure: "fraud", goodWhenDown: true, how: h.checks },
       ],
       charts: [
@@ -57,7 +57,6 @@ function presets(tab: ModuleTabKey, rb: ReportBuilderDictionary): { kpis: KpiDef
     return {
       kpis: [
         { label: x.opened, source: "work_orders", measure: "orders", goodWhenDown: true, how: h.scope },
-        { label: x.completed, source: "work_orders", measure: "completed", how: h.scope },
         { label: x.cost, source: "work_orders", measure: "cost", goodWhenDown: true, how: h.cost },
         { label: x.avgCost, source: "work_orders", measure: "avgCost", goodWhenDown: true, how: h.cost },
         { label: x.downtime, source: "work_orders", measure: "downtime", goodWhenDown: true, how: h.downtime },
@@ -79,7 +78,6 @@ function presets(tab: ModuleTabKey, rb: ReportBuilderDictionary): { kpis: KpiDef
         { label: x.delivered, source: "shipments", measure: "delivered", how: h.scope },
         { label: x.failed, source: "shipments", measure: "failed", goodWhenDown: true, how: h.scope },
         { label: x.onTime, source: "shipments", measure: "onTime", how: h.onTime },
-        { label: x.weight, source: "shipments", measure: "weight", how: h.scope },
       ],
       charts: [
         { title: x.byWeek, desc: x.byWeekDesc, q: "src=shipments&by=week&m=shipments&split=status&chart=bar", wide: true, how: h.scope },
@@ -168,7 +166,7 @@ export async function moduleTab(
 
   const content = (
     <>
-      <div className={cn("grid grid-cols-2 gap-3 md:grid-cols-3", kpis.length > 5 ? "xl:grid-cols-6" : kpis.length === 5 ? "xl:grid-cols-5" : "xl:grid-cols-4")}>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map((k) => (
           <Kpi key={k.label} label={k.label} value={k.value} change={k.change} goodWhenDown={k.goodWhenDown} hint={k.hint} info={k.how ? { text: k.how, label: rb.howTitle } : undefined} locale={locale} labels={ctx.kpiLabels} />
         ))}
