@@ -1,5 +1,6 @@
 import { OfficeSidebar } from "@/components/layout/office-sidebar";
 import { DemoControls } from "@/components/layout/demo-controls";
+import { HeaderTitle } from "@/components/layout/header-title";
 import { LivePulse } from "@/components/layout/live-pulse";
 import { SidebarAutoCollapse } from "@/components/layout/sidebar-auto-collapse";
 import { AppToaster } from "@/components/layout/app-toaster";
@@ -72,6 +73,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
       <SidebarInset className="h-svh min-w-0 overflow-hidden">
         <header data-print="hide" className="flex h-12 items-center gap-2 border-b px-4">
           <SidebarTrigger className="-ms-1" />
+          <HeaderTitle titles={{ users: t.users.title }} />
           <span className="ms-auto hidden rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground sm:inline">
             {t.app.simulated}
           </span>
