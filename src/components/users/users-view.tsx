@@ -219,7 +219,8 @@ export function UsersView({
                   className={cn(box, !any && "opacity-0 group-hover/head:opacity-100 focus-visible:opacity-100")}
                 />
               </th>
-              <th>{t.user}</th>
+              <th className="w-px">{t.user}</th>
+              <th>{t.email}</th>
               <th className="w-px">{t.role}</th>
               <th className="w-px">{t.status}</th>
               <th className="w-px">{t.latest}</th>
@@ -263,12 +264,12 @@ export function UsersView({
                       className={cn(box, !any && "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 focus-visible:opacity-100")}
                     />
                   </td>
-                  <td className="min-w-0">
+                  <td className="whitespace-nowrap">
                     <span className="font-medium">{r.name}</span>
                     {r.self && <span className="ms-1.5 text-[13px] text-foreground/60">({t.you})</span>}
-                    <span className="mt-0.5 block text-[13px] text-foreground/60">
-                      <bdi dir="ltr">{r.email ?? "—"}</bdi>
-                    </span>
+                  </td>
+                  <td className="text-foreground/60">
+                    <bdi dir="ltr">{r.email ?? "—"}</bdi>
                   </td>
                   <td className="whitespace-nowrap">{ctx.roleLabels[r.role]}</td>
                   <td className="whitespace-nowrap">
