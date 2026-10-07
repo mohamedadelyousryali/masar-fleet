@@ -15,14 +15,6 @@ import { cn } from "@/lib/utils";
 import { bulkUsersAction, resendInviteAction, updateUserAction } from "@/server/user-actions";
 import { DeactivateDialog, InviteSheet, RevokeDialog, UserSheet, statusLabel, type UserRow, type UsersCtx } from "./user-sheets";
 
-// Calmer look, piloted on this page only: quiet toolbar controls, a tinted
-// header band, faint row lines, more room between groups.
-const AIRY = {
-  toolbar: "mb-4 gap-3 [&_input]:border-transparent [&_input]:bg-muted/60 [&_select]:border-transparent [&_select]:bg-muted/60",
-  box: "border-border/60",
-  footer: "mt-4",
-};
-
 // Status as a colored dot and plain text; color stays for meaning only.
 const DOT = { active: "bg-status-ok", invited: "bg-status-info", inactive: "bg-muted-foreground/40", expired: "bg-status-warn" } as const;
 
@@ -191,7 +183,6 @@ export function UsersView({
     <>
       <DataTable
         {...table}
-        classNames={AIRY}
         actions={
           <Button size="sm" onClick={() => setInviteNew(true)}>
             <Plus className="size-4" />

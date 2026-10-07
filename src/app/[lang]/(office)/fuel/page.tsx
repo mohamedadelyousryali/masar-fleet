@@ -84,8 +84,8 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
   })();
 
   const p = tab === "checks" ? checks : fills;
-  const th = "[&>th]:px-3 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium [&>th]:whitespace-nowrap";
-  const td = "[&>td]:px-3 [&>td]:py-2 [&>td]:whitespace-nowrap";
+  const th = "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap";
+  const td = "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap";
 
   return (
     // The page never scrolls: the table takes the height left and scrolls inside.
@@ -156,7 +156,7 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
         >
           {tab === "checks" ? (
             <table className="w-full text-sm">
-              <thead className="text-xs text-muted-foreground">
+              <thead className="bg-muted text-muted-foreground">
                 <tr className={th}>
                   <th>{tf.cols.check}</th>
                   <th>{tf.cols.vehicle}</th>
@@ -170,7 +170,7 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody className="divide-y divide-border/50">
                 {checks.rows.map((c) => {
                   const href = `/${locale}/fuel/${c.incidentId}`;
                   return (
@@ -212,7 +212,7 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
             </table>
           ) : (
             <table className="w-full text-sm">
-              <thead className="text-xs text-muted-foreground">
+              <thead className="bg-muted text-muted-foreground">
                 <tr className={th}>
                   <th>{tf.cols.date}</th>
                   <th>{tf.cols.vehicle}</th>
@@ -223,7 +223,7 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
                   <th>{tf.cols.flagged}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody className="divide-y divide-border/50">
                 {fills.rows.map((r) => (
                   <tr key={r.id} className={td}>
                     <td className="tabular-nums">{when(r.at)}</td>

@@ -69,8 +69,8 @@ function Rows({ items, owned, labels }: { items: SavedItem[]; owned?: boolean; l
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm" data-testid={owned ? "saved-mine" : "saved-shared"}>
-        <thead className="border-y text-muted-foreground">
-          <tr className="[&>th]:px-4 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium [&>th]:whitespace-nowrap">
+        <thead className="bg-muted text-muted-foreground">
+          <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap">
             <th>{labels.cols.name}</th>
             <th>{labels.cols.source}</th>
             {!owned && <th>{labels.cols.owner}</th>}
@@ -79,7 +79,7 @@ function Rows({ items, owned, labels }: { items: SavedItem[]; owned?: boolean; l
             <th className="w-0" />
           </tr>
         </thead>
-        <tbody className="divide-y">
+        <tbody className="divide-y divide-border/50">
           {items.map((r) => (
             <Row key={r.id} r={r} owned={owned} labels={labels} />
           ))}
@@ -101,7 +101,7 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
   };
 
   return (
-    <tr className="hover:bg-muted/40 [&>td]:px-4 [&>td]:py-2.5">
+    <tr className="hover:bg-muted/50 [&>td]:px-4 [&>td]:py-3">
       <td className="min-w-48">
         {mode === "rename" ? (
           <form

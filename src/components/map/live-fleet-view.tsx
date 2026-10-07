@@ -258,8 +258,8 @@ export function LiveFleetView({
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
-            <thead className="border-b text-muted-foreground">
-              <tr className="[&>th]:px-3 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium">
+            <thead className="bg-muted text-muted-foreground">
+              <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium">
                 <th>{t.map.vehicle}</th>
                 <th>{t.map.driver}</th>
                 <th>{t.map.activity}</th>
@@ -267,9 +267,9 @@ export function LiveFleetView({
                 <th>{t.map.lastUpdate}</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className="divide-y divide-border/50">
               {visible.map((v) => (
-                <tr key={v.id} className="hover:bg-muted/50 [&>td]:px-3 [&>td]:py-2">
+                <tr key={v.id} className="hover:bg-muted/50 [&>td]:px-3 [&>td]:py-3">
                   <td>
                     <Link href={`/${locale}/vehicles/${v.id}`} className="flex items-center gap-3">
                       <PlateNumber letters={v.plateLetters} number={v.plateNumber} />

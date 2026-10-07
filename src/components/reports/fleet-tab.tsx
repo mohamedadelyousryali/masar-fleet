@@ -285,8 +285,8 @@ export async function fleetTab(ctx: {
           <CardContent className="p-0">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="border-y text-muted-foreground">
-                  <tr className="[&>th]:px-4 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium [&>th]:whitespace-nowrap">
+                <thead className="bg-muted text-muted-foreground">
+                  <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap">
                     <th>{tr.vehicle}</th>
                     <th>{tr.branch}</th>
                     <th className="text-end!">{tr.distance}</th>
@@ -299,9 +299,9 @@ export async function fleetTab(ctx: {
                     <th className="text-end!">{tr.utilization}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y">
+                <tbody className="divide-y divide-border/50">
                   {vehicleRows.map((r) => (
-                    <tr key={r.vehicleId} className="hover:bg-muted/40 [&>td]:px-4 [&>td]:py-2.5 [&>td]:whitespace-nowrap">
+                    <tr key={r.vehicleId} className="hover:bg-muted/50 [&>td]:px-4 [&>td]:py-3 [&>td]:whitespace-nowrap">
                       <td>
                         <div className="flex items-center gap-2">
                           <PlateNumber letters={r.vehicle.plateLetters} number={r.vehicle.plateNumber} />
