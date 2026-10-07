@@ -15,11 +15,11 @@ import { cn } from "@/lib/utils";
 import { bulkUsersAction, resendInviteAction, updateUserAction } from "@/server/user-actions";
 import { DeactivateDialog, InviteSheet, RevokeDialog, UserSheet, statusLabel, type UserRow, type UsersCtx } from "./user-sheets";
 
-// Calmer look, piloted on this page only: quiet toolbar controls, no header
-// band, faint row lines, more room between groups.
+// Calmer look, piloted on this page only: quiet toolbar controls, a tinted
+// header band, faint row lines, more room between groups.
 const AIRY = {
   toolbar: "mb-4 gap-3 [&_input]:border-transparent [&_input]:bg-muted/60 [&_select]:border-transparent [&_select]:bg-muted/60",
-  box: "border-border/60 [&_thead]:bg-card",
+  box: "border-border/60",
   footer: "mt-4",
 };
 
@@ -199,7 +199,7 @@ export function UsersView({
           </Button>
         }
       >
-        <table className="w-full text-sm">
+        <table className="w-full min-w-[56rem] table-fixed text-sm">
           <thead className="group/head text-muted-foreground">
             <tr className={th}>
               <th className="w-10">
@@ -214,12 +214,14 @@ export function UsersView({
                   className={cn(box, !any && "opacity-0 group-hover/head:opacity-100 focus-visible:opacity-100")}
                 />
               </th>
-              <th className="w-px">{t.user}</th>
-              <th>{t.email}</th>
-              <th className="w-px">{t.role}</th>
-              <th className="w-px">{t.status}</th>
-              <th className="w-px">{t.latest}</th>
-              <th className="w-px">
+              {/* Fixed shares so no column hogs the row: name and email get the
+                  most, the short ones a fair slice; long text truncates. */}
+              <th className="w-[26%]">{t.user}</th>
+              <th className="w-[28%]">{t.email}</th>
+              <th className="w-[16%]">{t.role}</th>
+              <th className="w-[13%]">{t.status}</th>
+              <th className="w-[17%]">{t.latest}</th>
+              <th className="w-14">
                 <span className="sr-only">{t.manage}</span>
               </th>
             </tr>
@@ -259,14 +261,14 @@ export function UsersView({
                       className={cn(box, !any && "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 focus-visible:opacity-100")}
                     />
                   </td>
-                  <td className="whitespace-nowrap">
+                  <td className="truncate" title={r.name}>
                     <span className="font-medium">{r.name}</span>
                     {r.self && <span className="ms-1.5 text-[13px] text-foreground/60">({t.you})</span>}
                   </td>
-                  <td className="text-foreground/60">
+                  <td className="truncate text-foreground/60" title={r.email ?? undefined}>
                     <bdi dir="ltr">{r.email ?? "—"}</bdi>
                   </td>
-                  <td className="whitespace-nowrap">{ctx.roleLabels[r.role]}</td>
+                  <td className="truncate">{ctx.roleLabels[r.role]}</td>
                   <td className="whitespace-nowrap">
                     <span className={cn("inline-flex items-center gap-2", r.status === "inactive" && "text-foreground/60")}>
                       <span className={cn("size-2 rounded-full", DOT[r.status])} aria-hidden />
@@ -283,7 +285,7 @@ export function UsersView({
                       r.ago
                     )}
                   </td>
-                  <td className="w-px py-0! text-end" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                  <td className="py-0! text-end" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
                     {menu(r)}
                   </td>
                 </tr>

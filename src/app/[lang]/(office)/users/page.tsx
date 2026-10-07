@@ -151,16 +151,17 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/use
 type Dict = Awaited<ReturnType<typeof getDictionary>>;
 
 // Roles as columns, modules as rows (sidebar order). One value per cell.
+// Only the table box scrolls (like the Users tab); its header row sticks.
 function RolesMatrix({ t }: { t: Dict }) {
   const tr = t.users.roles;
   return (
-    <div className="min-h-0 flex-1 overflow-auto">
+    <div className="flex min-h-0 flex-1 flex-col">
       <p className="mb-4 text-sm text-foreground/60">{tr.intro}</p>
-      <div className="overflow-auto rounded-xl border border-border/60 bg-card">
+      <div className="min-h-0 flex-1 overflow-auto rounded-xl border border-border/60 bg-card">
         <table className="w-full text-sm">
-          <thead className="border-b border-border/60 text-foreground/60">
-            <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium">
-              <th>{tr.module}</th>
+          <thead className="sticky top-0 z-10 bg-muted text-foreground/60 shadow-[inset_0_-1px_0_var(--border)]">
+            <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-center [&>th]:text-[13px] [&>th]:font-medium">
+              <th className="text-start!">{tr.module}</th>
               {ROLES.map((r) => (
                 <th key={r} className="whitespace-nowrap text-foreground">
                   {t.roles[r]}
@@ -170,8 +171,8 @@ function RolesMatrix({ t }: { t: Dict }) {
           </thead>
           <tbody className="divide-y divide-border/50">
             {MODULES.map((m) => (
-              <tr key={m} className="[&>td]:px-4 [&>td]:py-3">
-                <td className="font-medium whitespace-nowrap">{t.nav[m]}</td>
+              <tr key={m} className="[&>td]:px-4 [&>td]:py-3 [&>td]:text-center">
+                <td className="font-medium whitespace-nowrap text-start!">{t.nav[m]}</td>
                 {ROLES.map((r) => {
                   const access = PERMISSIONS[r][m];
                   const scoped = m === "compliance" && access && DOCUMENT_SCOPE[r];
