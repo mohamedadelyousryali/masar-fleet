@@ -1272,15 +1272,13 @@
     "resent": "Invite sent again to {email}. The new link works for {days} days.",
     "invite": {
       "title": "Invite a user",
-      "desc": "They get an email with a link to set their password. The link works for {days} days.",
       "name": "Name",
-      "email": "Work email",
+      "email": "Email",
       "role": "Role",
       "branch": "Branch",
       "submit": "Send invite",
       "sending": "Sending…",
       "sent": "Invite sent to {email}. The link works for {days} days.",
-      "demoNoEmail": "This demo doesn't send real emails: the link is written to the server log.",
       "errors": {
         "name": "Enter their name.",
         "email": "Enter a valid email address.",
@@ -1345,13 +1343,6 @@
       "act": "Edit",
       "view": "View only",
       "count": "{n} modules",
-      "notes": {
-        "admin": "The only role that manages users and workspace settings.",
-        "ops_manager": "Covers anyone who is absent and is the next step when an incident escalates.",
-        "dispatcher": "Makes sure every shipment has a vehicle and handles delivery problems.",
-        "maintenance": "In Compliance, sees only the vehicle inspection (Fahas).",
-        "finance": "Sees fuel and maintenance costs; gives no fuel verdict."
-      },
       "none": "No access",
       "module": "Module",
       "scope": "Sees only the vehicle inspection (Fahas) in Compliance."
