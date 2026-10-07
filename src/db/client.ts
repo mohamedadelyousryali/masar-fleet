@@ -23,10 +23,12 @@ const POOL_OPTIONS = {
   prepare: false,
   // Session mode allows 15 clients in all, shared by every function instance
   // (old deployments' instances too, until they're reclaimed): keep it tiny.
-  max: 2,
+  // One per instance, handed back after 5 s idle: right after a deploy every
+  // sidebar prefetch wakes an instance, and two each overran the 15.
+  max: 1,
   fetch_types: false, // skip the type-lookup query on connect
   connect_timeout: 10,
-  idle_timeout: 20,
+  idle_timeout: 5,
   // Never let a request hang: fail fast after 15 s instead of Vercel's 300 s.
   connection: { statement_timeout: 15_000 },
 } as const;
