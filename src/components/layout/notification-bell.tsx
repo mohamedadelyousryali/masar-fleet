@@ -46,8 +46,8 @@ export function NotificationBell({
       >
         <Bell />
         {unread > 0 && (
-          <span className="absolute -end-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-status-danger px-1 text-[10px] font-semibold text-white tabular-nums">
-            {unread}
+          <span className="absolute -end-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-status-danger px-1 text-[10px] leading-none font-semibold text-white tabular-nums ring-2 ring-canvas">
+            {unread > 99 ? "99+" : unread}
           </span>
         )}
       </Button>
