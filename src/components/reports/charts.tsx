@@ -29,7 +29,6 @@ export type WeekPoint = {
 // colors stay reserved for status, so "down" is orange, not red.
 const BLUE = { light: "#2a78d6", dark: "#3987e5" };
 const ORANGE = { light: "#eb6834", dark: "#d95926" };
-const INK = { light: "#2b2a27", dark: "#e8e6e1" };
 const GRAY = { light: "#b9b8b3", dark: "#5c5b57" };
 
 const intl = (l: Locale) => (l === "ar" ? "ar-SA" : "en-SA");
@@ -41,7 +40,7 @@ function axes(locale: Locale, tick: (v: number) => string, domain?: [number, num
   return (
     <>
       <CartesianGrid vertical={false} />
-      <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} reversed={rtl} minTickGap={16} />
+      <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} reversed={rtl} interval={0} />
       <YAxis
         orientation={rtl ? "right" : "left"}
         tickLine={false}
@@ -71,9 +70,10 @@ function Tooltip({ fmt }: { fmt: (v: number, key: string) => string }) {
   );
 }
 
-// One line: the total a km cost each week, which is the trend to read. The
-// fuel / maintenance split shows in the tooltip only (the money card beside
-// the chart already shows it for the period), drawn as invisible series.
+// A line, not an area: cost per km is a rate, so the space under it means
+// nothing; the trend is what to read. The fuel / maintenance split shows in
+// the tooltip only (the money card beside it has it for the period), drawn
+// as invisible series.
 export function CostPerKmChart({
   data,
   locale,
@@ -84,7 +84,7 @@ export function CostPerKmChart({
   labels: { total: string; fuel: string; maintenance: string };
 }) {
   const config = {
-    costPerKm: { label: labels.total, theme: INK },
+    costPerKm: { label: labels.total, theme: BLUE },
     fuelPerKm: { label: labels.fuel, theme: BLUE },
     maintPerKm: { label: labels.maintenance, theme: ORANGE },
   } satisfies ChartConfig;
@@ -95,8 +95,8 @@ export function CostPerKmChart({
     costPerKm: d.fuelPerKm === null && d.maintPerKm === null ? null : (d.fuelPerKm ?? 0) + (d.maintPerKm ?? 0),
   }));
   return (
-    <ChartContainer config={config} className="aspect-auto h-64 w-full">
-      <LineChart data={rows} accessibilityLayer margin={{ top: 8, left: 4, right: 4 }}>
+    <ChartContainer config={config} className="aspect-auto h-72 w-full">
+      <LineChart data={rows} accessibilityLayer margin={{ top: 8, left: 20, right: 20 }}>
         {axes(locale, (v) => new Intl.NumberFormat(intl(locale), { maximumFractionDigits: 2 }).format(v))}
         <Tooltip fmt={(v) => money(v)} />
         <Line
@@ -134,7 +134,7 @@ export function SingleLineChart({
   const num = (v: number) => new Intl.NumberFormat(intl(locale), { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(v);
   return (
     <ChartContainer config={config} className="aspect-auto h-56 w-full">
-      <LineChart data={data} accessibilityLayer margin={{ top: 8, left: 4, right: 4 }}>
+      <LineChart data={data} accessibilityLayer margin={{ top: 8, left: 20, right: 20 }}>
         {axes(locale, (v) => num(v))}
         <Tooltip fmt={(v) => `${num(v)} ${unit}`} />
         <Line
@@ -181,7 +181,7 @@ export function UtilizationChart({
   } satisfies ChartConfig;
   const pct = (v: number) => new Intl.NumberFormat(intl(locale), { style: "percent", maximumFractionDigits: 0 }).format(v / 100);
   return (
-    <ChartContainer config={config} className="aspect-auto h-64 w-full">
+    <ChartContainer config={config} className="aspect-auto h-72 w-full">
       <BarChart data={data} accessibilityLayer>
         {axes(locale, pct, [0, 100])}
         <Tooltip fmt={(v) => pct(v)} />
