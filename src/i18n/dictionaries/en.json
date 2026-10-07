@@ -1393,11 +1393,7 @@
       "resultNone": "{done} updated"
     },
     "sheet": {
-      "nameAr": "Name (Arabic)",
-      "nameEn": "Name (English)",
-      "emailLocked": "Only they can change it, from their Settings.",
       "emailResends": "Changing it sends a new invite to the new address.",
-      "roleHint": "New access applies from their next click.",
       "save": "Save changes",
       "saving": "Saving…",
       "saved": "Saved.",
@@ -1408,9 +1404,11 @@
       "revoked": "Invite to {email} revoked.",
       "inviteSaved": "Invite updated.",
       "inviteResent": "Invite updated and sent to {email}.",
-      "nameMissing": "Enter both names.",
+      "nameMissing": "Enter a first name.",
       "inviteStatus": "Sent {sent} · link works until {until}",
-      "inviteExpired": "Sent {sent} · link expired {until}"
+      "inviteExpired": "Sent {sent} · link expired {until}",
+      "firstName": "First name",
+      "lastName": "Last name"
     }
   },
   "invitePage": {

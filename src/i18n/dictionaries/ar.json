@@ -1393,11 +1393,7 @@
       "resultNone": "تحديث {done}"
     },
     "sheet": {
-      "nameAr": "الاسم (عربي)",
-      "nameEn": "الاسم (إنجليزي)",
-      "emailLocked": "يغيّره صاحب الحساب فقط من إعداداته.",
       "emailResends": "تغييره يرسل دعوة جديدة إلى العنوان الجديد.",
-      "roleHint": "تسري الصلاحيات الجديدة من نقرته التالية.",
       "save": "حفظ التغييرات",
       "saving": "جارٍ الحفظ…",
       "saved": "تم الحفظ.",
@@ -1408,9 +1404,11 @@
       "revoked": "أُلغيت الدعوة إلى {email}.",
       "inviteSaved": "تم تحديث الدعوة.",
       "inviteResent": "تم تحديث الدعوة وإرسالها إلى {email}.",
-      "nameMissing": "أدخل الاسمين.",
+      "nameMissing": "اكتب الاسم الأول.",
       "inviteStatus": "أُرسلت {sent} · الرابط صالح حتى {until}",
-      "inviteExpired": "أُرسلت {sent} · انتهى الرابط {until}"
+      "inviteExpired": "أُرسلت {sent} · انتهى الرابط {until}",
+      "firstName": "الاسم الأول",
+      "lastName": "الاسم الأخير"
     }
   },
   "invitePage": {
