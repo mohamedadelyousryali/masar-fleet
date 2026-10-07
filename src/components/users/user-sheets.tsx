@@ -4,15 +4,15 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Send } from "lucide-react";
 import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { StatusBadge } from "@/components/fleet/status-badge";
 import { Field, inputClass } from "@/components/settings/field";
 import type { Role } from "@/db/schema";
-import { handOverCandidates, removesLastAdmin, totalWork, workToHandOver, type OpenWork } from "@/domain/users/rules";
+import { handOverCandidates, removesLastAdmin, workToHandOver, type OpenWork } from "@/domain/users/rules";
 import type { Dictionary } from "@/i18n/dictionary";
 import { fill } from "@/i18n/fill";
-import { WORK_KINDS, type WorkKind } from "@/lib/auth/permissions";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import { inviteUserAction, resendInviteAction, revokeInviteAction, updateInviteAction, updateUserAction } from "@/server/user-actions";
@@ -40,7 +40,6 @@ export type UserRow = {
 };
 
 export type Person = { id: string; name: string; role: Role; active: boolean };
-export type HistoryLine = { id: string; text: string; meta: string };
 
 export type UsersCtx = {
   locale: string;
@@ -107,96 +106,171 @@ function BranchField({ value, onChange, ctx, disabled }: { value: string; onChan
   );
 }
 
-function HandOver({ name, candidates, picked, onPick, ctx }: { name: string; candidates: Person[]; picked: string; onPick: (id: string) => void; ctx: UsersCtx }) {
+// Who takes over the open work the person can no longer act on.
+function HandOverField({ candidates, picked, onPick, ctx }: { candidates: Person[]; picked: string; onPick: (id: string) => void; ctx: UsersCtx }) {
   const td = ctx.t.detail;
+  if (!candidates.length) return <p className="text-status-danger">{td.handoverNone}</p>;
   return (
-    <section className="space-y-3 rounded-lg border border-status-warn/40 bg-status-warn/10 p-3 text-sm">
-      <h3 className="font-medium">{td.handover}</h3>
-      <p className="text-muted-foreground">{fill(td.handoverBody, { name })}</p>
-      {candidates.length ? (
-        <Field label={td.handoverTo}>
-          <select value={picked} onChange={(e) => onPick(e.target.value)} className={`${inputClass} px-2`} data-testid="handover-to">
-            {candidates.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name} · {ctx.roleLabels[p.role]}
-              </option>
-            ))}
-          </select>
-        </Field>
-      ) : (
-        <p className="text-status-danger">{td.handoverNone}</p>
-      )}
-    </section>
+    <Field label={td.handoverTo}>
+      <select value={picked} onChange={(e) => onPick(e.target.value)} className={`${inputClass} px-2`} data-testid="handover-to">
+        {candidates.map((p) => (
+          <option key={p.id} value={p.id}>
+            {p.name} · {ctx.roleLabels[p.role]}
+          </option>
+        ))}
+      </select>
+    </Field>
   );
 }
 
-const sectionTitle = "mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase";
+// Row menu → Deactivate: a centered confirm. Open work the person had is
+// handed over in the same step.
+export function DeactivateDialog({ row, ctx, onClose }: { row: UserRow | null; ctx: UsersCtx; onClose: () => void }) {
+  const { t } = ctx;
+  const router = useRouter();
+  const [handOverTo, setHandOverTo] = useState("");
+  const { pending, run } = useAction();
+  const kinds = row ? workToHandOver(row.work, { role: row.role, active: false }) : [];
+  const candidates = row ? handOverCandidates(ctx.people, row.id, kinds) : [];
+  const picked = handOverTo || candidates[0]?.id || "";
+  const confirm = () =>
+    row &&
+    run(() => updateUserAction({ userId: row.id, role: row.role, branchId: row.branchId, active: false, handOverTo: kinds.length ? picked : null }), {
+      failure: (x) => ({ self: t.act.selfNo, lastAdmin: t.act.lastAdminNo, handover: t.detail.handoverMissing })[(x as { code?: string }).code ?? ""],
+      onDone: () => {
+        toast.success(fill(t.act.deactivated, { name: row.name }));
+        router.refresh();
+        onClose();
+      },
+    });
+  return (
+    <ConfirmDialog
+      open={!!row}
+      onOpenChange={(o) => !o && onClose()}
+      title={row ? fill(t.act.confirm, { name: row.name }) : ""}
+      description={t.act.confirmBody}
+      confirmLabel={t.act.yes}
+      cancelLabel={t.act.cancel}
+      destructive
+      disabled={pending || (kinds.length > 0 && !picked)}
+      onConfirm={confirm}
+    >
+      {row && kinds.length > 0 && (
+        <div className="space-y-3 rounded-lg bg-muted/60 p-3">
+          <p>{fill(t.act.handoverBody, { name: row.name })}</p>
+          <HandOverField candidates={candidates} picked={picked} onPick={setHandOverTo} ctx={ctx} />
+        </div>
+      )}
+    </ConfirmDialog>
+  );
+}
 
-// Users → a user's row → this sheet: name, role, branch, deactivate /
-// reactivate, their open work and the change log. The same rules as the
-// server (domain/users/rules.ts) decide what shows.
-export function UserSheet({
-  row,
-  ctx,
-  history,
-  onClose,
-}: {
-  row: UserRow | null;
-  ctx: UsersCtx;
-  history: HistoryLine[] | null;
-  onClose: () => void;
-}) {
+// Row menu → Revoke invite.
+export function RevokeDialog({ row, ctx, onClose }: { row: UserRow | null; ctx: UsersCtx; onClose: () => void }) {
+  const { t } = ctx;
+  const router = useRouter();
+  const { pending, run } = useAction();
+  return (
+    <ConfirmDialog
+      open={!!row}
+      onOpenChange={(o) => !o && onClose()}
+      title={row ? fill(t.act.revokeConfirm, { email: row.email ?? "" }) : ""}
+      description={t.act.revokeBody}
+      confirmLabel={t.act.revoke}
+      cancelLabel={t.act.back}
+      destructive
+      disabled={pending}
+      onConfirm={() =>
+        row &&
+        run(async () => {
+          const r = await revokeInviteAction(row.id);
+          toast.success(fill(t.sheet.revoked, { email: r.email }));
+          router.refresh();
+          onClose();
+        })
+      }
+    />
+  );
+}
+
+// Users → a user's row → this sheet: edit the person's details. Deactivate
+// and reactivate live in the row menu, not here.
+export function UserSheet({ row, ctx, onClose }: { row: UserRow | null; ctx: UsersCtx; onClose: () => void }) {
   return (
     <SideSheet open={!!row} onClose={onClose} locale={ctx.locale}>
-      {row && <UserSheetBody key={row.id} row={row} ctx={ctx} history={history} onClose={onClose} />}
+      {row && <UserSheetBody key={row.id} row={row} ctx={ctx} onClose={onClose} />}
     </SideSheet>
   );
 }
 
-function UserSheetBody({ row, ctx, history, onClose }: { row: UserRow; ctx: UsersCtx; history: HistoryLine[] | null; onClose: () => void }) {
+function UserSheetBody({ row, ctx, onClose }: { row: UserRow; ctx: UsersCtx; onClose: () => void }) {
   const { t } = ctx;
   const td = t.detail;
   const ts = t.sheet;
+  const ti = t.invite;
   const router = useRouter();
   const active = row.status === "active";
-  const [v, setV] = useState({ nameAr: row.nameAr, nameEn: row.nameEn, role: row.role, branchId: row.branchId ?? "" });
+  const [v, setV] = useState({ nameAr: row.nameAr, nameEn: row.nameEn, email: row.email ?? "", role: row.role, branchId: row.branchId ?? "" });
   const [handOverTo, setHandOverTo] = useState("");
-  const [confirmOff, setConfirmOff] = useState(false);
+  const [askHandOver, setAskHandOver] = useState(false);
+  const [error, setError] = useState<{ code: string; email?: string } | null>(null);
   const { pending, run } = useAction();
 
-  const user = { role: row.role, active };
-  const roleKinds = workToHandOver(row.work, { role: v.role, active });
-  const offKinds = workToHandOver(row.work, { role: row.role, active: false });
-  const kindsNow = confirmOff ? offKinds : roleKinds;
-  const candidates = handOverCandidates(ctx.people, row.id, kindsNow);
+  const kinds = workToHandOver(row.work, { role: v.role, active });
+  const candidates = handOverCandidates(ctx.people, row.id, kinds);
   const picked = handOverTo || candidates[0]?.id || "";
-  const lastAdminRole = removesLastAdmin(user, { role: v.role, active }, ctx.activeAdmins);
-  const lastAdminOff = removesLastAdmin(user, { role: row.role, active: false }, ctx.activeAdmins);
-  const dirty = v.nameAr.trim() !== row.nameAr || v.nameEn.trim() !== row.nameEn || v.role !== row.role || (v.branchId || null) !== row.branchId;
-  const failure = (r: { code?: string }) =>
-    ({ name: ts.nameMissing, self: td.self, lastAdmin: td.lastAdmin, handover: td.handoverMissing, noChange: td.noChange })[r.code ?? ""];
+  const lastAdminRole = removesLastAdmin({ role: row.role, active }, { role: v.role, active }, ctx.activeAdmins);
+  const email = v.email.trim().toLowerCase();
+  const dirty =
+    v.nameAr.trim() !== row.nameAr ||
+    v.nameEn.trim() !== row.nameEn ||
+    email !== (row.email ?? "") ||
+    v.role !== row.role ||
+    (v.branchId || null) !== row.branchId;
+  const emailError = ["email", "alreadyUser", "pending"].includes(error?.code ?? "")
+    ? fill(ti.errors[error!.code as keyof typeof ti.errors], { email: error!.email ?? "" })
+    : null;
 
-  const save = (change: { role: Role; branchId: string | null; active: boolean; nameAr?: string; nameEn?: string }, kinds: WorkKind[], ok: string) =>
-    run(() => updateUserAction({ userId: row.id, ...change, handOverTo: kinds.length ? picked : null }), {
-      failure,
-      onDone: () => {
-        toast.success(ok);
-        router.refresh();
-        if (!change.active || !active) onClose();
-      },
+  const save = () =>
+    run(async () => {
+      const r = await updateUserAction({
+        userId: row.id,
+        role: v.role,
+        branchId: v.branchId || null,
+        active: true,
+        nameAr: v.nameAr,
+        nameEn: v.nameEn,
+        email: v.email,
+        handOverTo: kinds.length ? picked : null,
+      });
+      if (!r.ok) {
+        setAskHandOver(false);
+        if (r.code === "noChange") return onClose();
+        if (r.code === "email" || r.code === "alreadyUser" || r.code === "pending") return setError({ code: r.code, email: "email" in r ? r.email : undefined });
+        return toast.error({ name: ts.nameMissing, self: td.self, lastAdmin: td.lastAdmin, handover: td.handoverMissing }[r.code]);
+      }
+      toast.success(ts.saved);
+      router.refresh();
+      onClose();
     });
 
   return (
-    <>
+    <form
+      className="flex min-h-0 flex-1 flex-col"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (kinds.length) setAskHandOver(true);
+        else save();
+      }}
+    >
       <SheetHeader className="border-b pe-12">
         <div className="flex flex-wrap items-center gap-2">
           <SheetTitle className="text-base">{row.name}</SheetTitle>
           {row.self && <span className="text-xs text-muted-foreground">({t.you})</span>}
           <StatusBadge tone={STATUS_TONE[row.status]}>{statusLabel(t, row.status)}</StatusBadge>
         </div>
-        <SheetDescription>
-          <bdi dir="ltr">{row.email ?? "—"}</bdi>
-        </SheetDescription>
+        <SheetDescription className="sr-only">{row.email}</SheetDescription>
       </SheetHeader>
 
       <div className="flex-1 space-y-5 overflow-y-auto p-4">
@@ -209,115 +283,63 @@ function UserSheetBody({ row, ctx, history, onClose }: { row: UserRow; ctx: User
             <input dir="ltr" value={v.nameEn} disabled={!active} onChange={(e) => setV((x) => ({ ...x, nameEn: e.target.value }))} className={inputClass} />
           </Field>
         </div>
-        <Field label={t.email} hint={ts.emailLocked}>
-          <input dir="ltr" value={row.email ?? ""} readOnly disabled className={`${inputClass} text-start`} />
+        <Field label={t.email} error={emailError}>
+          <input
+            type="email"
+            dir="ltr"
+            value={v.email}
+            disabled={!active}
+            autoComplete="off"
+            aria-invalid={!!emailError}
+            onChange={(e) => {
+              setError(null);
+              setV((x) => ({ ...x, email: e.target.value }));
+            }}
+            className={`${inputClass} text-start`}
+          />
         </Field>
         <div>
           <RolePicker value={v.role} onChange={(role) => setV((x) => ({ ...x, role }))} ctx={ctx} disabled={!active} />
-          {lastAdminRole ? (
+          {lastAdminRole && (
             <p role="alert" className="mt-1.5 text-xs text-status-danger">
               {td.lastAdmin}
             </p>
-          ) : (
-            <p className="mt-1.5 text-xs text-muted-foreground">{ts.roleHint}</p>
           )}
         </div>
         <BranchField value={v.branchId} onChange={(branchId) => setV((x) => ({ ...x, branchId }))} ctx={ctx} disabled={!active} />
-
-        {active && !confirmOff && roleKinds.length > 0 && <HandOver name={row.name} candidates={candidates} picked={picked} onPick={setHandOverTo} ctx={ctx} />}
-
-        <section>
-          <h3 className={sectionTitle}>{td.openWork}</h3>
-          {totalWork(row.work) === 0 ? (
-            <p className="text-sm text-muted-foreground">{td.openWorkNone}</p>
-          ) : (
-            <ul className="space-y-0.5 text-sm">
-              {WORK_KINDS.filter((k) => row.work[k] > 0).map((k) => (
-                <li key={k}>{fill(td.work[k], { n: String(row.work[k]) })}</li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section>
-          <h3 className={sectionTitle}>{td.account}</h3>
-          {active ? (
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">{row.self ? td.self : lastAdminOff ? td.lastAdmin : td.deactivateHint}</p>
-              {confirmOff && offKinds.length > 0 && <HandOver name={row.name} candidates={candidates} picked={picked} onPick={setHandOverTo} ctx={ctx} />}
-              {confirmOff ? (
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    variant="destructive"
-                    disabled={pending || (offKinds.length > 0 && !picked)}
-                    onClick={() => save({ role: row.role, branchId: row.branchId, active: false }, offKinds, fill(t.act.deactivated, { name: row.name }))}
-                  >
-                    {fill(t.act.confirm, { name: row.name })}
-                  </Button>
-                  <Button variant="ghost" onClick={() => setConfirmOff(false)}>
-                    {t.act.cancel}
-                  </Button>
-                </div>
-              ) : (
-                <Button variant="destructive" disabled={pending || row.self || lastAdminOff} onClick={() => setConfirmOff(true)}>
-                  {td.deactivate}
-                </Button>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">{td.reactivateHint}</p>
-              <Button
-                variant="outline"
-                disabled={pending}
-                onClick={() => save({ role: row.role, branchId: row.branchId, active: true }, [], fill(t.act.activated, { name: row.name }))}
-              >
-                {td.reactivate}
-              </Button>
-            </div>
-          )}
-        </section>
-
-        <section>
-          <h3 className={sectionTitle}>{td.history}</h3>
-          {history === null ? (
-            <div className="h-10 animate-pulse rounded-lg bg-muted" />
-          ) : history.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{td.historyEmpty}</p>
-          ) : (
-            <ol className="space-y-2 text-sm">
-              {history.map((e) => (
-                <li key={e.id}>
-                  <p>{e.text}</p>
-                  <p className="text-xs text-muted-foreground">{e.meta}</p>
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
       </div>
 
       {active && (
         <SheetFooter className="flex-row border-t">
-          <Button
-            disabled={pending || !dirty || lastAdminRole || (roleKinds.length > 0 && !picked)}
-            onClick={() =>
-              save({ role: v.role, branchId: v.branchId || null, active: true, nameAr: v.nameAr, nameEn: v.nameEn }, roleKinds, ts.saved)
-            }
-          >
+          <Button type="submit" disabled={pending || !dirty || lastAdminRole}>
             {pending ? ts.saving : ts.save}
           </Button>
-          <Button variant="ghost" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={onClose}>
             {t.act.cancel}
           </Button>
         </SheetFooter>
       )}
-    </>
+
+      {/* A role with fewer rights: hand their open work over before saving. */}
+      <ConfirmDialog
+        open={askHandOver}
+        onOpenChange={setAskHandOver}
+        title={td.handoverTitle}
+        description={fill(td.handoverBody, { name: row.name })}
+        confirmLabel={td.handoverSave}
+        cancelLabel={t.act.cancel}
+        disabled={pending || !picked}
+        onConfirm={save}
+      >
+        <HandOverField candidates={candidates} picked={picked} onPick={setHandOverTo} ctx={ctx} />
+      </ConfirmDialog>
+    </form>
   );
 }
 
 // Invite a user (row = null, open = true) or edit a waiting invite (row
 // set): name, email, role, branch. A changed email sends a new invite.
+// Resend and revoke live in the row menu.
 export function InviteSheet({ open, row, ctx, onClose }: { open: boolean; row: UserRow | null; ctx: UsersCtx; onClose: () => void }) {
   return (
     <SideSheet open={open} onClose={onClose} locale={ctx.locale}>
@@ -338,7 +360,6 @@ function InviteSheetBody({ row, ctx, onClose }: { row: UserRow | null; ctx: User
     branchId: row?.branchId ?? "",
   });
   const [error, setError] = useState<{ code: string; email?: string; inviteId?: string } | null>(null);
-  const [confirmRevoke, setConfirmRevoke] = useState(false);
   const { pending, run } = useAction();
   const errText = (code: string) =>
     error?.code === code ? fill(ti.errors[code as keyof typeof ti.errors] ?? ti.errors.failed, { email: error.email ?? "" }) : null;
@@ -422,52 +443,6 @@ function InviteSheetBody({ row, ctx, onClose }: { row: UserRow | null; ctx: User
         <RolePicker value={v.role} onChange={(role) => setV((x) => ({ ...x, role }))} ctx={ctx} />
         <BranchField value={v.branchId} onChange={(branchId) => setV((x) => ({ ...x, branchId }))} ctx={ctx} />
 
-        {row && (
-          <section className="space-y-2 border-t pt-4">
-            <h3 className={sectionTitle}>{ts.revoke}</h3>
-            <p className="text-sm text-muted-foreground">{ts.revokeHint}</p>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={pending}
-                onClick={() =>
-                  run(async () => {
-                    const r = await resendInviteAction(row.id, locale);
-                    done(fill(t.resent, { email: r.email, days: String(r.days) }));
-                  })
-                }
-              >
-                <Send className="size-4" />
-                {t.resend}
-              </Button>
-              {confirmRevoke ? (
-                <>
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    disabled={pending}
-                    onClick={() =>
-                      run(async () => {
-                        const r = await revokeInviteAction(row.id);
-                        done(fill(ts.revoked, { email: r.email }));
-                      })
-                    }
-                  >
-                    {ts.revokeConfirm}
-                  </Button>
-                  <Button type="button" variant="ghost" onClick={() => setConfirmRevoke(false)}>
-                    {t.act.cancel}
-                  </Button>
-                </>
-              ) : (
-                <Button type="button" variant="destructive" disabled={pending} onClick={() => setConfirmRevoke(true)}>
-                  {ts.revoke}
-                </Button>
-              )}
-            </div>
-          </section>
-        )}
       </div>
 
       <SheetFooter className="flex-row border-t">

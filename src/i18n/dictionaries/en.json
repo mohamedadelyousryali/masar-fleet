@@ -1319,7 +1319,9 @@
       "history": "Changes",
       "historyEmpty": "No changes recorded yet.",
       "by": "by {name}",
-      "system": "Masar"
+      "system": "Masar",
+      "handoverSave": "Save and hand over",
+      "handoverTitle": "Hand over open work"
     },
     "log": {
       "user.invited": "Invited as {role}",
@@ -1334,7 +1336,8 @@
       "password.changed": "Changed their password",
       "user.renamed": "Name changed",
       "user.invite_updated": "Invite details changed",
-      "user.invite_revoked": "Invite revoked"
+      "user.invite_revoked": "Invite revoked",
+      "user.email_changed": "Email changed"
     },
     "roles": {
       "intro": "Read from the permission table the server enforces, so it always matches what each role can really do.",
@@ -1358,17 +1361,25 @@
     "selectRow": "Select {name}",
     "openRow": "Open {name}",
     "act": {
-      "deactivate": "Deactivate",
-      "activate": "Activate",
-      "confirm": "Deactivate {name}?",
+      "deactivate": "Deactivate account",
+      "activate": "Reactivate",
+      "confirm": "Deactivate {name}'s account?",
       "yes": "Deactivate",
       "cancel": "Cancel",
-      "selfNo": "You can't deactivate yourself",
+      "selfNo": "You can't deactivate your own account",
       "lastAdminNo": "The company needs one Admin",
       "handoverFirst": "Has open work: opens their details to hand it over first",
       "activated": "{name} can sign in again.",
-      "deactivated": "{name} was deactivated and signed out.",
-      "resent": "Invite sent again to {email}."
+      "deactivated": "{name}'s account is deactivated and signed out.",
+      "resent": "Invite sent again to {email}.",
+      "confirmBody": "They're signed out right away and can't sign in. Their data stays as it is, and you can reactivate them any time.",
+      "menu": "Actions for {name}",
+      "edit": "Edit",
+      "revoke": "Revoke invite",
+      "revokeConfirm": "Revoke the invite to {email}?",
+      "revokeBody": "The link stops working and the invite is deleted.",
+      "back": "Keep",
+      "handoverBody": "{name} has open work. Choose who takes it over; it moves when you deactivate."
     },
     "bulk": {
       "selected": "{n} selected",

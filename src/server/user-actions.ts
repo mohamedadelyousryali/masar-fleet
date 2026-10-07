@@ -141,11 +141,12 @@ export async function acceptInviteAction(_: AcceptResult, form: FormData): Promi
 
 export type UpdateUserResult =
   | { ok: true }
-  | { ok: false; code: "name" | "self" | "lastAdmin" | "handover" | "noChange" };
+  | { ok: false; code: "name" | "self" | "lastAdmin" | "handover" | "noChange" }
+  | { ok: false; code: "email" | "alreadyUser" | "pending"; email?: string };
 
-type Change = { role: s.Role; branchId: string | null; active: boolean; nameAr?: string; nameEn?: string };
+type Change = { role: s.Role; branchId: string | null; active: boolean; nameAr?: string; nameEn?: string; email?: string };
 
-// Users → edit sheet: rename, change role / branch, or deactivate /
+// Users → edit sheet: rename, change email / role / branch, or deactivate /
 // reactivate. The last active Admin can't be removed or downgraded. Open
 // work the person will no longer be able to act on is handed over first
 // (Ops Manager by default). Access is read from the database on every
@@ -158,6 +159,7 @@ export async function updateUserAction(input: {
   active: boolean;
   nameAr?: string;
   nameEn?: string;
+  email?: string;
   handOverTo?: string | null;
 }): Promise<UpdateUserResult> {
   const admin = await requireAccess("users");
@@ -167,6 +169,15 @@ export async function updateUserAction(input: {
   const clean = (v: string | undefined) => (v === undefined ? undefined : v.trim().replace(/\s+/g, " "));
   const change: Change = { role: input.role, branchId: await branchOrNull(input.branchId), active: input.active, nameAr: clean(input.nameAr), nameEn: clean(input.nameEn) };
   if (change.nameAr === "" || change.nameEn === "") return { ok: false, code: "name" };
+  if (input.email !== undefined && normalEmail(input.email) !== target.email) {
+    const email = normalEmail(input.email);
+    if (!looksLikeEmail(email)) return { ok: false, code: "email" };
+    const [taken] = await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.email, email));
+    if (taken) return { ok: false, code: "alreadyUser", email };
+    const [invited] = await db.select({ id: s.invites.id }).from(s.invites).where(and(eq(s.invites.email, email), isNull(s.invites.acceptedAt)));
+    if (invited) return { ok: false, code: "pending", email };
+    change.email = email;
+  }
   const r = await applyChange(admin, target, change, input.handOverTo ?? null);
   if (r.ok) refresh();
   return r;
@@ -176,7 +187,8 @@ async function applyChange(admin: s.User, target: s.User, change: Change, handOv
   const nameAr = change.nameAr ?? target.nameAr;
   const nameEn = change.nameEn ?? target.nameEn;
   const renamed = nameAr !== target.nameAr || nameEn !== target.nameEn;
-  if (!renamed && change.role === target.role && change.branchId === target.branchId && change.active === target.active) return { ok: false, code: "noChange" };
+  const email = change.email ?? target.email;
+  if (!renamed && email === target.email && change.role === target.role && change.branchId === target.branchId && change.active === target.active) return { ok: false, code: "noChange" };
   if (target.id === admin.id && !change.active) return { ok: false, code: "self" };
   if (removesLastAdmin(target, change, await activeAdminCount())) return { ok: false, code: "lastAdmin" };
 
@@ -217,6 +229,7 @@ async function applyChange(admin: s.User, target: s.User, change: Change, handOv
     .set({
       nameAr,
       nameEn,
+      email,
       role: change.role,
       branchId: change.branchId,
       active: change.active,
@@ -224,6 +237,7 @@ async function applyChange(admin: s.User, target: s.User, change: Change, handOv
     })
     .where(eq(s.users.id, target.id));
   if (renamed) await logChange(admin.id, "user.renamed", target.id, { from: target.nameEn, to: nameEn });
+  if (email !== target.email) await logChange(admin.id, "user.email_changed", target.id, { from: target.email, to: email });
   if (change.role !== target.role) await logChange(admin.id, "user.role_changed", target.id, { from: target.role, to: change.role });
   if (change.branchId !== target.branchId) await logChange(admin.id, "user.branch_changed", target.id, { from: target.branchId, to: change.branchId });
   if (change.active !== target.active) await logChange(admin.id, change.active ? "user.reactivated" : "user.deactivated", target.id);
