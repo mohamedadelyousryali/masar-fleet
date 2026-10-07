@@ -35,6 +35,10 @@ async function connect(): Promise<Db> {
   // DATABASE_URL (set by hand) or POSTGRES_URL (set automatically by the
   // Supabase ↔ Vercel integration; it's the pooled connection).
   const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  // `next build` imports every route to collect its config; it never needs
+  // the database, and taking a pooler slot there failed the deploy when the
+  // pool was full. Migrations run on the first request instead.
+  if (url && process.env.NEXT_PHASE === "phase-production-build") return noDb("next build");
   if (url) {
     const { default: postgres } = await import("postgres");
     const { drizzle } = await import("drizzle-orm/postgres-js");
@@ -46,14 +50,7 @@ async function connect(): Promise<Db> {
   // (jest-worker children that look for generateStaticParams). PGlite is
   // single-process: opening ./.data/pglite from a second process corrupts it.
   // Those helpers never query, so they get a stand-in that fails loudly if one does.
-  if (process.argv[1]?.includes("jest-worker")) {
-    return new Proxy({} as Db, {
-      get(_, prop) {
-        if (prop === "then") return undefined; // not a promise
-        throw new Error("No database in Next's static-params worker");
-      },
-    });
-  }
+  if (process.argv[1]?.includes("jest-worker")) return noDb("Next's static-params worker");
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle } = await import("drizzle-orm/pglite");
   const { migrate } = await import("drizzle-orm/pglite/migrator");
@@ -69,6 +66,16 @@ async function connect(): Promise<Db> {
     return preview as unknown as Db;
   }
   return drizzle(new PGlite(process.env.PGLITE_PATH ?? "./.data/pglite"), { schema }) as unknown as Db;
+}
+
+// A stand-in for processes that load this file but never query.
+function noDb(where: string): Db {
+  return new Proxy({} as Db, {
+    get(_, prop) {
+      if (prop === "then") return undefined; // not a promise
+      throw new Error(`No database in ${where}`);
+    },
+  });
 }
 
 // One pool per process: across hot reloads in dev, and in production across
