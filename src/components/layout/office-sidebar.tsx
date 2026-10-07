@@ -91,6 +91,7 @@ export function OfficeSidebar({
   locale,
   labels,
   menuLabels,
+  demoLabels,
   appName,
   userName,
   roleLabel,
@@ -103,6 +104,7 @@ export function OfficeSidebar({
   locale: Locale;
   labels: Dictionary["nav"];
   menuLabels: Dictionary["nameMenu"];
+  demoLabels: Dictionary["demo"];
   theme: Theme;
   appName: string;
   userName: string;
@@ -178,7 +180,7 @@ export function OfficeSidebar({
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <NameMenu locale={locale} userName={userName} roleLabel={roleLabel} labels={menuLabels} theme={theme} onLogout={onLogout} />
+            <NameMenu locale={locale} userName={userName} roleLabel={roleLabel} labels={menuLabels} demoLabels={demoLabels} theme={theme} onLogout={onLogout} />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>

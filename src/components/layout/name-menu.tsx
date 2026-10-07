@@ -22,17 +22,19 @@ import { SidebarMenuButton } from "@/components/ui/sidebar";
 import type { Dictionary } from "@/i18n/dictionary";
 import { LOCALE_COOKIE, type Locale } from "@/i18n/config";
 import { applyTheme, isTheme, type Theme } from "@/lib/theme";
+import { DemoMenu } from "./demo-controls";
 
 const THEME_ICON = { light: Sun, dark: Moon, system: Monitor } as const;
 const LANGUAGE_NAME: Record<Locale, string> = { ar: "العربية", en: "English" };
 
 // The user's name at the bottom of the sidebar opens this menu: Language,
-// Theme, Settings, Log out. Everyone has it; Arabic mirrors it.
+// Theme, Settings, Demo controls, Log out. Everyone has it; Arabic mirrors it.
 export function NameMenu({
   locale,
   userName,
   roleLabel,
   labels,
+  demoLabels,
   theme: initialTheme,
   onLogout,
 }: {
@@ -40,6 +42,7 @@ export function NameMenu({
   userName: string;
   roleLabel: string;
   labels: Dictionary["nameMenu"];
+  demoLabels: Dictionary["demo"];
   // From the cookie, read on the server, so the first render already matches.
   theme: Theme;
   onLogout: () => Promise<void>;
@@ -123,6 +126,7 @@ export function NameMenu({
           <Settings />
           {labels.settings}
         </DropdownMenuItem>
+        <DemoMenu locale={locale} labels={demoLabels} />
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => start(() => onLogout())}>
           <LogOut />

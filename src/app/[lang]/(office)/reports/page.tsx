@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { NoAccess } from "@/components/fleet/no-access";
+import { PageHeader } from "@/components/fleet/page-header";
 import { DownloadMenu, PrintHeader } from "@/components/reports/download-menu";
 import { fleetTab } from "@/components/reports/fleet-tab";
 import { moduleTab, type ModuleTabKey } from "@/components/reports/module-tab";
@@ -73,8 +74,9 @@ export default async function ReportsPage({ searchParams }: PageProps<"/[lang]/r
         lines={[periodLabel, branchLabel ?? "", fill(rb.printed, { date: formatDate(now, locale) })]}
       />
 
-      {/* Page actions sit in the top bar next to the title: secondary first,
-          primary last (closest to the end edge). */}
+      {/* Title and page actions sit in the top bar: secondary first, primary
+          last (closest to the end edge). */}
+      <PageHeader title={tr.title} />
       <HeaderActions>
         {tab !== "saved" && (
           <DownloadMenu
