@@ -169,7 +169,7 @@ export function DataTable({
       {/* Only this box scrolls; the header row sticks to its top. */}
       <div
         className={cn(
-          "relative min-h-0 shrink overflow-auto rounded-xl border border-border/60 bg-card transition-opacity",
+          "relative min-h-0 shrink overflow-auto rounded-xl border border-transparent bg-card shadow-xs dark:border-border/60 dark:shadow-none transition-opacity",
           "[&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-muted",
           pending && "opacity-60",
           classNames?.box,
