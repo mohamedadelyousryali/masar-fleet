@@ -122,8 +122,9 @@ export function OfficeSidebar({
 
   return (
     <Sidebar side={locale === "ar" ? "right" : "left"} collapsible="icon">
-      <SidebarHeader>
-        <div className="flex items-center gap-2 px-2 py-1.5 font-semibold">
+      {/* Same height as the top bar, so the two lines under them meet. */}
+      <SidebarHeader className="h-12 shrink-0 justify-center border-b py-0">
+        <div className="flex items-center gap-2 px-2 font-semibold">
           <LogoMark className="size-7" />
           <span className="truncate group-data-[collapsible=icon]:hidden">{appName}</span>
         </div>
@@ -132,7 +133,7 @@ export function OfficeSidebar({
       <SidebarContent>
         {/* Home first, for everyone: the role's own landing page. When Home is
             also a module in the list (Overview), that item lights up instead. */}
-        <SidebarGroup className="pb-0">
+        <SidebarGroup className="pt-3 pb-0">
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
@@ -148,8 +149,8 @@ export function OfficeSidebar({
           </SidebarMenu>
         </SidebarGroup>
         {groups.map(({ group, items }) => (
-          <SidebarGroup key={group}>
-            <SidebarGroupLabel>{labels[group]}</SidebarGroupLabel>
+          <SidebarGroup key={group} className="py-1">
+            <SidebarGroupLabel className="h-7">{labels[group]}</SidebarGroupLabel>
             <SidebarMenu>
               {items.map(({ key, href, icon: Icon }) => {
                 const full = `/${locale}/${href}`;
@@ -164,7 +165,7 @@ export function OfficeSidebar({
                       <span>{labels[key]}</span>
                       <LinkPending className="group-data-[collapsible=icon]:hidden" />
                       {key in counts && counts[key as keyof typeof counts] > 0 && (
-                        <span className="ms-auto rounded-full bg-status-danger px-1.5 text-[11px] leading-5 font-medium text-white tabular-nums group-data-[collapsible=icon]:hidden">
+                        <span className="ms-auto min-w-5 rounded-full bg-status-danger px-1.5 text-center text-[11px] leading-5 font-medium text-white tabular-nums group-data-[collapsible=icon]:hidden">
                           {new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en").format(counts[key as keyof typeof counts])}
                         </span>
                       )}
@@ -177,7 +178,7 @@ export function OfficeSidebar({
         ))}
       </SidebarContent>
 
-      <SidebarFooter>
+      <SidebarFooter className="border-t">
         <SidebarMenu>
           <SidebarMenuItem>
             <NameMenu locale={locale} userName={userName} roleLabel={roleLabel} labels={menuLabels} demoLabels={demoLabels} theme={theme} onLogout={onLogout} />
