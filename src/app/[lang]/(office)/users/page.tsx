@@ -2,10 +2,10 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { NoAccess } from "@/components/fleet/no-access";
 import { UsersView } from "@/components/users/users-view";
-import type { HistoryLine, Status, UserRow } from "@/components/users/user-sheets";
+import type { Status, UserRow } from "@/components/users/user-sheets";
 import * as s from "@/db/schema";
 import { branchName, listBranches } from "@/db/queries/branches";
-import { activeAdminCount, listOfficeUsers, listOpenInvites, openWorkByUser, userHistory } from "@/db/queries/users";
+import { activeAdminCount, listOfficeUsers, listOpenInvites, openWorkByUser } from "@/db/queries/users";
 import { matches, pageSize, paginate, param } from "@/domain/list/query";
 import { inviteState } from "@/domain/users/rules";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
@@ -27,14 +27,13 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/use
   if (!gate) return <NoAccess />;
   const sp = await searchParams;
   const focusId = param(sp, "user");
-  const [t, users, invites, branches, work, admins, history] = await Promise.all([
+  const [t, users, invites, branches, work, admins] = await Promise.all([
     getDictionary(),
     listOfficeUsers(),
     listOpenInvites(),
     listBranches(),
     openWorkByUser(),
     activeAdminCount(),
-    focusId ? userHistory(focusId) : Promise.resolve(null),
   ]);
   const tu = t.users;
   const tab = param(sp, "tab") === "roles" ? "roles" : "users";
@@ -96,34 +95,6 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/use
   );
   const focus = all.find((r) => r.kind === "user" && r.id === focusId) ?? null;
 
-  // The open user's change log, one plain line per change.
-  const personName = (uid: unknown) => {
-    const u = users.find((x) => x.id === uid);
-    return u ? name(u) : tu.detail.system;
-  };
-  const branchLabel = (bid: unknown) => {
-    const b = branches.find((x) => x.id === bid);
-    return b ? branchName(b, locale) : tu.allBranches;
-  };
-  const roleLabel = (r: unknown) => (typeof r === "string" && r in t.roles ? t.roles[r as s.Role] : String(r ?? ""));
-  const lines: HistoryLine[] | null =
-    focus && history
-      ? history.map((e) => {
-          const d = e.data;
-          const branch = e.action === "user.branch_changed";
-          return {
-            id: e.id,
-            text: fill(tu.log[e.action as keyof typeof tu.log] ?? e.action, {
-              role: roleLabel(d.role),
-              from: branch ? branchLabel(d.from) : roleLabel(d.from),
-              to: branch ? branchLabel(d.to) : e.action === "work.handed_over" ? personName(d.to) : roleLabel(d.to),
-              count: n(Number(d.count ?? 0)),
-            }),
-            meta: `${exact(e.at)} · ${fill(tu.detail.by, { name: personName(e.actorUserId) })}`,
-          };
-        })
-      : null;
-
   return (
     // The page never scrolls: the table takes the height left and scrolls inside.
     <div className="flex h-full min-h-0 flex-col">
@@ -160,7 +131,6 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/use
           }}
           rows={p.rows}
           focus={focus}
-          details={focus && lines ? { id: focus.id, history: lines } : null}
           ctx={{
             locale,
             t: tu,

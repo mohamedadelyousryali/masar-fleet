@@ -2,18 +2,18 @@
 
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Info, Plus, X } from "lucide-react";
+import { Info, MoreHorizontal, Pencil, Plus, RotateCcw, Send, UserX, X, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { DataTable, type DataTableFilter } from "@/components/ui/data-table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { totalWork } from "@/domain/users/rules";
 import type { Role } from "@/db/schema";
 import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import { bulkUsersAction, resendInviteAction, updateUserAction } from "@/server/user-actions";
-import { InviteSheet, UserSheet, statusLabel, type HistoryLine, type UserRow, type UsersCtx } from "./user-sheets";
+import { DeactivateDialog, InviteSheet, RevokeDialog, UserSheet, statusLabel, type UserRow, type UsersCtx } from "./user-sheets";
 
 // Calmer look, piloted on this page only: quiet toolbar controls, no header
 // band, faint row lines, more room between groups.
@@ -30,22 +30,21 @@ type TableProps = Omit<React.ComponentProps<typeof DataTable>, "children" | "act
 
 const keyOf = (r: UserRow) => `${r.kind}:${r.id}`;
 
-// Users tab: one list for people and invites. A row opens its sheet; one
-// action shows on hover (deactivate / activate / resend); checkboxes show on
-// hover and stay once anything is picked, for the bulk bar.
+// Users tab: one list for people and invites. A row (or its name) opens the
+// edit sheet; the "⋯" menu at the row's end holds the rest (resend, revoke,
+// deactivate / reactivate). Checkboxes show on hover and stay once anything
+// is picked, for the bulk bar.
 export function UsersView({
   table,
   rows,
   focus,
   ctx,
-  details,
 }: {
   table: TableProps;
   rows: UserRow[];
   // The row ?user= points at, even when it isn't on this page.
   focus: UserRow | null;
   ctx: UsersCtx;
-  details: { id: string; history: HistoryLine[] } | null;
 }) {
   const { t, locale } = ctx;
   const router = useRouter();
@@ -57,7 +56,7 @@ export function UsersView({
   const [inviteNew, setInviteNew] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [anchor, setAnchor] = useState<number | null>(null);
-  const [confirmKey, setConfirmKey] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<{ kind: "deactivate" | "revoke"; row: UserRow } | null>(null);
   const [bulkConfirm, setBulkConfirm] = useState(false);
 
   const all = focus && !rows.some((r) => keyOf(r) === keyOf(focus)) ? [...rows, focus] : rows;
@@ -76,7 +75,6 @@ export function UsersView({
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
   const openRow = (r: UserRow) => {
-    setConfirmKey(null);
     setOpenKey(keyOf(r));
     if (r.kind === "user") setUserParam(r.id);
   };
@@ -103,12 +101,10 @@ export function UsersView({
   };
 
   const isLastAdmin = (r: UserRow) => r.role === "admin" && r.status === "active" && ctx.activeAdmins <= 1;
-  const setActive = (r: UserRow, active: boolean) =>
-    run(() => updateUserAction({ userId: r.id, role: r.role, branchId: r.branchId, active, handOverTo: null }), {
-      failure: (x) => ({ self: t.act.selfNo, lastAdmin: t.act.lastAdminNo, handover: t.act.handoverFirst })[(x as { code?: string }).code ?? ""],
+  const reactivate = (r: UserRow) =>
+    run(() => updateUserAction({ userId: r.id, role: r.role, branchId: r.branchId, active: true, handOverTo: null }), {
       onDone: () => {
-        setConfirmKey(null);
-        toast.success(fill(active ? t.act.activated : t.act.deactivated, { name: r.name }));
+        toast.success(fill(t.act.activated, { name: r.name }));
         router.refresh();
       },
     });
@@ -131,60 +127,59 @@ export function UsersView({
       },
     );
 
-  // The one action a row offers on hover.
-  const action = (r: UserRow) => {
-    const k = keyOf(r);
-    const ghost = "h-7 px-2 text-xs";
-    if (r.kind === "invite")
-      return (
-        <Button
-          variant="ghost"
-          size="sm"
-          className={ghost}
-          disabled={pending}
-          onClick={() =>
-            run(() => resendInviteAction(r.id, locale), {
-              onDone: (x) => {
-                toast.success(fill(t.act.resent, { email: x.email }));
-                router.refresh();
-              },
-            })
-          }
-        >
-          {t.resend}
-        </Button>
-      );
-    if (r.status === "inactive")
-      return (
-        <Button variant="ghost" size="sm" className={ghost} disabled={pending} onClick={() => setActive(r, true)}>
-          {t.act.activate}
-        </Button>
-      );
-    if (confirmKey === k)
-      return (
-        <span className="flex items-center justify-end gap-1">
-          <span className="text-xs text-muted-foreground">{fill(t.act.confirm, { name: r.name })}</span>
-          <Button variant="destructive" size="sm" className={ghost} disabled={pending} onClick={() => setActive(r, false)}>
-            {t.act.yes}
-          </Button>
-          <Button variant="ghost" size="sm" className={ghost} onClick={() => setConfirmKey(null)}>
-            {t.act.cancel}
-          </Button>
-        </span>
-      );
+  // The row menu: edit first, the destructive action last and in red.
+  const menu = (r: UserRow) => {
     const blocked = r.self ? t.act.selfNo : isLastAdmin(r) ? t.act.lastAdminNo : null;
-    const hasWork = totalWork(r.work) > 0;
     return (
-      <Button
-        variant="ghost"
-        size="sm"
-        className={cn(ghost, "text-status-danger hover:bg-status-danger/10 hover:text-status-danger")}
-        disabled={pending || !!blocked}
-        title={blocked ?? (hasWork ? t.act.handoverFirst : undefined)}
-        onClick={() => (hasWork ? openRow(r) : setConfirmKey(k))}
-      >
-        {t.act.deactivate}
-      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={<Button variant="ghost" size="icon-sm" className="text-muted-foreground" aria-label={fill(t.act.menu, { name: r.name })} />}
+        >
+          <MoreHorizontal className="size-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-auto min-w-40">
+          <DropdownMenuItem onClick={() => openRow(r)}>
+            <Pencil />
+            {t.act.edit}
+          </DropdownMenuItem>
+          {r.kind === "invite" ? (
+            <>
+              <DropdownMenuItem
+                disabled={pending}
+                onClick={() =>
+                  run(() => resendInviteAction(r.id, locale), {
+                    onDone: (x) => {
+                      toast.success(fill(t.act.resent, { email: x.email }));
+                      router.refresh();
+                    },
+                  })
+                }
+              >
+                <Send />
+                {t.resend}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onClick={() => setDialog({ kind: "revoke", row: r })}>
+                <XCircle />
+                {t.act.revoke}
+              </DropdownMenuItem>
+            </>
+          ) : r.status === "inactive" ? (
+            <DropdownMenuItem disabled={pending} onClick={() => reactivate(r)}>
+              <RotateCcw />
+              {t.act.activate}
+            </DropdownMenuItem>
+          ) : (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" disabled={!!blocked} title={blocked ?? undefined} onClick={() => setDialog({ kind: "deactivate", row: r })}>
+                <UserX />
+                {t.act.deactivate}
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
     );
   };
 
@@ -288,15 +283,8 @@ export function UsersView({
                       r.ago
                     )}
                   </td>
-                  <td className="whitespace-nowrap text-end" onClick={(e) => e.stopPropagation()}>
-                    <span
-                      className={cn(
-                        "inline-flex transition-opacity",
-                        confirmKey !== k && "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 focus-within:opacity-100",
-                      )}
-                    >
-                      {action(r)}
-                    </span>
+                  <td className="w-px py-0! text-end" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                    {menu(r)}
                   </td>
                 </tr>
               );
@@ -366,12 +354,9 @@ export function UsersView({
         )}
       </DataTable>
 
-      <UserSheet
-        row={open?.kind === "user" ? open : null}
-        ctx={ctx}
-        history={open && details?.id === open.id ? details.history : null}
-        onClose={close}
-      />
+      <UserSheet row={open?.kind === "user" ? open : null} ctx={ctx} onClose={close} />
+      <DeactivateDialog key={`d:${dialog?.row.id}`} row={dialog?.kind === "deactivate" ? dialog.row : null} ctx={ctx} onClose={() => setDialog(null)} />
+      <RevokeDialog row={dialog?.kind === "revoke" ? dialog.row : null} ctx={ctx} onClose={() => setDialog(null)} />
       <InviteSheet
         open={inviteNew || open?.kind === "invite"}
         row={open?.kind === "invite" ? open : null}
