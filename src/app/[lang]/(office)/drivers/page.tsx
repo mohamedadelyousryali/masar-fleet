@@ -74,7 +74,7 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
           { key: "docs", label: tm.docs, options: DOCS.map((d) => ({ value: d, label: t.expiry[d] })) },
         ]}
       >
-      <div className="overflow-hidden rounded-xl border bg-card">
+      <div className="overflow-hidden rounded-xl border border-border/60 bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -114,7 +114,7 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
                     <ScoreNumber score={d.card.current} locale={locale} />
                   </Link>
                 </TableCell>
-                <TableCell className="max-w-64 text-xs text-muted-foreground">
+                <TableCell className="max-w-64 min-w-48 text-xs whitespace-normal text-muted-foreground">
                   {(() => {
                     const r = mainReason(d.card.current);
                     return r ? <span className="line-clamp-2">{`${ts.parts[r.key]}: ${reasonText(r, ts, locale)}`}</span> : ts.fullMarks;

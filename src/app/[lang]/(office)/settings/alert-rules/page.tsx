@@ -52,8 +52,8 @@ export default async function AlertRulesPage() {
         <CardContent className="space-y-5 p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-y text-muted-foreground">
-                <tr className="[&>th]:px-4 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium">
+              <thead className="bg-muted text-muted-foreground">
+                <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium">
                   <th>{how.type}</th>
                   <th>{how.goesTo}</th>
                   <th>{how.alsoTold}</th>
@@ -62,13 +62,13 @@ export default async function AlertRulesPage() {
                   <th>{how.escalatesTo}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody className="divide-y divide-border/50">
                 {(Object.keys(ALERT_DEFAULTS) as AlertType[]).map((type) => {
                   const d = ALERT_DEFAULTS[type];
                   // The first step up the ladder when nobody acts in time.
                   const next = firstEscalation(d.owner);
                   return (
-                    <tr key={type} className="[&>td]:px-4 [&>td]:py-2.5">
+                    <tr key={type} className="[&>td]:px-4 [&>td]:py-3">
                       <td className="font-medium">
                         {t.alertType[type]}
                         {/* Driver reports: the team depends on the category picked in the app. */}

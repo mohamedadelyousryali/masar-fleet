@@ -60,8 +60,8 @@ const riyadhTime = (d: Date) =>
 export function ShipmentHead({ t }: { t: Dictionary }) {
   const c = t.shipments.cols;
   return (
-    <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
-      <tr className="[&>th]:px-2 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium [&>th]:whitespace-nowrap">
+    <thead className="bg-muted text-muted-foreground">
+      <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap">
         <th>{c.sh}</th>
         <th>{c.customer}</th>
         <th>{c.ref}</th>
@@ -115,7 +115,7 @@ export function ShipmentRow({
     <tr
       data-shipment={row.number}
       className={cn(
-        "[&>td]:px-2 [&>td]:py-2 [&>td]:whitespace-nowrap",
+        "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap",
         st.status === "vehicle_down" && "bg-status-danger/5",
       )}
     >

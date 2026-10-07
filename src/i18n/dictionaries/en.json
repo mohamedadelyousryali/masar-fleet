@@ -1353,7 +1353,7 @@
     "invited": "Invited",
     "user": "User",
     "latest": "Latest activity",
-    "never": "Hasn't signed in yet",
+    "never": "—",
     "invitedAgo": "Invite sent {ago}",
     "inviteUser": "Invite user",
     "searchHint": "Search name or email",

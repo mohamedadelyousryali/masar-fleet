@@ -372,8 +372,8 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
             <p className="px-4 pb-4 text-sm text-muted-foreground">{tc.trackerEmpty}</p>
           ) : (
             <table className="w-full min-w-[720px] text-sm">
-              <thead className="border-b text-muted-foreground">
-                <tr className="[&>th]:px-4 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium">
+              <thead className="bg-muted text-muted-foreground">
+                <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium">
                   <th>{tc.document}</th>
                   <th>{tc.owner}</th>
                   <th>{tc.expires}</th>
@@ -381,7 +381,7 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
                   <th />
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody className="divide-y divide-border/50">
                 {tracked.map((d) => {
                   const v = vehicleById(d.vehicleId)?.vehicle;
                   const dr = driverById(d.driverId);

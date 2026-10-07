@@ -57,7 +57,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
           { key: "docs", label: tv.docs, options: DOCS.map((d) => ({ value: d, label: t.expiry[d] })) },
         ]}
       >
-      <div className="overflow-hidden rounded-xl border bg-card">
+      <div className="overflow-hidden rounded-xl border border-border/60 bg-card">
         <Table>
           <TableHeader>
             <TableRow>

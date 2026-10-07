@@ -155,9 +155,9 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
             </CardHeader>
             <CardContent className="p-0">
               <table className="w-full text-sm">
-                <tbody className="divide-y">
+                <tbody className="divide-y divide-border/50">
                   {recent.map((r) => (
-                    <tr key={r.id} className={cn("[&>td]:px-4 [&>td]:py-2", r.id === tx.id && "bg-status-warn/10 font-medium")}>
+                    <tr key={r.id} className={cn("[&>td]:px-4 [&>td]:py-3", r.id === tx.id && "bg-status-warn/10 font-medium")}>
                       <td className="whitespace-nowrap tabular-nums">{formatDate(r.at, locale)}</td>
                       <td className="max-w-48 truncate">{name({ nameAr: r.stationNameAr, nameEn: r.stationNameEn })}</td>
                       <td className="text-end tabular-nums">

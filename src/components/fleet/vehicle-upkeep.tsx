@@ -61,8 +61,8 @@ export function FuelTab({ data, t, tm, locale, can }: Props) {
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
-            <thead className="border-b text-muted-foreground">
-              <tr className="[&>th]:px-4 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium">
+            <thead className="bg-muted text-muted-foreground">
+              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium">
                 <th>{tf.when}</th>
                 <th>{tf.driver}</th>
                 <th>{tf.station}</th>
@@ -72,9 +72,9 @@ export function FuelTab({ data, t, tm, locale, can }: Props) {
                 <th>{tf.check}</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className="divide-y divide-border/50">
               {data.fills.map((f) => (
-                <tr key={f.id} className="[&>td]:px-4 [&>td]:py-2.5">
+                <tr key={f.id} className="[&>td]:px-4 [&>td]:py-3">
                   <td className="whitespace-nowrap">
                     {formatDate(f.at, locale)} <span className="text-muted-foreground">{formatTime(f.at, locale)}</span>
                   </td>
@@ -161,8 +161,8 @@ export function MaintenanceTab({ data, vehicleId, t, tm, locale, can }: Props) {
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
-            <thead className="border-b text-muted-foreground">
-              <tr className="[&>th]:px-4 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium">
+            <thead className="bg-muted text-muted-foreground">
+              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium">
                 <th>{tw.number}</th>
                 <th>{tw.title}</th>
                 <th>{tw.workshop}</th>
@@ -171,9 +171,9 @@ export function MaintenanceTab({ data, vehicleId, t, tm, locale, can }: Props) {
                 <th>{tw.dates}</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className="divide-y divide-border/50">
               {data.workOrders.map((w) => (
-                <tr key={w.id} className="[&>td]:px-4 [&>td]:py-2.5" data-testid="vehicle-wo">
+                <tr key={w.id} className="[&>td]:px-4 [&>td]:py-3" data-testid="vehicle-wo">
                   <td dir="ltr" className="text-start font-medium whitespace-nowrap">
                     {open(`/${locale}/maintenance/${w.id}`, `WO-${w.number}`)}
                   </td>

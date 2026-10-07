@@ -46,7 +46,11 @@ export async function ensureCredentials(force = false) {
   await ensureSeeded();
   await db.insert(users).values(USERS).onConflictDoNothing();
   const noEmail = await db.select({ id: users.id }).from(users).where(isNull(users.email));
-  for (const u of noEmail) if (DEMO_EMAILS[u.id]) await db.update(users).set({ email: DEMO_EMAILS[u.id] }).where(eq(users.id, u.id));
+  // Every office user signs in with an email; older demo databases had one without.
+  for (const u of noEmail) {
+    const email = DEMO_EMAILS[u.id] ?? USERS.find((x) => x.id === u.id)?.email;
+    if (email) await db.update(users).set({ email }).where(eq(users.id, u.id));
+  }
   const noPassword = await db.select({ id: users.id }).from(users).where(isNull(users.passwordHash));
   if (noPassword.length) {
     const hash = await hashSecret(DEMO_PASSWORD);

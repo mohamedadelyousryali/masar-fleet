@@ -173,8 +173,8 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
       {tab === "documents" && (
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
-            <thead className="border-b text-muted-foreground">
-              <tr className="[&>th]:px-4 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium">
+            <thead className="bg-muted text-muted-foreground">
+              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium">
                 <th>{t.vehicles.documents}</th>
                 <th>{tp.documentNumber}</th>
                 <th>{tp.expires}</th>
@@ -182,7 +182,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
                 <th>{tp.docStatus}</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className="divide-y divide-border/50">
               {v.documents.map((d) => (
                 <tr key={d.id} className="[&>td]:px-4 [&>td]:py-3">
                   <td className="font-medium">{t.documentType[d.type]}</td>

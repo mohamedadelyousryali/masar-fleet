@@ -27,7 +27,8 @@ type Labels = {
 
 // The one layout for list tables:
 //   toolbar   search · filters · clear ······ actions (view switch, buttons)
-//   table     fills the space left; only the rows scroll, the header stays
+//   table     as tall as its rows, up to the space left; then only the rows
+//             scroll and the header stays
 //   footer    rows per page (10/20/30) ······ "1–20 of 114" · ‹ 1 2 3 ›
 // Its parent must give it a height (a flex column with h-full). Everything
 // lives in the URL (?q=&<filter>=&page=&size=). While the next page loads,
@@ -102,11 +103,11 @@ export function DataTable({
   }, [q, urlQ]);
 
   const active = !!params.get("q") || filters.some((f) => params.get(f.key));
-  const select = "h-9 rounded-lg border bg-background px-2 text-sm";
+  const select = "h-9 rounded-lg border bg-muted/60 px-2 text-sm";
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className={cn("mb-3 flex flex-wrap items-center gap-2", classNames?.toolbar)}>
+      <div className={cn("mb-4 flex flex-wrap items-center gap-3", classNames?.toolbar)}>
         <label className="relative min-w-0 flex-1 basis-56 sm:max-w-xs">
           <span className="sr-only">{labels.search}</span>
           <Search className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -115,7 +116,7 @@ export function DataTable({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={labels.search}
-            className="h-9 w-full rounded-lg border bg-background ps-8 pe-3 text-sm"
+            className="h-9 w-full rounded-lg border border-transparent bg-muted/60 ps-8 pe-3 text-sm"
           />
         </label>
         {filters.map((f) => (
@@ -126,7 +127,7 @@ export function DataTable({
               onChange={(e) => go({ [f.key]: e.target.value || null })}
               className={cn(
                 select,
-                params.get(f.key) && "border-primary text-primary",
+                params.get(f.key) ? "border-primary text-primary" : "border-transparent",
               )}
             >
               <option value="">
@@ -168,8 +169,8 @@ export function DataTable({
       {/* Only this box scrolls; the header row sticks to its top. */}
       <div
         className={cn(
-          "relative min-h-0 flex-1 overflow-auto rounded-xl border bg-card transition-opacity",
-          "[&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-muted [&_thead]:shadow-[inset_0_-1px_0_var(--border)]",
+          "relative min-h-0 shrink overflow-auto rounded-xl border border-border/60 bg-card transition-opacity",
+          "[&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-muted",
           pending && "opacity-60",
           classNames?.box,
         )}
@@ -186,7 +187,7 @@ export function DataTable({
         )}
       </div>
 
-      <nav className={cn("mt-3 flex flex-wrap items-center gap-2 text-sm", classNames?.footer)}>
+      <nav className={cn("mt-4 flex flex-wrap items-center gap-2 text-sm", classNames?.footer)}>
         <label className="flex items-center gap-2 text-muted-foreground">
           {labels.rows}
           <select
