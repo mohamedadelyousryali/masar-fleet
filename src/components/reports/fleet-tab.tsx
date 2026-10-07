@@ -1,7 +1,7 @@
 import { BarChart3 } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
-import { AnomaliesChart, CostPerKmChart, SingleLineChart, UtilizationChart, type WeekPoint } from "@/components/reports/charts";
+import { CostPerKmChart, UtilizationChart, type WeekPoint } from "@/components/reports/charts";
 import { Kpi } from "@/components/reports/kpi";
 import { TitleWithInfo } from "@/components/ui/info-tip";
 import { getFleetReport } from "@/db/queries/reports";
@@ -9,7 +9,7 @@ import { fill, type Dictionary } from "@/i18n/dictionary";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import type { Locale } from "@/i18n/config";
 import { formatDate, formatNumber } from "@/lib/format";
-import { formatDecimal, formatPct, formatSar } from "@/lib/money";
+import { formatPct, formatSar } from "@/lib/money";
 import { dayString } from "@/lib/report-period";
 import { cn } from "@/lib/utils";
 import type { Cell, Sheet } from "@/lib/xlsx";
@@ -122,8 +122,8 @@ export async function fleetTab(ctx: {
     ) : (
       <>
         {/* The owner's question first: what does a km cost, and is it going down? */}
-        {/* Six numbers: two rows of three, so each card has room. */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Four fleet-wide numbers; response time and on-time have their own tabs. */}
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Kpi
             label={tr.costPerKm} info={info(tr.how.costPerKm)}
             value={sum.costPerKm === null ? "—" : fill(tr.perKm, { amount: formatSar(sum.costPerKm, locale, 2) })}
@@ -141,21 +141,6 @@ export async function fleetTab(ctx: {
           />
           <Kpi label={tr.distance} info={info(tr.how.distance)} value={fill(tr.km, { n: n(sum.km) })} locale={locale} labels={tr} />
           <Kpi
-            label={tr.mttr} info={info(tr.how.mttr)}
-            value={sum.mttrMinutes === null ? "—" : fill(tr.minutes, { n: n(sum.mttrMinutes) })}
-            change={report.trend.mttr.changePct}
-            goodWhenDown
-            locale={locale}
-            labels={tr}
-          />
-          <Kpi
-            label={tr.onTime} info={info(tr.how.onTime)}
-            value={sum.onTimePct === null ? "—" : formatPct(sum.onTimePct, locale)}
-            hint={fill(tr.trips, { n: n(sum.tripsDone) })}
-            locale={locale}
-            labels={tr}
-          />
-          <Kpi
             label={tr.utilization} info={info(tr.how.utilization)}
             value={sum.utilizationPct === null ? "—" : formatPct(sum.utilizationPct, locale)}
             hint={tr.utilizationHint}
@@ -170,7 +155,6 @@ export async function fleetTab(ctx: {
               <CardTitle>
                 <TitleWithInfo title={tr.costChart} info={tr.how.costPerKm} label={tr.howTitle} />
               </CardTitle>
-              <CardDescription>{tr.costChartDesc}</CardDescription>
             </CardHeader>
             <CardContent>
               <CostPerKmChart data={weeks} locale={locale} labels={{ fuel: tr.fuel, maintenance: tr.maintenance }} />
@@ -182,7 +166,6 @@ export async function fleetTab(ctx: {
               <CardTitle>
                 <TitleWithInfo title={tr.moneyTitle} info={tr.how.maintenance} label={tr.howTitle} />
               </CardTitle>
-              <CardDescription>{tr.moneyDesc}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {(
@@ -213,47 +196,12 @@ export async function fleetTab(ctx: {
           </Card>
         </div>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-3">
-          <Card className="break-inside-avoid">
-            <CardHeader>
-              <CardTitle>
-                <TitleWithInfo title={tr.mttrChart} info={tr.how.mttr} label={tr.howTitle} />
-              </CardTitle>
-              <CardDescription>{tr.mttrChartDesc}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <SingleLineChart data={weeks} locale={locale} dataKey="mttr" label={tr.mttr} unit={locale === "ar" ? "دقيقة" : "min"} />
-            </CardContent>
-          </Card>
-          <Card className="break-inside-avoid">
-            <CardHeader>
-              <CardTitle>
-                <TitleWithInfo title={tr.fuelChart} info={tr.how.l100} label={tr.howTitle} />
-              </CardTitle>
-              <CardDescription>{tr.fuelChartDesc}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <SingleLineChart data={weeks} locale={locale} dataKey="l100" label={tr.l100} unit={tr.l100} digits={1} />
-            </CardContent>
-          </Card>
-          <Card className="break-inside-avoid">
-            <CardHeader>
-              <CardTitle>{tr.anomaliesChart}</CardTitle>
-              <CardDescription>{tr.anomaliesChartDesc}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <AnomaliesChart data={weeks} locale={locale} label={tr.anomalies} />
-            </CardContent>
-          </Card>
-        </div>
-
         <div className="mt-6 grid gap-6 xl:grid-cols-3">
           <Card className="break-inside-avoid xl:col-span-2">
             <CardHeader>
               <CardTitle>
                 <TitleWithInfo title={tr.utilChart} info={tr.how.utilization} label={tr.howTitle} />
               </CardTitle>
-              <CardDescription>{tr.utilChartDesc}</CardDescription>
             </CardHeader>
             <CardContent>
               <UtilizationChart data={weeks} locale={locale} labels={{ productive: tr.productive, idle: tr.idle, down: tr.down }} />
@@ -261,8 +209,9 @@ export async function fleetTab(ctx: {
           </Card>
           <Card className="break-inside-avoid">
             <CardHeader>
-              <CardTitle>{tr.topTitle}</CardTitle>
-              <CardDescription>{tr.topDesc}</CardDescription>
+              <CardTitle>
+                <TitleWithInfo title={tr.topTitle} info={tr.topDesc} label={tr.howTitle} />
+              </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <ol className="divide-y">
@@ -292,8 +241,9 @@ export async function fleetTab(ctx: {
 
         <Card className="mt-6">
           <CardHeader>
-            <CardTitle>{tr.vehiclesTitle}</CardTitle>
-            <CardDescription>{tr.vehiclesDesc}</CardDescription>
+            <CardTitle>
+              <TitleWithInfo title={tr.vehiclesTitle} info={tr.vehiclesDesc} label={tr.howTitle} />
+            </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
@@ -307,8 +257,6 @@ export async function fleetTab(ctx: {
                     <th className="text-end!">{tr.maintSar}</th>
                     <th className="text-end!">{tr.total}</th>
                     <th className="text-end!">{tr.costPerKm}</th>
-                    <th className="text-end!">{tr.l100}</th>
-                    <th className="text-end!">{tr.downtime}</th>
                     <th className="text-end!">{tr.utilization}</th>
                   </tr>
                 </thead>
@@ -335,8 +283,6 @@ export async function fleetTab(ctx: {
                           formatSar(r.costPerKm, locale, 2)
                         )}
                       </td>
-                      <td className="text-end tabular-nums">{r.l100 === null ? "—" : formatDecimal(r.l100, locale)}</td>
-                      <td className="text-end tabular-nums">{fill(tr.hours, { n: n(Math.round(r.downtimeH)) })}</td>
                       <td className="text-end tabular-nums">{r.utilizationPct === null ? "—" : formatPct(r.utilizationPct, locale)}</td>
                     </tr>
                   ))}
