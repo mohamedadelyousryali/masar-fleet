@@ -188,7 +188,7 @@ export async function fleetTab(ctx: {
                 <TitleWithInfo title={tr.moneyTitle} info={tr.how.maintenance} label={tr.howTitle} />
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="flex flex-1 flex-col justify-evenly gap-6">
               {(
                 [
                   [tr.fuel, sum.fuelSar, "bg-[#2a78d6] dark:bg-[#3987e5]"],

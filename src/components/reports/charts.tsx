@@ -28,6 +28,7 @@ export type WeekPoint = {
 // Categorical colors (dataviz reference palette, light/dark steps). Status
 // colors stay reserved for status, so "down" is orange, not red.
 const BLUE = { light: "#2a78d6", dark: "#3987e5" };
+const BLUE_LIGHT = { light: "#8ab6ec", dark: "#1f5aa3" };
 const ORANGE = { light: "#eb6834", dark: "#d95926" };
 const GRAY = { light: "#b9b8b3", dark: "#5c5b57" };
 
@@ -73,7 +74,8 @@ function Tooltip({ fmt }: { fmt: (v: number, key: string) => string }) {
 // A line, not an area: cost per km is a rate, so the space under it means
 // nothing; the trend is what to read. The fuel / maintenance split shows in
 // the tooltip only (the money card beside it has it for the period), drawn
-// as invisible series.
+// as invisible series (stroked, at zero opacity, so the tooltip gets
+// their color).
 export function CostPerKmChart({
   data,
   locale,
@@ -85,7 +87,9 @@ export function CostPerKmChart({
 }) {
   const config = {
     costPerKm: { label: labels.total, theme: BLUE },
-    fuelPerKm: { label: labels.fuel, theme: BLUE },
+    // Fuel in a lighter step of the line's blue, so the tooltip keeps the
+    // three apart; maintenance in orange, as in the money card.
+    fuelPerKm: { label: labels.fuel, theme: BLUE_LIGHT },
     maintPerKm: { label: labels.maintenance, theme: ORANGE },
   } satisfies ChartConfig;
   const money = (v: number) =>
@@ -108,8 +112,8 @@ export function CostPerKmChart({
           activeDot={{ r: 5 }}
           connectNulls
         />
-        <Line dataKey="fuelPerKm" stroke="none" dot={false} activeDot={false} legendType="none" />
-        <Line dataKey="maintPerKm" stroke="none" dot={false} activeDot={false} legendType="none" />
+        <Line dataKey="fuelPerKm" stroke="var(--color-fuelPerKm)" strokeOpacity={0} dot={false} activeDot={false} legendType="none" />
+        <Line dataKey="maintPerKm" stroke="var(--color-maintPerKm)" strokeOpacity={0} dot={false} activeDot={false} legendType="none" />
       </LineChart>
     </ChartContainer>
   );
