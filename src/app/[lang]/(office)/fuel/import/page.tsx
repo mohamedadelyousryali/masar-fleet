@@ -23,7 +23,7 @@ export default async function ImportFuelPage() {
         <ChevronLeft className="size-4 rtl:rotate-180" />
         {t.fuel.tabs.fills}
       </Link>
-      <PageHeader title={ti.title} description={ti.subtitle}>
+      <PageHeader title={ti.title}>
         <FuelTemplateLink today={riyadhDayKey(now)} label={ti.template} />
       </PageHeader>
       <FuelImportWizard ctx={ctx} locale={locale} t={ti} />

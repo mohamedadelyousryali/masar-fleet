@@ -33,7 +33,7 @@ export default async function NewShipmentPage() {
         <ChevronLeft className="size-4 rtl:rotate-180" />
         {ts.detail.back}
       </Link>
-      <PageHeader title={ts.form.title} description={ts.form.subtitle} />
+      <PageHeader title={ts.form.title} />
       <Card className="max-w-3xl">
         <CardContent>
           <ShipmentForm

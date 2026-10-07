@@ -15,8 +15,8 @@ import { listDrivers } from "@/db/queries/fleet";
 import { driverScorecards } from "@/db/queries/scoring";
 import { mainReason } from "@/domain/drivers/score";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
-import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
-import { formatNumber, requestNow } from "@/lib/format";
+import { getDictionary, getLocale } from "@/i18n/dictionary";
+import { requestNow } from "@/lib/format";
 import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { ListShell } from "@/components/fleet/list-shell";
@@ -64,7 +64,7 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
 
   return (
     <>
-      <PageHeader title={td.title} description={`${fill(td.count, { count: formatNumber(list.length, locale) })} · ${ts.sortHint}`} />
+      <PageHeader title={td.title} />
       {!gate.canAct && <ViewOnlyNote />}
       <ListShell
         {...listText(t, locale, p, tm.searchHint)}

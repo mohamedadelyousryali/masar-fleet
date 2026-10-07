@@ -52,7 +52,7 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
         <ChevronLeft className="size-4 rtl:rotate-180" />
         {tp.back}
       </Link>
-      <PageHeader title={tp.scheduleTitle} description={tp.scheduleDesc} />
+      <PageHeader title={tp.scheduleTitle} />
       {!gate.canAct && <ViewOnlyNote />}
 
       {/* Plain GET form: works without JavaScript, and the URL is shareable. */}

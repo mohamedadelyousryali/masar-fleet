@@ -82,7 +82,7 @@ export default async function ReportBuilderPage({ searchParams }: PageProps<"/[l
         <ArrowLeft className="size-4 rtl:-scale-x-100" />
         {rb.builder.back}
       </Link>
-      <PageHeader title={saved ? saved.name : rb.builder.title} description={saved ? fill(rb.builder.owner, { name: locale === "ar" ? saved.ownerAr : saved.ownerEn }) : rb.builder.subtitle}>
+      <PageHeader title={saved ? saved.name : rb.builder.title}>
         <div className="flex flex-wrap gap-2 print:hidden">
           <SaveReport saved={saved ? { id: saved.id, name: saved.name, mine: saved.userId === gate.user.id } : null} rb={rb} />
           <DownloadMenu

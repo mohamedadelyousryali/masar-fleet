@@ -11,7 +11,7 @@ export default async function MessagesPage() {
   const [t, locale, threads] = await Promise.all([getDictionary(), getLocale(), listThreads()]);
   return (
     <>
-      <PageHeader title={t.messages.title} description={t.messages.subtitle} />
+      <PageHeader title={t.messages.title} />
       <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
         <ThreadList threads={threads} locale={locale} t={t} />
         <div className="hidden place-items-center rounded-xl border border-dashed text-sm text-muted-foreground lg:grid">

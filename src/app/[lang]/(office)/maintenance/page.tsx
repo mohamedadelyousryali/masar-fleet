@@ -67,7 +67,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
 
   return (
     <>
-      <PageHeader title={tm.title} description={tm.subtitle}>
+      <PageHeader title={tm.title}>
         {gate.canAct && (
           <Link href={`/${locale}/maintenance/new`} className={buttonVariants({ size: "sm" })} data-testid="new-wo">
             <Plus className="size-4" />
