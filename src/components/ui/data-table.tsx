@@ -41,6 +41,7 @@ export function DataTable({
   size,
   empty,
   labels,
+  classNames,
   children,
 }: {
   filters: DataTableFilter[];
@@ -51,6 +52,8 @@ export function DataTable({
   size: number;
   empty: boolean;
   labels: Labels;
+  // Optional per-page tweaks; the defaults above stay the shared look.
+  classNames?: { toolbar?: string; box?: string; footer?: string };
   children: React.ReactNode;
 }) {
   const router = useRouter();
@@ -103,7 +106,7 @@ export function DataTable({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      <div className={cn("mb-3 flex flex-wrap items-center gap-2", classNames?.toolbar)}>
         <label className="relative min-w-0 flex-1 basis-56 sm:max-w-xs">
           <span className="sr-only">{labels.search}</span>
           <Search className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -168,6 +171,7 @@ export function DataTable({
           "relative min-h-0 flex-1 overflow-auto rounded-xl border bg-card transition-opacity",
           "[&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-muted [&_thead]:shadow-[inset_0_-1px_0_var(--border)]",
           pending && "opacity-60",
+          classNames?.box,
         )}
       >
         {pending && (
@@ -182,7 +186,7 @@ export function DataTable({
         )}
       </div>
 
-      <nav className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+      <nav className={cn("mt-3 flex flex-wrap items-center gap-2 text-sm", classNames?.footer)}>
         <label className="flex items-center gap-2 text-muted-foreground">
           {labels.rows}
           <select

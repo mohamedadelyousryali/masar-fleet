@@ -7,14 +7,24 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DataTable, type DataTableFilter } from "@/components/ui/data-table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { StatusBadge } from "@/components/fleet/status-badge";
 import { totalWork } from "@/domain/users/rules";
 import type { Role } from "@/db/schema";
 import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import { bulkUsersAction, resendInviteAction, updateUserAction } from "@/server/user-actions";
-import { InviteSheet, STATUS_TONE, UserSheet, statusLabel, type HistoryLine, type UserRow, type UsersCtx } from "./user-sheets";
+import { InviteSheet, UserSheet, statusLabel, type HistoryLine, type UserRow, type UsersCtx } from "./user-sheets";
+
+// Calmer look, piloted on this page only: quiet toolbar controls, no header
+// band, faint row lines, more room between groups.
+const AIRY = {
+  toolbar: "mb-4 gap-3 [&_input]:border-transparent [&_input]:bg-muted/60 [&_select]:border-transparent [&_select]:bg-muted/60",
+  box: "border-border/60 [&_thead]:bg-card",
+  footer: "mt-4",
+};
+
+// Status as a colored dot and plain text; color stays for meaning only.
+const DOT = { active: "bg-status-ok", invited: "bg-status-info", inactive: "bg-muted-foreground/40", expired: "bg-status-warn" } as const;
 
 type TableProps = Omit<React.ComponentProps<typeof DataTable>, "children" | "actions" | "filters"> & { filters: DataTableFilter[] };
 
@@ -179,13 +189,14 @@ export function UsersView({
   };
 
   const box = "size-4 cursor-pointer accent-primary align-middle transition-opacity";
-  const th = "[&>th]:px-3 [&>th]:py-2 [&>th]:text-start [&>th]:font-medium [&>th]:whitespace-nowrap";
-  const td = "[&>td]:px-3 [&>td]:py-2.5";
+  const th = "[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap";
+  const td = "[&>td]:px-4 [&>td]:py-3";
 
   return (
     <>
       <DataTable
         {...table}
+        classNames={AIRY}
         actions={
           <Button size="sm" onClick={() => setInviteNew(true)}>
             <Plus className="size-4" />
@@ -209,15 +220,15 @@ export function UsersView({
                 />
               </th>
               <th>{t.user}</th>
-              <th>{t.role}</th>
-              <th>{t.status}</th>
-              <th>{t.latest}</th>
-              <th className="w-0">
+              <th className="w-px">{t.role}</th>
+              <th className="w-px">{t.status}</th>
+              <th className="w-px">{t.latest}</th>
+              <th className="w-px">
                 <span className="sr-only">{t.manage}</span>
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody className="divide-y divide-border/50">
             {rows.map((r, i) => {
               const k = keyOf(r);
               const on = selected.has(k);
@@ -254,16 +265,19 @@ export function UsersView({
                   </td>
                   <td className="min-w-0">
                     <span className="font-medium">{r.name}</span>
-                    {r.self && <span className="ms-1.5 text-xs text-muted-foreground">({t.you})</span>}
-                    <span className="block text-xs text-muted-foreground">
+                    {r.self && <span className="ms-1.5 text-[13px] text-foreground/60">({t.you})</span>}
+                    <span className="mt-0.5 block text-[13px] text-foreground/60">
                       <bdi dir="ltr">{r.email ?? "—"}</bdi>
                     </span>
                   </td>
                   <td className="whitespace-nowrap">{ctx.roleLabels[r.role]}</td>
                   <td className="whitespace-nowrap">
-                    <StatusBadge tone={STATUS_TONE[r.status]}>{statusLabel(t, r.status)}</StatusBadge>
+                    <span className={cn("inline-flex items-center gap-2", r.status === "inactive" && "text-foreground/60")}>
+                      <span className={cn("size-2 rounded-full", DOT[r.status])} aria-hidden />
+                      {statusLabel(t, r.status)}
+                    </span>
                   </td>
-                  <td className="whitespace-nowrap text-muted-foreground">
+                  <td className="whitespace-nowrap text-foreground/60">
                     {r.exact ? (
                       <Tooltip>
                         <TooltipTrigger render={<span className="cursor-default" />}>{r.ago}</TooltipTrigger>

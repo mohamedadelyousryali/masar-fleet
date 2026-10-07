@@ -128,8 +128,11 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/use
   return (
     // The page never scrolls: the table takes the height left and scrolls inside.
     <div className="flex h-full min-h-0 flex-col">
-      <PageHeader title={tu.title} description={tu.subtitle} />
-      <nav className="mb-3 flex gap-1 border-b text-sm" aria-label={tu.title}>
+      {/* Spacing steps on this page: 32 between sections, 16 within, 8 between small parts. */}
+      <div className="pb-2">
+        <PageHeader title={tu.title} description={tu.subtitle} />
+      </div>
+      <nav className="mb-6 flex gap-2 border-b border-border/60 text-sm" aria-label={tu.title}>
         {(["users", "roles"] as const).map((k) => (
           <Link
             key={k}
@@ -186,23 +189,23 @@ function RolesMatrix({ t, people, n }: { t: Dict; people: (r: s.Role) => number;
   const tr = t.users.roles;
   return (
     <div className="min-h-0 flex-1 overflow-auto">
-      <p className="mb-3 text-sm text-muted-foreground">{tr.intro}</p>
-      <div className="overflow-auto rounded-xl border bg-card">
+      <p className="mb-4 text-sm text-foreground/60">{tr.intro}</p>
+      <div className="overflow-auto rounded-xl border border-border/60 bg-card">
         <table className="w-full text-sm">
-          <thead className="bg-muted text-muted-foreground">
-            <tr className="[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:font-medium">
+          <thead className="border-b border-border/60 text-foreground/60">
+            <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium">
               <th>{tr.module}</th>
               {ROLES.map((r) => (
                 <th key={r} className="whitespace-nowrap">
                   <span className="block text-foreground">{t.roles[r]}</span>
-                  <span className="block text-xs font-normal">{fill(tr.people, { n: n(people(r)) })}</span>
+                  <span className="mt-0.5 block font-normal">{fill(tr.people, { n: n(people(r)) })}</span>
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody className="divide-y divide-border/50">
             {MODULES.map((m) => (
-              <tr key={m} className="[&>td]:px-4 [&>td]:py-2.5">
+              <tr key={m} className="[&>td]:px-4 [&>td]:py-3">
                 <td className="font-medium whitespace-nowrap">{t.nav[m]}</td>
                 {ROLES.map((r) => {
                   const access = PERMISSIONS[r][m];
@@ -234,7 +237,7 @@ function RolesMatrix({ t, people, n }: { t: Dict; people: (r: s.Role) => number;
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">* {tr.scope}</p>
+      <p className="mt-4 text-[13px] text-foreground/60">* {tr.scope}</p>
     </div>
   );
 }
