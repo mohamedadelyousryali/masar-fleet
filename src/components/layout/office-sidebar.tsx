@@ -44,6 +44,8 @@ type NavItem = { key: Module; href: string; icon: LucideIcon };
 // One fixed order for everyone (MODULES in lib/auth/permissions.ts): a role
 // only hides the items it can't open, never reorders them. Arabic mirrors it
 // (sidebar on the right, RTL page).
+// No prefetch: rendering every module up front used up the database pool
+// (15 connections) and turned real clicks into 500s; each page has a skeleton.
 const NAV: { group: NavKey; items: NavItem[] }[] = [
   {
     group: "monitor",
@@ -134,7 +136,7 @@ export function OfficeSidebar({
               <SidebarMenuButton
                 isActive={isAt(home) && !modules.includes(home as Module)}
                 tooltip={labels.home}
-                render={<Link href={`/${locale}/${home}`} />}
+                render={<Link href={`/${locale}/${home}`} prefetch={false} />}
               >
                 <House />
                 <span>{labels.home}</span>
@@ -154,7 +156,7 @@ export function OfficeSidebar({
                     <SidebarMenuButton
                       isActive={isAt(href)}
                       tooltip={labels[key]}
-                      render={<Link href={full} />}
+                      render={<Link href={full} prefetch={false} />}
                     >
                       <Icon />
                       <span>{labels[key]}</span>
