@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MoreHorizontal, Pencil, Plus, RotateCcw, Send, UserX, XCircle } from "lucide-react";
+import { HeaderActions } from "@/components/layout/header-actions";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -139,15 +140,13 @@ export function UsersView({
 
   return (
     <>
-      <DataTable
-        {...table}
-        actions={
-          <Button size="sm" onClick={() => setInviteNew(true)}>
-            <Plus className="size-4" />
-            {t.inviteUser}
-          </Button>
-        }
-      >
+      <HeaderActions>
+        <Button size="sm" onClick={() => setInviteNew(true)}>
+          <Plus className="size-4" />
+          {t.inviteUser}
+        </Button>
+      </HeaderActions>
+      <DataTable {...table}>
         <table className="w-full min-w-[56rem] table-fixed text-sm">
           <thead className="text-muted-foreground">
             <tr className={th}>
