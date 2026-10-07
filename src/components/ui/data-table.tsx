@@ -103,7 +103,7 @@ export function DataTable({
   }, [q, urlQ]);
 
   const active = !!params.get("q") || filters.some((f) => params.get(f.key));
-  const select = "h-9 rounded-lg border bg-muted/60 px-2 text-sm";
+  const select = "h-9 rounded-lg border bg-card px-2 text-sm shadow-xs dark:bg-muted/60 dark:shadow-none";
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -116,7 +116,7 @@ export function DataTable({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={labels.search}
-            className="h-9 w-full rounded-lg border border-transparent bg-muted/60 ps-8 pe-3 text-sm"
+            className="h-9 w-full rounded-lg border border-transparent bg-card ps-8 pe-3 text-sm shadow-xs dark:bg-muted/60 dark:shadow-none"
           />
         </label>
         {filters.map((f) => (

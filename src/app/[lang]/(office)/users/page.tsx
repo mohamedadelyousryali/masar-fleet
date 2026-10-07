@@ -157,7 +157,7 @@ function RolesMatrix({ t }: { t: Dict }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <p className="mb-4 text-sm text-foreground/60">{tr.intro}</p>
-      <div className="min-h-0 flex-1 overflow-auto rounded-xl border border-border/60 bg-card">
+      <div className="min-h-0 shrink overflow-auto rounded-xl border border-transparent bg-card shadow-xs dark:border-border/60 dark:shadow-none">
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-10 bg-muted text-foreground/60 shadow-[inset_0_-1px_0_var(--border)]">
             <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-center [&>th]:text-[13px] [&>th]:font-medium">
