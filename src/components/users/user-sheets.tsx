@@ -89,6 +89,27 @@ function RolePicker({ value, onChange, ctx, disabled }: { value: Role; onChange:
   );
 }
 
+// One name, typed once as first + last, shown the same in Arabic and English.
+const splitName = (full: string) => {
+  const [first = "", ...rest] = full.trim().split(/\s+/);
+  return { first, last: rest.join(" ") };
+};
+const joinName = (first: string, last: string) => `${first} ${last}`.trim().replace(/\s+/g, " ");
+
+function NameFields({ first, last, onChange, ctx, disabled, error }: { first: string; last: string; onChange: (k: "first" | "last", v: string) => void; ctx: UsersCtx; disabled?: boolean; error?: string | null }) {
+  const ts = ctx.t.sheet;
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <Field label={ts.firstName} error={error}>
+        <input value={first} disabled={disabled} onChange={(e) => onChange("first", e.target.value)} aria-invalid={!!error} autoComplete="off" className={inputClass} />
+      </Field>
+      <Field label={ts.lastName}>
+        <input value={last} disabled={disabled} onChange={(e) => onChange("last", e.target.value)} autoComplete="off" className={inputClass} />
+      </Field>
+    </div>
+  );
+}
+
 function BranchField({ value, onChange, ctx, disabled }: { value: string; onChange: (v: string) => void; ctx: UsersCtx; disabled?: boolean }) {
   // One branch: nothing to choose.
   if (ctx.branches.length < 2) return null;
@@ -210,7 +231,7 @@ function UserSheetBody({ row, ctx, onClose }: { row: UserRow; ctx: UsersCtx; onC
   const ti = t.invite;
   const router = useRouter();
   const active = row.status === "active";
-  const [v, setV] = useState({ nameAr: row.nameAr, nameEn: row.nameEn, email: row.email ?? "", role: row.role, branchId: row.branchId ?? "" });
+  const [v, setV] = useState({ ...splitName(row.name), email: row.email ?? "", role: row.role, branchId: row.branchId ?? "" });
   const [handOverTo, setHandOverTo] = useState("");
   const [askHandOver, setAskHandOver] = useState(false);
   const [error, setError] = useState<{ code: string; email?: string } | null>(null);
@@ -221,9 +242,10 @@ function UserSheetBody({ row, ctx, onClose }: { row: UserRow; ctx: UsersCtx; onC
   const picked = handOverTo || candidates[0]?.id || "";
   const lastAdminRole = removesLastAdmin({ role: row.role, active }, { role: v.role, active }, ctx.activeAdmins);
   const email = v.email.trim().toLowerCase();
+  const name = joinName(v.first, v.last);
+  const renamed = name !== joinName(splitName(row.name).first, splitName(row.name).last);
   const dirty =
-    v.nameAr.trim() !== row.nameAr ||
-    v.nameEn.trim() !== row.nameEn ||
+    renamed ||
     email !== (row.email ?? "") ||
     v.role !== row.role ||
     (v.branchId || null) !== row.branchId;
@@ -238,8 +260,8 @@ function UserSheetBody({ row, ctx, onClose }: { row: UserRow; ctx: UsersCtx; onC
         role: v.role,
         branchId: v.branchId || null,
         active: true,
-        nameAr: v.nameAr,
-        nameEn: v.nameEn,
+        // Renamed: the same name in both languages. Untouched: leave both as they are.
+        ...(renamed ? { nameAr: name, nameEn: name } : {}),
         email: v.email,
         handOverTo: kinds.length ? picked : null,
       });
@@ -247,7 +269,8 @@ function UserSheetBody({ row, ctx, onClose }: { row: UserRow; ctx: UsersCtx; onC
         setAskHandOver(false);
         if (r.code === "noChange") return onClose();
         if (r.code === "email" || r.code === "alreadyUser" || r.code === "pending") return setError({ code: r.code, email: "email" in r ? r.email : undefined });
-        return toast.error({ name: ts.nameMissing, self: td.self, lastAdmin: td.lastAdmin, handover: td.handoverMissing }[r.code]);
+        if (r.code === "name") return setError({ code: "name" });
+        return toast.error({ self: td.self, lastAdmin: td.lastAdmin, handover: td.handoverMissing }[r.code]);
       }
       toast.success(ts.saved);
       router.refresh();
@@ -275,14 +298,17 @@ function UserSheetBody({ row, ctx, onClose }: { row: UserRow; ctx: UsersCtx; onC
 
       <div className="flex-1 space-y-5 overflow-y-auto p-4">
         {!active && <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">{ts.inactiveNote}</p>}
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label={ts.nameAr}>
-            <input dir="rtl" value={v.nameAr} disabled={!active} onChange={(e) => setV((x) => ({ ...x, nameAr: e.target.value }))} className={inputClass} />
-          </Field>
-          <Field label={ts.nameEn}>
-            <input dir="ltr" value={v.nameEn} disabled={!active} onChange={(e) => setV((x) => ({ ...x, nameEn: e.target.value }))} className={inputClass} />
-          </Field>
-        </div>
+        <NameFields
+          first={v.first}
+          last={v.last}
+          disabled={!active}
+          ctx={ctx}
+          error={error?.code === "name" ? ts.nameMissing : null}
+          onChange={(k, val) => {
+            setError(null);
+            setV((x) => ({ ...x, [k]: val }));
+          }}
+        />
         <Field label={t.email} error={emailError}>
           <input
             type="email"
@@ -354,7 +380,7 @@ function InviteSheetBody({ row, ctx, onClose }: { row: UserRow | null; ctx: User
   const ts = t.sheet;
   const router = useRouter();
   const [v, setV] = useState({
-    name: row?.name ?? "",
+    ...splitName(row?.name ?? ""),
     email: row?.email ?? "",
     role: row?.role ?? ctx.roles.at(-1) ?? ("dispatcher" as Role),
     branchId: row?.branchId ?? "",
@@ -363,7 +389,7 @@ function InviteSheetBody({ row, ctx, onClose }: { row: UserRow | null; ctx: User
   const { pending, run } = useAction();
   const errText = (code: string) =>
     error?.code === code ? fill(ti.errors[code as keyof typeof ti.errors] ?? ti.errors.failed, { email: error.email ?? "" }) : null;
-  const set = (k: "name" | "email" | "branchId") => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const set = (k: "email" | "branchId") => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setError(null);
     setV((x) => ({ ...x, [k]: e.target.value }));
   };
@@ -375,7 +401,7 @@ function InviteSheetBody({ row, ctx, onClose }: { row: UserRow | null; ctx: User
   };
 
   const submit = () => {
-    const input = { name: v.name, email: v.email, role: v.role, branchId: v.branchId || null, locale };
+    const input = { name: joinName(v.first, v.last), email: v.email, role: v.role, branchId: v.branchId || null, locale };
     if (!row)
       return run(async () => {
         const r = await inviteUserAction(input);
@@ -410,9 +436,16 @@ function InviteSheetBody({ row, ctx, onClose }: { row: UserRow | null; ctx: User
       </SheetHeader>
 
       <div className="flex-1 space-y-5 overflow-y-auto p-4">
-        <Field label={ti.name} error={errText("name")}>
-          <input value={v.name} onChange={set("name")} aria-invalid={error?.code === "name"} autoComplete="off" autoFocus={!row} className={inputClass} />
-        </Field>
+        <NameFields
+          first={v.first}
+          last={v.last}
+          ctx={ctx}
+          error={errText("name")}
+          onChange={(k, val) => {
+            setError(null);
+            setV((x) => ({ ...x, [k]: val }));
+          }}
+        />
         <Field label={ti.email} hint={row ? ts.emailResends : undefined} error={errText("email") ?? errText("alreadyUser") ?? errText("pending")}>
           <input
             type="email"
