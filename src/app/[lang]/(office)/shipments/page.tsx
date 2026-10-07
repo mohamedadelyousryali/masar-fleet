@@ -208,31 +208,32 @@ export default async function ShipmentsPage({
           </Link>
         ))}
       </div>
-      {mayAct && (
-        <>
-          <Link
-            href={`/${locale}/shipments/import`}
-            className={cn(buttonVariants({ size: "sm", variant: "outline" }))}
-          >
-            <Upload className="size-4" />
-            {ts.import.button}
-          </Link>
-          <Link
-            href={`/${locale}/shipments/new`}
-            className={buttonVariants({ size: "sm" })}
-          >
-            <Plus className="size-4" />
-            {ts.new}
-          </Link>
-        </>
-      )}
     </>
   );
 
   return (
     // The page never scrolls: the table takes the height left and scrolls inside.
     <div className="flex h-full min-h-0 flex-col">
-      <PageHeader title={ts.title} description={ts.subtitle} />
+      <PageHeader title={ts.title} description={ts.subtitle}>
+        {mayAct && (
+          <>
+            <Link
+              href={`/${locale}/shipments/import`}
+              className={cn(buttonVariants({ size: "sm", variant: "outline" }))}
+            >
+              <Upload className="size-4" />
+              {ts.import.button}
+            </Link>
+            <Link
+              href={`/${locale}/shipments/new`}
+              className={buttonVariants({ size: "sm" })}
+            >
+              <Plus className="size-4" />
+              {ts.new}
+            </Link>
+          </>
+        )}
+      </PageHeader>
 
       {mayAct && pending.length > 0 && (
         <PendingImportNotice

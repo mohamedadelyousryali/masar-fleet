@@ -1,13 +1,11 @@
 import { OfficeSidebar } from "@/components/layout/office-sidebar";
-import { HEADER_ACTIONS_ID } from "@/components/layout/header-actions";
-import { HeaderTitle } from "@/components/layout/header-title";
+import { HEADER_ACTIONS_ID, HEADER_TITLE_ID } from "@/components/layout/header-actions";
 import { LivePulse } from "@/components/layout/live-pulse";
 import { SidebarAutoCollapse } from "@/components/layout/sidebar-auto-collapse";
 import { AppToaster } from "@/components/layout/app-toaster";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { sidebarCounts } from "@/db/queries/ops";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
-import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentUser, sessionWasDeactivated } from "@/lib/session";
@@ -61,6 +59,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
         locale={locale}
         labels={t.nav}
         menuLabels={t.nameMenu}
+        demoLabels={t.demo}
         theme={isTheme(theme) ? theme : "light"}
         appName={t.app.name}
         userName={locale === "ar" ? user.nameAr : user.nameEn}
@@ -74,7 +73,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
       <SidebarInset className="h-svh min-w-0 overflow-hidden bg-canvas">
         <header data-print="hide" className="flex h-12 items-center gap-2 border-b px-4">
           <SidebarTrigger className="-ms-1" />
-          <HeaderTitle titles={{ users: t.users.title, reports: getInsightsDictionary(locale).reports.title }} />
+          <div id={HEADER_TITLE_ID} className="flex min-w-0 items-baseline gap-2" />
           <span className="ms-auto" />
           {/* Page actions portal in here; the divider sets them apart from the global bell. */}
           <div id={HEADER_ACTIONS_ID} className="me-1 flex items-center gap-2 border-e pe-3 empty:hidden" />
