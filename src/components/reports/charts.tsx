@@ -29,6 +29,7 @@ export type WeekPoint = {
 // colors stay reserved for status, so "down" is orange, not red.
 const BLUE = { light: "#2a78d6", dark: "#3987e5" };
 const ORANGE = { light: "#eb6834", dark: "#d95926" };
+const INK = { light: "#2b2a27", dark: "#e8e6e1" };
 const GRAY = { light: "#b9b8b3", dark: "#5c5b57" };
 
 const intl = (l: Locale) => (l === "ar" ? "ar-SA" : "en-SA");
@@ -46,6 +47,9 @@ function axes(locale: Locale, tick: (v: number) => string, domain?: [number, num
         tickLine={false}
         axisLine={false}
         width={48}
+        // In an RTL page SVG text anchors flip, so the labels would run back
+        // over the plot; lay them out left-to-right from the axis line.
+        tick={rtl ? { direction: "ltr" } : true}
         tickFormatter={tick}
         domain={domain}
       />
@@ -67,23 +71,46 @@ function Tooltip({ fmt }: { fmt: (v: number, key: string) => string }) {
   );
 }
 
-export function CostPerKmChart({ data, locale, labels }: { data: WeekPoint[]; locale: Locale; labels: { fuel: string; maintenance: string } }) {
+// One line: the total a km cost each week, which is the trend to read. The
+// fuel / maintenance split shows in the tooltip only (the money card beside
+// the chart already shows it for the period), drawn as invisible series.
+export function CostPerKmChart({
+  data,
+  locale,
+  labels,
+}: {
+  data: WeekPoint[];
+  locale: Locale;
+  labels: { total: string; fuel: string; maintenance: string };
+}) {
   const config = {
+    costPerKm: { label: labels.total, theme: INK },
     fuelPerKm: { label: labels.fuel, theme: BLUE },
     maintPerKm: { label: labels.maintenance, theme: ORANGE },
   } satisfies ChartConfig;
   const money = (v: number) =>
     new Intl.NumberFormat(intl(locale), { style: "currency", currency: "SAR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+  const rows = data.map((d) => ({
+    ...d,
+    costPerKm: d.fuelPerKm === null && d.maintPerKm === null ? null : (d.fuelPerKm ?? 0) + (d.maintPerKm ?? 0),
+  }));
   return (
     <ChartContainer config={config} className="aspect-auto h-64 w-full">
-      <BarChart data={data} accessibilityLayer>
+      <LineChart data={rows} accessibilityLayer margin={{ top: 8, left: 4, right: 4 }}>
         {axes(locale, (v) => new Intl.NumberFormat(intl(locale), { maximumFractionDigits: 2 }).format(v))}
         <Tooltip fmt={(v) => money(v)} />
-        <ChartLegend content={<ChartLegendContent />} />
-        {/* 2px surface gap between stacked segments; rounded end on the top segment only */}
-        <Bar dataKey="fuelPerKm" stackId="cost" fill="var(--color-fuelPerKm)" stroke="var(--card)" strokeWidth={2} maxBarSize={36} />
-        <Bar dataKey="maintPerKm" stackId="cost" fill="var(--color-maintPerKm)" stroke="var(--card)" strokeWidth={2} radius={[4, 4, 0, 0]} maxBarSize={36} />
-      </BarChart>
+        <Line
+          dataKey="costPerKm"
+          type="monotone"
+          stroke="var(--color-costPerKm)"
+          strokeWidth={2}
+          dot={{ r: 3, fill: "var(--color-costPerKm)", stroke: "var(--card)", strokeWidth: 2 }}
+          activeDot={{ r: 5 }}
+          connectNulls
+        />
+        <Line dataKey="fuelPerKm" stroke="none" dot={false} activeDot={false} legendType="none" />
+        <Line dataKey="maintPerKm" stroke="none" dot={false} activeDot={false} legendType="none" />
+      </LineChart>
     </ChartContainer>
   );
 }
