@@ -143,32 +143,44 @@ export async function fleetTab(ctx: {
       </div>
     ) : (
       <>
-        {/* Top row: the four headline numbers (2×2) beside where the money went.
-            Below: the two weekly trends side by side. */}
-        <div className="grid gap-6 xl:grid-cols-2">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Kpi
-              label={tr.costPerKm} info={info(tr.how.costPerKm)}
-              value={sum.costPerKm === null ? "—" : fill(tr.perKm, { amount: formatSar(sum.costPerKm, locale, 2) })}
-              change={report.trend.costPerKm.changePct}
-              goodWhenDown
-              locale={locale}
-              labels={tr}
-            />
-            <Kpi label={tr.totalSpend} info={info(tr.how.maintenance)} value={formatSar(sum.totalSar, locale)} locale={locale} labels={tr} />
-            <Kpi
-              label={tr.utilization} info={info(tr.how.utilization)}
-              value={sum.utilizationPct === null ? "—" : formatPct(sum.utilizationPct, locale)}
-              locale={locale}
-              labels={tr}
-            />
-            <Kpi
-              label={tr.downtime} info={info(tr.how.downtime)}
-              value={fill(tr.hours, { n: n(Math.round(sum.downtimeH)) })}
-              locale={locale}
-              labels={tr}
-            />
-          </div>
+        {/* The four headline numbers in one row, like the other tabs. Then the
+            cost-per-km trend beside where the money went, utilization full
+            width, and the vehicles table. */}
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Kpi
+            label={tr.costPerKm} info={info(tr.how.costPerKm)}
+            value={sum.costPerKm === null ? "—" : fill(tr.perKm, { amount: formatSar(sum.costPerKm, locale, 2) })}
+            change={report.trend.costPerKm.changePct}
+            goodWhenDown
+            locale={locale}
+            labels={tr}
+          />
+          <Kpi label={tr.totalSpend} info={info(tr.how.maintenance)} value={formatSar(sum.totalSar, locale)} locale={locale} labels={tr} />
+          <Kpi
+            label={tr.utilization} info={info(tr.how.utilization)}
+            value={sum.utilizationPct === null ? "—" : formatPct(sum.utilizationPct, locale)}
+            locale={locale}
+            labels={tr}
+          />
+          <Kpi
+            label={tr.downtime} info={info(tr.how.downtime)}
+            value={fill(tr.hours, { n: n(Math.round(sum.downtimeH)) })}
+            locale={locale}
+            labels={tr}
+          />
+        </div>
+
+        <div className="mt-8 grid gap-6 xl:grid-cols-3">
+          <Card className="break-inside-avoid xl:col-span-2">
+            <CardHeader>
+              <CardTitle>
+                <TitleWithInfo title={tr.costChart} info={tr.how.costPerKm} label={tr.howTitle} />
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CostPerKmChart data={weeks} locale={locale} labels={{ total: tr.costPerKm, fuel: tr.fuel, maintenance: tr.maintenance }} />
+            </CardContent>
+          </Card>
 
           <Card className="break-inside-avoid">
             <CardHeader>
@@ -202,17 +214,7 @@ export async function fleetTab(ctx: {
           </Card>
         </div>
 
-        <div className="mt-6 grid gap-6 xl:grid-cols-2">
-          <Card className="break-inside-avoid">
-            <CardHeader>
-              <CardTitle>
-                <TitleWithInfo title={tr.costChart} info={tr.how.costPerKm} label={tr.howTitle} />
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <CostPerKmChart data={weeks} locale={locale} labels={{ total: tr.costPerKm, fuel: tr.fuel, maintenance: tr.maintenance }} />
-            </CardContent>
-          </Card>
+        <div className="mt-8">
           <Card className="break-inside-avoid">
             <CardHeader>
               <CardTitle>
@@ -227,7 +229,7 @@ export async function fleetTab(ctx: {
 
         {/* Every vehicle: the shared list table (search, type, 10/20/30 rows),
             scrolling inside its own box. */}
-        <section className="mt-6 flex flex-col">
+        <section className="mt-8 flex flex-col">
           <h2 className="mb-3 font-semibold">
             <TitleWithInfo title={tr.vehiclesTitle} info={tr.vehiclesDesc} label={tr.howTitle} />
           </h2>
