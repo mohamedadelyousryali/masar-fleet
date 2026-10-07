@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Eye, Pencil } from "lucide-react";
+import { Check } from "lucide-react";
 import { NoAccess } from "@/components/fleet/no-access";
 import { UsersView } from "@/components/users/users-view";
 import type { HistoryLine, Status, UserRow } from "@/components/users/user-sheets";
@@ -173,7 +173,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/use
           }}
         />
       ) : (
-        <RolesMatrix t={t} people={(r) => users.filter((u) => u.role === r && u.active).length} n={n} />
+        <RolesMatrix t={t} />
       )}
     </div>
   );
@@ -182,7 +182,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/use
 type Dict = Awaited<ReturnType<typeof getDictionary>>;
 
 // Roles as columns, modules as rows (sidebar order). One value per cell.
-function RolesMatrix({ t, people, n }: { t: Dict; people: (r: s.Role) => number; n: (x: number) => string }) {
+function RolesMatrix({ t }: { t: Dict }) {
   const tr = t.users.roles;
   return (
     <div className="min-h-0 flex-1 overflow-auto">
@@ -193,9 +193,8 @@ function RolesMatrix({ t, people, n }: { t: Dict; people: (r: s.Role) => number;
             <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium">
               <th>{tr.module}</th>
               {ROLES.map((r) => (
-                <th key={r} className="whitespace-nowrap">
-                  <span className="block text-foreground">{t.roles[r]}</span>
-                  <span className="mt-0.5 block font-normal">{fill(tr.people, { n: n(people(r)) })}</span>
+                <th key={r} className="whitespace-nowrap text-foreground">
+                  {t.roles[r]}
                 </th>
               ))}
             </tr>
@@ -210,16 +209,13 @@ function RolesMatrix({ t, people, n }: { t: Dict; people: (r: s.Role) => number;
                   return (
                     <td key={r} className="whitespace-nowrap">
                       {access === "act" ? (
-                        <span className="inline-flex items-center gap-1.5 font-medium text-primary">
-                          <Pencil className="size-3.5" />
-                          {tr.act}
+                        <span className="inline-flex items-center gap-0.5 text-status-ok">
+                          <Check className="size-4" strokeWidth={2.5} aria-hidden />
+                          <span className="sr-only">{tr.act}</span>
                           {scoped && <span aria-hidden>*</span>}
                         </span>
                       ) : access === "view" ? (
-                        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                          <Eye className="size-3.5" />
-                          {tr.view}
-                        </span>
+                        <span className="text-foreground/60">{tr.view}</span>
                       ) : (
                         <span className="text-muted-foreground/60">
                           <span aria-hidden>—</span>
