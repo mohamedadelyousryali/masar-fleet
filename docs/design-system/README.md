@@ -17,4 +17,4 @@ Brand rationale, contrast, do/don'ts: [../ux/identity.md](../ux/identity.md).
 - **Three tiers:** Primitives (raw) → semantic collections → components. Layers bind to semantic variables only.
 - **Naming:** Figma `group/name` ↔ code `--group-name`. Every semantic variable has WEB code syntax `var(--…)`.
 - **Change order:** edit this folder → `globals.css` → Figma (when editable). Never change one without the others.
-- **Figma sync pending:** `scratchpad/figma/vars.js` creates/updates the color variables in one run once edit access exists. `color/teal/*` is superseded by `color/brand/*`.
+- **Figma sync pending:** [`figma-sync-colors.js`](figma-sync-colors.js) (Figma plugin API, run via use_figma) creates/updates the color variables in one run once edit access exists. `color/teal/*` is superseded by `color/brand/*`.
