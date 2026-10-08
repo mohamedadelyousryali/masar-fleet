@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PAGE_SIZES } from "@/domain/list/query";
+import type { Locale } from "@/i18n/config";
+import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 // `emptyLabel` names the no-choice option when it isn't "all" (e.g. a day filter defaulting to today).
@@ -29,7 +31,7 @@ type Labels = {
 //   toolbar   search · filters · clear ······ actions (view switch, buttons)
 //   table     as tall as its rows, up to the space left; then only the rows
 //             scroll and the header stays
-//   footer    rows per page (10/20/30) ······ "1–20 of 114" · ‹ 1 2 3 ›
+//   footer    "1–20 of 114" ······ rows per page [20] | ‹ 1 2 3 ›
 // Its parent must give it a height (a flex column with h-full). Everything
 // lives in the URL (?q=&<filter>=&page=&size=). While the next page loads,
 // the current rows stay and dim, so the table doesn't jump.
@@ -60,6 +62,8 @@ export function DataTable({
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
+  const { lang } = useParams<{ lang: Locale }>();
+  const n = (x: number) => formatNumber(x, lang);
   const [pending, start] = useTransition();
   const urlQ = params.get("q") ?? "";
   const [q, setQ] = useState(urlQ);
@@ -187,72 +191,72 @@ export function DataTable({
         )}
       </div>
 
-      <nav className={cn("mt-4 flex flex-wrap items-center gap-2 text-sm", classNames?.footer)}>
-        <label className="flex items-center gap-2 text-muted-foreground">
-          {labels.rows}
-          <select
-            value={size}
-            onChange={(e) =>
-              go({ size: e.target.value === "20" ? null : e.target.value })
-            }
-            className={cn(select, "h-8")}
-          >
-            {PAGE_SIZES.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </label>
-        <span
-          className="ms-auto text-muted-foreground tabular-nums"
-          aria-live="polite"
-        >
+      <nav className={cn("mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm", classNames?.footer)}>
+        <span className="text-muted-foreground tabular-nums" aria-live="polite">
           {summary}
         </span>
-        {pages > 1 && (
-          <span className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={labels.prev}
-              disabled={page <= 1 || pending}
-              onClick={() => go({ page: String(page - 1) }, { keepPage: true })}
+        {/* Rows per page sits right beside the pages it changes. */}
+        <div className="ms-auto flex items-center gap-4">
+          <label className="flex items-center gap-2 text-muted-foreground">
+            {labels.rows}
+            <select
+              value={size}
+              onChange={(e) =>
+                go({ size: e.target.value === "20" ? null : e.target.value })
+              }
+              className={cn(select, "h-8 tabular-nums")}
             >
-              <ChevronLeft className="size-4 rtl:rotate-180" />
-            </Button>
-            {pageList(page, pages).map((p, i) =>
-              p === null ? (
-                <span key={`gap${i}`} className="px-1 text-muted-foreground">
-                  …
-                </span>
-              ) : (
-                <Button
-                  key={p}
-                  variant={p === page ? "outline" : "ghost"}
-                  size="icon-sm"
-                  aria-current={p === page ? "page" : undefined}
-                  disabled={pending}
-                  onClick={() =>
-                    go({ page: p === 1 ? null : String(p) }, { keepPage: true })
-                  }
-                  className="tabular-nums"
-                >
-                  {p}
-                </Button>
-              ),
-            )}
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={labels.next}
-              disabled={page >= pages || pending}
-              onClick={() => go({ page: String(page + 1) }, { keepPage: true })}
-            >
-              <ChevronRight className="size-4 rtl:rotate-180" />
-            </Button>
-          </span>
-        )}
+              {PAGE_SIZES.map((s) => (
+                <option key={s} value={s}>
+                  {n(s)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {pages > 1 && (
+            <span className="flex items-center gap-1 border-s ps-4">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={labels.prev}
+                disabled={page <= 1 || pending}
+                onClick={() => go({ page: String(page - 1) }, { keepPage: true })}
+              >
+                <ChevronLeft className="size-4 rtl:rotate-180" />
+              </Button>
+              {pageList(page, pages).map((p, i) =>
+                p === null ? (
+                  <span key={`gap${i}`} className="px-1 text-muted-foreground">
+                    …
+                  </span>
+                ) : (
+                  <Button
+                    key={p}
+                    variant={p === page ? "outline" : "ghost"}
+                    size="icon-sm"
+                    aria-current={p === page ? "page" : undefined}
+                    disabled={pending}
+                    onClick={() =>
+                      go({ page: p === 1 ? null : String(p) }, { keepPage: true })
+                    }
+                    className="tabular-nums"
+                  >
+                    {n(p)}
+                  </Button>
+                ),
+              )}
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={labels.next}
+                disabled={page >= pages || pending}
+                onClick={() => go({ page: String(page + 1) }, { keepPage: true })}
+              >
+                <ChevronRight className="size-4 rtl:rotate-180" />
+              </Button>
+            </span>
+          )}
+        </div>
       </nav>
     </div>
   );

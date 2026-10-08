@@ -77,7 +77,8 @@
     "expiredAgo": "{doc} expired {days} days ago",
     "expiresIn": "{doc} expires in {days} days",
     "expiresToday": "{doc} expires today",
-    "byBranch": "Fleet by branch"
+    "byBranch": "Fleet by branch",
+    "groups": { "fleet": "Fleet", "ops": "Operations" }
   },
   "vehicles": {
     "title": "Vehicles",

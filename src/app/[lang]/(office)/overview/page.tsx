@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, expiryTone, incidentTone, severityTone, type Tone } from "@/components/fleet/status-badge";
 import { getOverview } from "@/db/queries/fleet";
-import { ComplianceOverviewCard } from "@/components/compliance/overview-card";
+import { ComplianceOverviewStat } from "@/components/compliance/overview-card";
 import { incidentMetrics, listIncidents } from "@/db/queries/ops";
 import { blocksVehicle } from "@/domain/compliance/expiry";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
@@ -26,59 +26,52 @@ export default async function OverviewPage() {
   ]);
   const n = (x: number) => formatNumber(x, locale);
 
-  const kpis: { key: keyof typeof data.kpis; tone: Tone }[] = [
-    { key: "total", tone: "neutral" },
-    { key: "active", tone: "ok" },
-    { key: "maintenance", tone: "info" },
+  const fleet: { key: keyof typeof data.kpis; tone?: Tone }[] = [
+    { key: "total" },
+    { key: "active" },
+    { key: "maintenance" },
     { key: "blocked", tone: "danger" },
-    { key: "drivers", tone: "ok" },
-    { key: "expiring", tone: "warn" },
+    { key: "drivers" },
   ];
+  const value = (key: keyof typeof data.kpis, tone?: Tone) =>
+    cn(
+      "mt-1 text-2xl font-semibold tabular-nums",
+      tone === "danger" && data.kpis[key] > 0 && "text-danger",
+      tone === "warn" && data.kpis[key] > 0 && "text-warning-text"
+    );
 
   return (
     <>
       <PageHeader title={t.overview.title} />
 
-      {/* The North Star (MTTR) and today's open problems, first thing on screen */}
-      <div className="mb-3 grid gap-3 sm:grid-cols-3">
-        <Link href={`/${locale}/incidents`}>
-          <Card size="sm" className="transition hover:ring-foreground/20">
-            <CardContent>
-              <p className="text-xs text-muted-foreground">{t.overviewP3.activeIncidents}</p>
-              <p className={cn("mt-1 text-2xl font-semibold tabular-nums", incidents.length > 0 && "text-warning-text")}>
-                {n(incidents.length)}
-              </p>
-            </CardContent>
-          </Card>
-        </Link>
-        <Card size="sm">
-          <CardContent>
+      {/* Two labelled groups, same size cells: operations first (the North
+          Star, MTTR, leads), then the state of the fleet. */}
+      <div className="grid gap-3 2xl:grid-cols-[4fr_5fr]">
+        <StatGroup title={t.overview.groups.ops} cols="sm:grid-cols-4">
+          <Link href={`/${locale}/incidents`} className={cell}>
+            <p className="text-xs text-muted-foreground">{t.overviewP3.activeIncidents}</p>
+            <p className={cn("mt-1 text-2xl font-semibold tabular-nums", incidents.length > 0 && "text-warning-text")}>{n(incidents.length)}</p>
+          </Link>
+          <div className={cell}>
             <p className="text-xs text-muted-foreground">{t.overviewP3.mttr}</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums">
               {metrics.mttrMinutes === null ? "—" : fill(t.overviewP3.min, { n: n(metrics.mttrMinutes) })}
             </p>
-          </CardContent>
-        </Card>
-        <ComplianceOverviewCard t={t} locale={locale} />
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        {kpis.map(({ key, tone }) => (
-          <Card key={key} size="sm">
-            <CardContent>
+          </div>
+          <ComplianceOverviewStat t={t} locale={locale} className={cell} />
+          <div className={cell}>
+            <p className="text-xs text-muted-foreground">{t.overview.kpi.expiring}</p>
+            <p className={value("expiring", "warn")}>{n(data.kpis.expiring)}</p>
+          </div>
+        </StatGroup>
+        <StatGroup title={t.overview.groups.fleet} cols="sm:grid-cols-5">
+          {fleet.map(({ key, tone }) => (
+            <div key={key} className={cell}>
               <p className="text-xs text-muted-foreground">{t.overview.kpi[key]}</p>
-              <p
-                className={cn(
-                  "mt-1 text-2xl font-semibold tabular-nums",
-                  tone === "danger" && data.kpis[key] > 0 && "text-danger",
-                  tone === "warn" && data.kpis[key] > 0 && "text-warning-text"
-                )}
-              >
-                {n(data.kpis[key])}
-              </p>
-            </CardContent>
-          </Card>
-        ))}
+              <p className={value(key, tone)}>{n(data.kpis[key])}</p>
+            </div>
+          ))}
+        </StatGroup>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
@@ -190,5 +183,20 @@ function Legend({ className, label }: { className: string; label: string }) {
       <span className={cn("size-2 rounded-full", className)} />
       {label}
     </span>
+  );
+}
+
+// A stat cell: label, then the number. Linked cells get a hover wash.
+const cell =
+  "min-w-0 px-3 py-2 sm:border-s sm:first:border-s-0 [a&]:transition-colors [a&]:hover:bg-muted";
+
+function StatGroup({ title, cols, children }: { title: string; cols: string; children: React.ReactNode }) {
+  return (
+    <Card size="sm">
+      <CardContent>
+        <p className="mb-2 px-3 text-xs font-medium text-foreground-secondary">{title}</p>
+        <div className={cn("grid grid-cols-2 gap-y-2", cols)}>{children}</div>
+      </CardContent>
+    </Card>
   );
 }
