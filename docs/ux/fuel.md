@@ -13,7 +13,7 @@ Fill-ups come from the fuel-card company. The system checks each one and only sh
 | Term | Meaning |
 |---|---|
 | Fill-up | One fuel-card transaction: vehicle, driver, time, litres, amount (SAR), VAT, fuel type, station and its location, odometer. Where the tracker says the truck was at that moment is stored with it. |
-| Driver-logged fill | A fill-up without a card (cash, or a card the company can't export), logged by the driver in the app by scanning the receipt's QR (Flow 5). The phone's position stands for the station. Phone GPS is asked for, not required: a fill without GPS shows "No GPS" and its location stays unchecked. |
+| Driver-logged fill | A fill-up without a card (cash, or a card the company can't export), logged by the driver in the app by scanning the receipt's QR (Flow 5). The phone's position stands for the station. Phone GPS is asked for, not required: a fill without GPS keeps its location unchecked (the check page says so). |
 | Check | One fill-up (or a run of fill-ups) that a rule flagged. It holds the evidence and, once decided, the verdict. Opened by hand-off from a Fuel anomaly incident. |
 | Verdict | What the Ops Manager decided the check was. One of five (below). |
 
@@ -22,7 +22,7 @@ The rules (`src/domain/fuel/anomaly.ts`, thresholds in Settings → Alert rules)
 | Rule | Flags when | The wrong number shown |
 |---|---|---|
 | More than the tank | Litres > the tank size (dual tanks counted) | "410 L into a 300 L tank" |
-| Not at the station | Truck was more than 800 m from the station. No GPS at that minute shows "No GPS", never a pass. | "Truck was 6.2 km away" |
+| Not at the station | Truck was more than 800 m from the station. No GPS at that minute leaves it unchecked, never a pass. | "Truck was 6.2 km away" |
 | More than normal | Last 3 fills use more than 25% over this truck's own normal (rolling, full-to-full) | "41 L/100 km, normal 31 (+32%)" |
 | Wrong fuel | Diesel into a petrol vehicle or petrol into a diesel one (91 for 95 is the driver's choice, not flagged) | "95 into a Diesel vehicle" |
 | Filled again soon | A second fill within 3 h of the last | "40 min after the last fill (380 L together)" |
@@ -54,7 +54,7 @@ Verdicts and what each one does:
 One table (`DataTable`), no tabs. A check is a fill-up with a status, so both live in the same list.
 
 - **Rows**: fill-ups in the period, plus older fills whose check still waits. Waiting checks first (oldest first), then newest fill first.
-- **Columns**: date, vehicle, driver, station, litres, SAR, rule badges, status (Waiting / the verdict / Flagged / No GPS / OK), check no.
+- **Columns**: date, vehicle, driver, station, litres, SAR, rule badges, status (Waiting / the verdict; a dash when nothing is flagged, so the chips stand out), check no.
 - **Filters**: period and a **Flagged** toggle; the Reason column says why a fill is flagged. No vehicle filter: search finds a plate, a driver, a station or a check no.
 - Action: **Import fill-ups**.
 

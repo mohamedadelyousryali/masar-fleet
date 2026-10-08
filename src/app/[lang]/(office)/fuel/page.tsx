@@ -27,6 +27,8 @@ const VERDICT_TONE: Record<FuelVerdict, "danger" | "warn" | "info" | "ok"> = {
 // Fuel (docs/ux/fuel.md): one table of every fill-up in the period. A check
 // is a status on its row, not a separate list; waiting ones sit on top. The
 // only filters are the period and Flagged; the Reason column says why.
+// Status shows only what needs a person: waiting, or the verdict given.
+// A fill nothing flagged stays a quiet dash, so the chips stand out.
 export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel">) {
   const gate = await pageAccess("fuel", await getLocale());
   if (!gate) return <NoAccess />;
@@ -115,7 +117,7 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
             <tbody className="divide-y divide-border/50">
               {p.rows.map((r) => {
                 const href = r.check ? `/${locale}/fuel/${r.check.incidentId}` : null;
-                const waiting = !!r.check && !r.check.verdict;
+                const waiting = (!!r.check || r.flags.length > 0) && !r.check?.verdict;
                 return (
                   <tr key={r.id} className={cn(td, waiting && "bg-warning/5")}>
                     <td className="tabular-nums">{when(r.at)}</td>
@@ -145,15 +147,11 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
                       {waiting ? (
                         <StatusBadge tone="warn">{tf.waiting}</StatusBadge>
                       ) : r.check?.verdict ? (
-                        <StatusBadge tone={VERDICT_TONE[r.check.verdict]}>{t.verdict[r.check.verdict]}</StatusBadge>
-                      ) : r.flags.length ? (
-                        <StatusBadge tone="warn">{tf.state.flagged}</StatusBadge>
-                      ) : !r.gps ? (
-                        <span title={tf.state.noGpsHint}>
-                          <StatusBadge tone="info">{tf.state.noGps}</StatusBadge>
-                        </span>
+                        <StatusBadge tone={VERDICT_TONE[r.check.verdict]}>
+                          {r.check.verdict === "ok" ? tf.state.ok : t.verdict[r.check.verdict]}
+                        </StatusBadge>
                       ) : (
-                        <span className="text-muted-foreground">{tf.state.ok}</span>
+                        <span className="text-muted-foreground">—</span>
                       )}
                     </td>
                     <td className="text-end">
