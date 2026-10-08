@@ -54,11 +54,25 @@ Verdicts and what each one does:
 One table (`DataTable`), no tabs. A check is a fill-up with a status, so both live in the same list.
 
 - **Rows**: fill-ups in the period, plus older fills whose check still waits. Waiting checks first (oldest first), then newest fill first.
-- **Columns**: date, vehicle, driver, station, litres, SAR, rule badges, status ("Needs attention" when flagged, else a dash; the Reason column says why). Rows aren't clickable yet: a side panel for a flagged fill is still being designed.
+- **Columns**: date, vehicle, driver, station, litres, SAR, rule badges, status: "Waiting for driver's reply" (the office wrote last), "Needs attention" (flagged, open), "Reviewed" (flagged, closed), else a dash. Only flagged rows are clickable; they open the side panel.
 - **Cards** above the table, for the period, each with an "i" that says how it is worked out: fuel spend (litres under it), fuel cost per km (from the odometer; per vehicle the first fill is left out), average spend per vehicle, vehicles burning too much (worth a maintenance check).
 - **Trends** button in the header opens Reports → Fuel.
 - **Filters**: period and a **Needs attention** toggle with its count; the Reason column says why a fill is flagged. No vehicle filter: search finds a plate, a driver, a station or a check no.
 - Action: **Import fill-ups**.
+
+### Side panel
+
+Opens beside the table (full screen on a phone); the URL carries it (`?fill=<id>`, `&view=chat` for the chat), so it survives a reload and can be shared.
+
+- **Header**: plate, driver, date and time, litres, SAR, station.
+- **Why it's flagged**: one sentence per rule, the status, the driver's reply if any, and a link to the check.
+- **Actions**:
+  - **Contact driver**: opens the chat in the panel. The first message is drafted from the rule; sent unchanged it goes as the template, translated into the driver's language (a preview shows what they read); edited, it goes as written. "Open in Messages" leads to the full thread.
+  - **Open maintenance order**: title prefilled from the rule; closes the incident.
+  - **Not a problem**: a reason and an optional note; closes the incident.
+  - **Note**: saved on the incident, listed in the panel.
+- **Record**: this vehicle's fills in the period, cost per km against its usual, the current fill highlighted, with an Excel export.
+- On the Messages page, a message about a fill carries a tag "About the {date} fill" that opens this panel.
 
 ## Check page
 

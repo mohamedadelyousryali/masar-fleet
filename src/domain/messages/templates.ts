@@ -18,7 +18,12 @@ export type TemplateKey =
   | "send_fuel_receipt"
   | "take_break"
   | "fuel_question"
-  | "fuel_behavior_warning";
+  | "fuel_behavior_warning"
+  | "fuel_ask_over_tank"
+  | "fuel_ask_location_mismatch"
+  | "fuel_ask_high_consumption"
+  | "fuel_ask_wrong_fuel"
+  | "fuel_ask_repeat_fill";
 
 export const TEMPLATE_ICON: Record<TemplateKey, string> = {
   go_to_workshop: "wrench",
@@ -32,6 +37,11 @@ export const TEMPLATE_ICON: Record<TemplateKey, string> = {
   take_break: "coffee",
   fuel_question: "fuel",
   fuel_behavior_warning: "triangle-alert",
+  fuel_ask_over_tank: "fuel",
+  fuel_ask_location_mismatch: "fuel",
+  fuel_ask_high_consumption: "fuel",
+  fuel_ask_wrong_fuel: "fuel",
+  fuel_ask_repeat_fill: "fuel",
 };
 
 const T: Record<TemplateKey, Record<Language, string>> = {
@@ -111,6 +121,43 @@ const T: Record<TemplateKey, Record<Language, string>> = {
     ur: "انتباہ: آپ کے ٹرک میں ایندھن معمول سے زیادہ خرچ ہو رہا ہے۔ رکتے وقت انجن بند کریں اور آرام سے چلائیں",
     hi: "चेतावनी: आपके ट्रक में सामान्य से ज़्यादा ईंधन खर्च हो रहा है। रुकने पर इंजन बंद करें और आराम से चलाएँ",
     bn: "সতর্কতা: আপনার ট্রাকে স্বাভাবিকের চেয়ে বেশি জ্বালানি খরচ হচ্ছে। থামলে ইঞ্জিন বন্ধ রাখুন এবং ধীরে চালান",
+  },
+  // Fuel page → "Contact driver": one question per reason, asked plainly.
+  // It asks what happened; it never accuses.
+  fuel_ask_over_tank: {
+    ar: "سُجّلت تعبئة {liters} لتر في {station} بتاريخ {date}، وهذا أكثر من سعة خزان شاحنتك ({tank} لتر). هل يمكنك توضيح ما حدث؟",
+    en: "A fill of {liters} L was recorded at {station} on {date}. That's more than your truck's tank holds ({tank} L). Can you tell us what happened?",
+    ur: "{date} کو {station} پر {liters} لیٹر کی فلنگ درج ہوئی، جو آپ کے ٹرک کے ٹینک ({tank} لیٹر) سے زیادہ ہے۔ کیا آپ بتا سکتے ہیں کیا ہوا؟",
+    hi: "{date} को {station} पर {liters} लीटर की फ़िलिंग दर्ज हुई, जो आपके ट्रक के टैंक ({tank} लीटर) से ज़्यादा है। क्या आप बता सकते हैं क्या हुआ?",
+    bn: "{date} তারিখে {station}-এ {liters} লিটার জ্বালানি নেওয়া হয়েছে, যা আপনার ট্রাকের ট্যাংকের ({tank} লিটার) চেয়ে বেশি। কী হয়েছিল বলতে পারবেন?",
+  },
+  fuel_ask_location_mismatch: {
+    ar: "سُجّلت تعبئة في {station} بتاريخ {date}، لكن موقع شاحنتك كان على بُعد {km} كم من المحطة. هل يمكنك توضيح ما حدث؟",
+    en: "A fill was recorded at {station} on {date}, but your truck was {km} km away from the station. Can you tell us what happened?",
+    ur: "{date} کو {station} پر فلنگ درج ہوئی، لیکن آپ کا ٹرک اسٹیشن سے {km} کلومیٹر دور تھا۔ کیا آپ بتا سکتے ہیں کیا ہوا؟",
+    hi: "{date} को {station} पर फ़िलिंग दर्ज हुई, लेकिन आपका ट्रक स्टेशन से {km} किमी दूर था। क्या आप बता सकते हैं क्या हुआ?",
+    bn: "{date} তারিখে {station}-এ জ্বালানি নেওয়া হয়েছে, কিন্তু আপনার ট্রাক স্টেশন থেকে {km} কিমি দূরে ছিল। কী হয়েছিল বলতে পারবেন?",
+  },
+  fuel_ask_high_consumption: {
+    ar: "شاحنتك تستهلك وقوداً أكثر من المعتاد منذ تعبئة {date} في {station}. هل لاحظت أي مشكلة في الشاحنة؟",
+    en: "Your truck has been using more fuel than usual since the fill on {date} at {station}. Have you noticed any problem with the truck?",
+    ur: "{date} کو {station} پر فلنگ کے بعد سے آپ کا ٹرک معمول سے زیادہ ایندھن خرچ کر رہا ہے۔ کیا آپ نے ٹرک میں کوئی مسئلہ دیکھا ہے؟",
+    hi: "{date} को {station} पर फ़िलिंग के बाद से आपका ट्रक सामान्य से ज़्यादा ईंधन खर्च कर रहा है। क्या आपने ट्रक में कोई समस्या देखी है?",
+    bn: "{date} তারিখে {station}-এ জ্বালানি নেওয়ার পর থেকে আপনার ট্রাক স্বাভাবিকের চেয়ে বেশি জ্বালানি খরচ করছে। ট্রাকে কোনো সমস্যা দেখেছেন?",
+  },
+  fuel_ask_wrong_fuel: {
+    ar: "تعبئة {date} في {station} سُجّلت بنوع وقود {fuel}، وشاحنتك تعمل بـ{expected}. هل يمكنك توضيح ما حدث؟",
+    en: "The fill on {date} at {station} was recorded as {fuel}, but your truck runs on {expected}. Can you tell us what happened?",
+    ur: "{date} کو {station} پر فلنگ {fuel} درج ہوئی، لیکن آپ کا ٹرک {expected} پر چلتا ہے۔ کیا آپ بتا سکتے ہیں کیا ہوا؟",
+    hi: "{date} को {station} पर फ़िलिंग {fuel} दर्ज हुई, लेकिन आपका ट्रक {expected} पर चलता है। क्या आप बता सकते हैं क्या हुआ?",
+    bn: "{date} তারিখে {station}-এ জ্বালানি {fuel} হিসেবে নথিভুক্ত হয়েছে, কিন্তু আপনার ট্রাক {expected}-এ চলে। কী হয়েছিল বলতে পারবেন?",
+  },
+  fuel_ask_repeat_fill: {
+    ar: "سُجّلت تعبئتان في {station} بتاريخ {date} بينهما {min} دقيقة فقط. هل يمكنك توضيح ما حدث؟",
+    en: "Two fills were recorded at {station} on {date}, only {min} minutes apart. Can you tell us what happened?",
+    ur: "{date} کو {station} پر صرف {min} منٹ کے فرق سے دو فلنگ درج ہوئیں۔ کیا آپ بتا سکتے ہیں کیا ہوا؟",
+    hi: "{date} को {station} पर सिर्फ़ {min} मिनट के अंतर पर दो फ़िलिंग दर्ज हुईं। क्या आप बता सकते हैं क्या हुआ?",
+    bn: "{date} তারিখে {station}-এ মাত্র {min} মিনিটের ব্যবধানে দুবার জ্বালানি নেওয়া হয়েছে। কী হয়েছিল বলতে পারবেন?",
   },
 };
 

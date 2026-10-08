@@ -220,24 +220,47 @@ export async function fraudVerdicts(driverId: string) {
 // on top whatever their age; then newest first.
 export async function listFuel(days = 7, now = new Date()) {
   const since = new Date(now.getTime() - days * 86_400_000);
-  const [tx, vehicles, drivers, alerts, checks] = await Promise.all([
+  const [tx, vehicles, drivers, alerts, checks, asked] = await Promise.all([
     db.select().from(s.fuelTransactions).where(gte(s.fuelTransactions.at, since)).orderBy(desc(s.fuelTransactions.at)),
     db.select(vehicleCols).from(s.vehicles),
     db.select({ id: s.drivers.id, nameAr: s.drivers.nameAr, nameEn: s.drivers.nameEn }).from(s.drivers),
-    db.select({ incidentId: s.alerts.incidentId, data: s.alerts.data }).from(s.alerts).where(eq(s.alerts.type, "fuel_anomaly")),
+    db
+      .select({ incidentId: s.alerts.incidentId, data: s.alerts.data, status: s.incidents.status, closeReason: s.incidents.closeReason, closeKind: s.incidents.closeKind })
+      .from(s.alerts)
+      .leftJoin(s.incidents, eq(s.incidents.id, s.alerts.incidentId))
+      .where(eq(s.alerts.type, "fuel_anomaly")),
     db
       .select({ check: s.fuelInvestigations, number: s.incidents.number, openedAt: s.incidents.openedAt })
       .from(s.fuelInvestigations)
       .innerJoin(s.incidents, eq(s.incidents.id, s.fuelInvestigations.incidentId)),
+    // Messages about a fill carry its id (domain/fuel/ask.ts).
+    db
+      .select({ txId: sql<string>`${s.messages.params}->>'txId'`, fromDriver: s.messages.fromDriver, body: s.messages.body, createdAt: s.messages.createdAt })
+      .from(s.messages)
+      .where(sql`${s.messages.params}->>'txId' is not null`)
+      .orderBy(s.messages.createdAt),
   ]);
   const vehicle = (id: string) => vehicles.find((v) => v.id === id)!;
   const driver = (id: string | null) => drivers.find((d) => d.id === id) ?? null;
   type AlertData = { transactionId?: string; flags?: FuelFlag[] };
-  const flagsByTx = new Map<string, FuelFlag[]>();
+  const alertByTx = new Map<string, { flags: FuelFlag[]; incidentId: string | null; closed: boolean; closeReason: s.CloseReason | null; closeKind: s.CloseKind | null }>();
   for (const a of alerts) {
     const d = (a.data ?? {}) as AlertData;
-    // Alerts raised before a rule was retired may still carry it.
-    if (d.transactionId) flagsByTx.set(d.transactionId, (d.flags ?? []).filter((f) => FUEL_RULES.includes(f.kind)));
+    if (!d.transactionId) continue;
+    alertByTx.set(d.transactionId, {
+      // Alerts raised before a rule was retired may still carry it.
+      flags: (d.flags ?? []).filter((f) => FUEL_RULES.includes(f.kind)),
+      incidentId: a.incidentId,
+      closed: a.status === "closed",
+      closeReason: a.closeReason,
+      closeKind: a.closeKind,
+    });
+  }
+  const lastByTx = new Map<string, (typeof asked)[number]>();
+  const replyByTx = new Map<string, (typeof asked)[number]>();
+  for (const m of asked) {
+    lastByTx.set(m.txId, m);
+    if (m.fromDriver) replyByTx.set(m.txId, m);
   }
   const checkByTx = new Map(
     checks.filter((c) => c.check.transactionId).map(({ check, number, openedAt }) => [check.transactionId!, { ...check, number, openedAt }])
@@ -250,11 +273,23 @@ export async function listFuel(days = 7, now = new Date()) {
   const rows = [...tx, ...extra]
     .map((t) => {
       const check = checkByTx.get(t.id) ?? null;
+      const alert = alertByTx.get(t.id);
+      const flags = alert?.flags ?? [];
+      // Needs attention until someone deals with it: "Not a problem", a work
+      // order, or the incident closed from anywhere else.
+      const attention = flags.length > 0 && !alert?.closed;
       return {
         ...t,
         vehicle: vehicle(t.vehicleId),
         driver: driver(check?.driverId ?? t.driverId),
-        flags: flagsByTx.get(t.id) ?? [],
+        flags,
+        incidentId: alert?.incidentId ?? null,
+        attention,
+        closeReason: alert?.closed ? alert.closeReason : null,
+        closeKind: alert?.closed ? alert.closeKind : null,
+        // The office asked and the driver hasn't answered since.
+        waiting: attention && lastByTx.get(t.id)?.fromDriver === false,
+        reply: replyByTx.get(t.id)?.body ?? null,
         gps: hasGps(t),
         check,
         // False for an older check pulled in above; the cards count only the period.
@@ -268,7 +303,42 @@ export async function listFuel(days = 7, now = new Date()) {
       return wa ? a.check!.openedAt.getTime() - b.check!.openedAt.getTime() : b.at.getTime() - a.at.getTime();
     });
 
-  return { rows };
+  return { rows, since };
+}
+
+export type FuelRow = Awaited<ReturnType<typeof listFuel>>["rows"][number];
+
+// The Fuel side panel: what the table row doesn't already carry. The
+// conversation about the fill, the notes on it, the driver's language, and
+// the vehicle's fills before the period (its usual cost per km).
+export async function fuelFillExtras(row: FuelRow, periodStart: Date) {
+  const usualSince = new Date(periodStart.getTime() - 90 * 86_400_000);
+  const [driver, messages, notes, before] = await Promise.all([
+    row.driver ? db.select({ language: s.drivers.language }).from(s.drivers).where(eq(s.drivers.id, row.driver.id)).then((r) => r[0] ?? null) : null,
+    db
+      .select()
+      .from(s.messages)
+      .where(sql`${s.messages.params}->>'txId' = ${row.id}`)
+      .orderBy(s.messages.createdAt),
+    row.incidentId
+      ? db
+          .select({ id: s.incidentEvents.id, at: s.incidentEvents.at, data: s.incidentEvents.data, nameAr: s.users.nameAr, nameEn: s.users.nameEn })
+          .from(s.incidentEvents)
+          .leftJoin(s.users, eq(s.users.id, s.incidentEvents.actorUserId))
+          .where(and(eq(s.incidentEvents.incidentId, row.incidentId), eq(s.incidentEvents.kind, "note")))
+          .orderBy(s.incidentEvents.at)
+      : [],
+    db
+      .select({ odometerKm: s.fuelTransactions.odometerKm, amountSar: s.fuelTransactions.amountSar })
+      .from(s.fuelTransactions)
+      .where(and(eq(s.fuelTransactions.vehicleId, row.vehicleId), gte(s.fuelTransactions.at, usualSince), sql`${s.fuelTransactions.at} < ${periodStart}`)),
+  ]);
+  return {
+    language: driver?.language ?? null,
+    messages,
+    notes: notes.map((n) => ({ id: n.id, at: n.at, note: String((n.data as { note?: string }).note ?? ""), nameAr: n.nameAr, nameEn: n.nameEn })),
+    before,
+  };
 }
 
 // ---------- maintenance ----------

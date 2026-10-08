@@ -596,7 +596,9 @@
     },
     "state": {
       "noGpsHint": "The tracker sent no position within 10 min of this fill-up, so the location wasn't checked.",
-      "attention": "Needs attention"
+      "attention": "Needs attention",
+      "waitingReply": "Waiting for driver's reply",
+      "reviewed": "Reviewed"
     },
     "search": "Plate, driver, station or check",
     "searchHint": "Plate or station",
@@ -773,6 +775,59 @@
         "perKm": "Spend ÷ distance, from the odometer at each fill. Per vehicle, the first fill in the period is left out: it paid for kilometres driven before. Fair across vehicle types and tank sizes.",
         "perVehicle": "Fuel spend ÷ the vehicles that filled up in the period.",
         "highUse": "Vehicles whose recent litres per 100 km are well above their own usual."
+      }
+    },
+    "panel": {
+      "close": "Close",
+      "reason": "Why it needs attention",
+      "driverReply": "Driver's reply: {text}",
+      "record": "This vehicle in the period",
+      "fills": "{n} fills",
+      "perKm": "Fuel cost per km: {n} SAR",
+      "above": "{pct}% above its usual ({n} SAR)",
+      "below": "{pct}% below its usual ({n} SAR)",
+      "same": "Same as its usual",
+      "noUsual": "Not enough earlier fills to compare with its usual",
+      "noKm": "Fewer than two fills: no cost per km yet",
+      "thisFill": "This fill",
+      "export": "Export",
+      "exportName": "fuel-record",
+      "contact": "Contact driver",
+      "workOrder": "Open maintenance order",
+      "notProblem": "Not a problem",
+      "note": "Note",
+      "notePlaceholder": "Write a note…",
+      "saveNote": "Save note",
+      "notes": "Notes",
+      "whyNot": "Why isn't it a problem?",
+      "noteOptional": "Note (optional)",
+      "closeIt": "Close it",
+      "woTitle": "Order title",
+      "woOpen": "Open order",
+      "woHigh": "Fuel system: using more fuel than normal",
+      "woOther": "Fuel check: {reason}",
+      "cancel": "Cancel",
+      "closedAs": "Closed: {reason}",
+      "closedWo": "A maintenance order was opened",
+      "closed": "Reviewed",
+      "openCheck": "Open the check",
+      "noDriver": "No driver on this fill",
+      "chatTitle": "Conversation with {name}",
+      "back": "Back",
+      "openInMessages": "Open in Messages",
+      "chatEmpty": "No messages about this fill yet. The first one is ready below.",
+      "theyRead": "{name} reads it in {lang}:",
+      "edited": "Edited text is sent as written, not translated.",
+      "send": "Send",
+      "exportCols": {
+        "date": "Date",
+        "time": "Time",
+        "station": "Station",
+        "liters": "Litres",
+        "sar": "SAR",
+        "odometer": "Odometer (km)",
+        "reason": "Reason",
+        "status": "Status"
       }
     }
   },
@@ -1189,7 +1244,8 @@
     "acked": "Confirmed",
     "notTranslated": "Not translated",
     "empty": "No messages yet.",
-    "fromDriver": "Driver"
+    "fromDriver": "Driver",
+    "aboutFill": "About the {date} fill"
   },
   "templates": {
     "go_to_workshop": "Go to workshop",
@@ -1202,7 +1258,12 @@
     "shipment_changed": "Shipment changed",
     "shipment_cancelled": "Shipment cancelled",
     "fuel_question": "Fuel question",
-    "fuel_behavior_warning": "Fuel warning"
+    "fuel_behavior_warning": "Fuel warning",
+    "fuel_ask_over_tank": "Question: over tank size",
+    "fuel_ask_location_mismatch": "Question: away from station",
+    "fuel_ask_high_consumption": "Question: high fuel use",
+    "fuel_ask_wrong_fuel": "Question: wrong fuel",
+    "fuel_ask_repeat_fill": "Question: two fills close together"
   },
   "demo": {
     "title": "Demo controls",
