@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/fleet/page-header";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ChevronDown, TriangleAlert } from "lucide-react";
+import { ChevronDown, TriangleAlert } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge } from "@/components/fleet/status-badge";
@@ -118,11 +119,7 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
 
   return (
     <>
-      <Link href={`/${locale}/shipments`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="size-4 rtl:rotate-180" />
-        {td.back}
-      </Link>
-
+      <PageHeader title={shipmentNo(sh.number)} parent={{ label: ts.title, href: `/${locale}/shipments` }} />
       <header className="mb-6 flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">
           <span dir="ltr">{shipmentNo(sh.number)}</span> · {locale === "ar" ? sh.customerAr : sh.customerEn}

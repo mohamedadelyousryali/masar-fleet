@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/fleet/page-header";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Clock, ExternalLink, MapPin, Phone, Route, ShieldCheck, Siren } from "lucide-react";
+import { Clock, ExternalLink, MapPin, Phone, Route, ShieldCheck, Siren } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import {
@@ -116,11 +117,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
 
   return (
     <>
-      <Link href={`/${locale}/incidents`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="size-4 rtl:rotate-180" />
-        {ti.back}
-      </Link>
-
+      <PageHeader title={`INC-${i.number}`} parent={{ label: ti.title, href: `/${locale}/incidents` }} />
       <header className="mb-6 flex flex-wrap items-start gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted-foreground">

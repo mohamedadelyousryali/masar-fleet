@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, CheckCircle2, MessageSquare } from "lucide-react";
+import { CheckCircle2, MessageSquare } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
@@ -46,11 +46,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
 
   return (
     <>
-      <Link href={`/${locale}/drivers`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="size-4 rtl:rotate-180" />
-        {ts.back}
-      </Link>
-      <PageHeader title={name}>
+      <PageHeader title={name} parent={{ label: t.drivers.title, href: `/${locale}/drivers` }}>
         <Link
           href={`/${locale}/messages/${driver.id}`}
           className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium hover:bg-muted"

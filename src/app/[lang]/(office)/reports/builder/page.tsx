@@ -1,6 +1,4 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/fleet/page-header";
 import { NoAccess } from "@/components/fleet/no-access";
@@ -78,11 +76,7 @@ export default async function ReportBuilderPage({ searchParams }: PageProps<"/[l
 
   return (
     <>
-      <Link href={`/${locale}/reports?${periodParams(period, branch)}`} className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground print:hidden">
-        <ArrowLeft className="size-4 rtl:-scale-x-100" />
-        {rb.builder.back}
-      </Link>
-      <PageHeader title={saved ? saved.name : rb.builder.title}>
+      <PageHeader title={saved ? saved.name : rb.builder.title} parent={{ label: tr.title, href: `/${locale}/reports?${periodParams(period, branch)}` }}>
         <div className="flex flex-wrap gap-2 print:hidden">
           <SaveReport saved={saved ? { id: saved.id, name: saved.name, mine: saved.userId === gate.user.id } : null} rb={rb} />
           <DownloadMenu

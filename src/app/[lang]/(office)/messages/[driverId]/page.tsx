@@ -22,7 +22,7 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
 
   return (
     <>
-      <PageHeader title={tm.title} />
+      <PageHeader title={driverName} parent={{ label: tm.title, href: `/${locale}/messages` }} />
       <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
         <div className="hidden lg:block">
           <ThreadList threads={threads} activeId={d.id} locale={locale} t={t} />

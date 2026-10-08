@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
 import { PageHeader } from "@/components/fleet/page-header";
 import { NoAccess } from "@/components/fleet/no-access";
 import { ImportWizard, TemplateLink } from "@/components/shipments/import-wizard";
@@ -34,11 +32,7 @@ export default async function ImportShipmentsPage() {
   const ti = t.shipments.import;
   return (
     <>
-      <Link href={`/${locale}/shipments`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="size-4 rtl:rotate-180" />
-        {t.shipments.detail.back}
-      </Link>
-      <PageHeader title={ti.title}>
+      <PageHeader title={ti.title} parent={{ label: t.shipments.title, href: `/${locale}/shipments` }}>
         <TemplateLink today={riyadhDayKey(now)} label={ti.template} />
       </PageHeader>
       <ImportWizard key={pendingRows.map((r) => r.id).join(",") || "new"} ctx={ctx} locale={locale} t={ti} pending={pending} />

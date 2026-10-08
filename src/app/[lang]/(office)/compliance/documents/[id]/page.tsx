@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/fleet/page-header";
 import { notFound } from "next/navigation";
-import { CheckCircle2, ChevronLeft, ShieldAlert } from "lucide-react";
+import { CheckCircle2, ShieldAlert } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, expiryTone } from "@/components/fleet/status-badge";
@@ -46,11 +47,7 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
 
   return (
     <>
-      <Link href={`/${locale}/compliance`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="size-4 rtl:rotate-180" />
-        {tc.back}
-      </Link>
-
+      <PageHeader title={docName} parent={{ label: tc.title, href: `/${locale}/compliance` }} />
       <header className="mb-6 flex flex-wrap items-center gap-4">
         {doc.vehicle && (
           <Link href={`/${locale}/vehicles/${doc.vehicle.id}`}>

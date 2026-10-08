@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/fleet/page-header";
 import { ShipmentForm } from "@/components/shipments/shipment-form";
@@ -29,11 +27,7 @@ export default async function NewShipmentPage() {
 
   return (
     <>
-      <Link href={`/${locale}/shipments`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="size-4 rtl:rotate-180" />
-        {ts.detail.back}
-      </Link>
-      <PageHeader title={ts.form.title} />
+      <PageHeader title={ts.form.title} parent={{ label: ts.title, href: `/${locale}/shipments` }} />
       <Card className="max-w-3xl">
         <CardContent>
           <ShipmentForm
