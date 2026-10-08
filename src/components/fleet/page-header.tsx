@@ -5,16 +5,25 @@ import { HeaderActions, HeaderTitle } from "@/components/layout/header-actions";
 // The page's title and its page-level actions, shown in the top bar rather
 // than above the content. A detail page passes `parent` and the title becomes
 // a breadcrumb: Parent › Title. That replaces a separate "‹ Back" link.
+// A page has one h1. When the page draws its own big title in the content
+// (detail pages), it passes `ownHeading` and the last crumb is plain text.
 export function PageHeader({
   title,
   parent,
+  ownHeading,
   children,
 }: {
   title: string;
   parent?: { label: string; href: string };
+  ownHeading?: boolean;
   children?: React.ReactNode;
 }) {
-  const h1 = <h1 className="truncate text-sm font-semibold" aria-current={parent ? "page" : undefined}>{title}</h1>;
+  const Heading = ownHeading ? "span" : "h1";
+  const h1 = (
+    <Heading className="truncate text-sm font-semibold" aria-current={parent ? "page" : undefined}>
+      {title}
+    </Heading>
+  );
   return (
     <>
       <HeaderTitle>
