@@ -129,10 +129,10 @@ export function DataTable({
               role="switch"
               aria-checked={params.get(f.key) === "1"}
               onClick={() => go({ [f.key]: params.get(f.key) === "1" ? null : "1" })}
-              className="group inline-flex h-9 items-center gap-2 px-1 text-sm font-medium text-foreground aria-checked:text-brand-text"
+              className="group inline-flex h-8 items-center gap-1.5 px-1 text-[13px] font-medium text-foreground aria-checked:text-brand-text"
             >
-              <span className="relative h-5 w-9 shrink-0 rounded-full bg-muted-foreground/45 transition-colors group-aria-checked:bg-primary">
-                <span className="absolute start-0.5 top-0.5 size-4 rounded-full bg-white shadow-sm transition-transform group-aria-checked:translate-x-4 rtl:group-aria-checked:-translate-x-4" />
+              <span className="relative h-4 w-7 shrink-0 rounded-full bg-muted-foreground/45 transition-colors group-aria-checked:bg-primary">
+                <span className="absolute start-0.5 top-0.5 size-3 rounded-full bg-white shadow-sm transition-transform group-aria-checked:translate-x-3 rtl:group-aria-checked:-translate-x-3" />
               </span>
               {f.label}
             </button>
