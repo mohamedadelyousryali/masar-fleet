@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronRight, TrendingUp, Upload } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { LinkRow } from "@/components/fleet/link-row";
 import { PageHeader } from "@/components/fleet/page-header";
 import { StatusBadge } from "@/components/fleet/status-badge";
 import { DataTable } from "@/components/ui/data-table";
@@ -82,9 +83,8 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
       </PageHeader>
       {!gate.canAct && <ViewOnlyNote />}
 
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3">
         <StatCard label={tf.cards.spend} value={sar(sum(inPeriod))} sub={fill(tf.cards.liters, { n: n(Math.round(inPeriod.reduce((a, r) => a + r.liters, 0))) })} />
-        <StatCard label={tf.cards.flagged} value={n(flagged.length)} sub={fill(tf.cards.ofFills, { n: n(inPeriod.length) })} warn={flagged.length > 0} />
         <StatCard label={tf.cards.flaggedSar} value={sar(sum(flagged))} warn={flagged.length > 0} />
         <StatCard label={tf.cards.highUse} value={n(highUse)} sub={tf.cards.highUseHint} warn={highUse > 0} />
       </div>
@@ -104,7 +104,7 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
               options: PERIODS.filter((x) => x !== "7").map((x) => ({ value: x, label: tf.periods[x] })),
               emptyLabel: tf.periods["7"],
             },
-            { key: "flagged", label: tf.filters.flagged, toggle: true },
+            { key: "flagged", label: `${tf.filters.flagged} (${n(flagged.length)})`, toggle: true },
           ]}
         >
           <table className="w-full text-sm">
@@ -127,8 +127,8 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
               {p.rows.map((r) => {
                 const href = r.check ? `/${locale}/fuel/${r.check.incidentId}` : null;
                 const flaggedRow = r.flags.length > 0;
-                return (
-                  <tr key={r.id} className={cn(td, flaggedRow && "bg-warning/5")}>
+                const cells = (
+                  <>
                     <td className="tabular-nums">{when(r.at)}</td>
                     <td>
                       <Link href={`/${locale}/vehicles/${r.vehicle.id}`} dir="ltr" className="tabular-nums hover:underline">
@@ -160,20 +160,27 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
                       )}
                     </td>
                     <td className="text-end">
-                      {href && (
-                        <Link
-                          href={href}
-                          aria-label={`FC-${r.check!.number}`}
-                          className="inline-flex items-center gap-1 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                        >
+                      <span className="inline-flex items-center gap-1 text-muted-foreground group-hover:text-foreground">
+                        {href && (
                           <span dir="ltr" className="text-xs tabular-nums">
                             FC-{r.check!.number}
                           </span>
-                          <ChevronRight className="size-4 rtl:rotate-180" />
-                        </Link>
-                      )}
+                        )}
+                        <ChevronRight className="size-4 rtl:rotate-180" />
+                      </span>
                     </td>
-                  </tr>
+                  </>
+                );
+                // A fill with a check opens it; any other opens its vehicle's fuel tab.
+                return (
+                  <LinkRow
+                    key={r.id}
+                    href={href ?? `/${locale}/vehicles/${r.vehicle.id}?tab=fuel`}
+                    label={href ? `FC-${r.check!.number}` : plate(r.vehicle)}
+                    className={cn(td, flaggedRow && "bg-warning/5")}
+                  >
+                    {cells}
+                  </LinkRow>
                 );
               })}
             </tbody>
