@@ -77,7 +77,8 @@
     "expiredAgo": "{doc} منتهية منذ {days} يومًا",
     "expiresIn": "{doc} تنتهي خلال {days} يومًا",
     "expiresToday": "{doc} تنتهي اليوم",
-    "byBranch": "الأسطول حسب الفرع"
+    "byBranch": "الأسطول حسب الفرع",
+    "groups": { "fleet": "الأسطول", "ops": "التشغيل" }
   },
   "vehicles": {
     "title": "المركبات",

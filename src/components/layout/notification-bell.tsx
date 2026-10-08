@@ -4,7 +4,9 @@ import { useState } from "react";
 import { Bell, Smartphone, X } from "lucide-react";
 import { markAllReadAction, openNotificationAction } from "@/server/actions";
 import { Button } from "@/components/ui/button";
+import { formatNumber } from "@/lib/format";
 import { useAction } from "@/lib/use-action";
+import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 
 export type BellItem = {
@@ -47,7 +49,7 @@ export function NotificationBell({
         <Bell />
         {unread > 0 && (
           <span className="absolute -end-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] leading-none font-semibold text-danger-foreground tabular-nums ring-2 ring-canvas">
-            {unread > 99 ? "99+" : unread}
+            {unread > 99 ? `${formatNumber(99, locale as Locale)}+` : formatNumber(unread, locale as Locale)}
           </span>
         )}
       </Button>
