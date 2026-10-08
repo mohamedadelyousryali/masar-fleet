@@ -5,7 +5,8 @@ import * as s from "@/db/schema";
 import { listVehicles } from "@/db/queries/fleet";
 import { getWaslOutages } from "@/db/queries/compliance";
 import { fuelImportContext } from "@/db/queries/ops";
-import { checkTransaction, GPS_WINDOW_MIN, vatOf } from "@/domain/fuel/anomaly";
+import { checkTransaction, GPS_WINDOW_MIN, OFFICIAL_PRICE_SAR, vatOf } from "@/domain/fuel/anomaly";
+import { invoiceRef, parseZatcaQr } from "@/domain/fuel/zatca-qr";
 import { checkFuelRows, type FuelRowValues } from "@/domain/fuel/import";
 import { liveState } from "@/simulator/engine";
 import { newId, raiseAlert } from "./incidents";
@@ -72,59 +73,72 @@ export async function importFuel(rows: FuelImportRow[], now = new Date()) {
 }
 
 export type DriverFill = {
-  liters: number;
-  amountSar: number;
-  odometerKm: number;
-  fuelType: s.FuelType;
-  station: string;
-  hasReceipt: boolean;
+  // The receipt's QR text; null when it couldn't be read and only the photo goes.
+  qr: string | null;
   phoneLat: number | null;
   phoneLng: number | null;
 };
 
-// Fuel Flow 3 (docs/ux/fuel.md): a fill paid in cash or on a card the
-// company can't export. The driver logs it with a receipt photo; the phone's
-// position stands for the station, the tracker's for the truck, and the same
+// A receipt older than this isn't a fill the driver just made.
+export const QR_MAX_AGE_H = 2;
+const QR_FUTURE_SLACK_MIN = 10;
+
+// Fuel Flow 5 (docs/ux/fuel.md): a fill paid in cash or on a card the company
+// can't export. The driver scans the receipt's QR; the invoice gives the
+// station, time, total and VAT, the litres are the total at the pump price,
+// the vehicle gives the fuel and odometer. The phone's position stands for
+// the station, the tracker's at the receipt time for the truck, and the same
 // rules run as on an import.
 export async function logDriverFill(driverId: string, f: DriverFill, now = new Date()) {
   const [assignment] = await db.select().from(s.driverAssignments).where(and(eq(s.driverAssignments.driverId, driverId), isNull(s.driverAssignments.endedAt)));
   const vehicles = await listVehicles();
   const v = vehicles.find((x) => x.id === assignment?.vehicleId && x.driver?.id === driverId);
   if (!v) return { ok: false as const, code: "no_vehicle" as const };
-  const ok = (x: number, max: number) => Number.isFinite(x) && x > 0 && x <= max;
-  if (!ok(f.liters, 2000) || !ok(f.amountSar, 20_000) || !ok(f.odometerKm, 5_000_000)) return { ok: false as const, code: "bad_number" as const };
+
+  // No readable QR: the photo goes to the office to read.
+  if (!f.qr) {
+    await raiseAlert({ type: "fuel_anomaly", vehicleId: v.id, at: now, data: { receiptOnly: true, driverId, flags: [] } });
+    return { ok: true as const };
+  }
+  const inv = parseZatcaQr(f.qr);
+  if (!inv) return { ok: false as const, code: "bad_qr" as const };
+  const ageMin = (now.getTime() - inv.at.getTime()) / 60_000;
+  if (ageMin > QR_MAX_AGE_H * 60 || ageMin < -QR_FUTURE_SLACK_MIN) return { ok: false as const, code: "too_old" as const };
 
   const [outages, thresholds] = await Promise.all([getWaslOutages(), getThresholds()]);
-  const at = liveState(
+  const pos = liveState(
     { id: v.id, branchId: v.branchId, status: v.status, odometerKm: v.odometerKm, hasDriver: true, silentSince: outages[v.id] ?? null },
-    now.getTime()
+    inv.at.getTime()
   );
-  const fresh = Math.abs(at.lastUpdate - now.getTime()) <= GPS_WINDOW_MIN * 60_000;
+  const fresh = Math.abs(pos.lastUpdate - inv.at.getTime()) <= GPS_WINDOW_MIN * 60_000;
   const phone = f.phoneLat != null && f.phoneLng != null;
-  const station = f.station.trim().slice(0, 80);
+  const station = inv.seller.slice(0, 80);
   const tx: s.FuelTransaction = {
     id: newId("f"),
     vehicleId: v.id,
     driverId,
-    at: now,
-    liters: f.liters,
-    amountSar: f.amountSar,
-    vatSar: vatOf(f.amountSar),
-    stationNameAr: station || "محطة",
-    stationNameEn: station || "Station",
+    at: inv.at,
+    // The receipt has no litres; at the pump price they follow from the total.
+    liters: +(inv.totalSar / OFFICIAL_PRICE_SAR[v.fuelType]).toFixed(1),
+    amountSar: inv.totalSar,
+    vatSar: inv.vatSar,
+    stationNameAr: station,
+    stationNameEn: station,
     // No phone position: the station sits where the tracker is, and the
     // location stays unchecked rather than passed.
-    stationLat: phone ? f.phoneLat! : at.lat,
-    stationLng: phone ? f.phoneLng! : at.lng,
-    vehicleLat: phone && fresh ? at.lat : null,
-    vehicleLng: phone && fresh ? at.lng : null,
-    odometerKm: Math.round(f.odometerKm),
+    stationLat: phone ? f.phoneLat! : pos.lat,
+    stationLng: phone ? f.phoneLng! : pos.lng,
+    vehicleLat: phone && fresh ? pos.lat : null,
+    vehicleLng: phone && fresh ? pos.lng : null,
+    odometerKm: Math.round(pos.odometerKm),
     source: "driver_log",
-    cardRef: null,
-    fuelType: f.fuelType,
-    hasReceipt: f.hasReceipt,
+    // The same receipt twice hits the unique ref.
+    cardRef: invoiceRef(inv),
+    fuelType: v.fuelType,
+    hasReceipt: true,
   };
-  await db.insert(s.fuelTransactions).values(tx);
+  const saved = await db.insert(s.fuelTransactions).values(tx).onConflictDoNothing().returning({ id: s.fuelTransactions.id });
+  if (!saved.length) return { ok: false as const, code: "duplicate" as const };
   const history = await db.select().from(s.fuelTransactions).where(eq(s.fuelTransactions.vehicleId, v.id));
   const flags = checkTransaction(tx, history, v, { consumptionTolerance: thresholds.fuelOverPct / 100, locationToleranceM: thresholds.fuelDistanceM });
   if (flags.length) await raiseAlert({ type: "fuel_anomaly", vehicleId: v.id, at: now, data: { transactionId: tx.id, flags } });

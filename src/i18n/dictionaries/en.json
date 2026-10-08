@@ -578,6 +578,7 @@
     "decided": "Decided: {verdict}",
     "nextMechanical": "Next: send the vehicle to maintenance.",
     "nextFraud": "Handed to the operations manager with the evidence.",
+    "receiptOnly": "Driver sent a receipt photo without a readable QR. Read the amount from the photo.",
     "flags": {
       "over_tank": "{l} L into a {t} L tank",
       "location_mismatch": "Truck was {km} km away",

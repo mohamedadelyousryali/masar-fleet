@@ -476,18 +476,12 @@ export async function driverTripAction(tripId: string, to: "in_progress" | "deli
   refresh();
 }
 
-// Fuel Flow 3: a fill-up paid in cash or on a card the company can't export.
+// Fuel Flow 5: the driver scans the receipt's QR, or sends the photo alone.
 export async function driverFuelLogAction(input: DriverFill) {
   const driver = await requireDriver();
-  if (!s.fuelTypeEnum.enumValues.includes(input.fuelType)) throw new Error("Unknown fuel");
   const num = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : null);
   const res = await logDriverFill(driver.id, {
-    liters: Number(input.liters),
-    amountSar: Number(input.amountSar),
-    odometerKm: Number(input.odometerKm),
-    fuelType: input.fuelType,
-    station: String(input.station ?? ""),
-    hasReceipt: !!input.hasReceipt,
+    qr: typeof input.qr === "string" ? input.qr.slice(0, 2000) : null,
     phoneLat: num(input.phoneLat),
     phoneLng: num(input.phoneLng),
   });

@@ -13,7 +13,7 @@ Fill-ups come from the fuel-card company. The system checks each one and only sh
 | Term | Meaning |
 |---|---|
 | Fill-up | One fuel-card transaction: vehicle, driver, time, litres, amount (SAR), VAT, fuel type, station and its location, odometer. Where the tracker says the truck was at that moment is stored with it. |
-| Driver-logged fill | A fill-up without a card (cash, or a card the company can't export), logged by the driver in the app (Flow 5). The phone's position stands for the station. Receipt photo and phone GPS are asked for, not required: a fill without GPS shows "No GPS" and its location stays unchecked. |
+| Driver-logged fill | A fill-up without a card (cash, or a card the company can't export), logged by the driver in the app by scanning the receipt's QR (Flow 5). The phone's position stands for the station. Phone GPS is asked for, not required: a fill without GPS shows "No GPS" and its location stays unchecked. |
 | Check | One fill-up (or a run of fill-ups) that a rule flagged. It holds the evidence and, once decided, the verdict. Opened by hand-off from a Fuel anomaly incident. |
 | Verdict | What the Ops Manager decided the check was. One of five (below). |
 
@@ -115,8 +115,11 @@ One screen, everything needed for the verdict:
 ### Flow 5: The driver logs a fill-up
 
 1. Driver app → Today → vehicle card → **Fuel**.
-2. Litres, paid (SAR), odometer (prefilled), fuel (the vehicle's, preselected), station name (optional), receipt photo.
-3. Send. The phone's position is the station; the tracker's is the truck. The same rules run; a flagged fill raises a Fuel anomaly alert as in Flow 1.
+2. The camera opens on its own. The driver points it at the receipt; the ZATCA QR is read and the same frame is kept as the receipt photo. Nothing to type.
+3. Summary: station, paid, time, "≈ 52 L". Send.
+4. From the QR: station name, seller VAT number, time, total, VAT. Litres = total ÷ pump price for the vehicle's fuel. Fuel and odometer come from the vehicle and tracker. The phone's position is the station; the tracker's at the receipt time is the truck. The same rules run (Pump price can't fire: litres come from it); a flagged fill raises a Fuel anomaly alert as in Flow 1.
+5. Refused: a QR that isn't a tax invoice, a receipt older than 2 hours (or in the future), and a receipt already sent (seller VAT + time + total).
+6. QR won't read (a torn receipt): "Send the photo only". It raises a Fuel anomaly alert "Read the amount from the photo" for the office.
 
 ## Decisions
 
@@ -126,7 +129,7 @@ One screen, everything needed for the verdict:
 - Behavior sends the driver a warning automatically, in the driver's language.
 - The old Fraud behaviour (reassign to Ops Manager) is removed: anomalies already go to Ops from the start.
 - The Fuel controller role is gone; the Ops Manager decides checks.
-- Kept from the earlier board review: the system only suggests; hear the driver before fraud; revise within 30 days; driver-logged fills ask for receipt + GPS (shown when missing, not blocking); no VAT recovery without a tax invoice; anomalies are Low (1 business day).
+- Kept from the earlier board review: the system only suggests; hear the driver before fraud; revise within 30 days; driver-logged fills come from the receipt's QR, so there's no manual amount (photo-only goes to the office); phone GPS shown when missing, not blocking; no VAT recovery without a tax invoice; anomalies are Low (1 business day).
 - Replaced: the "driver case" flow (warnings logged in Masar, HR) and the rule "2 fraud or behavior verdicts in 90 days → Driver review + suggest suspending the fuel card". Fraud is now only recorded on the driver and shown in Reports. Masar never calculates salary deductions.
 
 - Where an imported fill-up's station is: a station already known by name gives its location; otherwise the file's `station_lat` / `station_lng` columns. Without either, the row is listed as "Unknown station" in the import's check step, to fix or skip. A per-provider station list can replace this later without changing the flow.
