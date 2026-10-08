@@ -70,8 +70,8 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
         onLogout={signOutAction.bind(null, locale)}
       />
       {/* min-w-0: let wide tables scroll inside their card instead of stretching the page */}
-      <SidebarInset className="h-svh min-w-0 overflow-hidden bg-canvas">
-        <header data-print="hide" className="flex h-12 items-center gap-2 border-b px-4">
+      <SidebarInset className="h-svh min-w-0 overflow-hidden bg-canvas md:h-[calc(100svh-1rem)] md:border md:border-border/70 md:shadow-none dark:md:border-white/8">
+        <header data-print="hide" className="flex h-11 shrink-0 items-center gap-2 border-b px-3">
           <SidebarTrigger className="-ms-1" />
           <div id={HEADER_TITLE_ID} className="flex min-w-0 shrink items-center" />
           <span className="ms-auto" />
@@ -99,7 +99,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
           labels={{ take: t.incidents.assign.assignToMe, open: te.open, takeWithin: te.takeWithin, overdue: te.overdue, taken: t.incidents.assign.taken }}
         />
         {/* The content area scrolls, not the window, so a page can pin a table to the height left. */}
-        <div data-print="flow" className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">{children}</div>
+        <div data-print="flow" className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">{children}</div>
       </SidebarInset>
       <LivePulse />
       <SidebarAutoCollapse />
