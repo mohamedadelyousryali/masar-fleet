@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { ChevronRight, Upload } from "lucide-react";
+import { ChevronRight, TrendingUp, Upload } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/fleet/page-header";
 import { StatusBadge } from "@/components/fleet/status-badge";
 import { DataTable } from "@/components/ui/data-table";
 import { describeFlag } from "@/components/incidents/describe";
 import { listFuel } from "@/db/queries/ops";
-import type { FuelVerdict } from "@/db/schema";
 import { matches, pageSize, paginate, param, plateSearchText } from "@/domain/list/query";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatDate, formatNumber, formatTime } from "@/lib/format";
@@ -16,19 +16,10 @@ import { pageAccess } from "@/lib/auth/guard";
 
 const PERIODS = ["7", "30", "90"] as const;
 
-const VERDICT_TONE: Record<FuelVerdict, "danger" | "warn" | "info" | "ok"> = {
-  fraud: "danger",
-  mechanical: "warn",
-  behavior: "warn",
-  data_error: "info",
-  ok: "ok",
-};
-
 // Fuel (docs/ux/fuel.md): one table of every fill-up in the period. A check
 // is a status on its row, not a separate list; waiting ones sit on top. The
-// only filters are the period and Flagged; the Reason column says why.
-// Status shows only what needs a person: waiting, or the verdict given.
-// A fill nothing flagged stays a quiet dash, so the chips stand out.
+// only filters are the period and Flagged. Status says only "needs
+// attention"; the Reason column says why. Four cards above sum up the period.
 export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel">) {
   const gate = await pageAccess("fuel", await getLocale());
   if (!gate) return <NoAccess />;
@@ -64,6 +55,13 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
     size
   );
 
+  // The cards count fills in the period only.
+  const inPeriod = data.rows.filter((r) => r.inPeriod);
+  const flagged = inPeriod.filter((r) => r.flags.length > 0);
+  const sum = (rows: typeof inPeriod) => rows.reduce((a, r) => a + r.amountSar, 0);
+  const sar = (x: number) => fill(tf.cards.sar, { n: n(Math.round(x)) });
+  const highUse = new Set(inPeriod.filter((r) => r.flags.some((f) => f.kind === "high_consumption")).map((r) => r.vehicleId)).size;
+
   const th = "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap";
   const td = "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap";
 
@@ -71,6 +69,10 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
     // The page never scrolls: the table takes the height left and scrolls inside.
     <div className="flex h-full min-h-0 flex-col">
       <PageHeader title={tf.title}>
+        <Link href={`/${locale}/reports?tab=fuel`} className={buttonVariants({ size: "sm", variant: "outline" })}>
+          <TrendingUp className="size-4 rtl:-scale-x-100" />
+          {tf.trends}
+        </Link>
         {gate.canAct && (
           <Link href={`/${locale}/fuel/import`} className={buttonVariants({ size: "sm", variant: "outline" })}>
             <Upload className="size-4" />
@@ -79,6 +81,13 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
         )}
       </PageHeader>
       {!gate.canAct && <ViewOnlyNote />}
+
+      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <StatCard label={tf.cards.spend} value={sar(sum(inPeriod))} sub={fill(tf.cards.liters, { n: n(Math.round(inPeriod.reduce((a, r) => a + r.liters, 0))) })} />
+        <StatCard label={tf.cards.flagged} value={n(flagged.length)} sub={fill(tf.cards.ofFills, { n: n(inPeriod.length) })} warn={flagged.length > 0} />
+        <StatCard label={tf.cards.flaggedSar} value={sar(sum(flagged))} warn={flagged.length > 0} />
+        <StatCard label={tf.cards.highUse} value={n(highUse)} sub={tf.cards.highUseHint} warn={highUse > 0} />
+      </div>
 
       <div className="flex min-h-0 flex-1 flex-col">
         <DataTable
@@ -117,9 +126,9 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
             <tbody className="divide-y divide-border/50">
               {p.rows.map((r) => {
                 const href = r.check ? `/${locale}/fuel/${r.check.incidentId}` : null;
-                const waiting = (!!r.check || r.flags.length > 0) && !r.check?.verdict;
+                const flaggedRow = r.flags.length > 0;
                 return (
-                  <tr key={r.id} className={cn(td, waiting && "bg-warning/5")}>
+                  <tr key={r.id} className={cn(td, flaggedRow && "bg-warning/5")}>
                     <td className="tabular-nums">{when(r.at)}</td>
                     <td>
                       <Link href={`/${locale}/vehicles/${r.vehicle.id}`} dir="ltr" className="tabular-nums hover:underline">
@@ -144,12 +153,8 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
                       )}
                     </td>
                     <td>
-                      {waiting ? (
-                        <StatusBadge tone="warn">{tf.waiting}</StatusBadge>
-                      ) : r.check?.verdict ? (
-                        <StatusBadge tone={VERDICT_TONE[r.check.verdict]}>
-                          {r.check.verdict === "ok" ? tf.state.ok : t.verdict[r.check.verdict]}
-                        </StatusBadge>
+                      {flaggedRow ? (
+                        <StatusBadge tone="warn">{tf.state.attention}</StatusBadge>
                       ) : (
                         <span className="text-muted-foreground">—</span>
                       )}
@@ -176,5 +181,17 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
         </DataTable>
       </div>
     </div>
+  );
+}
+
+function StatCard({ label, value, sub, warn }: { label: string; value: string; sub?: string; warn?: boolean }) {
+  return (
+    <Card size="sm">
+      <CardContent>
+        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className={cn("mt-1 text-2xl font-semibold tabular-nums", warn && "text-warning-text")}>{value}</p>
+        {sub && <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>}
+      </CardContent>
+    </Card>
   );
 }

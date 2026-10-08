@@ -595,8 +595,8 @@
       "gasoline_95": "Petrol 95"
     },
     "state": {
-      "ok": "OK",
-      "noGpsHint": "The tracker sent no position within 10 min of this fill-up, so the location wasn't checked."
+      "noGpsHint": "The tracker sent no position within 10 min of this fill-up, so the location wasn't checked.",
+      "attention": "Needs attention"
     },
     "search": "Plate, driver, station or check",
     "searchHint": "Plate or station",
@@ -754,6 +754,17 @@
         "unknown_station": "Unknown station: add its lat and lng",
         "unknown_fuel": "Fuel type must be diesel, 91 or 95"
       }
+    },
+    "trends": "Trends",
+    "cards": {
+      "spend": "Fuel spend",
+      "liters": "{n} L",
+      "flagged": "Fills with a problem",
+      "ofFills": "of {n} fills",
+      "flaggedSar": "Spent on those fills",
+      "highUse": "Vehicles burning too much",
+      "highUseHint": "Worth a maintenance check",
+      "sar": "{n} SAR"
     }
   },
   "verdict": {
