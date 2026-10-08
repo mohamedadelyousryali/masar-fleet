@@ -20,6 +20,9 @@ export function plateText(letters: string, number: string, locale: string) {
 // Drawn like the physical plate: Arabic row on top, Latin row below,
 // numbers and letters in separate halves. Always laid out the same way
 // regardless of UI direction, because the real plate doesn't mirror.
+// The plate is always white, so its lines use fixed neutrals, not theme
+// tokens: a light rim and hairline dividers, so a column of plates in a
+// table reads as data, not as a row of black boxes.
 // TODO(verify): Latin letter order vs. a photo of a real plate.
 export function PlateNumber({
   letters,
@@ -37,17 +40,17 @@ export function PlateNumber({
       dir="ltr"
       aria-label={`${number} ${latin}`}
       className={cn(
-        "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded-sm border border-foreground/70 bg-neutral-0 text-[11px] leading-none font-semibold text-neutral-950 tabular-nums",
+        "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded-sm border border-neutral-350 bg-neutral-0 text-[11px] leading-none font-semibold text-neutral-950 tabular-nums",
         className
       )}
     >
-      <span className="border-e border-b border-foreground/30 px-1.5 py-1 text-center">
+      <span className="border-e border-b border-neutral-200 px-1.5 py-1 text-center">
         {toArabicDigits(number)}
       </span>
-      <span dir="rtl" className="border-b border-foreground/30 px-1.5 py-1 text-center">
+      <span dir="rtl" className="border-b border-neutral-200 px-1.5 py-1 text-center">
         {ar.join(" ")}
       </span>
-      <span className="border-e border-foreground/30 px-1.5 py-1 text-center font-mono">
+      <span className="border-e border-neutral-200 px-1.5 py-1 text-center font-mono">
         {number}
       </span>
       <span className="px-1.5 py-1 text-center font-mono">{latin}</span>
