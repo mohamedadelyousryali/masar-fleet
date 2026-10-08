@@ -31,6 +31,28 @@ type T = Dictionary["fuel"]["import"];
 type Row = { rowNumber: number; values: FuelRowValues };
 type SerialContext = Omit<FuelImportContext, "now">;
 
+// Each card company exports its own layout. The columns someone matched by
+// hand are kept on this browser per header row, by name, so the next file
+// from the same company matches itself.
+const MEMORY_KEY = "fuel-import-columns";
+const layoutOf = (headers: string[]) => headers.map((h) => h.trim().toLowerCase()).join("|");
+function recall(headers: string[]): FuelMapping | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(MEMORY_KEY) ?? "{}")[layoutOf(headers)] as Record<FuelField, string> | undefined;
+    if (!saved) return null;
+    return Object.fromEntries(FUEL_FIELDS.map((f) => [f, saved[f] ? headers.indexOf(saved[f]) : -1])) as FuelMapping;
+  } catch {
+    return null;
+  }
+}
+function remember(headers: string[], m: FuelMapping) {
+  try {
+    const all = JSON.parse(localStorage.getItem(MEMORY_KEY) ?? "{}");
+    all[layoutOf(headers)] = Object.fromEntries(FUEL_FIELDS.map((f) => [f, m[f] >= 0 ? headers[m[f]] : ""]));
+    localStorage.setItem(MEMORY_KEY, JSON.stringify(all));
+  } catch {}
+}
+
 const saveFile = (name: string, text: string) => {
   const blob = new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a");
@@ -63,6 +85,8 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
   const [mapping, setMapping] = useState<FuelMapping | null>(null);
   const [match, setMatch] = useState<ReturnType<typeof matchFuelColumns> | null>(null);
   const [showMapping, setShowMapping] = useState(false);
+  const [remembered, setRemembered] = useState(false);
+  const [edited, setEdited] = useState(false);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [over, setOver] = useState(false);
   const [result, setResult] = useState<{ imported: number; skipped: number; failed: number; flagged: number; rows: { row: Row; errors: FuelRowError[] }[] } | null>(null);
@@ -88,9 +112,15 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
       setRows(null);
       return;
     }
-    const m = matchFuelColumns(table[0]);
+    const auto = matchFuelColumns(table[0]);
+    const saved = recall(table[0]);
+    const m = saved
+      ? { mapping: saved, ambiguous: [], missing: FUEL_REQUIRED.filter((f) => saved[f] < 0), matched: FUEL_FIELDS.filter((f) => saved[f] >= 0).length }
+      : auto;
     setMatch(m);
     setMapping(m.mapping);
+    setRemembered(!!saved);
+    setEdited(false);
     setShowMapping(false);
     load(table, m.mapping);
   };
@@ -98,6 +128,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
     if (!file || !mapping) return;
     const m = { ...mapping, [field]: col };
     setMapping(m);
+    setEdited(true);
     load(file.table, m);
   };
   const setCell = (i: number, field: FuelField, value: string) =>
@@ -143,7 +174,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
               </Button>
             </>
           )}
-          <Link href={`/${locale}/fuel?tab=fills`} className={buttonVariants({ variant: result.failed ? "ghost" : "default" })}>
+          <Link href={`/${locale}/fuel`} className={buttonVariants({ variant: result.failed ? "ghost" : "default" })}>
             {t.openList}
           </Link>
           {result.flagged > 0 && (
@@ -200,7 +231,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
           {!(match.ambiguous.length || match.missing.length) ? (
             <p className="flex items-center gap-2">
               <CheckCircle2 className="size-4 text-success" />
-              {fill(t.allMatched, { n: String(match.matched) })} ·
+              {remembered ? t.remembered : fill(t.allMatched, { n: String(match.matched) })} ·
               <button type="button" className="underline-offset-4 hover:underline" onClick={() => setShowMapping((x) => !x)}>
                 {showMapping ? t.hide : t.show}
               </button>
@@ -317,6 +348,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
                 run(async () => {
                   const failedRows = problems.map((p) => ({ row: rows[p.i], errors: p.errors }));
                   const res = await importFuelAction(rows);
+                  if (file && mapping && (edited || remembered)) remember(file.table[0], mapping);
                   setResult({ ...res, rows: failedRows });
                   router.refresh();
                 })

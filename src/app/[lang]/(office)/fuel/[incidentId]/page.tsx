@@ -12,7 +12,7 @@ import { describeFlag } from "@/components/incidents/describe";
 import { getFuelEvidence } from "@/db/queries/ops";
 import type { FuelVerdict } from "@/db/schema";
 import { FUEL_REVISE_DAYS } from "@/server/operations";
-import { LOCATION_TOLERANCE_M } from "@/domain/fuel/anomaly";
+import { LOCATION_TOLERANCE_M, hasGps } from "@/domain/fuel/anomaly";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -44,6 +44,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
   const when = (d: Date) => `${formatDate(d, locale)} ${formatTime(d, locale)}`;
   const now = requestNow();
   const decided = check?.verdict ?? null;
+  const gps = hasGps(tx);
   const locationOk = distanceM !== null && distanceM <= LOCATION_TOLERANCE_M;
   const consumption = flags.find((f) => f.kind === "high_consumption");
   const normal = consumption?.kind === "high_consumption" ? consumption.baselineL100 : null;
@@ -91,18 +92,20 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
         {/* 2. Evidence */}
         <div className="flex min-w-0 flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Card className={cn("gap-0 overflow-hidden py-0", !locationOk && "ring-danger/30")}>
+            <Card className={cn("gap-0 overflow-hidden py-0", gps && !locationOk && "ring-danger/30")}>
               <div className="h-56">
                 <FillMap
                   locale={locale}
                   station={{ lat: tx.stationLat, lng: tx.stationLng }}
-                  truck={{ lat: tx.vehicleLat, lng: tx.vehicleLng }}
+                  truck={gps ? { lat: tx.vehicleLat!, lng: tx.vehicleLng! } : null}
                   labels={{ station: `${tc.mapStation}: ${name({ nameAr: tx.stationNameAr, nameEn: tx.stationNameEn })}`, truck: tc.mapTruck }}
                 />
               </div>
-              <p className={cn("flex items-center gap-2 px-4 py-3 text-sm", !locationOk && "text-danger")}>
+              <p className={cn("flex items-center gap-2 px-4 py-3 text-sm", gps ? !locationOk && "text-danger" : "text-muted-foreground")}>
                 <MapPin className="size-4 shrink-0" />
-                {locationOk
+                {!gps
+                  ? tf.state.noGpsHint
+                  : locationOk
                   ? fill(tf.locationOk, { m: n(Math.round(distanceM ?? 0)) })
                   : fill(tf.locationBad, { km: n(+((distanceM ?? 0) / 1000).toFixed(1)) })}
               </p>
@@ -130,6 +133,19 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                   <dt className="text-muted-foreground">{tc.amount}</dt>
                   <dd className="tabular-nums">
                     {n(Math.round(tx.amountSar))} {tf.sar}
+                  </dd>
+                  {tx.vatSar != null && (
+                    <>
+                      <dt className="text-muted-foreground">{tc.vat}</dt>
+                      <dd className="tabular-nums">
+                        {n(tx.vatSar)} {tf.sar}
+                      </dd>
+                    </>
+                  )}
+                  <dt className="text-muted-foreground">{tc.fuelType}</dt>
+                  <dd className={cn(flags.some((f) => f.kind === "wrong_fuel") && "text-danger")}>
+                    {tf.fuelTypes[tx.fuelType ?? v.fuelType]}
+                    {tx.hasReceipt && <span className="text-muted-foreground"> · {tc.receipt}</span>}
                   </dd>
                   <dt className="text-muted-foreground">{tf.station}</dt>
                   <dd>{name({ nameAr: tx.stationNameAr, nameEn: tx.stationNameEn })}</dd>
@@ -323,6 +339,10 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                     suggested={suggested}
                     current={decided}
                     heard={heard}
+                    fixes={{
+                      tankLiters: flags.some((f) => f.kind === "over_tank") ? v.tankLiters : null,
+                      station: gps && flags.some((f) => f.kind === "location_mismatch"),
+                    }}
                     labels={{
                       verdict: t.verdict,
                       hint: t.verdictHint,
@@ -335,6 +355,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                       revise: tc.revise,
                       cancel: tc.cancel,
                       suggestedTag: tc.suggestedTag,
+                      fix: tc.fix,
                     }}
                   />
                 </>

@@ -12,18 +12,22 @@ Fill-ups come from the fuel-card company. The system checks each one and only sh
 
 | Term | Meaning |
 |---|---|
-| Fill-up | One fuel-card transaction: vehicle, driver, time, litres, amount (SAR), station and its location, odometer. Where the tracker says the truck was at that moment is stored with it. |
-| Driver-logged fill | A fill-up without a card, logged by the driver in the app: receipt photo + GPS required, badge "Driver-logged". |
+| Fill-up | One fuel-card transaction: vehicle, driver, time, litres, amount (SAR), VAT, fuel type, station and its location, odometer. Where the tracker says the truck was at that moment is stored with it. |
+| Driver-logged fill | A fill-up without a card (cash, or a card the company can't export), logged by the driver in the app (Flow 5). The phone's position stands for the station. Receipt photo and phone GPS are asked for, not required: a fill without GPS shows "No GPS" and its location stays unchecked. |
 | Check | One fill-up (or a run of fill-ups) that a rule flagged. It holds the evidence and, once decided, the verdict. Opened by hand-off from a Fuel anomaly incident. |
 | Verdict | What the Ops Manager decided the check was. One of five (below). |
 
-The three rules (`src/domain/fuel/anomaly.ts`, thresholds in Settings → Alert rules):
+The rules (`src/domain/fuel/anomaly.ts`, thresholds in Settings → Alert rules):
 
 | Rule | Flags when | The wrong number shown |
 |---|---|---|
 | More than the tank | Litres > the tank size (dual tanks counted) | "410 L into a 300 L tank" |
-| Not at the station | Truck was more than 800 m from the station. No GPS at that minute shows "Can't check", never a pass. | "Truck was 6.2 km away" |
+| Not at the station | Truck was more than 800 m from the station. No GPS at that minute shows "No GPS", never a pass. | "Truck was 6.2 km away" |
 | More than normal | Last 3 fills use more than 25% over this truck's own normal (rolling, full-to-full) | "41 L/100 km, normal 31 (+32%)" |
+| Wrong fuel | The fuel type on the fill isn't the vehicle's | "95 into a Diesel vehicle" |
+| Price above pump | SAR per litre more than 3% over the official pump price | "1.95 SAR/L, pump price 1.79 (+9%)" |
+| Filled again soon | A second fill within 3 h of the last | "40 min after the last fill (380 L together)" |
+| Odometer went back | Odometer below the last fill's | "Odometer 120,400 km, below the last fill (121,000 km)" |
 
 Verdicts and what each one does:
 
@@ -47,10 +51,13 @@ Verdicts and what each one does:
 
 ## Fuel page
 
-Two tabs, both on the standard list table (`DataTable`):
+One table (`DataTable`), no tabs. A check is a fill-up with a status, so both live in the same list.
 
-- **Checks** (default): checks waiting for a verdict, oldest first. Columns: check no., vehicle, driver, rule ("More than the tank" …), the wrong number, date, status. Filter: rule, status (Waiting / Decided, with the verdict).
-- **All fill-ups**: every fill-up. Columns: date, vehicle, driver, station, litres, SAR, flagged (rule badge if any). Filters: vehicle, date range, flagged only. Action: **Import fill-ups**.
+- **Insight strip** above the table, each chip a link that sets the filter: checks waiting; SAR in flagged fills; vehicles above their normal; fills without GPS; when the last card import came in (red after 2 days); "Trends in Reports".
+- **Rows**: fill-ups in the period, plus older fills whose check still waits. Waiting checks first (oldest first), then newest fill first.
+- **Columns**: date, vehicle, driver, station, litres, SAR, rule badges, status (Waiting / the verdict / Flagged / No GPS / OK), check no.
+- **Filters**: period, rule, status, and a **Flagged** toggle. No vehicle filter: search finds a plate, a driver, a station or a check no.
+- Action: **Import fill-ups**.
 
 ## Check page
 
@@ -58,8 +65,8 @@ One screen, everything needed for the verdict:
 
 1. **What looked wrong**: the rule and its wrong number, big.
 2. **Evidence**:
-   - Map: station pin and truck pin at that minute, with the distance.
-   - The fill-up: litres, SAR, station, odometer; tank size next to litres.
+   - Map: station pin and truck pin at that minute, with the distance. No GPS → the station alone, with a hint.
+   - The fill-up: litres, SAR, VAT, fuel type, station, odometer; tank size next to litres; "receipt photo" on a driver-logged fill.
    - Recent consumption: the last fill-ups of this truck, L/100 km against its normal.
    - The driver and the shipment(s) on the route at that time.
    - The driver's past fraud verdicts, if any.
@@ -71,11 +78,12 @@ One screen, everything needed for the verdict:
 
 ### Flow 1: Import fill-ups from the card company
 
-1. Fuel → All fill-ups → **Import fill-ups**.
+1. Fuel → **Import fill-ups**.
 2. Upload the card company's CSV. Same wizard as shipments import: upload → match columns → check rows → import.
    - Rows that can't be matched to a vehicle (unknown plate / card) are listed; fix or skip them.
    - A fill-up already imported (same card transaction) is skipped, not doubled.
-3. Import. The three rules run on each new fill-up.
+   - Columns matched by hand are remembered on that browser for that file layout (by header names), so the next file from the same card company matches itself.
+3. Import. The rules run on each new fill-up.
 4. Each flagged fill-up raises a **Fuel anomaly** alert → incident (Low, Ops Manager). Continues in Flow 2.
 
 ### Flow 2: From incident to check (system + Ops Manager)
@@ -87,14 +95,15 @@ One screen, everything needed for the verdict:
 
 ### Flow 3: Give a verdict
 
-1. Fuel → Checks → open a check.
+1. Fuel → a Waiting row → open the check.
 2. Read the evidence.
 3. Looks like fraud? → **Ask the driver** (message in the app) → wait for the answer on the check.
 4. Pick a verdict (the suggested one is marked), add a note, **Save verdict**.
    - **Fraud** → driver heard + note required → saved on the driver; check closes. Shows in Reports.
    - **Mechanical** → a work order is prepared → **Confirm work order** (one click) → check links to it. Continues in the Maintenance flow (dashed).
    - **Behavior** → warning sent to the driver in their language → check closes. Message visible in Messages.
-   - **Data error** / **OK** → check closes.
+   - **Data error** → check closes. When the wrong number is ours, fix it here: the tank size (More than the tank) and/or "move the station to where the truck was" (Not at the station, GPS only). Both are logged on the timeline.
+   - **OK** → check closes.
 5. Back to the list; the badge goes down.
 6. Changed your mind within 30 days → open the check → **Revise verdict** with a note. Undoes nothing already sent (a message stays sent, a confirmed work order stays); the driver count and Reports follow the new verdict.
 
@@ -102,6 +111,12 @@ One screen, everything needed for the verdict:
 
 1. Reports → Fuel: litres and SAR per vehicle / driver / month, number of checks by verdict, drivers with fraud verdicts.
 2. No action in Fuel; questions go to the Ops Manager.
+
+### Flow 5: The driver logs a fill-up
+
+1. Driver app → Today → vehicle card → **Fuel**.
+2. Litres, paid (SAR), odometer (prefilled), fuel (the vehicle's, preselected), station name (optional), receipt photo.
+3. Send. The phone's position is the station; the tracker's is the truck. The same rules run; a flagged fill raises a Fuel anomaly alert as in Flow 1.
 
 ## Decisions
 
@@ -111,7 +126,7 @@ One screen, everything needed for the verdict:
 - Behavior sends the driver a warning automatically, in the driver's language.
 - The old Fraud behaviour (reassign to Ops Manager) is removed: anomalies already go to Ops from the start.
 - The Fuel controller role is gone; the Ops Manager decides checks.
-- Kept from the earlier board review: the system only suggests; hear the driver before fraud; revise within 30 days; driver-logged fills need receipt + GPS; no VAT recovery without a tax invoice; anomalies are Low (1 business day).
+- Kept from the earlier board review: the system only suggests; hear the driver before fraud; revise within 30 days; driver-logged fills ask for receipt + GPS (shown when missing, not blocking); no VAT recovery without a tax invoice; anomalies are Low (1 business day).
 - Replaced: the "driver case" flow (warnings logged in Masar, HR) and the rule "2 fraud or behavior verdicts in 90 days → Driver review + suggest suspending the fuel card". Fraud is now only recorded on the driver and shown in Reports. Masar never calculates salary deductions.
 
 - Where an imported fill-up's station is: a station already known by name gives its location; otherwise the file's `station_lat` / `station_lng` columns. Without either, the row is listed as "Unknown station" in the import's check step, to fix or skip. A per-provider station list can replace this later without changing the flow.

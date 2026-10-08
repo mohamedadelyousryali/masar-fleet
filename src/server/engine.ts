@@ -148,7 +148,7 @@ async function fuelRules(now: Date, limits: { consumptionTolerance: number; loca
   for (const tx of fresh) {
     const [vehicle] = await db.select().from(s.vehicles).where(eq(s.vehicles.id, tx.vehicleId));
     const history = await db.select().from(s.fuelTransactions).where(eq(s.fuelTransactions.vehicleId, tx.vehicleId));
-    const flags = checkTransaction(tx, history, vehicle.tankLiters, vehicle.type, limits);
+    const flags = checkTransaction(tx, history, vehicle, limits);
     if (flags.length) {
       await raiseAlert({ type: "fuel_anomaly", vehicleId: tx.vehicleId, at: now, data: { transactionId: tx.id, flags } });
     }

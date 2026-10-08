@@ -1,4 +1,5 @@
-import { CircleCheck, MapPin, Wrench } from "lucide-react";
+import Link from "next/link";
+import { CircleCheck, Fuel, MapPin, Wrench } from "lucide-react";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { TripButton } from "@/components/driver/trip-button";
 import { CantDeliver } from "@/components/driver/cant-deliver";
@@ -32,7 +33,17 @@ export default async function DriverToday() {
               {home.vehicle.make} {home.vehicle.model}
             </p>
           </div>
-          <PlateNumber letters={home.vehicle.plateLetters} number={home.vehicle.plateNumber} className="text-sm" />
+          <div className="flex items-center gap-2">
+            <PlateNumber letters={home.vehicle.plateLetters} number={home.vehicle.plateNumber} className="text-sm" />
+            <Link
+              href={`/${lang}/driver/fuel`}
+              aria-label={t.fuelLog.title}
+              className="flex h-11 items-center gap-1.5 rounded-xl border-2 px-3 text-sm font-medium hover:border-primary"
+            >
+              <Fuel className="size-5" />
+              {t.fuelLog.button}
+            </Link>
+          </div>
         </section>
       )}
 

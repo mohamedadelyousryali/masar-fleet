@@ -6,7 +6,7 @@ import * as s from "../schema";
 import { ACTIVE_STATUSES, minutesToResolve } from "@/domain/incident/lifecycle";
 import { severityRank } from "@/domain/incident/routing";
 import type { NextStepInput } from "@/domain/incident/next-step";
-import { checkTransaction, metresBetween, suggestVerdict, type FuelFlag } from "@/domain/fuel/anomaly";
+import { checkTransaction, hasGps, metresBetween, suggestVerdict, type FuelFlag } from "@/domain/fuel/anomaly";
 import { riyadhDayStart } from "@/domain/dispatch/day-plan";
 import { DEPOTS, DESTINATIONS } from "@/simulator/places";
 import { blockingCount, complianceSnapshot } from "./compliance";
@@ -22,6 +22,7 @@ const vehicleCols = {
   branchId: s.vehicles.branchId,
   status: s.vehicles.status,
   tankLiters: s.vehicles.tankLiters,
+  fuelType: s.vehicles.fuelType,
   capacityKg: s.vehicles.capacityKg,
 };
 
@@ -141,13 +142,13 @@ export async function getFuelEvidence(incidentId: string) {
   // Same limits the engine used (Settings → Alert rules).
   const limits = await getThresholds();
   const flags = tx
-    ? checkTransaction(tx, history, inc.vehicle.tankLiters, inc.vehicle.type, {
+    ? checkTransaction(tx, history, inc.vehicle, {
         consumptionTolerance: limits.fuelOverPct / 100,
         locationToleranceM: limits.fuelDistanceM,
       })
     : [];
   const hasFaultCode = inc.alerts.some((a) => a.type === "fault_code");
-  const distanceM = tx ? metresBetween(tx.stationLat, tx.stationLng, tx.vehicleLat, tx.vehicleLng) : null;
+  const distanceM = tx && hasGps(tx) ? metresBetween(tx.stationLat, tx.stationLng, tx.vehicleLat!, tx.vehicleLng!) : null;
   const check = inc.investigation;
   const driverId = check?.driverId ?? tx?.driverId ?? null;
   const driver = inc.drivers.find((d) => d.id === driverId) ?? null;
@@ -214,11 +215,12 @@ export async function fraudVerdicts(driverId: string) {
     .where(and(eq(s.fuelInvestigations.driverId, driverId), eq(s.fuelInvestigations.verdict, "fraud")));
 }
 
-// The Fuel page (docs/ux/fuel.md): the checks, and every fill-up in the
-// period with the rules it broke (from its fuel_anomaly alert).
+// The Fuel page (docs/ux/fuel.md): one row per fill-up in the period, with
+// the rules it broke and its check (if one was opened). Waiting checks stay
+// on top whatever their age; then newest first.
 export async function listFuel(days = 7, now = new Date()) {
   const since = new Date(now.getTime() - days * 86_400_000);
-  const [tx, vehicles, drivers, alerts, checks] = await Promise.all([
+  const [tx, vehicles, drivers, alerts, checks, lastCard] = await Promise.all([
     db.select().from(s.fuelTransactions).where(gte(s.fuelTransactions.at, since)).orderBy(desc(s.fuelTransactions.at)),
     db.select(vehicleCols).from(s.vehicles),
     db.select({ id: s.drivers.id, nameAr: s.drivers.nameAr, nameEn: s.drivers.nameEn }).from(s.drivers),
@@ -227,50 +229,53 @@ export async function listFuel(days = 7, now = new Date()) {
       .select({ check: s.fuelInvestigations, number: s.incidents.number, openedAt: s.incidents.openedAt })
       .from(s.fuelInvestigations)
       .innerJoin(s.incidents, eq(s.incidents.id, s.fuelInvestigations.incidentId)),
+    db.select({ at: s.fuelTransactions.at }).from(s.fuelTransactions).where(eq(s.fuelTransactions.source, "card")).orderBy(desc(s.fuelTransactions.at)).limit(1),
   ]);
   const vehicle = (id: string) => vehicles.find((v) => v.id === id)!;
   const driver = (id: string | null) => drivers.find((d) => d.id === id) ?? null;
   type AlertData = { transactionId?: string; flags?: FuelFlag[] };
   const flagsByTx = new Map<string, FuelFlag[]>();
-  const flagsByIncident = new Map<string, { txId: string | null; flags: FuelFlag[] }>();
   for (const a of alerts) {
     const d = (a.data ?? {}) as AlertData;
     if (d.transactionId) flagsByTx.set(d.transactionId, d.flags ?? []);
-    if (a.incidentId) flagsByIncident.set(a.incidentId, { txId: d.transactionId ?? null, flags: d.flags ?? [] });
   }
-  const checkTx = checks.map((c) => c.check.transactionId).filter((x): x is string => !!x);
-  const checkTxRows = checkTx.length ? await db.select().from(s.fuelTransactions).where(inArray(s.fuelTransactions.id, checkTx)) : [];
+  const checkByTx = new Map(
+    checks.filter((c) => c.check.transactionId).map(({ check, number, openedAt }) => [check.transactionId!, { ...check, number, openedAt }])
+  );
+  // A waiting check older than the period still belongs on the page.
+  const inPeriod = new Set(tx.map((t) => t.id));
+  const olderWaiting = checks.filter((c) => !c.check.verdict && c.check.transactionId && !inPeriod.has(c.check.transactionId)).map((c) => c.check.transactionId!);
+  const extra = olderWaiting.length ? await db.select().from(s.fuelTransactions).where(inArray(s.fuelTransactions.id, olderWaiting)) : [];
 
-  return {
-    checks: checks
-      .map(({ check, number, openedAt }) => {
-        const t = checkTxRows.find((x) => x.id === check.transactionId) ?? null;
-        return {
-          ...check,
-          number,
-          openedAt,
-          at: t?.at ?? openedAt,
-          vehicle: vehicle(check.vehicleId),
-          driver: driver(check.driverId ?? t?.driverId ?? null),
-          flags: flagsByIncident.get(check.incidentId)?.flags ?? [],
-        };
-      })
-      // Waiting first, oldest first; then decided, newest first.
-      .sort((a, b) =>
-        !a.verdict !== !b.verdict
-          ? Number(!b.verdict) - Number(!a.verdict)
-          : !a.verdict
-            ? a.openedAt.getTime() - b.openedAt.getTime()
-            : (b.decidedAt?.getTime() ?? 0) - (a.decidedAt?.getTime() ?? 0)
-      ),
-    fills: tx.map((t) => ({
-      ...t,
-      vehicle: vehicle(t.vehicleId),
-      driver: driver(t.driverId),
-      flags: flagsByTx.get(t.id) ?? [],
-    })),
-    vehicles,
+  const rows = [...tx, ...extra]
+    .map((t) => {
+      const check = checkByTx.get(t.id) ?? null;
+      return {
+        ...t,
+        vehicle: vehicle(t.vehicleId),
+        driver: driver(check?.driverId ?? t.driverId),
+        flags: flagsByTx.get(t.id) ?? [],
+        gps: hasGps(t),
+        check,
+      };
+    })
+    .sort((a, b) => {
+      const wa = !!a.check && !a.check.verdict;
+      const wb = !!b.check && !b.check.verdict;
+      if (wa !== wb) return Number(wb) - Number(wa);
+      return wa ? a.check!.openedAt.getTime() - b.check!.openedAt.getTime() : b.at.getTime() - a.at.getTime();
+    });
+
+  // The few numbers worth a glance (docs/ux/fuel.md); trends live in Reports.
+  const flagged = tx.filter((t) => flagsByTx.get(t.id)?.length);
+  const insights = {
+    waiting: checks.filter((c) => !c.check.verdict).length,
+    flaggedSar: Math.round(flagged.reduce((sum, t) => sum + t.amountSar, 0)),
+    noGps: tx.filter((t) => !hasGps(t)).length,
+    overNormal: new Set(flagged.filter((t) => flagsByTx.get(t.id)!.some((f) => f.kind === "high_consumption")).map((t) => t.vehicleId)).size,
+    lastCardAt: lastCard[0]?.at ?? null,
   };
+  return { rows, insights };
 }
 
 // ---------- maintenance ----------

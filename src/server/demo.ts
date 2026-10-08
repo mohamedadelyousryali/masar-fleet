@@ -76,7 +76,7 @@ export async function playHeroScenario(now = new Date()) {
   // into ONE incident for the Ops Manager, who gives the fuel verdict (D13).
   const history = await db.select().from(s.fuelTransactions).where(eq(s.fuelTransactions.vehicleId, vehicle.id));
   const tx = history.find((t) => t.id === txId)!;
-  const flags = checkTransaction(tx, history, vehicle.tankLiters, vehicle.type);
+  const flags = checkTransaction(tx, history, vehicle);
   const { incidentId } = await raiseAlert({
     type: "fuel_anomaly",
     vehicleId: vehicle.id,

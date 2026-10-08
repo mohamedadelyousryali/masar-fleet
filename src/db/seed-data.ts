@@ -172,6 +172,7 @@ export function buildSeed(now: Date = new Date()) {
         type: m.type,
         capacityKg: m.cap,
         tankLiters: m.tank,
+        fuelType: m.type === "van" || m.type === "pickup" ? "gasoline_91" : "diesel",
         odometerKm: (2026 - year) * int(40000, 90000) + int(0, 20000),
         status: "active",
       });
@@ -326,7 +327,7 @@ export function buildSeed(now: Date = new Date()) {
     jed: [["محطة طريق الحرمين", "Haramain Rd station", 21.45, 39.23], ["محطة طريق الملك", "King Rd station", 21.6, 39.12]],
     dmm: [["محطة طريق الخليج", "Gulf Rd station", 26.35, 50.1], ["محطة الظهران", "Dhahran station", 26.29, 50.14]],
   };
-  const DIESEL_SAR = 1.66; // approx. Saudi diesel price per litre
+  const DIESEL_SAR = 1.79; // Saudi diesel price per litre (Jan 2026)
   const PETROL_SAR = 2.18; // approx. 91 petrol
   const DAILY_KM: Record<string, number> = { heavy_truck: 260, light_truck: 180, van: 150, pickup: 160 };
   const assignedDriver = new Map(assignments.map((a) => [a.vehicleId, a.driverId]));
@@ -361,6 +362,9 @@ export function buildSeed(now: Date = new Date()) {
         vehicleLng: lng + jitter(),
         odometerKm: odo,
         source: "card",
+        fuelType: diesel ? "diesel" : "gasoline_91",
+        vatSar: +((Math.min(liters, v.tankLiters - 5) * (diesel ? DIESEL_SAR : PETROL_SAR) * 15) / 115).toFixed(2),
+        hasReceipt: false,
       });
       odo -= km;
       hoursAgo += Math.round(gapDays * 24);
@@ -380,6 +384,7 @@ export function buildSeed(now: Date = new Date()) {
       at: new Date(now.getTime() - 5 * 3_600_000),
       liters: Math.round(jedTruck.tankLiters * 0.55),
       amountSar: +(jedTruck.tankLiters * 0.55 * DIESEL_SAR).toFixed(2),
+      vatSar: +((jedTruck.tankLiters * 0.55 * DIESEL_SAR * 15) / 115).toFixed(2),
       stationNameAr: "محطة طريق الملك",
       stationNameEn: "King Rd station",
       stationLat: 21.6,

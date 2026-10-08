@@ -19,10 +19,13 @@ function pin(color: string, svg: string) {
 }
 
 // Check page evidence: the station and where the tracker put the truck at
-// that minute, joined by a dashed line.
-export function FillMap({ locale, station, truck, labels }: { locale: Locale; station: Point; truck: Point; labels: { station: string; truck: string } }) {
+// that minute, joined by a dashed line. No tracker position → the station alone.
+export function FillMap({ locale, station, truck, labels }: { locale: Locale; station: Point; truck: Point | null; labels: { station: string; truck: string } }) {
   const container = useRef<HTMLDivElement>(null);
+  const tLat = truck?.lat;
+  const tLng = truck?.lng;
   useEffect(() => {
+    const truck = tLat != null && tLng != null ? { lat: tLat, lng: tLng } : null;
     if (!container.current) return;
     const m = new maplibregl.Map({
       container: container.current,
@@ -34,6 +37,7 @@ export function FillMap({ locale, station, truck, labels }: { locale: Locale; st
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), locale === "ar" ? "top-left" : "top-right");
     m.on("style.load", () => {
       localizeLabels(m, locale);
+      if (!truck) return;
       m.addSource("gap", {
         type: "geojson",
         data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[station.lng, station.lat], [truck.lng, truck.lat]] } },
@@ -45,6 +49,7 @@ export function FillMap({ locale, station, truck, labels }: { locale: Locale; st
       .setLngLat([station.lng, station.lat])
       .setPopup(new maplibregl.Popup({ offset: 16, closeButton: false }).setText(labels.station))
       .addTo(m);
+    if (!truck) return () => m.remove();
     new maplibregl.Marker({ element: pin("var(--map-marker-ink)", '<rect x="3" y="7" width="12" height="9" rx="1"/><path d="M15 10h4l2 3v3h-6"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/>') })
       .setLngLat([truck.lng, truck.lat])
       .setPopup(new maplibregl.Popup({ offset: 16, closeButton: false }).setText(labels.truck))
@@ -57,7 +62,7 @@ export function FillMap({ locale, station, truck, labels }: { locale: Locale; st
       { padding: 48, maxZoom: 15, duration: 0 }
     );
     return () => m.remove();
-  }, [locale, station.lat, station.lng, truck.lat, truck.lng, labels.station, labels.truck]);
+  }, [locale, station.lat, station.lng, tLat, tLng, labels.station, labels.truck]);
 
   return <div ref={container} data-testid="fill-map" className="size-full" />;
 }
