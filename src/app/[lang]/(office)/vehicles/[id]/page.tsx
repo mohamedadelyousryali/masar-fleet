@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlateNumber } from "@/components/fleet/plate-number";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PlateNumber, plateText } from "@/components/fleet/plate-number";
+import { PageHeader } from "@/components/fleet/page-header";
 import { StatusBadge, expiryTone, vehicleStatusTone } from "@/components/fleet/status-badge";
 import { movementTone } from "@/components/fleet/movement";
 import { VehicleCompliance } from "@/components/compliance/vehicle-compliance";
@@ -85,28 +85,26 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
 
   return (
     <>
-      <Link
-        href={`/${locale}/vehicles`}
-        className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ChevronLeft className="size-4 rtl:rotate-180" />
-        {tp.back}
-      </Link>
+      <PageHeader
+        title={plateText(v.plateLetters, v.plateNumber, locale)}
+        parent={{ label: t.vehicles.title, href: `/${locale}/vehicles` }}
+      />
 
       <header className="mb-6 flex flex-wrap items-center gap-4">
         <PlateNumber letters={v.plateLetters} number={v.plateNumber} className="text-sm" />
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {v.make} {v.model}
-          </h1>
+          {/* Availability is the business decision about this vehicle, so it
+              sits with its name. Movement is live telemetry and lives in the
+              "Right now" card (D6: the two are never merged). */}
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight">
+              {v.make} {v.model}
+            </h1>
+            <StatusBadge tone={vehicleStatusTone[v.status]}>{t.vehicleStatus[v.status]}</StatusBadge>
+          </div>
           <p className="text-sm text-muted-foreground">
             {t.vehicleType[v.type]} · {name(v.branch)}
           </p>
-        </div>
-        <div className="ms-auto flex gap-2">
-          {/* Availability (business decision) and movement (live telemetry) side by side, never merged (D6) */}
-          <StatusBadge tone={vehicleStatusTone[v.status]}>{t.vehicleStatus[v.status]}</StatusBadge>
-          <StatusBadge tone={movementTone[v.live.movement]}>{t.movement[v.live.movement]}</StatusBadge>
         </div>
       </header>
 
@@ -133,6 +131,9 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
           <Card>
             <CardHeader>
               <CardTitle>{tp.liveNow}</CardTitle>
+              <CardAction>
+                <StatusBadge tone={movementTone[v.live.movement]}>{t.movement[v.live.movement]}</StatusBadge>
+              </CardAction>
             </CardHeader>
             <CardContent>
               <p className="mb-4 text-sm">{t.phase[v.live.phase].replace("{place}", place)}</p>
