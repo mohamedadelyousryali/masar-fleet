@@ -23,12 +23,23 @@ if (typeof window !== "undefined" && maplibregl.getRTLTextPluginStatus() === "un
   );
 }
 
+/** Resolves a color token (e.g. "--map-marker-brand") to an `rgb()` string,
+ *  for MapLibre paint/marker options that can't read CSS variables. */
+export function tokenColor(name: string): string {
+  const ctx = document.createElement("canvas").getContext("2d");
+  if (!ctx) return "rgb(0 0 0)";
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "black";
+  ctx.fillRect(0, 0, 1, 1);
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+  return `rgb(${r} ${g} ${b})`;
+}
+
 // Marker look per movement status: color + a distinct shape (SVG path).
 const MARKER: Record<Movement, { color: string; svg: string }> = {
-  moving: { color: "var(--status-ok)", svg: '<path d="M12 2 19 21 12 17 5 21z" fill="white"/>' },
-  idle: { color: "var(--status-warn-foreground)", svg: '<rect x="7" y="5" width="3.5" height="14" fill="white"/><rect x="13.5" y="5" width="3.5" height="14" fill="white"/>' },
-  stopped: { color: "oklch(0.55 0 0)", svg: '<rect x="7" y="7" width="10" height="10" fill="white"/>' },
-  offline: { color: "var(--status-danger)", svg: '<path d="M3 3l18 18M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2-1.4" stroke="white" stroke-width="2.4" fill="none" stroke-linecap="round"/>' },
+  moving: { color: "var(--map-marker-ok)", svg: '<path d="M12 2 19 21 12 17 5 21z" style="fill:var(--map-marker-glyph)"/>' },
+  idle: { color: "var(--map-marker-warn)", svg: '<rect x="7" y="5" width="3.5" height="14" style="fill:var(--map-marker-glyph)"/><rect x="13.5" y="5" width="3.5" height="14" style="fill:var(--map-marker-glyph)"/>' },
+  stopped: { color: "var(--map-marker-neutral)", svg: '<rect x="7" y="7" width="10" height="10" style="fill:var(--map-marker-glyph)"/>' },
+  offline: { color: "var(--map-marker-danger)", svg: '<path d="M3 3l18 18M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2-1.4" fill="none" style="stroke:var(--map-marker-glyph)" stroke-width="2.4" stroke-linecap="round"/>' },
 };
 
 function markerHtml(v: LiveVehicle, selected: boolean) {
@@ -38,7 +49,7 @@ function markerHtml(v: LiveVehicle, selected: boolean) {
   return `
     <div style="width:28px;height:28px;border-radius:9999px;background:${m.color};
       display:grid;place-items:center;cursor:pointer;
-      box-shadow:0 0 0 ${selected ? 3 : 2}px ${selected ? "var(--foreground)" : "white"},0 1px 4px rgb(0 0 0 / .35);">
+      box-shadow:0 0 0 ${selected ? 3 : 2}px ${selected ? "var(--map-marker-ring-selected)" : "var(--map-marker-ring)"},0 1px 4px rgb(0 0 0 / .35);">
       <svg viewBox="0 0 24 24" width="15" height="15" style="${rotate}">${m.svg}</svg>
     </div>`;
 }

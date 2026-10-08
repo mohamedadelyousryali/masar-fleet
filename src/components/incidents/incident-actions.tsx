@@ -103,8 +103,8 @@ export function IncidentActions(p: HandleProps) {
   return (
     <div className="flex flex-col gap-4">
       {p.suggestion && (
-        <div className="rounded-lg border border-primary/30 bg-primary/5 p-3">
-          <p className="flex items-center gap-1.5 text-xs font-medium text-primary">
+        <div className="rounded-lg border border-primary/30 bg-brand-subtle p-3">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-brand-text">
             <Sparkles className="size-3.5" />
             {L.suggestedTitle}
           </p>
@@ -166,7 +166,7 @@ export function IncidentActions(p: HandleProps) {
                 <fieldset className="flex flex-col gap-1 text-sm">
                   <legend className="mb-1 text-xs text-muted-foreground">{L.reasonLabel}</legend>
                   {CLOSE_REASONS.map((r) => (
-                    <label key={r} className={cn("flex cursor-pointer items-center gap-2 rounded-md border px-2 py-1.5", reason === r && "border-primary bg-primary/5")}>
+                    <label key={r} className={cn("flex cursor-pointer items-center gap-2 rounded-md border px-2 py-1.5", reason === r && "border-primary bg-brand-subtle")}>
                       <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} className="accent-primary" />
                       {L.closeReasons[r]}
                     </label>

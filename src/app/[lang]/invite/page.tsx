@@ -46,7 +46,7 @@ export default async function InvitePage({ searchParams }: PageProps<"/[lang]/in
           {ti.expired}
         </p>
       )}
-      <Link href={`/${locale}/login`} className="mt-6 text-center text-sm text-primary hover:underline">
+      <Link href={`/${locale}/login`} className="mt-6 text-center text-sm text-brand-text hover:underline">
         {ta.backToSignIn}
       </Link>
     </AuthShell>

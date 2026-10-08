@@ -156,7 +156,7 @@ export function BuilderControls({
                 data-testid={`b-chart-${k}`}
                 className={cn(
                   "grid h-9 place-items-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-                  config.chart === k ? "border-foreground bg-foreground text-background" : "hover:bg-muted"
+                  config.chart === k ? "border-primary/40 bg-brand-subtle text-brand-subtle-foreground" : "hover:bg-accent"
                 )}
               >
                 <Icon className={cn("size-4", k === "hbar" && "rtl:-scale-x-100")} />

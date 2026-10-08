@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { STYLE_URL, localizeLabels } from "@/components/map/fleet-map";
+import { STYLE_URL, localizeLabels, tokenColor } from "@/components/map/fleet-map";
 import type { Locale } from "@/i18n/config";
 
 type Point = { lat: number; lng: number };
@@ -12,8 +12,8 @@ function pin(color: string, svg: string) {
   const el = document.createElement("div");
   el.innerHTML = `
     <div style="width:28px;height:28px;border-radius:9999px;background:${color};display:grid;place-items:center;
-      box-shadow:0 0 0 2px white,0 1px 4px rgb(0 0 0 / .35);">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>
+      box-shadow:0 0 0 2px var(--map-marker-ring),0 1px 4px rgb(0 0 0 / .35);">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" style="stroke:var(--map-marker-glyph)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>
     </div>`;
   return el;
 }
@@ -38,14 +38,14 @@ export function FillMap({ locale, station, truck, labels }: { locale: Locale; st
         type: "geojson",
         data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[station.lng, station.lat], [truck.lng, truck.lat]] } },
       });
-      m.addLayer({ id: "gap", type: "line", source: "gap", paint: { "line-color": "#dc2626", "line-width": 2, "line-dasharray": [2, 2] } });
+      m.addLayer({ id: "gap", type: "line", source: "gap", paint: { "line-color": tokenColor("--map-marker-danger"), "line-width": 2, "line-dasharray": [2, 2] } });
     });
     // Station: a pump. Truck: a box.
-    new maplibregl.Marker({ element: pin("#0f766e", '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M14 10h2a2 2 0 0 1 2 2v3a1 1 0 0 0 2 0V8l-3-3"/>') })
+    new maplibregl.Marker({ element: pin("var(--map-marker-brand)", '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M14 10h2a2 2 0 0 1 2 2v3a1 1 0 0 0 2 0V8l-3-3"/>') })
       .setLngLat([station.lng, station.lat])
       .setPopup(new maplibregl.Popup({ offset: 16, closeButton: false }).setText(labels.station))
       .addTo(m);
-    new maplibregl.Marker({ element: pin("#111827", '<rect x="3" y="7" width="12" height="9" rx="1"/><path d="M15 10h4l2 3v3h-6"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/>') })
+    new maplibregl.Marker({ element: pin("var(--map-marker-ink)", '<rect x="3" y="7" width="12" height="9" rx="1"/><path d="M15 10h4l2 3v3h-6"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/>') })
       .setLngLat([truck.lng, truck.lat])
       .setPopup(new maplibregl.Popup({ offset: 16, closeButton: false }).setText(labels.truck))
       .addTo(m);

@@ -101,7 +101,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/[lang]/r
               aria-current={k === tab ? "page" : undefined}
               className={cn(
                 "-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap transition-colors",
-                k === tab ? "border-foreground font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+                k === tab ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
               )}
             >
               {rb.tabs[k]}

@@ -94,7 +94,7 @@ export default async function NewWorkOrder({ searchParams }: PageProps<"/[lang]/
             <span className="font-medium">{fill(mt.newWo.alreadyOpen, { n: String(openWo.number) })}</span>{" "}
             <span className="text-muted-foreground">{mt.newWo.secondOk}</span>
           </p>
-          <Link href={`/${locale}/maintenance/${openWo.id}`} className="font-medium text-primary hover:underline">
+          <Link href={`/${locale}/maintenance/${openWo.id}`} className="font-medium text-brand-text hover:underline">
             {mt.newWo.openIt} →
           </Link>
         </div>

@@ -6,10 +6,10 @@ import { cn } from "@/lib/utils";
 export type Tone = "ok" | "info" | "warn" | "danger" | "neutral";
 
 const TONE: Record<Tone, string> = {
-  ok: "bg-status-ok/12 text-status-ok",
-  info: "bg-status-info/12 text-status-info",
-  warn: "bg-status-warn/15 text-status-warn-foreground",
-  danger: "bg-status-danger/12 text-status-danger",
+  ok: "bg-success-subtle text-success-subtle-foreground",
+  info: "bg-info-subtle text-info-subtle-foreground",
+  warn: "bg-warning-subtle text-warning-subtle-foreground",
+  danger: "bg-danger-subtle text-danger-subtle-foreground",
   neutral: "bg-muted text-muted-foreground",
 };
 

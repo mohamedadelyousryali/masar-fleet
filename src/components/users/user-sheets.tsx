@@ -78,7 +78,7 @@ function RolePicker({ value, onChange, ctx, disabled }: { value: Role; onChange:
           key={r}
           className={cn(
             "flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors has-disabled:cursor-default has-disabled:opacity-60",
-            value === r ? "border-primary bg-primary/5" : "hover:bg-muted/60",
+            value === r ? "border-primary bg-brand-subtle" : "hover:bg-muted/60",
           )}
         >
           <input type="radio" name="role" value={r} checked={value === r} onChange={() => onChange(r)} className="accent-primary" />

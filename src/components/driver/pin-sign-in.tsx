@@ -58,7 +58,7 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
       <div>
         <p className="mb-2 flex items-center justify-between font-medium">
           {labels.pin}
-          <Link href={`/${lang}/driver/forgot-pin`} className="text-sm font-normal text-primary hover:underline">
+          <Link href={`/${lang}/driver/forgot-pin`} className="text-sm font-normal text-brand-text hover:underline">
             {labels.forgotPin}
           </Link>
         </p>

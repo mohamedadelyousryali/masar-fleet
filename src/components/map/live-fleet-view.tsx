@@ -143,7 +143,7 @@ export function LiveFleetView({
             return (
               <Chip key={m} active={movement === m} onClick={() => setMovement(m)} title={t.movementHint[m]}>
                 <span className={cn("grid size-4 place-items-center rounded-full", toneBg[movementTone[m]])}>
-                  <Icon className="size-2.5 text-white" />
+                  <Icon className="size-2.5" />
                 </span>
                 {t.movement[m]} · {nf.format(counts[m])}
               </Chip>
@@ -237,7 +237,7 @@ export function LiveFleetView({
               <div className="mt-auto flex flex-col gap-2">
                 <Link
                   href={`/${locale}/vehicles/${selected.id}`}
-                  className="rounded-lg bg-primary px-3 py-2 text-center text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                  className="rounded-lg bg-primary px-3 py-2 text-center text-sm font-medium text-primary-foreground hover:bg-primary-hover"
                 >
                   {t.map.openProfile}
                 </Link>
@@ -298,11 +298,11 @@ export function LiveFleetView({
 }
 
 const toneBg = {
-  ok: "bg-status-ok",
-  info: "bg-status-info",
-  warn: "bg-status-warn-foreground",
-  danger: "bg-status-danger",
-  neutral: "bg-neutral-500",
+  ok: "bg-success text-success-foreground",
+  info: "bg-info text-info-foreground",
+  warn: "bg-warning text-warning-foreground",
+  danger: "bg-danger text-danger-foreground",
+  neutral: "bg-status-neutral text-status-neutral-foreground",
 } as const;
 
 function Chip({
@@ -316,7 +316,7 @@ function Chip({
       aria-pressed={active}
       className={cn(
         "flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition",
-        active ? "border-foreground bg-foreground text-background" : "bg-background hover:bg-muted"
+        active ? "border-primary/40 bg-brand-subtle text-brand-subtle-foreground" : "bg-background hover:bg-accent"
       )}
     >
       {children}

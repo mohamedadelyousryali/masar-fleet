@@ -46,7 +46,7 @@ export function NotificationBell({
       >
         <Bell />
         {unread > 0 && (
-          <span className="absolute -end-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-status-danger px-1 text-[10px] leading-none font-semibold text-white tabular-nums ring-2 ring-canvas">
+          <span className="absolute -end-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] leading-none font-semibold text-danger-foreground tabular-nums ring-2 ring-canvas">
             {unread > 99 ? "99+" : unread}
           </span>
         )}
@@ -75,7 +75,7 @@ export function NotificationBell({
                   <button
                     disabled={pending}
                     onClick={() => run(() => openNotificationAction(n.incidentId, locale), { onDone: () => setOpen(false) })}
-                    className={cn("flex w-full flex-col gap-0.5 px-3 py-2 text-start text-sm hover:bg-muted/60", !n.read && "bg-primary/5")}
+                    className={cn("flex w-full flex-col gap-0.5 px-3 py-2 text-start text-sm hover:bg-muted/60", !n.read && "bg-brand-subtle")}
                   >
                     <span className="flex items-center gap-1.5">
                       {!n.read && <span className="size-1.5 shrink-0 rounded-full bg-primary" aria-hidden />}

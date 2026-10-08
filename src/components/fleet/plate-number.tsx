@@ -28,7 +28,7 @@ export function PlateNumber({
       dir="ltr"
       aria-label={`${number} ${latin}`}
       className={cn(
-        "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded-sm border border-foreground/70 bg-white text-[11px] leading-none font-semibold text-neutral-900 tabular-nums",
+        "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded-sm border border-foreground/70 bg-neutral-0 text-[11px] leading-none font-semibold text-neutral-950 tabular-nums",
         className
       )}
     >

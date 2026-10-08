@@ -42,7 +42,7 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
       <label className="flex flex-col gap-1.5 text-sm">
         <span className="flex items-center justify-between font-medium">
           {labels.password}
-          <Link href={`/${locale}/forgot-password`} className="text-xs font-normal text-primary hover:underline">
+          <Link href={`/${locale}/forgot-password`} className="text-xs font-normal text-brand-text hover:underline">
             {labels.forgot}
           </Link>
         </span>

@@ -84,7 +84,7 @@ export async function VehicleCompliance({ vehicleId, t, locale }: { vehicleId: s
             href={`/${locale}/compliance`}
             className={cn(
               "rounded-lg px-2.5 py-1 text-xs font-medium",
-              tone === "danger" ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border hover:bg-muted"
+              tone === "danger" ? "bg-primary text-primary-foreground hover:bg-primary-hover" : "border hover:bg-muted"
             )}
           >
             {tc.fixIt}

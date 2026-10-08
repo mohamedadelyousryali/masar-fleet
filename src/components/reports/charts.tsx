@@ -25,12 +25,12 @@ export type WeekPoint = {
   down: number | null;
 };
 
-// Categorical colors (dataviz reference palette, light/dark steps). Status
-// colors stay reserved for status, so "down" is orange, not red.
-const BLUE = { light: "#2a78d6", dark: "#3987e5" };
-const BLUE_LIGHT = { light: "#8ab6ec", dark: "#1f5aa3" };
-const ORANGE = { light: "#eb6834", dark: "#d95926" };
-const GRAY = { light: "#b9b8b3", dark: "#5c5b57" };
+// Categorical colors (--chart-* tokens, light/dark steps in globals.css).
+// Status colors stay reserved for status, so "down" is orange, not red.
+const PRIMARY = "var(--chart-1)";
+const PRIMARY_LIGHT = "color-mix(in oklch, var(--chart-1) 50%, var(--card))";
+const ORANGE = "var(--chart-2)";
+const GRAY = "var(--chart-6)";
 
 const intl = (l: Locale) => (l === "ar" ? "ar-SA" : "en-SA");
 
@@ -86,11 +86,11 @@ export function CostPerKmChart({
   labels: { total: string; fuel: string; maintenance: string };
 }) {
   const config = {
-    costPerKm: { label: labels.total, theme: BLUE },
-    // Fuel in a lighter step of the line's blue, so the tooltip keeps the
+    costPerKm: { label: labels.total, color: PRIMARY },
+    // Fuel in a lighter step of the line's color, so the tooltip keeps the
     // three apart; maintenance in orange, as in the money card.
-    fuelPerKm: { label: labels.fuel, theme: BLUE_LIGHT },
-    maintPerKm: { label: labels.maintenance, theme: ORANGE },
+    fuelPerKm: { label: labels.fuel, color: PRIMARY_LIGHT },
+    maintPerKm: { label: labels.maintenance, color: ORANGE },
   } satisfies ChartConfig;
   const money = (v: number) =>
     new Intl.NumberFormat(intl(locale), { style: "currency", currency: "SAR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
@@ -134,7 +134,7 @@ export function SingleLineChart({
   unit: string;
   digits?: number;
 }) {
-  const config = { [dataKey]: { label, theme: BLUE } } satisfies ChartConfig;
+  const config = { [dataKey]: { label, color: PRIMARY } } satisfies ChartConfig;
   const num = (v: number) => new Intl.NumberFormat(intl(locale), { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(v);
   return (
     <ChartContainer config={config} className="aspect-auto h-56 w-full">
@@ -156,7 +156,7 @@ export function SingleLineChart({
 }
 
 export function AnomaliesChart({ data, locale, label }: { data: WeekPoint[]; locale: Locale; label: string }) {
-  const config = { anomalies: { label, theme: BLUE } } satisfies ChartConfig;
+  const config = { anomalies: { label, color: PRIMARY } } satisfies ChartConfig;
   const num = (v: number) => new Intl.NumberFormat(intl(locale)).format(v);
   return (
     <ChartContainer config={config} className="aspect-auto h-56 w-full">
@@ -179,9 +179,9 @@ export function UtilizationChart({
   labels: { productive: string; idle: string; down: string };
 }) {
   const config = {
-    productive: { label: labels.productive, theme: BLUE },
-    idle: { label: labels.idle, theme: GRAY },
-    down: { label: labels.down, theme: ORANGE },
+    productive: { label: labels.productive, color: PRIMARY },
+    idle: { label: labels.idle, color: GRAY },
+    down: { label: labels.down, color: ORANGE },
   } satisfies ChartConfig;
   const pct = (v: number) => new Intl.NumberFormat(intl(locale), { style: "percent", maximumFractionDigits: 0 }).format(v / 100);
   return (

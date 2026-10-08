@@ -44,8 +44,8 @@ export default async function DriverToday() {
       )}
 
       {current && (
-        <section className="rounded-2xl border-2 border-primary bg-primary/5 p-4">
-          <p className="text-xs font-semibold text-primary uppercase">{t.now}</p>
+        <section className="rounded-2xl border-2 border-primary bg-brand-subtle p-4">
+          <p className="text-xs font-semibold text-brand-text uppercase">{t.now}</p>
           <p className="mt-1 text-xl font-semibold">
             <span dir="ltr" className="text-sm font-medium text-muted-foreground">
               SH-{current.number}

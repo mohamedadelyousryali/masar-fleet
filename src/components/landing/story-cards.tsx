@@ -23,7 +23,7 @@ export function FuelCard({ c }: { c: Cards["fuel"] }) {
           return (
             <div key={i} className="relative flex-1">
               {last && (
-                <span className="absolute -top-8 left-1/2 -translate-x-1/2 rounded-full lp-grad-bg px-2 py-0.5 text-xs font-semibold text-white">
+                <span className="absolute -top-8 left-1/2 -translate-x-1/2 rounded-full lp-grad-bg px-2 py-0.5 text-xs font-semibold text-neutral-0">
                   +42%
                 </span>
               )}
@@ -86,7 +86,7 @@ export function EvidenceCard({ c }: { c: Cards["evidence"] }) {
       </div>
       <div className="mt-4 flex items-center justify-between gap-3">
         <span className="rounded-full bg-[var(--fg)]/8 px-3 py-1.5 text-sm font-semibold">{c.verdict}</span>
-        <span className="flex items-center gap-1.5 rounded-lg lp-grad-bg px-3 py-2 text-sm font-semibold text-white">
+        <span className="flex items-center gap-1.5 rounded-lg lp-grad-bg px-3 py-2 text-sm font-semibold text-neutral-0">
           <Wrench className="size-4" /> {c.action}
         </span>
       </div>
@@ -131,7 +131,7 @@ export function MessageCard({ c }: { c: Cards["message"] }) {
       </div>
       <div className="mt-5 flex gap-2">
         <span className="grid size-11 place-items-center rounded-xl bg-[var(--fg)]/8"><Volume2 className="size-5" /></span>
-        <span data-ack className="flex flex-1 items-center justify-center gap-2 rounded-xl lp-grad-bg text-sm font-semibold text-white">
+        <span data-ack className="flex flex-1 items-center justify-center gap-2 rounded-xl lp-grad-bg text-sm font-semibold text-neutral-0">
           <Check className="size-4" /> {c.ack}
         </span>
       </div>

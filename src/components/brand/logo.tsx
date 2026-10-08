@@ -3,13 +3,13 @@ import { cn } from "@/lib/utils";
 
 // The one Masar mark, used everywhere: office app, demo picker, landing.
 // A route glyph in a rounded square filled with the brand gradient
-// (the logo teal → aqua → cyan).
-const BRAND_GRADIENT = "linear-gradient(135deg, #00655c 0%, #0f9d8f 50%, #0ea5c6 100%)";
+// (Petrol brand-800 → brand-600 → brand-500; same in both themes).
+const BRAND_GRADIENT = "linear-gradient(135deg, var(--brand-800) 0%, var(--brand-600) 50%, var(--brand-500) 100%)";
 export function LogoMark({ className }: { className?: string }) {
   return (
     <span
       aria-hidden
-      className={cn("grid size-8 shrink-0 place-items-center rounded-[28%] text-white", className)}
+      className={cn("grid size-8 shrink-0 place-items-center rounded-[28%] text-brand-50", className)}
       style={{ background: BRAND_GRADIENT }}
     >
       <Route className="size-[55%]" />

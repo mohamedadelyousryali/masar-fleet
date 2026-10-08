@@ -95,7 +95,7 @@ export function ListShell({
             <select
               value={params.get(f.key) ?? ""}
               onChange={(e) => go({ [f.key]: e.target.value || null })}
-              className={cn("h-9 rounded-lg border bg-background px-2 text-sm", params.get(f.key) && "border-primary text-primary")}
+              className={cn("h-9 rounded-lg border bg-background px-2 text-sm", params.get(f.key) && "border-primary text-brand-text")}
             >
               <option value="">
                 {f.label}: {f.emptyLabel ?? labels.all}

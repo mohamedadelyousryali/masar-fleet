@@ -16,25 +16,18 @@ import { formatTick, formatUnit, resultTable, type MeasureInfo } from "@/lib/rep
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
 
-// The categorical palette in its fixed order (dataviz reference instance,
-// light/dark steps). Series take slots by position, so a fixed list
-// (status, severity…) always paints the same; "Other" is always gray.
-const PALETTE = [
-  { light: "#2a78d6", dark: "#3987e5" },
-  { light: "#eb6834", dark: "#d95926" },
-  { light: "#1baf7a", dark: "#199e70" },
-  { light: "#eda100", dark: "#c98500" },
-  { light: "#e87ba4", dark: "#d55181" },
-  { light: "#4a3aa7", dark: "#9085e9" },
-  { light: "#008300", dark: "#008300" },
-];
-const GRAY = { light: "#b9b8b3", dark: "#5c5b57" };
+// The categorical palette in its fixed order (--chart-1…5 in globals.css,
+// which carry their own light/dark steps and exclude the status hues).
+// Series take slots by position, so a fixed list (status, severity…) always
+// paints the same; "Other" is always gray (--chart-6).
+const PALETTE = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
+const GRAY = "var(--chart-6)";
 const DONUT_SLICES = PALETTE.length;
 
 export type ReportChartLabels = { showData: string; hideData: string; total: string; other: string; noData: string; noDataHint: string };
 
 type Point = { label: string } & Record<string, number | string | null>;
-type SeriesDef = { key: string; label: string; color: { light: string; dark: string } };
+type SeriesDef = { key: string; label: string; color: string };
 
 const short = (s: string, n = 14) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
@@ -127,7 +120,7 @@ function Frame({
   stacked: boolean;
 }) {
   const rtl = locale === "ar";
-  const config = Object.fromEntries(series.map((s) => [s.key, { label: s.label, theme: s.color }])) satisfies ChartConfig;
+  const config = Object.fromEntries(series.map((s) => [s.key, { label: s.label, color: s.color }])) satisfies ChartConfig;
   const tick = (v: number) => formatTick(v, unit, locale);
   const tooltip = (
     <ChartTooltip
@@ -307,7 +300,7 @@ function DonutChart({
     ...keep.map((r, i) => ({ key: `d${i}`, label: r.l, value: r.values[measure.key]!, color: PALETTE[i] })),
     ...(rest.length ? [{ key: "dother", label: otherLabel, value: rest.reduce((a, r) => a + (r.values[measure.key] ?? 0), 0), color: GRAY }] : []),
   ];
-  const config = Object.fromEntries(slices.map((s) => [s.key, { label: s.label, theme: s.color }])) satisfies ChartConfig;
+  const config = Object.fromEntries(slices.map((s) => [s.key, { label: s.label, color: s.color }])) satisfies ChartConfig;
   const total = slices.reduce((a, s) => a + s.value, 0);
   return (
     <div className="relative">

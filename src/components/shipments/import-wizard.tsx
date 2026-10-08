@@ -259,7 +259,7 @@ export function ImportWizard({
           }}
           className={cn(
             "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed bg-card px-6 py-16 text-center transition-colors hover:bg-muted/40",
-            over && "border-primary bg-primary/5",
+            over && "border-primary bg-brand-subtle",
           )}
         >
           <Upload className="size-8 text-muted-foreground" />

@@ -36,7 +36,7 @@ export function TripButton({ tripId, status, labels }: { tripId: string; status:
         <button
           disabled={pending}
           onClick={() => file.current?.click()}
-          className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-status-ok text-lg font-semibold text-white disabled:opacity-60"
+          className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-success text-lg font-semibold text-success-foreground disabled:opacity-60"
         >
           <Camera className="size-5" />
           {labels.deliver}

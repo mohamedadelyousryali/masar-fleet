@@ -11,7 +11,7 @@ export default async function ForgotPasswordPage() {
       <h1 className="text-2xl font-semibold tracking-tight">{ta.forgotTitle}</h1>
       <p className="mt-1 mb-6 text-sm text-muted-foreground">{ta.forgotSubtitle}</p>
       <ForgotForm locale={locale} labels={{ email: ta.email, sendLink: ta.sendLink, linkSent: ta.linkSent, demoNoEmail: ta.demoNoEmail, errors: ta.errors }} />
-      <Link href={`/${locale}/login`} className="mt-6 text-center text-sm text-primary hover:underline">
+      <Link href={`/${locale}/login`} className="mt-6 text-center text-sm text-brand-text hover:underline">
         {ta.backToSignIn}
       </Link>
     </AuthShell>

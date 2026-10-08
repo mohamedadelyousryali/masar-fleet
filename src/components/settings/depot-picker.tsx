@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { STYLE_URL, localizeLabels } from "@/components/map/fleet-map";
+import { STYLE_URL, localizeLabels, tokenColor } from "@/components/map/fleet-map";
 import type { Locale } from "@/i18n/config";
 
 type Point = { lat: number; lng: number };
@@ -66,7 +66,7 @@ export function DepotPicker({
       marker.current = null;
       return;
     }
-    if (!marker.current) marker.current = new maplibregl.Marker({ color: "#0f766e" }).setLngLat([value.lng, value.lat]).addTo(m);
+    if (!marker.current) marker.current = new maplibregl.Marker({ color: tokenColor("--map-marker-brand") }).setLngLat([value.lng, value.lat]).addTo(m);
     else marker.current.setLngLat([value.lng, value.lat]);
   }, [value]);
 

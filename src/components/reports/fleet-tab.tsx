@@ -191,9 +191,9 @@ export async function fleetTab(ctx: {
             <CardContent className="flex flex-1 flex-col justify-between gap-6 pt-2">
               {(
                 [
-                  [tr.fuel, sum.fuelSar, "bg-[#2a78d6] dark:bg-[#3987e5]"],
-                  [tr.preventive, sum.preventiveSar, "bg-[#eb6834] dark:bg-[#d95926]"],
-                  [tr.reactive, sum.reactiveSar, "bg-[#eb6834]/55 dark:bg-[#d95926]/55"],
+                  [tr.fuel, sum.fuelSar, "bg-chart-1"],
+                  [tr.preventive, sum.preventiveSar, "bg-chart-2"],
+                  [tr.reactive, sum.reactiveSar, "bg-chart-2/55"],
                 ] as const
               ).map(([label, value, color]) => {
                 const share = sum.totalSar ? (value / sum.totalSar) * 100 : 0;

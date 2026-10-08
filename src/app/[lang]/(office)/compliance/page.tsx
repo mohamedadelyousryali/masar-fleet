@@ -459,7 +459,7 @@ function ActionLink({ href, children, primary }: { href: string; children: React
       href={href}
       className={cn(
         "inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-medium whitespace-nowrap",
-        primary ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border hover:bg-muted"
+        primary ? "bg-primary text-primary-foreground hover:bg-primary-hover" : "border hover:bg-muted"
       )}
     >
       {children}
