@@ -24,10 +24,10 @@ The rules (`src/domain/fuel/anomaly.ts`, thresholds in Settings → Alert rules)
 | More than the tank | Litres > the tank size (dual tanks counted) | "410 L into a 300 L tank" |
 | Not at the station | Truck was more than 800 m from the station. No GPS at that minute shows "No GPS", never a pass. | "Truck was 6.2 km away" |
 | More than normal | Last 3 fills use more than 25% over this truck's own normal (rolling, full-to-full) | "41 L/100 km, normal 31 (+32%)" |
-| Wrong fuel | The fuel type on the fill isn't the vehicle's | "95 into a Diesel vehicle" |
-| Price above pump | SAR per litre more than 3% over the official pump price | "1.95 SAR/L, pump price 1.79 (+9%)" |
+| Wrong fuel | Diesel into a petrol vehicle or petrol into a diesel one (91 for 95 is the driver's choice, not flagged) | "95 into a Diesel vehicle" |
 | Filled again soon | A second fill within 3 h of the last | "40 min after the last fill (380 L together)" |
-| Odometer went back | Odometer below the last fill's | "Odometer 120,400 km, below the last fill (121,000 km)" |
+
+Retired: *Price above pump* (Saudi pump prices are fixed, so a gap is an export typo, not fraud) and *Odometer went back* (a tracker or entry fault; it belongs on the tracker, not on the fill).
 
 Verdicts and what each one does:
 
@@ -117,7 +117,7 @@ One screen, everything needed for the verdict:
 1. Driver app → Today → vehicle card → **Fuel**.
 2. The camera opens on its own. The driver points it at the receipt; the ZATCA QR is read and the same frame is kept as the receipt photo. Nothing to type.
 3. Summary: station, paid, time, "≈ 52 L". Send.
-4. From the QR: station name, seller VAT number, time, total, VAT. Litres = total ÷ pump price for the vehicle's fuel. Fuel and odometer come from the vehicle and tracker. The phone's position is the station; the tracker's at the receipt time is the truck. The same rules run (Pump price can't fire: litres come from it); a flagged fill raises a Fuel anomaly alert as in Flow 1.
+4. From the QR: station name, seller VAT number, time, total, VAT. Litres = total ÷ pump price for the vehicle's fuel. Fuel and odometer come from the vehicle and tracker. The phone's position is the station; the tracker's at the receipt time is the truck. The same rules run; a flagged fill raises a Fuel anomaly alert as in Flow 1.
 5. Refused: a QR that isn't a tax invoice, a receipt older than 2 hours (or in the future), and a receipt already sent (seller VAT + time + total).
 6. QR won't read (a torn receipt): "Send the photo only". It raises a Fuel anomaly alert "Read the amount from the photo" for the office.
 

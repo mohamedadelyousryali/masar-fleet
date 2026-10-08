@@ -20,12 +20,8 @@ export function describeFlag(f: FuelFlag, t: Dictionary, l: Locale) {
       return fill(tf.location_mismatch, { km: num(+(f.distanceM / 1000).toFixed(1), l) });
     case "wrong_fuel":
       return fill(tf.wrong_fuel, { fuel: t.fuel.fuelTypes[f.fuel], expected: t.fuel.fuelTypes[f.expected] });
-    case "price_high":
-      return fill(tf.price_high, { price: num(f.perLiter, l), official: num(f.official, l), pct: num(f.overPct, l) });
     case "repeat_fill":
       return fill(tf.repeat_fill, { min: num(f.minutes, l), l: num(f.liters, l) });
-    case "odometer_back":
-      return fill(tf.odometer_back, { km: num(f.km, l), prev: num(f.previousKm, l) });
     case "high_consumption":
       return fill(tf.high_consumption, {
         now: num(Math.round(f.recentL100), l),
@@ -40,7 +36,8 @@ export function describeAlert(a: Alert, t: Dictionary, l: Locale): string[] {
   switch (a.type) {
     case "fuel_anomaly":
       if (d.receiptOnly) return [t.fuel.receiptOnly];
-      return ((d.flags as FuelFlag[]) ?? []).map((f) => describeFlag(f, t, l));
+      // Flags of retired rules have no sentence; skip them.
+      return ((d.flags as FuelFlag[]) ?? []).flatMap((f) => describeFlag(f, t, l) ?? []);
     case "fault_code":
       return [`${d.code} · ${l === "ar" ? d.descriptionAr : d.descriptionEn}`];
     case "tracker_offline":

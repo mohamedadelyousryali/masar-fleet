@@ -6,7 +6,7 @@ import * as s from "../schema";
 import { ACTIVE_STATUSES, minutesToResolve } from "@/domain/incident/lifecycle";
 import { severityRank } from "@/domain/incident/routing";
 import type { NextStepInput } from "@/domain/incident/next-step";
-import { checkTransaction, hasGps, metresBetween, suggestVerdict, type FuelFlag } from "@/domain/fuel/anomaly";
+import { checkTransaction, FUEL_RULES, hasGps, metresBetween, suggestVerdict, type FuelFlag } from "@/domain/fuel/anomaly";
 import { riyadhDayStart } from "@/domain/dispatch/day-plan";
 import { DEPOTS, DESTINATIONS } from "@/simulator/places";
 import { blockingCount, complianceSnapshot } from "./compliance";
@@ -220,7 +220,7 @@ export async function fraudVerdicts(driverId: string) {
 // on top whatever their age; then newest first.
 export async function listFuel(days = 7, now = new Date()) {
   const since = new Date(now.getTime() - days * 86_400_000);
-  const [tx, vehicles, drivers, alerts, checks, lastCard] = await Promise.all([
+  const [tx, vehicles, drivers, alerts, checks] = await Promise.all([
     db.select().from(s.fuelTransactions).where(gte(s.fuelTransactions.at, since)).orderBy(desc(s.fuelTransactions.at)),
     db.select(vehicleCols).from(s.vehicles),
     db.select({ id: s.drivers.id, nameAr: s.drivers.nameAr, nameEn: s.drivers.nameEn }).from(s.drivers),
@@ -229,7 +229,6 @@ export async function listFuel(days = 7, now = new Date()) {
       .select({ check: s.fuelInvestigations, number: s.incidents.number, openedAt: s.incidents.openedAt })
       .from(s.fuelInvestigations)
       .innerJoin(s.incidents, eq(s.incidents.id, s.fuelInvestigations.incidentId)),
-    db.select({ at: s.fuelTransactions.at }).from(s.fuelTransactions).where(eq(s.fuelTransactions.source, "card")).orderBy(desc(s.fuelTransactions.at)).limit(1),
   ]);
   const vehicle = (id: string) => vehicles.find((v) => v.id === id)!;
   const driver = (id: string | null) => drivers.find((d) => d.id === id) ?? null;
@@ -237,7 +236,8 @@ export async function listFuel(days = 7, now = new Date()) {
   const flagsByTx = new Map<string, FuelFlag[]>();
   for (const a of alerts) {
     const d = (a.data ?? {}) as AlertData;
-    if (d.transactionId) flagsByTx.set(d.transactionId, d.flags ?? []);
+    // Alerts raised before a rule was retired may still carry it.
+    if (d.transactionId) flagsByTx.set(d.transactionId, (d.flags ?? []).filter((f) => FUEL_RULES.includes(f.kind)));
   }
   const checkByTx = new Map(
     checks.filter((c) => c.check.transactionId).map(({ check, number, openedAt }) => [check.transactionId!, { ...check, number, openedAt }])
@@ -266,16 +266,7 @@ export async function listFuel(days = 7, now = new Date()) {
       return wa ? a.check!.openedAt.getTime() - b.check!.openedAt.getTime() : b.at.getTime() - a.at.getTime();
     });
 
-  // The few numbers worth a glance (docs/ux/fuel.md); trends live in Reports.
-  const flagged = tx.filter((t) => flagsByTx.get(t.id)?.length);
-  const insights = {
-    waiting: checks.filter((c) => !c.check.verdict).length,
-    flaggedSar: Math.round(flagged.reduce((sum, t) => sum + t.amountSar, 0)),
-    noGps: tx.filter((t) => !hasGps(t)).length,
-    overNormal: new Set(flagged.filter((t) => flagsByTx.get(t.id)!.some((f) => f.kind === "high_consumption")).map((t) => t.vehicleId)).size,
-    lastCardAt: lastCard[0]?.at ?? null,
-  };
-  return { rows, insights };
+  return { rows };
 }
 
 // ---------- maintenance ----------
