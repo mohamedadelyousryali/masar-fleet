@@ -622,7 +622,7 @@
     },
     "filters": {
       "period": "Period",
-      "flagged": "Flagged"
+      "flagged": "Needs attention"
     },
     "waiting": "Waiting",
     "decidedShort": "Decided",
@@ -759,9 +759,7 @@
     "cards": {
       "spend": "Fuel spend",
       "liters": "{n} L",
-      "flagged": "Fills with a problem",
-      "ofFills": "of {n} fills",
-      "flaggedSar": "Spent on those fills",
+      "flaggedSar": "Spent on fills needing attention",
       "highUse": "Vehicles burning too much",
       "highUseHint": "Worth a maintenance check",
       "sar": "{n} SAR"
