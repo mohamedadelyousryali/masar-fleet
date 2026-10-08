@@ -113,7 +113,7 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
           >
             {tf.tabs[k]}
             {k === "checks" && waiting > 0 && (
-              <span className="rounded-full bg-status-warn/15 px-1.5 text-xs text-status-warn-foreground tabular-nums">{n(waiting)}</span>
+              <span className="rounded-full bg-warning/15 px-1.5 text-xs text-warning-text tabular-nums">{n(waiting)}</span>
             )}
           </Link>
         ))}

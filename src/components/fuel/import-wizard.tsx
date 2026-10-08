@@ -115,11 +115,11 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
     return (
       <div className="flex flex-col items-start gap-3 rounded-xl border bg-card p-6">
         <p className="flex items-center gap-2 text-lg font-semibold" data-import-result>
-          <CheckCircle2 className="size-5 text-status-ok" />
+          <CheckCircle2 className="size-5 text-success" />
           {fill(t.done, { imported: String(result.imported), skipped: String(result.skipped), failed: String(result.failed) })}
         </p>
         {result.flagged > 0 && (
-          <p className="flex items-center gap-2 text-sm text-status-warn-foreground">
+          <p className="flex items-center gap-2 text-sm text-warning-text">
             <TriangleAlert className="size-4" />
             {fill(t.flagged, { n: String(result.flagged) })}
           </p>
@@ -199,7 +199,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
         <section className="rounded-xl border bg-card px-4 py-3 text-sm">
           {!(match.ambiguous.length || match.missing.length) ? (
             <p className="flex items-center gap-2">
-              <CheckCircle2 className="size-4 text-status-ok" />
+              <CheckCircle2 className="size-4 text-success" />
               {fill(t.allMatched, { n: String(match.matched) })} ·
               <button type="button" className="underline-offset-4 hover:underline" onClick={() => setShowMapping((x) => !x)}>
                 {showMapping ? t.hide : t.show}
@@ -223,7 +223,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
                     className={cn(
                       inputClass,
                       "px-2",
-                      (mapping[f] < 0 && FUEL_REQUIRED.includes(f)) || match.ambiguous.includes(f) ? "border-status-warn" : ""
+                      (mapping[f] < 0 && FUEL_REQUIRED.includes(f)) || match.ambiguous.includes(f) ? "border-warning" : ""
                     )}
                   >
                     <option value={-1}>{t.notInFile}</option>
@@ -244,14 +244,14 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
         <section className="rounded-xl border bg-card p-4">
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-medium">
             <span className="flex items-center gap-2" data-ready>
-              <CheckCircle2 className="size-4 text-status-ok" />
+              <CheckCircle2 className="size-4 text-success" />
               {fill(t.ready, { n: String(ready) })}
             </span>
             {duplicates > 0 && <span className="text-sm font-normal text-muted-foreground">{fill(t.duplicates, { n: String(duplicates) })}</span>}
           </p>
 
           {unknownPlates.length > 0 && (
-            <p className="mt-3 rounded-lg bg-status-warn/10 px-3 py-2 text-sm text-status-warn-foreground" data-unknown-plates>
+            <p className="mt-3 rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning-text" data-unknown-plates>
               {t.unknownPlates}{" "}
               <span dir="ltr" className="font-medium">
                 {unknownPlates.join(" · ")}
@@ -276,10 +276,10 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
                   </thead>
                   <tbody className="divide-y">
                     {problems.map((r) => (
-                      <tr key={rows[r.i].rowNumber} data-row={rows[r.i].rowNumber} className="bg-status-danger/5 align-top [&>td]:px-1.5 [&>td]:py-1">
+                      <tr key={rows[r.i].rowNumber} data-row={rows[r.i].rowNumber} className="bg-danger/5 align-top [&>td]:px-1.5 [&>td]:py-1">
                         <td className="tabular-nums">{rows[r.i].rowNumber}</td>
                         <td className="min-w-48">
-                          <ul className="text-status-danger">
+                          <ul className="text-danger">
                             {r.errors.map((e, k) => (
                               <li key={k} className="flex gap-1">
                                 <TriangleAlert className="mt-0.5 size-3 shrink-0" />
@@ -297,7 +297,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
                                 value={r.values[f]}
                                 onChange={(e) => setCell(r.i, f, e.target.value)}
                                 aria-invalid={hasError}
-                                className={cn("h-7 w-full min-w-20 rounded border bg-background px-1.5", hasError && "border-status-danger")}
+                                className={cn("h-7 w-full min-w-20 rounded border bg-background px-1.5", hasError && "border-danger")}
                               />
                             </td>
                           );

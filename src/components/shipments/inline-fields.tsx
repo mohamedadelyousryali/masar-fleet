@@ -89,7 +89,7 @@ export function InlineCell({
   };
   const input = cn(
     "h-7 rounded border bg-background px-1 text-xs text-foreground",
-    error && "border-status-danger",
+    error && "border-danger",
   );
 
   if (!editing)
@@ -163,7 +163,7 @@ export function InlineCell({
       {error && (
         <span
           role="alert"
-          className="text-[11px] whitespace-normal text-status-danger"
+          className="text-[11px] whitespace-normal text-danger"
         >
           {t.errors[error]}
         </span>

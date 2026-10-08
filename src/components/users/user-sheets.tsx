@@ -130,7 +130,7 @@ function BranchField({ value, onChange, ctx, disabled }: { value: string; onChan
 // Who takes over the open work the person can no longer act on.
 function HandOverField({ candidates, picked, onPick, ctx }: { candidates: Person[]; picked: string; onPick: (id: string) => void; ctx: UsersCtx }) {
   const td = ctx.t.detail;
-  if (!candidates.length) return <p className="text-status-danger">{td.handoverNone}</p>;
+  if (!candidates.length) return <p className="text-danger">{td.handoverNone}</p>;
   return (
     <Field label={td.handoverTo}>
       <select value={picked} onChange={(e) => onPick(e.target.value)} className={`${inputClass} px-2`} data-testid="handover-to">
@@ -327,7 +327,7 @@ function UserSheetBody({ row, ctx, onClose }: { row: UserRow; ctx: UsersCtx; onC
         <div>
           <RolePicker value={v.role} onChange={(role) => setV((x) => ({ ...x, role }))} ctx={ctx} disabled={!active} />
           {lastAdminRole && (
-            <p role="alert" className="mt-1.5 text-xs text-status-danger">
+            <p role="alert" className="mt-1.5 text-xs text-danger">
               {td.lastAdmin}
             </p>
           )}

@@ -50,7 +50,7 @@ export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/d
 
       <h1 className="text-2xl font-semibold">{t.signIn}</h1>
       {sp.reset === "1" && (
-        <p role="status" className="flex items-center gap-2 rounded-2xl bg-status-ok/10 px-4 py-3 text-status-ok">
+        <p role="status" className="flex items-center gap-2 rounded-2xl bg-success/10 px-4 py-3 text-success">
           <CircleCheck className="size-5 shrink-0" />
           {t.pinSaved}
         </p>

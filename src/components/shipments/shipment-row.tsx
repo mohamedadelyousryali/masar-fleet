@@ -116,7 +116,7 @@ export function ShipmentRow({
       data-shipment={row.number}
       className={cn(
         "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap",
-        st.status === "vehicle_down" && "bg-status-danger/5",
+        st.status === "vehicle_down" && "bg-danger/5",
       )}
     >
       <td>

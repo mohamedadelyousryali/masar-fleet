@@ -5,9 +5,9 @@ Values in px; aliases `Primitives/font/*`. Code: `--text-*`, `--font-*`.
 ## Families
 | Variable | Code syntax | Arabic | Latin | Urdu | Hindi | Bengali |
 |---|---|---|---|---|---|---|
-| `font/family/sans` | `var(--font-sans)` | Noto Sans Arabic | IBM Plex Sans | Noto Nastaliq Urdu | Noto Sans Devanagari | Noto Sans Bengali |
+| `font/family/sans` | `var(--font-sans)` | IBM Plex Sans Arabic | IBM Plex Sans Arabic | Noto Nastaliq Urdu | Noto Sans Devanagari | Noto Sans Bengali |
 | `font/family/mono` | `var(--font-mono)` | Geist Mono | Geist Mono | Geist Mono | Geist Mono | Geist Mono |
-| `font/family/plate` | `var(--font-sans)` | Noto Sans Arabic (all modes) | | | | |
+| `font/family/plate` | `var(--font-sans)` | IBM Plex Sans Arabic (all modes) | | | | |
 
 ## Weights (per script)
 | Variable | Code syntax | Arabic | Latin | Urdu | Hindi | Bengali |

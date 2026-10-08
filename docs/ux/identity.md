@@ -125,9 +125,9 @@ Dark mode is Masar at night: the same product, the same hierarchy, the same mean
 
 | Role | Token | Light | Dark |
 |---|---|---|---|
-| Primary button fill | `--primary` | 0.480 0.084 222 `#10687f` | 0.760 0.088 216 `#6abfd5` |
+| Primary button fill | `--primary` | 0.480 0.084 222 `#10687f` | 0.745 0.088 216 (brand-400) |
 | Primary button text | `--primary-foreground` | 0.990 0.004 212 `#f9fcfd` | 0.260 0.042 228 `#092834` |
-| Primary hover | `--primary-hover` | 0.410 0.070 224 `#115266` | 0.810 0.075 215 `#87cedf` |
+| Primary hover | `--primary-hover` | 0.410 0.070 224 `#115266` | 0.790 0.082 215 (brand-350) |
 | Links, brand icons | `--brand-text` | 0.480 0.084 222 `#10687f` | 0.790 0.082 215 `#7ac8db` |
 | Selected row, active filter | `--brand-subtle` | 0.958 0.020 214 `#e3f5f9` | 0.300 0.042 222 `#12323d` |
 | Text on selected | `--brand-subtle-foreground` | 0.410 0.070 224 `#115266` | 0.870 0.055 214 `#abdeea` |
@@ -155,19 +155,19 @@ Status means state: OK, info, warning, danger, inactive. Each meaning has one co
 
 | Meaning | Token | Light | Dark |
 |---|---|---|---|
-| OK / available / on time | `--status-ok` | 0.505 0.130 150 `#167839` | 0.760 0.150 152 `#5bcc80` |
-| Info / in progress / in maintenance | `--status-info` | 0.520 0.165 265 `#3961c6` | 0.745 0.125 265 `#86aafc` |
-| Warning (fill, dot, icon) | `--status-warn` | 0.780 0.150 75 `#efa831` | 0.800 0.150 75 `#f5ae39` |
-| Warning (text) | `--status-warn-foreground` | 0.520 0.115 62 `#97570d` | 0.840 0.135 80 `#f8c05a` |
-| Danger / blocked / critical | `--status-danger`, `--destructive` | 0.530 0.195 27 `#c32324` | 0.710 0.170 24 `#fa706c` |
-| Inactive / stopped / offline | `--status-neutral` | 0.525 0.014 258 `#656b73` | 0.690 0.013 258 `#969ca4` |
+| OK / available / on time | `--success` | 0.505 0.130 150 `#167839` | 0.760 0.150 152 `#5bcc80` |
+| Info / in progress / in maintenance | `--info` | 0.520 0.165 265 `#3961c6` | 0.745 0.125 265 `#86aafc` |
+| Warning (fill, dot, icon) | `--warning` | 0.780 0.150 75 `#efa831` | 0.800 0.150 75 `#f5ae39` |
+| Warning (text) | `--warning-text` | 0.520 0.115 62 `#97570d` | 0.840 0.135 80 `#f8c05a` |
+| Danger / blocked / critical | `--danger`, `--destructive` | 0.530 0.195 27 `#c32324` | 0.710 0.170 24 `#fa706c` |
+| Inactive / stopped / offline | `--neutral` | 0.525 0.014 258 `#656b73` | 0.690 0.013 258 `#969ca4` |
 
 Rules:
 
-- A badge is a 12% tint of the status color with the status color as text (warning uses a 15% tint and `--status-warn-foreground`). Every status text reaches 4.5:1 on the card and on its own tint.
+- A badge is a 12% tint of the status color with the status color as text (warning uses a 15% tint and `--warning-text`). Every status text reaches 4.5:1 on the card and on its own tint.
 - Status always comes with a label, and with an icon or dot. Color is never the only signal.
 - Text on a solid status fill uses the card's ink for that mode, not a fixed white. In dark mode the status colors are light, so white text on them fails.
-- Map markers, chart thresholds and badges use the same status tokens. The map's "stopped" state is `--status-neutral`.
+- Map markers, chart thresholds and badges use the same status tokens. The map's "stopped" state is `--neutral`.
 
 ## Chart palette
 
@@ -212,12 +212,12 @@ All figures are WCAG 2 contrast ratios computed from the token values, across ev
 | `--foreground-faint` on all surfaces | 3.17–3.64 | 3.15–4.48 | 3.0 |
 | `--brand-text` on all surfaces | 5.53–6.36 | 7.15–10.18 | 4.5 |
 | `--primary-foreground` on `--primary` | 6.19 | 7.38 | 4.5 |
-| `--primary-foreground` on `--primary-hover` | 8.41 | – | 4.5 |
+| `--primary-foreground` on `--primary-hover` | 8.41 | 8.18 | 4.5 |
 | `--ring` on `--card` | 4.51 | 6.52 | 3.0 |
-| `--status-ok` text: card / own badge | 5.53 / 4.68 | 8.35 / 6.64 | 4.5 |
-| `--status-info` text: card / own badge | 5.68 / 4.81 | 7.38 / 5.95 | 4.5 |
-| `--status-warn-foreground`: card / own badge | 5.70 / 5.13 | 10.21 / 7.55 | 4.5 |
-| `--status-danger` text: card / own badge | 5.84 / 4.80 | 6.08 / 5.13 | 4.5 |
+| `--success` text: card / own badge | 5.53 / 4.68 | 8.35 / 6.64 | 4.5 |
+| `--info` text: card / own badge | 5.68 / 4.81 | 7.38 / 5.95 | 4.5 |
+| `--warning-text`: card / own badge | 5.70 / 5.13 | 10.21 / 7.55 | 4.5 |
+| `--danger` text: card / own badge | 5.84 / 4.80 | 6.08 / 5.13 | 4.5 |
 | `--border` on `--card` | 1.33 | 1.24 | decorative |
 
 Any new color pair is checked numerically before it ships. Do not judge contrast by eye.
@@ -226,7 +226,7 @@ Any new color pair is checked numerically before it ships. Do not judge contrast
 
 **Do**
 
-- Use semantic tokens (`--primary`, `--brand-text`, `--status-ok`, …) in components. Use Tailwind utilities that map to them (`bg-primary`, `text-brand-text`, `bg-status-ok/12`).
+- Use semantic tokens (`--primary`, `--brand-text`, `--success`, …) in components. Use Tailwind utilities that map to them (`bg-primary`, `text-brand-text`, `bg-status-ok/12`).
 - Keep one primary button per view. Everything else is ghost, outline or secondary.
 - Use `--brand-subtle` for the selected row, the active filter chip and the current item.
 - Stack surfaces in order: backdrop, then panel, then card, then popover.
@@ -259,6 +259,6 @@ All tokens are defined in `src/app/globals.css` under `:root` (light) and `.dark
 | Text | `--foreground`, `--card-foreground`, `--popover-foreground`, `--accent-foreground`, `--secondary-foreground`, `--sidebar-foreground`, `--sidebar-accent-foreground`, `--foreground-secondary` (new), `--muted-foreground`, `--foreground-faint` (new) |
 | Brand | `--primary`, `--primary-foreground`, `--primary-hover` (new), `--brand-text` (new), `--brand-subtle` (new), `--brand-subtle-foreground` (new), `--sidebar-primary`, `--sidebar-primary-foreground` |
 | Focus | `--ring`, `--sidebar-ring` |
-| Status | `--status-ok`, `--status-info`, `--status-warn`, `--status-warn-foreground`, `--status-danger`, `--destructive`, `--status-neutral` (new) |
+| Status | `--success`, `--info`, `--warning`, `--warning-text`, `--danger`, `--destructive`, `--neutral` (new) |
 | Charts | `--chart-1` … `--chart-5`, `--chart-6` (new) |
 | Shape | `--radius` (0.625rem) |

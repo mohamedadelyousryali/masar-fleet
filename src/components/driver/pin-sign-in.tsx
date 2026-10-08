@@ -90,7 +90,7 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
       </div>
 
       {error && (
-        <p role="alert" className="rounded-2xl bg-status-danger/10 px-4 py-3 text-status-danger">
+        <p role="alert" className="rounded-2xl bg-danger/10 px-4 py-3 text-danger">
           {error}
         </p>
       )}

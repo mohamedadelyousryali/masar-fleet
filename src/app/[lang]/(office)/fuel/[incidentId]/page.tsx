@@ -78,7 +78,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
         <CardContent className="flex flex-wrap gap-x-10 gap-y-4">
           {flags.map((f) => (
             <div key={f.kind}>
-              <p className="flex items-center gap-1.5 text-xs font-medium text-status-warn-foreground">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-warning-text">
                 <TriangleAlert className="size-3.5" />
                 {tf.rules[f.kind]}
               </p>
@@ -93,7 +93,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
         {/* 2. Evidence */}
         <div className="flex min-w-0 flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Card className={cn("gap-0 overflow-hidden py-0", !locationOk && "ring-status-danger/30")}>
+            <Card className={cn("gap-0 overflow-hidden py-0", !locationOk && "ring-danger/30")}>
               <div className="h-56">
                 <FillMap
                   locale={locale}
@@ -102,7 +102,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                   labels={{ station: `${tc.mapStation}: ${name({ nameAr: tx.stationNameAr, nameEn: tx.stationNameEn })}`, truck: tc.mapTruck }}
                 />
               </div>
-              <p className={cn("flex items-center gap-2 px-4 py-3 text-sm", !locationOk && "text-status-danger")}>
+              <p className={cn("flex items-center gap-2 px-4 py-3 text-sm", !locationOk && "text-danger")}>
                 <MapPin className="size-4 shrink-0" />
                 {locationOk
                   ? fill(tf.locationOk, { m: n(Math.round(distanceM ?? 0)) })
@@ -119,7 +119,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
               </CardHeader>
               <CardContent className="flex flex-col gap-3 text-sm">
                 <p>
-                  <span className={cn("text-2xl font-semibold tabular-nums", flags.some((f) => f.kind === "over_tank") && "text-status-danger")}>
+                  <span className={cn("text-2xl font-semibold tabular-nums", flags.some((f) => f.kind === "over_tank") && "text-danger")}>
                     {n(Math.round(tx.liters))}
                   </span>{" "}
                   {tf.liters}
@@ -157,7 +157,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
               <table className="w-full text-sm">
                 <tbody className="divide-y divide-border/50">
                   {recent.map((r) => (
-                    <tr key={r.id} className={cn("[&>td]:px-4 [&>td]:py-3", r.id === tx.id && "bg-status-warn/10 font-medium")}>
+                    <tr key={r.id} className={cn("[&>td]:px-4 [&>td]:py-3", r.id === tx.id && "bg-warning/10 font-medium")}>
                       <td className="whitespace-nowrap tabular-nums">{formatDate(r.at, locale)}</td>
                       <td className="max-w-48 truncate">{name({ nameAr: r.stationNameAr, nameEn: r.stationNameEn })}</td>
                       <td className="text-end tabular-nums">
@@ -166,7 +166,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                       <td
                         className={cn(
                           "text-end whitespace-nowrap tabular-nums",
-                          normal !== null && r.l100 !== null && r.l100 > normal * 1.25 && "text-status-danger"
+                          normal !== null && r.l100 !== null && r.l100 > normal * 1.25 && "text-danger"
                         )}
                       >
                         {r.l100 !== null ? `${n(r.l100)} ${tf.l100}` : "—"}

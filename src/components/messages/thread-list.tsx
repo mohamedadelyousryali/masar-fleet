@@ -31,7 +31,7 @@ export function ThreadList({
                 {last && ` · ${formatAgo(last.createdAt, locale)}`}
               </span>
             </span>
-            {pendingAck > 0 && <span className="size-2 rounded-full bg-status-warn" aria-label={t.messages.awaitingAck} />}
+            {pendingAck > 0 && <span className="size-2 rounded-full bg-warning" aria-label={t.messages.awaitingAck} />}
           </Link>
         </li>
       ))}

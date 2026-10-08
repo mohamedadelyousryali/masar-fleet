@@ -65,7 +65,7 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
       </header>
 
       {blocking && (
-        <p className="mb-6 flex items-start gap-2 rounded-xl border border-status-danger/40 bg-status-danger/5 p-3 text-sm text-status-danger">
+        <p className="mb-6 flex items-start gap-2 rounded-xl border border-danger/40 bg-danger/5 p-3 text-sm text-danger">
           <ShieldAlert className="mt-0.5 size-4 shrink-0" />
           {fill(tc.blocksNow, { who })}
         </p>
@@ -88,14 +88,14 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
               />
             </dl>
             {doc.renewalStartedAt && (
-              <p className="mt-3 text-sm text-status-info" data-testid="renewal-owner">
+              <p className="mt-3 text-sm text-info" data-testid="renewal-owner">
                 {doc.renewalOwner
                   ? fill(cd.startedBy, { name: person(doc.renewalOwner), when: formatAgo(doc.renewalStartedAt, locale, requestNow()) })
                   : fill(tc.startedOn, { when: formatAgo(doc.renewalStartedAt, locale, requestNow()) })}
               </p>
             )}
             {doc.renewedAt && doc.previousExpiresAt && (
-              <p className="mt-3 text-sm text-status-ok">
+              <p className="mt-3 text-sm text-success">
                 {fill(tc.renewedOn, { when: formatAgo(doc.renewedAt, locale, requestNow()), prev: formatDate(doc.previousExpiresAt, locale) })}
               </p>
             )}
@@ -144,13 +144,13 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
           </CardHeader>
           <CardContent className="text-sm">
             {doc.blockers.length === 0 ? (
-              <p className="flex items-center gap-2 text-status-ok" data-testid="can-work-clear">
+              <p className="flex items-center gap-2 text-success" data-testid="can-work-clear">
                 <CheckCircle2 className="size-4 shrink-0" />
                 {fill(cd.canWork.clear, { who: ownerLabel })}
               </p>
             ) : (
               <>
-                <p className="flex items-center gap-2 text-status-danger" data-testid="can-work-blocked">
+                <p className="flex items-center gap-2 text-danger" data-testid="can-work-blocked">
                   <ShieldAlert className="size-4 shrink-0" />
                   {fill(cd.canWork.blocked, { who: ownerLabel })}
                 </p>

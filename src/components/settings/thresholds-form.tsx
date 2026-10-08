@@ -102,12 +102,12 @@ export function ThresholdsForm({ initial, locale, labels }: { initial: Threshold
                     setStatus("idle");
                     setValues((v) => ({ ...v, [key]: e.target.valueAsNumber }));
                   }}
-                  className="h-8 w-28 rounded-lg border bg-background px-2.5 tabular-nums disabled:opacity-60 aria-invalid:border-status-danger aria-invalid:ring-2 aria-invalid:ring-status-danger/20"
+                  className="h-8 w-28 rounded-lg border bg-background px-2.5 tabular-nums disabled:opacity-60 aria-invalid:border-danger aria-invalid:ring-2 aria-invalid:ring-danger/20"
                 />
                 <span className="text-muted-foreground">{f.unit}</span>
               </span>
               {wrong ? (
-                <span role="alert" className="text-xs text-status-danger">
+                <span role="alert" className="text-xs text-danger">
                   {fill(labels.outOfRange, { min: num(lim.min), max: num(lim.max) })}
                 </span>
               ) : (
@@ -149,7 +149,7 @@ export function ThresholdsForm({ initial, locale, labels }: { initial: Threshold
       )}
 
       {confirmReset && (
-        <section role="alertdialog" aria-labelledby="reset-title" className="rounded-lg border border-status-warn/40 bg-status-warn/10 p-3 text-sm">
+        <section role="alertdialog" aria-labelledby="reset-title" className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
           <h3 id="reset-title" className="font-medium">
             {labels.resetTitle}
           </h3>

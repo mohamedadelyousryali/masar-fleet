@@ -37,7 +37,7 @@ export default async function DriverToday() {
       )}
 
       {home.vehicle?.status === "in_maintenance" && (
-        <p className="flex items-center gap-2 rounded-xl bg-status-info/10 p-3 text-status-info">
+        <p className="flex items-center gap-2 rounded-xl bg-info/10 p-3 text-info">
           <Wrench className="size-5 shrink-0" />
           {t.inWorkshop}
         </p>
@@ -85,7 +85,7 @@ export default async function DriverToday() {
                   key={tr.id}
                   className={cn("flex items-center gap-3 rounded-xl border p-3", done && "opacity-60", tr.id === current?.id && "border-primary")}
                 >
-                  {done ? <CircleCheck className="size-5 shrink-0 text-status-ok" /> : <span className="size-5 shrink-0 rounded-full border-2" />}
+                  {done ? <CircleCheck className="size-5 shrink-0 text-success" /> : <span className="size-5 shrink-0 rounded-full border-2" />}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{name({ nameAr: tr.customerAr, nameEn: tr.customerEn })}</span>
                     <span className="text-sm text-muted-foreground">

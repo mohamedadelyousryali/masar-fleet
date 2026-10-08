@@ -138,9 +138,9 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
             <p
               className={cn(
                 "text-4xl font-semibold tabular-nums",
-                scoreTone === "ok" && "text-status-ok",
-                scoreTone === "warn" && "text-status-warn-foreground",
-                scoreTone === "danger" && "text-status-danger"
+                scoreTone === "ok" && "text-success",
+                scoreTone === "warn" && "text-warning-text",
+                scoreTone === "danger" && "text-danger"
               )}
             >
               {pct(snap.score.score, locale)}
@@ -160,8 +160,8 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
                         {n(ok)}/{n(total)}
                       </span>
                     </div>
-                    <div className="mt-1.5 flex h-2 overflow-hidden rounded-full bg-status-danger/25">
-                      <span className="bg-status-ok" style={{ width: `${pct}%` }} />
+                    <div className="mt-1.5 flex h-2 overflow-hidden rounded-full bg-danger/25">
+                      <span className="bg-success" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 );
@@ -179,7 +179,7 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
           <CardContent className="p-0">
             {snap.actions.length === 0 ? (
               <p className="flex items-center gap-2 px-4 pb-4 text-sm text-muted-foreground">
-                <CheckCircle2 className="size-4 text-status-ok" />
+                <CheckCircle2 className="size-4 text-success" />
                 {tc.nextEmpty}
               </p>
             ) : (
@@ -191,11 +191,11 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
                   const incident = vehicle?.incidents[0];
                   return (
                     <li key={a.kind === "wasl" ? `w-${a.vehicleId}` : a.doc.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                      <Icon className={cn("size-4 shrink-0", tone === "danger" ? "text-status-danger" : "text-status-warn-foreground")} />
+                      <Icon className={cn("size-4 shrink-0", tone === "danger" ? "text-danger" : "text-warning-text")} />
                       <span className="min-w-0 flex-1 text-sm">
                         <span className="block">{actionText(a)}</span>
                         {a.kind === "renew" && a.doc.renewalStartedAt && (
-                          <span className="text-xs text-status-info">
+                          <span className="text-xs text-info">
                             {ownerOf(a.doc.id) ? fill(cd.renewingBy, { name: ownerOf(a.doc.id)! }) : tc.renewalStarted}
                           </span>
                         )}
@@ -232,7 +232,7 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <ShieldAlert className="size-4 text-status-danger" />
+              <ShieldAlert className="size-4 text-danger" />
               {tc.blockedVehicles}
             </CardTitle>
             <p className="text-xs text-muted-foreground">{tc.cantDispatch}</p>
@@ -240,7 +240,7 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
           <CardContent className="p-0">
             {blockedVehicles.length === 0 && blockedDrivers.length === 0 ? (
               <p className="flex items-center gap-2 px-4 pb-4 text-sm text-muted-foreground">
-                <CheckCircle2 className="size-4 text-status-ok" />
+                <CheckCircle2 className="size-4 text-success" />
                 {tc.blockedEmpty}
               </p>
             ) : (
@@ -255,7 +255,7 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
                         {r.vehicle.make} {r.vehicle.model}
                         <span className="font-normal text-muted-foreground"> · {branchLabel(r.vehicle.branchId)}</span>
                       </p>
-                      <ul className="mt-1 space-y-0.5 text-status-danger">
+                      <ul className="mt-1 space-y-0.5 text-danger">
                         {r.reasons.map((x) => (
                           <li key={x.kind === "wasl_not_transmitting" ? "wasl" : x.docId}>{describeBlockReason(x, labels, locale)}</li>
                         ))}
@@ -288,7 +288,7 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
                             {name(r.driver)}
                             <span className="font-normal text-muted-foreground"> · {v ? `${v.make} ${v.model}` : tc.noVehicle}</span>
                           </p>
-                          <ul className="mt-1 space-y-0.5 text-status-danger">
+                          <ul className="mt-1 space-y-0.5 text-danger">
                             {r.reasons.map((x) => (
                               <li key={x.kind === "wasl_not_transmitting" ? "wasl" : x.docId}>{describeBlockReason(x, labels, locale)}</li>
                             ))}
@@ -324,7 +324,7 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
           </CardHeader>
           <CardContent className="p-0">
             <p className="flex items-center gap-2 px-4 pb-3 text-sm">
-              <CheckCircle2 className="size-4 text-status-ok" />
+              <CheckCircle2 className="size-4 text-success" />
               {fill(tc.waslAllOk, { n: n(waslOk) })}
             </p>
             {waslProblems.length > 0 && (
@@ -411,7 +411,7 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
                         <div className="mt-1 text-xs text-muted-foreground">
                           {d.days >= 0 ? fill(t.profile.daysLeft, { days: n(d.days) }) : fill(t.profile.daysAgo, { days: n(-d.days) })}
                           {d.renewalStartedAt && (
-                            <span className="block text-status-info" data-testid="tracker-owner">
+                            <span className="block text-info" data-testid="tracker-owner">
                               {ownerOf(d.id)
                                 ? fill(cd.renewingSince, { name: ownerOf(d.id)!, when: formatAgo(d.renewalStartedAt, locale, requestNow()) })
                                 : tc.renewalStarted}
@@ -442,8 +442,8 @@ function Kpi({ label, value, alert, tone }: { label: string; value: string; aler
         <p
           className={cn(
             "mt-1 text-2xl font-semibold tabular-nums",
-            alert && tone === "danger" && "text-status-danger",
-            alert && tone === "warn" && "text-status-warn-foreground"
+            alert && tone === "danger" && "text-danger",
+            alert && tone === "warn" && "text-warning-text"
           )}
         >
           {value}

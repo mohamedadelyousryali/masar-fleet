@@ -1,0 +1,31 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Tier 2 · Density (Figma collection "Density", modes Compact · Touch)
+   Density follows the surface, not the viewport: the office app is
+   compact (Linear/ClickUp), the driver app is touch (gloved hands).
+   Opt in with data-density="touch" on a subtree.
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --radius: 0.625rem; /* base of the radius scale (globals.css) */
+  --control-height: 2rem; /* 32 */
+  --control-icon-size: 1rem; /* 16 */
+  --control-radius: var(--radius); /* 10 */
+  --control-padding-x: 0.625rem; /* 10 */
+  --control-gap: 0.375rem; /* 6 */
+  --touch-target: 2rem; /* 32 */
+  --surface-radius: calc(var(--radius) * 1.4); /* 14 */
+  --page-padding: 1.5rem; /* 24 */
+  --page-gap: 1.5rem; /* 24 */
+}
+
+[data-density="touch"] {
+  --control-height: 3.5rem; /* 56 */
+  --control-icon-size: 1.25rem; /* 20 */
+  --control-radius: calc(var(--radius) * 1.8); /* 18 */
+  --control-padding-x: 1rem; /* 16 */
+  --control-gap: 0.5rem; /* 8 */
+  --touch-target: 3rem; /* 48 */
+  --surface-radius: calc(var(--radius) * 1.8); /* 18 */
+  --page-padding: 1rem; /* 16 */
+  --page-gap: 1.25rem; /* 20 */
+}

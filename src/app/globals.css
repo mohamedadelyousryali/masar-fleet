@@ -1,35 +1,51 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* Design tokens — structure & rules: docs/design-system/README.md */
+@import "../styles/tokens/primitives.css";
+@import "../styles/tokens/color.css";
+@import "../styles/tokens/density.css";
+@import "../styles/tokens/typography.css";
 
 @custom-variant dark (&:is(.dark *));
 
+/* Tier 2 → utilities. Semantic tokens only; primitives get their own
+   utilities from primitives.css (bg-brand-700) for brand art, not UI. */
 @theme inline {
   --color-background: var(--background);
   --color-canvas: var(--canvas);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-6: var(--chart-6);
   --color-foreground-secondary: var(--foreground-secondary);
   --color-foreground-faint: var(--foreground-faint);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
   --color-primary-hover: var(--primary-hover);
-  --color-brand: var(--primary);
   --color-brand-text: var(--brand-text);
   --color-brand-subtle: var(--brand-subtle);
   --color-brand-subtle-foreground: var(--brand-subtle-foreground);
+  --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-  --color-status-neutral: var(--status-neutral);
-  --color-status-neutral-foreground: var(--status-neutral-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-success-subtle: var(--success-subtle);
@@ -38,6 +54,7 @@
   --color-warning-foreground: var(--warning-foreground);
   --color-warning-subtle: var(--warning-subtle);
   --color-warning-subtle-foreground: var(--warning-subtle-foreground);
+  --color-warning-text: var(--warning-text);
   --color-danger: var(--danger);
   --color-danger-foreground: var(--danger-foreground);
   --color-danger-subtle: var(--danger-subtle);
@@ -46,58 +63,22 @@
   --color-info-foreground: var(--info-foreground);
   --color-info-subtle: var(--info-subtle);
   --color-info-subtle-foreground: var(--info-subtle-foreground);
-  --color-brand-50: var(--brand-50);
-  --color-brand-100: var(--brand-100);
-  --color-brand-200: var(--brand-200);
-  --color-brand-300: var(--brand-300);
-  --color-brand-400: var(--brand-400);
-  --color-brand-500: var(--brand-500);
-  --color-brand-600: var(--brand-600);
-  --color-brand-700: var(--brand-700);
-  --color-brand-800: var(--brand-800);
-  --color-brand-900: var(--brand-900);
-  --color-brand-950: var(--brand-950);
-  --color-neutral-0: var(--neutral-0);
-  --color-neutral-25: var(--neutral-25);
-  --color-neutral-50: var(--neutral-50);
-  --color-neutral-100: var(--neutral-100);
-  --color-neutral-200: var(--neutral-200);
-  --color-neutral-300: var(--neutral-300);
-  --color-neutral-400: var(--neutral-400);
-  --color-neutral-500: var(--neutral-500);
-  --color-neutral-600: var(--neutral-600);
-  --color-neutral-700: var(--neutral-700);
-  --color-neutral-800: var(--neutral-800);
-  --color-neutral-850: var(--neutral-850);
-  --color-neutral-900: var(--neutral-900);
-  --color-neutral-925: var(--neutral-925);
-  --color-neutral-950: var(--neutral-950);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
+  --color-neutral: var(--neutral);
+  --color-neutral-foreground: var(--neutral-foreground);
+  --color-neutral-subtle: var(--neutral-subtle);
+  --color-neutral-subtle-foreground: var(--neutral-subtle-foreground);
   --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-status-ok: var(--status-ok);
-  --color-status-info: var(--status-info);
-  --color-status-warn: var(--status-warn);
-  --color-status-warn-foreground: var(--status-warn-foreground);
-  --color-status-danger: var(--status-danger);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-brand: var(--primary);
+
+  --font-sans: var(--font-sans), var(--font-script);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans), var(--font-script);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -105,199 +86,6 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-}
-
-:root {
-  /* NEW · raw ramps (reference only; components should use the semantic tokens) */
-  --brand-50: oklch(0.975 0.012 212);
-  --brand-100: oklch(0.948 0.025 213);
-  --brand-200: oklch(0.900 0.045 214);
-  --brand-300: oklch(0.830 0.068 215);
-  --brand-400: oklch(0.745 0.088 216);
-  --brand-500: oklch(0.650 0.100 218);
-  --brand-600: oklch(0.560 0.095 220);
-  --brand-700: oklch(0.480 0.084 222);
-  --brand-800: oklch(0.410 0.070 224);
-  --brand-900: oklch(0.340 0.057 226);
-  --brand-950: oklch(0.260 0.042 228);
-  --neutral-0: oklch(1 0 0);
-  --neutral-25: oklch(0.987 0.002 255);
-  --neutral-50: oklch(0.975 0.003 255);
-  --neutral-100: oklch(0.952 0.005 255);
-  --neutral-200: oklch(0.905 0.006 255);
-  --neutral-300: oklch(0.850 0.009 255);
-  --neutral-400: oklch(0.700 0.012 257);
-  --neutral-500: oklch(0.560 0.014 258);
-  --neutral-600: oklch(0.460 0.014 258);
-  --neutral-700: oklch(0.370 0.014 258);
-  --neutral-800: oklch(0.300 0.013 260);
-  --neutral-850: oklch(0.270 0.013 260);
-  --neutral-900: oklch(0.235 0.012 260);
-  --neutral-925: oklch(0.200 0.011 260);
-  --neutral-950: oklch(0.168 0.010 260);
-
-  /* ── Surfaces: backdrop → panel → card → popover (each step lifts) ── */
-  --background: oklch(1 0 0); /* = card; body/default surface */
-  --canvas: oklch(0.987 0.002 255); /* raised page panel */
-  --card: oklch(1 0 0);
-  --popover: oklch(1 0 0);
-  --sidebar: oklch(0.952 0.005 255); /* backdrop behind the panel (inset shell) */
-  /* ── Text ── */
-  --foreground: oklch(0.205 0.014 258);
-  --card-foreground: oklch(0.205 0.014 258);
-  --popover-foreground: oklch(0.205 0.014 258);
-  --foreground-secondary: oklch(0.405 0.014 258); /* NEW · secondary text, table cells */
-  --muted-foreground: oklch(0.525 0.014 258); /* captions, labels, meta */
-  --foreground-faint: oklch(0.620 0.012 258); /* NEW · placeholders, disabled, decorative only (≥3:1) */
-  /* ── Interaction fills ── */
-  --muted: oklch(0.962 0.004 255);
-  --accent: oklch(0.952 0.005 255); /* hover on card/panel */
-  --accent-foreground: oklch(0.205 0.014 258);
-  --secondary: oklch(0.952 0.005 255);
-  --secondary-foreground: oklch(0.205 0.014 258);
-  --border: oklch(0.905 0.006 255);
-  --input: oklch(0.872 0.008 255);
-  /* ── Brand ── */
-  --primary: oklch(0.480 0.084 222);
-  --primary-foreground: oklch(0.990 0.004 212);
-  --primary-hover: oklch(0.410 0.070 224); /* NEW */
-  --brand-text: oklch(0.480 0.084 222); /* NEW · links, brand icons on surfaces */
-  --brand-subtle: oklch(0.958 0.020 214); /* NEW · selected row / active filter fill */
-  --brand-subtle-foreground: oklch(0.410 0.070 224); /* NEW */
-  --ring: oklch(0.560 0.095 220); /* focus ring: use at full alpha (see note) */
-  --destructive: oklch(0.530 0.195 27); /* = status-danger */
-  /* ── Sidebar (sits on the backdrop) ── */
-  --sidebar-foreground: oklch(0.205 0.014 258);
-  --sidebar-primary: oklch(0.480 0.084 222); /* logo tile, active indicator */
-  --sidebar-primary-foreground: oklch(0.990 0.004 212);
-  --sidebar-accent: oklch(0.918 0.007 255); /* hover + active nav item on backdrop */
-  --sidebar-accent-foreground: oklch(0.205 0.014 258);
-  --sidebar-border: oklch(0.905 0.006 255);
-  --sidebar-ring: oklch(0.560 0.095 220);
-  /* ── Status: one meaning per color; never brand ── */
-  --status-ok: oklch(0.505 0.130 150);
-  --status-info: oklch(0.520 0.165 265);
-  --status-warn: oklch(0.780 0.150 75);
-  --status-warn-foreground: oklch(0.520 0.115 62);
-  --status-danger: oklch(0.530 0.195 27);
-  --status-neutral: oklch(0.525 0.014 258); /* NEW · inactive / stopped (replaces oklch(0.55 0 0) in fleet-map) */
-  /* ── Charts: categorical, fixed order; status hues excluded ── */
-  --chart-1: oklch(0.600 0.105 222); /* petrol */
-  --chart-2: oklch(0.655 0.180 42); /* orange */
-  --chart-3: oklch(0.520 0.170 285); /* violet */
-  --chart-4: oklch(0.770 0.160 78); /* gold */
-  --chart-5: oklch(0.680 0.150 350); /* magenta */
-  --chart-6: oklch(0.800 0.008 255); /* other / gray (NEW) */
-  --radius: 0.625rem;
-  /* NEW · semantic status set (success / warning / danger / info).
-     base = solid fill / icon / text on surfaces; -foreground = text ON the
-     solid fill; -subtle = tinted surface; -subtle-foreground = text on it. */
-  --success: var(--status-ok);
-  --success-foreground: oklch(0.990 0.004 150);
-  --success-subtle: oklch(0.958 0.032 152);
-  --success-subtle-foreground: oklch(0.420 0.110 150);
-  --warning: var(--status-warn);
-  --warning-foreground: oklch(0.270 0.060 60);
-  --warning-subtle: oklch(0.966 0.045 85);
-  --warning-subtle-foreground: var(--status-warn-foreground);
-  --danger: var(--status-danger);
-  --danger-foreground: oklch(0.990 0.004 27);
-  --danger-subtle: oklch(0.960 0.020 25);
-  --danger-subtle-foreground: oklch(0.470 0.170 27);
-  --info: var(--status-info);
-  --info-foreground: oklch(0.990 0.004 265);
-  --info-subtle: oklch(0.958 0.022 265);
-  --info-subtle-foreground: oklch(0.450 0.150 265);
-  --destructive-foreground: var(--danger-foreground);
-  --neutral-subtle: var(--muted);
-  --status-neutral-foreground: oklch(0.990 0.004 258);
-  /* NEW · map markers. The basemap (OpenFreeMap "liberty") is light in both
-     themes, so markers keep the light-mode status values on purpose. */
-  --map-marker-ok: oklch(0.505 0.130 150);
-  --map-marker-warn: oklch(0.520 0.115 62);
-  --map-marker-neutral: oklch(0.525 0.014 258);
-  --map-marker-danger: oklch(0.530 0.195 27);
-  --map-marker-glyph: oklch(1 0 0);
-  --map-marker-ring: oklch(1 0 0);
-  --map-marker-ring-selected: oklch(0.205 0.014 258);
-  --map-marker-brand: oklch(0.480 0.084 222);
-  --map-marker-ink: oklch(0.205 0.014 258);
-}
-
-.dark {
-  /* ── Surfaces: backdrop → panel → card → popover (each step lifts) ── */
-  --background: oklch(0.230 0.012 260); /* = card; body/default surface */
-  --canvas: oklch(0.200 0.011 260); /* raised page panel */
-  --card: oklch(0.230 0.012 260);
-  --popover: oklch(0.250 0.013 260);
-  --sidebar: oklch(0.168 0.010 260); /* backdrop behind the panel (inset shell) */
-  /* ── Text ── */
-  --foreground: oklch(0.960 0.004 255);
-  --card-foreground: oklch(0.960 0.004 255);
-  --popover-foreground: oklch(0.960 0.004 255);
-  --foreground-secondary: oklch(0.810 0.010 258); /* NEW · secondary text, table cells */
-  --muted-foreground: oklch(0.690 0.013 258); /* captions, labels, meta */
-  --foreground-faint: oklch(0.580 0.013 258); /* NEW · placeholders, disabled, decorative only (≥3:1) */
-  /* ── Interaction fills ── */
-  --muted: oklch(0.255 0.012 260);
-  --accent: oklch(0.272 0.013 260); /* hover on card/panel */
-  --accent-foreground: oklch(0.960 0.004 255);
-  --secondary: oklch(0.272 0.013 260);
-  --secondary-foreground: oklch(0.960 0.004 255);
-  --border: oklch(0.300 0.013 260);
-  --input: oklch(0.340 0.014 260);
-  /* ── Brand ── */
-  --primary: oklch(0.760 0.088 216);
-  --primary-foreground: oklch(0.260 0.042 228);
-  --primary-hover: oklch(0.810 0.075 215); /* NEW */
-  --brand-text: oklch(0.790 0.082 215); /* NEW · links, brand icons on surfaces */
-  --brand-subtle: oklch(0.300 0.042 222); /* NEW · selected row / active filter fill */
-  --brand-subtle-foreground: oklch(0.870 0.055 214); /* NEW */
-  --ring: oklch(0.700 0.095 216); /* focus ring: use at full alpha (see note) */
-  --destructive: oklch(0.710 0.170 24); /* = status-danger */
-  /* ── Sidebar (sits on the backdrop) ── */
-  --sidebar-foreground: oklch(0.960 0.004 255);
-  --sidebar-primary: oklch(0.760 0.088 216); /* logo tile, active indicator */
-  --sidebar-primary-foreground: oklch(0.260 0.042 228);
-  --sidebar-accent: oklch(0.235 0.012 260); /* hover + active nav item on backdrop */
-  --sidebar-accent-foreground: oklch(0.960 0.004 255);
-  --sidebar-border: oklch(0.300 0.013 260);
-  --sidebar-ring: oklch(0.700 0.095 216);
-  /* ── Status: one meaning per color; never brand ── */
-  --status-ok: oklch(0.760 0.150 152);
-  --status-info: oklch(0.745 0.125 265);
-  --status-warn: oklch(0.800 0.150 75);
-  --status-warn-foreground: oklch(0.840 0.135 80);
-  --status-danger: oklch(0.710 0.170 24);
-  --status-neutral: oklch(0.690 0.013 258); /* NEW · inactive / stopped (replaces oklch(0.55 0 0) in fleet-map) */
-  /* ── Charts: categorical, fixed order; status hues excluded ── */
-  --chart-1: oklch(0.640 0.105 220); /* petrol */
-  --chart-2: oklch(0.640 0.165 42); /* orange */
-  --chart-3: oklch(0.580 0.160 292); /* violet */
-  --chart-4: oklch(0.665 0.135 75); /* gold */
-  --chart-5: oklch(0.650 0.160 352); /* magenta */
-  --chart-6: oklch(0.440 0.012 260); /* other / gray (NEW) */
-  /* NEW · semantic status set — dark: solid fills are light, so text on
-     them is dark ink (white fails contrast here). */
-  --success: var(--status-ok);
-  --success-foreground: oklch(0.230 0.050 152);
-  --success-subtle: oklch(0.290 0.050 155);
-  --success-subtle-foreground: oklch(0.860 0.110 152);
-  --warning: var(--status-warn);
-  --warning-foreground: oklch(0.270 0.060 60);
-  --warning-subtle: oklch(0.300 0.050 75);
-  --warning-subtle-foreground: var(--status-warn-foreground);
-  --danger: var(--status-danger);
-  --danger-foreground: oklch(0.230 0.060 25);
-  --danger-subtle: oklch(0.300 0.065 25);
-  --danger-subtle-foreground: oklch(0.850 0.090 24);
-  --info: var(--status-info);
-  --info-foreground: oklch(0.230 0.060 265);
-  --info-subtle: oklch(0.300 0.060 265);
-  --info-subtle-foreground: oklch(0.850 0.080 265);
-  --destructive-foreground: var(--danger-foreground);
-  --neutral-subtle: var(--muted);
-  --status-neutral-foreground: oklch(0.200 0.011 260);
 }
 
 @layer base {

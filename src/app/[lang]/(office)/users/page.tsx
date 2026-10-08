@@ -181,7 +181,7 @@ function RolesMatrix({ t }: { t: Dict }) {
                   return (
                     <td key={r} className="whitespace-nowrap">
                       {access === "act" ? (
-                        <span className="inline-flex items-center gap-0.5 text-status-ok">
+                        <span className="inline-flex items-center gap-0.5 text-success">
                           <Check className="size-4" strokeWidth={2.5} aria-hidden />
                           <span className="sr-only">{tr.act}</span>
                           {scoped && <span aria-hidden>*</span>}

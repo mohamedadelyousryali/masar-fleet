@@ -147,7 +147,7 @@ export function SafetyCheck({
         href="tel:911"
         className={cn(
           "flex items-center justify-center gap-2 rounded-2xl font-bold",
-          big ? "h-20 bg-danger-foreground text-2xl text-status-danger" : "h-14 border-2 border-danger-foreground/60 text-lg"
+          big ? "h-20 bg-danger-foreground text-2xl text-danger" : "h-14 border-2 border-danger-foreground/60 text-lg"
         )}
       >
         <Phone className={big ? "size-7" : "size-5"} />
@@ -157,7 +157,7 @@ export function SafetyCheck({
         href="tel:997"
         className={cn(
           "flex items-center justify-center gap-2 rounded-2xl font-bold",
-          big ? "h-20 bg-danger-foreground text-2xl text-status-danger" : "h-14 border-2 border-danger-foreground/60 text-lg"
+          big ? "h-20 bg-danger-foreground text-2xl text-danger" : "h-14 border-2 border-danger-foreground/60 text-lg"
         )}
       >
         <HeartPulse className={big ? "size-7" : "size-5"} />
@@ -207,7 +207,7 @@ export function SafetyCheck({
         </Centered>
         {!sending &&
           (server?.takenBy ? (
-            <p role="status" className="flex items-center justify-center gap-2 rounded-2xl bg-danger-foreground p-4 text-center text-2xl font-bold text-status-ok">
+            <p role="status" className="flex items-center justify-center gap-2 rounded-2xl bg-danger-foreground p-4 text-center text-2xl font-bold text-success">
               <CircleCheck className="size-8 shrink-0" />
               {fill(t.safety.officeGotIt, { name: server.takenBy })}
             </p>
@@ -334,7 +334,7 @@ function AskScreen({
       </div>
       <p className="text-center">{fill(t.safety.answerWithin, { s: String(left) })}</p>
       <div className="mt-auto grid gap-3">
-        <button disabled={disabled} onClick={() => onAnswer("hurt")} className="flex h-20 items-center justify-center gap-3 rounded-2xl bg-danger-foreground text-2xl font-bold text-status-danger">
+        <button disabled={disabled} onClick={() => onAnswer("hurt")} className="flex h-20 items-center justify-center gap-3 rounded-2xl bg-danger-foreground text-2xl font-bold text-danger">
           <HeartPulse className="size-8" />
           {t.safety.hurt}
         </button>
@@ -389,7 +389,7 @@ function OfflineScreen({
       <a
         href={`sms:${sms.to}?body=${encodeURIComponent(body)}`}
         data-sms-body={body}
-        className="flex h-20 items-center justify-center gap-3 rounded-2xl bg-danger-foreground text-2xl font-bold text-status-danger"
+        className="flex h-20 items-center justify-center gap-3 rounded-2xl bg-danger-foreground text-2xl font-bold text-danger"
       >
         <MessageSquareWarning className="size-8" />
         {t.safety.sendSms}

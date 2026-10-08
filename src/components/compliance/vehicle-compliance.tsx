@@ -30,20 +30,20 @@ export async function VehicleCompliance({ vehicleId, t, locale }: { vehicleId: s
     <div
       className={cn(
         "mb-6 flex flex-wrap items-start gap-3 rounded-xl border p-3 text-sm",
-        tone === "danger" && "border-status-danger/40 bg-status-danger/5",
-        tone === "warn" && "border-status-warn/40 bg-status-warn/5"
+        tone === "danger" && "border-danger/40 bg-danger/5",
+        tone === "warn" && "border-warning/40 bg-warning/5"
       )}
     >
       <Icon
         className={cn(
           "mt-0.5 size-4 shrink-0",
-          tone === "danger" ? "text-status-danger" : tone === "warn" ? "text-status-warn-foreground" : "text-status-ok"
+          tone === "danger" ? "text-danger" : tone === "warn" ? "text-warning-text" : "text-success"
         )}
       />
       <div className="min-w-0 flex-1">
         {reasons.length > 0 ? (
           <>
-            <p className="font-medium text-status-danger">{tc.vehicleBlocked}</p>
+            <p className="font-medium text-danger">{tc.vehicleBlocked}</p>
             <ul className="mt-1 space-y-0.5">
               {reasons.map((r) => (
                 <li key={r.kind === "wasl_not_transmitting" ? "wasl" : r.docId}>{describeBlockReason(r, labels, locale)}</li>
@@ -57,7 +57,7 @@ export async function VehicleCompliance({ vehicleId, t, locale }: { vehicleId: s
               {soon.map((d) => (
                 <li key={d.id}>
                   {t.documentType[d.type]} · {fill(t.profile.daysLeft, { days: n(d.days) })}
-                  {d.renewalStartedAt && <span className="text-status-info"> · {tc.renewalStarted}</span>}
+                  {d.renewalStartedAt && <span className="text-info"> · {tc.renewalStarted}</span>}
                 </li>
               ))}
             </ul>

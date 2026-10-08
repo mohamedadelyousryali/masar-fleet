@@ -87,12 +87,12 @@ export function RenewForm({
         <span className="text-xs text-muted-foreground">{labels.uploadHint}</span>
       </label>
       {error && (
-        <p role="alert" className="text-sm text-status-danger">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
       {saved && (
-        <p role="status" className="flex items-center gap-2 text-sm text-status-ok">
+        <p role="status" className="flex items-center gap-2 text-sm text-success">
           <CheckCircle2 className="size-4" />
           {saved}
         </p>

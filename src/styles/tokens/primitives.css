@@ -1,0 +1,109 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Tier 1 · Primitives (Figma collection "Primitives")
+   Raw values only. Components never use these directly; they go through
+   the semantic tokens in color.css. Every semantic value must alias a step
+   here — no raw oklch outside this file.
+
+   `static` = always emitted as CSS variables (semantic tokens reference
+   them via var()), and each step also gets a utility (bg-brand-700 …).
+   The default Tailwind palette is cleared so the palette stays closed.
+   Naming: Figma `color/brand/700` ↔ CSS `--color-brand-700`.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@theme static {
+  --color-*: initial;
+  --color-white: oklch(1 0 0);
+  --color-black: oklch(0 0 0);
+
+  /* Brand · Petrol */
+  --color-brand-25: oklch(0.990 0.004 212);
+  --color-brand-50: oklch(0.975 0.012 212);
+  --color-brand-75: oklch(0.958 0.020 214);
+  --color-brand-100: oklch(0.948 0.025 213);
+  --color-brand-200: oklch(0.900 0.045 214);
+  --color-brand-250: oklch(0.870 0.055 214);
+  --color-brand-300: oklch(0.830 0.068 215);
+  --color-brand-350: oklch(0.790 0.082 215);
+  --color-brand-400: oklch(0.745 0.088 216);
+  --color-brand-450: oklch(0.700 0.095 216);
+  --color-brand-500: oklch(0.650 0.100 218);
+  --color-brand-550: oklch(0.600 0.105 222);
+  --color-brand-600: oklch(0.560 0.095 220);
+  --color-brand-700: oklch(0.480 0.084 222);
+  --color-brand-800: oklch(0.410 0.070 224);
+  --color-brand-900: oklch(0.340 0.057 226);
+  --color-brand-925: oklch(0.300 0.042 222);
+  --color-brand-950: oklch(0.260 0.042 228);
+
+  /* Neutral · cool slate */
+  --color-neutral-0: oklch(1 0 0);
+  --color-neutral-25: oklch(0.987 0.002 255);
+  --color-neutral-50: oklch(0.975 0.003 255);
+  --color-neutral-75: oklch(0.962 0.004 255);
+  --color-neutral-100: oklch(0.952 0.005 255);
+  --color-neutral-150: oklch(0.918 0.007 255);
+  --color-neutral-200: oklch(0.905 0.006 255);
+  --color-neutral-250: oklch(0.872 0.008 255);
+  --color-neutral-300: oklch(0.850 0.009 255);
+  --color-neutral-350: oklch(0.810 0.010 258);
+  --color-neutral-400: oklch(0.700 0.012 257);
+  --color-neutral-450: oklch(0.620 0.012 258);
+  --color-neutral-500: oklch(0.560 0.014 258);
+  --color-neutral-550: oklch(0.525 0.014 258);
+  --color-neutral-600: oklch(0.460 0.014 258);
+  --color-neutral-650: oklch(0.405 0.014 258);
+  --color-neutral-700: oklch(0.370 0.014 258);
+  --color-neutral-750: oklch(0.340 0.014 260);
+  --color-neutral-800: oklch(0.300 0.013 260);
+  --color-neutral-850: oklch(0.270 0.013 260);
+  --color-neutral-875: oklch(0.255 0.012 260);
+  --color-neutral-900: oklch(0.235 0.012 260);
+  --color-neutral-925: oklch(0.200 0.011 260);
+  --color-neutral-950: oklch(0.168 0.010 260);
+
+  /* Status ramps — reserved for meaning (success / info / warning / danger) */
+  --color-green-25: oklch(0.990 0.004 150);
+  --color-green-75: oklch(0.958 0.032 152);
+  --color-green-250: oklch(0.860 0.110 152);
+  --color-green-350: oklch(0.760 0.150 152);
+  --color-green-650: oklch(0.505 0.130 150);
+  --color-green-800: oklch(0.420 0.110 150);
+  --color-green-925: oklch(0.290 0.050 155);
+  --color-green-950: oklch(0.230 0.050 152);
+
+  --color-blue-25: oklch(0.990 0.004 265);
+  --color-blue-75: oklch(0.958 0.022 265);
+  --color-blue-250: oklch(0.850 0.080 265);
+  --color-blue-400: oklch(0.745 0.125 265);
+  --color-blue-650: oklch(0.520 0.165 265);
+  --color-blue-750: oklch(0.450 0.150 265);
+  --color-blue-925: oklch(0.300 0.060 265);
+  --color-blue-950: oklch(0.230 0.060 265);
+
+  --color-amber-50: oklch(0.966 0.045 85);
+  --color-amber-300: oklch(0.840 0.135 80);
+  --color-amber-350: oklch(0.800 0.150 75);
+  --color-amber-650: oklch(0.520 0.115 62);
+  --color-amber-925: oklch(0.300 0.050 75);
+  --color-amber-950: oklch(0.270 0.060 60);
+
+  --color-red-25: oklch(0.990 0.004 27);
+  --color-red-75: oklch(0.960 0.020 25);
+  --color-red-250: oklch(0.850 0.090 24);
+  --color-red-450: oklch(0.710 0.170 24);
+  --color-red-650: oklch(0.530 0.195 27);
+  --color-red-700: oklch(0.470 0.170 27);
+  --color-red-925: oklch(0.300 0.065 25);
+  --color-red-950: oklch(0.230 0.060 25);
+
+  /* Data hues — categorical charts only; never status */
+  --color-orange-500: oklch(0.655 0.180 42);
+  --color-orange-550: oklch(0.640 0.165 42);
+  --color-violet-600: oklch(0.580 0.160 292);
+  --color-violet-650: oklch(0.520 0.170 285);
+  --color-gold-400: oklch(0.770 0.160 78);
+  --color-gold-500: oklch(0.665 0.135 75);
+  --color-magenta-450: oklch(0.680 0.150 350);
+  --color-magenta-500: oklch(0.650 0.160 352);
+
+}

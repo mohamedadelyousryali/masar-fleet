@@ -47,7 +47,7 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
           </span>
         </label>
         {sent?.error && (
-          <p role="alert" className="rounded-2xl bg-status-danger/10 px-4 py-3 text-status-danger">
+          <p role="alert" className="rounded-2xl bg-danger/10 px-4 py-3 text-danger">
             {labels.missingPin}
           </p>
         )}
@@ -75,7 +75,7 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
         <input name="pin" type="password" inputMode="numeric" autoComplete="new-password" maxLength={4} dir="ltr" className={field} />
       </label>
       {result?.error && (
-        <p role="alert" className="rounded-2xl bg-status-danger/10 px-4 py-3 text-status-danger">
+        <p role="alert" className="rounded-2xl bg-danger/10 px-4 py-3 text-danger">
           {result.error === "invalid" ? labels.codeInvalid : labels.missingPin}
         </p>
       )}

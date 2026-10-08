@@ -92,7 +92,7 @@ export function VerdictForm({
           </label>
         ))}
       </div>
-      {blocked && <p className="rounded-lg bg-status-warn/10 px-3 py-2 text-xs text-status-warn-foreground">{labels.fraudNeedsAnswer}</p>}
+      {blocked && <p className="rounded-lg bg-warning/10 px-3 py-2 text-xs text-warning-text">{labels.fraudNeedsAnswer}</p>}
       <textarea
         value={note}
         onChange={(e) => setNote(e.target.value)}

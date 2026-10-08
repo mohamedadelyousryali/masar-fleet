@@ -66,7 +66,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
 
       {visible.length === 0 ? (
         <div className="grid place-items-center rounded-xl border border-dashed py-16 text-center">
-          <CheckCircle2 className="size-6 text-status-ok" />
+          <CheckCircle2 className="size-6 text-success" />
           <p className="mt-3 text-sm text-muted-foreground">{ti.empty}</p>
         </div>
       ) : (
@@ -126,7 +126,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
                     <td>
                       <StatusBadge tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</StatusBadge>
                       {tl && (
-                        <div className={cn("mt-1 text-xs whitespace-nowrap", tl.breached ? "text-status-danger" : "text-muted-foreground")}>
+                        <div className={cn("mt-1 text-xs whitespace-nowrap", tl.breached ? "text-danger" : "text-muted-foreground")}>
                           {tl.breached ? ti.slaBreached : describeTimeLeft(tl, t, locale)}
                         </div>
                       )}

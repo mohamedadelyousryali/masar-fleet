@@ -18,7 +18,7 @@ export function Field({
       <span className="font-medium">{label}</span>
       {children}
       {error ? (
-        <span role="alert" className="text-xs text-status-danger">
+        <span role="alert" className="text-xs text-danger">
           {error}
         </span>
       ) : (
@@ -29,20 +29,20 @@ export function Field({
 }
 
 export const inputClass =
-  "h-9 rounded-lg border bg-background px-3 text-sm disabled:opacity-60 aria-invalid:border-status-danger aria-invalid:ring-2 aria-invalid:ring-status-danger/20";
+  "h-9 rounded-lg border bg-background px-3 text-sm disabled:opacity-60 aria-invalid:border-danger aria-invalid:ring-2 aria-invalid:ring-danger/20";
 
 // One line under a form: saved (green) or what went wrong (red).
 export function FormStatus({ ok, error }: { ok?: string | null; error?: string | null }) {
   if (error)
     return (
-      <p role="alert" className="flex items-center gap-1.5 text-sm text-status-danger">
+      <p role="alert" className="flex items-center gap-1.5 text-sm text-danger">
         <AlertTriangle className="size-4 shrink-0" />
         {error}
       </p>
     );
   if (ok)
     return (
-      <p role="status" className="flex items-center gap-1.5 text-sm text-status-ok">
+      <p role="status" className="flex items-center gap-1.5 text-sm text-success">
         <CheckCircle2 className="size-4 shrink-0" />
         {ok}
       </p>

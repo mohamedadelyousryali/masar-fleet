@@ -189,7 +189,7 @@ export function LiveFleetView({
                 </div>
                 <p className="text-sm text-muted-foreground">{phaseText(selected)}</p>
                 {selected.live.movement === "offline" && (
-                  <p className="rounded-md bg-status-danger/10 px-2 py-1.5 text-xs text-status-danger">{t.map.offlineWarning}</p>
+                  <p className="rounded-md bg-danger/10 px-2 py-1.5 text-xs text-danger">{t.map.offlineWarning}</p>
                 )}
               </div>
 
@@ -204,7 +204,7 @@ export function LiveFleetView({
                   <span className="flex items-center gap-2">
                     <span className="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
                       <span
-                        className={cn("block h-full", selected.live.fuelPct < 30 ? "bg-status-warn" : "bg-status-ok")}
+                        className={cn("block h-full", selected.live.fuelPct < 30 ? "bg-warning" : "bg-success")}
                         style={{ width: `${selected.live.fuelPct}%` }}
                       />
                     </span>
@@ -212,7 +212,7 @@ export function LiveFleetView({
                   </span>
                 </Row>
                 <Row icon={MapPin} label={t.map.lastUpdate}>
-                  <span className={cn(selected.live.movement === "offline" && "text-status-danger")}>
+                  <span className={cn(selected.live.movement === "offline" && "text-danger")}>
                     {ago(selected.live.lastUpdate)}
                   </span>
                 </Row>
@@ -222,9 +222,9 @@ export function LiveFleetView({
                 <Link
                   href={`/${locale}/incidents/${incident.id}`}
                   data-testid="panel-incident"
-                  className="flex items-center gap-2 rounded-lg border border-status-danger/30 bg-status-danger/5 px-3 py-2 text-sm hover:bg-status-danger/10"
+                  className="flex items-center gap-2 rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-sm hover:bg-danger/10"
                 >
-                  <AlertTriangle className="size-4 shrink-0 text-status-danger" />
+                  <AlertTriangle className="size-4 shrink-0 text-danger" />
                   <span className="min-w-0">
                     <span className="block text-xs text-muted-foreground">{tm.openIncident}</span>
                     <span className="block truncate font-medium">
@@ -284,7 +284,7 @@ export function LiveFleetView({
                     <div className="mt-0.5 text-xs text-muted-foreground">{phaseText(v)}</div>
                   </td>
                   <td className="text-end tabular-nums">{nf.format(v.live.speedKmh)}</td>
-                  <td className={cn("whitespace-nowrap", v.live.movement === "offline" && "text-status-danger")}>
+                  <td className={cn("whitespace-nowrap", v.live.movement === "offline" && "text-danger")}>
                     {ago(v.live.lastUpdate)}
                   </td>
                 </tr>
@@ -302,7 +302,7 @@ const toneBg = {
   info: "bg-info text-info-foreground",
   warn: "bg-warning text-warning-foreground",
   danger: "bg-danger text-danger-foreground",
-  neutral: "bg-status-neutral text-status-neutral-foreground",
+  neutral: "bg-neutral text-neutral-foreground",
 } as const;
 
 function Chip({

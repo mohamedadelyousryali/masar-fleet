@@ -254,14 +254,14 @@ export default async function ShipmentsPage({
               data-tile={tile.key}
               className={cn(
                 "rounded-xl border bg-card p-4 transition-colors hover:bg-muted/50",
-                tile.danger && "border-status-danger/40 bg-status-danger/5",
+                tile.danger && "border-danger/40 bg-danger/5",
                 selected && "border-foreground ring-2 ring-foreground",
               )}
             >
               <span
                 className={cn(
                   "block text-3xl font-semibold tabular-nums",
-                  tile.danger && "text-status-danger",
+                  tile.danger && "text-danger",
                 )}
               >
                 {tile.value}

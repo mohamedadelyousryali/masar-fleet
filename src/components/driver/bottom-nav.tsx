@@ -29,11 +29,11 @@ export function BottomNav({ lang, labels }: { lang: string; labels: { today: str
             className={cn(
               "flex flex-col items-center gap-1 py-2 text-sm",
               active ? "font-semibold text-brand-text" : "text-muted-foreground",
-              danger && "text-status-danger"
+              danger && "text-danger"
             )}
           >
             <span className={cn("grid h-8 w-14 place-items-center rounded-full", active && (danger ? "bg-danger-subtle" : "bg-brand-subtle"))}>
-              <Icon className={cn("size-6", danger && "fill-status-danger/15")} />
+              <Icon className={cn("size-6", danger && "fill-danger/15")} />
             </span>
             <span className="flex items-center gap-1">
               {label}

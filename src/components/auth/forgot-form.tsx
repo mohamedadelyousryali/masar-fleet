@@ -15,8 +15,8 @@ export function ForgotForm({
   const [state, action, pending] = useActionState(requestResetAction, undefined);
   if (state?.done) {
     return (
-      <div role="status" className="rounded-lg bg-status-ok/10 p-4 text-sm">
-        <MailCheck className="mb-2 size-5 text-status-ok" />
+      <div role="status" className="rounded-lg bg-success/10 p-4 text-sm">
+        <MailCheck className="mb-2 size-5 text-success" />
         <p>{labels.linkSent}</p>
         <p className="mt-2 text-xs text-muted-foreground">{labels.demoNoEmail}</p>
       </div>
@@ -31,7 +31,7 @@ export function ForgotForm({
         <input name="email" type="email" autoComplete="email" dir="ltr" required aria-invalid={!!error} className="h-11 rounded-lg border bg-background px-3 text-start" />
       </label>
       {error && (
-        <p role="alert" className="rounded-lg bg-status-danger/10 px-3 py-2 text-sm text-status-danger">
+        <p role="alert" className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
           {error}
         </p>
       )}

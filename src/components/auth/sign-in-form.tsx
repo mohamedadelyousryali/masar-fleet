@@ -68,7 +68,7 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
         </span>
       </label>
       {error && (
-        <p id="signin-error" role="alert" className="rounded-lg bg-status-danger/10 px-3 py-2 text-sm text-status-danger">
+        <p id="signin-error" role="alert" className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
           {error}
         </p>
       )}
