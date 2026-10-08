@@ -69,11 +69,23 @@ export async function listNotifications(userId: string, limit = 15) {
 }
 
 export async function unreadCount(userId: string) {
-  const rows = await db
-    .select({ id: s.notifications.id })
+  return (await unreadRows(userId)).length;
+}
+
+// Critical, SOS and escalations: the ones that need someone now.
+export const isCriticalKind = (kind: string) => kind === "critical" || kind === "sos" || kind.startsWith("escalat");
+
+// The bell badge: how many unread, and how many of those are critical.
+export async function unreadSummary(userId: string) {
+  const rows = await unreadRows(userId);
+  return { all: rows.length, critical: rows.filter((r) => isCriticalKind(r.kind)).length };
+}
+
+function unreadRows(userId: string) {
+  return db
+    .select({ kind: s.notifications.kind })
     .from(s.notifications)
     .where(and(eq(s.notifications.userId, userId), isNull(s.notifications.readAt)));
-  return rows.length;
 }
 
 // Opening an incident reads its notifications; "Mark all read" reads them all.
