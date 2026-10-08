@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/fleet/page-header";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ChevronLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, severityTone, workOrderTone } from "@/components/fleet/status-badge";
@@ -32,10 +33,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
 
   return (
     <>
-      <Link href={`/${locale}/maintenance`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="size-4 rtl:rotate-180" />
-        {tm.back}
-      </Link>
+      <PageHeader title={`WO-${wo.number}`} parent={{ label: tm.title, href: `/${locale}/maintenance` }} />
       <header className="mb-6 flex flex-wrap items-center gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted-foreground">

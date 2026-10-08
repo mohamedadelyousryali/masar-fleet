@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/fleet/page-header";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Gauge, MapPin, MessageSquare, TriangleAlert, User, Wrench } from "lucide-react";
+import { Gauge, MapPin, MessageSquare, TriangleAlert, User, Wrench } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge } from "@/components/fleet/status-badge";
@@ -54,10 +55,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
 
   return (
     <>
-      <Link href={`/${locale}/fuel`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="size-4 rtl:rotate-180" />
-        {tc.back}
-      </Link>
+      <PageHeader title={`FC-${incident.incident.number}`} parent={{ label: tf.title, href: `/${locale}/fuel` }} />
       <header className="mb-6 flex flex-wrap items-center gap-4">
         <h1 className="text-2xl font-semibold tracking-tight" dir="ltr">
           FC-{incident.incident.number}

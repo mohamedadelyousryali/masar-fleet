@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
 import { PageHeader } from "@/components/fleet/page-header";
 import { NoAccess } from "@/components/fleet/no-access";
 import { FuelImportWizard, FuelTemplateLink } from "@/components/fuel/import-wizard";
@@ -19,11 +17,7 @@ export default async function ImportFuelPage() {
   const ti = t.fuel.import;
   return (
     <>
-      <Link href={`/${locale}/fuel?tab=fills`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="size-4 rtl:rotate-180" />
-        {t.fuel.tabs.fills}
-      </Link>
-      <PageHeader title={ti.title}>
+      <PageHeader title={ti.title} parent={{ label: t.fuel.title, href: `/${locale}/fuel?tab=fills` }}>
         <FuelTemplateLink today={riyadhDayKey(now)} label={ti.template} />
       </PageHeader>
       <FuelImportWizard ctx={ctx} locale={locale} t={ti} />

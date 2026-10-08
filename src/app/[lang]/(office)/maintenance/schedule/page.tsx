@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, Sun } from "lucide-react";
+import { Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
@@ -48,11 +48,7 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
 
   return (
     <>
-      <Link href={`/${locale}/maintenance`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="size-4 rtl:rotate-180" />
-        {tp.back}
-      </Link>
-      <PageHeader title={tp.scheduleTitle} />
+      <PageHeader title={tp.scheduleTitle} parent={{ label: t.maintenance.title, href: `/${locale}/maintenance` }} />
       {!gate.canAct && <ViewOnlyNote />}
 
       {/* Plain GET form: works without JavaScript, and the URL is shareable. */}
