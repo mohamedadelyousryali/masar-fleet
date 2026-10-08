@@ -16,7 +16,7 @@ import { HAND_OFF_TARGETS, type HandOffTarget } from "@/domain/incident/next-ste
 import { addEvent, assignIncident, newId } from "./incidents";
 import { closeAs, handOff, mayClose, type HandleResult } from "./handle-incident";
 import { markRead } from "./notifications";
-import { importFuel, type FuelImportRow } from "./fuel-import";
+import { importFuel, logDriverFill, type DriverFill, type FuelImportRow } from "./fuel-import";
 import {
   acknowledgeMessage,
   createWorkOrder,
@@ -56,6 +56,7 @@ import {
 import { cutWaslSignal, playHeroScenario, resetDemo, restoreWaslSignal, simulateHardImpact } from "./demo";
 import { answerSafetyCheck, closeSafetyCheck, startSafetyCheck } from "./sos";
 import { runEngine } from "./engine";
+import type { DataFix } from "@/domain/fuel/anomaly";
 
 // Every page reads fresh data; this refreshes whatever the user is looking at.
 const refresh = () => revalidatePath("/[lang]", "layout");
@@ -152,9 +153,9 @@ export async function addIncidentNote(incidentId: string, note: string) {
 
 // ---------- fuel ----------
 
-export async function fuelVerdictAction(incidentId: string, verdict: s.FuelVerdict, note: string) {
+export async function fuelVerdictAction(incidentId: string, verdict: s.FuelVerdict, note: string, fix: DataFix = {}) {
   const user = await requireAccess("fuel");
-  const r = await decideFuel(incidentId, verdict, note, { userId: user.id });
+  const r = await decideFuel(incidentId, verdict, note, { userId: user.id }, fix);
   refresh();
   return r;
 }
@@ -473,6 +474,25 @@ export async function driverTripAction(tripId: string, to: "in_progress" | "deli
   const driver = await requireDriver();
   await setShipmentProgress(tripId, driver.id, to);
   refresh();
+}
+
+// Fuel Flow 3: a fill-up paid in cash or on a card the company can't export.
+export async function driverFuelLogAction(input: DriverFill) {
+  const driver = await requireDriver();
+  if (!s.fuelTypeEnum.enumValues.includes(input.fuelType)) throw new Error("Unknown fuel");
+  const num = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : null);
+  const res = await logDriverFill(driver.id, {
+    liters: Number(input.liters),
+    amountSar: Number(input.amountSar),
+    odometerKm: Number(input.odometerKm),
+    fuelType: input.fuelType,
+    station: String(input.station ?? ""),
+    hasReceipt: !!input.hasReceipt,
+    phoneLat: num(input.phoneLat),
+    phoneLng: num(input.phoneLng),
+  });
+  if (res.ok) refresh();
+  return res;
 }
 
 export async function driverFailAction(tripId: string, reason: FailReason) {

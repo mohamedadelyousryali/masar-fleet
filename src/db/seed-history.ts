@@ -132,6 +132,9 @@ export function buildHistory(base: Base, now: Date = new Date()) {
         vehicleLng: station.stationLng + (rand() - 0.5) * 0.0008,
         odometerKm: odo,
         source: "card",
+        fuelType: first.fuelType,
+        vatSar: +((liters * price * 15) / 115).toFixed(2),
+        hasReceipt: false,
       });
       at -= gapDays * DAY;
       odo -= km;

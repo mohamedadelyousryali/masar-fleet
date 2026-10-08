@@ -10,12 +10,10 @@ import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 // `emptyLabel` names the no-choice option when it isn't "all" (e.g. a day filter defaulting to today).
-export type DataTableFilter = {
-  key: string;
-  label: string;
-  options: { value: string; label: string }[];
-  emptyLabel?: string;
-};
+// A `toggle` filter is an on/off switch beside the dropdowns (?key=1 when on).
+export type DataTableFilter =
+  | { key: string; label: string; options: { value: string; label: string }[]; emptyLabel?: string; toggle?: never }
+  | { key: string; label: string; toggle: true };
 
 type Labels = {
   search: string;
@@ -123,28 +121,45 @@ export function DataTable({
             className="h-8 w-full rounded-md border border-transparent bg-card ps-8 pe-3 text-[13px] shadow-xs dark:bg-muted/60 dark:shadow-none"
           />
         </label>
-        {filters.map((f) => (
-          <label key={f.key} className="flex items-center">
-            <span className="sr-only">{f.label}</span>
-            <select
-              value={params.get(f.key) ?? ""}
-              onChange={(e) => go({ [f.key]: e.target.value || null })}
+        {filters.map((f) =>
+          f.toggle ? (
+            <button
+              key={f.key}
+              type="button"
+              role="switch"
+              aria-checked={params.get(f.key) === "1"}
+              onClick={() => go({ [f.key]: params.get(f.key) === "1" ? null : "1" })}
               className={cn(
                 select,
-                params.get(f.key) ? "border-primary text-brand-text" : "border-transparent",
+                "group inline-flex items-center gap-2 px-2.5",
+                params.get(f.key) === "1" ? "border-primary text-brand-text" : "border-transparent",
               )}
             >
-              <option value="">
-                {f.label}: {f.emptyLabel ?? labels.all}
-              </option>
-              {f.options.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
+              <span className="relative h-4 w-7 rounded-full bg-muted-foreground/30 transition-colors group-aria-checked:bg-primary">
+                <span className="absolute start-0.5 top-0.5 size-3 rounded-full bg-background shadow-xs transition-transform group-aria-checked:translate-x-3 rtl:group-aria-checked:-translate-x-3" />
+              </span>
+              {f.label}
+            </button>
+          ) : (
+            <label key={f.key} className="flex items-center">
+              <span className="sr-only">{f.label}</span>
+              <select
+                value={params.get(f.key) ?? ""}
+                onChange={(e) => go({ [f.key]: e.target.value || null })}
+                className={cn(select, params.get(f.key) ? "border-primary text-brand-text" : "border-transparent")}
+              >
+                <option value="">
+                  {f.label}: {f.emptyLabel ?? labels.all}
                 </option>
-              ))}
-            </select>
-          </label>
-        ))}
+                {f.options.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ),
+        )}
         {active && (
           <Button
             variant="ghost"

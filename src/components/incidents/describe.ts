@@ -12,13 +12,27 @@ import type { Locale } from "@/i18n/config";
 const num = (n: number, l: Locale) => new Intl.NumberFormat(l === "ar" ? "ar-SA" : "en-SA").format(n);
 
 export function describeFlag(f: FuelFlag, t: Dictionary, l: Locale) {
-  if (f.kind === "over_tank") return fill(t.fuel.flags.over_tank, { l: num(Math.round(f.liters), l), t: num(f.tankLiters, l) });
-  if (f.kind === "location_mismatch") return fill(t.fuel.flags.location_mismatch, { km: num(+(f.distanceM / 1000).toFixed(1), l) });
-  return fill(t.fuel.flags.high_consumption, {
-    now: num(Math.round(f.recentL100), l),
-    normal: num(Math.round(f.baselineL100), l),
-    pct: num(f.overPct, l),
-  });
+  const tf = t.fuel.flags;
+  switch (f.kind) {
+    case "over_tank":
+      return fill(tf.over_tank, { l: num(Math.round(f.liters), l), t: num(f.tankLiters, l) });
+    case "location_mismatch":
+      return fill(tf.location_mismatch, { km: num(+(f.distanceM / 1000).toFixed(1), l) });
+    case "wrong_fuel":
+      return fill(tf.wrong_fuel, { fuel: t.fuel.fuelTypes[f.fuel], expected: t.fuel.fuelTypes[f.expected] });
+    case "price_high":
+      return fill(tf.price_high, { price: num(f.perLiter, l), official: num(f.official, l), pct: num(f.overPct, l) });
+    case "repeat_fill":
+      return fill(tf.repeat_fill, { min: num(f.minutes, l), l: num(f.liters, l) });
+    case "odometer_back":
+      return fill(tf.odometer_back, { km: num(f.km, l), prev: num(f.previousKm, l) });
+    case "high_consumption":
+      return fill(tf.high_consumption, {
+        now: num(Math.round(f.recentL100), l),
+        normal: num(Math.round(f.baselineL100), l),
+        pct: num(f.overPct, l),
+      });
+  }
 }
 
 export function describeAlert(a: Alert, t: Dictionary, l: Locale): string[] {
@@ -155,6 +169,8 @@ export function describeEvent(
         role: d.role ? t.roles[d.role as keyof Dictionary["roles"]] : "",
         category: d.category ? t.issueCategory[d.category as keyof Dictionary["issueCategory"]] : "",
         doc: d.docType ? t.documentType[d.docType as keyof Dictionary["documentType"]] : "",
+        tankLiters: num(Number(d.tankLiters ?? 0), l),
+        station: String(d.station ?? ""),
       });
     }
     default:

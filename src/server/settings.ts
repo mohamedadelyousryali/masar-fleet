@@ -39,7 +39,7 @@ export async function previewThresholds(current: Thresholds, next: Thresholds, n
       const v = fleet.find((x) => x.id === tx.vehicleId);
       if (!v) return false;
       const own = history.filter((h) => h.vehicleId === tx.vehicleId);
-      return checkTransaction(tx, own, v.tankLiters, v.type, { consumptionTolerance: t.fuelOverPct / 100, locationToleranceM: t.fuelDistanceM }).length > 0;
+      return checkTransaction(tx, own, v, { consumptionTolerance: t.fuelOverPct / 100, locationToleranceM: t.fuelDistanceM }).length > 0;
     }).length;
   const statuses = schedule.map((r) => r.status);
   return {

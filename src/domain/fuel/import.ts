@@ -3,11 +3,25 @@
 // saved. Pure, like the shipments import: the same checks run in the browser
 // (review) and again on the server (import).
 import { toCsv } from "@/domain/dispatch/import";
+import type { FuelType } from "@/db/schema";
 import { plateSearchText } from "@/domain/list/query";
 
 export { parseCsv, toCsv } from "@/domain/dispatch/import";
 
-export const FUEL_FIELDS = ["transaction_id", "plate", "date", "time", "liters", "amount_sar", "station", "odometer_km", "station_lat", "station_lng"] as const;
+export const FUEL_FIELDS = [
+  "transaction_id",
+  "plate",
+  "date",
+  "time",
+  "liters",
+  "amount_sar",
+  "station",
+  "odometer_km",
+  "fuel_type",
+  "vat_sar",
+  "station_lat",
+  "station_lng",
+] as const;
 export type FuelField = (typeof FUEL_FIELDS)[number];
 export const FUEL_REQUIRED: FuelField[] = ["transaction_id", "plate", "date", "time", "liters", "amount_sar", "station", "odometer_km"];
 
@@ -21,7 +35,8 @@ export type FuelErrorCode =
   | "bad_time"
   | "in_future"
   | "bad_number"
-  | "unknown_station";
+  | "unknown_station"
+  | "unknown_fuel";
 export type FuelRowError = { field: FuelField; code: FuelErrorCode };
 
 export type FuelImportContext = {
@@ -44,6 +59,8 @@ export type ParsedFill = {
   stationLat: number;
   stationLng: number;
   odometerKm: number;
+  fuelType: FuelType | null;
+  vatSar: number | null;
 };
 
 // A row is ready (parsed), already imported (duplicate: skipped, not an
@@ -54,7 +71,7 @@ export type CheckedFill = { values: FuelRowValues; errors: FuelRowError[]; parse
 export function fuelTemplateCsv(date: string) {
   return toCsv([
     [...FUEL_FIELDS],
-    ["TX-900001", "1234 ABC", date, "08:15", "180", "297", "Eastern Ring Rd station", "184520", "", ""],
+    ["TX-900001", "1234 ABC", date, "08:15", "180", "322.20", "Eastern Ring Rd station", "184520", "diesel", "42.03", "", ""],
   ]);
 }
 
@@ -72,6 +89,8 @@ const ALIASES: Record<FuelField, string[]> = {
   amount_sar: ["amountsar", "amount", "sar", "total", "value", "المبلغ", "القيمة", "الإجمالي"],
   station: ["station", "stationname", "site", "المحطة", "اسمالمحطة"],
   odometer_km: ["odometerkm", "odometer", "odo", "km", "mileage", "العداد", "قراءةالعداد"],
+  fuel_type: ["fueltype", "fuel", "product", "productname", "grade", "نوعالوقود", "المنتج", "الوقود"],
+  vat_sar: ["vatsar", "vat", "vatamount", "tax", "taxamount", "الضريبة", "ضريبةالقيمةالمضافة", "قيمةالضريبة"],
   station_lat: ["stationlat", "lat", "latitude", "خطالعرض"],
   station_lng: ["stationlng", "lng", "lon", "long", "longitude", "خطالطول"],
 };
@@ -117,6 +136,14 @@ const num = (s: string) => {
   const n = Number(s.replace(/,/g, ""));
   return s.trim() && Number.isFinite(n) ? n : null;
 };
+// Card exports name the product many ways: "Diesel", "ديزل", "Gasoline 91", "بنزين 95", "Premium"...
+function parseFuelType(s: string): FuelType | null {
+  const x = norm(s);
+  if (/diesel|ديزل|سولار/.test(x)) return "diesel";
+  if (/95|premium|super|ممتاز/.test(x)) return "gasoline_95";
+  if (/91|regular|gasoline|petrol|benzine|بنزين/.test(x)) return "gasoline_91";
+  return null;
+}
 const plateKey = (s: string) => s.toLowerCase().replace(/[\s\-_]+/g, "");
 
 export function checkFuelRows(rows: FuelRowValues[], ctx: FuelImportContext): CheckedFill[] {
@@ -162,6 +189,11 @@ export function checkFuelRows(rows: FuelRowValues[], ctx: FuelImportContext): Ch
     const place = known ? { lat: known.lat, lng: known.lng } : lat !== null && lng !== null ? { lat, lng } : null;
     if (values.station && !place) err("station", "unknown_station");
 
+    const fuelType = values.fuel_type ? parseFuelType(values.fuel_type) : null;
+    if (values.fuel_type && !fuelType) err("fuel_type", "unknown_fuel");
+    const vatSar = values.vat_sar ? num(values.vat_sar) : null;
+    if (values.vat_sar && !(vatSar !== null && vatSar >= 0)) err("vat_sar", "bad_number");
+
     if (errors.length || !vehicleId || !at || !liters || !amountSar || !odometerKm || !place) return { values, errors, parsed: null, duplicate: false };
     seen.add(ref); // a ref repeated later in the file is a duplicate too
     return {
@@ -179,6 +211,8 @@ export function checkFuelRows(rows: FuelRowValues[], ctx: FuelImportContext): Ch
         stationLat: place.lat,
         stationLng: place.lng,
         odometerKm: Math.round(odometerKm),
+        fuelType,
+        vatSar,
       },
     };
   });

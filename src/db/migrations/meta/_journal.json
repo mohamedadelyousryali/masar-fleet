@@ -134,6 +134,13 @@
       "when": 1791332439365,
       "tag": "0018_users_last_seen",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1791488554797,
+      "tag": "0019_fuel_v2",
+      "breakpoints": true
     }
   ]
 }

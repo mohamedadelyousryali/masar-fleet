@@ -10,6 +10,7 @@ import { isVehicleFault, routeAlert } from "@/domain/incident/routing";
 import { addEvent, closeIncident, newId, raiseAlert, takeIfOpen } from "./incidents";
 import { syncCompliance } from "./engine";
 import { logChange } from "./audit";
+import type { DataFix } from "@/domain/fuel/anomaly";
 
 type Actor = { userId?: string; driverId?: string };
 
@@ -246,8 +247,14 @@ async function fuelCheck(incidentId: string) {
 // thing: fraud is recorded on the driver (counted from these rows), behavior
 // warns the driver in their language, mechanical prepares a work order to
 // confirm. Revising undoes nothing already sent.
-export async function decideFuel(incidentId: string, verdict: s.FuelVerdict, note: string, actor: Actor): Promise<FuelVerdictResult> {
-  const { check, driverId } = await fuelCheck(incidentId);
+export async function decideFuel(
+  incidentId: string,
+  verdict: s.FuelVerdict,
+  note: string,
+  actor: Actor,
+  fix: DataFix = {}
+): Promise<FuelVerdictResult> {
+  const { check, tx, driverId } = await fuelCheck(incidentId);
   if (!check) return { ok: false, code: "not_found" };
   const now = new Date();
   const revising = !!check.verdict;
@@ -263,6 +270,21 @@ export async function decideFuel(incidentId: string, verdict: s.FuelVerdict, not
     .set({ verdict, note: note || null, decidedByUserId: actor.userId ?? null, decidedAt: now, firstDecidedAt: check.firstDecidedAt ?? now, driverId })
     .where(eq(s.fuelInvestigations.id, check.id));
   await addEvent(incidentId, "action", { action: revising ? "fuel_verdict_revised" : "fuel_verdict", verdict, note }, actor, now);
+
+  // Data error: put the wrong fact right where it lives, so it isn't flagged again.
+  if (verdict === "data_error" && tx) {
+    if (fix.tankLiters && fix.tankLiters > 0 && fix.tankLiters <= 2000) {
+      await db.update(s.vehicles).set({ tankLiters: Math.round(fix.tankLiters) }).where(eq(s.vehicles.id, tx.vehicleId));
+      await addEvent(incidentId, "action", { action: "fuel_fix_tank", tankLiters: Math.round(fix.tankLiters) }, actor, now);
+    }
+    if (fix.moveStation && tx.vehicleLat != null && tx.vehicleLng != null) {
+      await db
+        .update(s.fuelTransactions)
+        .set({ stationLat: tx.vehicleLat, stationLng: tx.vehicleLng })
+        .where(eq(s.fuelTransactions.stationNameEn, tx.stationNameEn));
+      await addEvent(incidentId, "action", { action: "fuel_fix_station", station: tx.stationNameEn }, actor, now);
+    }
+  }
 
   // Behavior: the warning goes out once, even if the verdict is revised back to it.
   if (verdict === "behavior" && driverId && check.verdict !== "behavior") {

@@ -30,6 +30,9 @@ export const roleEnum = pgEnum("role", [
   "finance",
 ]);
 
+// What went into the tank. Card exports name the product; the vehicle has the one it takes.
+export const fuelTypeEnum = pgEnum("fuel_type", ["diesel", "gasoline_91", "gasoline_95"]);
+
 export const vehicleTypeEnum = pgEnum("vehicle_type", [
   "heavy_truck",
   "light_truck",
@@ -164,6 +167,7 @@ export const vehicles = pgTable("vehicles", {
   type: vehicleTypeEnum("type").notNull(),
   capacityKg: integer("capacity_kg").notNull(),
   tankLiters: integer("tank_liters").notNull(),
+  fuelType: fuelTypeEnum("fuel_type").notNull().default("diesel"),
   odometerKm: integer("odometer_km").notNull(),
   status: vehicleStatusEnum("status").notNull().default("active"),
 }).enableRLS();
@@ -382,14 +386,20 @@ export const fuelTransactions = pgTable("fuel_transactions", {
   stationNameEn: text("station_name_en").notNull(),
   stationLat: real("station_lat").notNull(),
   stationLng: real("station_lng").notNull(),
-  // Where the tracker says the vehicle was at that moment: the key evidence
-  // for "was it really there?" (D11).
-  vehicleLat: real("vehicle_lat").notNull(),
-  vehicleLng: real("vehicle_lng").notNull(),
+  // Where the tracker says the vehicle was at that moment (a ping within
+  // GPS_WINDOW_MIN of the fill): the key evidence for "was it really there?"
+  // (D11). Empty when the tracker was silent: the location can't be checked.
+  vehicleLat: real("vehicle_lat"),
+  vehicleLng: real("vehicle_lng"),
   odometerKm: integer("odometer_km").notNull(),
   source: fuelSourceEnum("source").notNull(),
   // The card company's transaction id: an import never adds the same one twice.
   cardRef: text("card_ref"),
+  fuelType: fuelTypeEnum("fuel_type"),
+  // VAT inside amountSar (15% in KSA), when the export or receipt shows it.
+  vatSar: real("vat_sar"),
+  // A driver-logged fill came with a photo of the receipt.
+  hasReceipt: boolean("has_receipt").notNull().default(false),
 }, (t) => [index("fuel_transactions_vehicle_idx").on(t.vehicleId), uniqueIndex("fuel_transactions_card_ref_idx").on(t.cardRef)]).enableRLS();
 
 export const fuelInvestigations = pgTable("fuel_investigations", {
@@ -582,6 +592,7 @@ export type AlertType = (typeof alertTypeEnum.enumValues)[number];
 export type Severity = (typeof severityEnum.enumValues)[number];
 export type FuelTransaction = typeof fuelTransactions.$inferSelect;
 export type FuelVerdict = (typeof fuelVerdictEnum.enumValues)[number];
+export type FuelType = (typeof fuelTypeEnum.enumValues)[number];
 export type Issue = typeof issues.$inferSelect;
 export type IssueCategory = (typeof issueCategoryEnum.enumValues)[number];
 export type WorkOrder = typeof workOrders.$inferSelect;

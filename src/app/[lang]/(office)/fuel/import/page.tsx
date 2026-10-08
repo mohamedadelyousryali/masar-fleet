@@ -17,7 +17,7 @@ export default async function ImportFuelPage() {
   const ti = t.fuel.import;
   return (
     <>
-      <PageHeader title={ti.title} parent={{ label: t.fuel.title, href: `/${locale}/fuel?tab=fills` }}>
+      <PageHeader title={ti.title} parent={{ label: t.fuel.title, href: `/${locale}/fuel` }}>
         <FuelTemplateLink today={riyadhDayKey(now)} label={ti.template} />
       </PageHeader>
       <FuelImportWizard ctx={ctx} locale={locale} t={ti} />

@@ -526,6 +526,8 @@
       "emergency_notified": "Ops Manager and Dispatcher notified together, live location attached",
       "fuel_verdict_revised": "{actor} revised the verdict: {verdict}",
       "fuel_driver_asked": "{actor} asked the driver about the fill-up",
+      "fuel_fix_tank": "{actor} corrected the tank capacity to {tankLiters} L",
+      "fuel_fix_station": "{actor} moved the station {station} to where the truck was",
       "fuel_driver_answer": "{actor} recorded the driver's answer"
     },
     "assigned": "{actor} assigned it to {name}",
@@ -579,7 +581,35 @@
     "flags": {
       "over_tank": "{l} L into a {t} L tank",
       "location_mismatch": "Truck was {km} km away",
-      "high_consumption": "{now} L/100 km, normal {normal} (+{pct}%)"
+      "high_consumption": "{now} L/100 km, normal {normal} (+{pct}%)",
+      "wrong_fuel": "{fuel} into a {expected} vehicle",
+      "price_high": "{price} SAR/L, pump price {official} (+{pct}%)",
+      "repeat_fill": "{min} min after the last fill ({l} L together)",
+      "odometer_back": "Odometer {km} km, below the last fill ({prev} km)"
+    },
+    "fuelTypes": {
+      "diesel": "Diesel",
+      "gasoline_91": "Petrol 91",
+      "gasoline_95": "Petrol 95"
+    },
+    "state": {
+      "ok": "OK",
+      "noGps": "Can't check",
+      "noGpsHint": "The tracker sent no position within 10 min of this fill-up, so the location wasn't checked.",
+      "flagged": "Flagged",
+      "clean": "No issues"
+    },
+    "search": "Plate, driver, station or check",
+    "insights": {
+      "label": "This period",
+      "waiting": "{n} waiting for your verdict",
+      "noneWaiting": "Nothing waiting",
+      "flaggedSar": "{sar} SAR in flagged fill-ups",
+      "noGps": "{n} without GPS",
+      "overNormal": "{n} vehicles above normal",
+      "lastCard": "Last card fill-up {when}",
+      "late": "No card fill-ups for {days} days. Import the latest file.",
+      "reports": "Trends in Reports"
     },
     "searchHint": "Plate or station",
     "gpsFilter": "Location",
@@ -588,44 +618,37 @@
     "rules": {
       "over_tank": "More than the tank",
       "location_mismatch": "Not at the station",
-      "high_consumption": "More than normal"
-    },
-    "tabs": {
-      "checks": "Checks",
-      "fills": "All fill-ups"
+      "high_consumption": "More than normal",
+      "wrong_fuel": "Wrong fuel",
+      "price_high": "Above pump price",
+      "repeat_fill": "Fills too close",
+      "odometer_back": "Odometer went back"
     },
     "cols": {
-      "check": "Check",
       "vehicle": "Vehicle",
       "driver": "Driver",
       "rule": "Rule",
-      "wrong": "What looked wrong",
       "date": "Date",
       "status": "Status",
       "station": "Station",
       "liters": "Litres",
-      "sar": "SAR",
-      "flagged": "Flagged"
+      "sar": "SAR"
     },
     "filters": {
       "rule": "Rule",
       "status": "Status",
-      "vehicle": "Vehicle",
       "period": "Period",
       "flagged": "Flagged"
     },
     "waiting": "Waiting",
     "decidedShort": "Decided",
-    "flaggedOnly": "Flagged only",
     "periods": {
       "7": "Last 7 days",
       "30": "Last 30 days",
       "90": "Last 90 days"
     },
-    "noChecks": "No fuel checks yet.",
-    "searchChecks": "Check, plate or driver",
-    "searchFills": "Plate, driver or station",
     "check": {
+      "fix": { "title": "Fix the data too", "tank": "Tank capacity (L)", "station": "The station is pinned in the wrong place: move it to where the truck was" },
       "back": "Fuel checks",
       "wrong": "What looked wrong",
       "map": "Station and truck",
@@ -633,6 +656,9 @@
       "mapTruck": "Truck at that minute",
       "fill": "The fill-up",
       "amount": "Amount",
+      "vat": "VAT (15%)",
+      "fuelType": "Fuel",
+      "receipt": "receipt photo",
       "odometer": "Odometer",
       "consumption": "Recent consumption",
       "normal": "Normal: {n} L/100 km",
@@ -694,6 +720,7 @@
       "empty": "The file has no rows under the header.",
       "rows": "{n, plural, one {# row} other {# rows}}",
       "allMatched": "{n, plural, one {The column matched} other {All # columns matched}}",
+      "remembered": "Columns set the way you matched them last time for this file layout.",
       "show": "Show",
       "hide": "Hide",
       "needMatch": "Match these columns",
@@ -723,6 +750,8 @@
         "liters": "Litres",
         "amount_sar": "Amount (SAR)",
         "station": "Station",
+        "fuel_type": "Fuel type",
+        "vat_sar": "VAT (SAR)",
         "odometer_km": "Odometer (km)",
         "station_lat": "Station lat",
         "station_lng": "Station lng"
@@ -734,7 +763,8 @@
         "bad_time": "Time must be HH:MM",
         "in_future": "The fill-up is in the future",
         "bad_number": "{field} must be a number above 0",
-        "unknown_station": "Unknown station: add its lat and lng"
+        "unknown_station": "Unknown station: add its lat and lng",
+        "unknown_fuel": "Fuel type must be diesel, 91 or 95"
       }
     }
   },
