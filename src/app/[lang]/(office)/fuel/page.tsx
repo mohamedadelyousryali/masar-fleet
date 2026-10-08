@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ChevronRight, TrendingUp, Upload } from "lucide-react";
+import { TrendingUp, Upload } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { LinkRow } from "@/components/fleet/link-row";
+import { InfoTip } from "@/components/ui/info-tip";
 import { PageHeader } from "@/components/fleet/page-header";
 import { StatusBadge } from "@/components/fleet/status-badge";
 import { DataTable } from "@/components/ui/data-table";
@@ -62,6 +62,19 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
   const sum = (rows: typeof inPeriod) => rows.reduce((a, r) => a + r.amountSar, 0);
   const sar = (x: number) => fill(tf.cards.sar, { n: n(Math.round(x)) });
   const highUse = new Set(inPeriod.filter((r) => r.flags.some((f) => f.kind === "high_consumption")).map((r) => r.vehicleId)).size;
+  const byVehicle = Map.groupBy(inPeriod, (r) => r.vehicleId);
+  // Fuel cost per km: per vehicle, the distance between its first and last
+  // odometer reading, and what was paid after the first fill (that one
+  // bought kilometres driven before the period).
+  let km = 0;
+  let kmSar = 0;
+  for (const fills of byVehicle.values()) {
+    if (fills.length < 2) continue;
+    const sorted = fills.toSorted((a, b) => a.odometerKm - b.odometerKm);
+    km += sorted.at(-1)!.odometerKm - sorted[0].odometerKm;
+    kmSar += sum(sorted.slice(1));
+  }
+  const info = (text: string) => ({ text, label: tf.cards.how });
 
   const th = "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap";
   const td = "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap";
@@ -83,10 +96,26 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
       </PageHeader>
       {!gate.canAct && <ViewOnlyNote />}
 
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3">
-        <StatCard label={tf.cards.spend} value={sar(sum(inPeriod))} sub={fill(tf.cards.liters, { n: n(Math.round(inPeriod.reduce((a, r) => a + r.liters, 0))) })} />
-        <StatCard label={tf.cards.flaggedSar} value={sar(sum(flagged))} warn={flagged.length > 0} />
-        <StatCard label={tf.cards.highUse} value={n(highUse)} sub={tf.cards.highUseHint} warn={highUse > 0} />
+      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <StatCard
+          label={tf.cards.spend}
+          info={info(tf.cards.info.spend)}
+          value={sar(sum(inPeriod))}
+          sub={fill(tf.cards.liters, { n: n(Math.round(inPeriod.reduce((a, r) => a + r.liters, 0))) })}
+        />
+        <StatCard
+          label={tf.cards.perKm}
+          info={info(tf.cards.info.perKm)}
+          value={km > 0 ? fill(tf.cards.perKmValue, { n: formatNumber(Math.round((kmSar / km) * 100) / 100, locale) }) : "—"}
+          sub={km > 0 ? undefined : tf.cards.perKmNone}
+        />
+        <StatCard
+          label={tf.cards.perVehicle}
+          info={info(tf.cards.info.perVehicle)}
+          value={byVehicle.size ? sar(sum(inPeriod) / byVehicle.size) : "—"}
+          sub={fill(tf.cards.vehicles, { n: n(byVehicle.size) })}
+        />
+        <StatCard label={tf.cards.highUse} info={info(tf.cards.info.highUse)} value={n(highUse)} sub={tf.cards.highUseHint} warn={highUse > 0} />
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col">
@@ -118,17 +147,13 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
                 <th className="text-end!">{tf.cols.sar}</th>
                 <th>{tf.cols.rule}</th>
                 <th>{tf.cols.status}</th>
-                <th>
-                  <span className="sr-only">{tf.investigate}</span>
-                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/50">
               {p.rows.map((r) => {
-                const href = r.check ? `/${locale}/fuel/${r.check.incidentId}` : null;
                 const flaggedRow = r.flags.length > 0;
-                const cells = (
-                  <>
+                return (
+                  <tr key={r.id} className={cn(td, flaggedRow && "bg-warning/5")}>
                     <td className="tabular-nums">{when(r.at)}</td>
                     <td>
                       <Link href={`/${locale}/vehicles/${r.vehicle.id}`} dir="ltr" className="tabular-nums hover:underline">
@@ -159,28 +184,7 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
                         <span className="text-muted-foreground">—</span>
                       )}
                     </td>
-                    <td className="text-end">
-                      <span className="inline-flex items-center gap-1 text-muted-foreground group-hover:text-foreground">
-                        {href && (
-                          <span dir="ltr" className="text-xs tabular-nums">
-                            FC-{r.check!.number}
-                          </span>
-                        )}
-                        <ChevronRight className="size-4 rtl:rotate-180" />
-                      </span>
-                    </td>
-                  </>
-                );
-                // A fill with a check opens it; any other opens its vehicle's fuel tab.
-                return (
-                  <LinkRow
-                    key={r.id}
-                    href={href ?? `/${locale}/vehicles/${r.vehicle.id}?tab=fuel`}
-                    label={href ? `FC-${r.check!.number}` : plate(r.vehicle)}
-                    className={cn(td, flaggedRow && "bg-warning/5")}
-                  >
-                    {cells}
-                  </LinkRow>
+                  </tr>
                 );
               })}
             </tbody>
@@ -191,11 +195,14 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
   );
 }
 
-function StatCard({ label, value, sub, warn }: { label: string; value: string; sub?: string; warn?: boolean }) {
+function StatCard({ label, info, value, sub, warn }: { label: string; info: { text: string; label: string }; value: string; sub?: string; warn?: boolean }) {
   return (
     <Card size="sm">
       <CardContent>
-        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          {label}
+          <InfoTip text={info.text} label={info.label} />
+        </p>
         <p className={cn("mt-1 text-2xl font-semibold tabular-nums", warn && "text-warning-text")}>{value}</p>
         {sub && <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>}
       </CardContent>

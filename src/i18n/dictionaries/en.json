@@ -759,10 +759,21 @@
     "cards": {
       "spend": "Fuel spend",
       "liters": "{n} L",
-      "flaggedSar": "Spent on fills needing attention",
+      "perKm": "Fuel cost per km",
+      "perKmValue": "{n} SAR/km",
+      "perKmNone": "Needs two fills of one vehicle",
+      "perVehicle": "Average per vehicle",
+      "vehicles": "Across {n} vehicles",
       "highUse": "Vehicles burning too much",
       "highUseHint": "Worth a maintenance check",
-      "sar": "{n} SAR"
+      "sar": "{n} SAR",
+      "how": "How it's worked out",
+      "info": {
+        "spend": "Everything paid for fuel in the period, and the litres bought.",
+        "perKm": "Spend ÷ distance, from the odometer at each fill. Per vehicle, the first fill in the period is left out: it paid for kilometres driven before. Fair across vehicle types and tank sizes.",
+        "perVehicle": "Fuel spend ÷ the vehicles that filled up in the period.",
+        "highUse": "Vehicles whose recent litres per 100 km are well above their own usual."
+      }
     }
   },
   "verdict": {

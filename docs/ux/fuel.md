@@ -54,10 +54,10 @@ Verdicts and what each one does:
 One table (`DataTable`), no tabs. A check is a fill-up with a status, so both live in the same list.
 
 - **Rows**: fill-ups in the period, plus older fills whose check still waits. Waiting checks first (oldest first), then newest fill first.
-- **Columns**: date, vehicle, driver, station, litres, SAR, rule badges, status ("Needs attention" when flagged, else a dash; the Reason column says why), check no.
-- **Cards** above the table, for the period: fuel spend (litres under it), fills with a problem (of how many), SAR spent on those, vehicles burning too much (worth a maintenance check).
+- **Columns**: date, vehicle, driver, station, litres, SAR, rule badges, status ("Needs attention" when flagged, else a dash; the Reason column says why). Rows aren't clickable yet: a side panel for a flagged fill is still being designed.
+- **Cards** above the table, for the period, each with an "i" that says how it is worked out: fuel spend (litres under it), fuel cost per km (from the odometer; per vehicle the first fill is left out), average spend per vehicle, vehicles burning too much (worth a maintenance check).
 - **Trends** button in the header opens Reports → Fuel.
-- **Filters**: period and a **Flagged** toggle; the Reason column says why a fill is flagged. No vehicle filter: search finds a plate, a driver, a station or a check no.
+- **Filters**: period and a **Needs attention** toggle with its count; the Reason column says why a fill is flagged. No vehicle filter: search finds a plate, a driver, a station or a check no.
 - Action: **Import fill-ups**.
 
 ## Check page
