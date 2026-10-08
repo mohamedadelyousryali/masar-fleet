@@ -257,6 +257,8 @@ export async function listFuel(days = 7, now = new Date()) {
         flags: flagsByTx.get(t.id) ?? [],
         gps: hasGps(t),
         check,
+        // False for an older check pulled in above; the cards count only the period.
+        inPeriod: inPeriod.has(t.id),
       };
     })
     .sort((a, b) => {
