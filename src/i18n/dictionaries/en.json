@@ -624,7 +624,6 @@
       "sar": "SAR"
     },
     "filters": {
-      "status": "Status",
       "period": "Period",
       "flagged": "Flagged"
     },

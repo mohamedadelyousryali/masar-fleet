@@ -14,7 +14,6 @@ import { cn } from "@/lib/utils";
 import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 
-const VERDICTS: FuelVerdict[] = ["fraud", "mechanical", "behavior", "data_error", "ok"];
 const PERIODS = ["7", "30", "90"] as const;
 
 const VERDICT_TONE: Record<FuelVerdict, "danger" | "warn" | "info" | "ok"> = {
@@ -26,8 +25,8 @@ const VERDICT_TONE: Record<FuelVerdict, "danger" | "warn" | "info" | "ok"> = {
 };
 
 // Fuel (docs/ux/fuel.md): one table of every fill-up in the period. A check
-// is a status on its row, not a separate list; waiting ones sit on top. A slim
-// line above it says what needs you now; trends live in Reports.
+// is a status on its row, not a separate list; waiting ones sit on top. The
+// only filters are the period and Flagged; the Reason column says why.
 export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel">) {
   const gate = await pageAccess("fuel", await getLocale());
   if (!gate) return <NoAccess />;
@@ -44,16 +43,11 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
     </>
   );
   const q = param(sp, "q");
-  const status = param(sp, "status");
   const flaggedOnly = param(sp, "flagged") === "1";
   const size = pageSize(param(sp, "size"));
   const p = paginate(
     data.rows.filter((r) => {
       if (flaggedOnly && r.flags.length === 0) return false;
-      if (status === "waiting" && !(r.check && !r.check.verdict)) return false;
-      if (status === "no_gps" && r.gps) return false;
-      if (status === "clean" && r.flags.length > 0) return false;
-      if ((VERDICTS as string[]).includes(status) && r.check?.verdict !== status) return false;
       return matches(
         q,
         r.check ? `FC-${r.check.number}` : null,
@@ -98,16 +92,6 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
               label: tf.filters.period,
               options: PERIODS.filter((x) => x !== "7").map((x) => ({ value: x, label: tf.periods[x] })),
               emptyLabel: tf.periods["7"],
-            },
-            {
-              key: "status",
-              label: tf.filters.status,
-              options: [
-                { value: "waiting", label: tf.waiting },
-                ...VERDICTS.map((v) => ({ value: v, label: t.verdict[v] })),
-                { value: "clean", label: tf.state.clean },
-                { value: "no_gps", label: tf.state.noGps },
-              ],
             },
             { key: "flagged", label: tf.filters.flagged, toggle: true },
           ]}
