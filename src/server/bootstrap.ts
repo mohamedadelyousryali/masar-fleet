@@ -11,9 +11,6 @@ import { insertSeed } from "@/db/seed-insert";
 // Vercel never exposes the database password outside its servers, so the
 // seed runs here, inside the deployed app, instead of from a laptop.
 // A Postgres advisory lock makes sure two first visitors can't seed twice.
-// It's transaction-scoped: the pooler (transaction mode) may run each
-// statement on a different connection, so a session lock could never be
-// reliably released.
 let done = false;
 
 export async function ensureSeeded() {
@@ -23,15 +20,17 @@ export async function ensureSeeded() {
     done = true;
     return;
   }
-  await db.transaction(async (tx) => {
-    const res = (await tx.execute(sql`select pg_try_advisory_xact_lock(424242) as locked`)) as unknown;
-    // postgres-js returns the rows array; PGlite returns { rows }.
-    const rows = (Array.isArray(res) ? res : (res as { rows: unknown[] }).rows) as { locked: boolean }[];
-    if (!rows[0]?.locked) return; // someone else is seeding right now
-    const [{ n: again }] = await tx.select({ n: sql<number>`count(*)::int` }).from(branches);
-    if (again === 0) await insertSeed(tx);
+  const res = (await db.execute(sql`select pg_try_advisory_lock(424242) as locked`)) as unknown;
+  // postgres-js returns the rows array; PGlite returns { rows }.
+  const rows = (Array.isArray(res) ? res : (res as { rows: unknown[] }).rows) as { locked: boolean }[];
+  if (!rows[0]?.locked) return; // someone else is seeding right now
+  try {
+    const [{ n: again }] = await db.select({ n: sql<number>`count(*)::int` }).from(branches);
+    if (again === 0) await insertSeed(db);
     done = true;
-  });
+  } finally {
+    await db.execute(sql`select pg_advisory_unlock(424242)`);
+  }
 }
 
 // Sign-in details for the demo accounts. The hosted database was seeded before

@@ -1,5 +1,4 @@
 import "server-only";
-import { sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "./schema";
 
@@ -12,47 +11,27 @@ import * as schema from "./schema";
 // postgres-js flavour so the rest of the code sees a single type.
 type Db = PostgresJsDatabase<typeof schema>;
 
-// Supabase's pooler has two modes on the same host:
-// - session (5432): one real connection per client, 15 clients in all,
-//   shared by every Vercel function instance. Page loads hit that ceiling
-//   ("EMAXCONNSESSION max clients reached"), so pages failed or crawled.
-// - transaction (6543): built for serverless; hundreds of clients share the
-//   real connections, each borrowed only for one query or transaction.
-// Queries use transaction mode. Migrations take a session-level advisory
-// lock, which only works in session mode (in transaction mode the unlock can
-// land on another connection, leave the lock held forever, and every later
-// cold start waits on it until Vercel's 300 s timeout), so they use session
-// mode, and only when a migration is actually pending.
-const SUPABASE_POOLER = "pooler.supabase.com";
-const sessionPooler = (url: string) => (url.includes(SUPABASE_POOLER) ? url.replace(":6543", ":5432") : url);
-const transactionPooler = (url: string) => (url.includes(SUPABASE_POOLER) ? url.replace(":5432", ":6543") : url);
+// Supabase's pooler has two modes on the same host: transaction (6543) and
+// session (5432). Transaction mode left queries stuck mid-protocol on
+// Vercel functions (504 after 300 s), so we use session mode, which
+// behaves like a normal Postgres connection.
+function sessionPooler(url: string) {
+  return url.includes("pooler.supabase.com:6543") ? url.replace(":6543", ":5432") : url;
+}
 
 const POOL_OPTIONS = {
-  prepare: false, // transaction mode can't keep prepared statements
-  // A few per instance, so a page's parallel queries really run in parallel.
-  max: 4,
+  prepare: false,
+  // Session mode allows 15 clients in all, shared by every function instance
+  // (old deployments' instances too, until they're reclaimed): keep it tiny.
+  // One per instance, handed back after 5 s idle: right after a deploy every
+  // sidebar prefetch wakes an instance, and two each overran the 15.
+  max: 1,
   fetch_types: false, // skip the type-lookup query on connect
   connect_timeout: 10,
   idle_timeout: 5,
+  // Never let a request hang: fail fast after 15 s instead of Vercel's 300 s.
+  connection: { statement_timeout: 15_000 },
 } as const;
-
-// Skips the migration step (and its session-mode connection) on the cold
-// starts where the database is already current, which is nearly all of them.
-async function migrationsPending(db: Db) {
-  const { readFile } = await import("node:fs/promises");
-  const journal = JSON.parse(await readFile("./src/db/migrations/meta/_journal.json", "utf8")) as {
-    entries: { when: number }[];
-  };
-  const latest = journal.entries.at(-1)?.when ?? 0;
-  try {
-    const rows = (await db.execute(sql`select max(created_at)::bigint as at from drizzle.__drizzle_migrations`)) as unknown as {
-      at: string | null;
-    }[];
-    return Number(rows[0]?.at ?? 0) < latest;
-  } catch {
-    return true; // not tracked yet: migrateHosted() sets it up
-  }
-}
 
 async function connect(): Promise<Db> {
   // DATABASE_URL (set by hand) or POSTGRES_URL (set automatically by the
@@ -65,12 +44,9 @@ async function connect(): Promise<Db> {
   if (url) {
     const { default: postgres } = await import("postgres");
     const { drizzle } = await import("drizzle-orm/postgres-js");
-    const db = drizzle(postgres(transactionPooler(url), POOL_OPTIONS), { schema });
-    if (await migrationsPending(db)) {
-      const { migrateHosted } = await import("./hosted-migrate");
-      await migrateHosted(sessionPooler(url));
-    }
-    return db;
+    const { migrateHosted } = await import("./hosted-migrate");
+    await migrateHosted(sessionPooler(url));
+    return drizzle(postgres(sessionPooler(url), POOL_OPTIONS), { schema });
   }
   // Next's dev server also imports page modules in helper processes
   // (jest-worker children that look for generateStaticParams). PGlite is
