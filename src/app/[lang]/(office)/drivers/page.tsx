@@ -1,12 +1,4 @@
 import Link from "next/link";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, driverStatusTone, expiryTone } from "@/components/fleet/status-badge";
@@ -15,13 +7,12 @@ import { listDrivers } from "@/db/queries/fleet";
 import { driverScorecards } from "@/db/queries/scoring";
 import { mainReason } from "@/domain/drivers/score";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
-import { getDictionary, getLocale } from "@/i18n/dictionary";
-import { requestNow } from "@/lib/format";
+import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
+import { formatNumber, requestNow } from "@/lib/format";
 import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
-import { ListShell } from "@/components/fleet/list-shell";
-import { listText } from "@/components/fleet/list-labels";
-import { matches, paginate, param, plateSearchText } from "@/domain/list/query";
+import { DataTable } from "@/components/ui/data-table";
+import { matches, pageSize, paginate, param, plateSearchText } from "@/domain/list/query";
 import { branchOptions } from "@/db/queries/branches";
 import { getMonitoringDictionary } from "@/i18n/monitoring-dictionary";
 
@@ -56,88 +47,95 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
     })
     .map((d) => ({ ...d, card: cards.get(d.id)! }))
     .sort((a, b) => a.card.current.score - b.card.current.score);
-  const p = paginate(filtered, param(sp, "page"));
+  const size = pageSize(param(sp, "size"));
+  const p = paginate(filtered, param(sp, "page"), size);
+  const n = (x: number) => formatNumber(x, locale);
+  const th = "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap";
+  const tdc = "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap";
   const drivers = p.rows;
   const statuses = Object.keys(t.driverStatus) as (keyof typeof t.driverStatus)[];
   // Country names come from the platform, not our dictionary.
   const country = new Intl.DisplayNames([locale === "ar" ? "ar-SA" : "en"], { type: "region" });
 
   return (
-    <>
+    // The page never scrolls: the table takes the height left and scrolls inside.
+    <div className="flex h-full min-h-0 flex-col">
       <PageHeader title={td.title} />
       {!gate.canAct && <ViewOnlyNote />}
-      <ListShell
-        {...listText(t, locale, p, tm.searchHint)}
-        filters={[
-          { key: "status", label: tm.status, options: statuses.map((st) => ({ value: st, label: t.driverStatus[st] })) },
-          { key: "branch", label: tm.branch, options: branchOpts },
-          { key: "docs", label: tm.docs, options: DOCS.map((d) => ({ value: d, label: t.expiry[d] })) },
-        ]}
-      >
-      <div className="overflow-hidden rounded-xl border border-border/60 bg-card">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{td.name}</TableHead>
-              <TableHead>{td.nationality}</TableHead>
-              <TableHead>{td.language}</TableHead>
-              <TableHead>{td.vehicle}</TableHead>
-              <TableHead className="text-end">{ts.column}</TableHead>
-              <TableHead>{ts.reason}</TableHead>
-              <TableHead>{t.vehicles.documents}</TableHead>
-              <TableHead>{td.status}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {drivers.map((d) => (
-              <TableRow key={d.id}>
-                <TableCell>
-                  <Link href={`/${locale}/drivers/${d.id}`} className="font-medium hover:underline">
-                    {locale === "ar" ? d.nameAr : d.nameEn}
-                  </Link>
-                  <div className="text-xs text-muted-foreground" dir="ltr">
-                    {d.phone}
-                  </div>
-                </TableCell>
-                <TableCell>{country.of(d.nationality)}</TableCell>
-                <TableCell>{t.languages[d.language]}</TableCell>
-                <TableCell>
-                  {d.vehicle ? (
-                    <PlateNumber letters={d.vehicle.plateLetters} number={d.vehicle.plateNumber} />
-                  ) : (
-                    <span className="text-muted-foreground">—</span>
-                  )}
-                </TableCell>
-                <TableCell className="text-end whitespace-nowrap">
-                  <Link href={`/${locale}/drivers/${d.id}`} className="inline-flex items-center gap-1.5" title={ts.open}>
-                    <ScoreTrend current={d.card.current.score} previous={d.card.previous.score} ts={ts} locale={locale} />
-                    <ScoreNumber score={d.card.current} locale={locale} />
-                  </Link>
-                </TableCell>
-                <TableCell className="max-w-64 min-w-48 text-xs whitespace-normal text-muted-foreground">
-                  {(() => {
-                    const r = mainReason(d.card.current);
-                    return r ? <span className="line-clamp-2">{`${ts.parts[r.key]}: ${reasonText(r, ts, locale)}`}</span> : ts.fullMarks;
-                  })()}
-                </TableCell>
-                <TableCell>
-                  {d.worstDoc ? (
-                    <StatusBadge tone={expiryTone[d.worstDoc.status]}>
-                      {t.documentType[d.worstDoc.type]}
-                    </StatusBadge>
-                  ) : (
-                    <span className="text-xs text-muted-foreground">{t.vehicles.allValid}</span>
-                  )}
-                </TableCell>
-                <TableCell>
-                  <StatusBadge tone={driverStatusTone[d.status]}>{t.driverStatus[d.status]}</StatusBadge>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+      <div className="flex min-h-0 flex-1 flex-col">
+        <DataTable
+          summary={fill(t.list.showing, { from: n(p.from), to: n(p.to), total: n(p.total) })}
+          page={p.page}
+          pages={p.pages}
+          size={size}
+          empty={p.total === 0}
+          labels={{ ...t.list, search: tm.searchHint }}
+          filters={[
+            { key: "status", label: tm.status, options: statuses.map((st) => ({ value: st, label: t.driverStatus[st] })) },
+            { key: "branch", label: tm.branch, options: branchOpts },
+            { key: "docs", label: tm.docs, options: DOCS.map((d) => ({ value: d, label: t.expiry[d] })) },
+          ]}
+        >
+          <table className="w-full text-sm">
+            <thead className="bg-muted text-muted-foreground">
+              <tr className={th}>
+                <th>{td.name}</th>
+                <th>{ts.phone}</th>
+                <th>{td.nationality}</th>
+                <th>{td.vehicle}</th>
+                <th>{ts.column}</th>
+                <th>{ts.reason}</th>
+                <th>{t.vehicles.documents}</th>
+                <th>{td.status}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/50">
+              {drivers.map((d) => {
+                const r = mainReason(d.card.current);
+                return (
+                  <tr key={d.id} className={tdc}>
+                    <td>
+                      <Link href={`/${locale}/drivers/${d.id}`} className="font-medium hover:underline">
+                        {locale === "ar" ? d.nameAr : d.nameEn}
+                      </Link>
+                    </td>
+                    <td dir="ltr" className="text-start text-muted-foreground tabular-nums">
+                      {d.phone}
+                    </td>
+                    <td>{country.of(d.nationality)}</td>
+                    <td>
+                      {d.vehicle ? (
+                        <PlateNumber letters={d.vehicle.plateLetters} number={d.vehicle.plateNumber} />
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
+                    </td>
+                    <td>
+                      <Link href={`/${locale}/drivers/${d.id}`} className="inline-flex items-center gap-1.5" title={ts.open}>
+                        <ScoreNumber score={d.card.current} locale={locale} />
+                        <ScoreTrend current={d.card.current.score} previous={d.card.previous.score} ts={ts} locale={locale} />
+                      </Link>
+                    </td>
+                    <td className="max-w-72 truncate text-muted-foreground" title={r ? `${ts.parts[r.key]}: ${reasonText(r, ts, locale)}` : undefined}>
+                      {r ? `${ts.parts[r.key]}: ${reasonText(r, ts, locale)}` : ts.fullMarks}
+                    </td>
+                    <td>
+                      {d.worstDoc ? (
+                        <StatusBadge tone={expiryTone[d.worstDoc.status]}>{t.documentType[d.worstDoc.type]}</StatusBadge>
+                      ) : (
+                        <span className="text-muted-foreground">{t.vehicles.allValid}</span>
+                      )}
+                    </td>
+                    <td>
+                      <StatusBadge tone={driverStatusTone[d.status]}>{t.driverStatus[d.status]}</StatusBadge>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </DataTable>
       </div>
-      </ListShell>
-    </>
+    </div>
   );
 }
