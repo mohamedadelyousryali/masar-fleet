@@ -27,7 +27,6 @@ export const MIN_CONSUMPTION_KM = 400;
 // Official pump prices, SAR per litre, VAT included (Aramco, Jan 2026).
 // The card price may sit a little above (station fees), not more.
 export const OFFICIAL_PRICE_SAR: Record<FuelType, number> = { diesel: 1.79, gasoline_91: 2.18, gasoline_95: 2.33 };
-export const PRICE_TOLERANCE = 0.03;
 export const VAT_RATE = 0.15;
 
 export type FuelFlag =
@@ -35,11 +34,9 @@ export type FuelFlag =
   | { kind: "location_mismatch"; distanceM: number }
   | { kind: "high_consumption"; recentL100: number; baselineL100: number; overPct: number }
   | { kind: "wrong_fuel"; fuel: FuelType; expected: FuelType }
-  | { kind: "price_high"; perLiter: number; official: number; overPct: number }
-  | { kind: "repeat_fill"; minutes: number; liters: number }
-  | { kind: "odometer_back"; km: number; previousKm: number };
+  | { kind: "repeat_fill"; minutes: number; liters: number };
 export type FuelRule = FuelFlag["kind"];
-export const FUEL_RULES: FuelRule[] = ["over_tank", "location_mismatch", "high_consumption", "wrong_fuel", "price_high", "repeat_fill", "odometer_back"];
+export const FUEL_RULES: FuelRule[] = ["over_tank", "location_mismatch", "high_consumption", "wrong_fuel", "repeat_fill"];
 
 // The vehicle facts the rules need.
 export type FuelVehicle = { tankLiters: number; type: string; fuelType: FuelType };
@@ -95,12 +92,9 @@ export function checkTransaction(
     if (distanceM > locationToleranceM) flags.push({ kind: "location_mismatch", distanceM });
   }
 
-  if (tx.fuelType && tx.fuelType !== vehicle.fuelType) flags.push({ kind: "wrong_fuel", fuel: tx.fuelType, expected: vehicle.fuelType });
-
-  const official = OFFICIAL_PRICE_SAR[tx.fuelType ?? vehicle.fuelType];
-  const perLiter = tx.amountSar / tx.liters;
-  if (perLiter > official * (1 + PRICE_TOLERANCE)) {
-    flags.push({ kind: "price_high", perLiter: +perLiter.toFixed(2), official, overPct: Math.round((perLiter / official - 1) * 100) });
+  // 91 for 95 is a driver's choice; diesel for petrol (or back) went into another vehicle.
+  if (tx.fuelType && (tx.fuelType === "diesel") !== (vehicle.fuelType === "diesel")) {
+    flags.push({ kind: "wrong_fuel", fuel: tx.fuelType, expected: vehicle.fuelType });
   }
 
   const sorted = [...history].sort((a, b) => a.at.getTime() - b.at.getTime());
@@ -109,7 +103,6 @@ export function checkTransaction(
   if (prev) {
     const minutes = Math.round((tx.at.getTime() - prev.at.getTime()) / 60_000);
     if (minutes < REPEAT_WINDOW_H * 60) flags.push({ kind: "repeat_fill", minutes, liters: Math.round(prev.liters + tx.liters) });
-    if (tx.odometerKm < prev.odometerKm) flags.push({ kind: "odometer_back", km: tx.odometerKm, previousKm: prev.odometerKm });
   }
 
   const before = sorted.slice(0, idx + 1);
@@ -133,9 +126,6 @@ export function checkTransaction(
 // What the evidence suggests (D11). The controller always decides; this only pre-fills.
 export function suggestVerdict(flags: FuelFlag[], hasFaultCode: boolean, idleHigh: boolean) {
   if (flags.some((f) => f.kind === "location_mismatch" || f.kind === "over_tank" || f.kind === "repeat_fill" || f.kind === "wrong_fuel")) return "fraud" as const;
-  // A price above the pump or a meter that went backwards: usually a typo in the export.
-  if (flags.some((f) => f.kind === "odometer_back" || f.kind === "price_high") && !flags.some((f) => f.kind === "high_consumption"))
-    return "data_error" as const;
   if (flags.some((f) => f.kind === "high_consumption")) {
     if (hasFaultCode) return "mechanical" as const;
     if (idleHigh) return "behavior" as const;

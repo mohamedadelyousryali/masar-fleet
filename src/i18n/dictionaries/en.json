@@ -78,7 +78,10 @@
     "expiresIn": "{doc} expires in {days} days",
     "expiresToday": "{doc} expires today",
     "byBranch": "Fleet by branch",
-    "groups": { "fleet": "Fleet", "ops": "Operations" }
+    "groups": {
+      "fleet": "Fleet",
+      "ops": "Operations"
+    }
   },
   "vehicles": {
     "title": "Vehicles",
@@ -584,9 +587,7 @@
       "location_mismatch": "Truck was {km} km away",
       "high_consumption": "{now} L/100 km, normal {normal} (+{pct}%)",
       "wrong_fuel": "{fuel} into a {expected} vehicle",
-      "price_high": "{price} SAR/L, pump price {official} (+{pct}%)",
-      "repeat_fill": "{min} min after the last fill ({l} L together)",
-      "odometer_back": "Odometer {km} km, below the last fill ({prev} km)"
+      "repeat_fill": "{min} min after the last fill ({l} L together)"
     },
     "fuelTypes": {
       "diesel": "Diesel",
@@ -601,17 +602,6 @@
       "clean": "No issues"
     },
     "search": "Plate, driver, station or check",
-    "insights": {
-      "label": "This period",
-      "waiting": "{n} waiting for your verdict",
-      "noneWaiting": "Nothing waiting",
-      "flaggedSar": "{sar} SAR in flagged fill-ups",
-      "noGps": "{n} without GPS",
-      "overNormal": "{n} vehicles above normal",
-      "lastCard": "Last card fill-up {when}",
-      "late": "No card fill-ups for {days} days. Import the latest file.",
-      "reports": "Trends in Reports"
-    },
     "searchHint": "Plate or station",
     "gpsFilter": "Location",
     "gpsMismatch": "Away from station",
@@ -621,14 +611,12 @@
       "location_mismatch": "Not at the station",
       "high_consumption": "More than normal",
       "wrong_fuel": "Wrong fuel",
-      "price_high": "Above pump price",
-      "repeat_fill": "Fills too close",
-      "odometer_back": "Odometer went back"
+      "repeat_fill": "Fills too close"
     },
     "cols": {
       "vehicle": "Vehicle",
       "driver": "Driver",
-      "rule": "Rule",
+      "rule": "Reason",
       "date": "Date",
       "status": "Status",
       "station": "Station",
@@ -636,7 +624,6 @@
       "sar": "SAR"
     },
     "filters": {
-      "rule": "Rule",
       "status": "Status",
       "period": "Period",
       "flagged": "Flagged"
@@ -649,7 +636,11 @@
       "90": "Last 90 days"
     },
     "check": {
-      "fix": { "title": "Fix the data too", "tank": "Tank capacity (L)", "station": "The station is pinned in the wrong place: move it to where the truck was" },
+      "fix": {
+        "title": "Fix the data too",
+        "tank": "Tank capacity (L)",
+        "station": "The station is pinned in the wrong place: move it to where the truck was"
+      },
       "back": "Fuel checks",
       "wrong": "What looked wrong",
       "map": "Station and truck",
