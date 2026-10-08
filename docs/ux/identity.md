@@ -226,7 +226,7 @@ Any new color pair is checked numerically before it ships. Do not judge contrast
 
 **Do**
 
-- Use semantic tokens (`--primary`, `--brand-text`, `--success`, …) in components. Use Tailwind utilities that map to them (`bg-primary`, `text-brand-text`, `bg-status-ok/12`).
+- Use semantic tokens (`--primary`, `--brand-text`, `--success`, …) in components. Use Tailwind utilities that map to them (`bg-primary`, `text-brand-text`, `bg-success-subtle`).
 - Keep one primary button per view. Everything else is ghost, outline or secondary.
 - Use `--brand-subtle` for the selected row, the active filter chip and the current item.
 - Stack surfaces in order: backdrop, then panel, then card, then popover.
