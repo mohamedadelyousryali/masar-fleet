@@ -22,13 +22,13 @@ export default async function SignInPage({ searchParams }: PageProps<"/[lang]/lo
       <h1 className="text-2xl font-semibold tracking-tight">{ta.title}</h1>
       <p className="mt-1 mb-6 text-sm text-muted-foreground">{ta.subtitle}</p>
       {sp.reset === "1" && (
-        <p role="status" className="mb-4 flex items-center gap-2 rounded-lg bg-status-ok/10 px-3 py-2 text-sm text-status-ok">
+        <p role="status" className="mb-4 flex items-center gap-2 rounded-lg bg-success/10 px-3 py-2 text-sm text-success">
           <CircleCheck className="size-4 shrink-0" />
           {ta.resetDone}
         </p>
       )}
       {sp.inactive === "1" && (
-        <p role="alert" className="mb-4 rounded-lg bg-status-danger/10 px-3 py-2 text-sm text-status-danger">
+        <p role="alert" className="mb-4 rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
           {ta.signedOutInactive}
         </p>
       )}

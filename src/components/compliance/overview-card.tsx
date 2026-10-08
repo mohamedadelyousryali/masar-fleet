@@ -20,10 +20,10 @@ export async function ComplianceOverviewCard({ t, locale }: { t: Dictionary; loc
         <CardContent>
           <p className="text-xs text-muted-foreground">{t.compliance.overviewTitle}</p>
           <p className="mt-1 flex items-baseline gap-2">
-            <span className={cn("text-2xl font-semibold tabular-nums", snap.score.score > SCORE_TARGET ? "text-status-ok" : "text-status-warn-foreground")}>
+            <span className={cn("text-2xl font-semibold tabular-nums", snap.score.score > SCORE_TARGET ? "text-success" : "text-warning-text")}>
               {pct(snap.score.score, locale)}
             </span>
-            <span className={cn("text-xs", blockingCount(snap) > 0 ? "text-status-danger" : "text-muted-foreground")}>
+            <span className={cn("text-xs", blockingCount(snap) > 0 ? "text-danger" : "text-muted-foreground")}>
               {blocked > 0 ? fill(t.compliance.overviewBlocked, { n: n(blocked) }) : t.compliance.overviewOk}
             </span>
           </p>

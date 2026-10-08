@@ -1,0 +1,38 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Tier 2 · Typography (Figma collection "Typography", one mode per script)
+   Locale is a mode: the <html lang> picks it via :lang(), so components
+   keep using text-sm / font-medium and get the right script tuning.
+   Family: IBM Plex Sans Arabic (Arabic + Latin, loaded in app/[lang]/layout).
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --font-script: system-ui; /* fallback for scripts Plex doesn't cover */
+}
+
+:lang(hi) {
+  --font-script: "Noto Sans Devanagari", system-ui;
+}
+
+:lang(bn) {
+  --font-script: "Noto Sans Bengali", system-ui;
+}
+
+/* Devanagari / Bengali: no true medium, bold caps at 600 */
+:lang(hi),
+:lang(bn) {
+  --font-weight-medium: 400;
+  --font-weight-bold: 600;
+}
+
+/* Nastaliq-style Urdu needs taller lines; medium has no weight there. */
+:lang(ur) {
+  --font-script: "Noto Nastaliq Urdu", system-ui;
+  --text-xs--line-height: 1.5rem;
+  --text-sm--line-height: 1.75rem;
+  --text-base--line-height: 2rem;
+  --text-lg--line-height: 2.25rem;
+  --text-xl--line-height: 2.5rem;
+  --text-2xl--line-height: 3rem;
+  --font-weight-medium: 400;
+  --font-weight-semibold: 700;
+}

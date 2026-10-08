@@ -178,7 +178,7 @@ export function ImportWizard({
           className="flex items-center gap-2 text-lg font-semibold"
           data-import-result
         >
-          <CheckCircle2 className="size-5 text-status-ok" />
+          <CheckCircle2 className="size-5 text-success" />
           {fill(t.done, {
             imported: String(result.imported),
             failed: String(result.failed),
@@ -287,7 +287,7 @@ export function ImportWizard({
         <section className="rounded-xl border bg-card px-4 py-3 text-sm">
           {!(match.ambiguous.length || match.missing.length) && (
             <p className="flex items-center gap-2">
-              <CheckCircle2 className="size-4 text-status-ok" />
+              <CheckCircle2 className="size-4 text-success" />
               {fill(t.allMatched, { n: String(match.matched) })} ·
               <button
                 type="button"
@@ -329,7 +329,7 @@ export function ImportWizard({
                       "px-2",
                       (mapping[f] < 0 && REQUIRED_FIELDS.includes(f)) ||
                         match.ambiguous.includes(f)
-                        ? "border-status-warn"
+                        ? "border-warning"
                         : "",
                     )}
                   >
@@ -350,7 +350,7 @@ export function ImportWizard({
       {rows && rows.length > 0 && (
         <section className="rounded-xl border bg-card p-4">
           <p className="flex items-center gap-2 font-medium" data-ready>
-            <CheckCircle2 className="size-4 text-status-ok" />
+            <CheckCircle2 className="size-4 text-success" />
             {fill(t.ready, { n: String(ready) })}
           </p>
 
@@ -375,11 +375,11 @@ export function ImportWizard({
                       <tr
                         key={rows[r.i].rowNumber}
                         data-row={rows[r.i].rowNumber}
-                        className="bg-status-danger/5 align-top [&>td]:px-1.5 [&>td]:py-1"
+                        className="bg-danger/5 align-top [&>td]:px-1.5 [&>td]:py-1"
                       >
                         <td className="tabular-nums">{rows[r.i].rowNumber}</td>
                         <td className="min-w-48">
-                          <ul className="text-status-danger">
+                          <ul className="text-danger">
                             {r.errors.map((e, k) => (
                               <li key={k} className="flex gap-1">
                                 <TriangleAlert className="mt-0.5 size-3 shrink-0" />
@@ -401,7 +401,7 @@ export function ImportWizard({
                                 aria-invalid={hasError}
                                 className={cn(
                                   "h-7 w-full min-w-20 rounded border bg-background px-1.5",
-                                  hasError && "border-status-danger",
+                                  hasError && "border-danger",
                                 )}
                               />
                             </td>

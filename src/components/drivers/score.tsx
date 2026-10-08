@@ -33,9 +33,9 @@ export function ScoreNumber({ score, locale, className }: { score: DriverScore; 
     <span
       className={cn(
         "font-semibold tabular-nums",
-        score.band === "coach" && "text-status-danger",
-        score.band === "fair" && "text-status-warn-foreground",
-        score.band === "good" && "text-status-ok",
+        score.band === "coach" && "text-danger",
+        score.band === "fair" && "text-warning-text",
+        score.band === "good" && "text-success",
         className
       )}
     >
@@ -54,7 +54,7 @@ export function ScoreTrend({ current, previous, ts, locale }: { current: number;
       title={label}
       className={cn(
         "inline-flex items-center gap-0.5 text-xs tabular-nums",
-        diff > 0 ? "text-status-ok" : diff < 0 ? "text-status-danger" : "text-muted-foreground"
+        diff > 0 ? "text-success" : diff < 0 ? "text-danger" : "text-muted-foreground"
       )}
     >
       <Icon className="size-3.5 rtl:-scale-x-100" aria-hidden />
@@ -80,11 +80,11 @@ export function ScoreBreakdown({ score, ts, locale }: { score: DriverScore; ts: 
             </div>
             <div className="mt-1.5 flex h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
               <span className="bg-foreground/70" style={{ width: `${(p.points / p.max) * 100}%` }} />
-              {lost > 0 && <span className="bg-status-danger/35" style={{ width: `${(lost / p.max) * 100}%` }} />}
+              {lost > 0 && <span className="bg-danger/35" style={{ width: `${(lost / p.max) * 100}%` }} />}
             </div>
             <p className={cn("mt-1 text-xs", lost > 0 ? "text-foreground" : "text-muted-foreground")}>
               {lost > 0 && (
-                <span className="font-medium text-status-danger tabular-nums">
+                <span className="font-medium text-danger tabular-nums">
                   {new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en", { signDisplay: "always" }).format(-lost)} ·{" "}
                 </span>
               )}

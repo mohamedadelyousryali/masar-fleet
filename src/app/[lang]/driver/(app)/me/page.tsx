@@ -30,7 +30,7 @@ export default async function DriverMe() {
             return (
               <li key={d.id} className="flex items-center justify-between rounded-xl border p-3">
                 <span>{t.documentType[d.type as keyof typeof t.documentType] ?? d.type}</span>
-                <span className={cn("text-sm", days < 0 ? "text-status-danger" : days <= 30 ? "text-status-warn-foreground" : "text-muted-foreground")}>
+                <span className={cn("text-sm", days < 0 ? "text-danger" : days <= 30 ? "text-warning-text" : "text-muted-foreground")}>
                   {days < 0 ? t.expired : fill(t.expiresIn, { days })}
                 </span>
               </li>

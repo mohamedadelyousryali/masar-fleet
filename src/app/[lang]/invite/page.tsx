@@ -42,7 +42,7 @@ export default async function InvitePage({ searchParams }: PageProps<"/[lang]/in
           />
         </>
       ) : (
-        <p role="alert" className="mt-6 rounded-lg bg-status-danger/10 px-3 py-2 text-sm text-status-danger">
+        <p role="alert" className="mt-6 rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
           {ti.expired}
         </p>
       )}

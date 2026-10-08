@@ -45,7 +45,7 @@ export default async function OverviewPage() {
           <Card size="sm" className="transition hover:ring-foreground/20">
             <CardContent>
               <p className="text-xs text-muted-foreground">{t.overviewP3.activeIncidents}</p>
-              <p className={cn("mt-1 text-2xl font-semibold tabular-nums", incidents.length > 0 && "text-status-warn-foreground")}>
+              <p className={cn("mt-1 text-2xl font-semibold tabular-nums", incidents.length > 0 && "text-warning-text")}>
                 {n(incidents.length)}
               </p>
             </CardContent>
@@ -70,8 +70,8 @@ export default async function OverviewPage() {
               <p
                 className={cn(
                   "mt-1 text-2xl font-semibold tabular-nums",
-                  tone === "danger" && data.kpis[key] > 0 && "text-status-danger",
-                  tone === "warn" && data.kpis[key] > 0 && "text-status-warn-foreground"
+                  tone === "danger" && data.kpis[key] > 0 && "text-danger",
+                  tone === "warn" && data.kpis[key] > 0 && "text-warning-text"
                 )}
               >
                 {n(data.kpis[key])}
@@ -132,7 +132,7 @@ export default async function OverviewPage() {
                       <Icon
                         className={cn(
                           "size-4 shrink-0",
-                          expired ? "text-status-danger" : "text-status-warn-foreground"
+                          expired ? "text-danger" : "text-warning-text"
                         )}
                       />
                       <div className="min-w-0 flex-1">
@@ -166,16 +166,16 @@ export default async function OverviewPage() {
                 </div>
                 {/* Stacked bar: available / maintenance / blocked / other */}
                 <div className="mt-1.5 flex h-2 overflow-hidden rounded-full bg-muted">
-                  <span className="bg-status-ok" style={{ width: `${(b.active / b.total) * 100}%` }} />
-                  <span className="bg-status-info" style={{ width: `${(b.maintenance / b.total) * 100}%` }} />
-                  <span className="bg-status-danger" style={{ width: `${(b.blocked / b.total) * 100}%` }} />
+                  <span className="bg-success" style={{ width: `${(b.active / b.total) * 100}%` }} />
+                  <span className="bg-info" style={{ width: `${(b.maintenance / b.total) * 100}%` }} />
+                  <span className="bg-danger" style={{ width: `${(b.blocked / b.total) * 100}%` }} />
                 </div>
               </div>
             ))}
             <div className="flex flex-wrap gap-x-3 gap-y-1 pt-1 text-xs text-muted-foreground">
-              <Legend className="bg-status-ok" label={t.vehicleStatus.active} />
-              <Legend className="bg-status-info" label={t.vehicleStatus.in_maintenance} />
-              <Legend className="bg-status-danger" label={t.vehicleStatus.blocked} />
+              <Legend className="bg-success" label={t.vehicleStatus.active} />
+              <Legend className="bg-info" label={t.vehicleStatus.in_maintenance} />
+              <Legend className="bg-danger" label={t.vehicleStatus.blocked} />
             </div>
           </CardContent>
         </Card>

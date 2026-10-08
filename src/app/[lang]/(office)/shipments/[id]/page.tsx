@@ -185,7 +185,7 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
               <>
                 <p className="text-sm text-muted-foreground">{td.noVehicle}</p>
                 {st.why === "vehicle_down" && sh.previousVehicle && (
-                  <p className="flex items-center gap-1.5 text-xs text-status-danger">
+                  <p className="flex items-center gap-1.5 text-xs text-danger">
                     <TriangleAlert className="size-3.5" />
                     {ts.wasOn}{" "}
                     <span dir="ltr">
@@ -243,7 +243,7 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
                 {sh.events
                   .filter((e) => e.kind === "delivery_failed")
                   .map((e) => (
-                    <li key={e.id} className="rounded-lg bg-status-warn/10 p-2">
+                    <li key={e.id} className="rounded-lg bg-warning/10 p-2">
                       {eventText(e)} <span className="text-xs text-muted-foreground">· {time(e.at)}</span>
                     </li>
                   ))}

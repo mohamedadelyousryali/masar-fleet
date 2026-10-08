@@ -140,7 +140,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
               {assignee && assignee.id === user?.id && ` ${ti.you}`}
             </span>
             {tl && (
-              <span className={cn("inline-flex items-center gap-1", tl.breached ? "text-status-danger" : "text-muted-foreground")}>
+              <span className={cn("inline-flex items-center gap-1", tl.breached ? "text-danger" : "text-muted-foreground")}>
                 · <Clock className="size-3.5" />
                 {describeTimeLeft(tl, t, locale)}
               </span>
@@ -173,8 +173,8 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
       </header>
 
       {sos && (
-        <section aria-labelledby="sos-title" className="mb-6 rounded-xl border-2 border-status-danger bg-status-danger/5 p-4 sm:p-5">
-          <h2 id="sos-title" className="flex flex-wrap items-center gap-2 text-lg font-semibold text-status-danger">
+        <section aria-labelledby="sos-title" className="mb-6 rounded-xl border-2 border-danger bg-danger/5 p-4 sm:p-5">
+          <h2 id="sos-title" className="flex flex-wrap items-center gap-2 text-lg font-semibold text-danger">
             <Siren className="size-5" />
             {te.title}
             {sos.answer && sos.answer !== "ok" && <span className="font-normal text-foreground">· {te.answer[sos.answer]}</span>}
@@ -266,7 +266,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                     <span
                       className={cn(
                         "absolute -start-1.5 mt-1.5 size-3 rounded-full border-2 border-background",
-                        e.kind === "opened" ? "bg-status-warn" : e.kind === "closed" || (e.kind === "status" && e.data.to === "resolved") ? "bg-status-ok" : "bg-primary"
+                        e.kind === "opened" ? "bg-warning" : e.kind === "closed" || (e.kind === "status" && e.data.to === "resolved") ? "bg-success" : "bg-primary"
                       )}
                     />
                     <p className="text-sm">{describeEvent(e, actorName(e), t, locale, userName)}</p>
@@ -274,7 +274,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                   </li>
                 ))}
               </ol>
-              {mttr !== null && <p className="mt-4 text-sm font-medium text-status-ok">{fill(ti.mttr, { min: n(mttr) })}</p>}
+              {mttr !== null && <p className="mt-4 text-sm font-medium text-success">{fill(ti.mttr, { min: n(mttr) })}</p>}
             </CardContent>
           </Card>
         </div>
@@ -286,7 +286,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
               {tl && (
-                <p className={cn("flex items-center gap-1.5 text-xs", tl.breached ? "text-status-danger" : "text-muted-foreground")} data-testid="time-left">
+                <p className={cn("flex items-center gap-1.5 text-xs", tl.breached ? "text-danger" : "text-muted-foreground")} data-testid="time-left">
                   <Clock className="size-3.5" />
                   {ti.timeLimit}: {describeTimeLeft(tl, t, locale)}
                 </p>

@@ -16,7 +16,7 @@ import { resendInviteAction, updateUserAction } from "@/server/user-actions";
 import { DeactivateDialog, InviteSheet, RevokeDialog, UserSheet, statusLabel, type UserRow, type UsersCtx } from "./user-sheets";
 
 // Status as a colored dot and plain text; color stays for meaning only.
-const DOT = { active: "bg-status-ok", invited: "bg-status-info", inactive: "bg-muted-foreground/40", expired: "bg-status-warn" } as const;
+const DOT = { active: "bg-success", invited: "bg-info", inactive: "bg-muted-foreground/40", expired: "bg-warning" } as const;
 
 type TableProps = Omit<React.ComponentProps<typeof DataTable>, "children" | "actions" | "filters"> & { filters: DataTableFilter[] };
 

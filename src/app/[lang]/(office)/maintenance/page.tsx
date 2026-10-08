@@ -103,7 +103,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
         <CardContent className="p-0">
           {newReports.length === 0 ? (
             <p className="flex items-center gap-2 px-4 pb-4 text-sm text-muted-foreground">
-              <CheckCircle2 className="size-4 text-status-ok" />
+              <CheckCircle2 className="size-4 text-success" />
               {mt.reports.empty}
             </p>
           ) : (
@@ -165,7 +165,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
         <CardContent className="p-0">
           {due.length === 0 ? (
             <p className="flex items-center gap-2 px-4 pb-4 text-sm text-muted-foreground">
-              <CheckCircle2 className="size-4 text-status-ok" />
+              <CheckCircle2 className="size-4 text-success" />
               {tp.dueEmpty}
             </p>
           ) : (

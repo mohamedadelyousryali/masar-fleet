@@ -64,7 +64,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
             key={st}
             className={cn(
               "rounded-full border px-3 py-1",
-              idx < stepIndex && "border-status-ok/40 bg-status-ok/10 text-status-ok",
+              idx < stepIndex && "border-success/40 bg-success/10 text-success",
               idx === stepIndex && "border-primary bg-primary text-primary-foreground",
               idx > stepIndex && "text-muted-foreground"
             )}
@@ -78,7 +78,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
           there so the maintenance → dispatch handoff doesn't get lost. */}
       {offRoad &&
         (wo.releasedTrips.total > 0 ? (
-          <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-status-info/10 px-3 py-2 text-sm text-status-info">
+          <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-info/10 px-3 py-2 text-sm text-info">
             <p>
               {fill(tm.released, { n: formatNumber(wo.releasedTrips.total, locale) })}{" "}
               {wo.releasedTrips.waiting > 0 ? fill(tm.releasedWaiting, { n: formatNumber(wo.releasedTrips.waiting, locale) }) : tm.releasedDone}
@@ -89,7 +89,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
             </Link>
           </div>
         ) : (
-          <p className="mb-6 rounded-lg bg-status-info/10 px-3 py-2 text-sm text-status-info">{tm.vehicleDown}</p>
+          <p className="mb-6 rounded-lg bg-info/10 px-3 py-2 text-sm text-info">{tm.vehicleDown}</p>
         ))}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">

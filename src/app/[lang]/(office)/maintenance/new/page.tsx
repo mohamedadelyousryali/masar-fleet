@@ -89,7 +89,7 @@ export default async function NewWorkOrder({ searchParams }: PageProps<"/[lang]/
     <>
       <PageHeader title={tm.newTitle} />
       {openWo && (
-        <div className="mb-6 flex max-w-lg flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-status-warn/10 px-3 py-2 text-sm" data-testid="already-open">
+        <div className="mb-6 flex max-w-lg flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-warning/10 px-3 py-2 text-sm" data-testid="already-open">
           <p className="flex-1">
             <span className="font-medium">{fill(mt.newWo.alreadyOpen, { n: String(openWo.number) })}</span>{" "}
             <span className="text-muted-foreground">{mt.newWo.secondOk}</span>

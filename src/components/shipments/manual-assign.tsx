@@ -88,7 +88,7 @@ export function ManualAssign({
       {refusal && (
         <div
           role="alert"
-          className="mt-2 rounded-lg border border-status-danger/40 bg-status-danger/5 p-2 text-xs text-status-danger"
+          className="mt-2 rounded-lg border border-danger/40 bg-danger/5 p-2 text-xs text-danger"
         >
           <p className="font-medium">{labels.refused}</p>
           <ul className="mt-0.5 list-inside list-disc">

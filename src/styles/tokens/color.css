@@ -1,0 +1,159 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Tier 2 · Semantic color (Figma collection "Color", modes Light · Dark)
+   Every value aliases a primitive (primitives.css). Components use only
+   these, through the utilities mapped in globals.css (bg-primary,
+   text-danger, …). Naming: Figma `status/danger/subtle` ↔ `--danger-subtle`.
+
+   Status set — one name per meaning:
+     <s>                   solid fill · icon · text on surfaces
+     <s>-foreground        text/icon ON the solid fill
+     <s>-subtle            tinted surface (alert, badge)
+     <s>-subtle-foreground text on the tinted surface
+   warning is too light for text on surfaces → use `warning-text`.
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Surfaces: backdrop → panel → card → popover (each step lifts) */
+  --background: var(--color-neutral-0);
+  --canvas: var(--color-neutral-25);
+  --card: var(--color-neutral-0);
+  --popover: var(--color-neutral-0);
+  --sidebar: var(--color-neutral-100);
+
+  /* Text */
+  --foreground: var(--color-neutral-925);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --foreground-secondary: var(--color-neutral-650); /* table cells, secondary text */
+  --muted-foreground: var(--color-neutral-550); /* captions, labels, meta */
+  --foreground-faint: var(--color-neutral-450); /* placeholder, disabled — never body text */
+
+  /* Interaction fills & lines */
+  --muted: var(--color-neutral-75);
+  --accent: var(--color-neutral-100); /* hover on card/panel */
+  --accent-foreground: var(--foreground);
+  --secondary: var(--color-neutral-100);
+  --secondary-foreground: var(--foreground);
+  --border: var(--color-neutral-200);
+  --input: var(--color-neutral-250);
+
+  /* Brand */
+  --primary: var(--color-brand-700);
+  --primary-foreground: var(--color-brand-25);
+  --primary-hover: var(--color-brand-800);
+  --brand-text: var(--color-brand-700); /* links, brand icons on surfaces */
+  --brand-subtle: var(--color-brand-75); /* selected row, active filter */
+  --brand-subtle-foreground: var(--color-brand-800);
+  --ring: var(--color-brand-600);
+
+  /* Sidebar (sits on the backdrop) */
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--color-neutral-150);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  /* Status — never brand */
+  --success: var(--color-green-650);
+  --success-foreground: var(--color-green-25);
+  --success-subtle: var(--color-green-75);
+  --success-subtle-foreground: var(--color-green-800);
+  --warning: var(--color-amber-350);
+  --warning-foreground: var(--color-amber-950);
+  --warning-subtle: var(--color-amber-50);
+  --warning-subtle-foreground: var(--color-amber-650);
+  --warning-text: var(--color-amber-650);
+  --danger: var(--color-red-650);
+  --danger-foreground: var(--color-red-25);
+  --danger-subtle: var(--color-red-75);
+  --danger-subtle-foreground: var(--color-red-700);
+  --info: var(--color-blue-650);
+  --info-foreground: var(--color-blue-25);
+  --info-subtle: var(--color-blue-75);
+  --info-subtle-foreground: var(--color-blue-750);
+  --neutral: var(--color-neutral-550); /* inactive / stopped */
+  --neutral-foreground: var(--color-neutral-0);
+  --neutral-subtle: var(--muted);
+  --neutral-subtle-foreground: var(--muted-foreground);
+  --destructive: var(--danger); /* shadcn alias */
+  --destructive-foreground: var(--danger-foreground);
+
+  /* Charts — categorical, fixed order; status hues excluded */
+  --chart-1: var(--color-brand-550);
+  --chart-2: var(--color-orange-500);
+  --chart-3: var(--color-violet-650);
+  --chart-4: var(--color-gold-400);
+  --chart-5: var(--color-magenta-450);
+  --chart-6: var(--color-neutral-350); /* other */
+
+  /* Map markers (component tier). The basemap is light in both themes,
+     so markers keep these values in dark mode on purpose. */
+  --map-marker-ok: var(--color-green-650);
+  --map-marker-warn: var(--color-amber-650);
+  --map-marker-neutral: var(--color-neutral-550);
+  --map-marker-danger: var(--color-red-650);
+  --map-marker-glyph: var(--color-neutral-0);
+  --map-marker-ring: var(--color-neutral-0);
+  --map-marker-ring-selected: var(--color-neutral-925);
+  --map-marker-brand: var(--color-brand-700);
+  --map-marker-ink: var(--color-neutral-925);
+}
+
+.dark {
+  --background: var(--color-neutral-900);
+  --canvas: var(--color-neutral-925);
+  --card: var(--color-neutral-900);
+  --popover: var(--color-neutral-875);
+  --sidebar: var(--color-neutral-950);
+
+  --foreground: var(--color-neutral-75);
+  --foreground-secondary: var(--color-neutral-350);
+  --muted-foreground: var(--color-neutral-400);
+  --foreground-faint: var(--color-neutral-450);
+
+  --muted: var(--color-neutral-875);
+  --accent: var(--color-neutral-850);
+  --secondary: var(--color-neutral-850);
+  --border: var(--color-neutral-800);
+  --input: var(--color-neutral-750);
+
+  --primary: var(--color-brand-400);
+  --primary-foreground: var(--color-brand-950);
+  --primary-hover: var(--color-brand-350);
+  --brand-text: var(--color-brand-350);
+  --brand-subtle: var(--color-brand-925);
+  --brand-subtle-foreground: var(--color-brand-250);
+  --ring: var(--color-brand-450);
+
+  --sidebar-accent: var(--color-neutral-900);
+
+  /* Solid fills are light here, so text on them is dark ink */
+  --success: var(--color-green-350);
+  --success-foreground: var(--color-green-950);
+  --success-subtle: var(--color-green-925);
+  --success-subtle-foreground: var(--color-green-250);
+  --warning: var(--color-amber-350);
+  --warning-foreground: var(--color-amber-950);
+  --warning-subtle: var(--color-amber-925);
+  --warning-subtle-foreground: var(--color-amber-300);
+  --warning-text: var(--color-amber-300);
+  --danger: var(--color-red-450);
+  --danger-foreground: var(--color-red-950);
+  --danger-subtle: var(--color-red-925);
+  --danger-subtle-foreground: var(--color-red-250);
+  --info: var(--color-blue-400);
+  --info-foreground: var(--color-blue-950);
+  --info-subtle: var(--color-blue-925);
+  --info-subtle-foreground: var(--color-blue-250);
+  --neutral: var(--color-neutral-400);
+  --neutral-foreground: var(--color-neutral-925);
+
+  --chart-1: var(--color-brand-500);
+  --chart-2: var(--color-orange-550);
+  --chart-3: var(--color-violet-600);
+  --chart-4: var(--color-gold-500);
+  --chart-5: var(--color-magenta-500);
+  --chart-6: var(--color-neutral-600);
+}

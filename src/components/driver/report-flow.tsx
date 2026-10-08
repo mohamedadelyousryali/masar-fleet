@@ -93,7 +93,7 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
   if (step === "sent") {
     return (
       <div className="flex flex-col items-center gap-4 py-16 text-center">
-        <CircleCheck className="size-16 text-status-ok" />
+        <CircleCheck className="size-16 text-success" />
         <p className="text-xl font-semibold">{t.sent}</p>
       </div>
     );
@@ -110,7 +110,7 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
               onClick={() => pick(key)}
               className={cn(
                 "flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-2 text-lg font-medium",
-                URGENT.includes(key) ? "border-status-danger/40 text-status-danger" : "hover:border-primary"
+                URGENT.includes(key) ? "border-danger/40 text-danger" : "hover:border-primary"
               )}
             >
               <Icon className="size-12" />
@@ -129,7 +129,7 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
         <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={() => setPhoto(true)} />
         <button
           onClick={() => fileRef.current?.click()}
-          className={cn("flex h-20 items-center justify-center gap-3 rounded-2xl border-2 text-lg", photo && "border-status-ok text-status-ok")}
+          className={cn("flex h-20 items-center justify-center gap-3 rounded-2xl border-2 text-lg", photo && "border-success text-success")}
         >
           {photo ? <CircleCheck className="size-7" /> : <Camera className="size-7" />}
           {photo ? t.photoTaken : t.photo}
@@ -140,8 +140,8 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
           onPointerLeave={() => recording && stopRec()}
           className={cn(
             "flex h-24 touch-none items-center justify-center gap-3 rounded-2xl border-2 text-lg select-none",
-            recording && "animate-pulse border-status-danger bg-status-danger/10 text-status-danger",
-            voice && !recording && "border-status-ok text-status-ok"
+            recording && "animate-pulse border-danger bg-danger/10 text-danger",
+            voice && !recording && "border-success text-success"
           )}
         >
           {voice && !recording ? <CircleCheck className="size-7" /> : <Mic className="size-7" />}
@@ -161,7 +161,7 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
         <button
           disabled={pending}
           onClick={() => send(true)}
-          className="flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-2 border-status-ok text-xl font-semibold text-status-ok"
+          className="flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-2 border-success text-xl font-semibold text-success"
         >
           <ThumbsUp className="size-14" />
           {t.yes}
@@ -169,7 +169,7 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
         <button
           disabled={pending}
           onClick={() => send(false)}
-          className="flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-2 border-status-danger text-xl font-semibold text-status-danger"
+          className="flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-2 border-danger text-xl font-semibold text-danger"
         >
           <ThumbsDown className="size-14" />
           {t.no}

@@ -43,7 +43,7 @@ export function Kpi({
           <p className="text-2xl font-semibold tabular-nums">{value}</p>
           {labels && change != null && Math.abs(change) >= 0.05 && (
             <p
-              className={cn("inline-flex items-center gap-1 text-xs font-medium tabular-nums", good ? "text-status-ok" : "text-status-danger")}
+              className={cn("inline-flex items-center gap-1 text-xs font-medium tabular-nums", good ? "text-success" : "text-danger")}
               title={labels.changeHint}
             >
               <Icon className="size-3.5 self-center rtl:-scale-x-100" aria-hidden />
