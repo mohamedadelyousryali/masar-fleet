@@ -9,5 +9,5 @@ export default async function DriverFuel() {
   const [lang, driver] = await Promise.all([getRootLocale(), requireDriver()]);
   const home = await getDriverHome(driver.id);
   if (!home.vehicle) redirect(`/${lang}/driver`);
-  return <FuelLog t={driverDictionaries[lang]} odometerKm={home.vehicle.odometerKm} fuelType={home.vehicle.fuelType} />;
+  return <FuelLog t={driverDictionaries[lang]} fuelType={home.vehicle.fuelType} />;
 }

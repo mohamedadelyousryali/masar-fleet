@@ -39,6 +39,7 @@ export function describeAlert(a: Alert, t: Dictionary, l: Locale): string[] {
   const d = a.data as Record<string, unknown>;
   switch (a.type) {
     case "fuel_anomaly":
+      if (d.receiptOnly) return [t.fuel.receiptOnly];
       return ((d.flags as FuelFlag[]) ?? []).map((f) => describeFlag(f, t, l));
     case "fault_code":
       return [`${d.code} · ${l === "ar" ? d.descriptionAr : d.descriptionEn}`];
