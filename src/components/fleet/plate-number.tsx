@@ -8,6 +8,15 @@ const LATIN: Record<string, string> = {
 
 const toArabicDigits = (s: string) => s.replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]);
 
+// The plate as one line of text in the UI language, for places that can't
+// draw the badge (breadcrumb, titles): "ن و و ٢١٢١" or "UUN 2121".
+export function plateText(letters: string, number: string, locale: string) {
+  const ar = letters.split(" ");
+  return locale === "ar"
+    ? `${ar.join(" ")} ${toArabicDigits(number)}`
+    : `${ar.map((l) => LATIN[l] ?? "?").reverse().join("")} ${number}`;
+}
+
 // Drawn like the physical plate: Arabic row on top, Latin row below,
 // numbers and letters in separate halves. Always laid out the same way
 // regardless of UI direction, because the real plate doesn't mirror.

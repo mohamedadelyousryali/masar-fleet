@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge, expiryTone, vehicleStatusTone } from "@/components/fleet/status-badge";
+import { StatusBadge, vehicleStatusTone } from "@/components/fleet/status-badge";
 import { listVehicles } from "@/db/queries/fleet";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
-import { formatDate, formatHijri, formatNumber } from "@/lib/format";
+import { formatNumber } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { DataTable } from "@/components/ui/data-table";
 import { matches, pageSize, paginate, param, plateSearchText } from "@/domain/list/query";
 import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
@@ -12,7 +13,6 @@ import { pageAccess } from "@/lib/auth/guard";
 import { branchOptions } from "@/db/queries/branches";
 
 const STATUSES = ["active", "in_maintenance", "blocked", "out_of_service"] as const;
-const DOCS = ["expired", "expiring", "valid"] as const;
 
 export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/vehicles">) {
   const gate = await pageAccess("vehicles", await getLocale());
@@ -25,12 +25,9 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
   const q = param(sp, "q");
   const status = param(sp, "status");
   const branch = param(sp, "branch");
-  const docs = param(sp, "docs");
   const filtered = all.filter((v) => {
     if (status && v.status !== status) return false;
     if (branch && v.branchId !== branch) return false;
-    // "Valid" means no document needs attention (the worst one is fine or there is none).
-    if (docs && (v.worstDoc?.status ?? "valid") !== docs) return false;
     return matches(q, v.make, v.model, `${v.make} ${v.model}`, v.driver?.nameAr, v.driver?.nameEn, ...plateSearchText(v.plateLetters, v.plateNumber));
   });
   const size = pageSize(param(sp, "size"));
@@ -56,7 +53,6 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
           filters={[
             { key: "status", label: tv.status, options: STATUSES.map((st) => ({ value: st, label: t.vehicleStatus[st] })) },
             { key: "branch", label: tv.branch, options: branchOpts },
-            { key: "docs", label: tv.docs, options: DOCS.map((d) => ({ value: d, label: t.expiry[d] })) },
           ]}
         >
           <table className="w-full text-sm">
@@ -68,19 +64,17 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
                 <th>{tv.driver}</th>
                 <th>{tv.branch}</th>
                 <th>{tv.odometer}</th>
-                <th>{tv.documents}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/50">
               {vehicles.map((v) => (
-                <tr key={v.id} className={tdc}>
+                // The whole row opens the vehicle: one link stretched over the row.
+                <tr key={v.id} className={cn(tdc, "relative cursor-pointer transition-colors hover:bg-muted/50 has-[a:focus-visible]:bg-muted/50")}>
                   <td>
-                    <Link href={`/${locale}/vehicles/${v.id}`}>
-                      <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
-                    </Link>
+                    <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
                   </td>
                   <td>
-                    <Link href={`/${locale}/vehicles/${v.id}`} className="font-medium hover:underline">
+                    <Link href={`/${locale}/vehicles/${v.id}`} className="font-medium outline-none after:absolute after:inset-0">
                       {v.make} {v.model}
                     </Link>
                     <span className="ms-2 text-muted-foreground">
@@ -100,19 +94,6 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
                   <td>{locale === "ar" ? v.branch.nameAr : v.branch.nameEn}</td>
                   <td className="tabular-nums">
                     {n(v.odometerKm)} {tv.km}
-                  </td>
-                  <td>
-                    {v.worstDoc ? (
-                      <span className="inline-flex items-center gap-2">
-                        <StatusBadge tone={expiryTone[v.worstDoc.status]}>{t.documentType[v.worstDoc.type]}</StatusBadge>
-                        {/* Gregorian + Hijri: many Saudi documents carry Hijri dates */}
-                        <span className="text-xs text-muted-foreground" title={formatHijri(v.worstDoc.expiresAt, locale)}>
-                          {formatDate(v.worstDoc.expiresAt, locale)}
-                        </span>
-                      </span>
-                    ) : (
-                      <span className="text-muted-foreground">{tv.allValid}</span>
-                    )}
                   </td>
                 </tr>
               ))}
