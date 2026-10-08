@@ -1,11 +1,13 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fuel } from "lucide-react";
 import { PageHeader } from "@/components/fleet/page-header";
 import { Composer } from "@/components/messages/composer";
 import { ThreadList } from "@/components/messages/thread-list";
 import { getThread, listThreads } from "@/db/queries/ops";
 import { MANUAL_TEMPLATES, isRtl, renderTemplate, type TemplateKey } from "@/domain/messages/templates";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
-import { formatTime } from "@/lib/format";
+import { formatDate, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
@@ -40,6 +42,16 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
               const theirs = m.templateKey ? renderTemplate(m.templateKey as TemplateKey, d.language, m.params) : null;
               return (
                 <li key={m.id} className={cn("max-w-[80%] rounded-2xl px-3 py-2 text-sm", mine ? "self-end bg-brand-subtle" : "self-start bg-muted")}>
+                  {/* A message about a fill links back to it on the Fuel page. */}
+                  {m.params.txId && (
+                    <Link
+                      href={`/${locale}/fuel?days=90&fill=${m.params.txId}`}
+                      className="mb-1 inline-flex items-center gap-1 rounded bg-background/70 px-1.5 py-0.5 text-[11px] text-brand-text hover:underline"
+                    >
+                      <Fuel className="size-3" />
+                      {fill(tm.aboutFill, { date: formatDate(new Date(m.params.fillAt), locale) })}
+                    </Link>
+                  )}
                   <p>{office}</p>
                   {/* Show the office exactly what the driver sees */}
                   {theirs && d.language !== locale && (
