@@ -30,7 +30,7 @@ export function NotificationBell({
 }: {
   locale: string;
   items: BellItem[];
-  unread: number;
+  unread: { all: number; critical: number };
   labels: { title: string; empty: string; markAll: string; push: string };
 }) {
   const [open, setOpen] = useState(false);
@@ -42,15 +42,20 @@ export function NotificationBell({
         size="icon"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-label={labels.title}
+        aria-label={unread.all > 0 ? `${labels.title} (${formatNumber(unread.all, locale as Locale)})` : labels.title}
         data-testid="bell"
         className="relative"
       >
         <Bell />
-        {unread > 0 && (
+        {/* A red number only for critical unread (SOS, escalations), capped
+            at 9+. Anything else unread is a quiet dot: there's something new,
+            but it can wait. */}
+        {unread.critical > 0 ? (
           <span className="absolute -end-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] leading-none font-semibold text-danger-foreground tabular-nums ring-2 ring-canvas">
-            {unread > 99 ? `${formatNumber(99, locale as Locale)}+` : formatNumber(unread, locale as Locale)}
+            {unread.critical > 9 ? `${formatNumber(9, locale as Locale)}+` : formatNumber(unread.critical, locale as Locale)}
           </span>
+        ) : (
+          unread.all > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-primary ring-2 ring-canvas" aria-hidden />
         )}
       </Button>
       {open && (
@@ -58,7 +63,7 @@ export function NotificationBell({
           <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
             <p className="text-sm font-medium">{labels.title}</p>
             <div className="flex items-center gap-1">
-              {unread > 0 && (
+              {unread.all > 0 && (
                 <Button variant="ghost" size="xs" disabled={pending} onClick={() => run(() => markAllReadAction())}>
                   {labels.markAll}
                 </Button>

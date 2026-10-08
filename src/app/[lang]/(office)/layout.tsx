@@ -18,7 +18,7 @@ import { ROLE_HOME } from "@/lib/auth/role-home";
 import { THEME_COOKIE, isTheme } from "@/lib/theme";
 import { signOutAction } from "@/server/auth-actions";
 import { NotificationBell, type BellItem } from "@/components/layout/notification-bell";
-import { listNotifications, unreadCount } from "@/server/notifications";
+import { isCriticalKind, listNotifications, unreadSummary } from "@/server/notifications";
 import { formatAgo, requestNow } from "@/lib/format";
 
 export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">) {
@@ -29,7 +29,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
   // to the requested page afterwards.
   if (!user) return redirectToSignIn(locale);
   const theme = (await cookies()).get(THEME_COOKIE)?.value;
-  const [notes, unread] = await Promise.all([listNotifications(user.id), unreadCount(user.id)]);
+  const [notes, unread] = await Promise.all([listNotifications(user.id), unreadSummary(user.id)]);
   const now = requestNow();
   const bellItems: BellItem[] = notes.map(({ notification: n, incident: i, by }) => ({
     id: n.id,
@@ -39,7 +39,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
       n.kind === "assigned" && by
         ? fill(t.notifications.assignedBy, { name: locale === "ar" ? by.nameAr : by.nameEn })
         : (t.notifications.kinds[n.kind as keyof typeof t.notifications.kinds] ?? n.kind),
-    critical: n.kind === "critical" || n.kind === "sos" || n.kind.startsWith("escalat"),
+    critical: isCriticalKind(n.kind),
     push: n.push,
     ago: formatAgo(n.createdAt, locale, now),
     read: !!n.readAt,
