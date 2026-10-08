@@ -53,10 +53,9 @@ Verdicts and what each one does:
 
 One table (`DataTable`), no tabs. A check is a fill-up with a status, so both live in the same list.
 
-- **Insight strip** above the table, each chip a link that sets the filter: checks waiting; SAR in flagged fills; vehicles above their normal; fills without GPS; when the last card import came in (red after 2 days); "Trends in Reports".
 - **Rows**: fill-ups in the period, plus older fills whose check still waits. Waiting checks first (oldest first), then newest fill first.
 - **Columns**: date, vehicle, driver, station, litres, SAR, rule badges, status (Waiting / the verdict / Flagged / No GPS / OK), check no.
-- **Filters**: period, rule, status, and a **Flagged** toggle. No vehicle filter: search finds a plate, a driver, a station or a check no.
+- **Filters**: period and a **Flagged** toggle; the Reason column says why a fill is flagged. No vehicle filter: search finds a plate, a driver, a station or a check no.
 - Action: **Import fill-ups**.
 
 ## Check page
