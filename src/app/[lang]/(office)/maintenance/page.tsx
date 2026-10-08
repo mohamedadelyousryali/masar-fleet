@@ -126,7 +126,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                       {i.hasPhoto && <Camera className="size-3" aria-label={tm.photo} />}
                       {i.hasVoiceNote && <Mic className="size-3" aria-label={tm.voice} />}
                       {i.incidentId && (
-                        <Link href={`/${locale}/incidents/${i.incidentId}`} className="text-primary hover:underline">
+                        <Link href={`/${locale}/incidents/${i.incidentId}`} className="text-brand-text hover:underline">
                           {t.incidents.number} →
                         </Link>
                       )}
@@ -158,7 +158,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
               {tp.dueDesc} {tp.alertNote}
             </p>
           </div>
-          <Link href={`/${locale}/maintenance/schedule`} className="text-sm text-primary hover:underline">
+          <Link href={`/${locale}/maintenance/schedule`} className="text-sm text-brand-text hover:underline">
             {tp.schedule} →
           </Link>
         </CardHeader>
@@ -176,7 +176,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
             </ul>
           )}
           {due.length > 6 && (
-            <Link href={`/${locale}/maintenance/schedule?state=due`} className="block border-t px-4 py-2.5 text-sm text-primary hover:underline">
+            <Link href={`/${locale}/maintenance/schedule?state=due`} className="block border-t px-4 py-2.5 text-sm text-brand-text hover:underline">
               {tp.showAll} ({formatNumber(due.length, locale)}) →
             </Link>
           )}
@@ -195,7 +195,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                 aria-current={filter === c.key ? "page" : undefined}
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs",
-                  filter === c.key ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted/40"
+                  filter === c.key ? "border-primary/40 bg-brand-subtle font-medium text-brand-subtle-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"
                 )}
                 data-testid={`stage-${c.key}`}
               >
@@ -232,7 +232,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
           {filter === "history" && shown.length > HISTORY_SHOWN && (
             <p className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-2.5 text-xs text-muted-foreground">
               {!showAll && fill(tp.closedCount, { n: formatNumber(HISTORY_SHOWN, locale), total: formatNumber(shown.length, locale) })}
-              <Link href={showAll ? "?stage=history" : "?stage=history&all=1"} scroll={false} className="text-primary hover:underline">
+              <Link href={showAll ? "?stage=history" : "?stage=history&all=1"} scroll={false} className="text-brand-text hover:underline">
                 {showAll ? tp.showLess : tp.showAll}
               </Link>
             </p>

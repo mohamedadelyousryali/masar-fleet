@@ -77,14 +77,14 @@ export function VerdictForm({
             key={v}
             className={cn(
               "flex cursor-pointer gap-3 rounded-lg border p-3 text-sm transition",
-              choice === v ? "border-primary bg-primary/5" : "hover:bg-muted/50"
+              choice === v ? "border-primary bg-brand-subtle" : "hover:bg-muted/50"
             )}
           >
             <input type="radio" name="verdict" value={v} checked={choice === v} onChange={() => setChoice(v)} className="mt-1 accent-primary" />
             <span>
               <span className="font-medium">
                 {labels.verdict[v]}
-                {v === suggested && <span className="ms-2 rounded bg-primary/10 px-1.5 py-0.5 text-xs text-primary">{labels.suggestedTag}</span>}
+                {v === suggested && <span className="ms-2 rounded bg-brand-subtle px-1.5 py-0.5 text-xs text-brand-text">{labels.suggestedTag}</span>}
               </span>
               <span className="block text-xs text-muted-foreground">{labels.hint[v]}</span>
               <span className="mt-1 block text-xs">→ {labels.effect[v]}</span>

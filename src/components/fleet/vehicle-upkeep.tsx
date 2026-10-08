@@ -219,16 +219,16 @@ export function CostsTab({ data, tm, locale, can }: Props) {
           <CardContent>
             {/* One stacked bar: the share of fuel vs maintenance in the window. */}
             <div className="flex h-3 gap-0.5 overflow-hidden rounded-full">
-              <span className="bg-[#2a78d6] dark:bg-[#3987e5]" style={{ width: `${(c.fuelSar / c.total) * 100}%` }} />
-              <span className="bg-[#eb6834] dark:bg-[#d95926]" style={{ width: `${(c.maintenanceSar / c.total) * 100}%` }} />
+              <span className="bg-chart-1" style={{ width: `${(c.fuelSar / c.total) * 100}%` }} />
+              <span className="bg-chart-2" style={{ width: `${(c.maintenanceSar / c.total) * 100}%` }} />
             </div>
             <div className="mt-2 flex flex-wrap gap-4 text-xs text-muted-foreground">
               <span className="flex items-center gap-1.5">
-                <span className="size-2.5 rounded-sm bg-[#2a78d6] dark:bg-[#3987e5]" />
+                <span className="size-2.5 rounded-sm bg-chart-1" />
                 {tc.fuel} · {n(Math.round((c.fuelSar / c.total) * 100))}%
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="size-2.5 rounded-sm bg-[#eb6834] dark:bg-[#d95926]" />
+                <span className="size-2.5 rounded-sm bg-chart-2" />
                 {tc.maintenance} · {n(Math.round((c.maintenanceSar / c.total) * 100))}%
               </span>
             </div>

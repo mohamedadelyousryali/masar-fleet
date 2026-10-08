@@ -84,7 +84,7 @@ export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/d
                   type="submit"
                   className={cn(
                     "flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-start transition hover:border-primary/50",
-                    d.id === hero?.driver.id ? "border-primary bg-primary/5" : "bg-background"
+                    d.id === hero?.driver.id ? "border-primary bg-brand-subtle" : "bg-background"
                   )}
                 >
                   <span>

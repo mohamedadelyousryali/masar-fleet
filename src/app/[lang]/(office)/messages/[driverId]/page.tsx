@@ -39,7 +39,7 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
               const office = m.templateKey ? renderTemplate(m.templateKey as TemplateKey, locale, m.params) : m.body;
               const theirs = m.templateKey ? renderTemplate(m.templateKey as TemplateKey, d.language, m.params) : null;
               return (
-                <li key={m.id} className={cn("max-w-[80%] rounded-2xl px-3 py-2 text-sm", mine ? "self-end bg-primary/10" : "self-start bg-muted")}>
+                <li key={m.id} className={cn("max-w-[80%] rounded-2xl px-3 py-2 text-sm", mine ? "self-end bg-brand-subtle" : "self-start bg-muted")}>
                   <p>{office}</p>
                   {/* Show the office exactly what the driver sees */}
                   {theirs && d.language !== locale && (

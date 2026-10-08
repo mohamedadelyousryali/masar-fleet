@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.appName, manifest: "/manifest.webmanifest", appleWebApp: { capable: true, title: t.appName } };
 }
 
-export const viewport: Viewport = { themeColor: "#0f5f5a", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#115266", width: "device-width", initialScale: 1 };
 
 export default async function DriverLayout({ children }: LayoutProps<"/[lang]/driver">) {
   const lang = await getRootLocale();

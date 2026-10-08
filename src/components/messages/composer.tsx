@@ -29,7 +29,7 @@ export function Composer({
             key={x.key}
             type="button"
             onClick={() => setPicked(x.key)}
-            className={`rounded-full border px-3 py-1 text-sm ${picked === x.key ? "border-primary bg-primary/10" : "hover:bg-muted"}`}
+            className={`rounded-full border px-3 py-1 text-sm ${picked === x.key ? "border-primary bg-brand-subtle" : "hover:bg-muted"}`}
           >
             {x.label}
           </button>

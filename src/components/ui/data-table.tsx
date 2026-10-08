@@ -127,7 +127,7 @@ export function DataTable({
               onChange={(e) => go({ [f.key]: e.target.value || null })}
               className={cn(
                 select,
-                params.get(f.key) ? "border-primary text-primary" : "border-transparent",
+                params.get(f.key) ? "border-primary text-brand-text" : "border-transparent",
               )}
             >
               <option value="">

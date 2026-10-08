@@ -28,11 +28,11 @@ export function BottomNav({ lang, labels }: { lang: string; labels: { today: str
             aria-current={active ? "page" : undefined}
             className={cn(
               "flex flex-col items-center gap-1 py-2 text-sm",
-              active ? "font-semibold text-primary" : "text-muted-foreground",
+              active ? "font-semibold text-brand-text" : "text-muted-foreground",
               danger && "text-status-danger"
             )}
           >
-            <span className={cn("grid h-8 w-14 place-items-center rounded-full", active && (danger ? "bg-status-danger/15" : "bg-primary/12"))}>
+            <span className={cn("grid h-8 w-14 place-items-center rounded-full", active && (danger ? "bg-danger-subtle" : "bg-brand-subtle"))}>
               <Icon className={cn("size-6", danger && "fill-status-danger/15")} />
             </span>
             <span className="flex items-center gap-1">

@@ -167,7 +167,7 @@ export function OfficeSidebar({
                       <span>{labels[key]}</span>
                       <LinkPending className="group-data-[collapsible=icon]:hidden" />
                       {key in counts && counts[key as keyof typeof counts] > 0 && (
-                        <span className="ms-auto min-w-4.5 rounded-full bg-status-danger px-1 text-center text-[10px] leading-4.5 font-medium text-white tabular-nums group-data-[collapsible=icon]:hidden">
+                        <span className="ms-auto min-w-4.5 rounded-full bg-danger px-1 text-center text-[10px] leading-4.5 font-medium text-danger-foreground tabular-nums group-data-[collapsible=icon]:hidden">
                           {new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en").format(counts[key as keyof typeof counts])}
                         </span>
                       )}

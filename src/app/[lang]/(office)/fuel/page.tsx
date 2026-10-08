@@ -108,7 +108,7 @@ export default async function FuelPage({ searchParams }: PageProps<"/[lang]/fuel
             aria-current={tab === k ? "page" : undefined}
             className={cn(
               "-mb-px flex items-center gap-2 border-b-2 px-3 py-2",
-              tab === k ? "border-foreground font-medium" : "border-transparent text-muted-foreground hover:text-foreground",
+              tab === k ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
             {tf.tabs[k]}

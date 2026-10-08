@@ -29,7 +29,7 @@ export function EmergencyBanner({
 }) {
   if (!items.length) return null;
   return (
-    <div role="alert" className="flex flex-col divide-y divide-white/20 bg-status-danger text-white">
+    <div role="alert" className="flex flex-col divide-y divide-danger-foreground/20 bg-danger text-danger-foreground">
       {items.map((e) => (
         <Row key={`${e.id}:${e.secondsLeft}`} locale={locale} meId={meId} item={e} labels={labels} />
       ))}
@@ -56,7 +56,7 @@ function Row({ locale, meId, item, labels }: { locale: "ar" | "en"; meId: string
       <span className="ms-auto flex gap-2">
         <Button
           size="sm"
-          className="bg-white text-status-danger hover:bg-white/90"
+          className="bg-danger-foreground text-danger hover:bg-danger-foreground/90"
           disabled={pending}
           onClick={() =>
             // "Assign to me", expecting nobody on it: if a colleague was faster,
@@ -73,7 +73,7 @@ function Row({ locale, meId, item, labels }: { locale: "ar" | "en"; meId: string
         >
           {labels.take}
         </Button>
-        <Link href={`/${locale}/incidents/${item.id}`} className="inline-flex h-7 items-center rounded-lg border border-white/60 px-2.5 text-sm font-medium hover:bg-white/10">
+        <Link href={`/${locale}/incidents/${item.id}`} className="inline-flex h-7 items-center rounded-lg border border-danger-foreground/60 px-2.5 text-sm font-medium hover:bg-danger-foreground/10">
           {labels.open}
         </Link>
       </span>

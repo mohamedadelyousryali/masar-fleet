@@ -121,7 +121,7 @@ export function ReportFilters({
       <label className="flex items-center">
         <span className="sr-only">{labels.branch}</span>
         <select
-          className={cn(select, branch !== "all" ? "border-primary text-primary" : "border-transparent")}
+          className={cn(select, branch !== "all" ? "border-primary text-brand-text" : "border-transparent")}
           value={branch}
           onChange={(e) => go({ branch: e.target.value })}
         >

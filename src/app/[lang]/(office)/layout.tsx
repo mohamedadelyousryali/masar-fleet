@@ -70,7 +70,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
         onLogout={signOutAction.bind(null, locale)}
       />
       {/* min-w-0: let wide tables scroll inside their card instead of stretching the page */}
-      <SidebarInset className="h-svh min-w-0 overflow-hidden bg-canvas md:h-[calc(100svh-1rem)] md:border md:border-border/70 md:shadow-none dark:md:border-white/8">
+      <SidebarInset className="h-svh min-w-0 overflow-hidden bg-canvas md:h-[calc(100svh-1rem)] md:border md:border-border/70 md:shadow-none dark:md:border-border/70">
         <header data-print="hide" className="flex h-11 shrink-0 items-center gap-2 border-b px-3">
           <SidebarTrigger className="-ms-1" />
           <div id={HEADER_TITLE_ID} className="flex min-w-0 shrink items-center" />

@@ -42,7 +42,7 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
       </header>
 
       <section className="py-16 sm:py-24">
-        <p className="mb-4 text-sm font-medium text-primary">{t.app.tagline}</p>
+        <p className="mb-4 text-sm font-medium text-brand-text">{t.app.tagline}</p>
         <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-balance sm:text-5xl">
           {t.landing.title}
         </h1>
@@ -70,7 +70,7 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
                     {locale === "ar" ? u.nameAr : u.nameEn}
                   </span>
                 </span>
-                <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition group-hover:text-primary rtl:-scale-x-100" />
+                <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition group-hover:text-brand-text rtl:-scale-x-100" />
               </button>
             </form>
           ))}
@@ -84,7 +84,7 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
                 {locale === "ar" ? "الرحلات والرسائل والبلاغات، بخمس لغات" : "Trips, messages and reports, in five languages"}
               </span>
             </span>
-            <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition group-hover:text-primary rtl:-scale-x-100" />
+            <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition group-hover:text-brand-text rtl:-scale-x-100" />
           </Link>
         </div>
       </section>

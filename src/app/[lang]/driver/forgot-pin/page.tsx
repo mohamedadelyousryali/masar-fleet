@@ -35,7 +35,7 @@ export default async function ForgotPin() {
           missingPin: t.missingPin,
         }}
       />
-      <Link href={`/${lang}/driver/login`} className="flex items-center gap-2 self-start text-primary hover:underline">
+      <Link href={`/${lang}/driver/login`} className="flex items-center gap-2 self-start text-brand-text hover:underline">
         <ArrowLeft className="size-4 rtl:rotate-180" />
         {t.backToSignIn}
       </Link>

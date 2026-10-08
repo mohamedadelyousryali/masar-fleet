@@ -185,7 +185,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
               {inc.driver ? (
                 <a
                   href={`tel:${inc.driver.phone}`}
-                  className="flex min-h-14 flex-wrap items-center justify-center gap-x-2 rounded-xl bg-status-danger px-4 py-2 text-lg font-semibold text-white hover:bg-status-danger/90"
+                  className="flex min-h-14 flex-wrap items-center justify-center gap-x-2 rounded-xl bg-danger px-4 py-2 text-lg font-semibold text-danger-foreground hover:bg-danger/90"
                 >
                   <Phone className="size-5" />
                   {te.callDriver}
@@ -216,7 +216,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                 )}
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                   {sos.live.lastUpdate && <span>{fill(te.updated, { ago: formatAgo(new Date(sos.live.lastUpdate), locale) })}</span>}
-                  <a href={mapLink(sos.live.lat, sos.live.lng)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
+                  <a href={mapLink(sos.live.lat, sos.live.lng)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand-text hover:underline">
                     {te.openMap}
                     <ExternalLink className="size-3" />
                   </a>
@@ -433,7 +433,7 @@ function Shortcut({
       href={href}
       className={cn(
         "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium",
-        primary ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border hover:bg-muted"
+        primary ? "bg-primary text-primary-foreground hover:bg-primary-hover" : "border hover:bg-muted"
       )}
     >
       <Icon className="size-4" />

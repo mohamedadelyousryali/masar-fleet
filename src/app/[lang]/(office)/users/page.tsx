@@ -109,7 +109,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/use
             aria-current={tab === k ? "page" : undefined}
             className={cn(
               "-mb-px border-b-2 px-3 py-2",
-              tab === k ? "border-foreground font-medium" : "border-transparent text-muted-foreground hover:text-foreground",
+              tab === k ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
             {tu.tabs[k]}
