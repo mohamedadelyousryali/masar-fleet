@@ -117,7 +117,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
 
   return (
     <>
-      <PageHeader title={`INC-${i.number}`} parent={{ label: ti.title, href: `/${locale}/incidents` }} />
+      <PageHeader title={`INC-${i.number}`} parent={{ label: ti.title, href: `/${locale}/incidents` }} ownHeading />
       <header className="mb-6 flex flex-wrap items-start gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted-foreground">

@@ -47,7 +47,7 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
 
   return (
     <>
-      <PageHeader title={docName} parent={{ label: tc.title, href: `/${locale}/compliance` }} />
+      <PageHeader title={docName} parent={{ label: tc.title, href: `/${locale}/compliance` }} ownHeading />
       <header className="mb-6 flex flex-wrap items-center gap-4">
         {doc.vehicle && (
           <Link href={`/${locale}/vehicles/${doc.vehicle.id}`}>

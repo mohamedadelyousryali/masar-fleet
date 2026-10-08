@@ -87,7 +87,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
     <>
       <PageHeader
         title={plateText(v.plateLetters, v.plateNumber, locale)}
-        parent={{ label: t.vehicles.title, href: `/${locale}/vehicles` }}
+        parent={{ label: t.vehicles.title, href: `/${locale}/vehicles` }} ownHeading
       />
 
       <header className="mb-6 flex flex-wrap items-center gap-4">

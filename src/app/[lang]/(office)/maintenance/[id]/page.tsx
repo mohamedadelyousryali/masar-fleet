@@ -33,7 +33,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
 
   return (
     <>
-      <PageHeader title={`WO-${wo.number}`} parent={{ label: tm.title, href: `/${locale}/maintenance` }} />
+      <PageHeader title={`WO-${wo.number}`} parent={{ label: tm.title, href: `/${locale}/maintenance` }} ownHeading />
       <header className="mb-6 flex flex-wrap items-center gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted-foreground">
