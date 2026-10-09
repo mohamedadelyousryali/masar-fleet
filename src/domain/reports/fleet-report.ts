@@ -15,10 +15,13 @@
 //   workshop, otherwise "idle".
 // - Utilization = productive ÷ (productive + idle): days it couldn't work
 //   don't count against it. The down share is shown on its own.
+// - The weekend (Friday) counts only when the vehicle worked: an empty
+//   Friday is a day off, not an idle day.
 import { serviceOfTitle } from "../maintenance/preventive";
 
 const DAY = 86_400_000;
 const DOWN_DAY_HOURS = 6;
+const WEEKEND = new Set([5]); // Friday (Date#getUTCDay)
 
 export type ReportVehicle = {
   id: string;
@@ -247,6 +250,9 @@ export function buildFleetReport(input: ReportInput) {
       v.status === "blocked" ? (v.blockedSince ?? new Date(input.now.getTime() - DAY)).getTime() : Infinity;
     for (let d = 0; d < dayCount; d++) {
       const key = `${v.id}:${d}`;
+      // Midday of that day, so the weekday is right in any Gulf time zone.
+      const weekend = WEEKEND.has(new Date(from + d * DAY + DAY / 2).getUTCDay());
+      if (weekend && !productiveDays.has(key)) continue;
       const state =
         v.status === "out_of_service" ||
         from + (d + 1) * DAY > blockedFrom ||
