@@ -39,7 +39,7 @@ export function DownloadMenu({
       <DropdownMenuTrigger className={cn(buttonVariants({ size: "sm", variant: "outline" }), "print:hidden")} data-testid="report-download">
         <Download className="size-4" />
         {labels.download}
-        <ChevronDown className="size-3.5 text-muted-foreground" />
+        <ChevronDown data-icon="inline-end" className="size-3.5 text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-64">
         {sheets.length > 0 && (

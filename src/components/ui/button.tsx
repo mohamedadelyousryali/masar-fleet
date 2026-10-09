@@ -2,6 +2,9 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
+// A leading icon carries its own side bearing, so that side gets 2px less
+// padding and the button reads even. A trailing icon opts in with
+// data-icon="inline-end" (CSS can't see the text before it).
 const variants = cva(
   "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/35 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
@@ -21,10 +24,10 @@ const variants = cva(
       },
       size: {
         default:
-          "h-(--control-height) gap-(--control-gap) px-(--control-padding-x) has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "gap-1.5 px-2.5 py-[5px] text-xs leading-4 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
+          "h-(--control-height) gap-(--control-gap) px-(--control-padding-x) has-[>svg:first-child:not([data-icon=inline-end])]:ps-2 has-[>svg[data-icon=inline-end]]:pe-2",
+        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-[>svg:first-child:not([data-icon=inline-end])]:ps-1.5 has-[>svg[data-icon=inline-end]]:pe-1.5 [&_svg:not([class*='size-'])]:size-3",
+        sm: "gap-1.5 px-2.5 py-[5px] text-xs leading-4 has-[>svg:first-child:not([data-icon=inline-end])]:ps-2 has-[>svg[data-icon=inline-end]]:pe-2 [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-9 gap-1.5 px-2.5 has-[>svg:first-child:not([data-icon=inline-end])]:ps-2 has-[>svg[data-icon=inline-end]]:pe-2",
         icon: "size-8",
         "icon-xs":
           "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",

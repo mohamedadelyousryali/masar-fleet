@@ -46,7 +46,7 @@ export function AssignPicker({
         className={cn(buttonVariants({ size: "sm", variant: "outline" }))}
       >
         {labels.pick}
-        <ChevronDown className="size-3.5 text-muted-foreground" />
+        <ChevronDown data-icon="inline-end" className="size-3.5 text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-auto min-w-72">
         {options.map((o, i) => (
