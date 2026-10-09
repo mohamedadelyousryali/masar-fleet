@@ -56,7 +56,7 @@ export async function fleetTab(ctx: {
     mttr: w.mttrMinutes,
     l100: w.l100,
     anomalies: w.anomalies,
-    productive: w.utilizationPct,
+    productive: w.productivePct,
     idle: w.idlePct,
     down: w.downPct,
   }));

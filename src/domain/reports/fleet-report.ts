@@ -10,14 +10,24 @@
 //   Preventive = a scheduled-service work order (see preventive.ts); the rest is reactive.
 // - MTTR: minutes from an incident opening to it being resolved, for incidents opened in the period.
 // - On time: a finished trip delivered before its window closed. Failed trips count as late.
-// - Utilization, per vehicle per day: "productive" if it ran a trip, "down" if
-//   it spent 6+ hours in the workshop, otherwise "idle".
+// - Each vehicle-day is "productive" if it ran a trip, "down" if it was out
+//   of service, blocked (an expired critical document) or 6+ hours in the
+//   workshop, otherwise "idle".
+// - Utilization = productive ÷ (productive + idle): days it couldn't work
+//   don't count against it. The down share is shown on its own.
 import { serviceOfTitle } from "../maintenance/preventive";
 
 const DAY = 86_400_000;
 const DOWN_DAY_HOURS = 6;
 
-export type ReportVehicle = { id: string; type: string; branchId: string; status: string };
+export type ReportVehicle = {
+  id: string;
+  type: string;
+  branchId: string;
+  status: string;
+  // When a blocked vehicle's block began (its oldest expired critical document).
+  blockedSince?: Date | null;
+};
 export type ReportFuel = { vehicleId: string; at: Date; liters: number; amountSar: number; odometerKm: number };
 export type ReportWorkOrder = {
   vehicleId: string;
@@ -107,7 +117,8 @@ function summarize(t: Totals) {
     mttrMinutes: t.resolvedMinutes.length ? Math.round(avg(t.resolvedMinutes)!) : null,
     tripsDone: t.tripsDone,
     onTimePct: t.tripsDone ? round((t.tripsOnTime / t.tripsDone) * 100, 1) : null,
-    utilizationPct: days ? round((t.productive / days) * 100, 1) : null,
+    utilizationPct: t.productive + t.idle ? round((t.productive / (t.productive + t.idle)) * 100, 1) : null,
+    productivePct: days ? round((t.productive / days) * 100, 1) : null,
     idlePct: days ? round((t.idle / days) * 100, 1) : null,
     downPct: days ? round((t.down / days) * 100, 1) : null,
     preventiveSharePct: maintSar > 0 ? round((t.preventiveSar / maintSar) * 100, 1) : null,
@@ -231,10 +242,15 @@ export function buildFleetReport(input: ReportInput) {
   const dayCount = Math.ceil((to - from) / DAY);
   for (const v of input.vehicles) {
     if (v.status === "retired") continue;
+    // Blocked with no known start (e.g. WASL silence): today only.
+    const blockedFrom =
+      v.status === "blocked" ? (v.blockedSince ?? new Date(input.now.getTime() - DAY)).getTime() : Infinity;
     for (let d = 0; d < dayCount; d++) {
       const key = `${v.id}:${d}`;
       const state =
-        v.status === "out_of_service" || (downByVehicleDay.get(key) ?? 0) >= DOWN_DAY_HOURS
+        v.status === "out_of_service" ||
+        from + (d + 1) * DAY > blockedFrom ||
+        (downByVehicleDay.get(key) ?? 0) >= DOWN_DAY_HOURS
           ? "down"
           : productiveDays.has(key)
             ? "productive"
