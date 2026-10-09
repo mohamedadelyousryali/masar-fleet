@@ -207,7 +207,8 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                 >
                   <div className="flex items-center justify-between gap-2">
                     <PlateNumber letters={i.vehicle.plateLetters} number={i.vehicle.plateNumber} />
-                    <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>
+                    {/* Only urgency worth flagging on a card; the rest are routine. */}
+                    {(i.severity === "critical" || i.severity === "high") && <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>}
                   </div>
                   <p className="mt-2 line-clamp-2 font-medium">{reportTitle(i, t, locale)}</p>
                   {i.source !== "inspection" && (
@@ -266,11 +267,11 @@ const card = (active: boolean) =>
 
 function Column({ title, count, accent, testid, locale, children }: { title: string; count: number; accent: string; testid: string; locale: Locale; children: React.ReactNode }) {
   return (
-    <section className="flex min-h-0 w-64 shrink-0 flex-col rounded-xl bg-muted/50 xl:w-auto xl:min-w-52 xl:flex-1" data-testid={testid}>
+    <section className="flex min-h-0 w-64 shrink-0 flex-col rounded-xl transition-colors hover:bg-muted/40 xl:w-auto xl:min-w-52 xl:flex-1" data-testid={testid}>
       <h2 className="flex shrink-0 items-center gap-2 px-3 pt-3 pb-2 text-[13px] font-medium">
         <span className={cn("size-2 rounded-full", accent)} aria-hidden />
         {title}
-        <span className="ms-auto rounded-full bg-background px-1.5 text-xs font-normal text-muted-foreground tabular-nums">{formatNumber(count, locale)}</span>
+        <span className="ms-auto rounded-full bg-muted px-1.5 text-xs font-normal text-muted-foreground tabular-nums">{formatNumber(count, locale)}</span>
       </h2>
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">{children}</div>
     </section>
