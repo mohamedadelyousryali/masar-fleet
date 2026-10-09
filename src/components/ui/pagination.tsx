@@ -100,7 +100,7 @@ export function Pagination({
                     className={cn(
                       "h-8 min-w-8 rounded-lg border px-1.5 tabular-nums transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50",
                       p === page
-                        ? "border-input bg-card font-semibold text-foreground shadow-xs dark:bg-transparent dark:shadow-none"
+                        ? "border-foreground/10 bg-card font-semibold text-foreground shadow-xs dark:bg-transparent dark:shadow-none"
                         : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
                     )}
                   >

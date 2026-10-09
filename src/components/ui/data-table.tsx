@@ -114,7 +114,7 @@ export function DataTable({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={labels.search}
-            className={cn(control, "w-full ps-8 pe-3 placeholder:text-muted-foreground", q && "border-foreground/25")}
+            className={cn(control, "w-full ps-8 pe-3 placeholder:text-muted-foreground")}
           />
         </label>
         {filters.map((f) =>
