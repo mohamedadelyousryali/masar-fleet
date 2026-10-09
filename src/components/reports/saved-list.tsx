@@ -38,7 +38,7 @@ export function SavedList({ mine, shared, newHref, labels }: { mine: SavedItem[]
         </CardHeader>
         <CardContent className="p-0">
           {mine.length === 0 ? (
-            <Empty text={labels.emptyMine} action={<Link href={newHref} className={buttonVariants({ size: "sm" })}>{labels.newReport}</Link>} />
+            <Empty text={labels.emptyMine} action={<Link prefetch={false} href={newHref} className={buttonVariants({ size: "sm" })}>{labels.newReport}</Link>} />
           ) : (
             <Rows items={mine} owned labels={labels} />
           )}
@@ -120,7 +120,7 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
             </Button>
           </form>
         ) : (
-          <Link href={r.href} className="font-medium hover:underline">
+          <Link prefetch={false} href={r.href} className="font-medium hover:underline">
             {r.name}
           </Link>
         )}
@@ -154,7 +154,7 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
           </span>
         ) : (
           <span className="flex items-center justify-end gap-1">
-            <Link href={r.href} className={buttonVariants({ size: "sm", variant: "outline" })}>
+            <Link prefetch={false} href={r.href} className={buttonVariants({ size: "sm", variant: "outline" })}>
               {labels.open}
             </Link>
             {(owned || r.canDelete) && (

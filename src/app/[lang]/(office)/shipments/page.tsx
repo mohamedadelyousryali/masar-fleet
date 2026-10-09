@@ -195,7 +195,7 @@ export default async function ShipmentsPage({
     <>
       <div className="flex rounded-lg border p-0.5 text-sm">
         {(["list", "vehicle"] as const).map((v) => (
-          <Link
+          <Link prefetch={false}
             key={v}
             href={link({ view: v === "list" ? null : v })}
             className={cn(
@@ -218,14 +218,14 @@ export default async function ShipmentsPage({
       <PageHeader title={ts.title}>
         {mayAct && (
           <>
-            <Link
+            <Link prefetch={false}
               href={`/${locale}/shipments/import`}
               className={cn(buttonVariants({ size: "sm", variant: "outline" }))}
             >
               <Upload className="size-4" />
               {ts.import.button}
             </Link>
-            <Link
+            <Link prefetch={false}
               href={`/${locale}/shipments/new`}
               className={buttonVariants({ size: "sm" })}
             >
@@ -248,7 +248,7 @@ export default async function ShipmentsPage({
         {tiles.map((tile) => {
           const selected = f === tile.key;
           return (
-            <Link
+            <Link prefetch={false}
               key={tile.key}
               href={link({ f: selected ? "all" : tile.key })}
               aria-pressed={selected}
@@ -276,7 +276,7 @@ export default async function ShipmentsPage({
       </div>
       {data.isToday && (
         <p className="mt-2 text-end text-xs">
-          <Link
+          <Link prefetch={false}
             href={link({ show: show === "free" ? null : "free" })}
             className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
           >
@@ -292,7 +292,7 @@ export default async function ShipmentsPage({
               <CardTitle>{ts.freeTitle}</CardTitle>
               <p className="text-xs text-muted-foreground">{ts.freeHint}</p>
             </div>
-            <Link
+            <Link prefetch={false}
               href={link({ show: null })}
               aria-label={ts.close}
               className="rounded-md p-1 hover:bg-muted"

@@ -15,7 +15,7 @@ export async function ComplianceOverviewStat({ t, locale, className }: { t: Dict
   const blocked = snap.vehicles.filter((r) => r.reasons.length > 0 && r.vehicle.status !== "retired").length;
   const n = (x: number) => formatNumber(x, locale);
   return (
-    <Link href={`/${locale}/compliance`} className={className}>
+    <Link prefetch={false} href={`/${locale}/compliance`} className={className}>
       <p className="text-xs text-muted-foreground">{t.compliance.overviewTitle}</p>
       <p className={cn("mt-1 text-2xl font-semibold tabular-nums", snap.score.score > SCORE_TARGET ? "text-success" : "text-warning-text")}>
         <Figure value={pct(snap.score.score, locale)} />

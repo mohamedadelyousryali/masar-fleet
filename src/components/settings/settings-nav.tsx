@@ -22,7 +22,7 @@ export function SettingsNav({ locale, groups }: { locale: string; groups: { labe
               const active = pathname === href;
               return (
                 <li key={i.href}>
-                  <Link
+                  <Link prefetch={false}
                     href={href}
                     aria-current={active ? "page" : undefined}
                     className={cn(

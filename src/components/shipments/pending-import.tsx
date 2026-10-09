@@ -54,7 +54,7 @@ export function PendingImportNotice({
         </>
       ) : (
         <>
-          <Link
+          <Link prefetch={false}
             href={`/${locale}/shipments/import`}
             className={buttonVariants({ size: "sm" })}
           >

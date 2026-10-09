@@ -156,7 +156,7 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
 export function PanelClose(props: React.ComponentProps<typeof Link>) {
   const close = useContext(CloseCtx);
   return (
-    <Link
+    <Link prefetch={false}
       {...props}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;

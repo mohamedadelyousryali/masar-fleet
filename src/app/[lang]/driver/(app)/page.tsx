@@ -35,7 +35,7 @@ export default async function DriverToday() {
           </div>
           <div className="flex items-center gap-2">
             <PlateNumber letters={home.vehicle.plateLetters} number={home.vehicle.plateNumber} className="text-sm" />
-            <Link
+            <Link prefetch={false}
               href={`/${lang}/driver/fuel`}
               aria-label={t.fuelLog.title}
               className="flex h-11 items-center gap-1.5 rounded-xl border-2 px-3 text-sm font-medium hover:border-primary"

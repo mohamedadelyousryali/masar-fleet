@@ -16,7 +16,7 @@ export function NotFoundState({ home }: { home: string }) {
       <SearchX className="size-6 text-muted-foreground" />
       <p className="mt-3 font-medium">{t.notFoundTitle}</p>
       {t.notFoundBody && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{t.notFoundBody}</p>}
-      <Link href={`/${lang}/${home}`} className={buttonVariants({ variant: "outline", size: "sm", className: "mt-4" })}>
+      <Link prefetch={false} href={`/${lang}/${home}`} className={buttonVariants({ variant: "outline", size: "sm", className: "mt-4" })}>
         <ArrowLeft className="size-4 rtl:rotate-180" />
         {t.back}
       </Link>

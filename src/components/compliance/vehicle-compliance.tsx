@@ -75,12 +75,12 @@ export async function VehicleCompliance({ vehicleId, t, locale }: { vehicleId: s
       </div>
       <div className="flex gap-2">
         {incident && (
-          <Link href={`/${locale}/incidents/${incident.id}`} className="rounded-lg border px-2.5 py-1 text-xs font-medium hover:bg-muted">
+          <Link prefetch={false} href={`/${locale}/incidents/${incident.id}`} className="rounded-lg border px-2.5 py-1 text-xs font-medium hover:bg-muted">
             {tc.incident}
           </Link>
         )}
         {tone !== "ok" && (
-          <Link
+          <Link prefetch={false}
             href={`/${locale}/compliance`}
             className={cn(
               "rounded-lg px-2.5 py-1 text-xs font-medium",

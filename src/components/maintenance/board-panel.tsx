@@ -70,7 +70,7 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, t, mt, locale, now
           </span>
           <TypeBadge type={type} mt={mt} />
           {wo.incident && (
-            <Link href={`/${locale}/incidents/${wo.incident.id}`} className="hover:underline">
+            <Link prefetch={false} href={`/${locale}/incidents/${wo.incident.id}`} className="hover:underline">
               {fill(t.incidents.openedFrom, { n: `INC-${wo.incident.number}` })}
             </Link>
           )}
@@ -92,7 +92,7 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, t, mt, locale, now
                 {fill(tm.released, { n: formatNumber(wo.releasedTrips.total, locale) })}{" "}
                 {wo.releasedTrips.waiting > 0 ? fill(tm.releasedWaiting, { n: formatNumber(wo.releasedTrips.waiting, locale) }) : tm.releasedDone}
               </span>
-              <Link href={`/${locale}/shipments?f=down`} className="inline-flex items-center gap-1 font-medium hover:underline">
+              <Link prefetch={false} href={`/${locale}/shipments?f=down`} className="inline-flex items-center gap-1 font-medium hover:underline">
                 {tm.openDispatch}
                 <ArrowLeft className="size-3.5 ltr:rotate-180" />
               </Link>
@@ -179,7 +179,7 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, t, mt, locale, now
       </section>
 
       <div className="p-4">
-        <Link href={`/${locale}/maintenance/${wo.id}`} className={cn(buttonVariants({ size: "sm", variant: "outline" }), "w-full")} data-testid="panel-open-page">
+        <Link prefetch={false} href={`/${locale}/maintenance/${wo.id}`} className={cn(buttonVariants({ size: "sm", variant: "outline" }), "w-full")} data-testid="panel-open-page">
           <ExternalLink className="size-4" />
           {mt.board.openPage}
         </Link>
@@ -221,7 +221,7 @@ export function ReportPanel({ report: i, source, closeHref, canAct, t, mt, local
           </Row>
         )}
         {i.incidentId && (
-          <Link href={`/${locale}/incidents/${i.incidentId}`} className="mt-1 inline-block text-brand-text hover:underline">
+          <Link prefetch={false} href={`/${locale}/incidents/${i.incidentId}`} className="mt-1 inline-block text-brand-text hover:underline">
             {t.incidents.number} →
           </Link>
         )}
