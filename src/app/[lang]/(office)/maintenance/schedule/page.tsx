@@ -69,6 +69,7 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
             )}
           >
             {tp.services[x.key]}
+            {x.heat && <Sun className="size-3.5" aria-label={tp.heat} />}
             <span className="tabular-nums text-xs">{n(count(x.key))}</span>
           </Link>
         ))}
@@ -88,7 +89,6 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
             <thead className="bg-muted text-muted-foreground">
               <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap">
                 <th>{t.vehicles.vehicle}</th>
-                <th>{tp.service}</th>
                 <th>{tp.interval}</th>
                 <th>{tp.lastService}</th>
                 <th>{tp.next}</th>
@@ -103,12 +103,6 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
                       <PlateNumber letters={r.vehicle.plateLetters} number={r.vehicle.plateNumber} />
                       <span className="text-xs text-muted-foreground">{t.vehicleType[r.vehicle.type]}</span>
                     </Link>
-                  </td>
-                  <td>
-                    <span className="flex items-center gap-1.5 whitespace-nowrap">
-                      {tp.services[r.service.key]}
-                      {r.service.heat && <Sun className="size-3.5 text-muted-foreground" aria-label={tp.heat} />}
-                    </span>
                   </td>
                   <td className="text-xs whitespace-nowrap text-muted-foreground">{intervalText(r, tp, locale)}</td>
                   <td className="text-xs whitespace-nowrap text-muted-foreground">{lastDoneText(r, tp, locale)}</td>
