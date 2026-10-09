@@ -142,7 +142,7 @@ export default async function FuelPage({
         {gate.canAct && (
           <Link
             href={`/${locale}/fuel/import`}
-            className={buttonVariants({ size: "sm", variant: "outline" })}
+            className={buttonVariants({ size: "sm" })}
           >
             <Upload className="size-4" />
             {tf.import.button}
