@@ -1297,8 +1297,9 @@
     "clear": "مسح",
     "noResults": "لا توجد نتائج تطابق هذه الفلاتر.",
     "showing": "{from}–{to} من {total}",
-    "pageOf": "صفحة {page} من {pages}",
-    "rows": "عدد الصفوف"
+    "rows": "الصفوف",
+    "page": "صفحة {page}",
+    "pagination": "التنقل بين الصفحات"
   },
   "auth": {
     "title": "تسجيل الدخول",

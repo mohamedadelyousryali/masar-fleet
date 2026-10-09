@@ -1297,8 +1297,9 @@
     "clear": "Clear",
     "noResults": "Nothing matches these filters.",
     "showing": "{from}–{to} of {total}",
-    "pageOf": "Page {page} of {pages}",
-    "rows": "Rows"
+    "rows": "Rows",
+    "page": "Page {page}",
+    "pagination": "Pagination"
   },
   "auth": {
     "title": "Sign in",
