@@ -45,12 +45,12 @@ export function PlateNumber({
         dir="ltr"
         aria-label={`${number} ${latin}`}
         className={cn(
-          "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded border border-neutral-350 bg-neutral-0 text-[13px] leading-none font-semibold text-neutral-950 tabular-nums",
+          "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded border border-neutral-350 bg-neutral-0 text-[12px] leading-none font-semibold text-neutral-950 tabular-nums",
           className
         )}
       >
-        <span className={cn("border-e border-neutral-200 px-2 py-1.5 text-center", !arabic && "font-mono")}>{arabic ? toArabicDigits(number) : number}</span>
-        <span dir={arabic ? "rtl" : undefined} className={cn("px-2 py-1.5 text-center", !arabic && "font-mono")}>
+        <span className={cn("border-e border-neutral-200 px-2 py-[5px] text-center", !arabic && "font-mono")}>{arabic ? toArabicDigits(number) : number}</span>
+        <span dir={arabic ? "rtl" : undefined} className={cn("px-2 py-[5px] text-center", !arabic && "font-mono")}>
           {arabic ? ar.join(" ") : latin}
         </span>
       </span>
