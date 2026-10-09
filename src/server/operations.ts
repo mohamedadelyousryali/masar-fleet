@@ -70,6 +70,8 @@ export async function createWorkOrder(input: {
   workshopId?: string | null;
   incidentId?: string | null;
   issueIds?: string[];
+  // What the New WO form picked (domain/maintenance/faults.ts).
+  form?: Pick<s.NewWorkOrder, "kind" | "serviceKeys" | "system" | "symptom" | "canContinue" | "note" | "attachments">;
   actor: Actor;
 }) {
   const id = newId("wo");
@@ -84,6 +86,7 @@ export async function createWorkOrder(input: {
     createdAt: new Date(),
     // Whoever opens it looks after it until it's handed over (Users → hand-over).
     ownerUserId: input.actor.userId ?? null,
+    ...input.form,
   });
   if (input.issueIds?.length) {
     await db.update(s.issues).set({ workOrderId: id, status: "in_work_order" }).where(inArray(s.issues.id, input.issueIds));

@@ -3,7 +3,7 @@ import { and, asc, eq, gte, lt } from "drizzle-orm";
 import { db } from "../client";
 import * as s from "../schema";
 import type { DimValue, ReportData, ReportRow, SourceKey } from "@/domain/reports/builder";
-import { serviceOfTitle } from "@/domain/maintenance/preventive";
+import { isPreventive } from "@/domain/maintenance/faults";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/config";
 import type { ReportBuilderDictionary } from "@/i18n/report-builder-dictionary";
@@ -121,7 +121,7 @@ export async function loadReportData(
     const workshopById = new Map(workshops.map((w) => [w.id, { k: w.id, l: name(w) }]));
     for (const wo of orders) {
       if (!inBranch(wo.vehicleId)) continue;
-      const scheduled = serviceOfTitle(wo.titleAr, wo.titleEn) != null;
+      const scheduled = isPreventive(wo);
       const end = wo.completedAt ?? wo.closedAt ?? now;
       rows.push({
         d: {

@@ -30,6 +30,8 @@ export async function getFleetReport(opts: { from: Date; to: Date; branchId?: st
         vehicleId: s.workOrders.vehicleId,
         titleAr: s.workOrders.titleAr,
         titleEn: s.workOrders.titleEn,
+        kind: s.workOrders.kind,
+        serviceKeys: s.workOrders.serviceKeys,
         status: s.workOrders.status,
         startedAt: s.workOrders.startedAt,
         completedAt: s.workOrders.completedAt,

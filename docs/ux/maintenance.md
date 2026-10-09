@@ -64,9 +64,13 @@ Unchanged from P6: the Services due card and `/maintenance/schedule`. **Book** o
 
 ## Flow 4 · New work order by hand
 
-1. **New work order** → pick the vehicle (if it didn't come with one).
+1. **New work order** → pick the vehicle from a dropdown searchable by plate (locked when it came from a report or incident).
 2. If the vehicle already has an open work order → a notice "WO-2001 is already open for this vehicle" with **Open it**. Creating a second one is still allowed (two different repairs).
-3. Title (filled from the report or incident), workshop (optional; with a workshop the order goes straight to Waiting check-in) → **Create work order**.
+3. Type, two cards: **Fault** (default, "something broken or not working right") or **Scheduled service**. No free typing: the title is built from the picks.
+   - **Fault**: system chips (engine, transmission, brakes, tires, electrical, AC / cooling, body, other) → symptom chips for that system (each list ends in "Other") → **Can it keep working?** yes / no. "No" means the vehicle is stopped and the order comes first. The lists live in `src/domain/maintenance/faults.ts` and will be shared with driver reports.
+   - **Scheduled service**: tick one or more services, each with its due status. A service already booked on an open order is disabled ("Booked · WO-2006").
+4. Workshop (optional; with a workshop the order goes straight to Waiting check-in), attachments (only the count is kept; there's no file storage yet), note (required when "Other" is picked) → **Create work order**.
+5. From a report or incident the system, "can it keep working" and the note (fault code or the driver's words) are filled in.
 
 ## Decisions
 

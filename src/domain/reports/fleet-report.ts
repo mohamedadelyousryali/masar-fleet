@@ -17,7 +17,7 @@
 //   don't count against it. The down share is shown on its own.
 // - The weekend (Friday) counts only when the vehicle worked: an empty
 //   Friday is a day off, not an idle day.
-import { serviceOfTitle } from "../maintenance/preventive";
+import { isPreventive } from "../maintenance/faults";
 
 const DAY = 86_400_000;
 const DOWN_DAY_HOURS = 6;
@@ -34,6 +34,8 @@ export type ReportVehicle = {
 export type ReportFuel = { vehicleId: string; at: Date; liters: number; amountSar: number; odometerKm: number };
 export type ReportWorkOrder = {
   vehicleId: string;
+  kind?: string | null;
+  serviceKeys?: string[] | null;
   titleAr: string;
   titleEn: string;
   status: string;
@@ -191,7 +193,7 @@ export function buildFleetReport(input: ReportInput) {
     if (!vehicleIds.has(wo.vehicleId) || wo.status === "cancelled") continue;
     const doneAt = wo.completedAt ?? wo.closedAt;
     if (doneAt && wo.costSar) {
-      const preventive = serviceOfTitle(wo.titleAr, wo.titleEn) !== null;
+      const preventive = isPreventive(wo);
       add(doneAt.getTime(), wo.vehicleId, (t) => {
         if (preventive) t.preventiveSar += wo.costSar!;
         else t.reactiveSar += wo.costSar!;
