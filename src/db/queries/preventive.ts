@@ -1,10 +1,8 @@
 import "server-only";
-import { and, eq, like } from "drizzle-orm";
 import { db } from "../client";
 import * as s from "../schema";
 import {
   odometerAt,
-  overdueIssuePrefix,
   SERVICES,
   serviceOfTitle,
   serviceStatus,
@@ -19,7 +17,7 @@ const STATE_ORDER: Record<DueState, number> = { overdue: 0, due_soon: 1, ok: 2 }
 
 // Every vehicle × every scheduled service, with where it stands today.
 export async function listServiceSchedule(now = new Date(), filter: { branchId?: string; vehicleId?: string } = {}) {
-  const [vehicles, workOrders, fills, pmIssues, thresholds] = await Promise.all([
+  const [vehicles, workOrders, fills, thresholds] = await Promise.all([
     db.select().from(s.vehicles).orderBy(s.vehicles.id),
     db
       .select({
@@ -36,10 +34,6 @@ export async function listServiceSchedule(now = new Date(), filter: { branchId?:
       .select({ vehicleId: s.fuelTransactions.vehicleId, at: s.fuelTransactions.at, odometerKm: s.fuelTransactions.odometerKm })
       .from(s.fuelTransactions)
       .orderBy(s.fuelTransactions.at),
-    db
-      .select({ id: s.issues.id, status: s.issues.status })
-      .from(s.issues)
-      .where(and(like(s.issues.id, "iss-pm-%"), eq(s.issues.status, "open"))),
     getThresholds(),
   ]);
 
@@ -80,7 +74,6 @@ export async function listServiceSchedule(now = new Date(), filter: { branchId?:
         odometerNow,
         status,
         openWorkOrder: open ? { id: open.id, number: open.number, status: open.status } : null,
-        overdueIssueIds: pmIssues.filter((i) => i.id.startsWith(overdueIssuePrefix(v.id, template.key))).map((i) => i.id),
       });
     }
   }

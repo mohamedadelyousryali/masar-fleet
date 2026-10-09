@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, gt, gte, inArray, lt, lte, sql } from "drizzle-orm";
+import { and, eq, gt, gte, inArray, like, lt, lte, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { listLiveVehicles } from "@/db/queries/fleet";
@@ -12,7 +12,6 @@ import { isOnTrip } from "@/domain/incident/silence";
 import { addEvent, closeIncident, raiseAlert } from "./incidents";
 import { releaseStops } from "./shipments";
 import { runEscalation } from "./escalation";
-import { maintenanceRules } from "./preventive";
 import { expireSafetyChecks } from "./sos";
 import { getThresholds } from "./settings";
 
@@ -22,7 +21,6 @@ import { getThresholds } from "./settings";
 // Each step is idempotent, so running it twice is harmless.
 const MIN_INTERVAL_MS = 20_000;
 // Fuel limits come from Settings → Alert rules (server/settings.ts).
-const MAINTENANCE_INTERVAL_MS = 60 * 60_000; // service schedules change slowly: check hourly
 
 const SYSTEM = { userId: undefined, driverId: undefined };
 
@@ -47,7 +45,7 @@ export async function runEngine(now = new Date(), force = false) {
   await syncCompliance(now);
   await fuelRules(now, { consumptionTolerance: thresholds.fuelOverPct / 100, locationToleranceM: thresholds.fuelDistanceM });
   await runEscalation(now);
-  await serviceRules(now, force);
+  await serviceRules();
 }
 
 // A new day in Riyadh → a fresh dispatch plan, so the demo never goes stale.
@@ -225,10 +223,8 @@ export async function syncCompliance(now = new Date()) {
   }
 }
 
-// Preventive maintenance (P6): overdue services raise a maintenance-due alert.
-async function serviceRules(now: Date, force: boolean) {
-  const last = await getState<string>("maintenance_checked_at");
-  if (!force && last && now.getTime() - new Date(last).getTime() < MAINTENANCE_INTERVAL_MS) return;
-  await setState("maintenance_checked_at", now.toISOString());
-  await maintenanceRules(now);
+// Overdue services used to be raised as maintenance reports; they now live
+// only in the Preventive tab. Close any left over from before.
+async function serviceRules() {
+  await db.update(s.issues).set({ status: "resolved" }).where(and(like(s.issues.id, "iss-pm-%"), eq(s.issues.status, "open")));
 }
