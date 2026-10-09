@@ -13,6 +13,8 @@ import { formatNumber, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { MaintenanceTabs } from "@/components/maintenance/maintenance-tabs";
+import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { branchOptions } from "@/db/queries/branches";
 
 const STATES = ["all", "due", "overdue"] as const;
@@ -48,8 +50,9 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
 
   return (
     <>
-      <PageHeader title={tp.scheduleTitle} parent={{ label: t.maintenance.title, href: `/${locale}/maintenance` }} />
+      <PageHeader title={t.maintenance.title} />
       {!gate.canAct && <ViewOnlyNote />}
+      <MaintenanceTabs current="schedule" locale={locale} mt={getMaintenanceDictionary(locale)} />
 
       {/* Plain GET form: works without JavaScript, and the URL is shareable. */}
       <form className="mb-4 flex flex-wrap items-end gap-3" method="get">
