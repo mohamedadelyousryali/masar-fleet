@@ -71,7 +71,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
                 // The whole row opens the vehicle: one link stretched over the row.
                 <tr key={v.id} className={cn(tdc, "relative cursor-pointer transition-colors hover:bg-muted/50 has-[a:focus-visible]:bg-muted/50")}>
                   <td>
-                    <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
+                    <PlateNumber letters={v.plateLetters} number={v.plateNumber} row={locale} />
                   </td>
                   <td>
                     <Link href={`/${locale}/vehicles/${v.id}`} prefetch={false} className="font-medium outline-none after:absolute after:inset-0">
