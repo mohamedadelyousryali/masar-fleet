@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 // The shared look for every toolbar control: white, a thin gray border, 32px.
 export const control =
-  "h-8 rounded-lg border border-foreground/12 bg-card text-[13px] transition-[color,background-color,border-color,box-shadow] outline-none hover:border-foreground/20 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/35 disabled:pointer-events-none disabled:opacity-50 dark:border-foreground/15 dark:bg-transparent";
+  "h-7 rounded-lg border border-foreground/12 bg-card text-xs transition-[color,background-color,border-color,box-shadow] outline-none hover:border-foreground/20 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/35 disabled:pointer-events-none disabled:opacity-50 dark:border-foreground/15 dark:bg-transparent";
 
 // A select that opens the app's own menu instead of the browser's list:
 //   [Status: All ⌄]  →  rounded popover, the chosen item ticked.
@@ -54,7 +54,7 @@ export function SelectMenu({
           <span className={cn("text-muted-foreground", active && "text-brand-text/80")}>{label}:</span>
         )}
         <span className="truncate">{current}</span>
-        <ChevronDown className="size-3.5 shrink-0 text-muted-foreground transition-transform group-data-popup-open:rotate-180" />
+        <ChevronDown className="size-3 shrink-0 text-muted-foreground transition-transform group-data-popup-open:rotate-180" />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-auto min-w-(--anchor-width) rounded-xl p-1.5 shadow-lg">
         <DropdownMenuRadioGroup value={value} onValueChange={(v) => onChange(String(v))}>
