@@ -177,7 +177,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                   href={href({ report: i.id })}
                   active={i.id === openReport?.id}
                   label={`${i.vehicle.plateNumber} ${i.vehicle.plateLetters} · ${reportTitle(i, t, locale)}`}
-                  className={card(i.id === openReport?.id)}
+                  className={card()}
                   data-testid="report-card"
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -239,15 +239,19 @@ function CardPlate({ letters, number, locale }: { letters: string; number: strin
   return <span className="text-[13px] font-semibold tabular-nums">{plateText(letters, number, locale)}</span>;
 }
 
-const card = (active: boolean) =>
+// rest · hover (stronger edge + lift) · pressed (tint) · selected (petrol
+// edge + tint, same as a selected chip) · keyboard focus (ring, from PanelTrigger).
+// Nothing changes size, so cards never shift.
+const card = () =>
   cn(
-    "block rounded-lg border bg-card p-3 text-sm shadow-xs transition-colors hover:border-border-strong",
-    active && "border-primary ring-1 ring-primary hover:border-primary"
+    "block rounded-lg border bg-card p-3 text-sm shadow-xs transition-[border-color,background-color,box-shadow]",
+    "hover:border-border-strong hover:shadow-sm active:bg-muted/60",
+    "data-selected:border-primary data-selected:bg-primary/5 data-selected:shadow-none data-selected:ring-1 data-selected:ring-primary"
   );
 
 function Column({ title, count, accent, testid, locale, children }: { title: string; count: number; accent: string; testid: string; locale: Locale; children: React.ReactNode }) {
   return (
-    <section className="flex min-h-0 w-64 shrink-0 flex-col rounded-xl transition-colors hover:bg-muted/40 xl:w-auto xl:min-w-52 xl:flex-1" data-testid={testid}>
+    <section className="flex min-h-0 w-64 shrink-0 flex-col rounded-xl transition-colors hover:bg-muted/40 xl:w-[calc((100cqw-48px)/5)] xl:min-w-52" data-testid={testid}>
       <h2 className="flex shrink-0 items-center gap-2 px-3 pt-3 pb-2 text-[13px] font-medium">
         <span className={cn("size-2 rounded-full", accent)} aria-hidden />
         {title}
@@ -279,7 +283,7 @@ function WoCard({
 }) {
   const title = locale === "ar" ? w.titleAr : w.titleEn;
   return (
-    <PanelTrigger href={href} active={active} label={`WO-${w.number} · ${title}`} className={card(active)} data-testid="wo-card">
+    <PanelTrigger href={href} active={active} label={`WO-${w.number} · ${title}`} className={card()} data-testid="wo-card">
       <div className="flex items-center justify-between gap-2">
         <CardPlate letters={w.vehicle.plateLetters} number={w.vehicle.plateNumber} locale={locale} />
         <span className="flex items-center gap-1">
