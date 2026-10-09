@@ -188,7 +188,6 @@ export default async function FuelPage({
               label={tf.cards.highUse}
               info={info(tf.cards.info.highUse)}
               value={n(highUse)}
-              sub={tf.cards.highUseHint}
               warn={highUse > 0}
             />
           </div>
