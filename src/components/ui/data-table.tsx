@@ -125,7 +125,7 @@ export function DataTable({
               role="switch"
               aria-checked={params.get(f.key) === "1"}
               onClick={() => go({ [f.key]: params.get(f.key) === "1" ? null : "1" })}
-              className="group inline-flex h-8 items-center gap-1.5 rounded-lg px-1.5 text-[13px] font-medium text-foreground outline-none hover:text-foreground/80 focus-visible:ring-3 focus-visible:ring-ring/30 aria-checked:text-brand-text"
+              className="group inline-flex h-7 items-center gap-1.5 rounded-lg px-1.5 text-xs font-medium text-foreground outline-none hover:text-foreground/80 focus-visible:ring-3 focus-visible:ring-ring/30 aria-checked:text-brand-text"
             >
               <span className="relative h-4 w-7 shrink-0 rounded-full bg-muted-foreground/45 transition-colors group-aria-checked:bg-primary">
                 <span className="absolute start-0.5 top-0.5 size-3 rounded-full bg-white shadow-sm transition-transform group-aria-checked:translate-x-3 rtl:group-aria-checked:-translate-x-3" />
@@ -147,7 +147,7 @@ export function DataTable({
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground"
             onClick={() => {
               setQ("");
               go(

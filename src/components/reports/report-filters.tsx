@@ -111,7 +111,7 @@ export function ReportFilters({
               className={cn(control, "px-2 text-foreground")}
             />
           </label>
-          <Button type="submit" variant="outline" className="h-8" disabled={pending}>
+          <Button type="submit" variant="outline" size="sm" disabled={pending}>
             {labels.apply}
           </Button>
         </form>

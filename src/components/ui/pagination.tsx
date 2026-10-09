@@ -75,13 +75,13 @@ export function Pagination({
           <>
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               aria-label={labels.prev}
               disabled={page <= 1 || disabled}
               onClick={() => onPage(page - 1)}
               className="text-muted-foreground hover:text-foreground"
             >
-              <ChevronLeft className="size-4 rtl:rotate-180" />
+              <ChevronLeft className="size-3.5 rtl:rotate-180" />
             </Button>
             <span className="hidden items-center gap-1 sm:flex">
               {pageList(page, pages).map((p, i) =>
@@ -98,7 +98,7 @@ export function Pagination({
                     disabled={disabled}
                     onClick={() => p !== page && onPage(p)}
                     className={cn(
-                      "h-8 min-w-8 rounded-lg px-1.5 tabular-nums transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/35 disabled:pointer-events-none disabled:opacity-50",
+                      "h-7 min-w-7 rounded-lg px-1.5 text-xs tabular-nums transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/35 disabled:pointer-events-none disabled:opacity-50",
                       p === page
                         ? "bg-primary font-semibold text-primary-foreground"
                         : "text-muted-foreground hover:bg-accent hover:text-foreground active:bg-accent",
@@ -111,13 +111,13 @@ export function Pagination({
             </span>
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               aria-label={labels.next}
               disabled={page >= pages || disabled}
               onClick={() => onPage(page + 1)}
               className="text-muted-foreground hover:text-foreground"
             >
-              <ChevronRight className="size-4 rtl:rotate-180" />
+              <ChevronRight className="size-3.5 rtl:rotate-180" />
             </Button>
           </>
         )}
