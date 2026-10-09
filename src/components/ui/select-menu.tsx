@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 // The shared look for every toolbar control: white, a thin gray border, 32px.
 export const control =
-  "h-8 rounded-lg border border-input bg-card text-[13px] shadow-xs transition-colors outline-none hover:border-foreground/25 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50 dark:bg-transparent dark:shadow-none dark:hover:bg-accent/60";
+  "h-8 rounded-lg border border-foreground/10 bg-card text-[13px] shadow-xs transition-colors outline-none hover:border-foreground/15 hover:bg-accent/40 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50 dark:bg-transparent dark:shadow-none dark:hover:bg-accent/60";
 
 // A select that opens the app's own menu instead of the browser's list:
 //   [Status: All ⌄]  →  rounded popover, the chosen item ticked.
