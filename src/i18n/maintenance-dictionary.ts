@@ -23,7 +23,8 @@ const en = {
   emptyStage: "No work orders here.",
   owner: "Looked after by",
   board: {
-    tabs: { active: "Active", history: "History", schedule: "Service schedule" },
+    tabs: { active: "Active", schedule: "Preventive", history: "History" },
+    showOk: "Show up-to-date too",
     types: { preventive: "Preventive", repair: "Repair", incident: "Accident" },
     waitingParts: "Waiting parts",
     empty: "Nothing here",
@@ -123,7 +124,8 @@ const ar: MaintenanceDictionary = {
   emptyStage: "لا توجد أوامر عمل هنا.",
   owner: "المسؤول",
   board: {
-    tabs: { active: "الجاري", history: "السجل", schedule: "جدول الصيانة الدورية" },
+    tabs: { active: "الجاري", schedule: "الصيانة الدورية", history: "السجل" },
+    showOk: "إظهار السليمة أيضًا",
     types: { preventive: "دورية", repair: "إصلاح", incident: "حادث" },
     waitingParts: "بانتظار قطع",
     empty: "لا يوجد شيء هنا",

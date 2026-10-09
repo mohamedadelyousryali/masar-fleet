@@ -88,16 +88,24 @@ export async function listServiceSchedule(now = new Date(), filter: { branchId?:
 }
 export type ServiceRow = Awaited<ReturnType<typeof listServiceSchedule>>[number];
 
-// "What needs a service?": overdue first, then what runs out soonest.
-export async function listDueServices(now = new Date(), filter: { branchId?: string } = {}) {
-  const rows = await listServiceSchedule(now, filter);
+// Overdue first, then what runs out soonest.
+export function byUrgency(a: ServiceRow, b: ServiceRow) {
   const share = (r: ServiceRow) => {
     const km = r.status.kmLeft !== null && r.service.km ? r.status.kmLeft / r.service.km[r.vehicle.type] : Infinity;
     return Math.min(km, r.status.daysLeft / r.service.days);
   };
-  return rows
-    .filter((r) => r.status.state !== "ok")
-    .sort((a, b) => STATE_ORDER[a.status.state] - STATE_ORDER[b.status.state] || share(a) - share(b));
+  return STATE_ORDER[a.status.state] - STATE_ORDER[b.status.state] || share(a) - share(b);
+}
+
+// "What needs a service?"
+export async function listDueServices(now = new Date(), filter: { branchId?: string } = {}) {
+  const rows = await listServiceSchedule(now, filter);
+  return rows.filter((r) => r.status.state !== "ok").sort(byUrgency);
+}
+
+// Due or overdue and not booked yet: the number on the Preventive tab.
+export async function countUnbookedDue(now = new Date()) {
+  return (await listDueServices(now)).filter((r) => !r.openWorkOrder).length;
 }
 
 export const isServiceKey = (x: string): x is ServiceKey => SERVICES.some((s) => s.key === x);
