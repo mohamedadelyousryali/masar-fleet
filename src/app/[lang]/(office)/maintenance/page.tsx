@@ -23,7 +23,6 @@ import type { Locale } from "@/i18n/config";
 
 const SEVERITY_ORDER: Severity[] = ["critical", "high", "medium", "low"];
 const COLUMNS = ["needs_workshop", "waiting_checkin", "in_workshop", "to_approve"] as const satisfies Stage[];
-const DAY = 86_400_000;
 
 type Data = Awaited<ReturnType<typeof listMaintenance>>;
 type Wo = Data["workOrders"][number];
@@ -155,37 +154,11 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
   const source = (i: Report) =>
     i.source === "inspection" ? mt.reports.plan : i.source === "alert" ? mt.reports.alert : i.reporter ? fill(mt.reports.driver, { name: locale === "ar" ? i.reporter.nameAr : i.reporter.nameEn }) : null;
 
-  // Compact numbers beside the tabs.
-  const monthStart = new Date(now);
-  monthStart.setDate(1);
-  monthStart.setHours(0, 0, 0, 0);
-  const closed30 = data.workOrders.filter((w) => w.status === "closed" && w.startedAt && w.closedAt && now - +w.closedAt < 30 * DAY);
-  const kpis = [
-    { label: mb.kpi.offRoad, value: n(active.filter((w) => ["in_progress", "waiting_parts", "completed"].includes(w.status)).length) },
-    {
-      label: mb.kpi.avgDowntime,
-      value: closed30.length ? fill(tm.hours, { h: n(Math.round(closed30.reduce((a, w) => a + downtimeHours(w.startedAt, w.closedAt, new Date(now)), 0) / closed30.length)) }) : "—",
-    },
-    {
-      label: mb.kpi.monthCost,
-      value: `${n(data.workOrders.filter((w) => w.status === "closed" && w.closedAt && +w.closedAt >= +monthStart).reduce((a, w) => a + (w.costSar ?? 0), 0))} ${t.fuel.sar}`,
-    },
-  ];
-
   return (
     // The page never scrolls: the board takes the height left, each column scrolls inside.
     <div className="flex h-full min-h-0 flex-col">
       {header}
-      <MaintenanceTabs current="active" locale={locale} mt={mt}>
-        <dl className="ms-auto hidden gap-5 pb-2 text-xs md:flex" data-testid="board-kpis">
-          {kpis.map((k) => (
-            <div key={k.label} className="flex items-baseline gap-1.5">
-              <dt className="text-muted-foreground">{k.label}</dt>
-              <dd className="font-semibold tabular-nums">{k.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </MaintenanceTabs>
+      <MaintenanceTabs current="active" locale={locale} mt={mt} />
 
       <PanelHost hasPanel={Boolean(openWo || openReport)}>
         <div className="flex min-w-0 flex-1 gap-3 overflow-x-auto pb-1" data-testid="board">

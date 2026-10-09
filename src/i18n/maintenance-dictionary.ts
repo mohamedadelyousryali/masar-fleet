@@ -34,7 +34,6 @@ const en = {
     released: "Trips released",
     historySearch: "Search plate, WO or title",
     cols: { wo: "WO", vehicle: "Vehicle", title: "Title", type: "Type", workshop: "Workshop", closed: "Closed", downtime: "Downtime", cost: "Cost", status: "Status" },
-    kpi: { offRoad: "Off road now", reports: "New reports", monthCost: "Cost this month", avgDowntime: "Avg downtime" },
   },
   reports: {
     title: "New reports",
@@ -135,7 +134,6 @@ const ar: MaintenanceDictionary = {
     released: "رحلات محوّلة",
     historySearch: "ابحث باللوحة أو رقم الأمر أو العنوان",
     cols: { wo: "الأمر", vehicle: "المركبة", title: "العنوان", type: "النوع", workshop: "الورشة", closed: "أُغلق", downtime: "التوقف", cost: "التكلفة", status: "الحالة" },
-    kpi: { offRoad: "خارج الخدمة الآن", reports: "بلاغات جديدة", monthCost: "تكلفة الشهر", avgDowntime: "متوسط التوقف" },
   },
   reports: {
     title: "بلاغات جديدة",
