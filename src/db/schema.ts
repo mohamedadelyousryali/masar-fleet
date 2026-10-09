@@ -478,6 +478,11 @@ export const workOrderStatusEnum = pgEnum("work_order_status", [
 ]);
 
 export const woKindEnum = pgEnum("wo_kind", ["fault", "preventive"]);
+// A quote at or above the approval limit (Settings → Alert rules) waits for
+// Finance. Null: no quote yet, or under the limit.
+export const quoteApprovalEnum = pgEnum("quote_approval", ["pending", "approved", "rejected"]);
+// How it ended: "no fault found" and "done elsewhere" don't count as repairs.
+export const woResolutionEnum = pgEnum("wo_resolution", ["fixed", "no_fault", "done_elsewhere"]);
 
 export const workOrders = pgTable("work_orders", {
   id: text("id").primaryKey(),
@@ -505,6 +510,21 @@ export const workOrders = pgTable("work_orders", {
   note: text("note"),
   // Files the office attached. Like the driver's photo, only counted for now.
   attachments: integer("attachments").notNull().default(0),
+  // The workshop's quote (parts + labor) and Finance's answer when it needs one.
+  quotePartsSar: real("quote_parts_sar"),
+  quoteLaborSar: real("quote_labor_sar"),
+  approval: quoteApprovalEnum("approval"),
+  approvalByUserId: text("approval_by_user_id").references(() => users.id),
+  approvalAt: timestamp("approval_at", { withTimezone: true }),
+  etaAt: timestamp("eta_at", { withTimezone: true }), // when the workshop says it'll be ready
+  // Final cost split; costSar stays the total.
+  partsSar: real("parts_sar"),
+  laborSar: real("labor_sar"),
+  resolution: woResolutionEnum("resolution"),
+  // Accidents: Najm report and the insurance claim.
+  najmReportNo: text("najm_report_no"),
+  insurer: text("insurer"),
+  claimNo: text("claim_no"),
 }, (t) => [index("work_orders_vehicle_idx").on(t.vehicleId)]).enableRLS();
 
 // =====================================================================
@@ -595,6 +615,8 @@ export const systemState = pgTable("system_state", {
   value: jsonb("value").$type<unknown>().notNull(),
 }).enableRLS();
 
+export type QuoteApproval = (typeof quoteApprovalEnum.enumValues)[number];
+export type WoResolution = (typeof woResolutionEnum.enumValues)[number];
 export type Alert = typeof alerts.$inferSelect;
 export type Incident = typeof incidents.$inferSelect;
 export type IncidentStatus = (typeof incidentStatusEnum.enumValues)[number];

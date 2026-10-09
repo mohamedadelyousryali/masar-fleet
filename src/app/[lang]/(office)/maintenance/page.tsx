@@ -12,7 +12,7 @@ import { getWorkOrder, listMaintenance } from "@/db/queries/ops";
 import { countUnbookedDue } from "@/db/queries/preventive";
 import type { Severity } from "@/db/schema";
 import { isPreventive } from "@/domain/maintenance/faults";
-import { downtimeHours, stageOf, type Stage } from "@/domain/maintenance/work-order";
+import { downtimeHours, isLate, stageOf, type Stage } from "@/domain/maintenance/work-order";
 import { matches, pageSize, paginate, param, plateSearchText } from "@/domain/list/query";
 import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
@@ -20,6 +20,8 @@ import { formatAgo, formatDate, formatNumber, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { canApproveQuote } from "@/lib/auth/permissions";
+import { getThresholds } from "@/server/settings";
 import type { Locale } from "@/i18n/config";
 
 const SEVERITY_ORDER: Severity[] = ["critical", "high", "medium", "low"];
@@ -34,7 +36,14 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
   const gate = await pageAccess("maintenance", await getLocale());
   if (!gate) return <NoAccess />;
   const now = requestNow();
-  const [sp, t, locale, data, due] = await Promise.all([searchParams, getDictionary(), getLocale(), listMaintenance(), countUnbookedDue(new Date(now))]);
+  const [sp, t, locale, data, due, limits] = await Promise.all([
+    searchParams,
+    getDictionary(),
+    getLocale(),
+    listMaintenance(),
+    countUnbookedDue(new Date(now)),
+    getThresholds(),
+  ]);
   const tm = t.maintenance;
   const mt = getMaintenanceDictionary(locale);
   const mb = mt.board;
@@ -209,7 +218,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
             );
           })}
         </div>
-        {openWo && <WorkOrderPanel wo={openWo} type={typeOf(openWo)} closeHref={href({})} canAct={gate.canAct} t={t} mt={mt} locale={locale} now={now} />}
+        {openWo && <WorkOrderPanel wo={openWo} type={typeOf(openWo)} closeHref={href({})} canAct={gate.canAct} canApprove={canApproveQuote(gate.user.role)} limit={limits.approvalSar} t={t} mt={mt} locale={locale} now={now} />}
         {openReport && <ReportPanel report={openReport} source={source(openReport)} closeHref={href({})} canAct={gate.canAct} t={t} mt={mt} locale={locale} now={now} />}
       </PanelHost>
     </div>
@@ -287,6 +296,8 @@ function WoCard({
       <div className="flex items-center justify-between gap-2">
         <CardPlate letters={w.vehicle.plateLetters} number={w.vehicle.plateNumber} locale={locale} />
         <span className="flex items-center gap-1">
+          {w.approval === "pending" && <StatusBadge tone="warn">{mt.phase2.approval.pending}</StatusBadge>}
+          {isLate(w.etaAt, w.status, new Date(now)) && <StatusBadge tone="danger">{mt.phase2.late}</StatusBadge>}
           {w.status === "waiting_parts" && <StatusBadge tone="warn">{mt.board.waitingParts}</StatusBadge>}
           <TypeBadge type={type} mt={mt} />
         </span>

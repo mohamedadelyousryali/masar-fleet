@@ -68,6 +68,11 @@ export function accessTo(role: Role, module: Module): Access | null {
 export const canView = (role: Role, module: Module) => accessTo(role, module) !== null;
 export const canAct = (role: Role, module: Module) => accessTo(role, module) === "act";
 
+// Who answers a workshop quote above the approval limit (Settings → Alert
+// rules). Not Maintenance: it doesn't sign off its own spending.
+export const QUOTE_APPROVERS: readonly Role[] = ["admin", "ops_manager", "finance"];
+export const canApproveQuote = (role: Role) => QUOTE_APPROVERS.includes(role);
+
 // Open work a person can hold, and the module a role must be able to act on
 // to take it over (Users → change role / deactivate → hand-over).
 export const WORK_MODULE = { incidents: "incidents", workOrders: "maintenance", trips: "shipments" } as const satisfies Record<string, Module>;

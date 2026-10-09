@@ -170,6 +170,10 @@ export function buildHistory(base: Base, now: Date = new Date()) {
       completedAt: new Date(doneAt),
       closedAt: new Date(doneAt + between(0.5, 3) * HOUR),
       costSar: Math.round(cost / 5) * 5,
+      // Final cost split: parts carry most of a repair bill.
+      partsSar: Math.round((cost * 0.65) / 5) * 5,
+      laborSar: Math.round(cost / 5) * 5 - Math.round((cost * 0.65) / 5) * 5,
+      resolution: "fixed",
     });
   };
 

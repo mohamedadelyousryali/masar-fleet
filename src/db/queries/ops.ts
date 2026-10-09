@@ -378,7 +378,10 @@ export async function listMaintenance() {
 
 export type WorkOrderHistoryItem = {
   at: Date;
-  kind: "created" | "moved" | "issue_added";
+  kind: "created" | "moved" | "issue_added" | "quote" | "approval" | "eta";
+  approval?: s.QuoteApproval | null;
+  resolution?: s.WoResolution;
+  eta?: string | null;
   to?: s.WorkOrderStatus;
   from?: s.WorkOrderStatus;
   cost?: number;
@@ -402,7 +405,10 @@ async function workOrderHistory(wo: s.WorkOrder): Promise<WorkOrderHistoryItem[]
       const d = r.data as Record<string, never>;
       if (r.action === "wo.created") return { at: r.at, kind: "created", actor: actor(r) };
       if (r.action === "wo.issue_added") return { at: r.at, kind: "issue_added", actor: actor(r) };
-      return { at: r.at, kind: "moved", from: d.from, to: d.to, cost: d.cost, reason: d.reason, workshopId: d.workshopId, actor: actor(r) };
+      if (r.action === "wo.quote") return { at: r.at, kind: "quote", cost: d.cost, approval: d.approval, actor: actor(r) };
+      if (r.action === "wo.approval") return { at: r.at, kind: "approval", approval: d.approval, reason: d.reason, actor: actor(r) };
+      if (r.action === "wo.eta") return { at: r.at, kind: "eta", eta: d.eta, actor: actor(r) };
+      return { at: r.at, kind: "moved", from: d.from, to: d.to, cost: d.cost, reason: d.reason, resolution: d.resolution, workshopId: d.workshopId, actor: actor(r) };
     });
   }
   const out: WorkOrderHistoryItem[] = [{ at: wo.createdAt, kind: "created", actor: null }];

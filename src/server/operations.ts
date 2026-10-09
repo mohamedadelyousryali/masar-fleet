@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, gt, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
-import { checkMove, vehicleStatusFor, type MoveCheck } from "@/domain/maintenance/work-order";
+import { approvalFor, checkMove, vehicleStatusFor, type MoveCheck } from "@/domain/maintenance/work-order";
 import type { TemplateKey } from "@/domain/messages/templates";
 import { daysUntil } from "@/domain/compliance/expiry";
 import { logShipment, releaseStops } from "./shipments";
@@ -108,25 +108,33 @@ export async function moveWorkOrder(
   id: string,
   to: s.WorkOrderStatus,
   actor: Actor,
-  extra: { costSar?: number; reason?: string } = {}
+  extra: { costSar?: number; reason?: string; partsSar?: number; laborSar?: number; resolution?: s.WoResolution } = {}
 ): Promise<MoveCheck> {
   const [wo] = await db.select().from(s.workOrders).where(eq(s.workOrders.id, id));
   if (!wo) throw new Error("Work order not found");
+  // Closing with a split: the total is parts + labor.
+  if (extra.partsSar !== undefined && extra.laborSar !== undefined) extra.costSar = extra.partsSar + extra.laborSar;
   const cost = extra.costSar ?? wo.costSar;
-  const check = checkMove(wo.status, to, { cost, reason: extra.reason });
+  const check = checkMove(wo.status, to, { cost, reason: extra.reason, approval: wo.approval });
   if (!check.ok) return check;
   const now = new Date();
   const patch: Partial<s.WorkOrder> = { status: to };
   if (to === "in_progress" && !wo.startedAt) patch.startedAt = now;
   if (to === "completed") patch.completedAt = now;
   if ((to === "completed" || to === "closed") && extra.costSar !== undefined) patch.costSar = extra.costSar;
-  if (to === "closed") patch.closedAt = now;
+  if (to === "closed") {
+    patch.closedAt = now;
+    patch.resolution = extra.resolution ?? "fixed";
+    if (extra.partsSar !== undefined) patch.partsSar = extra.partsSar;
+    if (extra.laborSar !== undefined) patch.laborSar = extra.laborSar;
+  }
   await db.update(s.workOrders).set(patch).where(eq(s.workOrders.id, id));
   await logChange(actor.userId ?? null, "wo.moved", id, {
     from: wo.status,
     to,
     ...(extra.costSar !== undefined && { cost: extra.costSar }),
     ...(extra.reason?.trim() && { reason: extra.reason.trim() }),
+    ...(to === "closed" && { resolution: patch.resolution }),
     ...(to === "assigned" && { workshopId: wo.workshopId }),
   });
 
@@ -170,6 +178,38 @@ export async function moveWorkOrder(
     await db.update(s.issues).set({ status: "open", workOrderId: null }).where(eq(s.issues.workOrderId, id));
   }
   return { ok: true };
+}
+
+// The workshop's quote. At or above the approval limit it waits for Finance,
+// and the repair can't be marked done until Finance approves.
+export async function setQuote(id: string, partsSar: number, laborSar: number, limitSar: number, actor: Actor) {
+  const [wo] = await db.select({ status: s.workOrders.status }).from(s.workOrders).where(eq(s.workOrders.id, id));
+  if (!wo || !["assigned", "in_progress", "waiting_parts"].includes(wo.status)) throw new Error("Not allowed");
+  const total = partsSar + laborSar;
+  const approval = approvalFor(total, limitSar);
+  await db
+    .update(s.workOrders)
+    .set({ quotePartsSar: partsSar, quoteLaborSar: laborSar, approval, approvalByUserId: null, approvalAt: null })
+    .where(eq(s.workOrders.id, id));
+  await logChange(actor.userId ?? null, "wo.quote", id, { cost: total, approval });
+}
+
+export async function decideQuote(id: string, approve: boolean, reason: string, actor: Actor) {
+  const [wo] = await db.select({ approval: s.workOrders.approval }).from(s.workOrders).where(eq(s.workOrders.id, id));
+  if (wo?.approval !== "pending") return { ok: false as const, code: "not_allowed" as const };
+  const approval = approve ? "approved" : "rejected";
+  await db.update(s.workOrders).set({ approval, approvalByUserId: actor.userId ?? null, approvalAt: new Date() }).where(eq(s.workOrders.id, id));
+  await logChange(actor.userId ?? null, "wo.approval", id, { approval, ...(reason.trim() && { reason: reason.trim() }) });
+  return { ok: true as const };
+}
+
+export async function setWorkOrderDetails(
+  id: string,
+  patch: Partial<Pick<s.WorkOrder, "etaAt" | "najmReportNo" | "insurer" | "claimNo">>,
+  actor: Actor
+) {
+  await db.update(s.workOrders).set(patch).where(eq(s.workOrders.id, id));
+  if (patch.etaAt !== undefined) await logChange(actor.userId ?? null, "wo.eta", id, { eta: patch.etaAt?.toISOString() ?? null });
 }
 
 // A report joins a vehicle's open work order instead of opening a second one.
