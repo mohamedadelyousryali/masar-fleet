@@ -176,7 +176,7 @@ export function LiveFleetView({
                     {selected.make} {selected.model}
                   </p>
                 </div>
-                <button onClick={() => setSelectedId(null)} className="rounded-md p-1 hover:bg-muted" aria-label={t.map.close}>
+                <button onClick={() => setSelectedId(null)} className="rounded-md p-1 outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/35" aria-label={t.map.close}>
                   <X className="size-4" />
                 </button>
               </div>

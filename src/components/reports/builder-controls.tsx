@@ -99,7 +99,7 @@ export function BuilderControls({
                 <button
                   type="button"
                   onClick={() => go({ measures: config.measures.filter((x) => x !== m) })}
-                  className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                  className="rounded-md p-0.5 text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/35"
                   aria-label={`${b.remove} ${measureName(m)}`}
                 >
                   <X className="size-3.5" />
@@ -177,7 +177,7 @@ export function BuilderControls({
                 <button
                   type="button"
                   onClick={() => go({ filters: config.filters.filter((_, j) => j !== i) })}
-                  className="rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                  className="rounded-full p-0.5 text-muted-foreground outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/35 hover:bg-accent hover:text-foreground"
                   aria-label={b.remove}
                 >
                   <X className="size-3" />
