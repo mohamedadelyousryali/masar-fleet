@@ -34,8 +34,14 @@
   --accent-foreground: var(--foreground);
   --secondary: var(--color-neutral-100);
   --secondary-foreground: var(--foreground);
+  /* Three line colors, nothing in between:
+     border        every edge: cards, panels, inputs, controls, header lines
+     border-subtle dividers inside content: table rows, list items
+     border-strong a control under the pointer */
   --border: var(--color-neutral-200);
-  --input: var(--color-neutral-250);
+  --border-subtle: var(--color-neutral-100);
+  --border-strong: var(--color-neutral-300);
+  --input: var(--border);
 
   /* Brand */
   --primary: var(--color-brand-700);
@@ -117,7 +123,9 @@
   --accent: var(--color-neutral-850);
   --secondary: var(--color-neutral-850);
   --border: var(--color-neutral-800);
-  --input: var(--color-neutral-750);
+  --border-subtle: var(--color-neutral-850);
+  --border-strong: var(--color-neutral-700);
+  --input: var(--border);
 
   --primary: var(--color-brand-400);
   --primary-foreground: var(--color-brand-950);

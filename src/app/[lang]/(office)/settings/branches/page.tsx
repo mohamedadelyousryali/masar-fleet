@@ -35,7 +35,7 @@ export default async function BranchesPage() {
                 <th />
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/50">
+            <tbody className="divide-y divide-border-subtle">
               {branches.map((b) => {
                 const u = usage(b.id);
                 const inUse = u.vehicles + u.drivers + u.users + u.invites > 0;

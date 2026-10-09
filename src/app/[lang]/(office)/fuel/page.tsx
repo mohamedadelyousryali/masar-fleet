@@ -235,7 +235,7 @@ export default async function FuelPage({
                     <th>{tf.cols.status}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/50">
+                <tbody className="divide-y divide-border-subtle">
                   {p.rows.map((r) => {
                     const flaggedRow = r.flags.length > 0;
                     const cells = (

@@ -101,7 +101,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/use
     <div className="flex h-full min-h-0 flex-col">
       <PageHeader title={tu.title} />
       {/* Spacing: 24 under the tabs, 16 within a group. */}
-      <nav className="mb-6 flex gap-2 border-b border-border/60 text-sm" aria-label={tu.title}>
+      <nav className="mb-6 flex gap-2 border-b border-border text-sm" aria-label={tu.title}>
         {(["users", "roles"] as const).map((k) => (
           <Link
             key={k}
@@ -159,7 +159,7 @@ function RolesMatrix({ t }: { t: Dict }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <p className="mb-4 text-sm text-foreground/60">{tr.intro}</p>
-      <div className="min-h-0 shrink overflow-auto rounded-xl border border-transparent bg-card shadow-xs dark:border-border/60 dark:shadow-none">
+      <div className="min-h-0 shrink overflow-auto rounded-xl border border-border bg-card shadow-xs dark:shadow-none">
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-10 bg-muted text-foreground/60 shadow-[inset_0_-1px_0_var(--border)]">
             <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-center [&>th]:text-[13px] [&>th]:font-medium">
@@ -171,7 +171,7 @@ function RolesMatrix({ t }: { t: Dict }) {
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-border/50">
+          <tbody className="divide-y divide-border-subtle">
             {MODULES.map((m) => (
               <tr key={m} className="[&>td]:px-4 [&>td]:py-3 [&>td]:text-center">
                 <td className="font-medium whitespace-nowrap text-start!">{t.nav[m]}</td>

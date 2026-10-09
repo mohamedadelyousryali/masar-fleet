@@ -126,7 +126,7 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
                 <th />
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/50">
+            <tbody className="divide-y divide-border-subtle">
               {rows.map((r) => (
                 <tr key={`${r.vehicle.id}-${r.service.key}`} className="hover:bg-muted/50 [&>td]:px-4 [&>td]:py-3">
                   <td className="whitespace-nowrap">

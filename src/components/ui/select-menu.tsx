@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 // The shared look for every toolbar control: white, a thin gray border, 32px.
 export const control =
-  "h-7 rounded-lg border border-foreground/12 bg-card text-xs transition-[color,background-color,border-color,box-shadow] outline-none hover:border-foreground/20 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/35 disabled:pointer-events-none disabled:opacity-50 dark:border-foreground/15 dark:bg-transparent";
+  "h-7 rounded-lg border border-border bg-card text-xs transition-[color,background-color,border-color,box-shadow] outline-none hover:border-border-strong focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/35 disabled:pointer-events-none disabled:opacity-50 dark:bg-transparent";
 
 // A select that opens the app's own menu instead of the browser's list:
 //   [Status: All ⌄]  →  rounded popover, the chosen item ticked.
@@ -45,7 +45,7 @@ export function SelectMenu({
         aria-label={ariaLabel ?? label}
         className={cn(
           control,
-          "group inline-flex shrink-0 items-center gap-1.5 ps-2.5 pe-2 text-foreground hover:bg-accent data-popup-open:border-foreground/20 data-popup-open:bg-accent dark:hover:bg-accent/60",
+          "group inline-flex shrink-0 items-center gap-1.5 ps-2.5 pe-2 text-foreground hover:bg-accent data-popup-open:border-border-strong data-popup-open:bg-accent dark:hover:bg-accent/60",
           active && "border-primary text-brand-text hover:border-primary data-popup-open:border-primary",
           className,
         )}

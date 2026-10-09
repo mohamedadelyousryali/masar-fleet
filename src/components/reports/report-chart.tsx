@@ -354,7 +354,7 @@ function DataTable({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-border/50">
+        <tbody className="divide-y divide-border-subtle">
           {t.rows.map((r, ri) => (
             <tr key={ri} className="hover:bg-muted/50 [&>td]:px-4 [&>td]:py-3">
               <td className="max-w-64 truncate">{r.label}</td>

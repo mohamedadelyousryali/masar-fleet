@@ -67,7 +67,7 @@ export function ManualAssign({
             setVehicleId(e.target.value);
             setRefusal(null);
           }}
-          className="h-8 min-w-0 flex-1 rounded-lg border border-input bg-transparent px-2 text-sm"
+          className="h-8 min-w-0 flex-1 rounded-lg border border-border bg-transparent px-2 text-sm"
         >
           <option value="">{labels.pick}</option>
           {options.map((o) => (

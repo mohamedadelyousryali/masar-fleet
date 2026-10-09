@@ -324,7 +324,7 @@ function Details(props: Props & { name: string | null }) {
             {versus}
           </p>
         )}
-        <ul className="mt-3 divide-y divide-border/50 text-sm">
+        <ul className="mt-3 divide-y divide-border-subtle text-sm">
           {mine.map((r) => (
             <li
               key={r.id}

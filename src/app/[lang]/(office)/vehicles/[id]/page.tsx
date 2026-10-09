@@ -183,7 +183,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
                 <th>{tp.docStatus}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/50">
+            <tbody className="divide-y divide-border-subtle">
               {v.documents.map((d) => (
                 <tr key={d.id} className="[&>td]:px-4 [&>td]:py-3">
                   <td className="font-medium">{t.documentType[d.type]}</td>

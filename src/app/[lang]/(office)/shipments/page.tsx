@@ -368,7 +368,7 @@ export default async function ShipmentsPage({
           <table className="w-full text-sm">
             <ShipmentHead t={t} />
             {view === "list" ? (
-              <tbody className="divide-y divide-border/50">
+              <tbody className="divide-y divide-border-subtle">
                 {p.rows.map((r) => (
                   <ShipmentRow
                     key={r.id}
@@ -383,7 +383,7 @@ export default async function ShipmentsPage({
               groups.map((g) => (
                 <tbody
                   key={g.vehicleId || "none"}
-                  className="divide-y divide-border/50 border-t-4 border-muted"
+                  className="divide-y divide-border-subtle border-t-4 border-border-subtle"
                 >
                   <tr className="bg-muted/40">
                     <th

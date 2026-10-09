@@ -66,7 +66,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
                 <th>{tv.odometer}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/50">
+            <tbody className="divide-y divide-border-subtle">
               {vehicles.map((v) => (
                 // The whole row opens the vehicle: one link stretched over the row.
                 <tr key={v.id} className={cn(tdc, "relative cursor-pointer transition-colors hover:bg-muted/50 has-[a:focus-visible]:bg-muted/50")}>

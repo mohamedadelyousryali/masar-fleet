@@ -92,7 +92,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/[lang]/r
         </Link>
       </HeaderActions>
 
-      <div className="mb-5 border-b border-border/60 print:hidden">
+      <div className="mb-5 border-b border-border print:hidden">
         <nav className="-mb-px flex min-w-0 gap-1 overflow-x-auto" aria-label={tr.title}>
           {TABS.map((k) => (
             <Link

@@ -267,7 +267,7 @@ export function LiveFleetView({
                 <th>{t.map.lastUpdate}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/50">
+            <tbody className="divide-y divide-border-subtle">
               {visible.map((v) => (
                 <tr key={v.id} className="hover:bg-muted/50 [&>td]:px-3 [&>td]:py-3">
                   <td>
