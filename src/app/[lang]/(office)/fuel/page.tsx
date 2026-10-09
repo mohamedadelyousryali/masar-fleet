@@ -242,7 +242,7 @@ export default async function FuelPage({
                         <td className="tabular-nums">{when(r.at)}</td>
                         <td>
                           <Link
-                            href={`/${locale}/vehicles/${r.vehicle.id}`}
+                            href={`/${locale}/vehicles/${r.vehicle.id}`} prefetch={false}
                             dir="ltr"
                             className="tabular-nums hover:underline"
                           >
