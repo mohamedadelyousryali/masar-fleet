@@ -7,11 +7,12 @@ import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, severityTone, workOrderTone } from "@/components/fleet/status-badge";
 import { describeAlert } from "@/components/incidents/describe";
 import { WorkOrderControls } from "@/components/maintenance/work-order-controls";
-import { getWorkOrder, type WorkOrderHistoryItem } from "@/db/queries/ops";
+import { getWorkOrder } from "@/db/queries/ops";
+import { historyText } from "@/components/maintenance/history-text";
 import { downtimeHours } from "@/domain/maintenance/work-order";
 import type { WorkOrderStatus } from "@/db/schema";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
-import { getMaintenanceDictionary, type MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
+import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/fleet/no-access";
@@ -210,24 +211,6 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
       </div>
     </>
   );
-}
-
-function historyText(
-  h: WorkOrderHistoryItem,
-  mt: MaintenanceDictionary,
-  workshops: { id: string; nameAr: string; nameEn: string }[],
-  locale: string
-) {
-  if (h.kind === "created") return mt.wo.created;
-  if (h.kind === "issue_added") return mt.wo.issueAdded;
-  if (!h.to) return "";
-  if (h.to === "in_progress" && h.from === "waiting_parts") return mt.wo.partsArrived;
-  if (h.to === "in_progress" && h.from === "completed") return mt.wo.reopened;
-  if (h.to === "assigned") {
-    const w = workshops.find((x) => x.id === h.workshopId);
-    return fill(mt.wo.to.assigned, { workshop: w ? (locale === "ar" ? w.nameAr : w.nameEn) : "—" });
-  }
-  return mt.wo.to[h.to];
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
