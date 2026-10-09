@@ -5,6 +5,7 @@ import { useParams, usePathname, useRouter, useSearchParams } from "next/navigat
 import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Pagination, type PaginationLabels } from "@/components/ui/pagination";
+import { control, SelectMenu } from "@/components/ui/select-menu";
 import { PAGE_SIZES } from "@/domain/list/query";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
@@ -101,7 +102,6 @@ export function DataTable({
   }, [q, urlQ]);
 
   const active = !!params.get("q") || filters.some((f) => params.get(f.key));
-  const select = "h-8 rounded-md border bg-card px-2 text-[13px] shadow-xs dark:bg-muted/60 dark:shadow-none";
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -114,7 +114,7 @@ export function DataTable({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={labels.search}
-            className="h-8 w-full rounded-md border border-transparent bg-card ps-8 pe-3 text-[13px] shadow-xs dark:bg-muted/60 dark:shadow-none"
+            className={cn(control, "w-full ps-8 pe-3 placeholder:text-muted-foreground", q && "border-foreground/25")}
           />
         </label>
         {filters.map((f) =>
@@ -125,7 +125,7 @@ export function DataTable({
               role="switch"
               aria-checked={params.get(f.key) === "1"}
               onClick={() => go({ [f.key]: params.get(f.key) === "1" ? null : "1" })}
-              className="group inline-flex h-8 items-center gap-1.5 px-1 text-[13px] font-medium text-foreground aria-checked:text-brand-text"
+              className="group inline-flex h-8 items-center gap-1.5 rounded-lg px-1.5 text-[13px] font-medium text-foreground outline-none hover:text-foreground/80 focus-visible:ring-3 focus-visible:ring-ring/30 aria-checked:text-brand-text"
             >
               <span className="relative h-4 w-7 shrink-0 rounded-full bg-muted-foreground/45 transition-colors group-aria-checked:bg-primary">
                 <span className="absolute start-0.5 top-0.5 size-3 rounded-full bg-white shadow-sm transition-transform group-aria-checked:translate-x-3 rtl:group-aria-checked:-translate-x-3" />
@@ -133,29 +133,21 @@ export function DataTable({
               {f.label}
             </button>
           ) : (
-            <label key={f.key} className="flex items-center">
-              <span className="sr-only">{f.label}</span>
-              <select
-                value={params.get(f.key) ?? ""}
-                onChange={(e) => go({ [f.key]: e.target.value || null })}
-                className={cn(select, params.get(f.key) ? "border-primary text-brand-text" : "border-transparent")}
-              >
-                <option value="">
-                  {f.label}: {f.emptyLabel ?? labels.all}
-                </option>
-                {f.options.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <SelectMenu
+              key={f.key}
+              label={f.label}
+              value={params.get(f.key) ?? ""}
+              active={!!params.get(f.key)}
+              options={[{ value: "", label: f.emptyLabel ?? labels.all }, ...f.options]}
+              onChange={(v) => go({ [f.key]: v || null })}
+            />
           ),
         )}
         {active && (
           <Button
             variant="ghost"
             size="sm"
+            className="h-8 text-muted-foreground hover:text-foreground"
             onClick={() => {
               setQ("");
               go(

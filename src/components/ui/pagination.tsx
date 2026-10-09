@@ -1,7 +1,8 @@
 "use client";
 
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/config";
 import { formatNumber } from "@/lib/format";
@@ -54,24 +55,17 @@ export function Pagination({
       aria-label={labels.pagination}
       className={cn("flex items-center justify-between gap-3 text-[13px]", className)}
     >
-      <label className="flex shrink-0 items-center gap-2 text-muted-foreground">
-        <span className="hidden sm:inline">{labels.rows}</span>
-        <span className="relative flex items-center">
-          <select
-            value={size}
-            aria-label={labels.rows}
-            onChange={(e) => onSize(Number(e.target.value))}
-            className="h-8 appearance-none rounded-md border bg-transparent ps-2.5 pe-7 text-foreground tabular-nums hover:bg-muted/60 dark:bg-transparent"
-          >
-            {sizes.map((s) => (
-              <option key={s} value={s}>
-                {n(s)}
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="pointer-events-none absolute end-2 size-3.5 text-muted-foreground" />
-        </span>
-      </label>
+      <div className="flex shrink-0 items-center gap-2 text-muted-foreground">
+        <span className="hidden sm:inline" aria-hidden>{labels.rows}</span>
+        <SelectMenu
+          ariaLabel={labels.rows}
+          value={String(size)}
+          options={sizes.map((s) => ({ value: String(s), label: n(s) }))}
+          onChange={(v) => onSize(Number(v))}
+          disabled={disabled}
+          className="tabular-nums"
+        />
+      </div>
 
       <div className="flex min-w-0 items-center gap-1">
         <span className="me-2 truncate text-muted-foreground tabular-nums" aria-live="polite">
@@ -104,9 +98,9 @@ export function Pagination({
                     disabled={disabled}
                     onClick={() => p !== page && onPage(p)}
                     className={cn(
-                      "h-8 min-w-8 rounded-md border px-1.5 tabular-nums transition-colors disabled:pointer-events-none",
+                      "h-8 min-w-8 rounded-lg border px-1.5 tabular-nums transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50",
                       p === page
-                        ? "border-border font-semibold text-foreground"
+                        ? "border-input bg-card font-semibold text-foreground shadow-xs dark:bg-transparent dark:shadow-none"
                         : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
                     )}
                   >
