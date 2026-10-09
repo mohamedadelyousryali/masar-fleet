@@ -9,6 +9,7 @@ import { StatusBadge, severityTone, workOrderTone } from "@/components/fleet/sta
 import { ReportPanel, TypeBadge, WorkOrderPanel, reportTitle, type Report, type WoType } from "@/components/maintenance/board-panel";
 import { MaintenanceTabs } from "@/components/maintenance/maintenance-tabs";
 import { getWorkOrder, listMaintenance } from "@/db/queries/ops";
+import { countUnbookedDue } from "@/db/queries/preventive";
 import type { Severity } from "@/db/schema";
 import { serviceOfTitle } from "@/domain/maintenance/preventive";
 import { downtimeHours, stageOf, type Stage } from "@/domain/maintenance/work-order";
@@ -33,7 +34,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
   const gate = await pageAccess("maintenance", await getLocale());
   if (!gate) return <NoAccess />;
   const now = requestNow();
-  const [sp, t, locale, data] = await Promise.all([searchParams, getDictionary(), getLocale(), listMaintenance()]);
+  const [sp, t, locale, data, due] = await Promise.all([searchParams, getDictionary(), getLocale(), listMaintenance(), countUnbookedDue(new Date(now))]);
   const tm = t.maintenance;
   const mt = getMaintenanceDictionary(locale);
   const mb = mt.board;
@@ -73,7 +74,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
     return (
       <div className="flex h-full min-h-0 flex-col">
         {header}
-        <MaintenanceTabs current="history" locale={locale} mt={mt} />
+        <MaintenanceTabs current="history" locale={locale} mt={mt} due={due} />
         <div className="flex min-h-0 flex-1 flex-col">
           <DataTable
             filters={[]}
@@ -133,7 +134,8 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
   }
 
   const reports = data.issues
-    .filter((i) => i.status === "open")
+    // Overdue services live in the Preventive tab, not here.
+    .filter((i) => i.status === "open" && i.source !== "inspection")
     .sort((a, b) => SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity) || +b.createdAt - +a.createdAt);
   const active = data.workOrders.filter((w) => stageOf(w.status) !== "history");
   // Oldest first in each column: what has waited longest is on top.
@@ -158,7 +160,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
     // The page never scrolls: the board takes the height left, each column scrolls inside.
     <div className="flex h-full min-h-0 flex-col">
       {header}
-      <MaintenanceTabs current="active" locale={locale} mt={mt} />
+      <MaintenanceTabs current="active" locale={locale} mt={mt} due={due} />
 
       <PanelHost hasPanel={Boolean(openWo || openReport)}>
         <div className="flex min-w-0 flex-1 gap-3 overflow-x-auto pb-1" data-testid="board">

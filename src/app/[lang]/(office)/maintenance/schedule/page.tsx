@@ -6,7 +6,8 @@ import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, workOrderTone } from "@/components/fleet/status-badge";
 import { ServiceDueButton } from "@/components/maintenance/service-due-button";
 import { dueText, dueTone, intervalText, lastDoneText } from "@/components/maintenance/service-due-list";
-import { listServiceSchedule } from "@/db/queries/preventive";
+import { byUrgency, isServiceKey, listServiceSchedule, type ServiceRow } from "@/db/queries/preventive";
+import { SERVICES, type ServiceKey } from "@/domain/maintenance/preventive";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import { formatNumber, requestNow } from "@/lib/format";
@@ -17,16 +18,15 @@ import { MaintenanceTabs } from "@/components/maintenance/maintenance-tabs";
 import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { branchOptions } from "@/db/queries/branches";
 
-const STATES = ["all", "due", "overdue"] as const;
-
-// Every vehicle × every scheduled service (Features.md §7), filterable by
-// branch, vehicle and state. ?vehicle=v-001 is the per-vehicle schedule.
+// One chip per scheduled service (Features.md §7); under it, what needs
+// booking, most urgent first. ?ok=1 adds the vehicles still inside their
+// interval; ?vehicle=v-001 is the per-vehicle schedule.
 export default async function ServiceSchedulePage({ searchParams }: PageProps<"/[lang]/maintenance/schedule">) {
   const gate = await pageAccess("maintenance", await getLocale());
   if (!gate) return <NoAccess />;
   const sp = await searchParams;
   const str = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
-  const state = STATES.includes(str("state") as (typeof STATES)[number]) ? (str("state") as (typeof STATES)[number]) : "all";
+  const showOk = str("ok") === "1";
   const branchOpts = await branchOptions(await getLocale());
   const branch = branchOpts.some((b) => b.value === str("branch")) ? str("branch") : "";
   const vehicle = str("vehicle");
@@ -34,16 +34,17 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
 
   const [t, locale, all] = await Promise.all([getDictionary(), getLocale(), listServiceSchedule(now)]);
   const tp = getInsightsDictionary(locale).pm;
+  const mt = getMaintenanceDictionary(locale);
   const inScope = all.filter((r) => (!branch || r.vehicle.branchId === branch) && (!vehicle || r.vehicle.id === vehicle));
-  const rows = inScope.filter((r) =>
-    state === "all" ? true : state === "overdue" ? r.status.state === "overdue" : r.status.state !== "ok"
-  );
+  const needsBooking = (r: ServiceRow) => r.status.state !== "ok" && !r.openWorkOrder;
+  const count = (key: ServiceKey) => inScope.filter((r) => r.service.key === key && needsBooking(r)).length;
+  // Default chip: the first service with something to book.
+  const service: ServiceKey = isServiceKey(str("service")) ? (str("service") as ServiceKey) : (SERVICES.find((x) => count(x.key) > 0) ?? SERVICES[0]).key;
+  const rows = inScope.filter((r) => r.service.key === service && (showOk || r.status.state !== "ok")).sort(byUrgency);
   const vehicles = [...new Map(all.map((r) => [r.vehicle.id, r.vehicle])).values()].filter((v) => !branch || v.branchId === branch);
-  const count = (st: (typeof STATES)[number]) =>
-    inScope.filter((r) => (st === "all" ? true : st === "overdue" ? r.status.state === "overdue" : r.status.state !== "ok")).length;
   const query = (next: Record<string, string>) => {
-    const p = new URLSearchParams({ ...(branch && { branch }), ...(vehicle && { vehicle }), state, ...next });
-    for (const [k, v] of [...p.entries()]) if (!v || (k === "state" && v === "all")) p.delete(k);
+    const p = new URLSearchParams({ ...(branch && { branch }), ...(vehicle && { vehicle }), service, ...(showOk && { ok: "1" }), ...next });
+    for (const [k, v] of [...p.entries()]) if (!v) p.delete(k);
     return `?${p.toString()}`;
   };
   const selected = vehicle ? all.find((r) => r.vehicle.id === vehicle) : null;
@@ -52,11 +53,12 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
     <>
       <PageHeader title={t.maintenance.title} />
       {!gate.canAct && <ViewOnlyNote />}
-      <MaintenanceTabs current="schedule" locale={locale} mt={getMaintenanceDictionary(locale)} />
+      <MaintenanceTabs current="schedule" locale={locale} mt={mt} due={all.filter(needsBooking).length} />
 
       {/* Plain GET form: works without JavaScript, and the URL is shareable. */}
       <form className="mb-4 flex flex-wrap items-end gap-3" method="get">
-        <input type="hidden" name="state" value={state} />
+        <input type="hidden" name="service" value={service} />
+        {showOk && <input type="hidden" name="ok" value="1" />}
         <label className="flex flex-col gap-1 text-xs text-muted-foreground">
           {t.vehicles.branch}
           <select name="branch" defaultValue={branch} className="h-8 rounded-lg border bg-background px-2 text-sm text-foreground">
@@ -84,20 +86,25 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
         </Button>
       </form>
 
-      <div className="mb-4 flex gap-1 border-b">
-        {STATES.map((st) => (
+      <div className="mb-4 flex flex-wrap items-center gap-2" data-testid="service-chips">
+        {SERVICES.map((x) => (
           <Link
-            key={st}
-            href={query({ state: st })}
+            key={x.key}
+            href={query({ service: x.key })}
+            aria-current={x.key === service ? "true" : undefined}
             className={cn(
-              "-mb-px border-b-2 px-3 py-2 text-sm",
-              st === state ? "border-primary font-medium" : "border-transparent text-muted-foreground hover:text-foreground"
+              "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors",
+              x.key === service ? "border-primary/40 bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
           >
-            {st === "all" ? tp.allStates : st === "due" ? `${tp.overdue} + ${tp.due_soon}` : tp.overdue}
-            <span className="ms-1.5 rounded-full bg-muted px-1.5 text-xs tabular-nums">{formatNumber(count(st), locale)}</span>
+            {tp.services[x.key]}
+            <span className="tabular-nums text-xs">{formatNumber(count(x.key), locale)}</span>
           </Link>
         ))}
+        <Link href={query({ ok: showOk ? "" : "1" })} className="ms-auto text-xs text-muted-foreground hover:text-foreground hover:underline">
+          {showOk ? "✓ " : ""}
+          {mt.board.showOk}
+        </Link>
       </div>
 
       {selected && (
@@ -114,7 +121,7 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
 
       {rows.length === 0 ? (
         <div className="grid place-items-center rounded-xl border border-dashed py-16 text-center text-sm text-muted-foreground">
-          {state === "all" ? tp.noMatch : tp.dueEmpty}
+          {showOk ? tp.noMatch : tp.dueEmpty}
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-card">
