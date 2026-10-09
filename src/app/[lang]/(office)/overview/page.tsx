@@ -13,6 +13,7 @@ import { formatAgo, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { Figure } from "@/components/ui/figure";
 
 export default async function OverviewPage() {
   const gate = await pageAccess("overview", await getLocale());
@@ -55,7 +56,7 @@ export default async function OverviewPage() {
           <div className={cell}>
             <p className="text-xs text-muted-foreground">{t.overviewP3.mttr}</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums">
-              {metrics.mttrMinutes === null ? "—" : fill(t.overviewP3.min, { n: n(metrics.mttrMinutes) })}
+              <Figure value={metrics.mttrMinutes === null ? "—" : fill(t.overviewP3.min, { n: n(metrics.mttrMinutes) })} />
             </p>
           </div>
           <ComplianceOverviewStat t={t} locale={locale} className={cell} />

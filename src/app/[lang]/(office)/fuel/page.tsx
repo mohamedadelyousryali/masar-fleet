@@ -22,6 +22,7 @@ import { formatDate, formatNumber, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { Figure } from "@/components/ui/figure";
 
 const PERIODS = ["7", "30", "90"] as const;
 
@@ -356,7 +357,7 @@ function StatCard({
             warn && "text-warning-text",
           )}
         >
-          {value}
+          {typeof value === "string" ? <Figure value={value} /> : value}
         </p>
         {sub && <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>}
       </CardContent>

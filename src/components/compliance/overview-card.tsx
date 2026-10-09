@@ -7,6 +7,7 @@ import { fill } from "@/i18n/fill";
 import { formatNumber, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { pct } from "./describe";
+import { Figure } from "@/components/ui/figure";
 
 // Overview stat: the compliance score and how many things block work now.
 export async function ComplianceOverviewStat({ t, locale, className }: { t: Dictionary; locale: Locale; className?: string }) {
@@ -17,7 +18,7 @@ export async function ComplianceOverviewStat({ t, locale, className }: { t: Dict
     <Link href={`/${locale}/compliance`} className={className}>
       <p className="text-xs text-muted-foreground">{t.compliance.overviewTitle}</p>
       <p className={cn("mt-1 text-2xl font-semibold tabular-nums", snap.score.score > SCORE_TARGET ? "text-success" : "text-warning-text")}>
-        {pct(snap.score.score, locale)}
+        <Figure value={pct(snap.score.score, locale)} />
       </p>
       <p className={cn("mt-0.5 text-xs", blockingCount(snap) > 0 ? "text-danger" : "text-muted-foreground")}>
         {blocked > 0 ? fill(t.compliance.overviewBlocked, { n: n(blocked) }) : t.compliance.overviewOk}
