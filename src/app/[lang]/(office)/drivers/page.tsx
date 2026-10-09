@@ -89,7 +89,7 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
                 <th>{td.status}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/50">
+            <tbody className="divide-y divide-border-subtle">
               {drivers.map((d) => {
                 const r = mainReason(d.card.current);
                 return (

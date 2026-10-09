@@ -13,7 +13,7 @@ const variants = cva(
         default:
           "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-hover aria-expanded:bg-primary-hover data-popup-open:bg-primary-hover",
         outline:
-          "border-foreground/12 bg-card text-foreground hover:border-foreground/20 hover:bg-accent active:bg-accent focus-visible:border-ring aria-expanded:bg-accent data-popup-open:bg-accent dark:border-foreground/15 dark:bg-transparent dark:hover:bg-accent/60",
+          "border-border bg-card text-foreground hover:border-border-strong hover:bg-accent active:bg-accent focus-visible:border-ring aria-expanded:bg-accent data-popup-open:bg-accent dark:bg-transparent dark:hover:bg-accent/60",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:

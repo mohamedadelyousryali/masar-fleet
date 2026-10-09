@@ -83,7 +83,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
                 <th>{ti.status}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/50">
+            <tbody className="divide-y divide-border-subtle">
               {visible.map(({ incident: i, vehicle: v, assignee, alertCount }) => {
                 // Time limit with office hours (low / medium wait for the morning).
                 const tl = timeLeft(i, nowDate);

@@ -381,7 +381,7 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
                   <th />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/50">
+              <tbody className="divide-y divide-border-subtle">
                 {tracked.map((d) => {
                   const v = vehicleById(d.vehicleId)?.vehicle;
                   const dr = driverById(d.driverId);

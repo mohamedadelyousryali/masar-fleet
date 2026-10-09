@@ -162,7 +162,7 @@ export function UsersView({
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border/50">
+          <tbody className="divide-y divide-border-subtle">
             {rows.map((r) => {
               const k = keyOf(r);
               return (

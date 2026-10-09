@@ -257,7 +257,7 @@ export async function fleetTab(ctx: {
                   <th className="text-end!">{tr.utilization}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/50">
+              <tbody className="divide-y divide-border-subtle">
                 {list.rows.map((r) => (
                   <tr key={r.vehicleId} className="hover:bg-muted/50 [&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap">
                     <td>

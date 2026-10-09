@@ -73,7 +73,7 @@ export function FuelTab({ data, t, tm, locale, can }: Props) {
                 <th>{tf.check}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/50">
+            <tbody className="divide-y divide-border-subtle">
               {data.fills.map((f) => (
                 <tr key={f.id} className="[&>td]:px-4 [&>td]:py-3">
                   <td className="whitespace-nowrap">
@@ -172,7 +172,7 @@ export function MaintenanceTab({ data, vehicleId, t, tm, locale, can }: Props) {
                 <th>{tw.dates}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/50">
+            <tbody className="divide-y divide-border-subtle">
               {data.workOrders.map((w) => (
                 <tr key={w.id} className="[&>td]:px-4 [&>td]:py-3" data-testid="vehicle-wo">
                   <td dir="ltr" className="text-start font-medium whitespace-nowrap">

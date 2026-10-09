@@ -79,7 +79,7 @@ function Rows({ items, owned, labels }: { items: SavedItem[]; owned?: boolean; l
             <th className="w-0" />
           </tr>
         </thead>
-        <tbody className="divide-y divide-border/50">
+        <tbody className="divide-y divide-border-subtle">
           {items.map((r) => (
             <Row key={r.id} r={r} owned={owned} labels={labels} />
           ))}

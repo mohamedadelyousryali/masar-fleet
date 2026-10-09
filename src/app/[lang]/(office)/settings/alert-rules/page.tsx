@@ -62,7 +62,7 @@ export default async function AlertRulesPage() {
                   <th>{how.escalatesTo}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/50">
+              <tbody className="divide-y divide-border-subtle">
                 {(Object.keys(ALERT_DEFAULTS) as AlertType[]).map((type) => {
                   const d = ALERT_DEFAULTS[type];
                   // The first step up the ladder when nobody acts in time.
