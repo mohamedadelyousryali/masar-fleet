@@ -309,7 +309,7 @@ export default async function ShipmentsPage({
                     key={v.id}
                     className="flex items-center gap-3 rounded-lg bg-muted/50 p-2 text-sm"
                   >
-                    <Link href={`/${locale}/vehicles/${v.id}`}>
+                    <Link href={`/${locale}/vehicles/${v.id}`} prefetch={false}>
                       <PlateNumber
                         letters={v.plateLetters}
                         number={v.plateNumber}
@@ -392,7 +392,7 @@ export default async function ShipmentsPage({
                       {g.vehicle ? (
                         <span className="flex items-center gap-3">
                           <Link
-                            href={`/${locale}/vehicles/${g.vehicle.id}`}
+                            href={`/${locale}/vehicles/${g.vehicle.id}`} prefetch={false}
                             dir="ltr"
                             className="font-medium tabular-nums hover:underline"
                           >

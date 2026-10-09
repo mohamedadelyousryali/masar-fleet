@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { and, desc, eq, gt, gte, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { db } from "../client";
 import * as s from "../schema";
 import { ACTIVE_STATUSES, minutesToResolve } from "@/domain/incident/lifecycle";
@@ -331,7 +331,7 @@ export async function fuelFillExtras(row: FuelRow, periodStart: Date) {
     db
       .select({ odometerKm: s.fuelTransactions.odometerKm, amountSar: s.fuelTransactions.amountSar })
       .from(s.fuelTransactions)
-      .where(and(eq(s.fuelTransactions.vehicleId, row.vehicleId), gte(s.fuelTransactions.at, usualSince), sql`${s.fuelTransactions.at} < ${periodStart}`)),
+      .where(and(eq(s.fuelTransactions.vehicleId, row.vehicleId), gte(s.fuelTransactions.at, usualSince), lt(s.fuelTransactions.at, periodStart))),
   ]);
   return {
     language: driver?.language ?? null,

@@ -110,7 +110,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
             <ul className="divide-y border-t">
               {newReports.map((i) => (
                 <li key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 text-sm" data-testid="report-row">
-                  <Link href={`/${locale}/vehicles/${i.vehicle.id}`}>
+                  <Link href={`/${locale}/vehicles/${i.vehicle.id}`} prefetch={false}>
                     <PlateNumber letters={i.vehicle.plateLetters} number={i.vehicle.plateNumber} />
                   </Link>
                   <span className="min-w-0 flex-1">

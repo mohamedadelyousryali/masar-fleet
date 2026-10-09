@@ -236,7 +236,7 @@ export function LiveFleetView({
 
               <div className="mt-auto flex flex-col gap-2">
                 <Link
-                  href={`/${locale}/vehicles/${selected.id}`}
+                  href={`/${locale}/vehicles/${selected.id}`} prefetch={false}
                   className="rounded-lg bg-primary px-3 py-2 text-center text-sm font-medium text-primary-foreground hover:bg-primary-hover"
                 >
                   {t.map.openProfile}
@@ -271,7 +271,7 @@ export function LiveFleetView({
               {visible.map((v) => (
                 <tr key={v.id} className="hover:bg-muted/50 [&>td]:px-3 [&>td]:py-3">
                   <td>
-                    <Link href={`/${locale}/vehicles/${v.id}`} className="flex items-center gap-3">
+                    <Link href={`/${locale}/vehicles/${v.id}`} prefetch={false} className="flex items-center gap-3">
                       <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
                       <span className="whitespace-nowrap">
                         {v.make} {v.model}

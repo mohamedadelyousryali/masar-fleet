@@ -201,7 +201,7 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
                         )}
                       </span>
                       {vehicle && (
-                        <Link href={`/${locale}/vehicles/${vehicle.vehicle.id}`}>
+                        <Link href={`/${locale}/vehicles/${vehicle.vehicle.id}`} prefetch={false}>
                           <PlateNumber letters={vehicle.vehicle.plateLetters} number={vehicle.vehicle.plateNumber} />
                         </Link>
                       )}
@@ -247,7 +247,7 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
               <ul className="divide-y">
                 {blockedVehicles.map((r) => (
                   <li key={r.vehicle.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
-                    <Link href={`/${locale}/vehicles/${r.vehicle.id}`}>
+                    <Link href={`/${locale}/vehicles/${r.vehicle.id}`} prefetch={false}>
                       <PlateNumber letters={r.vehicle.plateLetters} number={r.vehicle.plateNumber} />
                     </Link>
                     <div className="min-w-0 flex-1 text-sm">
@@ -331,7 +331,7 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
               <ul className="divide-y border-t">
                 {waslProblems.map((r) => (
                   <li key={r.vehicle.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
-                    <Link href={`/${locale}/vehicles/${r.vehicle.id}`}>
+                    <Link href={`/${locale}/vehicles/${r.vehicle.id}`} prefetch={false}>
                       <PlateNumber letters={r.vehicle.plateLetters} number={r.vehicle.plateNumber} />
                     </Link>
                     <span className="min-w-0 flex-1">
@@ -395,7 +395,7 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
                       </td>
                       <td>
                         {v ? (
-                          <Link href={`/${locale}/vehicles/${v.id}`} className="flex items-center gap-2 hover:underline">
+                          <Link href={`/${locale}/vehicles/${v.id}`} prefetch={false} className="flex items-center gap-2 hover:underline">
                             <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
                           </Link>
                         ) : (

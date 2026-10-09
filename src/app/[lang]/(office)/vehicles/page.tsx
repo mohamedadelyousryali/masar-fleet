@@ -74,7 +74,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
                     <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
                   </td>
                   <td>
-                    <Link href={`/${locale}/vehicles/${v.id}`} className="font-medium outline-none after:absolute after:inset-0">
+                    <Link href={`/${locale}/vehicles/${v.id}`} prefetch={false} className="font-medium outline-none after:absolute after:inset-0">
                       {v.make} {v.model}
                     </Link>
                     <span className="ms-2 text-muted-foreground">
