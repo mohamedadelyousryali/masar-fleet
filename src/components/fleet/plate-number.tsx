@@ -23,18 +23,39 @@ export function plateText(letters: string, number: string, locale: string) {
 // The plate is always white, so its lines use fixed neutrals, not theme
 // tokens: a light rim and hairline dividers, so a column of plates in a
 // table reads as data, not as a row of black boxes.
+// `row` draws one row only, in the UI language: half the height, for tables.
 // TODO(verify): Latin letter order vs. a photo of a real plate.
 export function PlateNumber({
   letters,
   number,
+  row,
   className,
 }: {
   letters: string;
   number: string;
+  row?: string;
   className?: string;
 }) {
   const ar = letters.split(" ");
   const latin = ar.map((l) => LATIN[l] ?? "?").reverse().join(" ");
+  if (row) {
+    const arabic = row === "ar";
+    return (
+      <span
+        dir="ltr"
+        aria-label={`${number} ${latin}`}
+        className={cn(
+          "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded-sm border border-neutral-350 bg-neutral-0 text-[11px] leading-none font-semibold text-neutral-950 tabular-nums",
+          className
+        )}
+      >
+        <span className={cn("border-e border-neutral-200 px-1.5 py-1 text-center", !arabic && "font-mono")}>{arabic ? toArabicDigits(number) : number}</span>
+        <span dir={arabic ? "rtl" : undefined} className={cn("px-1.5 py-1 text-center", !arabic && "font-mono")}>
+          {arabic ? ar.join(" ") : latin}
+        </span>
+      </span>
+    );
+  }
   return (
     <span
       dir="ltr"

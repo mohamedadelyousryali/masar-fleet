@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Sun } from "lucide-react";
 import { DataTable } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/fleet/page-header";
-import { plateText } from "@/components/fleet/plate-number";
+import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, workOrderTone } from "@/components/fleet/status-badge";
 import { ServiceDueButton } from "@/components/maintenance/service-due-button";
 import { dueText, dueTone, intervalText, lastDoneText } from "@/components/maintenance/service-due-list";
@@ -99,8 +99,8 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
               {p.rows.map((r) => (
                 <tr key={`${r.vehicle.id}-${r.service.key}`} className="hover:bg-muted/50 [&>td]:px-4 [&>td]:py-3">
                   <td className="whitespace-nowrap">
-                    <Link href={`/${locale}/vehicles/${r.vehicle.id}`} prefetch={false} className="group flex items-center gap-2">
-                      <span className="font-medium tabular-nums group-hover:underline">{plateText(r.vehicle.plateLetters, r.vehicle.plateNumber, locale)}</span>
+                    <Link href={`/${locale}/vehicles/${r.vehicle.id}`} prefetch={false} className="flex items-center gap-2">
+                      <PlateNumber letters={r.vehicle.plateLetters} number={r.vehicle.plateNumber} row={locale} />
                       <span className="text-xs text-muted-foreground">{t.vehicleType[r.vehicle.type]}</span>
                     </Link>
                   </td>
