@@ -37,40 +37,114 @@ const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
 const CloseCtx = createContext<(href: string) => void>(() => {});
 const noop = () => () => {};
 
+// Opening waits on the server for the panel's data. So a row click starts
+// the slide at once with an empty panel, and the real one takes over the
+// same motion where it got to (`started`) when it arrives.
+type Host = {
+  open: (href: string) => void;
+  reset: () => void;
+  // When the slide began; cleared on close.
+  started: () => number | null;
+};
+const HostCtx = createContext<Host | null>(null);
+
+export function PanelHost({
+  hasPanel,
+  children,
+}: {
+  hasPanel: boolean;
+  children: React.ReactNode;
+}) {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const started = useRef<number | null>(null);
+  const host: Host = {
+    open: (href) => {
+      if (!hasPanel) {
+        started.current = performance.now();
+        setPending(true);
+      }
+      router.push(href, { scroll: false });
+    },
+    reset: () => {
+      started.current = null;
+      setPending(false);
+    },
+    started: () => started.current,
+  };
+  return (
+    <HostCtx value={host}>
+      {/* A size container: the table stays as wide as the whole row, so an
+          open panel covers its far edge (it scrolls) instead of squeezing it. */}
+      <div className="@container flex min-h-0 flex-1">
+        {children}
+        {pending && !hasPanel && (
+          <PanelShell>
+            <aside
+              aria-busy
+              className="fixed inset-0 z-40 flex flex-col gap-3 bg-background p-4 lg:static lg:z-auto lg:ms-4 lg:h-full lg:w-[420px] lg:rounded-xl lg:border"
+            >
+              <div className="h-5 w-40 animate-pulse rounded bg-muted" />
+              <div className="h-4 w-56 animate-pulse rounded bg-muted" />
+              <div className="mt-4 h-24 animate-pulse rounded-lg bg-muted" />
+            </aside>
+          </PanelShell>
+        )}
+      </div>
+    </HostCtx>
+  );
+}
+
 export function PanelShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const host = useContext(HostCtx);
   const ref = useRef<HTMLDivElement>(null);
   // False while hydrating a page that loaded with the panel already open.
-  const client = useSyncExternalStore(noop, () => true, () => false);
+  const client = useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
   const animate = useRef(client);
 
   const motion = () =>
-    matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)")
-      .matches;
+    matchMedia(
+      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+    ).matches;
 
-  const run = (from: number, to: number, ms: number) => {
+  const run = (from: number, to: number, ms: number, at = 0) => {
     const el = ref.current!;
     const inner = el.firstElementChild as HTMLElement;
     const shift = getComputedStyle(el).direction === "rtl" ? -32 : 32;
     const opts = { duration: ms, easing: EASE, fill: "forwards" as const };
-    inner.animate(
+    const fade = inner.animate(
       [
         { opacity: from ? 1 : 0, translate: from ? "0" : `${shift}px` },
         { opacity: to ? 1 : 0, translate: to ? "0" : `${shift}px` },
       ],
       opts,
     );
-    return el.animate([{ width: `${from}px` }, { width: `${to}px` }], opts)
-      .finished;
+    const grow = el.animate(
+      [{ width: `${from}px` }, { width: `${to}px` }],
+      opts,
+    );
+    fade.currentTime = grow.currentTime = at;
+    return grow.finished;
   };
 
   useLayoutEffect(() => {
-    if (!animate.current || !motion()) return;
-    run(0, PANEL, 520);
-  }, []);
+    // The real panel picks up the empty one's motion.
+    const t0 = host?.started();
+    if (!motion()) return;
+    if (t0 != null) run(0, PANEL, 520, performance.now() - t0);
+    else if (animate.current) run(0, PANEL, 520);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const close = (href: string) => {
-    const go = () => router.push(href, { scroll: false });
+    const go = () => {
+      host?.reset();
+      router.push(href, { scroll: false });
+    };
     if (!motion()) return go();
     run(PANEL, 0, 420).then(go, go);
   };
@@ -119,7 +193,9 @@ export function FillRow({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const open = () => router.push(href, { scroll: false });
+  const host = useContext(HostCtx);
+  const open = () =>
+    host ? host.open(href) : router.push(href, { scroll: false });
   return (
     <tr
       tabIndex={0}
