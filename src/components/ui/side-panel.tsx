@@ -9,7 +9,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 // A side panel (Fuel, Maintenance) slides in beside the content and back out on close. The table
@@ -28,6 +28,8 @@ type Host = {
   reset: () => void;
   // When the slide began; cleared on close.
   started: () => number | null;
+  // The trigger just clicked, shown selected before the server answers.
+  target: string | null;
 };
 const HostCtx = createContext<Host | null>(null);
 
@@ -39,7 +41,10 @@ export function PanelHost({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const url = useSearchParams().toString();
   const [pending, setPending] = useState(false);
+  // Only good until the URL changes: then the server's `active` takes over.
+  const [clicked, setClicked] = useState<{ href: string; url: string } | null>(null);
   const started = useRef<number | null>(null);
   const host: Host = {
     open: (href) => {
@@ -47,13 +52,16 @@ export function PanelHost({
         started.current = performance.now();
         setPending(true);
       }
+      setClicked({ href, url });
       router.push(href, { scroll: false });
     },
     reset: () => {
       started.current = null;
       setPending(false);
+      setClicked(null);
     },
     started: () => started.current,
+    target: clicked?.url === url ? clicked.href : null,
   };
   return (
     <HostCtx value={host}>
@@ -184,13 +192,24 @@ export function PanelTrigger({
   children: React.ReactNode;
 } & Omit<React.ComponentProps<"div">, "onClick" | "onKeyDown">) {
   const open = usePanelOpen();
+  const target = useContext(HostCtx)?.target;
+  const selected = target ? target === href : active;
+  const ref = useRef<HTMLDivElement>(null);
+  // Once the panel has slid in, keep the open card in view.
+  useLayoutEffect(() => {
+    if (!selected) return;
+    const id = setTimeout(() => ref.current?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" }), 560);
+    return () => clearTimeout(id);
+  }, [selected]);
   return (
     <div
       {...rest}
+      ref={ref}
       role="button"
       tabIndex={0}
       aria-label={label}
-      aria-current={active || undefined}
+      aria-current={selected || undefined}
+      data-selected={selected || undefined}
       onClick={(e) => {
         // Links inside keep their own target.
         if ((e.target as HTMLElement).closest("a")) return;
@@ -203,7 +222,7 @@ export function PanelTrigger({
           open(href);
         }
       }}
-      className={cn("cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}
+      className={cn("cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background", className)}
     >
       {children}
     </div>
