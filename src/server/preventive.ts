@@ -25,6 +25,7 @@ export async function createServiceWorkOrder(vehicleId: string, key: ServiceKey,
     titleAr: template.titleAr,
     titleEn: template.titleEn,
     workshopId: workshop?.id ?? null,
+    form: { kind: "preventive", serviceKeys: [key] },
     actor,
   });
 }

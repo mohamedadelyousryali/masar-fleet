@@ -477,6 +477,8 @@ export const workOrderStatusEnum = pgEnum("work_order_status", [
   "cancelled",
 ]);
 
+export const woKindEnum = pgEnum("wo_kind", ["fault", "preventive"]);
+
 export const workOrders = pgTable("work_orders", {
   id: text("id").primaryKey(),
   number: serial("number").notNull(), // shown as WO-2001
@@ -493,6 +495,16 @@ export const workOrders = pgTable("work_orders", {
   costSar: real("cost_sar"),
   // The office person looking after it (who opened it, or who it was handed over to).
   ownerUserId: text("owner_user_id").references(() => users.id),
+  // What the New WO form picked (domain/maintenance/faults.ts). Null on
+  // older orders: those are read from their title (serviceOfTitle).
+  kind: woKindEnum("kind"),
+  serviceKeys: text("service_keys").array(), // preventive: oil, tires, …
+  system: text("system"), // fault: engine, brakes, …
+  symptom: text("symptom"),
+  canContinue: boolean("can_continue"),
+  note: text("note"),
+  // Files the office attached. Like the driver's photo, only counted for now.
+  attachments: integer("attachments").notNull().default(0),
 }, (t) => [index("work_orders_vehicle_idx").on(t.vehicleId)]).enableRLS();
 
 // =====================================================================
@@ -596,6 +608,8 @@ export type FuelType = (typeof fuelTypeEnum.enumValues)[number];
 export type Issue = typeof issues.$inferSelect;
 export type IssueCategory = (typeof issueCategoryEnum.enumValues)[number];
 export type WorkOrder = typeof workOrders.$inferSelect;
+export type NewWorkOrder = typeof workOrders.$inferInsert;
+export type WoKind = (typeof woKindEnum.enumValues)[number];
 export type WorkOrderStatus = (typeof workOrderStatusEnum.enumValues)[number];
 // A shipment's history: created, assigned, edited, cancelled, delivery
 // failed... shown as a timeline on the shipment page.

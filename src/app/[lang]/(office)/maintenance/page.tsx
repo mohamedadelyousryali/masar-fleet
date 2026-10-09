@@ -11,7 +11,7 @@ import { MaintenanceTabs } from "@/components/maintenance/maintenance-tabs";
 import { getWorkOrder, listMaintenance } from "@/db/queries/ops";
 import { countUnbookedDue } from "@/db/queries/preventive";
 import type { Severity } from "@/db/schema";
-import { serviceOfTitle } from "@/domain/maintenance/preventive";
+import { isPreventive } from "@/domain/maintenance/faults";
 import { downtimeHours, stageOf, type Stage } from "@/domain/maintenance/work-order";
 import { matches, pageSize, paginate, param, plateSearchText } from "@/domain/list/query";
 import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
@@ -44,8 +44,8 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
   // Preventive when it came from the service plan, accident when opened
   // from an incident, otherwise a repair.
   const planned = new Set(data.issues.filter((i) => i.source === "inspection" && i.workOrderId).map((i) => i.workOrderId));
-  const typeOf = (w: { id: string; incidentId: string | null; titleAr: string; titleEn: string }): WoType =>
-    w.incidentId ? "incident" : planned.has(w.id) || serviceOfTitle(w.titleAr, w.titleEn) ? "preventive" : "repair";
+  const typeOf = (w: { id: string; incidentId: string | null; kind: string | null; serviceKeys: string[] | null; titleAr: string; titleEn: string }): WoType =>
+    w.incidentId ? "incident" : planned.has(w.id) || isPreventive(w) ? "preventive" : "repair";
 
   const header = (
     <>

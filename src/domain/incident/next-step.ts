@@ -80,6 +80,19 @@ export function workOrderTitle(
   return { ar: "فحص وإصلاح", en: "Inspect and repair" };
 }
 
+// What the New WO form starts on when it comes from an incident: the
+// system the report or fault code points to, and whether the truck can go on.
+export function workOrderPrefill(alerts: NextStepInput["alerts"]) {
+  const fault = alerts.find((a) => a.type === "fault_code")?.data as { code?: string; descriptionAr?: string; descriptionEn?: string } | undefined;
+  const report = driverReports(alerts).find((d) => d.category);
+  const down = stopped({ alerts } as NextStepInput);
+  return {
+    category: fault?.code ? ("engine" as IssueCategory) : (report?.category ?? null),
+    canContinue: down ? false : (report?.canContinue ?? null),
+    faultCode: fault?.code ? { ar: `${fault.code} ${fault.descriptionAr ?? ""}`.trim(), en: `${fault.code} ${fault.descriptionEn ?? ""}`.trim() } : null,
+  };
+}
+
 export function suggestNextStep(input: NextStepInput): NextStep {
   const can = availableHandOffs(input);
   // 1. Something is wrong with the vehicle → a repair. A fault code also

@@ -4,12 +4,12 @@ import * as s from "../schema";
 import {
   odometerAt,
   SERVICES,
-  serviceOfTitle,
   serviceStatus,
   type DueState,
   type ServiceKey,
 } from "@/domain/maintenance/preventive";
 import { getThresholds } from "@/server/settings";
+import { servicesOf } from "@/domain/maintenance/faults";
 
 const DAY = 86_400_000;
 const DONE: s.WorkOrderStatus[] = ["completed", "closed"];
@@ -26,6 +26,7 @@ export async function listServiceSchedule(now = new Date(), filter: { branchId?:
         vehicleId: s.workOrders.vehicleId,
         titleAr: s.workOrders.titleAr,
         titleEn: s.workOrders.titleEn,
+        serviceKeys: s.workOrders.serviceKeys,
         status: s.workOrders.status,
         completedAt: s.workOrders.completedAt,
       })
@@ -46,14 +47,14 @@ export async function listServiceSchedule(now = new Date(), filter: { branchId?:
     const odometerNow = Math.max(v.odometerKm, readings.at(-1)?.odometerKm ?? 0);
     const mine = workOrders
       .filter((w) => w.vehicleId === v.id)
-      .map((w) => ({ ...w, service: serviceOfTitle(w.titleAr, w.titleEn) }))
-      .filter((w) => w.service !== null);
+      .map((w) => ({ ...w, services: servicesOf(w) }))
+      .filter((w) => w.services.length > 0);
 
     for (const template of SERVICES) {
       const done = mine
-        .filter((w) => w.service === template.key && DONE.includes(w.status) && w.completedAt)
+        .filter((w) => w.services.includes(template.key) && DONE.includes(w.status) && w.completedAt)
         .sort((a, b) => b.completedAt!.getTime() - a.completedAt!.getTime())[0];
-      const open = mine.find((w) => w.service === template.key && !DONE.includes(w.status) && w.status !== "cancelled") ?? null;
+      const open = mine.find((w) => w.services.includes(template.key) && !DONE.includes(w.status) && w.status !== "cancelled") ?? null;
       const lastDoneKm = done ? odometerAt(readings, done.completedAt!, v.odometerKm) : null;
       // Never serviced (not in this demo, but possible) → treat as overdue.
       const kmSince = lastDoneKm === null ? Infinity : Math.max(0, odometerNow - lastDoneKm);

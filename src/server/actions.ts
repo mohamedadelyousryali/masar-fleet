@@ -14,6 +14,10 @@ import { ROLE_HOME } from "@/lib/auth/role-home";
 import { CLOSE_REASONS } from "@/domain/incident/lifecycle";
 import { HAND_OFF_TARGETS, type HandOffTarget } from "@/domain/incident/next-step";
 import { addEvent, assignIncident, newId } from "./incidents";
+import { faultTitle, OTHER, systemByKey } from "@/domain/maintenance/faults";
+import { serviceByKey } from "@/domain/maintenance/preventive";
+import { isServiceKey, listServiceSchedule } from "@/db/queries/preventive";
+import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import { closeAs, handOff, mayClose, type HandleResult } from "./handle-incident";
 import { markRead } from "./notifications";
 import { importFuel, logDriverFill, type DriverFill, type FuelImportRow } from "./fuel-import";
@@ -188,10 +192,17 @@ export async function confirmFuelWorkOrderAction(incidentId: string) {
 
 // ---------- maintenance ----------
 
+// The New WO form: everything is picked, so the title is built from it
+// (docs/ux/maintenance.md, Flow 4). "Other" needs a note.
 export async function createWorkOrderAction(input: {
   vehicleId: string;
-  titleAr: string;
-  titleEn: string;
+  kind: s.WoKind;
+  serviceKeys: string[];
+  system: string | null;
+  symptom: string | null;
+  canContinue: boolean | null;
+  note: string;
+  attachments: number;
   workshopId: string | null;
   incidentId: string | null;
   issueIds?: string[];
@@ -204,7 +215,44 @@ export async function createWorkOrderAction(input: {
     const [inc] = await db.select({ status: s.incidents.status }).from(s.incidents).where(eq(s.incidents.id, input.incidentId));
     if (inc?.status !== "closed") throw new Error("Not allowed");
   }
-  const id = await createWorkOrder({ ...input, actor: { userId: user.id } });
+  const note = input.note.trim() || null;
+  const preventive = input.kind === "preventive";
+  let title: { ar: string; en: string };
+  if (preventive) {
+    const keys = input.serviceKeys.filter(isServiceKey);
+    if (!keys.length) throw new Error("Pick a service");
+    // A service already booked for this vehicle isn't booked twice.
+    const booked = (await listServiceSchedule(new Date(), { vehicleId: input.vehicleId })).filter((r) => r.openWorkOrder).map((r) => r.service.key);
+    if (keys.some((k) => booked.includes(k))) throw new Error("Already booked");
+    input.serviceKeys = keys;
+    const names = (l: "ar" | "en") => keys.map((k) => getInsightsDictionary(l).pm.services[k]).join(" + ");
+    title = keys.length === 1 ? { ar: serviceByKey(keys[0])!.titleAr, en: serviceByKey(keys[0])!.titleEn } : { ar: `صيانة دورية: ${names("ar")}`, en: `Scheduled service: ${names("en")}` };
+  } else {
+    const sys = systemByKey(input.system);
+    if (!sys) throw new Error("Pick a system");
+    if (sys.symptoms.length && !input.symptom) throw new Error("Pick what's wrong");
+    if (input.canContinue === null) throw new Error("Can it keep working?");
+    if ((sys.key === OTHER || input.symptom === OTHER) && !note) throw new Error("Add a note");
+    title = faultTitle(sys.key, input.symptom);
+  }
+  const id = await createWorkOrder({
+    vehicleId: input.vehicleId,
+    titleAr: title.ar,
+    titleEn: title.en,
+    workshopId: input.workshopId,
+    incidentId: input.incidentId,
+    issueIds: input.issueIds,
+    form: {
+      kind: input.kind,
+      serviceKeys: preventive ? input.serviceKeys : null,
+      system: preventive ? null : input.system,
+      symptom: preventive ? null : input.symptom,
+      canContinue: preventive ? null : input.canContinue,
+      note,
+      attachments: Math.max(0, Math.floor(input.attachments)),
+    },
+    actor: { userId: user.id },
+  });
   refresh();
   redirect(`/${input.locale}/maintenance/${id}`);
 }
