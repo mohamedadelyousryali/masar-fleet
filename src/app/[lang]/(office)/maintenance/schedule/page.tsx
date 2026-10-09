@@ -58,7 +58,7 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
 
       <div className="mb-3 flex shrink-0 flex-wrap items-center gap-2" data-testid="service-chips">
         {SERVICES.map((x) => (
-          <Link
+          <Link prefetch={false}
             key={x.key}
             href={chipHref(x.key)}
             scroll={false}
@@ -111,7 +111,7 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
                   </td>
                   <td className="text-end whitespace-nowrap">
                     {r.openWorkOrder ? (
-                      <Link href={`/${locale}/maintenance/${r.openWorkOrder.id}`} className="inline-flex items-center gap-1.5 text-xs hover:underline">
+                      <Link prefetch={false} href={`/${locale}/maintenance/${r.openWorkOrder.id}`} className="inline-flex items-center gap-1.5 text-xs hover:underline">
                         <span dir="ltr">{fill(tp.booked, { n: r.openWorkOrder.number })}</span>
                         <StatusBadge tone={workOrderTone[r.openWorkOrder.status]}>{t.woStatus[r.openWorkOrder.status]}</StatusBadge>
                       </Link>

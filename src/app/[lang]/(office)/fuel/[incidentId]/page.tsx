@@ -205,7 +205,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
             <CardContent className="flex flex-col gap-3 text-sm">
               {driver ? (
                 <div className="flex flex-wrap items-center gap-3">
-                  <Link href={`/${locale}/drivers/${driver.id}`} className="font-medium hover:underline">
+                  <Link prefetch={false} href={`/${locale}/drivers/${driver.id}`} className="font-medium hover:underline">
                     {name(driver)}
                   </Link>
                   <span dir="ltr" className="text-muted-foreground">
@@ -226,7 +226,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                   <ul className="flex flex-col gap-1">
                     {onRoute.map((r) => (
                       <li key={r.id} className="flex gap-2">
-                        <Link href={`/${locale}/shipments/${r.id}`} dir="ltr" className="font-medium hover:underline">
+                        <Link prefetch={false} href={`/${locale}/shipments/${r.id}`} dir="ltr" className="font-medium hover:underline">
                           SH-{r.number}
                         </Link>
                         <span className="truncate">{locale === "ar" ? r.customerAr : r.customerEn}</span>
@@ -366,18 +366,18 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
           {/* 4. Links */}
           <Card>
             <CardContent className="flex flex-col gap-2 text-sm">
-              <Link href={`/${locale}/incidents/${incidentId}`} className="flex justify-between gap-2 hover:underline">
+              <Link prefetch={false} href={`/${locale}/incidents/${incidentId}`} className="flex justify-between gap-2 hover:underline">
                 <span className="text-muted-foreground">{tc.fromIncident}</span>
                 <span dir="ltr">INC-{incident.incident.number}</span>
               </Link>
               {workOrder && (
-                <Link href={`/${locale}/maintenance/${workOrder.id}`} className="flex justify-between gap-2 hover:underline">
+                <Link prefetch={false} href={`/${locale}/maintenance/${workOrder.id}`} className="flex justify-between gap-2 hover:underline">
                   <span className="text-muted-foreground">{tc.workOrder}</span>
                   <span dir="ltr">WO-{workOrder.number}</span>
                 </Link>
               )}
               {warning && driver && (
-                <Link href={`/${locale}/messages/${driver.id}`} className="flex justify-between gap-2 hover:underline">
+                <Link prefetch={false} href={`/${locale}/messages/${driver.id}`} className="flex justify-between gap-2 hover:underline">
                   <span className="text-muted-foreground">{tc.warningSent}</span>
                   <span>{formatDate(warning.createdAt, locale)}</span>
                 </Link>

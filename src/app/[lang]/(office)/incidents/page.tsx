@@ -46,7 +46,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
       <PageHeader title={ti.title} />
       <div className="mb-4 flex gap-1 border-b">
         {VIEWS.map((v) => (
-          <Link
+          <Link prefetch={false}
             key={v}
             href={`?view=${v}`}
             className={cn(
@@ -90,7 +90,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
                 return (
                   <tr key={i.id} className="hover:bg-muted/50 [&>td]:px-4 [&>td]:py-3">
                     <td>
-                      <Link href={`/${locale}/incidents/${i.id}`} className="font-medium hover:underline" dir="ltr">
+                      <Link prefetch={false} href={`/${locale}/incidents/${i.id}`} className="font-medium hover:underline" dir="ltr">
                         INC-{i.number}
                       </Link>
                       <div className="mt-1">
@@ -98,7 +98,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
                       </div>
                     </td>
                     <td>
-                      <Link href={`/${locale}/incidents/${i.id}`} className="hover:underline">
+                      <Link prefetch={false} href={`/${locale}/incidents/${i.id}`} className="hover:underline">
                         {t.alertType[i.primaryType]}
                       </Link>
                       {alertCount > 1 && (

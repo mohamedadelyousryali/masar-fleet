@@ -42,7 +42,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
             {wo.incident && (
               <>
                 {" · "}
-                <Link href={`/${locale}/incidents/${wo.incident.id}`} className="hover:underline" data-testid="opened-from">
+                <Link prefetch={false} href={`/${locale}/incidents/${wo.incident.id}`} className="hover:underline" data-testid="opened-from">
                   {fill(t.incidents.openedFrom, { n: `INC-${wo.incident.number}` })}
                 </Link>
               </>
@@ -50,7 +50,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
           </p>
           <h1 className="text-2xl font-semibold tracking-tight">{locale === "ar" ? wo.titleAr : wo.titleEn}</h1>
         </div>
-        <Link href={`/${locale}/vehicles/${wo.vehicle.id}`}>
+        <Link prefetch={false} href={`/${locale}/vehicles/${wo.vehicle.id}`}>
           <PlateNumber letters={wo.vehicle.plateLetters} number={wo.vehicle.plateNumber} />
         </Link>
         <StatusBadge tone={workOrderTone[wo.status]}>{t.woStatus[wo.status]}</StatusBadge>
@@ -82,7 +82,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
               {fill(tm.released, { n: formatNumber(wo.releasedTrips.total, locale) })}{" "}
               {wo.releasedTrips.waiting > 0 ? fill(tm.releasedWaiting, { n: formatNumber(wo.releasedTrips.waiting, locale) }) : tm.releasedDone}
             </p>
-            <Link href={`/${locale}/shipments?f=down`} className="ms-auto inline-flex items-center gap-1 font-medium underline-offset-4 hover:underline">
+            <Link prefetch={false} href={`/${locale}/shipments?f=down`} className="ms-auto inline-flex items-center gap-1 font-medium underline-offset-4 hover:underline">
               {tm.openDispatch}
               <ArrowLeft className="size-4 ltr:rotate-180" />
             </Link>

@@ -50,7 +50,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/[lang]/lo
           errors: ta.errors,
         }}
       />
-      <Link
+      <Link prefetch={false}
         href={`/${locale}/demo${keepNext}`}
         className="mt-6 flex items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm font-medium hover:bg-muted"
       >

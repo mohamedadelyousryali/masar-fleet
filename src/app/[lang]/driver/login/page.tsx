@@ -36,7 +36,7 @@ export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/d
       {/* Pick a language first; each name is written in its own script. */}
       <nav aria-label={t.language} className="flex flex-wrap gap-2">
         {driverLocales.map((l) => (
-          <Link
+          <Link prefetch={false}
             key={l}
             href={`/${l}/driver/login`}
             lang={l}

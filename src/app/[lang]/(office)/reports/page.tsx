@@ -86,7 +86,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/[lang]/r
             labels={{ download: rb.download, excel: rb.excel, excelHint: rb.excelHint, csv: rb.csv, pdf: rb.pdf, pdfHint: rb.pdfHint }}
           />
         )}
-        <Link href={builderHref()} className={buttonVariants({ size: "sm" })} data-testid="new-report">
+        <Link prefetch={false} href={builderHref()} className={buttonVariants({ size: "sm" })} data-testid="new-report">
           <Plus className="size-4" />
           {rb.newReport}
         </Link>
@@ -95,7 +95,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/[lang]/r
       <div className="mb-5 border-b border-border print:hidden">
         <nav className="-mb-px flex min-w-0 gap-1 overflow-x-auto" aria-label={tr.title}>
           {TABS.map((k) => (
-            <Link
+            <Link prefetch={false}
               key={k}
               href={tabHref(k)}
               aria-current={k === tab ? "page" : undefined}

@@ -73,7 +73,7 @@ export function IssueActions({
           {mr.addTo.replace("{n}", String(openWorkOrder.number))}
         </Button>
       ) : (
-        <Link href={`/${locale}/maintenance/new?vehicle=${vehicleId}&issue=${issueId}`} className={buttonVariants({ size: "sm" })} data-testid="issue-open">
+        <Link prefetch={false} href={`/${locale}/maintenance/new?vehicle=${vehicleId}&issue=${issueId}`} className={buttonVariants({ size: "sm" })} data-testid="issue-open">
           {mr.open}
         </Link>
       )}

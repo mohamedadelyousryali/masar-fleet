@@ -120,7 +120,7 @@ export function ShipmentRow({
       )}
     >
       <td>
-        <Link href={href} dir="ltr" className="font-medium hover:underline">
+        <Link prefetch={false} href={href} dir="ltr" className="font-medium hover:underline">
           {shipmentNo(row.number)}
         </Link>
       </td>
@@ -209,7 +209,7 @@ export function ShipmentRow({
             }}
           />
         ) : st.needsVehicle && editable ? (
-          <Link
+          <Link prefetch={false}
             href={href}
             title={ts.noRoute}
             className={cn(buttonVariants({ size: "sm", variant: "outline" }))}
@@ -231,7 +231,7 @@ export function ShipmentRow({
       </td>
       <td>{status}</td>
       <td className={ACTION_CELL}>
-        <Link
+        <Link prefetch={false}
           href={href}
           aria-label={shipmentNo(row.number)}
           className="inline-flex rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"

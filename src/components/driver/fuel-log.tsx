@@ -151,7 +151,7 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
       <div className="flex flex-col items-center gap-4 py-16 text-center">
         <CircleCheck className="size-16 text-success" />
         <p className="text-xl font-semibold">{tf.sent}</p>
-        <Link href={`/${lang}/driver`} className="text-primary underline">
+        <Link prefetch={false} href={`/${lang}/driver`} className="text-primary underline">
           {t.today}
         </Link>
       </div>

@@ -82,7 +82,7 @@ export function AssignPicker({
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link href={otherHref} />}>
+        <DropdownMenuItem render={<Link prefetch={false} href={otherHref} />}>
           {labels.other}
         </DropdownMenuItem>
       </DropdownMenuContent>

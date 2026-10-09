@@ -238,7 +238,7 @@ function Details(props: Props & { name: string | null }) {
           <p className="mt-3 text-sm text-muted-foreground">{closedText}</p>
         )}
         {row.check && (
-          <Link
+          <Link prefetch={false}
             href={`/${locale}/fuel/${row.check.incidentId}`}
             className="mt-3 inline-flex items-center gap-1 text-sm text-brand-text hover:underline"
           >
@@ -370,7 +370,7 @@ function Chat(props: Props & { name: string }) {
   return (
     <>
       <header className="flex items-center gap-2 border-b p-3">
-        <Link
+        <Link prefetch={false}
           href={hrefs.details}
           scroll={false}
           aria-label={tp.back}
@@ -382,7 +382,7 @@ function Chat(props: Props & { name: string }) {
           {fill(tp.chatTitle, { name })}
         </p>
         {row.driver && (
-          <Link
+          <Link prefetch={false}
             href={`/${locale}/messages/${row.driver.id}`}
             className="me-8 inline-flex shrink-0 items-center gap-1 text-xs text-brand-text hover:underline lg:me-0"
           >

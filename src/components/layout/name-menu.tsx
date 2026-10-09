@@ -122,7 +122,7 @@ export function NameMenu({
             </DropdownMenuRadioGroup>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
-        <DropdownMenuItem render={<Link href={`/${locale}/settings`} />}>
+        <DropdownMenuItem render={<Link prefetch={false} href={`/${locale}/settings`} />}>
           <Settings />
           {labels.settings}
         </DropdownMenuItem>

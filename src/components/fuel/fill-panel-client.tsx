@@ -141,7 +141,7 @@ export function FillActions({
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-2">
         {canContact ? (
-          <Link
+          <Link prefetch={false}
             href={chatHref}
             scroll={false}
             className={buttonVariants({ size: "sm" })}

@@ -45,8 +45,24 @@ async function connect(): Promise<Db> {
     const { default: postgres } = await import("postgres");
     const { drizzle } = await import("drizzle-orm/postgres-js");
     const { migrateHosted } = await import("./hosted-migrate");
+    const { attachDatabasePool } = await import("@vercel/functions");
     await migrateHosted(sessionPooler(url));
-    return drizzle(postgres(sessionPooler(url), POOL_OPTIONS), { schema });
+    // Vercel freezes an instance once its response is sent, and a frozen
+    // instance never runs the 5 s idle timer, so its connection kept one of
+    // the 15 slots until the instance was reclaimed. attachDatabasePool keeps
+    // the instance awake until the connection has closed. It doesn't know
+    // postgres-js, so we hand it a pg-style stand-in that fires "release" on
+    // every query; the wait covers the longest query plus the idle time.
+    const released = new Set<() => void>();
+    attachDatabasePool({
+      options: { idleTimeoutMillis: POOL_OPTIONS.connection.statement_timeout + POOL_OPTIONS.idle_timeout * 1000 },
+      on: (_event: "release", listener: () => void) => void released.add(listener),
+    });
+    const sql = postgres(sessionPooler(url), {
+      ...POOL_OPTIONS,
+      debug: () => released.forEach((release) => release()),
+    });
+    return drizzle(sql, { schema });
   }
   // Next's dev server also imports page modules in helper processes
   // (jest-worker children that look for generateStaticParams). PGlite is

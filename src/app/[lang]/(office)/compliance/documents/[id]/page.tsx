@@ -50,7 +50,7 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
       <PageHeader title={docName} parent={{ label: tc.title, href: `/${locale}/compliance` }} ownHeading />
       <header className="mb-6 flex flex-wrap items-center gap-4">
         {doc.vehicle && (
-          <Link href={`/${locale}/vehicles/${doc.vehicle.id}`}>
+          <Link prefetch={false} href={`/${locale}/vehicles/${doc.vehicle.id}`}>
             <PlateNumber letters={doc.vehicle.plateLetters} number={doc.vehicle.plateNumber} className="text-sm" />
           </Link>
         )}
@@ -156,13 +156,13 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
                     <li key={r.kind === "wasl_not_transmitting" ? "wasl" : r.docId} className="flex items-center justify-between gap-3 py-2">
                       <span>{describeBlockReason(r, { reasons: tc.reasons, documentType: t.documentType }, locale)}</span>
                       {r.kind === "wasl_not_transmitting" ? (
-                        <Link href={`/${locale}/compliance`} className="text-xs font-medium underline-offset-4 hover:underline">
+                        <Link prefetch={false} href={`/${locale}/compliance`} className="text-xs font-medium underline-offset-4 hover:underline">
                           {cd.canWork.wasl}
                         </Link>
                       ) : (
                         r.docId !== doc.id &&
                         canSeeDocument(gate.user.role, r.docType) && (
-                          <Link href={`/${locale}/compliance/documents/${r.docId}`} className="text-xs font-medium underline-offset-4 hover:underline">
+                          <Link prefetch={false} href={`/${locale}/compliance/documents/${r.docId}`} className="text-xs font-medium underline-offset-4 hover:underline">
                             {cd.canWork.fix}
                           </Link>
                         )
