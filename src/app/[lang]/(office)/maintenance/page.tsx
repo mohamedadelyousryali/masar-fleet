@@ -4,7 +4,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { PanelHost, PanelTrigger } from "@/components/ui/side-panel";
 import { PageHeader } from "@/components/fleet/page-header";
-import { PlateNumber } from "@/components/fleet/plate-number";
+import { plateText } from "@/components/fleet/plate-number";
 import { StatusBadge, severityTone, workOrderTone } from "@/components/fleet/status-badge";
 import { ReportPanel, TypeBadge, WorkOrderPanel, reportTitle, type Report, type WoType } from "@/components/maintenance/board-panel";
 import { MaintenanceTabs } from "@/components/maintenance/maintenance-tabs";
@@ -179,14 +179,12 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                   data-testid="report-card"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <PlateNumber letters={i.vehicle.plateLetters} number={i.vehicle.plateNumber} />
+                    <CardPlate letters={i.vehicle.plateLetters} number={i.vehicle.plateNumber} locale={locale} />
                     {/* Only urgency worth flagging on a card; the rest are routine. */}
                     {(i.severity === "critical" || i.severity === "high") && <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>}
                   </div>
-                  <p className="mt-2 line-clamp-2 font-medium">{reportTitle(i, t, locale)}</p>
-                  {i.source !== "inspection" && (
-                    <p className={cn("text-xs", i.canContinue ? "text-muted-foreground" : "text-destructive")}>{i.canContinue ? tm.canContinue : tm.cannotContinue}</p>
-                  )}
+                  <p className="mt-1 line-clamp-2 font-medium">{shortTitle(reportTitle(i, t, locale))}</p>
+                  {i.source !== "inspection" && !i.canContinue && <p className="text-xs text-destructive">{tm.cannotContinue}</p>}
                   <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
                     {i.source === "inspection" ? <CalendarClock className="size-3.5" /> : i.source === "alert" ? <Bell className="size-3.5" /> : <User className="size-3.5" />}
                     <span className="min-w-0 truncate">{source(i)}</span>
@@ -232,6 +230,13 @@ function since(w: Wo) {
   return w.createdAt;
 }
 
+// The card already says it's planned (icon / type badge): drop the prefix.
+const shortTitle = (title: string) => title.replace(/^(Scheduled service|صيانة دورية):\s*/, "");
+
+function CardPlate({ letters, number, locale }: { letters: string; number: string; locale: Locale }) {
+  return <span className="text-[13px] font-semibold tabular-nums">{plateText(letters, number, locale)}</span>;
+}
+
 const card = (active: boolean) =>
   cn(
     "block rounded-lg border bg-card p-3 text-sm shadow-xs transition-colors hover:border-border-strong",
@@ -273,19 +278,19 @@ function WoCard({
   const title = locale === "ar" ? w.titleAr : w.titleEn;
   return (
     <PanelTrigger href={href} active={active} label={`WO-${w.number} · ${title}`} className={card(active)} data-testid="wo-card">
-      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span dir="ltr" className="tabular-nums">
+      <div className="flex items-center justify-between gap-2">
+        <CardPlate letters={w.vehicle.plateLetters} number={w.vehicle.plateNumber} locale={locale} />
+        <span className="flex items-center gap-1">
+          {w.status === "waiting_parts" && <StatusBadge tone="warn">{mt.board.waitingParts}</StatusBadge>}
+          <TypeBadge type={type} mt={mt} />
+        </span>
+      </div>
+      <p className="mt-1 line-clamp-2 font-medium">{shortTitle(title)}</p>
+      <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+        <span dir="ltr" className="shrink-0 tabular-nums">
           WO-{w.number}
         </span>
-        <TypeBadge type={type} mt={mt} />
-      </div>
-      <p className="mt-1.5 line-clamp-2 font-medium">{title}</p>
-      <div className="mt-2 flex items-center gap-2">
-        <PlateNumber letters={w.vehicle.plateLetters} number={w.vehicle.plateNumber} />
-        {w.status === "waiting_parts" && <StatusBadge tone="warn">{mt.board.waitingParts}</StatusBadge>}
-      </div>
-      <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-        {w.workshop && <span className="min-w-0 truncate">{locale === "ar" ? w.workshop.nameAr : w.workshop.nameEn}</span>}
+        {w.workshop && <span className="min-w-0 truncate">· {locale === "ar" ? w.workshop.nameAr : w.workshop.nameEn}</span>}
         {w.costSar !== null && (
           <span className="shrink-0 tabular-nums">
             · {formatNumber(w.costSar, locale)} {sar}
