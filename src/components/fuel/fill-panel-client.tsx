@@ -30,8 +30,8 @@ import {
 } from "@/server/fuel-panel-actions";
 
 // The panel slides in beside the table and back out on close. The table
-// does not reflow while it moves: its column keeps its wide width and the
-// panel just covers its far edge, so the visible data is cut, not squeezed.
+// keeps the row's full width (see the fuel page), so the panel only covers
+// its far edge; the cards above ease narrower with the column.
 const PANEL = 436; // 420 + the 16px gap
 const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
 const CloseCtx = createContext<(href: string) => void>(() => {});
@@ -41,39 +41,12 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
   // False while hydrating a page that loaded with the panel already open.
-  const client = useSyncExternalStore(
-    noop,
-    () => true,
-    () => false,
-  );
+  const client = useSyncExternalStore(noop, () => true, () => false);
   const animate = useRef(client);
 
   const motion = () =>
-    matchMedia(
-      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-    ).matches;
-
-  // Pin the table column's children to `width` so they clip, not reflow.
-  const pin = (width: number) => {
-    const col = ref.current?.previousElementSibling as HTMLElement | null;
-    if (!col) return () => {};
-    col.style.overflow = "hidden";
-    const kids = [...col.children] as HTMLElement[];
-    kids.forEach((k) => {
-      k.style.width = `${width}px`;
-      k.style.flexShrink = "0";
-    });
-    return () => {
-      col.style.overflow = "";
-      kids.forEach((k) => {
-        k.style.width = "";
-        k.style.flexShrink = "";
-      });
-    };
-  };
-
-  // The table column's width with the panel closed: the whole row.
-  const full = () => ref.current?.parentElement?.clientWidth ?? 0;
+    matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)")
+      .matches;
 
   const run = (from: number, to: number, ms: number) => {
     const el = ref.current!;
@@ -93,15 +66,12 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
 
   useLayoutEffect(() => {
     if (!animate.current || !motion()) return;
-    const unpin = pin(full());
-    run(0, PANEL, 520).then(unpin, unpin);
-    return unpin;
+    run(0, PANEL, 520);
   }, []);
 
   const close = (href: string) => {
     const go = () => router.push(href, { scroll: false });
     if (!motion()) return go();
-    pin(full());
     run(PANEL, 0, 420).then(go, go);
   };
 

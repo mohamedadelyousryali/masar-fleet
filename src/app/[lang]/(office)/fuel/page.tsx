@@ -152,7 +152,9 @@ export default async function FuelPage({
       </PageHeader>
       {!gate.canAct && <ViewOnlyNote />}
 
-      <div className="flex min-h-0 flex-1">
+      {/* A size container: the table stays as wide as the whole row, so an
+          open panel covers its far edge (it scrolls) instead of squeezing it. */}
+      <div className="@container flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
             <StatCard
@@ -222,7 +224,7 @@ export default async function FuelPage({
                 },
               ]}
             >
-              <table className="w-full text-sm">
+              <table className="w-full min-w-[calc(100cqw-2px)] text-sm">
                 <thead className="bg-muted text-muted-foreground">
                   <tr className={th}>
                     <th>{tf.cols.date}</th>
@@ -243,7 +245,8 @@ export default async function FuelPage({
                         <td className="tabular-nums">{when(r.at)}</td>
                         <td>
                           <Link
-                            href={`/${locale}/vehicles/${r.vehicle.id}`} prefetch={false}
+                            href={`/${locale}/vehicles/${r.vehicle.id}`}
+                            prefetch={false}
                             dir="ltr"
                             className="tabular-nums hover:underline"
                           >
@@ -347,19 +350,30 @@ function StatCard({
   return (
     <Card size="sm">
       <CardContent>
-        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          {label}
+        {/* One line each, so the cards keep their height as the panel
+            narrows them. */}
+        <p className="flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
+          <span className="truncate" title={label}>
+            {label}
+          </span>
           <InfoTip text={info.text} label={info.label} />
         </p>
         <p
           className={cn(
-            "mt-1 text-2xl font-semibold tabular-nums",
+            "mt-1 truncate text-2xl font-semibold tabular-nums",
             warn && "text-warning-text",
           )}
         >
           {typeof value === "string" ? <Figure value={value} /> : value}
         </p>
-        {sub && <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>}
+        {sub && (
+          <p
+            className="mt-0.5 truncate text-xs text-muted-foreground"
+            title={sub}
+          >
+            {sub}
+          </p>
+        )}
       </CardContent>
     </Card>
   );
