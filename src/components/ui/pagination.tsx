@@ -79,7 +79,7 @@ export function Pagination({
               aria-label={labels.prev}
               disabled={page <= 1 || disabled}
               onClick={() => onPage(page - 1)}
-              className="text-muted-foreground"
+              className="text-muted-foreground hover:text-foreground"
             >
               <ChevronLeft className="size-4 rtl:rotate-180" />
             </Button>
@@ -98,10 +98,10 @@ export function Pagination({
                     disabled={disabled}
                     onClick={() => p !== page && onPage(p)}
                     className={cn(
-                      "h-8 min-w-8 rounded-lg border px-1.5 tabular-nums transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50",
+                      "h-8 min-w-8 rounded-lg px-1.5 tabular-nums transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/35 disabled:pointer-events-none disabled:opacity-50",
                       p === page
-                        ? "border-foreground/10 bg-card font-semibold text-foreground shadow-xs dark:bg-transparent dark:shadow-none"
-                        : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
+                        ? "bg-primary font-semibold text-primary-foreground"
+                        : "text-muted-foreground hover:bg-accent hover:text-foreground active:bg-accent",
                     )}
                   >
                     {n(p)}
@@ -115,7 +115,7 @@ export function Pagination({
               aria-label={labels.next}
               disabled={page >= pages || disabled}
               onClick={() => onPage(page + 1)}
-              className="text-muted-foreground"
+              className="text-muted-foreground hover:text-foreground"
             >
               <ChevronRight className="size-4 rtl:rotate-180" />
             </Button>

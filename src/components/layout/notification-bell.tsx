@@ -68,7 +68,7 @@ export function NotificationBell({
                   {labels.markAll}
                 </Button>
               )}
-              <button onClick={() => setOpen(false)} className="rounded p-0.5 hover:bg-muted" aria-label="close">
+              <button onClick={() => setOpen(false)} className="rounded-md p-0.5 outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/35" aria-label="close">
                 <X className="size-4" />
               </button>
             </div>
