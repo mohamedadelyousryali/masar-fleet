@@ -767,7 +767,6 @@
       "perVehicle": "Average per vehicle",
       "vehicles": "Across {n} vehicles",
       "highUse": "Vehicles burning too much",
-      "highUseHint": "Worth a maintenance check",
       "sar": "{n} SAR",
       "how": "How it's worked out",
       "info": {
