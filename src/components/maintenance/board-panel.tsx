@@ -9,6 +9,7 @@ import { StatusBadge, severityTone, workOrderTone } from "@/components/fleet/sta
 import { IssueActions } from "@/components/maintenance/issue-actions";
 import { WorkOrderControls } from "@/components/maintenance/work-order-controls";
 import { historyText } from "@/components/maintenance/history-text";
+import { WoInsurance, WoPhase2Rows, WoPlanning } from "@/components/maintenance/wo-phase2";
 import type { getWorkOrder, listMaintenance } from "@/db/queries/ops";
 import { downtimeHours } from "@/domain/maintenance/work-order";
 import type { Locale } from "@/i18n/config";
@@ -56,11 +57,12 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-export function WorkOrderPanel({ wo, type, closeHref, canAct, t, mt, locale, now }: Base & { wo: WorkOrder; type: WoType }) {
+export function WorkOrderPanel({ wo, type, closeHref, canAct, canApprove, limit, t, mt, locale, now }: Base & { wo: WorkOrder; type: WoType; canApprove: boolean; limit: number }) {
   const tm = t.maintenance;
   const name = (x: { nameAr: string; nameEn: string }) => (locale === "ar" ? x.nameAr : x.nameEn);
   const offRoad = ["in_progress", "waiting_parts", "completed"].includes(wo.status);
   const finished = wo.status === "closed" || wo.status === "cancelled";
+  const p2 = { wo, canAct, canApprove, limit, mt, locale, now };
   return (
     <Shell label={`WO-${wo.number}`} closeHref={closeHref} mt={mt}>
       <header className={cn(section, "pe-12")}>
@@ -103,6 +105,8 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, t, mt, locale, now
         </div>
       )}
 
+      <WoPlanningSection {...p2} />
+
       {canAct && !finished && (
         <div className={section} data-testid="panel-controls">
           <WorkOrderControls
@@ -110,6 +114,7 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, t, mt, locale, now
             status={wo.status}
             workshopId={wo.workshopId}
             costSar={wo.costSar}
+            quote={{ parts: wo.quotePartsSar, labor: wo.quoteLaborSar }}
             mt={mt}
             workshops={wo.workshops
               .filter((w) => w.branchId === wo.vehicle.branchId)
@@ -142,7 +147,15 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, t, mt, locale, now
             {formatNumber(wo.costSar, locale)} {t.fuel.sar}
           </Row>
         )}
+        <WoPhase2Rows {...p2} Row={Row} />
       </dl>
+
+      {wo.incidentId && (canAct || wo.najmReportNo || wo.insurer || wo.claimNo) && (
+        <section className={section}>
+          <h3 className="mb-2 text-sm font-medium">{mt.phase2.insurance}</h3>
+          <WoInsurance {...p2} />
+        </section>
+      )}
 
       {wo.issues.length > 0 && (
         <section className={section}>
@@ -186,6 +199,11 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, t, mt, locale, now
       </div>
     </Shell>
   );
+}
+
+function WoPlanningSection(p: React.ComponentProps<typeof WoPlanning>) {
+  const body = WoPlanning(p);
+  return body && <div className={section}>{body}</div>;
 }
 
 export function ReportPanel({ report: i, source, closeHref, canAct, t, mt, locale, now }: Base & { report: Report; source: string | null }) {

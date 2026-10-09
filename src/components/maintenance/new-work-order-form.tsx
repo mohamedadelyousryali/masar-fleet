@@ -28,6 +28,9 @@ export type FormVehicle = {
 type Kind = "fault" | "preventive";
 
 // One look for every pick on the form: a chip that reads as chosen.
+const MAX_FILES = 5;
+const MAX_FILE_MB = 10;
+
 const chip = (on: boolean) =>
   cn(
     "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/35",
@@ -266,12 +269,14 @@ export function NewWorkOrderForm({
           accept="image/*,application/pdf,audio/*"
           className="hidden"
           onChange={(e) => {
-            setFiles([...files, ...Array.from(e.target.files ?? [])]);
+            // Kept small until real storage lands (docs/ux/maintenance.md).
+            const picked = Array.from(e.target.files ?? []).filter((f) => f.size <= MAX_FILE_MB * 1024 * 1024);
+            setFiles([...files, ...picked].slice(0, MAX_FILES));
             e.target.value = "";
           }}
         />
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
+          <Button type="button" variant="outline" size="sm" disabled={files.length >= MAX_FILES} onClick={() => fileRef.current?.click()}>
             <Paperclip className="size-4" />
             {mt.addFiles}
           </Button>
@@ -286,6 +291,7 @@ export function NewWorkOrderForm({
             </span>
           ))}
         </div>
+        <p className="mt-1 text-xs text-muted-foreground">{mt.filesHint}</p>
       </Field>
 
       <Field label={needsNote ? mt.noteRequired : mt.note}>

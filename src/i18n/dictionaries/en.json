@@ -1595,7 +1595,8 @@
           "label": "Service due soon: time",
           "hint": "…or when fewer days than this are left",
           "unit": "days"
-        }
+        },
+        "approvalSar": {"label": "Finance approval", "hint": "A workshop quote at or above this waits for Finance before the repair goes on", "unit": "SAR"}
       },
       "default": "Default {n}",
       "range": "Allowed {min}–{max}",

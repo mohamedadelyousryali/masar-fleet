@@ -12,6 +12,7 @@ export type Thresholds = {
   fuelDistanceM: number; // card used this far from where the tracker put the vehicle → fuel alert
   serviceSoonKm: number; // a service is "due soon" inside this many km…
   serviceSoonDays: number; // …or this many days
+  approvalSar: number; // a workshop quote at or above this waits for Finance
 };
 
 export const DEFAULT_THRESHOLDS: Thresholds = {
@@ -19,6 +20,7 @@ export const DEFAULT_THRESHOLDS: Thresholds = {
   fuelDistanceM: LOCATION_TOLERANCE_M,
   serviceSoonKm: 1000,
   serviceSoonDays: 14,
+  approvalSar: 5000,
 };
 
 // Sensible bounds, so a typo can't switch a rule off or make it fire on everything.
@@ -27,6 +29,7 @@ export const THRESHOLD_LIMITS: Record<keyof Thresholds, { min: number; max: numb
   fuelDistanceM: { min: 200, max: 5000, step: 50 },
   serviceSoonKm: { min: 100, max: 5000, step: 100 },
   serviceSoonDays: { min: 1, max: 60, step: 1 },
+  approvalSar: { min: 500, max: 100000, step: 500 },
 };
 
 export const THRESHOLD_KEYS = Object.keys(DEFAULT_THRESHOLDS) as (keyof Thresholds)[];
