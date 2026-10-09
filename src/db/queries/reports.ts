@@ -1,8 +1,9 @@
 import "server-only";
-import { and, gte, inArray, lt } from "drizzle-orm";
+import { and, gte, inArray, isNotNull, lt } from "drizzle-orm";
 import { db } from "../client";
 import * as s from "../schema";
 import { buildFleetReport } from "@/domain/reports/fleet-report";
+import { CRITICAL_VEHICLE_DOCS } from "@/domain/compliance/expiry";
 
 const DAY = 86_400_000;
 
@@ -10,7 +11,7 @@ const DAY = 86_400_000;
 // builder (domain/reports/fleet-report.ts), where every formula lives.
 export async function getFleetReport(opts: { from: Date; to: Date; branchId?: string | null }, now = new Date()) {
   const { from, to } = opts;
-  const [branches, allVehicles, fuel, workOrders, incidents, trips] = await Promise.all([
+  const [branches, allVehicles, fuel, workOrders, incidents, trips, docs] = await Promise.all([
     db.select().from(s.branches),
     db.select().from(s.vehicles).orderBy(s.vehicles.id),
     // A little before the period, so the first fill-up's distance can be measured.
@@ -61,10 +62,30 @@ export async function getFleetReport(opts: { from: Date; to: Date; branchId?: st
           inArray(s.trips.status, ["delivered", "failed", "in_progress"])
         )
       ),
+    db
+      .select({ vehicleId: s.documents.vehicleId, expiresAt: s.documents.expiresAt })
+      .from(s.documents)
+      .where(and(isNotNull(s.documents.vehicleId), inArray(s.documents.type, CRITICAL_VEHICLE_DOCS), lt(s.documents.expiresAt, now))),
   ]);
 
+  // A blocked vehicle has been down since its oldest expired critical document.
+  const expiredSince = new Map<string, Date>();
+  for (const d of docs) {
+    const prev = expiredSince.get(d.vehicleId!);
+    if (!prev || d.expiresAt < prev) expiredSince.set(d.vehicleId!, d.expiresAt);
+  }
+
   const vehicles = opts.branchId ? allVehicles.filter((v) => v.branchId === opts.branchId) : allVehicles;
-  const report = buildFleetReport({ from, to, now, vehicles, fuel, workOrders, incidents, trips });
+  const report = buildFleetReport({
+    from,
+    to,
+    now,
+    vehicles: vehicles.map((v) => ({ ...v, blockedSince: expiredSince.get(v.id) ?? null })),
+    fuel,
+    workOrders,
+    incidents,
+    trips,
+  });
   return { report, vehicles, branches };
 }
 
