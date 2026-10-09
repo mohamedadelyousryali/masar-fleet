@@ -108,8 +108,8 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                       </Link>
                     </td>
                     <td>
-                      <Link href={`/${locale}/vehicles/${w.vehicle.id}`} prefetch={false} dir="ltr" className="tabular-nums hover:underline">
-                        {w.vehicle.plateNumber} {w.vehicle.plateLetters}
+                      <Link href={`/${locale}/vehicles/${w.vehicle.id}`} prefetch={false} className="tabular-nums hover:underline">
+                        {plateText(w.vehicle.plateLetters, w.vehicle.plateNumber, locale)}
                       </Link>
                     </td>
                     <td className="max-w-64 truncate">{locale === "ar" ? w.titleAr : w.titleEn}</td>
