@@ -50,27 +50,31 @@ export function FillPanel(props: Props) {
       : row.driver.nameEn
     : null;
   return (
-    <aside
-      aria-label={tp.reason}
-      className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-background lg:static lg:z-auto lg:ms-4 lg:w-[420px] lg:shrink-0 lg:rounded-xl lg:border"
-    >
-      {props.view === "chat" && name ? (
-        <Chat {...props} name={name} />
-      ) : (
-        <Details {...props} name={name} />
-      )}
-      <Link
-        href={hrefs.close}
-        scroll={false}
-        aria-label={tp.close}
-        className={cn(
-          buttonVariants({ size: "icon-sm", variant: "ghost" }),
-          "absolute end-3 top-3 lg:hidden",
-        )}
+    // The wrapper grows from 0 to the panel's width so the table eases aside;
+    // the panel itself fades and slides in from its edge.
+    <div className="contents lg:block lg:shrink-0 lg:overflow-hidden lg:ps-4 lg:motion-safe:animate-[panel-open_320ms_cubic-bezier(0.22,1,0.36,1)]">
+      <aside
+        aria-label={tp.reason}
+        className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-background motion-safe:animate-[panel-in_320ms_cubic-bezier(0.22,1,0.36,1)] lg:static lg:z-auto lg:h-full lg:w-[420px] lg:rounded-xl lg:border"
       >
-        <X className="size-4" />
-      </Link>
-    </aside>
+        {props.view === "chat" && name ? (
+          <Chat {...props} name={name} />
+        ) : (
+          <Details {...props} name={name} />
+        )}
+        <Link
+          href={hrefs.close}
+          scroll={false}
+          aria-label={tp.close}
+          className={cn(
+            buttonVariants({ size: "icon-sm", variant: "ghost" }),
+            "absolute end-3 top-3 lg:hidden",
+          )}
+        >
+          <X className="size-4" />
+        </Link>
+      </aside>
+    </div>
   );
 }
 

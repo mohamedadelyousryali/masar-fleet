@@ -35,6 +35,7 @@ import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { canAct } from "@/lib/auth/permissions";
 import { branchOptions } from "@/db/queries/branches";
+import { Figure } from "@/components/ui/figure";
 
 // Shipments (docs/ux/shipments.md): Dispatch and Trips in one table. Every
 // shipment today has a vehicle and driver; what falls out of the morning
@@ -264,7 +265,7 @@ export default async function ShipmentsPage({
                   tile.danger && "text-danger",
                 )}
               >
-                {tile.value}
+                {typeof tile.value === "string" ? <Figure value={tile.value} /> : tile.value}
               </span>
               <span className="mt-1 block text-sm text-muted-foreground">
                 {ts.tiles[tile.key]}

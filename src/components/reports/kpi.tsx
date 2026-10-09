@@ -5,6 +5,7 @@ import { fill } from "@/i18n/fill";
 import { formatPct } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
+import { Figure } from "@/components/ui/figure";
 
 export type KpiLabels = { change: string; changeHint: string; better: string; worse: string };
 
@@ -40,7 +41,7 @@ export function Kpi({
         {/* The number, and beside it only how much it moved (colored: green
             when it moved the right way). What it's compared with is in the title. */}
         <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
-          <p className="text-2xl font-semibold tabular-nums">{value}</p>
+          <p className="text-2xl font-semibold tabular-nums"><Figure value={value} /></p>
           {labels && change != null && Math.abs(change) >= 0.05 && (
             <p
               className={cn("inline-flex items-center gap-1 text-xs font-medium tabular-nums", good ? "text-success" : "text-danger")}

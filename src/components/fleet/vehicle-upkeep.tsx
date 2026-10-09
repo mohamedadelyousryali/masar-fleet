@@ -8,6 +8,7 @@ import { fill } from "@/i18n/dictionary";
 import type { MonitoringDictionary } from "@/i18n/monitoring-dictionary";
 import type { Locale } from "@/i18n/config";
 import { formatDate, formatNumber, formatTime } from "@/lib/format";
+import { Figure } from "@/components/ui/figure";
 
 // The vehicle profile's Fuel, Maintenance and Costs tabs
 // (docs/ux/monitoring.md). Read only: each row links to where the work is done.
@@ -29,7 +30,7 @@ function Stat({ label, value, hint, testid }: { label: string; value: string; hi
       <CardContent>
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className="mt-1 text-2xl font-semibold tabular-nums" data-testid={testid}>
-          {value}
+          {typeof value === "string" ? <Figure value={value} /> : value}
         </p>
         {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
       </CardContent>
