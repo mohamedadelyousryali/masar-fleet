@@ -4,6 +4,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
 import { PageHeader } from "@/components/fleet/page-header";
+import { PlateNumber, plateText } from "@/components/fleet/plate-number";
 import { StatusBadge } from "@/components/fleet/status-badge";
 import { DataTable } from "@/components/ui/data-table";
 import { describeFlag } from "@/components/incidents/describe";
@@ -50,7 +51,7 @@ export default async function FuelPage({
   const name = (x: { nameAr: string; nameEn: string }) =>
     locale === "ar" ? x.nameAr : x.nameEn;
   const plate = (v: { plateNumber: string; plateLetters: string }) =>
-    `${v.plateNumber} ${v.plateLetters}`;
+    plateText(v.plateLetters, v.plateNumber, locale);
   const when = (d: Date) => (
     <>
       {formatDate(d, locale)}{" "}
@@ -244,10 +245,13 @@ export default async function FuelPage({
                           <Link
                             href={`/${locale}/vehicles/${r.vehicle.id}`}
                             prefetch={false}
-                            dir="ltr"
-                            className="tabular-nums hover:underline"
+                            className="inline-flex"
                           >
-                            {plate(r.vehicle)}
+                            <PlateNumber
+                              letters={r.vehicle.plateLetters}
+                              number={r.vehicle.plateNumber}
+                              row={locale}
+                            />
                           </Link>
                         </td>
                         <td className="max-w-40 truncate">
