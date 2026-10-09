@@ -4,7 +4,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { PanelHost, PanelTrigger } from "@/components/ui/side-panel";
 import { PageHeader } from "@/components/fleet/page-header";
-import { plateText } from "@/components/fleet/plate-number";
+import { PlateNumber, plateText } from "@/components/fleet/plate-number";
 import { StatusBadge, severityTone, workOrderTone } from "@/components/fleet/status-badge";
 import { ReportPanel, TypeBadge, WorkOrderPanel, reportTitle, type Report, type WoType } from "@/components/maintenance/board-panel";
 import { MaintenanceTabs } from "@/components/maintenance/maintenance-tabs";
@@ -108,8 +108,8 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                       </Link>
                     </td>
                     <td>
-                      <Link href={`/${locale}/vehicles/${w.vehicle.id}`} prefetch={false} className="tabular-nums hover:underline">
-                        {plateText(w.vehicle.plateLetters, w.vehicle.plateNumber, locale)}
+                      <Link href={`/${locale}/vehicles/${w.vehicle.id}`} prefetch={false} className="inline-flex">
+                        <PlateNumber letters={w.vehicle.plateLetters} number={w.vehicle.plateNumber} row={locale} />
                       </Link>
                     </td>
                     <td className="max-w-64 truncate">{locale === "ar" ? w.titleAr : w.titleEn}</td>
