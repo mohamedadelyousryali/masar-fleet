@@ -9,7 +9,7 @@ import { DataTable } from "@/components/ui/data-table";
 import { describeFlag } from "@/components/incidents/describe";
 import { fuelFillExtras, listFuel, type FuelRow } from "@/db/queries/ops";
 import { FillPanel } from "@/components/fuel/fill-panel";
-import { FillRow } from "@/components/fuel/fill-panel-client";
+import { FillRow, PanelHost } from "@/components/fuel/fill-panel-client";
 import {
   matches,
   pageSize,
@@ -152,9 +152,7 @@ export default async function FuelPage({
       </PageHeader>
       {!gate.canAct && <ViewOnlyNote />}
 
-      {/* A size container: the table stays as wide as the whole row, so an
-          open panel covers its far edge (it scrolls) instead of squeezing it. */}
-      <div className="@container flex min-h-0 flex-1">
+      <PanelHost hasPanel={Boolean(open && extras)}>
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
             <StatCard
@@ -329,7 +327,7 @@ export default async function FuelPage({
             locale={locale}
           />
         )}
-      </div>
+      </PanelHost>
     </div>
   );
 }
