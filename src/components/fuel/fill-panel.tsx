@@ -17,7 +17,13 @@ import type { Locale } from "@/i18n/config";
 import { fill, type Dictionary } from "@/i18n/dictionary";
 import { formatDate, formatNumber, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { ExportButton, FillActions, FillComposer } from "./fill-panel-client";
+import {
+  ExportButton,
+  FillActions,
+  FillComposer,
+  PanelClose,
+  PanelShell,
+} from "./fill-panel-client";
 
 type Extras = Awaited<ReturnType<typeof fuelFillExtras>>;
 type Props = {
@@ -50,19 +56,17 @@ export function FillPanel(props: Props) {
       : row.driver.nameEn
     : null;
   return (
-    // The wrapper grows from 0 to the panel's width so the table eases aside;
-    // the panel itself fades and slides in from its edge.
-    <div className="contents lg:block lg:shrink-0 lg:overflow-hidden lg:ps-4 lg:motion-safe:animate-[panel-open_320ms_cubic-bezier(0.22,1,0.36,1)]">
+    <PanelShell>
       <aside
         aria-label={tp.reason}
-        className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-background motion-safe:animate-[panel-in_320ms_cubic-bezier(0.22,1,0.36,1)] lg:static lg:z-auto lg:h-full lg:w-[420px] lg:rounded-xl lg:border"
+        className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-background lg:static lg:z-auto lg:ms-4 lg:h-full lg:w-[420px] lg:rounded-xl lg:border"
       >
         {props.view === "chat" && name ? (
           <Chat {...props} name={name} />
         ) : (
           <Details {...props} name={name} />
         )}
-        <Link
+        <PanelClose
           href={hrefs.close}
           scroll={false}
           aria-label={tp.close}
@@ -72,9 +76,9 @@ export function FillPanel(props: Props) {
           )}
         >
           <X className="size-4" />
-        </Link>
+        </PanelClose>
       </aside>
-    </div>
+    </PanelShell>
   );
 }
 
@@ -105,7 +109,7 @@ function Header({
           {locale === "ar" ? row.stationNameAr : row.stationNameEn}
         </p>
       </div>
-      <Link
+      <PanelClose
         href={hrefs.close}
         scroll={false}
         aria-label={tp.close}
@@ -115,7 +119,7 @@ function Header({
         )}
       >
         <X className="size-4" />
-      </Link>
+      </PanelClose>
     </header>
   );
 }
