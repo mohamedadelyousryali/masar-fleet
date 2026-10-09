@@ -123,8 +123,3 @@ export function odometerAt(
   return Math.max(0, Math.round(first.odometerKm - perDay * daysBefore));
 }
 
-// Stable id for the "service overdue" issue, so the engine raises it once
-// per service cycle (running twice is harmless).
-export const overdueIssueId = (vehicleId: string, key: ServiceKey, lastDoneAt: Date | null) =>
-  `iss-pm-${vehicleId}-${key}-${lastDoneAt ? lastDoneAt.getTime().toString(36) : "never"}`;
-export const overdueIssuePrefix = (vehicleId: string, key: ServiceKey) => `iss-pm-${vehicleId}-${key}-`;

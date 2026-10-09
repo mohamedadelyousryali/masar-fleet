@@ -34,6 +34,7 @@ const en = {
     details: "Details",
     released: "Trips released",
     historySearch: "Search plate, WO or title",
+    scheduleSearch: "Search plate",
     cols: { wo: "WO", vehicle: "Vehicle", title: "Title", type: "Type", workshop: "Workshop", closed: "Closed", downtime: "Downtime", cost: "Cost", status: "Status" },
   },
   reports: {
@@ -135,6 +136,7 @@ const ar: MaintenanceDictionary = {
     details: "التفاصيل",
     released: "رحلات محوّلة",
     historySearch: "ابحث باللوحة أو رقم الأمر أو العنوان",
+    scheduleSearch: "ابحث باللوحة",
     cols: { wo: "الأمر", vehicle: "المركبة", title: "العنوان", type: "النوع", workshop: "الورشة", closed: "أُغلق", downtime: "التوقف", cost: "التكلفة", status: "الحالة" },
   },
   reports: {
