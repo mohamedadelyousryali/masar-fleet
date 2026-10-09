@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { ArrowLeft, ExternalLink, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge } from "@/components/fleet/status-badge";
 import { describeFlag } from "@/components/incidents/describe";
 import type { FuelRow, fuelFillExtras } from "@/db/queries/ops";
@@ -95,9 +96,7 @@ function Header({
     <header className="flex items-start justify-between gap-3 border-b p-4">
       <div className="min-w-0">
         <p className="font-semibold">
-          <span dir="ltr" className="tabular-nums">
-            {row.vehicle.plateNumber} {row.vehicle.plateLetters}
-          </span>
+          <PlateNumber row={locale} letters={row.vehicle.plateLetters} number={row.vehicle.plateNumber} className="align-middle" />
           {name && <span className="text-muted-foreground"> · {name}</span>}
         </p>
         <p className="mt-1 text-sm text-muted-foreground tabular-nums">
@@ -396,9 +395,7 @@ function Chat(props: Props & { name: string }) {
       {/* The fill this conversation is about, pinned on top. */}
       <div className="m-3 rounded-lg border bg-muted/40 p-3 text-sm">
         <p className="tabular-nums">
-          <span dir="ltr">
-            {row.vehicle.plateNumber} {row.vehicle.plateLetters}
-          </span>{" "}
+          <PlateNumber row={locale} letters={row.vehicle.plateLetters} number={row.vehicle.plateNumber} className="align-middle" />{" "}
           · {formatDate(row.at, locale)} {formatTime(row.at, locale)}
         </p>
         <p className="text-muted-foreground tabular-nums">
