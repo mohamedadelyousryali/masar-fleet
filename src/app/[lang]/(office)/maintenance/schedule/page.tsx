@@ -21,6 +21,10 @@ import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 // One chip per scheduled service (Features.md §7); under it, what needs
 // booking, most urgent first. Vehicles still inside their interval aren't
 // listed: their own page shows them.
+// Shadow on the pinned action column's start side while rows hide under it.
+const pinEdge =
+  "after:pointer-events-none after:absolute after:inset-y-0 after:-start-2 after:w-2 after:bg-linear-to-l rtl:after:bg-linear-to-r after:from-black/10 after:to-transparent after:opacity-0 after:transition-opacity group-data-more/box:after:opacity-100";
+
 export default async function ServiceSchedulePage({ searchParams }: PageProps<"/[lang]/maintenance/schedule">) {
   const gate = await pageAccess("maintenance", await getLocale());
   if (!gate) return <NoAccess />;
@@ -91,14 +95,14 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
                 <th className="w-px">{tp.interval}</th>
                 <th className="w-px">{tp.lastService}</th>
                 <th className="w-px">{tp.next}</th>
-                <th className="sticky end-0 z-[11] w-px bg-muted" />
+                <th className={cn("sticky end-0 z-[11] w-px bg-muted", pinEdge)} />
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
               {p.rows.map((r) => (
                 <tr key={`${r.vehicle.id}-${r.service.key}`} className="group hover:bg-muted/50 [&>td]:px-4 [&>td]:py-3">
                   <td className="whitespace-nowrap">
-                    <Link href={`/${locale}/vehicles/${r.vehicle.id}`} prefetch={false} className="flex items-center gap-2">
+                    <Link href={`/${locale}/vehicles/${r.vehicle.id}`} prefetch={false} className="inline-flex items-center gap-2">
                       <PlateNumber letters={r.vehicle.plateLetters} number={r.vehicle.plateNumber} row={locale} />
                       <span className="text-xs text-muted-foreground">{t.vehicleType[r.vehicle.type]}</span>
                     </Link>
@@ -109,7 +113,7 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
                     <StatusBadge tone={dueTone[r.status.state]}>{dueText(r, tp, locale)}</StatusBadge>
                   </td>
                   {/* The action stays in view when a narrow screen scrolls the table. */}
-                  <td className="sticky end-0 z-[1] bg-card text-end whitespace-nowrap group-hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]">
+                  <td className={cn("sticky end-0 z-[1] bg-card text-end whitespace-nowrap group-hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]", pinEdge)}>
                     {r.openWorkOrder ? (
                       <Link prefetch={false} href={`/${locale}/maintenance/${r.openWorkOrder.id}`} className="inline-flex items-center gap-1.5 text-xs hover:underline">
                         <span dir="ltr">{fill(tp.booked, { n: r.openWorkOrder.number })}</span>

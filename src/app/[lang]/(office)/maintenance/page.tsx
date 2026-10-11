@@ -102,7 +102,9 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
     // hover colour is the row's muted/50 tint mixed onto the card.
     const pin = "sticky z-[1] bg-card group-hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]";
     const pinHead = "sticky z-[11] bg-muted";
-    const pinEdge = "after:absolute after:inset-y-0 after:end-0 after:w-px after:bg-border";
+    // Shadow past the pinned edge, only while rows are scrolled under it.
+    const pinEdge =
+      "after:pointer-events-none after:absolute after:inset-y-0 after:-end-2 after:w-2 after:bg-linear-to-r rtl:after:bg-linear-to-l after:from-black/10 after:to-transparent after:opacity-0 after:transition-opacity group-data-scrolled/box:after:opacity-100";
     return (
       <div className="flex h-full min-h-0 flex-col">
         {header}
@@ -281,7 +283,7 @@ function since(w: Wo) {
 const shortTitle = (title: string) => title.replace(/^(Scheduled service|صيانة دورية):\s*/, "");
 
 function CardPlate({ letters, number, locale }: { letters: string; number: string; locale: Locale }) {
-  return <span className="text-[13px] font-semibold tabular-nums">{plateText(letters, number, locale)}</span>;
+  return <span className="shrink-0 whitespace-nowrap text-[13px] font-semibold tabular-nums">{plateText(letters, number, locale)}</span>;
 }
 
 // rest · hover (stronger edge + lift) · pressed (tint) · selected (petrol
@@ -327,18 +329,23 @@ function WoCard({
   sar: string;
 }) {
   const title = locale === "ar" ? w.titleAr : w.titleEn;
+  const pending = w.approval === "pending";
+  const late = isLate(w.etaAt, w.status, new Date(now));
+  const parts = w.status === "waiting_parts";
   return (
     <PanelTrigger href={href} active={active} label={`WO-${w.number} · ${title}`} className={card()} data-testid="wo-card">
       <div className="flex items-center justify-between gap-2">
         <CardPlate letters={w.vehicle.plateLetters} number={w.vehicle.plateNumber} locale={locale} />
-        <span className="flex items-center gap-1">
-          {w.approval === "pending" && <StatusBadge tone="warn">{mt.phase2.approval.pending}</StatusBadge>}
-          {isLate(w.etaAt, w.status, new Date(now)) && <StatusBadge tone="danger">{mt.phase2.late}</StatusBadge>}
-          {w.status === "waiting_parts" && <StatusBadge tone="warn">{mt.board.waitingParts}</StatusBadge>}
-          <TypeBadge type={type} mt={mt} />
-        </span>
+        <TypeBadge type={type} mt={mt} />
       </div>
       <p className="mt-1 line-clamp-2 font-medium">{shortTitle(title)}</p>
+      {(pending || late || parts) && (
+        <div className="mt-1.5 flex flex-wrap gap-1">
+          {pending && <StatusBadge tone="warn">{mt.phase2.approval.pending}</StatusBadge>}
+          {late && <StatusBadge tone="danger">{mt.phase2.late}</StatusBadge>}
+          {parts && <StatusBadge tone="warn">{mt.board.waitingParts}</StatusBadge>}
+        </div>
+      )}
       <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
         <span dir="ltr" className="shrink-0 tabular-nums">
           WO-{w.number}

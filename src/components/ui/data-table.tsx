@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -103,6 +103,29 @@ export function DataTable({
 
   const active = !!params.get("q") || filters.some((f) => params.get(f.key));
 
+  // Marks the box when it's scrolled sideways, so pinned columns can cast a
+  // shadow only while something is hiding under them. scrollLeft is negative
+  // in RTL, hence the abs.
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const mark = () => {
+      const x = Math.abs(el.scrollLeft);
+      el.toggleAttribute("data-scrolled", x > 0);
+      el.toggleAttribute("data-more", x < el.scrollWidth - el.clientWidth - 1);
+    };
+    mark();
+    el.addEventListener("scroll", mark, { passive: true });
+    const ro = new ResizeObserver(mark);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => {
+      el.removeEventListener("scroll", mark);
+      ro.disconnect();
+    };
+  }, [empty]);
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className={cn("mb-3 flex flex-wrap items-center gap-2", classNames?.toolbar)}>
@@ -171,8 +194,9 @@ export function DataTable({
 
       {/* Only this box scrolls; the header row sticks to its top. */}
       <div
+        ref={box}
         className={cn(
-          "relative min-h-0 shrink overflow-auto rounded-xl border border-border bg-card shadow-xs dark:shadow-none transition-opacity",
+          "group/box relative min-h-0 shrink overflow-auto rounded-xl border border-border bg-card shadow-xs dark:shadow-none transition-opacity",
           "[&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-muted",
           pending && "opacity-60",
           classNames?.box,
