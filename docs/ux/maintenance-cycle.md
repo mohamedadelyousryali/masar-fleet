@@ -55,7 +55,7 @@ Maintenance then does one of three things: opens a work order, adds the report t
   - **The day.** This uses the existing suggestion, which skips Fridays and respects workshop capacity.
   - **Whether the vehicle can be driven.** If not, it is marked "needs towing".
 - **Cost:**
-  - **Preventive:** the expected cost is the last price paid for the same service. No quote is needed.
+  - **Preventive:** no quote is needed.
   - **Repair:** the cost is not known yet.
 - **The driver** gets a task in the app: "Take the vehicle to workshop X on day Y", with the location and phone number. The driver can answer "I can't make it", and the order goes back to Maintenance to rebook.
 
@@ -69,13 +69,12 @@ Maintenance then does one of three things: opens a work order, adds the report t
 
 ### 3. At workshop: diagnosis, quote, approval (repairs only)
 - **Quote:** the workshop sends a quote. Maintenance enters parts and labour and attaches a photo.
-- **Check:** the system shows the last price paid for the same work. A large difference shows a warning.
 - **Approval** uses the existing limits:
   - up to the first limit, Maintenance approves;
   - above it, the Ops Manager approves;
   - above the second limit, Finance approves.
 - **If rejected:** Maintenance negotiates, moves the vehicle to another workshop, or cancels (the driver collects the vehicle).
-- **Preventive orders skip this step** unless the price is well above the last one.
+- **Preventive orders skip this step.**
 
 ### 4. Repairing
 - After approval, Maintenance tells the workshop to start and records the expected ready date.
