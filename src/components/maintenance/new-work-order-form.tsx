@@ -1,14 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  AlertTriangle,
-  Check,
-  ChevronDown,
-  Paperclip,
-  Search,
-  X,
-} from "lucide-react";
+import { AlertTriangle, Check, ChevronDown, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { PlateNumber, plateText } from "@/components/fleet/plate-number";
@@ -19,6 +12,7 @@ import { fill } from "@/i18n/fill";
 import { createWorkOrderAction } from "@/server/actions";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
+import { NoteComposer } from "./note-composer";
 import { workshopOptionLabel, type WorkshopOption } from "./workshop-option";
 
 export type FormVehicle = {
@@ -31,9 +25,6 @@ export type FormVehicle = {
 };
 
 // One look for every pick on the form: a chip that reads as chosen.
-const MAX_FILES = 5;
-const MAX_FILE_MB = 10;
-
 const chip = (on: boolean) =>
   cn(
     "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/35",
@@ -91,7 +82,6 @@ export function NewWorkOrderForm({
   const [workshopId, setWorkshopId] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [note, setNote] = useState(initial.note);
-  const fileRef = useRef<HTMLInputElement>(null);
   const { pending, run } = useAction();
 
   const vehicle = vehicles.find((v) => v.id === vehicleId) ?? null;
@@ -240,64 +230,21 @@ export function NewWorkOrderForm({
         />
       </Field>
 
-      <Field label={mt.attachments}>
-        <input
-          ref={fileRef}
-          type="file"
-          multiple
-          accept="image/*,application/pdf,audio/*"
-          className="hidden"
-          onChange={(e) => {
-            // Kept small until real storage lands (docs/ux/maintenance.md).
-            const picked = Array.from(e.target.files ?? []).filter(
-              (f) => f.size <= MAX_FILE_MB * 1024 * 1024,
-            );
-            setFiles([...files, ...picked].slice(0, MAX_FILES));
-            e.target.value = "";
-          }}
-        />
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={files.length >= MAX_FILES}
-            onClick={() => fileRef.current?.click()}
-          >
-            <Paperclip className="size-4" />
-            {mt.addFiles}
-          </Button>
-          {files.map((f, i) => (
-            <span
-              key={i}
-              className="inline-flex h-8 max-w-56 items-center gap-1 rounded-full border bg-muted/50 ps-3 pe-1 text-xs"
-            >
-              <span className="truncate" dir="auto">
-                {f.name}
-              </span>
-              <button
-                type="button"
-                aria-label={mt.clear}
-                onClick={() => setFiles(files.filter((_, j) => j !== i))}
-                className="rounded-full p-1 hover:bg-muted"
-              >
-                <X className="size-3" />
-              </button>
-            </span>
-          ))}
-        </div>
-        <p className="mt-1 text-xs text-muted-foreground">{mt.filesHint}</p>
-      </Field>
-
       <Field label={needsNote ? mt.noteRequired : mt.note}>
-        <textarea
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          rows={3}
+        <NoteComposer
+          id="new-wo-note"
+          note={note}
+          onNote={setNote}
+          files={files}
+          onFiles={setFiles}
           required={needsNote}
-          placeholder={mt.notePlaceholder}
-          className={cn(inputClass, "h-auto py-2")}
-          data-testid="new-wo-note"
+          labels={{
+            placeholder: mt.notePlaceholder,
+            attach: mt.addFiles,
+            remove: mt.clear,
+            limit: mt.filesHint,
+            drop: mt.dropFiles,
+          }}
         />
       </Field>
 
