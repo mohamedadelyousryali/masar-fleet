@@ -25,7 +25,8 @@ const en = {
   owner: "Looked after by",
   board: {
     tabs: { active: "Active", schedule: "Preventive", history: "History" },
-    showOk: "Show up-to-date too",
+    period: { label: "Period", "3m": "Last 3 months", month: "This month", year: "This year", all: "All time" },
+    noReason: "No reason given",
     types: { preventive: "Preventive", repair: "Repair", incident: "Accident" },
     waitingParts: "Waiting parts",
     empty: "Nothing here",
@@ -184,7 +185,8 @@ const ar: MaintenanceDictionary = {
   owner: "المسؤول",
   board: {
     tabs: { active: "الجاري", schedule: "الصيانة الدورية", history: "السجل" },
-    showOk: "إظهار السليمة أيضًا",
+    period: { label: "الفترة", "3m": "آخر ٣ شهور", month: "هذا الشهر", year: "هذه السنة", all: "كل الفترات" },
+    noReason: "بدون سبب",
     types: { preventive: "دورية", repair: "إصلاح", incident: "حادث" },
     waitingParts: "بانتظار قطع",
     empty: "لا يوجد شيء هنا",

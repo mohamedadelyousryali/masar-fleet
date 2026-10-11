@@ -8,7 +8,7 @@ import { PlateNumber, plateText } from "@/components/fleet/plate-number";
 import { StatusBadge, severityTone, workOrderTone } from "@/components/fleet/status-badge";
 import { ReportPanel, TypeBadge, WorkOrderPanel, reportTitle, type Report, type WoType } from "@/components/maintenance/board-panel";
 import { MaintenanceTabs } from "@/components/maintenance/maintenance-tabs";
-import { getWorkOrder, listMaintenance } from "@/db/queries/ops";
+import { cancelNotes, getWorkOrder, listMaintenance } from "@/db/queries/ops";
 import { countUnbookedDue } from "@/db/queries/preventive";
 import type { Severity } from "@/db/schema";
 import { isPreventive } from "@/domain/maintenance/faults";
@@ -23,6 +23,16 @@ import { pageAccess } from "@/lib/auth/guard";
 import { canApproveQuote } from "@/lib/auth/permissions";
 import { getThresholds } from "@/server/settings";
 import type { Locale } from "@/i18n/config";
+
+// History periods; "" is the default, the last 3 months.
+const PERIODS = ["", "month", "year", "all"] as const;
+type Period = (typeof PERIODS)[number];
+function periodStart(period: Period, now: Date): Date | null {
+  if (period === "all") return null;
+  if (period === "month") return new Date(now.getFullYear(), now.getMonth(), 1);
+  if (period === "year") return new Date(now.getFullYear(), 0, 1);
+  return new Date(now.getFullYear(), now.getMonth() - 3, now.getDate());
+}
 
 const SEVERITY_ORDER: Severity[] = ["critical", "high", "medium", "low"];
 const COLUMNS = ["needs_workshop", "waiting_checkin", "in_workshop", "to_approve"] as const satisfies Stage[];
@@ -73,20 +83,40 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
   if (tab === "history") {
     const q = param(sp, "q");
     const size = pageSize(param(sp, "size"));
-    const rows = data.workOrders
-      .filter((w) => stageOf(w.status) === "history")
+    const history = data.workOrders.filter((w) => stageOf(w.status) === "history");
+    // A cancelled order has no closedAt; its date and reason come from the log.
+    const cancelled = await cancelNotes(history.filter((w) => w.status === "cancelled").map((w) => w.id));
+    const endedAt = (w: Wo) => w.closedAt ?? cancelled.get(w.id)?.at ?? w.createdAt;
+    // Last 3 months unless another period is picked.
+    const period = PERIODS.find((x) => x === param(sp, "period")) ?? "";
+    const from = periodStart(period, new Date(now));
+    const rows = history
+      .filter((w) => !from || endedAt(w) >= from)
       .filter((w) => matches(q, `WO-${w.number}`, w.number, w.titleAr, w.titleEn, ...plateSearchText(w.vehicle.plateLetters, w.vehicle.plateNumber)))
-      .sort((a, b) => +(b.closedAt ?? b.createdAt) - +(a.closedAt ?? a.createdAt));
+      .sort((a, b) => +endedAt(b) - +endedAt(a));
     const p = paginate(rows, param(sp, "page"), size);
     const th = "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap";
     const td = "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap";
+    // WO and vehicle stay put when the table scrolls sideways. Solid
+    // backgrounds so the cells sliding under them don't show through; the
+    // hover colour is the row's muted/50 tint mixed onto the card.
+    const pin = "sticky z-[1] bg-card group-hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]";
+    const pinHead = "sticky z-[11] bg-muted";
+    const pinEdge = "after:absolute after:inset-y-0 after:end-0 after:w-px after:bg-border";
     return (
       <div className="flex h-full min-h-0 flex-col">
         {header}
         <MaintenanceTabs current="history" locale={locale} mt={mt} due={due} />
         <div className="flex min-h-0 flex-1 flex-col">
           <DataTable
-            filters={[]}
+            filters={[
+              {
+                key: "period",
+                label: mb.period.label,
+                emptyLabel: mb.period["3m"],
+                options: PERIODS.filter(Boolean).map((x) => ({ value: x, label: mb.period[x as Exclude<Period, "">] })),
+              },
+            ]}
             summary={fill(t.list.showing, { from: n(p.from), to: n(p.to), total: n(p.total) })}
             page={p.page}
             pages={p.pages}
@@ -94,11 +124,11 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
             empty={p.total === 0}
             labels={{ ...t.list, search: mb.historySearch }}
           >
-            <table className="w-full min-w-[calc(100cqw-2px)] text-sm" data-testid="wo-history-table">
+            <table className="w-full text-sm" data-testid="wo-history-table">
               <thead className="bg-muted text-muted-foreground">
                 <tr className={th}>
-                  <th>{mb.cols.wo}</th>
-                  <th>{mb.cols.vehicle}</th>
+                  <th className={cn(pinHead, "start-0 w-24 min-w-24")}>{mb.cols.wo}</th>
+                  <th className={cn(pinHead, pinEdge, "start-24")}>{mb.cols.vehicle}</th>
                   <th>{mb.cols.title}</th>
                   <th>{mb.cols.type}</th>
                   <th>{mb.cols.workshop}</th>
@@ -110,13 +140,13 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
               </thead>
               <tbody className="divide-y divide-border-subtle">
                 {p.rows.map((w) => (
-                  <tr key={w.id} className={cn(td, "hover:bg-muted/50")}>
-                    <td>
+                  <tr key={w.id} className={cn(td, "group hover:bg-muted/50")}>
+                    <td className={cn(pin, "start-0")}>
                       <Link prefetch={false} href={`/${locale}/maintenance/${w.id}`} dir="ltr" className="font-medium text-brand-text tabular-nums hover:underline">
                         WO-{w.number}
                       </Link>
                     </td>
-                    <td>
+                    <td className={cn(pin, pinEdge, "start-24")}>
                       <Link href={`/${locale}/vehicles/${w.vehicle.id}`} prefetch={false} className="inline-flex">
                         <PlateNumber letters={w.vehicle.plateLetters} number={w.vehicle.plateNumber} row={locale} />
                       </Link>
@@ -126,11 +156,17 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                       <TypeBadge type={typeOf(w)} mt={mt} />
                     </td>
                     <td className="max-w-48 truncate">{w.workshop ? (locale === "ar" ? w.workshop.nameAr : w.workshop.nameEn) : "—"}</td>
-                    <td className="tabular-nums">{w.closedAt ? formatDate(w.closedAt, locale) : "—"}</td>
+                    <td className="tabular-nums">{formatDate(endedAt(w), locale)}</td>
                     <td className="text-end tabular-nums">{w.startedAt ? fill(tm.hours, { h: n(downtimeHours(w.startedAt, w.closedAt, new Date(now))) }) : "—"}</td>
                     <td className="text-end tabular-nums">{w.costSar !== null ? n(w.costSar) : "—"}</td>
                     <td>
                       <StatusBadge tone={workOrderTone[w.status]}>{t.woStatus[w.status]}</StatusBadge>
+                      {/* Cancelled: say why, right under the badge. */}
+                      {w.status === "cancelled" && (
+                        <p className="mt-1 max-w-56 truncate text-xs text-muted-foreground" title={cancelled.get(w.id)?.reason ?? undefined}>
+                          {cancelled.get(w.id)?.reason ?? mb.noReason}
+                        </p>
+                      )}
                     </td>
                   </tr>
                 ))}

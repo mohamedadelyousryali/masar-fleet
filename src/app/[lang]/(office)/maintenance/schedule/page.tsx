@@ -19,14 +19,13 @@ import { MaintenanceTabs } from "@/components/maintenance/maintenance-tabs";
 import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 
 // One chip per scheduled service (Features.md §7); under it, what needs
-// booking, most urgent first. ?ok=1 adds the vehicles still inside their
-// interval.
+// booking, most urgent first. Vehicles still inside their interval aren't
+// listed: their own page shows them.
 export default async function ServiceSchedulePage({ searchParams }: PageProps<"/[lang]/maintenance/schedule">) {
   const gate = await pageAccess("maintenance", await getLocale());
   if (!gate) return <NoAccess />;
   const sp = await searchParams;
   const str = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
-  const showOk = str("ok") === "1";
   const now = new Date(requestNow());
 
   const [t, locale, all] = await Promise.all([getDictionary(), getLocale(), listServiceSchedule(now)]);
@@ -38,15 +37,15 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
   const service: ServiceKey = isServiceKey(str("service")) ? (str("service") as ServiceKey) : (SERVICES.find((x) => count(x.key) > 0) ?? SERVICES[0]).key;
   const q = str("q");
   const rows = all
-    .filter((r) => r.service.key === service && (showOk || r.status.state !== "ok"))
+    .filter((r) => r.service.key === service && r.status.state !== "ok")
     .filter((r) => matches(q, ...plateSearchText(r.vehicle.plateLetters, r.vehicle.plateNumber)))
     .sort(byUrgency);
   const size = pageSize(str("size"));
   const p = paginate(rows, str("page"), size);
   const n = (x: number) => formatNumber(x, locale);
-  // Switching service keeps the search and the toggle, back to page 1.
+  // Switching service keeps the search, back to page 1.
   const chipHref = (key: ServiceKey) => {
-    const qs = new URLSearchParams({ service: key, ...(showOk && { ok: "1" }), ...(q && { q }), ...(str("size") && { size: str("size") }) });
+    const qs = new URLSearchParams({ service: key, ...(q && { q }), ...(str("size") && { size: str("size") }) });
     return `?${qs.toString()}`;
   };
 
@@ -77,27 +76,27 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
 
       <div className="flex min-h-0 flex-1 flex-col">
         <DataTable
-          filters={[{ key: "ok", label: mt.board.showOk, toggle: true }]}
+          filters={[]}
           summary={fill(t.list.showing, { from: n(p.from), to: n(p.to), total: n(p.total) })}
           page={p.page}
           pages={p.pages}
           size={size}
           empty={p.total === 0}
-          labels={{ ...t.list, search: mt.board.scheduleSearch, noResults: showOk || q ? tp.noMatch : tp.dueEmpty }}
+          labels={{ ...t.list, search: mt.board.scheduleSearch, noResults: q ? tp.noMatch : tp.dueEmpty }}
         >
-          <table className="w-full min-w-[calc(100cqw-2px)] text-sm" data-testid="schedule-table">
+          <table className="w-full text-sm" data-testid="schedule-table">
             <thead className="bg-muted text-muted-foreground">
               <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap">
                 <th>{t.vehicles.vehicle}</th>
-                <th>{tp.interval}</th>
-                <th>{tp.lastService}</th>
-                <th>{tp.next}</th>
-                <th />
+                <th className="w-px">{tp.interval}</th>
+                <th className="w-px">{tp.lastService}</th>
+                <th className="w-px">{tp.next}</th>
+                <th className="sticky end-0 z-[11] w-px bg-muted" />
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
               {p.rows.map((r) => (
-                <tr key={`${r.vehicle.id}-${r.service.key}`} className="hover:bg-muted/50 [&>td]:px-4 [&>td]:py-3">
+                <tr key={`${r.vehicle.id}-${r.service.key}`} className="group hover:bg-muted/50 [&>td]:px-4 [&>td]:py-3">
                   <td className="whitespace-nowrap">
                     <Link href={`/${locale}/vehicles/${r.vehicle.id}`} prefetch={false} className="flex items-center gap-2">
                       <PlateNumber letters={r.vehicle.plateLetters} number={r.vehicle.plateNumber} row={locale} />
@@ -106,10 +105,11 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
                   </td>
                   <td className="text-xs whitespace-nowrap text-muted-foreground">{intervalText(r, tp, locale)}</td>
                   <td className="text-xs whitespace-nowrap text-muted-foreground">{lastDoneText(r, tp, locale)}</td>
-                  <td>
+                  <td className="whitespace-nowrap">
                     <StatusBadge tone={dueTone[r.status.state]}>{dueText(r, tp, locale)}</StatusBadge>
                   </td>
-                  <td className="text-end whitespace-nowrap">
+                  {/* The action stays in view when a narrow screen scrolls the table. */}
+                  <td className="sticky end-0 z-[1] bg-card text-end whitespace-nowrap group-hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]">
                     {r.openWorkOrder ? (
                       <Link prefetch={false} href={`/${locale}/maintenance/${r.openWorkOrder.id}`} className="inline-flex items-center gap-1.5 text-xs hover:underline">
                         <span dir="ltr">{fill(tp.booked, { n: r.openWorkOrder.number })}</span>
