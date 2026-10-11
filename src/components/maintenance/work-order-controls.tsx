@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -147,7 +148,7 @@ export function WorkOrderControls({
       onChange={setWs}
       options={workshops.map((w) => ({ value: w.id, label: workshopOptionLabel(w, labels, mt.workshops) }))}
       ariaLabel={labels.chooseWorkshop}
-      className="h-(--control-height) min-w-0 flex-1 justify-between ps-3 text-sm"
+      className={cn("h-(--control-height) min-w-0 flex-1 justify-between ps-3 text-sm", status === "open" && "h-9")}
       testId="wo-workshop"
     />
   );
@@ -161,13 +162,13 @@ export function WorkOrderControls({
       {status === "open" && (
         <div className="flex flex-col gap-2">
           {workshopPicker}
-          <Button disabled={pending || !ws} onClick={sendTo} data-testid="wo-send">
+          <Button size="lg" disabled={pending || !ws} onClick={sendTo} data-testid="wo-send">
             {mt.wo.send}
           </Button>
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 empty:hidden">
         {/* The driver taps Arrived in the app; the office records it otherwise. */}
         {status === "assigned" && (
           <Button disabled={pending} onClick={() => act(() => officeRecordArrivalAction(id), { success: "saved", failure })} data-testid="wo-record-arrival">
@@ -206,12 +207,13 @@ export function WorkOrderControls({
             </Button>
           </>
         )}
-        {cancellable && (
-          <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-danger" disabled={pending} onClick={() => openSheet("cancel")} data-testid="wo-cancel">
-            {labels.cancel}
-          </Button>
-        )}
       </div>
+
+      {cancellable && (
+        <Button variant="ghost" size="sm" className="self-center text-muted-foreground hover:text-danger" disabled={pending} onClick={() => openSheet("cancel")} data-testid="wo-cancel">
+          {labels.cancel}
+        </Button>
+      )}
 
       {canMoveShop && workshops.length > 1 && (
         <div className="flex gap-2 border-t pt-3">

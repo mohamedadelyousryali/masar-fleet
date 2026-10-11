@@ -50,6 +50,9 @@ export function PanelHost({
   // Only good until the URL changes: then the server's `active` takes over.
   const [clicked, setClicked] = useState<{ href: string; url: string } | null>(null);
   const started = useRef<number | null>(null);
+  // The real panel arrived: the empty one is done, even if the panel later
+  // goes away without a close (its order left the list).
+  if (pending && hasPanel) setPending(false);
   const host: Host = {
     open: (href) => {
       if (!hasPanel) {
