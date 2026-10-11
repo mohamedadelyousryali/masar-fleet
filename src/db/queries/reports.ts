@@ -4,6 +4,7 @@ import { db } from "../client";
 import * as s from "../schema";
 import { buildFleetReport } from "@/domain/reports/fleet-report";
 import { CRITICAL_VEHICLE_DOCS } from "@/domain/compliance/expiry";
+import { buildWorkshopReport } from "@/domain/reports/workshop-report";
 
 const DAY = 86_400_000;
 
@@ -89,6 +90,47 @@ export async function getFleetReport(opts: { from: Date; to: Date; branchId?: st
     trips,
   });
   return { report, vehicles, branches };
+}
+
+// Workshops tab: every work order (comebacks can follow the period), the
+// math in domain/reports/workshop-report.ts. A branch narrows by vehicle.
+export async function getWorkshopReport(opts: { from: Date; to: Date; branchId?: string | null }) {
+  const [workshops, vehicles, rows] = await Promise.all([
+    db.select({ id: s.workshops.id, nameAr: s.workshops.nameAr, nameEn: s.workshops.nameEn }).from(s.workshops),
+    db
+      .select({ id: s.vehicles.id, branchId: s.vehicles.branchId, plateLetters: s.vehicles.plateLetters, plateNumber: s.vehicles.plateNumber })
+      .from(s.vehicles),
+    db
+      .select({
+        id: s.workOrders.id,
+        number: s.workOrders.number,
+        vehicleId: s.workOrders.vehicleId,
+        workshopId: s.workOrders.workshopId,
+        status: s.workOrders.status,
+        kind: s.workOrders.kind,
+        serviceKeys: s.workOrders.serviceKeys,
+        system: s.workOrders.system,
+        titleAr: s.workOrders.titleAr,
+        titleEn: s.workOrders.titleEn,
+        createdAt: s.workOrders.createdAt,
+        startedAt: s.workOrders.startedAt,
+        quotedAt: s.workOrders.quotedAt,
+        approvalAt: s.workOrders.approvalAt,
+        repairStartedAt: s.workOrders.repairStartedAt,
+        completedAt: s.workOrders.completedAt,
+        closedAt: s.workOrders.closedAt,
+        etaAt: s.workOrders.etaAt,
+        costSar: s.workOrders.costSar,
+        quotePartsSar: s.workOrders.quotePartsSar,
+        quoteLaborSar: s.workOrders.quoteLaborSar,
+        invoiceNo: s.workOrders.invoiceNo,
+      })
+      .from(s.workOrders),
+  ]);
+  const branchOf = new Map(vehicles.map((v) => [v.id, v.branchId]));
+  const orders = opts.branchId ? rows.filter((o) => branchOf.get(o.vehicleId) === opts.branchId) : rows;
+  const report = buildWorkshopReport({ from: opts.from, to: opts.to, orders, allOrders: rows });
+  return { report, workshops, vehicles };
 }
 
 // The data we have starts 12 weeks back (seed history); earlier dates show empty.
