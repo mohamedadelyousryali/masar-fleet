@@ -182,6 +182,25 @@ export function usePanelOpen() {
     host ? host.open(href) : router.push(href, { scroll: false });
 }
 
+// A link that opens the panel in place (a table cell, say); a new tab or a
+// modified click still follows the href.
+export function PanelLink({ href, ...props }: Omit<React.ComponentProps<typeof Link>, "href"> & { href: string }) {
+  const open = usePanelOpen();
+  return (
+    <Link
+      prefetch={false}
+      scroll={false}
+      {...props}
+      href={href}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        open(href);
+      }}
+    />
+  );
+}
+
 // A card (or any block) that opens the panel; the URL carries what is open.
 export function PanelTrigger({
   href,
