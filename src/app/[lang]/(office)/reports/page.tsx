@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/fleet/page-header";
 import { DownloadMenu, PrintHeader } from "@/components/reports/download-menu";
 import { fleetTab } from "@/components/reports/fleet-tab";
 import { moduleTab, type ModuleTabKey } from "@/components/reports/module-tab";
+import { workshopsTab } from "@/components/reports/workshops-tab";
 import { PeriodBar } from "@/components/reports/period-bar";
 import { SavedList, type SavedItem } from "@/components/reports/saved-list";
 import { branchOptions } from "@/db/queries/branches";
@@ -22,7 +23,7 @@ import { cn } from "@/lib/utils";
 import { HeaderActions } from "@/components/layout/header-actions";
 import type { Sheet } from "@/lib/xlsx";
 
-const TABS = ["fleet", "fuel", "maintenance", "shipments", "incidents", "saved"] as const;
+const TABS = ["fleet", "fuel", "maintenance", "workshops", "shipments", "incidents", "saved"] as const;
 type Tab = (typeof TABS)[number];
 
 // Reports (docs/ux/reports.md): one tab per module with ready-made charts,
@@ -54,6 +55,8 @@ export default async function ReportsPage({ searchParams }: PageProps<"/[lang]/r
   let sheets: Sheet[] = [];
   if (tab === "fleet") {
     ({ content, sheets } = await fleetTab({ period, branch, now, earliest, locale, t, sp }));
+  } else if (tab === "workshops") {
+    ({ content, sheets } = await workshopsTab({ scope: { from: period.from, to: period.to, branchId: branch }, locale, rb, kpiLabels: tr }));
   } else if (tab === "saved") {
     content = await savedTab(gate.user.id, gate.user.role === "admin", locale, rb, builderHref(), (r) => `/${locale}/reports/builder?saved=${r.id}&${pp}`);
   } else {
