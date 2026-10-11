@@ -157,8 +157,9 @@ export function buildHistory(base: Base, now: Date = new Date()) {
     external = false
   ) => {
     const startedAt = doneAt - hours * HOUR;
+    const n = w++;
     workOrders.push({
-      id: `wo-h${String(w++).padStart(4, "0")}`,
+      id: `wo-h${String(n).padStart(4, "0")}`,
       vehicleId: v.id,
       workshopId: external && v.branchId !== "dmm" ? `ws-${v.branchId}-2` : workshopFor(v.branchId),
       titleAr: title[0],
@@ -174,6 +175,15 @@ export function buildHistory(base: Base, now: Date = new Date()) {
       partsSar: Math.round((cost * 0.65) / 5) * 5,
       laborSar: Math.round(cost / 5) * 5 - Math.round((cost * 0.65) / 5) * 5,
       resolution: "fixed",
+      // The cycle's own marks, fixed (no extra rand() so the rest of the
+      // history stays the same): quoted in the first hour, repair started a
+      // little later, an invoice number, and who handed over and collected.
+      quotedAt: new Date(startedAt + Math.min(1, hours / 4) * HOUR),
+      repairStartedAt: new Date(startedAt + Math.min(2, hours / 3) * HOUR),
+      invoiceNo: `INV-${20000 + n}`,
+      arrivedBy: "driver",
+      collectedBy: n % 4 === 0 ? "office" : "driver",
+      pickupOk: true,
     });
   };
 

@@ -14,6 +14,7 @@ import { releaseStops } from "./shipments";
 import { runEscalation } from "./escalation";
 import { expireSafetyChecks } from "./sos";
 import { getThresholds } from "./settings";
+import { notifyWorkOrder } from "./notifications";
 
 // The rules engine (Features.md §9). It runs every minute from the
 // background scheduler (src/instrumentation.ts → /api/engine), and also
@@ -46,6 +47,26 @@ export async function runEngine(now = new Date(), force = false) {
   await fuelRules(now, { consumptionTolerance: thresholds.fuelOverPct / 100, locationToleranceM: thresholds.fuelDistanceM });
   await runEscalation(now);
   await serviceRules();
+  await workOrderRules(now);
+}
+
+// The booked day passed and the vehicle never reached the workshop: tell
+// the owner and Maintenance, once per order (docs/ux/maintenance-cycle-build.md).
+export async function workOrderRules(now: Date) {
+  const late = await db
+    .select({ id: s.workOrders.id, scheduledAt: s.workOrders.scheduledAt })
+    .from(s.workOrders)
+    .where(and(eq(s.workOrders.status, "assigned"), lt(s.workOrders.scheduledAt, riyadhDayStart(now))));
+  if (!late.length) return;
+  const told = await db
+    .select({ workOrderId: s.notifications.workOrderId })
+    .from(s.notifications)
+    .where(and(eq(s.notifications.kind, "wo_late"), inArray(s.notifications.workOrderId, late.map((w) => w.id))));
+  const done = new Set(told.map((t) => t.workOrderId));
+  for (const wo of late) {
+    if (done.has(wo.id)) continue;
+    await notifyWorkOrder(wo.id, "wo_late", { scheduledAt: wo.scheduledAt?.toISOString() ?? null }, { at: now });
+  }
 }
 
 // A new day in Riyadh → a fresh dispatch plan, so the demo never goes stale.

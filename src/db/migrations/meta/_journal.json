@@ -162,6 +162,13 @@
       "when": 1791697486311,
       "tag": "0022_wo_flow_v2",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1791702902965,
+      "tag": "0023_maintenance_cycle",
+      "breakpoints": true
     }
   ]
 }

@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, gt, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
-import { approvalFor, canApproveLevel, quoteLevel, checkMove, isOverrun, vehicleStatusFor, type MoveCheck } from "@/domain/maintenance/work-order";
+import { approvalFor, canApproveLevel, quoteLevel, checkMove, isOverrun, vehicleStatusFor, type MoveCheck, type MoveCode } from "@/domain/maintenance/work-order";
 import { standardPrice } from "@/domain/maintenance/preventive";
 import type { Role } from "@/db/schema";
 import { getThresholds } from "./settings";
@@ -13,11 +13,12 @@ import { isVehicleFault, routeAlert } from "@/domain/incident/routing";
 import { addEvent, closeIncident, newId, raiseAlert, takeIfOpen } from "./incidents";
 import { syncCompliance } from "./engine";
 import { logChange } from "./audit";
+import { notifyWorkOrder } from "./notifications";
 import type { DataFix } from "@/domain/fuel/anomaly";
 
 type Actor = { userId?: string; driverId?: string };
 
-async function currentDriverOf(vehicleId: string) {
+export async function currentDriverOf(vehicleId: string) {
   const [a] = await db
     .select()
     .from(s.driverAssignments)
@@ -107,24 +108,33 @@ export async function createWorkOrder(input: {
   return id;
 }
 
-export async function moveWorkOrder(
-  id: string,
-  to: s.WorkOrderStatus,
-  actor: Actor,
-  extra: { costSar?: number; reason?: string; partsSar?: number; laborSar?: number; resolution?: s.WoResolution } = {}
-): Promise<MoveCheck> {
+export type MoveExtra = {
+  costSar?: number;
+  reason?: string;
+  partsSar?: number;
+  laborSar?: number;
+  resolution?: s.WoResolution;
+  // On completed: the workshop's invoice / job card number.
+  invoiceNo?: string;
+  // On arrival (assigned → in_progress / repairing): who recorded it.
+  arrivedBy?: s.CycleBy;
+  // On closed by pickup (recordPickup).
+  pickup?: { by: s.CycleBy; odometerKm: number; ok: boolean; note: string | null };
+};
+
+export async function moveWorkOrder(id: string, to: s.WorkOrderStatus, actor: Actor, extra: MoveExtra = {}): Promise<MoveCheck> {
   const [wo] = await db.select().from(s.workOrders).where(eq(s.workOrders.id, id));
   if (!wo) throw new Error("Work order not found");
-  // Closing with a split: the total is parts + labor.
+  // Done with a split: the total is parts + labor.
   if (extra.partsSar !== undefined && extra.laborSar !== undefined) extra.costSar = extra.partsSar + extra.laborSar;
   const cost = extra.costSar ?? wo.costSar;
   const quote = wo.quotePartsSar === null && wo.quoteLaborSar === null ? null : (wo.quotePartsSar ?? 0) + (wo.quoteLaborSar ?? 0);
-  const check = checkMove(wo.status, to, { cost, reason: extra.reason, approval: wo.approval, quoted: quote !== null });
+  const check = checkMove(wo.status, to, { cost, reason: extra.reason, approval: wo.approval, quoted: quote !== null, kind: wo.kind });
   if (!check.ok) return check;
   const now = new Date();
   // The bill came in well above the quote: the actual becomes the quote and
-  // goes back for approval before the order can close.
-  if (to === "closed" && cost !== null) {
+  // goes back for approval before the order is done.
+  if (to === "completed" && cost !== null) {
     const t = await getThresholds();
     const approval = isOverrun(cost, quote, t.overrunPct) ? approvalFor(cost, t, wo.kind === "preventive" ? standardPrice(wo.serviceKeys) : null) : null;
     if (approval) {
@@ -132,36 +142,74 @@ export async function moveWorkOrder(
       const labor = extra.laborSar ?? 0;
       await db
         .update(s.workOrders)
-        .set({ quotePartsSar: parts, quoteLaborSar: labor, approval, approvalByUserId: null, approvalAt: null, costSar: cost, partsSar: parts, laborSar: labor })
+        .set({
+          quotePartsSar: parts,
+          quoteLaborSar: labor,
+          quotedAt: now,
+          approval,
+          approvalByUserId: null,
+          approvalAt: null,
+          costSar: cost,
+          partsSar: parts,
+          laborSar: labor,
+          ...(extra.invoiceNo?.trim() && { invoiceNo: extra.invoiceNo.trim() }),
+        })
         .where(eq(s.workOrders.id, id));
       await logChange(actor.userId ?? null, "wo.overrun", id, { cost, quote });
+      await notifyWorkOrder(id, "wo_quote_pending", { by: actor.userId ?? null, overrun: true });
       return { ok: false, code: "overrun" };
     }
   }
+  // The vehicle reached the workshop: fault → diagnosis, preventive → repair.
+  const arrival = wo.status === "assigned" && (to === "in_progress" || to === "repairing");
   const patch: Partial<s.WorkOrder> = { status: to };
-  if (to === "in_progress" && !wo.startedAt) patch.startedAt = now;
-  if (to === "completed") patch.completedAt = now;
-  if ((to === "completed" || to === "closed") && extra.costSar !== undefined) patch.costSar = extra.costSar;
-  if (to === "closed") {
-    patch.closedAt = now;
-    patch.resolution = extra.resolution ?? "fixed";
+  if (arrival) {
+    if (!wo.startedAt) patch.startedAt = now;
+    patch.arrivedBy = extra.arrivedBy ?? (actor.driverId ? "driver" : "office");
+  }
+  if (to === "repairing" && !wo.repairStartedAt) patch.repairStartedAt = now;
+  // The driver can't make it: the booking day goes, the workshop stays.
+  if (to === "open") patch.scheduledAt = null;
+  if (to === "completed") {
+    patch.completedAt = now;
+    if (extra.costSar !== undefined) patch.costSar = extra.costSar;
     if (extra.partsSar !== undefined) patch.partsSar = extra.partsSar;
     if (extra.laborSar !== undefined) patch.laborSar = extra.laborSar;
+    if (extra.invoiceNo?.trim()) patch.invoiceNo = extra.invoiceNo.trim();
+    if (extra.resolution) patch.resolution = extra.resolution;
+  }
+  if (to === "closed") {
+    patch.closedAt = now;
+    patch.resolution = extra.resolution ?? wo.resolution ?? "fixed";
+    if (extra.pickup) {
+      patch.collectedBy = extra.pickup.by;
+      patch.pickupOdometerKm = extra.pickup.odometerKm;
+      patch.pickupOk = extra.pickup.ok;
+      patch.pickupNote = extra.pickup.note;
+    }
   }
   await db.update(s.workOrders).set(patch).where(eq(s.workOrders.id, id));
   await logChange(actor.userId ?? null, "wo.moved", id, {
     from: wo.status,
     to,
-    ...(extra.costSar !== undefined && { cost: extra.costSar }),
+    ...(extra.costSar !== undefined && to === "completed" && { cost: extra.costSar }),
+    ...(patch.invoiceNo && { invoiceNo: patch.invoiceNo }),
     ...(extra.reason?.trim() && { reason: extra.reason.trim() }),
     ...(to === "closed" && { resolution: patch.resolution }),
     ...(to === "assigned" && { workshopId: wo.workshopId }),
+    ...(patch.arrivedBy && { by: patch.arrivedBy }),
+    ...(patch.collectedBy && { by: patch.collectedBy, odometerKm: patch.pickupOdometerKm, ok: patch.pickupOk }),
+    ...(actor.driverId && { driverId: actor.driverId }),
   });
 
   const [vehicle] = await db.select().from(s.vehicles).where(eq(s.vehicles.id, wo.vehicleId));
   const nextStatus = vehicleStatusFor(to, vehicle.status);
-  if (nextStatus !== vehicle.status) {
-    await db.update(s.vehicles).set({ status: nextStatus }).where(eq(s.vehicles.id, vehicle.id));
+  const odometerKm = extra.pickup && extra.pickup.odometerKm > vehicle.odometerKm ? extra.pickup.odometerKm : null;
+  if (nextStatus !== vehicle.status || odometerKm !== null) {
+    await db
+      .update(s.vehicles)
+      .set({ status: nextStatus, ...(odometerKm !== null && { odometerKm }) })
+      .where(eq(s.vehicles.id, vehicle.id));
   }
 
   const driverId = await currentDriverOf(wo.vehicleId);
@@ -181,14 +229,27 @@ export async function moveWorkOrder(
     if (wo.incidentId) await addEvent(wo.incidentId, "action", { action: "driver_sent_to_workshop", workshopId: workshop.id }, actor, now);
   }
 
-  if (to === "in_progress" && vehicle.status !== "in_maintenance") {
-    // The vehicle is off the road: its remaining trips go back to dispatch (D10).
-    const affected = await db
-      .select()
-      .from(s.trips)
-      .where(and(eq(s.trips.vehicleId, wo.vehicleId), inArray(s.trips.status, ["assigned", "in_progress"]), gt(s.trips.windowEnd, now)));
-    await releaseStops(wo.vehicleId, affected.map((t) => t.id), wo.incidentId, "workshop", actor, now);
-    if (wo.incidentId) await addEvent(wo.incidentId, "action", { action: "vehicle_checked_in", tripsReleased: affected.length }, actor, now);
+  if (arrival) {
+    if (vehicle.status !== "in_maintenance") {
+      // The vehicle is off the road: its remaining trips go back to dispatch (D10).
+      const affected = await db
+        .select()
+        .from(s.trips)
+        .where(and(eq(s.trips.vehicleId, wo.vehicleId), inArray(s.trips.status, ["assigned", "in_progress"]), gt(s.trips.windowEnd, now)));
+      await releaseStops(wo.vehicleId, affected.map((t) => t.id), wo.incidentId, "workshop", actor, now);
+      if (wo.incidentId) await addEvent(wo.incidentId, "action", { action: "vehicle_checked_in", tripsReleased: affected.length }, actor, now);
+    }
+    await notifyWorkOrder(id, "wo_arrived", { by: actor.userId ?? null, arrivedBy: patch.arrivedBy }, { except: actor.userId ? [actor.userId] : [] });
+  }
+
+  if (to === "completed" && driverId) {
+    // Ready for pickup: the driver's task card switches to "Collect".
+    await sendTemplate(
+      driverId,
+      "pickup_ready",
+      { workshop_ar: workshop?.nameAr ?? "", workshop_en: workshop?.nameEn ?? "" },
+      { fromUserId: actor.userId, incidentId: wo.incidentId ?? undefined, requiresAck: true }
+    );
   }
 
   if (to === "closed") {
@@ -203,6 +264,74 @@ export async function moveWorkOrder(
   return { ok: true };
 }
 
+// ---------- the drop-off / pickup cycle (docs/ux/maintenance-cycle-build.md) ----------
+
+export type CycleCode = MoveCode | "not_found" | "odometer_low" | "note_required";
+export type CycleResult = { ok: true } | { ok: false; code: CycleCode };
+
+// The vehicle is at the workshop (the driver tapped Arrived, or the office
+// recorded it). Fault → diagnosis; preventive → straight to the repair.
+export async function recordArrival(woId: string, by: s.CycleBy, actor: Actor): Promise<CycleResult> {
+  const [wo] = await db.select().from(s.workOrders).where(eq(s.workOrders.id, woId));
+  if (!wo) return { ok: false, code: "not_found" };
+  if (wo.status !== "assigned") return { ok: false, code: "not_allowed" };
+  return moveWorkOrder(woId, wo.kind === "preventive" ? "repairing" : "in_progress", actor, { arrivedBy: by });
+}
+
+// The driver can't make it on the booked day: back to "needs booking",
+// keeping the workshop, and Maintenance hears why.
+export async function declineDropoff(woId: string, reason: string, driverId: string): Promise<CycleResult> {
+  if (!reason.trim()) return { ok: false, code: "reason_required" };
+  const [wo] = await db.select().from(s.workOrders).where(eq(s.workOrders.id, woId));
+  if (!wo) return { ok: false, code: "not_found" };
+  if (wo.status !== "assigned") return { ok: false, code: "not_allowed" };
+  const r = await moveWorkOrder(woId, "open", { driverId }, { reason });
+  if (r.ok) await notifyWorkOrder(woId, "wo_declined", { driverId, reason: reason.trim(), scheduledAt: wo.scheduledAt?.toISOString() ?? null });
+  return r;
+}
+
+// The vehicle is collected: the order closes and the vehicle is back on the
+// road. The odometer can't go backwards. "Not OK" closes it all the same and
+// opens a new report on the vehicle, so the problem isn't lost.
+export async function recordPickup(
+  woId: string,
+  input: { by: s.CycleBy; odometerKm: number; ok: boolean; note?: string | null },
+  actor: Actor
+): Promise<CycleResult> {
+  const [wo] = await db.select().from(s.workOrders).where(eq(s.workOrders.id, woId));
+  if (!wo) return { ok: false, code: "not_found" };
+  if (wo.status !== "completed") return { ok: false, code: "not_allowed" };
+  const [vehicle] = await db.select().from(s.vehicles).where(eq(s.vehicles.id, wo.vehicleId));
+  if (!Number.isInteger(input.odometerKm) || input.odometerKm < vehicle.odometerKm) return { ok: false, code: "odometer_low" };
+  const note = input.note?.trim() || null;
+  if (!input.ok && !note) return { ok: false, code: "note_required" };
+  const r = await moveWorkOrder(woId, "closed", actor, { pickup: { by: input.by, odometerKm: input.odometerKm, ok: input.ok, note } });
+  if (!r.ok) return r;
+  const except = actor.userId ? [actor.userId] : [];
+  await notifyWorkOrder(woId, "wo_collected", { by: actor.userId ?? null, collectedBy: input.by, ok: input.ok }, { except });
+  if (!input.ok) {
+    const issueId = newId("iss");
+    await db.insert(s.issues).values({
+      id: issueId,
+      vehicleId: wo.vehicleId,
+      category: CATEGORY_OF_SYSTEM[wo.system ?? ""] ?? "other",
+      source: "driver",
+      severity: "medium",
+      descriptionAr: `بعد أمر العمل WO-${wo.number}: ${note}`,
+      descriptionEn: `After WO-${wo.number}: ${note}`,
+      reportedByDriverId: actor.driverId ?? null,
+      status: "open",
+      createdAt: new Date(),
+    });
+    await logChange(actor.userId ?? null, "issue.after_pickup", issueId, { workOrderId: woId, note });
+    await notifyWorkOrder(woId, "wo_not_ok", { by: actor.userId ?? null, issueId, note });
+  }
+  return { ok: true };
+}
+
+// A work order's system → the report category for a "not OK" pickup.
+const CATEGORY_OF_SYSTEM: Record<string, s.IssueCategory> = { engine: "engine", brakes: "brakes", tires: "tire" };
+
 // The workshop's quote. Above the limits it waits for the Ops manager or
 // Finance (domain approvalLevel), and the repair can't start until approved.
 // A new quote after a refusal starts over.
@@ -213,9 +342,10 @@ export async function setQuote(id: string, partsSar: number, laborSar: number, a
   const approval = approvalFor(total, await getThresholds(), wo.kind === "preventive" ? standardPrice(wo.serviceKeys) : null);
   await db
     .update(s.workOrders)
-    .set({ quotePartsSar: partsSar, quoteLaborSar: laborSar, approval, approvalByUserId: null, approvalAt: null })
+    .set({ quotePartsSar: partsSar, quoteLaborSar: laborSar, quotedAt: new Date(), approval, approvalByUserId: null, approvalAt: null })
     .where(eq(s.workOrders.id, id));
   await logChange(actor.userId ?? null, "wo.quote", id, { cost: total, approval });
+  if (approval === "pending") await notifyWorkOrder(id, "wo_quote_pending", { by: actor.userId ?? null, total });
 }
 
 export async function decideQuote(id: string, approve: boolean, reason: string, actor: Actor & { role: Role }) {
@@ -225,6 +355,7 @@ export async function decideQuote(id: string, approve: boolean, reason: string, 
   const approval = approve ? "approved" : "rejected";
   await db.update(s.workOrders).set({ approval, approvalByUserId: actor.userId ?? null, approvalAt: new Date() }).where(eq(s.workOrders.id, id));
   await logChange(actor.userId ?? null, "wo.approval", id, { approval, ...(reason.trim() && { reason: reason.trim() }) });
+  await notifyWorkOrder(id, "wo_quote_decided", { by: actor.userId ?? null, approval, ...(reason.trim() && { reason: reason.trim() }) }, { except: actor.userId ? [actor.userId] : [] });
   return { ok: true as const };
 }
 

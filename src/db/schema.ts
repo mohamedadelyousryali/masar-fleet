@@ -335,8 +335,11 @@ export const notifications = pgTable("notifications", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id),
   incidentId: text("incident_id").references(() => incidents.id),
+  // A maintenance notification (wo_arrived, wo_late, …) points at its work
+  // order instead of an incident (server/notifications.ts notifyWorkOrder).
+  workOrderId: text("work_order_id"),
   // new_incident, assigned, critical, escalated, escalation_reminder, sos
-  // (domain/incident/audience.ts NotificationKind).
+  // (domain/incident/audience.ts NotificationKind), and the wo_* kinds.
   kind: text("kind").notNull(),
   // Also sent to the phone (integrations/push.ts), not only in-app.
   push: boolean("push").notNull().default(false),
@@ -429,6 +432,16 @@ export const workshops = pgTable("workshops", {
   nameAr: text("name_ar").notNull(),
   nameEn: text("name_en").notNull(),
   internal: boolean("internal").notNull(),
+  // Sent to the driver with the drop-off / pickup task.
+  phone: text("phone"),
+  whatsapp: text("whatsapp"),
+  address: text("address"),
+  lat: real("lat"),
+  lng: real("lng"),
+  // Makes it services (e.g. Toyota, Isuzu); a dealer is suggested first for
+  // vehicles of those makes still under warranty.
+  brands: text("brands").array(),
+  dealer: boolean("dealer").notNull().default(false),
 }).enableRLS();
 
 // What a driver can report in the app. Vehicle faults (tire, engine, brakes,
@@ -527,6 +540,18 @@ export const workOrders = pgTable("work_orders", {
   najmReportNo: text("najm_report_no"),
   insurer: text("insurer"),
   claimNo: text("claim_no"),
+  // The maintenance cycle (docs/ux/maintenance-cycle.md): the workshop's
+  // invoice / job card number, entered with the final cost on `completed`.
+  invoiceNo: text("invoice_no"),
+  quotedAt: timestamp("quoted_at", { withTimezone: true }), // quote entered
+  repairStartedAt: timestamp("repair_started_at", { withTimezone: true }), // first move to repairing
+  // Who confirmed the drop-off and the pickup: "driver" (app) or "office".
+  arrivedBy: text("arrived_by").$type<CycleBy>(),
+  collectedBy: text("collected_by").$type<CycleBy>(),
+  // The driver's pickup: odometer, "Is the vehicle OK?" and why not.
+  pickupOdometerKm: integer("pickup_odometer_km"),
+  pickupOk: boolean("pickup_ok"),
+  pickupNote: text("pickup_note"),
 }, (t) => [index("work_orders_vehicle_idx").on(t.vehicleId)]).enableRLS();
 
 // =====================================================================
@@ -619,6 +644,7 @@ export const systemState = pgTable("system_state", {
 
 export type QuoteApproval = (typeof quoteApprovalEnum.enumValues)[number];
 export type WoResolution = (typeof woResolutionEnum.enumValues)[number];
+export type CycleBy = "driver" | "office";
 export type Alert = typeof alerts.$inferSelect;
 export type Incident = typeof incidents.$inferSelect;
 export type IncidentStatus = (typeof incidentStatusEnum.enumValues)[number];

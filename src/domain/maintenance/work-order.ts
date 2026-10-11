@@ -2,14 +2,16 @@
 import type { QuoteApproval, Role, VehicleStatus, WorkOrderStatus } from "@/db/schema";
 import { standardPrice } from "./preventive";
 
-// open → sent to workshop (assigned) → checked in, diagnosis + quote
-// (in_progress) → repairing ⇄ waiting parts → done (completed) → closed.
-// Cancel (with a reason) at any step before done. Before repair starts the
-// order can be sent to another workshop (assigned again), e.g. after a
-// refused quote.
+// open → booked at a workshop (assigned, driver drops off) → arrived,
+// diagnosis + quote (in_progress) → repairing ⇄ waiting parts → done, ready
+// for pickup (completed) → collected (closed). A preventive order skips the
+// quote: assigned → repairing on arrival. Cancel (with a reason) at any step
+// before done. Before repair starts the order can be sent to another
+// workshop (assigned again), e.g. after a refused quote; a driver who can't
+// make it sends it back to open.
 export const workOrderTransitions: Record<WorkOrderStatus, WorkOrderStatus[]> = {
   open: ["assigned", "cancelled"],
-  assigned: ["assigned", "in_progress", "cancelled"],
+  assigned: ["assigned", "open", "in_progress", "repairing", "cancelled"],
   in_progress: ["assigned", "repairing", "cancelled"],
   repairing: ["waiting_parts", "completed", "cancelled"],
   waiting_parts: ["repairing", "cancelled"],
@@ -56,22 +58,34 @@ export type MoveCode = "not_allowed" | "cost_required" | "reason_required" | "ap
 export type MoveCheck = { ok: true } | { ok: false; code: MoveCode };
 
 // Rules on top of the lifecycle: the repair starts only on a quote that
-// needs no approval or got it; closing needs the cost; cancelling a reason.
+// needs no approval or got it (preventive orders go straight from arrival
+// to repair); done needs the final cost; closing needs no pending approval;
+// cancelling a reason.
 export function checkMove(
   from: WorkOrderStatus,
   to: WorkOrderStatus,
-  input: { cost: number | null; reason?: string; approval?: QuoteApproval | null; quoted?: boolean }
+  input: { cost: number | null; reason?: string; approval?: QuoteApproval | null; quoted?: boolean; kind?: string | null }
 ): MoveCheck {
   if (!canMoveWorkOrder(from, to)) return { ok: false, code: "not_allowed" };
+  if (from === "assigned" && to === "repairing" && input.kind !== "preventive") return { ok: false, code: "not_allowed" };
   if (to === "repairing" && from === "in_progress") {
     if (!input.quoted) return { ok: false, code: "quote_required" };
     if (input.approval === "pending" || input.approval === "rejected") return { ok: false, code: "approval_pending" };
   }
   // Pending, or refused after the final cost went over the quote.
   if (to === "closed" && (input.approval === "pending" || input.approval === "rejected")) return { ok: false, code: "approval_pending" };
-  if (to === "closed" && (input.cost === null || !Number.isFinite(input.cost) || input.cost < 0)) return { ok: false, code: "cost_required" };
+  if (to === "completed" && (input.cost === null || !Number.isFinite(input.cost) || input.cost < 0)) return { ok: false, code: "cost_required" };
   if (to === "cancelled" && !input.reason?.trim()) return { ok: false, code: "reason_required" };
   return { ok: true };
+}
+
+// What the vehicle's driver has to do for an order: take the vehicle to the
+// workshop (booked, not arrived) or collect it (done, not closed).
+export type DriverTask = "dropoff" | "pickup";
+export function driverTaskOf(status: WorkOrderStatus): DriverTask | null {
+  if (status === "assigned") return "dropoff";
+  if (status === "completed") return "pickup";
+  return null;
 }
 
 // Who has to approve a quote. A repair under approvalSar, or a preventive

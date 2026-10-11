@@ -9,6 +9,7 @@ import { TYPE_BASELINE_L100 } from "../domain/fuel/anomaly";
 import { fillQuestion, fillTag } from "../domain/fuel/ask";
 import {
   buildDayPlan,
+  riyadhDayStart,
   dispatcherByBranch,
   queueEvents,
 } from "../domain/dispatch/day-plan";
@@ -531,6 +532,11 @@ export function buildSeed(now: Date = new Date()) {
       nameAr: "ورشة المستودع - الرياض",
       nameEn: "Riyadh depot workshop",
       internal: true,
+      phone: "+966115550101",
+      whatsapp: "+966505550101",
+      address: "المدينة الصناعية الثانية، الرياض",
+      lat: 24.5617,
+      lng: 46.8706,
     },
     {
       id: "ws-ruh-2",
@@ -538,6 +544,14 @@ export function buildSeed(now: Date = new Date()) {
       nameAr: "مركز صيانة الشاحنات الثقيلة",
       nameEn: "Heavy Truck Service Center",
       internal: false,
+      phone: "+966115550202",
+      whatsapp: "+966505550202",
+      address: "طريق الخرج، حي السلي، الرياض",
+      lat: 24.5735,
+      lng: 46.8418,
+      // The dealer: first choice for these makes (Settings → Workshops).
+      brands: ["Mercedes-Benz", "Volvo"],
+      dealer: true,
     },
     {
       id: "ws-jed-1",
@@ -545,6 +559,11 @@ export function buildSeed(now: Date = new Date()) {
       nameAr: "ورشة المستودع - جدة",
       nameEn: "Jeddah depot workshop",
       internal: true,
+      phone: "+966125550303",
+      whatsapp: "+966505550303",
+      address: "المدينة الصناعية، جدة",
+      lat: 21.4089,
+      lng: 39.244,
     },
     {
       id: "ws-jed-2",
@@ -552,6 +571,12 @@ export function buildSeed(now: Date = new Date()) {
       nameAr: "مركز الساحل للصيانة",
       nameEn: "Coastal Service Center",
       internal: false,
+      phone: "+966125550404",
+      whatsapp: "+966505550404",
+      address: "حي الخمرة، جدة",
+      lat: 21.3602,
+      lng: 39.2163,
+      brands: ["Isuzu", "Hino", "Mitsubishi Fuso"],
     },
     {
       id: "ws-dmm-1",
@@ -559,6 +584,11 @@ export function buildSeed(now: Date = new Date()) {
       nameAr: "ورشة المستودع - الدمام",
       nameEn: "Dammam depot workshop",
       internal: true,
+      phone: "+966135550505",
+      whatsapp: "+966505550505",
+      address: "المدينة الصناعية الثانية، الدمام",
+      lat: 26.3005,
+      lng: 50.0859,
     },
   ];
 
@@ -596,7 +626,24 @@ export function buildSeed(now: Date = new Date()) {
         ...(i === 1 && {
           quotePartsSar: 1_250,
           quoteLaborSar: 600,
+          quotedAt: new Date(startedAt.getTime() + 2 * 3_600_000),
           etaAt: new Date(now.getTime() + 2 * 86_400_000),
+        }),
+        ...(i === 0 && { quotedAt: new Date(startedAt.getTime() + 3 * 3_600_000) }),
+        arrivedBy: "driver" as const,
+        // The cycle demo: the third is done and waits for its driver to
+        // collect it (the driver home shows the pickup task).
+        ...(i === 2 && {
+          status: "completed" as const,
+          quotePartsSar: 900,
+          quoteLaborSar: 450,
+          quotedAt: new Date(startedAt.getTime() + 2 * 3_600_000),
+          repairStartedAt: new Date(startedAt.getTime() + 4 * 3_600_000),
+          completedAt: new Date(now.getTime() - 3_600_000),
+          costSar: 1_380,
+          partsSar: 930,
+          laborSar: 450,
+          invoiceNo: "INV-24817",
         }),
       };
     });
@@ -844,6 +891,52 @@ export function buildSeed(now: Date = new Date()) {
     createdAt: new Date(now.getTime() - 3 * 3_600_000),
     ownerUserId: "u-maint",
   });
+
+  // The drop-off side of the cycle: vehicles with a driver and a booked
+  // workshop day. A preventive service today (the driver home shows the
+  // drop-off task) and a fault booked for yesterday that never arrived
+  // (the engine raises wo_late for it).
+  const bookable = (v: (typeof vehicles)[number]) =>
+    v.status === "active" &&
+    !workOrders.some((w) => w.vehicleId === v.id) &&
+    assignments.some((a) => a.vehicleId === v.id && !a.endedAt);
+  const withDriver = (id: string, branchId: string) =>
+    vehicles.find((v) => v.id === id && bookable(v)) ?? vehicles.find((v) => v.branchId === branchId && bookable(v));
+  const atDay = (days: number, hour: number) => new Date(riyadhDayStart(now).getTime() + days * 86_400_000 + hour * 3_600_000);
+  const serviceVehicle = withDriver("v-020", "jed");
+  if (serviceVehicle) {
+    workOrders.push({
+      id: "wo-book-1",
+      number: 2001 + workOrders.length,
+      vehicleId: serviceVehicle.id,
+      workshopId: "ws-jed-1",
+      titleAr: "صيانة دورية: تغيير الزيت",
+      titleEn: "Service: oil change",
+      status: "assigned",
+      kind: "preventive",
+      serviceKeys: ["oil"],
+      createdAt: new Date(now.getTime() - 2 * 86_400_000),
+      scheduledAt: atDay(0, 9),
+      ownerUserId: "u-maint",
+    });
+  }
+  const lateVehicle = withDriver("v-033", "dmm");
+  if (lateVehicle) {
+    workOrders.push({
+      id: "wo-book-2",
+      number: 2001 + workOrders.length,
+      vehicleId: lateVehicle.id,
+      workshopId: "ws-dmm-1",
+      titleAr: "الفرامل: صوت عند التوقف",
+      titleEn: "Brakes: noise when stopping",
+      status: "assigned",
+      kind: "fault",
+      system: "brakes",
+      createdAt: new Date(now.getTime() - 3 * 86_400_000),
+      scheduledAt: atDay(-1, 8),
+      ownerUserId: "u-maint",
+    });
+  }
 
   // Users → Invites: one waiting for the person to accept, one whose link
   // ran out (it can be sent again). The tokens are random: the demo can't
