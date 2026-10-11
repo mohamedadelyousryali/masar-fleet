@@ -252,7 +252,6 @@ function Details(props: Props & { name: string | null }) {
         <section className={section}>
           <FillActions
             txId={row.id}
-            locale={locale}
             chatHref={hrefs.chat}
             canContact={!!row.driver}
             canClose={!closed && !!row.incidentId}

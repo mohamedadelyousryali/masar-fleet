@@ -117,7 +117,6 @@ type Form = "none" | "notProblem" | "note" | "workOrder";
 // the others unfold a small form right here.
 export function FillActions({
   txId,
-  locale,
   chatHref,
   canContact,
   canClose,
@@ -125,7 +124,6 @@ export function FillActions({
   labels,
 }: {
   txId: string;
-  locale: string;
   chatHref: string;
   canContact: boolean;
   canClose: boolean;
@@ -204,7 +202,6 @@ export function FillActions({
       {form === "workOrder" && (
         <WorkOrderForm
           txId={txId}
-          locale={locale}
           initial={woTitle}
           labels={labels}
           pending={pending}
@@ -303,20 +300,19 @@ function NoteForm({ txId, labels, pending, run, onDone }: FormProps) {
 
 function WorkOrderForm({
   txId,
-  locale,
   initial,
   labels,
   pending,
   run,
   onDone,
-}: FormProps & { locale: string; initial: string }) {
+}: FormProps & { initial: string }) {
   const [title, setTitle] = useState(initial);
   return (
     <form
       className="flex flex-col gap-3 rounded-lg border p-3"
       onSubmit={(e) => {
         e.preventDefault();
-        run(() => fillWorkOrderAction(txId, title, locale));
+        run(() => fillWorkOrderAction(txId, title), { success: "sent", onDone });
       }}
     >
       <label className="flex flex-col gap-1.5 text-sm">

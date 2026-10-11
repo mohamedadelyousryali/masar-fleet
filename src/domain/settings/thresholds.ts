@@ -12,7 +12,11 @@ export type Thresholds = {
   fuelDistanceM: number; // card used this far from where the tracker put the vehicle → fuel alert
   serviceSoonKm: number; // a service is "due soon" inside this many km…
   serviceSoonDays: number; // …or this many days
-  approvalSar: number; // a workshop quote at or above this waits for Finance
+  approvalSar: number; // a repair quote at or above this waits for the Ops manager…
+  financeApprovalSar: number; // …and at or above this, for Finance
+  overrunPct: number; // the final cost may pass the approved quote by this much before it goes back for approval
+  maxOffRoadPerBranch: number; // at most this many vehicles of a branch in the workshop at once
+  workshopDailyCapacity: number; // vehicles a workshop takes in per day
 };
 
 export const DEFAULT_THRESHOLDS: Thresholds = {
@@ -21,6 +25,10 @@ export const DEFAULT_THRESHOLDS: Thresholds = {
   serviceSoonKm: 1000,
   serviceSoonDays: 14,
   approvalSar: 5000,
+  financeApprovalSar: 20000,
+  overrunPct: 10,
+  maxOffRoadPerBranch: 3,
+  workshopDailyCapacity: 4,
 };
 
 // Sensible bounds, so a typo can't switch a rule off or make it fire on everything.
@@ -30,6 +38,10 @@ export const THRESHOLD_LIMITS: Record<keyof Thresholds, { min: number; max: numb
   serviceSoonKm: { min: 100, max: 5000, step: 100 },
   serviceSoonDays: { min: 1, max: 60, step: 1 },
   approvalSar: { min: 500, max: 100000, step: 500 },
+  financeApprovalSar: { min: 1000, max: 500000, step: 1000 },
+  overrunPct: { min: 0, max: 50, step: 1 },
+  maxOffRoadPerBranch: { min: 1, max: 50, step: 1 },
+  workshopDailyCapacity: { min: 1, max: 30, step: 1 },
 };
 
 export const THRESHOLD_KEYS = Object.keys(DEFAULT_THRESHOLDS) as (keyof Thresholds)[];

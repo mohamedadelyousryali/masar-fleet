@@ -10,7 +10,6 @@ import { isAssignable, mayAssign } from "@/domain/incident/assign";
 import { requireDriver, requireUser } from "@/lib/session";
 import { requireAccess } from "@/lib/auth/guard";
 import { canApproveQuote, canSeeDocument, canView, type Module } from "@/lib/auth/permissions";
-import { getThresholds } from "./settings";
 import { ROLE_HOME } from "@/lib/auth/role-home";
 import { CLOSE_REASONS } from "@/domain/incident/lifecycle";
 import { HAND_OFF_TARGETS, type HandOffTarget } from "@/domain/incident/next-step";
@@ -266,7 +265,7 @@ const money = (n: number) => Number.isFinite(n) && n >= 0;
 export async function setQuoteAction(id: string, partsSar: number, laborSar: number) {
   const user = await requireAccess("maintenance");
   if (!money(partsSar) || !money(laborSar)) return { ok: false as const, code: "cost_required" as const };
-  await setQuote(id, partsSar, laborSar, (await getThresholds()).approvalSar, { userId: user.id });
+  await setQuote(id, partsSar, laborSar, { userId: user.id });
   refresh();
   return { ok: true as const };
 }
@@ -275,7 +274,7 @@ export async function decideQuoteAction(id: string, approve: boolean, reason = "
   const user = await requireAccess("maintenance", "view");
   if (!canApproveQuote(user.role)) throw new Error("Not allowed");
   if (!approve && !reason.trim()) return { ok: false as const, code: "reason_required" as const };
-  const r = await decideQuote(id, approve, reason, { userId: user.id });
+  const r = await decideQuote(id, approve, reason, { userId: user.id, role: user.role });
   if (r.ok) refresh();
   return r;
 }
@@ -305,13 +304,18 @@ export async function moveWorkOrderAction(
 ) {
   const user = await requireAccess("maintenance");
   const r = await moveWorkOrder(id, to, { userId: user.id }, extra);
-  if (r.ok) refresh();
+  // An overrun saved the cost and sent it for approval: the page changed.
+  if (r.ok || r.code === "overrun") refresh();
   return r;
 }
 
 export async function setWorkshopAction(id: string, workshopId: string) {
   const user = await requireAccess("maintenance");
-  await db.update(s.workOrders).set({ workshopId }).where(eq(s.workOrders.id, id));
+  const [wo] = await db.select({ status: s.workOrders.status }).from(s.workOrders).where(eq(s.workOrders.id, id));
+  if (!wo || !["open", "assigned", "in_progress"].includes(wo.status)) return { ok: false as const, code: "not_allowed" as const };
+  // A new workshop starts the quote over.
+  const reset = wo.status === "open" ? {} : { quotePartsSar: null, quoteLaborSar: null, approval: null, approvalByUserId: null, approvalAt: null };
+  await db.update(s.workOrders).set({ workshopId, ...reset }).where(eq(s.workOrders.id, id));
   const r = await moveWorkOrder(id, "assigned", { userId: user.id });
   if (r.ok) refresh();
   return r;

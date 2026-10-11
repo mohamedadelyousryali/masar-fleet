@@ -4,7 +4,6 @@
 // tied to an incident through its fuel_anomaly alert; closing that incident
 // is what takes the fill out of "Needs attention".
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
@@ -14,7 +13,7 @@ import { CLOSE_REASONS } from "@/domain/incident/lifecycle";
 import { requireAccess } from "@/lib/auth/guard";
 import { addEvent, newId } from "./incidents";
 import { closeAs, type HandleResult } from "./handle-incident";
-import { createWorkOrder } from "./operations";
+import { reportFuelIssue } from "./operations";
 
 const refresh = () => revalidatePath("/[lang]", "layout");
 const NOT_AVAILABLE = { ok: false, code: "not_available" } as const;
@@ -77,19 +76,13 @@ export async function fillNoteAction(txId: string, note: string): Promise<Handle
   return { ok: true };
 }
 
-// A maintenance order for the vehicle, linked to the fill's incident (a
+// A report to Maintenance (New reports), linked to the fill's incident (a
 // hand-off: the incident closes and the fill no longer needs attention).
-export async function fillWorkOrderAction(txId: string, title: string, locale: string) {
+export async function fillWorkOrderAction(txId: string, title: string): Promise<HandleResult> {
   const user = await requireAccess("fuel");
   const fill = await loadFill(txId);
   if (!fill || !title.trim()) return NOT_AVAILABLE;
-  const id = await createWorkOrder({
-    vehicleId: fill.tx.vehicleId,
-    titleAr: title.trim(),
-    titleEn: title.trim(),
-    incidentId: fill.incidentId,
-    actor: { userId: user.id },
-  });
+  await reportFuelIssue({ vehicleId: fill.tx.vehicleId, incidentId: fill.incidentId, description: title.trim(), actor: { userId: user.id } });
   refresh();
-  redirect(`/${locale}/maintenance/${id}`);
+  return { ok: true };
 }

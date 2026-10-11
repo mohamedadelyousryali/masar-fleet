@@ -6,7 +6,9 @@ import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, workOrderTone } from "@/components/fleet/status-badge";
 import { ServiceDueButton } from "@/components/maintenance/service-due-button";
 import { dueText, dueTone, intervalText, lastDoneText } from "@/components/maintenance/service-due-list";
-import { byUrgency, isServiceKey, listServiceSchedule, type ServiceRow } from "@/db/queries/preventive";
+import { byUrgency, isServiceKey, listServiceSchedule, suggestServiceDays, type ServiceRow } from "@/db/queries/preventive";
+import { addPlanDays, riyadhDay } from "@/domain/maintenance/planning";
+import { getThresholds } from "@/server/settings";
 import { matches, pageSize, paginate, plateSearchText } from "@/domain/list/query";
 import { SERVICES, type ServiceKey } from "@/domain/maintenance/preventive";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
@@ -32,7 +34,7 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
   const str = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
   const now = new Date(requestNow());
 
-  const [t, locale, all] = await Promise.all([getDictionary(), getLocale(), listServiceSchedule(now)]);
+  const [t, locale, all, limits] = await Promise.all([getDictionary(), getLocale(), listServiceSchedule(now), getThresholds()]);
   const tp = getInsightsDictionary(locale).pm;
   const mt = getMaintenanceDictionary(locale);
   const needsBooking = (r: ServiceRow) => r.status.state !== "ok" && !r.openWorkOrder;
@@ -44,6 +46,10 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
     .filter((r) => r.service.key === service && r.status.state !== "ok")
     .filter((r) => matches(q, ...plateSearchText(r.vehicle.plateLetters, r.vehicle.plateNumber)))
     .sort(byUrgency);
+  // Suggested days for everything unbooked, most urgent first, so the
+  // suggestions on this page already account for each other.
+  const days = await suggestServiceDays(all.filter(needsBooking).sort(byUrgency), now);
+  const today = riyadhDay(now);
   const size = pageSize(str("size"));
   const p = paginate(rows, str("page"), size);
   const n = (x: number) => formatNumber(x, locale);
@@ -78,6 +84,12 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
         ))}
       </div>
 
+      {gate.canAct && (
+        <p className="mb-3 shrink-0 text-xs text-muted-foreground" data-testid="plan-hint">
+          {fill(tp.planHint, { cap: n(limits.workshopDailyCapacity), max: n(limits.maxOffRoadPerBranch) })}
+        </p>
+      )}
+
       <div className="flex min-h-0 flex-1 flex-col">
         <DataTable
           filters={[]}
@@ -95,7 +107,7 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
                 <th className="w-px">{tp.interval}</th>
                 <th className="w-px">{tp.lastService}</th>
                 <th className="w-px">{tp.next}</th>
-                <th className={cn("sticky end-0 z-[11] w-px bg-muted", pinEdge)} />
+                <th className={cn("sticky end-0 z-[11] w-px bg-muted", pinEdge)}>{gate.canAct && tp.bookDay}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
@@ -123,10 +135,12 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
                       gate.canAct &&
                       r.status.state !== "ok" && (
                         <ServiceDueButton
+                          key={days.get(`${r.vehicle.id}:${r.service.key}`)}
                           vehicleId={r.vehicle.id}
                           serviceKey={r.service.key}
-                          locale={locale}
-                          labels={{ create: tp.createWo, creating: tp.creating }}
+                          suggested={days.get(`${r.vehicle.id}:${r.service.key}`) ?? addPlanDays(today, 1)}
+                          min={today}
+                          labels={{ book: tp.book, booking: tp.booking, day: tp.bookDay, badDay: tp.badDay }}
                         />
                       )
                     )}

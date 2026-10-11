@@ -1,34 +1,48 @@
 "use client";
 
-
-import { Loader2, Wrench } from "lucide-react";
+import { useState } from "react";
+import { CalendarCheck, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createServiceWorkOrderAction } from "@/server/planning-actions";
 import { useAction } from "@/lib/use-action";
 
-// One click: books the service as a work order at the branch workshop
-// (the normal P3 flow) and opens it.
+// The suggested day, ready to accept or change, then one click books it at
+// the branch workshop (the driver is told where and when).
 export function ServiceDueButton({
   vehicleId,
   serviceKey,
-  locale,
+  suggested,
+  min,
   labels,
 }: {
   vehicleId: string;
   serviceKey: string;
-  locale: string;
-  labels: { create: string; creating: string };
+  suggested: string;
+  min: string;
+  labels: { book: string; booking: string; day: string; badDay: string };
 }) {
   const { pending, run: act } = useAction();
+  const [day, setDay] = useState(suggested);
   return (
-    <Button
-      size="sm"
-      variant="outline"
-      disabled={pending}
-      onClick={() => act(() => createServiceWorkOrderAction(vehicleId, serviceKey, locale))}
-    >
-      {pending ? <Loader2 className="size-3.5 animate-spin" /> : <Wrench className="size-3.5" />}
-      {pending ? labels.creating : labels.create}
-    </Button>
+    <span className="inline-flex items-center gap-2">
+      <input
+        type="date"
+        value={day}
+        min={min}
+        onChange={(e) => setDay(e.target.value)}
+        aria-label={labels.day}
+        className="h-8 rounded-lg border bg-background px-2 text-xs tabular-nums"
+        data-testid="service-day"
+      />
+      <Button
+        size="sm"
+        disabled={pending || !day}
+        onClick={() => act(() => createServiceWorkOrderAction(vehicleId, serviceKey, day), { success: "saved", failure: () => labels.badDay })}
+        data-testid="service-book"
+      >
+        {pending ? <Loader2 className="size-3.5 animate-spin" /> : <CalendarCheck className="size-3.5" />}
+        {pending ? labels.booking : labels.book}
+      </Button>
+    </span>
   );
 }

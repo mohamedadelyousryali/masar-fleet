@@ -168,6 +168,10 @@ export async function getFuelEvidence(incidentId: string) {
     .slice(-8)
     .reverse();
   const byTemplate = (key: string) => inc.messages.filter((m) => m.templateKey === key).at(-1) ?? null;
+  // Sent to Maintenance as a report; the work order once the supervisor opens one.
+  const report = inc.issues.find((i) => i.source === "fuel") ?? null;
+  const woId = report?.workOrderId ?? check?.workOrderId ?? null;
+  const [workOrder] = woId ? await db.select().from(s.workOrders).where(eq(s.workOrders.id, woId)) : [];
   return {
     incident: inc,
     check,
@@ -177,7 +181,8 @@ export async function getFuelEvidence(incidentId: string) {
     pastFraud,
     question: byTemplate("fuel_question"),
     warning: byTemplate("fuel_behavior_warning"),
-    workOrder: inc.workOrders.find((w) => w.id === check?.workOrderId) ?? null,
+    report,
+    workOrder: workOrder ?? null,
     recent,
     flags,
     distanceM,
@@ -394,7 +399,7 @@ export async function cancelNotes(ids: string[]) {
 
 export type WorkOrderHistoryItem = {
   at: Date;
-  kind: "created" | "moved" | "issue_added" | "quote" | "approval" | "eta";
+  kind: "created" | "moved" | "issue_added" | "quote" | "approval" | "eta" | "overrun";
   approval?: s.QuoteApproval | null;
   resolution?: s.WoResolution;
   eta?: string | null;
@@ -424,6 +429,7 @@ async function workOrderHistory(wo: s.WorkOrder): Promise<WorkOrderHistoryItem[]
       if (r.action === "wo.quote") return { at: r.at, kind: "quote", cost: d.cost, approval: d.approval, actor: actor(r) };
       if (r.action === "wo.approval") return { at: r.at, kind: "approval", approval: d.approval, reason: d.reason, actor: actor(r) };
       if (r.action === "wo.eta") return { at: r.at, kind: "eta", eta: d.eta, actor: actor(r) };
+      if (r.action === "wo.overrun") return { at: r.at, kind: "overrun", cost: d.cost, actor: actor(r) };
       return { at: r.at, kind: "moved", from: d.from, to: d.to, cost: d.cost, reason: d.reason, resolution: d.resolution, workshopId: d.workshopId, actor: actor(r) };
     });
   }

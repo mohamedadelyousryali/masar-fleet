@@ -12,9 +12,9 @@ type Mt = Pick<MaintenanceDictionary, "phase2" | "errors">;
 const num = (v: number | null) => (v === null ? "" : String(v));
 const amount = (v: string) => (v.trim() === "" ? NaN : Number(v));
 
-// The workshop's quote, split into parts and labor. At or above the limit it
-// goes to Finance (docs/ux/maintenance.md, Phase 2).
-export function QuoteForm({ id, parts, labor, limit, mt, locale }: { id: string; parts: number | null; labor: number | null; limit: number; mt: Mt; locale: string }) {
+// The workshop's quote, split into parts and labor. Above the limits it goes
+// to the Ops manager or Finance (domain approvalLevel).
+export function QuoteForm({ id, parts, labor, limits, mt, locale }: { id: string; parts: number | null; labor: number | null; limits: { approvalSar: number; financeApprovalSar: number }; mt: Mt; locale: string }) {
   const { pending, run } = useAction();
   const [p, setP] = useState(num(parts));
   const [l, setL] = useState(num(labor));
@@ -36,7 +36,7 @@ export function QuoteForm({ id, parts, labor, limit, mt, locale }: { id: string;
       </div>
       <p className="text-xs text-muted-foreground">
         {mt.phase2.total}: <span className="tabular-nums">{total.toLocaleString(locale === "ar" ? "ar-SA" : "en-US")}</span> {mt.phase2.sar} ·{" "}
-        {fill(mt.phase2.quoteHint, { limit: limit.toLocaleString(locale === "ar" ? "ar-SA" : "en-US") })}
+        {fill(mt.phase2.quoteHint, { limit: limits.approvalSar.toLocaleString(locale === "ar" ? "ar-SA" : "en-US"), finance: limits.financeApprovalSar.toLocaleString(locale === "ar" ? "ar-SA" : "en-US") })}
       </p>
       <Button type="submit" variant="outline" size="sm" disabled={pending || !ok} data-testid="quote-save">
         {mt.phase2.saveQuote}
@@ -45,7 +45,7 @@ export function QuoteForm({ id, parts, labor, limit, mt, locale }: { id: string;
   );
 }
 
-// Finance (or Ops / Admin) answers a quote above the limit. Refusing needs a reason.
+// The Ops manager or Finance (by level) answers a quote above the limit. Refusing needs a reason.
 export function ApprovalButtons({ id, mt }: { id: string; mt: Mt }) {
   const { pending, run } = useAction();
   const [refusing, setRefusing] = useState(false);
