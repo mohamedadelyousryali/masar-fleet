@@ -13,6 +13,8 @@ import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { workOrderPrefill } from "@/domain/incident/next-step";
 import { SYSTEM_OF_CATEGORY } from "@/domain/maintenance/faults";
+import { rankWorkshops } from "@/domain/maintenance/workshop-suggest";
+import { toWorkshopOptions } from "@/components/maintenance/workshop-option";
 
 // New work order (docs/ux/maintenance.md, Flow 4): vehicle, then Fault or
 // Scheduled service, then only picks. A report or incident fills it in.
@@ -48,9 +50,8 @@ export default async function NewWorkOrder({ searchParams }: PageProps<"/[lang]/
     model: `${v.make} ${v.model}`,
     // The newest one still open: shown as a warning, a second is still allowed.
     openWo: open.filter((w) => w.vehicleId === v.id).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0]?.number ?? null,
-    workshops: workshops
-      .filter((w) => w.branchId === v.branchId)
-      .map((w) => ({ id: w.id, name: locale === "ar" ? w.nameAr : w.nameEn, internal: w.internal })),
+    // Dealer for the make first, then the vehicle's branch, then the rest.
+    workshops: toWorkshopOptions(rankWorkshops(workshops, v), v.branchId, locale),
     services: schedule
       .filter((r) => r.vehicle.id === v.id)
       .map((r) => ({ key: r.service.key, state: r.status.state, due: dueText(r, tp, locale), booked: r.openWorkOrder?.number ?? null })),
@@ -83,6 +84,7 @@ export default async function NewWorkOrder({ searchParams }: PageProps<"/[lang]/
         issueIds={issue ? [issue.id] : []}
         locale={locale}
         mt={mt.newWo}
+        tw={mt.workshops}
         serviceNames={tp.services}
         labels={{ create: tm.create, internal: tm.internal, external: tm.external }}
       />

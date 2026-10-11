@@ -8,6 +8,8 @@ import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, severityTone, workOrderTone } from "@/components/fleet/status-badge";
 import { IssueActions } from "@/components/maintenance/issue-actions";
 import { WorkOrderControls } from "@/components/maintenance/work-order-controls";
+import { toWorkshopOptions } from "@/components/maintenance/workshop-option";
+import { rankWorkshops } from "@/domain/maintenance/workshop-suggest";
 import { WoProgress } from "@/components/maintenance/wo-progress";
 import { historyText } from "@/components/maintenance/history-text";
 import { WoInsurance, WoPhase2Rows, WoPlanning } from "@/components/maintenance/wo-phase2";
@@ -126,9 +128,7 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, role, limits, t, m
             quote={{ parts: wo.quotePartsSar, labor: wo.quoteLaborSar }}
             approval={wo.approval}
             mt={mt}
-            workshops={wo.workshops
-              .filter((w) => w.branchId === wo.vehicle.branchId)
-              .map((w) => ({ id: w.id, name: name(w), internal: w.internal }))}
+            workshops={toWorkshopOptions(rankWorkshops(wo.workshops, wo.vehicle), wo.vehicle.branchId, locale)}
             labels={{
               chooseWorkshop: tm.chooseWorkshop,
               checkIn: tm.checkIn,

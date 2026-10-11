@@ -10,8 +10,9 @@ import type { QuoteApproval, WoResolution, WorkOrderStatus } from "@/db/schema";
 import { Money } from "./wo-extras";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { useAction } from "@/lib/use-action";
+import { workshopOptionLabel, type WorkshopOption } from "./workshop-option";
 
-type Workshop = { id: string; name: string; internal: boolean };
+type Workshop = WorkshopOption;
 type Labels = {
   chooseWorkshop: string;
   checkIn: string;
@@ -48,7 +49,7 @@ export function WorkOrderControls({
   approval: QuoteApproval | null;
   workshops: Workshop[];
   labels: Labels;
-  mt: Pick<MaintenanceDictionary, "wo" | "errors" | "phase2">;
+  mt: Pick<MaintenanceDictionary, "wo" | "errors" | "phase2" | "workshops">;
 }) {
   const { pending, run: act } = useAction();
   const [ws, setWs] = useState(workshopId ?? workshops[0]?.id ?? "");
@@ -106,7 +107,7 @@ export function WorkOrderControls({
     <select value={ws} onChange={(e) => setWs(e.target.value)} className="h-9 min-w-0 flex-1 rounded-lg border bg-background px-2 text-sm" aria-label={labels.chooseWorkshop} data-testid="wo-workshop">
       {workshops.map((w) => (
         <option key={w.id} value={w.id}>
-          {w.name} · {w.internal ? labels.internal : labels.external}
+          {workshopOptionLabel(w, labels, mt.workshops)}
         </option>
       ))}
     </select>

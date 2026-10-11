@@ -1535,7 +1535,8 @@
       "notifications": "Notifications",
       "password": "Password",
       "alertRules": "Alert rules",
-      "branches": "Branches"
+      "branches": "Branches",
+      "workshops": "Workshops"
     },
     "save": "Save",
     "saving": "Saving…",
@@ -1682,6 +1683,47 @@
         "depotOutside": "The depot must be in Saudi Arabia."
       }
     },
+    "workshops": {
+      "desc": "The workshops your company uses. Their phone and location go to the driver with the drop-off and pickup tasks.",
+      "name": "Workshop",
+      "branch": "Branch",
+      "type": "Type",
+      "internal": "Internal",
+      "external": "External",
+      "dealer": "Dealer",
+      "brands": "Makes",
+      "phone": "Phone",
+      "location": "Location",
+      "empty": "No workshops yet.",
+      "add": "Add workshop",
+      "addTitle": "New workshop",
+      "edit": "Edit",
+      "editTitle": "Edit workshop",
+      "formDesc": "The driver sees the name, phone, WhatsApp and location in the app.",
+      "nameAr": "Name in Arabic",
+      "nameEn": "Name in English",
+      "internalField": "Our own workshop",
+      "internalHint": "Run by the company, not an outside garage.",
+      "phoneField": "Phone",
+      "whatsapp": "WhatsApp",
+      "address": "Address",
+      "lat": "Latitude",
+      "lng": "Longitude",
+      "latLngHint": "Optional. Both together, e.g. 24.7136 and 46.6753.",
+      "brandsField": "Makes it services",
+      "brandsHint": "Separate with commas, e.g. Toyota, Isuzu.",
+      "dealerField": "Authorised dealer",
+      "dealerHint": "Suggested first for vehicles of these makes.",
+      "submit": "Save",
+      "added": "Workshop added.",
+      "saved": "Workshop saved.",
+      "errors": {
+        "name": "Enter the name in both languages.",
+        "branch": "Choose a branch.",
+        "location": "Enter both latitude and longitude as numbers.",
+        "locationOutside": "The location must be in Saudi Arabia."
+      }
+    },
     "cities": {
       "riyadh": "Riyadh",
       "jeddah": "Jeddah",
@@ -1721,7 +1763,14 @@
       "critical": "Critical",
       "escalated": "Escalated to you",
       "escalation_reminder": "Reminder: still nobody on it",
-      "sos": "SOS: emergency"
+      "sos": "SOS: emergency",
+      "wo_arrived": "Vehicle arrived at the workshop",
+      "wo_declined": "Driver can't make the drop-off",
+      "wo_late": "Vehicle hasn't arrived on the booked day",
+      "wo_quote_pending": "Quote waiting for approval",
+      "wo_quote_decided": "Quote decided",
+      "wo_collected": "Vehicle collected",
+      "wo_not_ok": "Collected, but not OK"
     },
     "assignedBy": "Assigned to you by {name}"
   }
