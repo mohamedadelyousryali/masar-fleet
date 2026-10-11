@@ -125,7 +125,7 @@ export function IncidentActions(p: HandleProps) {
                 {p.suggestion.action}
               </Button>
               {p.suggestion.kind === "hand_off" && p.suggestion.editHref && (
-                <Link href={p.suggestion.editHref} className="text-xs text-muted-foreground underline-offset-2 hover:underline">
+                <Link prefetch={false} href={p.suggestion.editHref} className="text-xs text-muted-foreground underline-offset-2 hover:underline">
                   {L.editFirst}
                 </Link>
               )}
@@ -200,7 +200,7 @@ export function IncidentActions(p: HandleProps) {
                       <Phone className="size-3.5" />
                       {p.driver.call}
                     </a>
-                    <Link href={p.driver.messageHref} className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium hover:bg-muted">
+                    <Link prefetch={false} href={p.driver.messageHref} className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium hover:bg-muted">
                       <MessageSquare className="size-3.5" />
                       {p.driver.message}
                     </Link>

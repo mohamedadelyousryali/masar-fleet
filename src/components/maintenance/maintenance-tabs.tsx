@@ -18,7 +18,7 @@ export function MaintenanceTabs({ current, locale, mt, due }: { current: Mainten
     <div className="mb-4 flex shrink-0 items-end gap-4 border-b">
     <nav className="flex gap-1" aria-label={mt.board.tabs.active}>
       {tabs.map((tab) => (
-        <Link
+        <Link prefetch={false}
           key={tab.key}
           href={tab.href}
           scroll={false}

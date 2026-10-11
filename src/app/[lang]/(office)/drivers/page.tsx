@@ -95,7 +95,7 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
                 return (
                   <tr key={d.id} className={tdc}>
                     <td>
-                      <Link href={`/${locale}/drivers/${d.id}`} className="font-medium hover:underline">
+                      <Link prefetch={false} href={`/${locale}/drivers/${d.id}`} className="font-medium hover:underline">
                         {locale === "ar" ? d.nameAr : d.nameEn}
                       </Link>
                     </td>
@@ -111,7 +111,7 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
                       )}
                     </td>
                     <td>
-                      <Link href={`/${locale}/drivers/${d.id}`} className="inline-flex items-center gap-1.5" title={ts.open}>
+                      <Link prefetch={false} href={`/${locale}/drivers/${d.id}`} className="inline-flex items-center gap-1.5" title={ts.open}>
                         <ScoreNumber score={d.card.current} locale={locale} />
                         <ScoreTrend current={d.card.current.score} previous={d.card.previous.score} ts={ts} locale={locale} />
                       </Link>

@@ -95,7 +95,7 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
     <ul className="flex flex-col gap-1.5">
       {list.map((sg, i) => (
         <li key={sg.vehicleId} className="flex flex-wrap items-center gap-3 rounded-lg bg-muted/50 p-2">
-          <Link href={`/${locale}/vehicles/${sg.vehicleId}`}>
+          <Link prefetch={false} href={`/${locale}/vehicles/${sg.vehicleId}`}>
             <PlateNumber letters={sg.vehicle.plateLetters} number={sg.vehicle.plateNumber} />
           </Link>
           <span className="min-w-0 flex-1 text-sm">
@@ -126,7 +126,7 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
         </h1>
         <StatusBadge tone={STATUS_TONE[st.status]}>{ts.statuses[st.status]}</StatusBadge>
         {sh.incident && (
-          <Link href={`/${locale}/incidents/${sh.incident.id}`} className="text-sm text-muted-foreground hover:underline">
+          <Link prefetch={false} href={`/${locale}/incidents/${sh.incident.id}`} className="text-sm text-muted-foreground hover:underline">
             {fill(td.incident, { n: `INC-${sh.incident.number}` })}
           </Link>
         )}
@@ -160,7 +160,7 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
           <CardContent className="flex flex-col gap-3">
             {sh.vehicle ? (
               <div className="flex flex-wrap items-center gap-3">
-                <Link href={`/${locale}/vehicles/${sh.vehicle.id}`}>
+                <Link prefetch={false} href={`/${locale}/vehicles/${sh.vehicle.id}`}>
                   <PlateNumber letters={sh.vehicle.plateLetters} number={sh.vehicle.plateNumber} />
                 </Link>
                 <span className="min-w-0 flex-1 text-sm">
@@ -174,7 +174,7 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
                         : ""}
                   </span>
                 </span>
-                <Link href={`/${locale}/vehicles/${sh.vehicle.id}`} className="text-sm underline-offset-4 hover:underline">
+                <Link prefetch={false} href={`/${locale}/vehicles/${sh.vehicle.id}`} className="text-sm underline-offset-4 hover:underline">
                   {td.openRoute}
                 </Link>
               </div>

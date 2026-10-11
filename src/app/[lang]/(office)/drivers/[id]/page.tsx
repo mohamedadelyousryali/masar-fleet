@@ -47,7 +47,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
   return (
     <>
       <PageHeader title={name} parent={{ label: t.drivers.title, href: `/${locale}/drivers` }}>
-        <Link
+        <Link prefetch={false}
           href={`/${locale}/messages/${driver.id}`}
           className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium hover:bg-muted"
         >
@@ -67,7 +67,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
         <span className="flex items-center gap-2">
           <span className="text-muted-foreground">{ts.vehicle}:</span>
           {driver.vehicle ? (
-            <Link href={`/${locale}/vehicles/${driver.vehicle.id}`}>
+            <Link prefetch={false} href={`/${locale}/vehicles/${driver.vehicle.id}`}>
               <PlateNumber letters={driver.vehicle.plateLetters} number={driver.vehicle.plateNumber} />
             </Link>
           ) : (
@@ -124,7 +124,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
                 <ul className="divide-y border-t">
                   {incidents.map((i) => (
                     <li key={i.id}>
-                      <Link href={`/${locale}/incidents/${i.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-muted/40">
+                      <Link prefetch={false} href={`/${locale}/incidents/${i.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-muted/40">
                         <span>
                           <span dir="ltr" className="font-medium">
                             INC-{i.number}
@@ -198,7 +198,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
                   <span className="ms-auto flex items-center gap-3">
                     <StatusBadge tone={expiryTone[d.status]}>{t.expiry[d.status]}</StatusBadge>
                     {d.status !== "valid" && canRenew(d.type) && (
-                      <Link href={`/${locale}/compliance/documents/${d.id}`} className="text-sm underline underline-offset-2" data-testid="driver-doc-renew">
+                      <Link prefetch={false} href={`/${locale}/compliance/documents/${d.id}`} className="text-sm underline underline-offset-2" data-testid="driver-doc-renew">
                         {tdoc.renew}
                       </Link>
                     )}

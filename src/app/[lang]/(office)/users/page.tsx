@@ -103,7 +103,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/use
       {/* Spacing: 24 under the tabs, 16 within a group. */}
       <nav className="mb-6 flex gap-2 border-b border-border text-sm" aria-label={tu.title}>
         {(["users", "roles"] as const).map((k) => (
-          <Link
+          <Link prefetch={false}
             key={k}
             href={k === "roles" ? "?tab=roles" : "?"}
             aria-current={tab === k ? "page" : undefined}

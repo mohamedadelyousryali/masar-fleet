@@ -66,7 +66,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
               <li key={stop.id} className="flex flex-wrap items-center gap-3 py-2 text-sm">
                 <span className="w-5 text-xs font-semibold text-muted-foreground tabular-nums">{n(i + 1)}</span>
                 <span className="min-w-0 flex-1">
-                  <Link href={`/${locale}/shipments/${stop.id}`} className="block truncate hover:underline">
+                  <Link prefetch={false} href={`/${locale}/shipments/${stop.id}`} className="block truncate hover:underline">
                     {locale === "ar" ? stop.customerAr : stop.customerEn} · {stop.pickup && name(stop.pickup)} {locale === "ar" ? "←" : "→"} {stop.place && name(stop.place)}
                   </Link>
                   <span className="block text-xs text-muted-foreground">
@@ -112,7 +112,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
 
       <nav className="mb-6 flex gap-1 overflow-x-auto border-b">
         {TABS.map((key) => (
-          <Link
+          <Link prefetch={false}
             key={key}
             href={`?tab=${key}`}
             scroll={false}
@@ -197,7 +197,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
                     <div className="mt-1 text-xs text-muted-foreground">
                       {d.days >= 0 ? fill(tp.daysLeft, { days: n(d.days) }) : fill(tp.daysAgo, { days: n(-d.days) })}
                       {d.status !== "valid" && (
-                        <Link href={`/${locale}/compliance/documents/${d.id}`} className="ms-2 text-foreground underline underline-offset-2">
+                        <Link prefetch={false} href={`/${locale}/compliance/documents/${d.id}`} className="ms-2 text-foreground underline underline-offset-2">
                           {t.compliance.renew}
                         </Link>
                       )}
