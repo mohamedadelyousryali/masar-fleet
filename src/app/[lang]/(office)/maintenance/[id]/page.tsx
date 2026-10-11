@@ -56,11 +56,12 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
         <Link prefetch={false} href={`/${locale}/vehicles/${wo.vehicle.id}`}>
           <PlateNumber letters={wo.vehicle.plateLetters} number={wo.vehicle.plateNumber} />
         </Link>
-        <StatusBadge tone={workOrderTone[wo.status]}>{t.woStatus[wo.status]}</StatusBadge>
+        {/* The stepper below shows the status; only a cancelled order needs saying. */}
+        {wo.status === "cancelled" && <StatusBadge tone={workOrderTone[wo.status]}>{t.woStatus[wo.status]}</StatusBadge>}
       </header>
 
       {/* Lifecycle progress (D9) and what has to happen next */}
-      <div className="mb-6 max-w-2xl">
+      <div className="mb-6 max-w-3xl">
         <WoProgress wo={wo} limits={limits} mt={mt} locale={locale} />
       </div>
 
