@@ -376,6 +376,22 @@ export async function listMaintenance() {
   };
 }
 
+// Why and when each cancelled work order was cancelled: the reason is only
+// kept in the audit log ("wo.moved" to cancelled), newest entry wins.
+export async function cancelNotes(ids: string[]) {
+  if (ids.length === 0) return new Map<string, { at: Date; reason: string | null }>();
+  const rows = await db
+    .select({ targetId: s.auditLog.targetId, at: s.auditLog.at, data: s.auditLog.data })
+    .from(s.auditLog)
+    .where(and(eq(s.auditLog.action, "wo.moved"), inArray(s.auditLog.targetId, ids), sql`${s.auditLog.data}->>'to' = 'cancelled'`))
+    .orderBy(desc(s.auditLog.at));
+  const out = new Map<string, { at: Date; reason: string | null }>();
+  for (const r of rows) {
+    if (r.targetId && !out.has(r.targetId)) out.set(r.targetId, { at: r.at, reason: typeof r.data.reason === "string" ? r.data.reason : null });
+  }
+  return out;
+}
+
 export type WorkOrderHistoryItem = {
   at: Date;
   kind: "created" | "moved" | "issue_added" | "quote" | "approval" | "eta";
