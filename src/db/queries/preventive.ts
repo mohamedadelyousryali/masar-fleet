@@ -10,6 +10,9 @@ import {
 } from "@/domain/maintenance/preventive";
 import { getThresholds } from "@/server/settings";
 import { servicesOf } from "@/domain/maintenance/faults";
+import { isOffRoad } from "@/domain/maintenance/work-order";
+import { addPlanDays, reserve, riyadhDay, suggestDay, type PlanLoad } from "@/domain/maintenance/planning";
+import { and, eq, gte, inArray, isNotNull } from "drizzle-orm";
 
 const DAY = 86_400_000;
 const DONE: s.WorkOrderStatus[] = ["completed", "closed"];
@@ -103,3 +106,67 @@ export async function countUnbookedDue(now = new Date()) {
 }
 
 export const isServiceKey = (x: string): x is ServiceKey => SERVICES.some((s) => s.key === x);
+
+// The branch's own workshop takes its services (internal first).
+export function serviceWorkshop<W extends { branchId: string; internal: boolean }>(workshops: W[], branchId: string) {
+  const mine = workshops.filter((w) => w.branchId === branchId);
+  return mine.find((w) => w.internal) ?? mine[0] ?? null;
+}
+
+// A suggested day for each row ("vehicleId:serviceKey" → "YYYY-MM-DD"),
+// most urgent first, each one counted before the next so they spread out
+// (domain/maintenance/planning.ts).
+export async function suggestServiceDays(rows: ServiceRow[], now = new Date()) {
+  const from = addPlanDays(riyadhDay(now), 1);
+  const [workshops, openWos, trips, t] = await Promise.all([
+    db.select().from(s.workshops),
+    db
+      .select({ workshopId: s.workOrders.workshopId, status: s.workOrders.status, scheduledAt: s.workOrders.scheduledAt, branchId: s.vehicles.branchId })
+      .from(s.workOrders)
+      .innerJoin(s.vehicles, eq(s.vehicles.id, s.workOrders.vehicleId))
+      .where(inArray(s.workOrders.status, ["assigned", "in_progress", "repairing", "waiting_parts", "completed"])),
+    db
+      .select({ vehicleId: s.trips.vehicleId, windowStart: s.trips.windowStart })
+      .from(s.trips)
+      .where(and(isNotNull(s.trips.vehicleId), inArray(s.trips.status, ["planned", "assigned", "in_progress"]), gte(s.trips.windowEnd, now))),
+    getThresholds(),
+  ]);
+
+  const workshopBooked = new Map<string, Map<string, number>>();
+  const branchOffRoad = new Map<string, Map<string, number>>();
+  const bump = (m: Map<string, Map<string, number>>, key: string, day: string) => {
+    const inner = m.get(key) ?? new Map<string, number>();
+    inner.set(day, (inner.get(day) ?? 0) + 1);
+    m.set(key, inner);
+  };
+  for (const w of openWos) {
+    if (isOffRoad(w.status)) {
+      // Already in: assume it's back in a couple of days.
+      for (let i = 0; i < 2; i++) bump(branchOffRoad, w.branchId, addPlanDays(from, i));
+    } else {
+      const day = w.scheduledAt ? riyadhDay(w.scheduledAt) : from;
+      bump(branchOffRoad, w.branchId, day);
+      if (w.workshopId) bump(workshopBooked, w.workshopId, day);
+    }
+  }
+
+  const out = new Map<string, string>();
+  for (const r of rows) {
+    const ws = serviceWorkshop(workshops, r.vehicle.branchId);
+    const load: PlanLoad = {
+      tripDays: new Set(trips.filter((x) => x.vehicleId === r.vehicle.id).map((x) => riyadhDay(x.windowStart))),
+      workshopBooked: workshopBooked.get(ws?.id ?? "") ?? new Map(),
+      branchOffRoad: branchOffRoad.get(r.vehicle.branchId) ?? new Map(),
+    };
+    // A second service of the same vehicle goes on the same visit.
+    const same = [...out].find(([k]) => k.startsWith(`${r.vehicle.id}:`));
+    const day = same ? same[1] : suggestDay({ from, load, capacity: t.workshopDailyCapacity, maxOffRoad: t.maxOffRoadPerBranch });
+    if (!same) {
+      reserve(load, day);
+      if (ws) workshopBooked.set(ws.id, load.workshopBooked);
+      branchOffRoad.set(r.vehicle.branchId, load.branchOffRoad);
+    }
+    out.set(`${r.vehicle.id}:${r.service.key}`, day);
+  }
+  return out;
+}

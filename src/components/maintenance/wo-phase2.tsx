@@ -5,17 +5,19 @@ import { StatusBadge, type Tone } from "@/components/fleet/status-badge";
 import { ApprovalButtons, EtaForm, InsuranceForm, QuoteForm } from "@/components/maintenance/wo-extras";
 import type { getWorkOrder } from "@/db/queries/ops";
 import type { QuoteApproval } from "@/db/schema";
-import { isLate } from "@/domain/maintenance/work-order";
+import { isLate, quoteLevel } from "@/domain/maintenance/work-order";
 import { fill } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/config";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { formatDate, formatNumber } from "@/lib/format";
 
 type WorkOrder = NonNullable<Awaited<ReturnType<typeof getWorkOrder>>>;
-type Props = { wo: WorkOrder; canAct: boolean; canApprove: boolean; limit: number; mt: MaintenanceDictionary; locale: Locale; now: number };
+type Limits = { approvalSar: number; financeApprovalSar: number };
+type Props = { wo: WorkOrder; canAct: boolean; canApprove: boolean; limits: Limits; mt: MaintenanceDictionary; locale: Locale; now: number };
 
 const approvalTone = { pending: "warn", approved: "ok", rejected: "danger" } as const satisfies Record<QuoteApproval, Tone>;
-const PLANNING = ["assigned", "in_progress", "waiting_parts"];
+// The quote is set at check-in (or ahead of it), and again after a refused overrun.
+const PLANNING = ["assigned", "in_progress"];
 // Riyadh is UTC+3 all year: the stored 17:00 local time back to its day.
 const day = (d: Date | null) => (d ? new Date(d.getTime() + 3 * 3600_000).toISOString().slice(0, 10) : "");
 
@@ -30,24 +32,29 @@ export function LateBadge({ mt }: { mt: MaintenanceDictionary }) {
 
 /** Quote, approval and ETA forms. Finance only views maintenance, so the
  *  approve buttons sit outside the canAct check. */
-export function WoPlanning({ wo, canAct, canApprove, limit, mt, locale }: Props) {
-  const planning = PLANNING.includes(wo.status);
+export function WoPlanning({ wo, canAct, canApprove, limits, mt, locale }: Props) {
+  const planning = PLANNING.includes(wo.status) || (wo.status === "completed" && wo.approval === "rejected");
   const deciding = wo.approval === "pending" && canApprove;
   if (!deciding && !(canAct && planning)) return null;
   return (
     <div className="space-y-4" data-testid="wo-planning">
       {deciding && (
         <div className="space-y-2 rounded-lg bg-warning/10 p-3" data-testid="wo-approval">
-          <p className="text-sm font-medium">{mt.phase2.financeTitle}</p>
+          <p className="text-sm font-medium">{mt.phase2.levels[quoteLevel(wo, limits)]}</p>
           <p className="text-xs text-muted-foreground">
             {mt.phase2.total}: {formatNumber((wo.quotePartsSar ?? 0) + (wo.quoteLaborSar ?? 0), locale)} {mt.phase2.sar}
           </p>
           <ApprovalButtons id={wo.id} mt={mt} />
         </div>
       )}
+      {canAct && planning && wo.approval === "rejected" && (
+        <p className="rounded-lg bg-destructive/10 p-3 text-sm" data-testid="wo-rejected">
+          {mt.phase2.rejectedNext}
+        </p>
+      )}
       {canAct && planning && (
         <>
-          <QuoteForm id={wo.id} parts={wo.quotePartsSar} labor={wo.quoteLaborSar} limit={limit} mt={mt} locale={locale} />
+          <QuoteForm id={wo.id} parts={wo.quotePartsSar} labor={wo.quoteLaborSar} limits={limits} mt={mt} locale={locale} />
           <EtaForm id={wo.id} eta={day(wo.etaAt)} mt={mt} />
         </>
       )}

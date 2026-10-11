@@ -9,19 +9,15 @@ import { describeAlert } from "@/components/incidents/describe";
 import { WorkOrderControls } from "@/components/maintenance/work-order-controls";
 import { getWorkOrder } from "@/db/queries/ops";
 import { historyText } from "@/components/maintenance/history-text";
-import { downtimeHours } from "@/domain/maintenance/work-order";
-import type { WorkOrderStatus } from "@/db/schema";
+import { canApproveLevel, downtimeHours, isOffRoad, quoteLevel } from "@/domain/maintenance/work-order";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
-import { canApproveQuote } from "@/lib/auth/permissions";
 import { getThresholds } from "@/server/settings";
 import { WoInsurance, WoPhase2Rows, WoPlanning } from "@/components/maintenance/wo-phase2";
-
-const STEPS: WorkOrderStatus[] = ["open", "assigned", "in_progress", "completed", "closed"];
+import { WoProgress } from "@/components/maintenance/wo-progress";
 
 export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maintenance/[id]">) {
   const gate = await pageAccess("maintenance", await getLocale());
@@ -31,11 +27,10 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
   if (!wo) notFound();
   const tm = t.maintenance;
   const mt = getMaintenanceDictionary(locale);
-  const stepIndex = STEPS.indexOf(wo.status === "waiting_parts" ? "in_progress" : wo.status);
   const down = downtimeHours(wo.startedAt, wo.closedAt, new Date(requestNow()));
-  const offRoad = ["in_progress", "waiting_parts", "completed"].includes(wo.status);
+  const offRoad = isOffRoad(wo.status);
   const now = requestNow();
-  const p2 = { wo, canAct: gate.canAct, canApprove: canApproveQuote(gate.user.role), limit: limits.approvalSar, mt, locale, now };
+  const p2 = { wo, canAct: gate.canAct, canApprove: canApproveLevel(gate.user.role, quoteLevel(wo, limits)), limits, mt, locale, now };
   const planning = <WoPlanning {...p2} />;
 
   return (
@@ -62,22 +57,10 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
         <StatusBadge tone={workOrderTone[wo.status]}>{t.woStatus[wo.status]}</StatusBadge>
       </header>
 
-      {/* Lifecycle progress (D9) */}
-      <ol className="mb-6 flex flex-wrap gap-2 text-xs">
-        {STEPS.map((st, idx) => (
-          <li
-            key={st}
-            className={cn(
-              "rounded-full border px-3 py-1",
-              idx < stepIndex && "border-success/40 bg-success/10 text-success",
-              idx === stepIndex && "border-primary bg-primary text-primary-foreground",
-              idx > stepIndex && "text-muted-foreground"
-            )}
-          >
-            {t.woStatus[st]}
-          </li>
-        ))}
-      </ol>
+      {/* Lifecycle progress (D9) and what has to happen next */}
+      <div className="mb-6 max-w-2xl">
+        <WoProgress wo={wo} limits={limits} mt={mt} locale={locale} />
+      </div>
 
       {/* Check-in hands the vehicle's trips to dispatch: say how many, and link
           there so the maintenance → dispatch handoff doesn't get lost. */}
@@ -188,6 +171,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
                 workshopId={wo.workshopId}
                 costSar={wo.costSar}
                 quote={{ parts: wo.quotePartsSar, labor: wo.quoteLaborSar }}
+                approval={wo.approval}
                 mt={mt}
                 workshops={wo.workshops
                   .filter((w) => w.branchId === wo.vehicle.branchId)

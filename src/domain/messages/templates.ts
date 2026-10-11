@@ -9,6 +9,7 @@ import type { Language } from "@/db/schema";
 
 export type TemplateKey =
   | "go_to_workshop"
+  | "workshop_booked"
   | "trip_assigned"
   | "trip_removed"
   | "shipment_changed"
@@ -27,6 +28,7 @@ export type TemplateKey =
 
 export const TEMPLATE_ICON: Record<TemplateKey, string> = {
   go_to_workshop: "wrench",
+  workshop_booked: "calendar",
   trip_assigned: "package-plus",
   trip_removed: "package-minus",
   shipment_changed: "pencil",
@@ -51,6 +53,14 @@ const T: Record<TemplateKey, Record<Language, string>> = {
     ur: "فوراً ورکشاپ جائیں: {workshop}",
     hi: "तुरंत वर्कशॉप जाएँ: {workshop}",
     bn: "এখনই ওয়ার্কশপে যান: {workshop}",
+  },
+  // A booked service: where and which day, so the driver plans around it.
+  workshop_booked: {
+    ar: "موعد صيانة لشاحنتك يوم {day} في الورشة: {workshop}",
+    en: "Your truck is booked for service on {day} at: {workshop}",
+    ur: "{day} کو آپ کے ٹرک کی سروس ہے، ورکشاپ: {workshop}",
+    hi: "{day} को आपके ट्रक की सर्विस है, वर्कशॉप: {workshop}",
+    bn: "{day} তারিখে আপনার ট্রাকের সার্ভিস, ওয়ার্কশপ: {workshop}",
   },
   trip_assigned: {
     ar: "لديك شحنة جديدة: {trip} · {customer}",

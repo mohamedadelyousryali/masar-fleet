@@ -8,6 +8,11 @@
 import type { Vehicle } from "@/db/schema";
 
 export type VehicleType = Vehicle["type"];
+
+// What a preventive order should cost: the sum of its services' standard prices.
+export function standardPrice(keys: readonly string[] | null | undefined) {
+  return (keys ?? []).reduce((sum, k) => sum + (SERVICES.find((x) => x.key === k)?.stdSar ?? 0), 0);
+}
 export type ServiceKey = "oil" | "tires" | "brakes" | "cooling";
 
 export type ServiceTemplate = {
@@ -21,6 +26,8 @@ export type ServiceTemplate = {
   heat?: boolean;
   // Issue category used when the engine raises a "service overdue" issue.
   category: "engine" | "tire" | "brakes" | "other";
+  // Standard price (SAR). A preventive quote at or under it needs no approval.
+  stdSar: number;
 };
 
 export const SERVICES: ServiceTemplate[] = [
@@ -31,6 +38,7 @@ export const SERVICES: ServiceTemplate[] = [
     km: { heavy_truck: 25_000, light_truck: 10_000, van: 10_000, pickup: 10_000 },
     days: 180,
     category: "engine",
+    stdSar: 450,
   },
   {
     key: "tires",
@@ -39,6 +47,7 @@ export const SERVICES: ServiceTemplate[] = [
     km: { heavy_truck: 40_000, light_truck: 20_000, van: 20_000, pickup: 20_000 },
     days: 365,
     category: "tire",
+    stdSar: 300,
   },
   {
     key: "brakes",
@@ -47,6 +56,7 @@ export const SERVICES: ServiceTemplate[] = [
     km: { heavy_truck: 50_000, light_truck: 30_000, van: 30_000, pickup: 30_000 },
     days: 365,
     category: "brakes",
+    stdSar: 600,
   },
   {
     key: "cooling",
@@ -56,6 +66,7 @@ export const SERVICES: ServiceTemplate[] = [
     days: 180,
     heat: true,
     category: "other",
+    stdSar: 500,
   },
 ];
 

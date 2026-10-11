@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { inputClass } from "@/components/settings/field";
 import { moveWorkOrderAction, setWorkshopAction } from "@/server/actions";
-import type { WoResolution, WorkOrderStatus } from "@/db/schema";
+import type { QuoteApproval, WoResolution, WorkOrderStatus } from "@/db/schema";
 import { Money } from "./wo-extras";
-import { workOrderTransitions } from "@/domain/maintenance/work-order";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { useAction } from "@/lib/use-action";
 
@@ -25,15 +25,17 @@ type Labels = {
   external: string;
 };
 
-// The buttons come straight from the lifecycle (docs/ux/maintenance.md,
-// Flow 2): only valid next steps appear. Close asks for the cost and cancel
-// for a reason, each in a sheet so the step can't be taken by a stray click.
+// One clear next step per status (the stepper above says what it is), plus
+// the side moves: another workshop before repair starts, waiting parts,
+// reopen, cancel. Close asks for the cost and cancel for a reason, each in
+// a sheet so the step can't be taken by a stray click.
 export function WorkOrderControls({
   id,
   status,
   workshopId,
   costSar,
   quote,
+  approval,
   workshops,
   labels,
   mt,
@@ -43,6 +45,7 @@ export function WorkOrderControls({
   workshopId: string | null;
   costSar: number | null;
   quote: { parts: number | null; labor: number | null };
+  approval: QuoteApproval | null;
   workshops: Workshop[];
   labels: Labels;
   mt: Pick<MaintenanceDictionary, "wo" | "errors" | "phase2">;
@@ -57,7 +60,8 @@ export function WorkOrderControls({
   const [labor, setLabor] = useState("");
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const next = workOrderTransitions[status];
+  const quoted = quote.parts !== null || quote.labor !== null;
+  const waiting = approval === "pending" || approval === "rejected";
   const failure = (r: { code?: string }) => mt.errors[r.code as keyof typeof mt.errors];
 
   const go = (to: WorkOrderStatus, extra: Parameters<typeof moveWorkOrderAction>[2] = {}, onDone?: () => void) =>
@@ -79,36 +83,51 @@ export function WorkOrderControls({
       const p = parts.trim() === "" ? 0 : Number(parts);
       const l = labor.trim() === "" ? 0 : Number(labor);
       if ((parts.trim() === "" && labor.trim() === "") || !Number.isFinite(p) || !Number.isFinite(l) || p < 0 || l < 0) return setError(mt.errors.cost_required);
-      go("closed", { partsSar: p, laborSar: l, resolution }, () => setSheet(null));
+      // Over the quote: saved and sent for approval, not an error.
+      act(
+        async () => {
+          const r = await moveWorkOrderAction(id, "closed", { partsSar: p, laborSar: l, resolution });
+          if (!r.ok && r.code === "overrun") {
+            setSheet(null);
+            toast.info(mt.errors.overrun);
+            return { ok: true as const };
+          }
+          return r;
+        },
+        { failure, onDone: () => setSheet(null) }
+      );
     } else if (sheet === "cancel") {
       if (!reason.trim()) return setError(mt.errors.reason_required);
       go("cancelled", { reason: reason.trim() }, () => setSheet(null));
     }
   };
 
-  const label: Partial<Record<WorkOrderStatus, string>> = {
-    in_progress: status === "waiting_parts" ? labels.partsArrived : status === "completed" ? labels.reopen : labels.checkIn,
-    waiting_parts: labels.waitingParts,
-  };
+  const workshopPicker = (
+    <select value={ws} onChange={(e) => setWs(e.target.value)} className="h-9 min-w-0 flex-1 rounded-lg border bg-background px-2 text-sm" aria-label={labels.chooseWorkshop} data-testid="wo-workshop">
+      {workshops.map((w) => (
+        <option key={w.id} value={w.id}>
+          {w.name} · {w.internal ? labels.internal : labels.external}
+        </option>
+      ))}
+    </select>
+  );
+  const sendTo = () => act(() => setWorkshopAction(id, ws), { success: "saved", failure });
+  // Another workshop: before the car is checked in, or after a refused quote.
+  const canMoveShop = status === "assigned" || (status === "in_progress" && approval === "rejected");
+  const cancellable = !["completed", "closed", "cancelled"].includes(status);
 
   return (
     <div className="flex flex-col gap-3">
       {status === "open" && (
         <div className="flex flex-col gap-2">
-          <select value={ws} onChange={(e) => setWs(e.target.value)} className="h-9 rounded-lg border bg-background px-2 text-sm" aria-label={labels.chooseWorkshop} data-testid="wo-workshop">
-            {workshops.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.name} · {w.internal ? labels.internal : labels.external}
-              </option>
-            ))}
-          </select>
-          <Button disabled={pending || !ws} onClick={() => act(() => setWorkshopAction(id, ws), { success: "saved", failure })} data-testid="wo-send">
+          {workshopPicker}
+          <Button disabled={pending || !ws} onClick={sendTo} data-testid="wo-send">
             {mt.wo.send}
           </Button>
         </div>
       )}
 
-      {status === "in_progress" && (
+      {status === "repairing" && (
         <form
           className="flex gap-2"
           onSubmit={(e) => {
@@ -133,24 +152,53 @@ export function WorkOrderControls({
       )}
 
       <div className="flex flex-wrap gap-2">
-        {next.includes("closed") && (
-          <Button disabled={pending} onClick={() => openSheet("close")} data-testid="wo-close">
-            {mt.wo.closeTitle}
+        {status === "assigned" && (
+          <Button disabled={pending} onClick={() => go("in_progress")} data-testid="wo-to-in_progress">
+            {labels.checkIn}
           </Button>
         )}
-        {next
-          .filter((to) => to === "in_progress" || to === "waiting_parts")
-          .map((to) => (
-            <Button key={to} variant={to === "in_progress" && status !== "completed" ? "default" : "outline"} disabled={pending} onClick={() => go(to)} data-testid={`wo-to-${to}`}>
-              {label[to]}
+        {/* Locked until the quote is in and, when it needs one, approved; the
+            stepper above says what's missing. */}
+        {status === "in_progress" && (
+          <Button disabled={pending || !quoted || waiting} onClick={() => go("repairing")} data-testid="wo-to-repairing">
+            {mt.wo.startRepair}
+          </Button>
+        )}
+        {status === "repairing" && (
+          <Button variant="outline" disabled={pending} onClick={() => go("waiting_parts")} data-testid="wo-to-waiting_parts">
+            {labels.waitingParts}
+          </Button>
+        )}
+        {status === "waiting_parts" && (
+          <Button disabled={pending} onClick={() => go("repairing")} data-testid="wo-to-repairing">
+            {labels.partsArrived}
+          </Button>
+        )}
+        {status === "completed" && (
+          <>
+            <Button disabled={pending || waiting} onClick={() => openSheet("close")} data-testid="wo-close">
+              {mt.wo.closeTitle}
             </Button>
-          ))}
-        {next.includes("cancelled") && (
+            <Button variant="outline" disabled={pending} onClick={() => go("repairing")} data-testid="wo-reopen">
+              {labels.reopen}
+            </Button>
+          </>
+        )}
+        {cancellable && (
           <Button variant="ghost" disabled={pending} onClick={() => openSheet("cancel")} data-testid="wo-cancel">
             {labels.cancel}
           </Button>
         )}
       </div>
+
+      {canMoveShop && workshops.length > 1 && (
+        <div className="flex gap-2 border-t pt-3">
+          {workshopPicker}
+          <Button variant="outline" disabled={pending || !ws || ws === workshopId} onClick={sendTo} data-testid="wo-change-workshop">
+            {mt.wo.changeWorkshop}
+          </Button>
+        </div>
+      )}
 
       <Sheet open={sheet !== null} onOpenChange={(o) => !o && setSheet(null)}>
         <SheetContent>

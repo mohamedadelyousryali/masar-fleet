@@ -78,6 +78,7 @@ export const workOrderTone = {
   open: "warn",
   assigned: "info",
   in_progress: "info",
+  repairing: "info",
   waiting_parts: "warn",
   completed: "ok",
   closed: "neutral",

@@ -8,10 +8,12 @@ import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, severityTone, workOrderTone } from "@/components/fleet/status-badge";
 import { IssueActions } from "@/components/maintenance/issue-actions";
 import { WorkOrderControls } from "@/components/maintenance/work-order-controls";
+import { WoProgress } from "@/components/maintenance/wo-progress";
 import { historyText } from "@/components/maintenance/history-text";
 import { WoInsurance, WoPhase2Rows, WoPlanning } from "@/components/maintenance/wo-phase2";
 import type { getWorkOrder, listMaintenance } from "@/db/queries/ops";
-import { downtimeHours } from "@/domain/maintenance/work-order";
+import type { Role } from "@/db/schema";
+import { canApproveLevel, downtimeHours, isOffRoad, quoteLevel } from "@/domain/maintenance/work-order";
 import type { Locale } from "@/i18n/config";
 import { fill, type Dictionary } from "@/i18n/dictionary";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
@@ -57,12 +59,13 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-export function WorkOrderPanel({ wo, type, closeHref, canAct, canApprove, limit, t, mt, locale, now }: Base & { wo: WorkOrder; type: WoType; canApprove: boolean; limit: number }) {
+export function WorkOrderPanel({ wo, type, closeHref, canAct, role, limits, t, mt, locale, now }: Base & { wo: WorkOrder; type: WoType; role: Role; limits: { approvalSar: number; financeApprovalSar: number } }) {
   const tm = t.maintenance;
   const name = (x: { nameAr: string; nameEn: string }) => (locale === "ar" ? x.nameAr : x.nameEn);
-  const offRoad = ["in_progress", "waiting_parts", "completed"].includes(wo.status);
+  const offRoad = isOffRoad(wo.status);
+  const canApprove = canApproveLevel(role, quoteLevel(wo, limits));
   const finished = wo.status === "closed" || wo.status === "cancelled";
-  const p2 = { wo, canAct, canApprove, limit, mt, locale, now };
+  const p2 = { wo, canAct, canApprove, limits, mt, locale, now };
   return (
     <Shell label={`WO-${wo.number}`} closeHref={closeHref} mt={mt}>
       <header className={cn(section, "pe-12")}>
@@ -85,6 +88,12 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, canApprove, limit,
           <StatusBadge tone={workOrderTone[wo.status]}>{t.woStatus[wo.status]}</StatusBadge>
         </div>
       </header>
+
+      {wo.status !== "closed" && (
+        <div className={section}>
+          <WoProgress wo={wo} limits={limits} mt={mt} locale={locale} compact />
+        </div>
+      )}
 
       {offRoad && (
         <div className={cn(section, "text-sm text-info")}>
@@ -115,6 +124,7 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, canApprove, limit,
             workshopId={wo.workshopId}
             costSar={wo.costSar}
             quote={{ parts: wo.quotePartsSar, labor: wo.quoteLaborSar }}
+            approval={wo.approval}
             mt={mt}
             workshops={wo.workshops
               .filter((w) => w.branchId === wo.vehicle.branchId)

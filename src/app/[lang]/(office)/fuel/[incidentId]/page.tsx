@@ -35,7 +35,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
   const { incidentId } = await params;
   const [t, locale, ev] = await Promise.all([getDictionary(), getLocale(), getFuelEvidence(incidentId)]);
   if (!ev || !ev.tx) notFound();
-  const { incident, check, tx, flags, distanceM, faultCodes, suggested, recent, driver, onRoute, pastFraud, question, warning, workOrder } = ev;
+  const { incident, check, tx, flags, distanceM, faultCodes, suggested, recent, driver, onRoute, pastFraud, question, warning, report, workOrder } = ev;
   const v = incident.vehicle;
   const tf = t.fuel;
   const tc = tf.check;
@@ -319,7 +319,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                 </div>
               )}
 
-              {decided === "mechanical" && !workOrder && gate.canAct && (
+              {decided === "mechanical" && !workOrder && !report && gate.canAct && (
                 <div className="flex flex-col gap-2 rounded-lg border border-dashed p-3">
                   <p>{tc.woPrepared}</p>
                   <ConfirmWorkOrderButton incidentId={incidentId} label={tc.confirmWo} />
@@ -374,6 +374,12 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                 <Link prefetch={false} href={`/${locale}/maintenance/${workOrder.id}`} className="flex justify-between gap-2 hover:underline">
                   <span className="text-muted-foreground">{tc.workOrder}</span>
                   <span dir="ltr">WO-{workOrder.number}</span>
+                </Link>
+              )}
+              {report && !workOrder && (
+                <Link prefetch={false} href={`/${locale}/maintenance`} className="flex justify-between gap-2 hover:underline" data-testid="fuel-reported">
+                  <span className="text-muted-foreground">{tc.workOrder}</span>
+                  <span>{tc.reported}</span>
                 </Link>
               )}
               {warning && driver && (

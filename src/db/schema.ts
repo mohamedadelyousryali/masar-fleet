@@ -445,7 +445,7 @@ export const issueCategoryEnum = pgEnum("issue_category", [
   "police",
   "medical",
 ]);
-export const issueSourceEnum = pgEnum("issue_source", ["driver", "alert", "inspection"]);
+export const issueSourceEnum = pgEnum("issue_source", ["driver", "alert", "inspection", "fuel"]);
 export const issueStatusEnum = pgEnum("issue_status", ["open", "in_work_order", "resolved"]);
 
 export const issues = pgTable("issues", {
@@ -470,7 +470,8 @@ export const issues = pgTable("issues", {
 export const workOrderStatusEnum = pgEnum("work_order_status", [
   "open",
   "assigned",
-  "in_progress",
+  "in_progress", // checked in: diagnosis and quote
+  "repairing",
   "waiting_parts",
   "completed",
   "closed",
@@ -517,6 +518,7 @@ export const workOrders = pgTable("work_orders", {
   approvalByUserId: text("approval_by_user_id").references(() => users.id),
   approvalAt: timestamp("approval_at", { withTimezone: true }),
   etaAt: timestamp("eta_at", { withTimezone: true }), // when the workshop says it'll be ready
+  scheduledAt: timestamp("scheduled_at", { withTimezone: true }), // the day the vehicle is booked in
   // Final cost split; costSar stays the total.
   partsSar: real("parts_sar"),
   laborSar: real("labor_sar"),

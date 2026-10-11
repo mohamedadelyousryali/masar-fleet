@@ -2,7 +2,10 @@ import "server-only";
 import { and, eq, gt, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
-import { approvalFor, checkMove, vehicleStatusFor, type MoveCheck } from "@/domain/maintenance/work-order";
+import { approvalFor, canApproveLevel, quoteLevel, checkMove, isOverrun, vehicleStatusFor, type MoveCheck } from "@/domain/maintenance/work-order";
+import { standardPrice } from "@/domain/maintenance/preventive";
+import type { Role } from "@/db/schema";
+import { getThresholds } from "./settings";
 import type { TemplateKey } from "@/domain/messages/templates";
 import { daysUntil } from "@/domain/compliance/expiry";
 import { logShipment, releaseStops } from "./shipments";
@@ -71,7 +74,7 @@ export async function createWorkOrder(input: {
   incidentId?: string | null;
   issueIds?: string[];
   // What the New WO form picked (domain/maintenance/faults.ts).
-  form?: Pick<s.NewWorkOrder, "kind" | "serviceKeys" | "system" | "symptom" | "canContinue" | "note" | "attachments">;
+  form?: Pick<s.NewWorkOrder, "kind" | "serviceKeys" | "system" | "symptom" | "canContinue" | "note" | "attachments" | "scheduledAt">;
   actor: Actor;
 }) {
   const id = newId("wo");
@@ -115,9 +118,26 @@ export async function moveWorkOrder(
   // Closing with a split: the total is parts + labor.
   if (extra.partsSar !== undefined && extra.laborSar !== undefined) extra.costSar = extra.partsSar + extra.laborSar;
   const cost = extra.costSar ?? wo.costSar;
-  const check = checkMove(wo.status, to, { cost, reason: extra.reason, approval: wo.approval });
+  const quote = wo.quotePartsSar === null && wo.quoteLaborSar === null ? null : (wo.quotePartsSar ?? 0) + (wo.quoteLaborSar ?? 0);
+  const check = checkMove(wo.status, to, { cost, reason: extra.reason, approval: wo.approval, quoted: quote !== null });
   if (!check.ok) return check;
   const now = new Date();
+  // The bill came in well above the quote: the actual becomes the quote and
+  // goes back for approval before the order can close.
+  if (to === "closed" && cost !== null) {
+    const t = await getThresholds();
+    const approval = isOverrun(cost, quote, t.overrunPct) ? approvalFor(cost, t, wo.kind === "preventive" ? standardPrice(wo.serviceKeys) : null) : null;
+    if (approval) {
+      const parts = extra.partsSar ?? cost;
+      const labor = extra.laborSar ?? 0;
+      await db
+        .update(s.workOrders)
+        .set({ quotePartsSar: parts, quoteLaborSar: labor, approval, approvalByUserId: null, approvalAt: null, costSar: cost, partsSar: parts, laborSar: labor })
+        .where(eq(s.workOrders.id, id));
+      await logChange(actor.userId ?? null, "wo.overrun", id, { cost, quote });
+      return { ok: false, code: "overrun" };
+    }
+  }
   const patch: Partial<s.WorkOrder> = { status: to };
   if (to === "in_progress" && !wo.startedAt) patch.startedAt = now;
   if (to === "completed") patch.completedAt = now;
@@ -148,11 +168,14 @@ export async function moveWorkOrder(
   const [workshop] = wo.workshopId ? await db.select().from(s.workshops).where(eq(s.workshops.id, wo.workshopId)) : [];
 
   if (to === "assigned" && driverId && workshop) {
-    // Tell the driver where to go, in their language, and wait for an acknowledgement.
+    // Tell the driver where to go (and which day, when it's booked), in
+    // their language, and wait for an acknowledgement.
+    const day = (l: string) =>
+      wo.scheduledAt ? wo.scheduledAt.toLocaleDateString(l === "ar" ? "ar-SA-u-ca-gregory" : "en-GB", { timeZone: "Asia/Riyadh", weekday: "long", day: "numeric", month: "short" }) : "";
     await sendTemplate(
       driverId,
-      "go_to_workshop",
-      { workshop_ar: workshop.nameAr, workshop_en: workshop.nameEn },
+      wo.scheduledAt ? "workshop_booked" : "go_to_workshop",
+      { workshop_ar: workshop.nameAr, workshop_en: workshop.nameEn, ...(wo.scheduledAt && { day_ar: day("ar"), day_en: day("en") }) },
       { fromUserId: actor.userId, incidentId: wo.incidentId ?? undefined, requiresAck: true }
     );
     if (wo.incidentId) await addEvent(wo.incidentId, "action", { action: "driver_sent_to_workshop", workshopId: workshop.id }, actor, now);
@@ -180,13 +203,14 @@ export async function moveWorkOrder(
   return { ok: true };
 }
 
-// The workshop's quote. At or above the approval limit it waits for Finance,
-// and the repair can't be marked done until Finance approves.
-export async function setQuote(id: string, partsSar: number, laborSar: number, limitSar: number, actor: Actor) {
-  const [wo] = await db.select({ status: s.workOrders.status }).from(s.workOrders).where(eq(s.workOrders.id, id));
-  if (!wo || !["assigned", "in_progress", "waiting_parts"].includes(wo.status)) throw new Error("Not allowed");
+// The workshop's quote. Above the limits it waits for the Ops manager or
+// Finance (domain approvalLevel), and the repair can't start until approved.
+// A new quote after a refusal starts over.
+export async function setQuote(id: string, partsSar: number, laborSar: number, actor: Actor) {
+  const [wo] = await db.select().from(s.workOrders).where(eq(s.workOrders.id, id));
+  if (!wo || !["assigned", "in_progress", "completed"].includes(wo.status)) throw new Error("Not allowed");
   const total = partsSar + laborSar;
-  const approval = approvalFor(total, limitSar);
+  const approval = approvalFor(total, await getThresholds(), wo.kind === "preventive" ? standardPrice(wo.serviceKeys) : null);
   await db
     .update(s.workOrders)
     .set({ quotePartsSar: partsSar, quoteLaborSar: laborSar, approval, approvalByUserId: null, approvalAt: null })
@@ -194,9 +218,10 @@ export async function setQuote(id: string, partsSar: number, laborSar: number, l
   await logChange(actor.userId ?? null, "wo.quote", id, { cost: total, approval });
 }
 
-export async function decideQuote(id: string, approve: boolean, reason: string, actor: Actor) {
-  const [wo] = await db.select({ approval: s.workOrders.approval }).from(s.workOrders).where(eq(s.workOrders.id, id));
+export async function decideQuote(id: string, approve: boolean, reason: string, actor: Actor & { role: Role }) {
+  const [wo] = await db.select().from(s.workOrders).where(eq(s.workOrders.id, id));
   if (wo?.approval !== "pending") return { ok: false as const, code: "not_allowed" as const };
+  if (!canApproveLevel(actor.role, quoteLevel(wo, await getThresholds()))) return { ok: false as const, code: "not_allowed" as const };
   const approval = approve ? "approved" : "rejected";
   await db.update(s.workOrders).set({ approval, approvalByUserId: actor.userId ?? null, approvalAt: new Date() }).where(eq(s.workOrders.id, id));
   await logChange(actor.userId ?? null, "wo.approval", id, { approval, ...(reason.trim() && { reason: reason.trim() }) });
@@ -359,20 +384,42 @@ export async function recordFuelAnswer(incidentId: string, answer: string, actor
   await addEvent(incidentId, "action", { action: "fuel_driver_answer", answer: answer.trim() }, actor);
 }
 
-// Mechanical: one click turns the prepared work order into a real one. The
-// incident already closed at hand-off; the work order links back to it.
+// A fuel finding goes to Maintenance's New reports like any other source;
+// the supervisor turns it into a work order there. Hand-off: the incident
+// closes. One report per incident.
+export async function reportFuelIssue(input: { vehicleId: string; incidentId: string | null; description: string; actor: Actor }) {
+  if (input.incidentId) {
+    const [found] = await db
+      .select({ id: s.issues.id })
+      .from(s.issues)
+      .where(and(eq(s.issues.incidentId, input.incidentId), eq(s.issues.source, "fuel")));
+    if (found) return found.id;
+  }
+  const id = newId("iss");
+  await db.insert(s.issues).values({
+    id,
+    vehicleId: input.vehicleId,
+    category: "fuel_system",
+    source: "fuel",
+    severity: "medium",
+    descriptionEn: input.description,
+    status: "open",
+    incidentId: input.incidentId,
+    createdAt: new Date(),
+  });
+  if (input.incidentId) {
+    await addEvent(input.incidentId, "action", { action: "issue_reported", issueId: id, category: "fuel_system" }, input.actor);
+    await takeIfOpen(input.incidentId, input.actor);
+    await closeIncident(input.incidentId, { kind: "hand_off" }, input.actor);
+  }
+  return id;
+}
+
+// Mechanical: one click sends it to Maintenance as a report.
 export async function confirmFuelWorkOrder(incidentId: string, actor: Actor) {
   const { check } = await fuelCheck(incidentId);
-  if (!check || check.verdict !== "mechanical" || check.workOrderId) return check?.workOrderId ?? null;
-  const id = await createWorkOrder({
-    vehicleId: check.vehicleId,
-    titleAr: "نظام الوقود: استهلاك أعلى من الطبيعي",
-    titleEn: "Fuel system: using more fuel than normal",
-    incidentId,
-    actor,
-  });
-  await db.update(s.fuelInvestigations).set({ workOrderId: id }).where(eq(s.fuelInvestigations.id, check.id));
-  return id;
+  if (!check || check.verdict !== "mechanical") return null;
+  return reportFuelIssue({ vehicleId: check.vehicleId, incidentId, description: "Fuel system: using more fuel than normal", actor });
 }
 
 // ---------- driver app ----------

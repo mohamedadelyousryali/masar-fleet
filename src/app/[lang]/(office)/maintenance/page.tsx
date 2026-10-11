@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, CalendarClock, CheckCircle2, Clock, Plus, User } from "lucide-react";
+import { Bell, CalendarClock, CheckCircle2, Clock, Fuel, Plus, User } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { PanelHost, PanelTrigger } from "@/components/ui/side-panel";
@@ -20,7 +20,6 @@ import { formatAgo, formatDate, formatNumber, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
-import { canApproveQuote } from "@/lib/auth/permissions";
 import { getThresholds } from "@/server/settings";
 import type { Locale } from "@/i18n/config";
 
@@ -35,7 +34,7 @@ function periodStart(period: Period, now: Date): Date | null {
 }
 
 const SEVERITY_ORDER: Severity[] = ["critical", "high", "medium", "low"];
-const COLUMNS = ["needs_workshop", "waiting_checkin", "in_workshop", "to_approve"] as const satisfies Stage[];
+const COLUMNS = ["needs_workshop", "waiting_checkin", "diagnosis", "repairing", "to_close"] as const satisfies Stage[];
 
 type Data = Awaited<ReturnType<typeof listMaintenance>>;
 type Wo = Data["workOrders"][number];
@@ -201,7 +200,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
   const openReport = !openWo && reportId ? (reports.find((i) => i.id === reportId) ?? null) : null;
 
   const source = (i: Report) =>
-    i.source === "inspection" ? mt.reports.plan : i.source === "alert" ? mt.reports.alert : i.reporter ? fill(mt.reports.driver, { name: locale === "ar" ? i.reporter.nameAr : i.reporter.nameEn }) : null;
+    i.source === "inspection" ? mt.reports.plan : i.source === "alert" ? mt.reports.alert : i.source === "fuel" ? mt.reports.fuel : i.reporter ? fill(mt.reports.driver, { name: locale === "ar" ? i.reporter.nameAr : i.reporter.nameEn }) : null;
 
   return (
     // The page never scrolls: the board takes the height left, each column scrolls inside.
@@ -235,7 +234,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                   <p className="mt-1 line-clamp-2 font-medium">{shortTitle(reportTitle(i, t, locale))}</p>
                   {i.source !== "inspection" && !i.canContinue && <p className="text-xs text-destructive">{tm.cannotContinue}</p>}
                   <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-                    {i.source === "inspection" ? <CalendarClock className="size-3.5" /> : i.source === "alert" ? <Bell className="size-3.5" /> : <User className="size-3.5" />}
+                    {i.source === "inspection" ? <CalendarClock className="size-3.5" /> : i.source === "alert" ? <Bell className="size-3.5" /> : i.source === "fuel" ? <Fuel className="size-3.5" /> : <User className="size-3.5" />}
                     <span className="min-w-0 truncate">{source(i)}</span>
                     <span className="ms-auto shrink-0">{formatAgo(i.createdAt, locale, now)}</span>
                   </p>
@@ -256,7 +255,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
             );
           })}
         </div>
-        {openWo && <WorkOrderPanel wo={openWo} type={typeOf(openWo)} closeHref={href({})} canAct={gate.canAct} canApprove={canApproveQuote(gate.user.role)} limit={limits.approvalSar} t={t} mt={mt} locale={locale} now={now} />}
+        {openWo && <WorkOrderPanel wo={openWo} type={typeOf(openWo)} closeHref={href({})} canAct={gate.canAct} role={gate.user.role} limits={limits} t={t} mt={mt} locale={locale} now={now} />}
         {openReport && <ReportPanel report={openReport} source={source(openReport)} closeHref={href({})} canAct={gate.canAct} t={t} mt={mt} locale={locale} now={now} />}
       </PanelHost>
     </div>
@@ -266,16 +265,17 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
 const ACCENT: Record<(typeof COLUMNS)[number], string> = {
   needs_workshop: "bg-warning",
   waiting_checkin: "bg-info",
-  in_workshop: "bg-primary",
-  to_approve: "bg-success",
+  diagnosis: "bg-primary/50",
+  repairing: "bg-primary",
+  to_close: "bg-success",
 };
 
 // When the work order entered its current stage (no assigned-at column yet,
 // so the first two stages count from creation).
 function since(w: Wo) {
   const st = stageOf(w.status);
-  if (st === "in_workshop") return w.startedAt ?? w.createdAt;
-  if (st === "to_approve") return w.completedAt ?? w.createdAt;
+  if (st === "diagnosis" || st === "repairing") return w.startedAt ?? w.createdAt;
+  if (st === "to_close") return w.completedAt ?? w.createdAt;
   return w.createdAt;
 }
 
@@ -298,7 +298,7 @@ const card = () =>
 
 function Column({ title, count, accent, testid, locale, children }: { title: string; count: number; accent: string; testid: string; locale: Locale; children: React.ReactNode }) {
   return (
-    <section className="flex min-h-0 w-64 shrink-0 flex-col rounded-xl transition-colors hover:bg-muted/40 xl:w-[calc((100cqw-48px)/5)] xl:min-w-52" data-testid={testid}>
+    <section className="flex min-h-0 w-64 shrink-0 flex-col rounded-xl transition-colors hover:bg-muted/40 xl:w-[calc((100cqw-60px)/6)] xl:min-w-48" data-testid={testid}>
       <h2 className="flex shrink-0 items-center gap-2 px-3 pt-3 pb-2 text-[13px] font-medium">
         <span className={cn("size-2 rounded-full", accent)} aria-hidden />
         {title}
