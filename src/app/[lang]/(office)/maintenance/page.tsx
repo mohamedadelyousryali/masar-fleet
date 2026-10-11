@@ -194,7 +194,9 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
   };
   const woId = param(sp, "wo");
   const reportId = param(sp, "report");
-  const openWo = woId && active.some((w) => w.id === woId) ? await getWorkOrder(woId) : null;
+  // Any order, not only the board's: one just cancelled from the panel stays
+  // open showing that, instead of vanishing under the user.
+  const openWo = woId && data.workOrders.some((w) => w.id === woId) ? await getWorkOrder(woId) : null;
   const openReport = !openWo && reportId ? (reports.find((i) => i.id === reportId) ?? null) : null;
 
   const source = (i: Report) =>

@@ -56,7 +56,7 @@ export function WoProgress({ wo, limits, mt, locale, hideNext }: { wo: WorkOrder
   const next = hideNext ? null : nextStepText(wo, limits, mt, locale);
   const waiting = wo.approval === "pending" || wo.approval === "rejected";
   return (
-    <div className="space-y-3" data-testid="wo-progress">
+    <div className="flex flex-col gap-4" data-testid="wo-progress">
       {/* Same names as the board's columns; labels wrap in the narrow panel,
           and below that it scrolls rather than letting them collide. */}
       <div className="-m-1 overflow-x-auto p-1">
