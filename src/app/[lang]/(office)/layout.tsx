@@ -29,7 +29,10 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
   // Not signed in → the sign-in page (which also offers the demo), and back
   // to the requested page afterwards.
   if (!user) return redirectToSignIn(locale);
-  const theme = (await cookies()).get(THEME_COOKIE)?.value;
+  const jar = await cookies();
+  const theme = jar.get(THEME_COOKIE)?.value;
+  // The sidebar's own cookie: a folded sidebar stays folded after a refresh.
+  const sidebarOpen = jar.get("sidebar_state")?.value !== "false";
   const [notes, unread] = await Promise.all([listNotifications(user.id), unreadSummary(user.id)]);
   const now = requestNow();
   const kindLabel = (kind: string) => t.notifications.kinds[kind as keyof typeof t.notifications.kinds] ?? kind;
@@ -57,7 +60,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
   const te = t.incidents.emergency;
 
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={sidebarOpen}>
       <OfficeSidebar
         locale={locale}
         labels={t.nav}

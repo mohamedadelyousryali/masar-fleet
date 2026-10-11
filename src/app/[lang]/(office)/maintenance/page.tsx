@@ -206,7 +206,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
       {header}
       <MaintenanceTabs current="active" locale={locale} mt={mt} due={due} />
 
-      <PanelHost hasPanel={Boolean(openWo || openReport)}>
+      <PanelHost hasPanel={Boolean(openWo || openReport)} width={500}>
         <div className="flex min-w-0 flex-1 gap-3 overflow-x-auto pb-1" data-testid="board">
           <Column title={mt.reports.title} count={reports.length} accent="bg-warning" testid="col-reports" locale={locale}>
             {reports.length === 0 ? (
@@ -296,7 +296,7 @@ const card = () =>
 
 function Column({ title, count, accent, testid, locale, children }: { title: string; count: number; accent: string; testid: string; locale: Locale; children: React.ReactNode }) {
   return (
-    <section className="flex min-h-0 w-64 shrink-0 flex-col rounded-xl transition-colors hover:bg-muted/40 xl:w-[calc((100cqw-60px)/6)] xl:min-w-48" data-testid={testid}>
+    <section className="flex min-h-0 min-w-64 flex-1 basis-0 flex-col rounded-xl transition-colors hover:bg-muted/40" data-testid={testid}>
       <h2 className="flex shrink-0 items-center gap-2 px-3 pt-3 pb-2 text-[13px] font-medium">
         <span className={cn("size-2 rounded-full", accent)} aria-hidden />
         {title}

@@ -151,7 +151,7 @@ export function Money({ label, value, onChange, testId }: { label: string; value
   return (
     <label className="block space-y-1">
       <span className="text-xs text-muted-foreground">{label}</span>
-      <input type="number" min={0} step="any" inputMode="decimal" dir="ltr" value={value} onChange={(e) => onChange(e.target.value)} className={inputClass + " tabular-nums"} data-testid={testId} />
+      <input type="number" min={0} step="any" inputMode="decimal" dir="ltr" value={value} onChange={(e) => onChange(e.target.value)} className={inputClass + " w-full min-w-0 tabular-nums"} data-testid={testId} />
     </label>
   );
 }

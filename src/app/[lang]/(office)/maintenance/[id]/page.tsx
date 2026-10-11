@@ -82,7 +82,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
           <p className="mb-6 rounded-lg bg-info/10 px-3 py-2 text-sm text-info">{tm.vehicleDown}</p>
         ))}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
         <Card>
           <CardContent>
             <dl className="divide-y text-sm">

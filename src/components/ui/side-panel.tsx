@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 // A side panel (Fuel, Maintenance) slides in beside the content and back out on close. The table
 // keeps the row's full width (see the fuel page), so the panel only covers
 // its far edge; the cards above ease narrower with the column.
-const PANEL = 436; // 420 + the 16px gap
+const PANEL = 420; // default width; the 16px gap is added below
 const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
 const CloseCtx = createContext<(href: string) => void>(() => {});
 const noop = () => () => {};
@@ -30,14 +30,18 @@ type Host = {
   started: () => number | null;
   // The trigger just clicked, shown selected before the server answers.
   target: string | null;
+  // The panel's width (px); the Maintenance board's panel is wider.
+  width: number;
 };
 const HostCtx = createContext<Host | null>(null);
 
 export function PanelHost({
   hasPanel,
+  width = PANEL,
   children,
 }: {
   hasPanel: boolean;
+  width?: number;
   children: React.ReactNode;
 }) {
   const router = useRouter();
@@ -62,18 +66,19 @@ export function PanelHost({
     },
     started: () => started.current,
     target: clicked?.url === url ? clicked.href : null,
+    width,
   };
   return (
     <HostCtx value={host}>
       {/* A size container: the table stays as wide as the whole row, so an
           open panel covers its far edge (it scrolls) instead of squeezing it. */}
-      <div className="@container flex min-h-0 flex-1">
+      <div className="@container flex min-h-0 flex-1" style={{ "--panel-w": `${width}px` } as React.CSSProperties}>
         {children}
         {pending && !hasPanel && (
           <PanelShell>
             <aside
               aria-busy
-              className="fixed inset-0 z-40 flex flex-col gap-3 bg-background p-4 lg:static lg:z-auto lg:ms-4 lg:h-full lg:w-[420px] lg:rounded-xl lg:border"
+              className="fixed inset-0 z-40 flex flex-col gap-3 bg-background p-4 lg:static lg:z-auto lg:ms-4 lg:h-full lg:w-(--panel-w) lg:rounded-xl lg:border"
             >
               <div className="h-5 w-40 animate-pulse rounded bg-muted" />
               <div className="h-4 w-56 animate-pulse rounded bg-muted" />
@@ -97,6 +102,7 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
     () => false,
   );
   const animate = useRef(client);
+  const full = (host?.width ?? PANEL) + 16;
 
   const motion = () =>
     matchMedia(
@@ -127,8 +133,8 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
     // The real panel picks up the empty one's motion.
     const t0 = host?.started();
     if (!motion()) return;
-    if (t0 != null) run(0, PANEL, 520, performance.now() - t0);
-    else if (animate.current) run(0, PANEL, 520);
+    if (t0 != null) run(0, full, 520, performance.now() - t0);
+    else if (animate.current) run(0, full, 520);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const close = (href: string) => {
@@ -137,7 +143,7 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
       router.push(href, { scroll: false });
     };
     if (!motion()) return go();
-    run(PANEL, 0, 420).then(go, go);
+    run(full, 0, 420).then(go, go);
   };
 
   return (
