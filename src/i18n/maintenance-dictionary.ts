@@ -87,7 +87,7 @@ const en = {
     changeWorkshop: "Send to another workshop",
   },
   flow: {
-    steps: { open: "Opened", assigned: "Sent", in_progress: "Diagnosis", repairing: "Repair", completed: "Done", closed: "Closed" },
+    steps: { open: "Needs workshop", assigned: "Waiting check-in", in_progress: "Diagnosis & quote", repairing: "Repairing", completed: "To close", closed: "Closed" },
     next: "Next step",
     open: "Choose a workshop and send the vehicle. The driver is told where to go.",
     assigned: "Waiting for the vehicle at the workshop. Confirm check-in when it arrives; its trips go back to dispatch.",
@@ -266,7 +266,7 @@ const ar: MaintenanceDictionary = {
     changeWorkshop: "تحويل لورشة أخرى",
   },
   flow: {
-    steps: { open: "فُتح", assigned: "أُرسل", in_progress: "فحص", repairing: "إصلاح", completed: "انتهى", closed: "أُغلق" },
+    steps: { open: "تحتاج ورشة", assigned: "بانتظار الدخول", in_progress: "فحص وتسعير", repairing: "قيد الإصلاح", completed: "للإغلاق", closed: "أُغلق" },
     next: "الخطوة التالية",
     open: "اختر ورشة وأرسل المركبة، وسيصل السائق إشعار بالمكان.",
     assigned: "بانتظار وصول المركبة للورشة. أكّد الاستلام عند وصولها، وتعود رحلاتها للتوزيع.",

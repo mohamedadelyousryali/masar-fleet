@@ -91,7 +91,7 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, role, limits, t, m
 
       {wo.status !== "closed" && (
         <div className={section}>
-          <WoProgress wo={wo} limits={limits} mt={mt} locale={locale} compact />
+          <WoProgress wo={wo} limits={limits} mt={mt} locale={locale} />
         </div>
       )}
 

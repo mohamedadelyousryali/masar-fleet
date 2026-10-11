@@ -94,8 +94,8 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
       .filter((w) => matches(q, `WO-${w.number}`, w.number, w.titleAr, w.titleEn, ...plateSearchText(w.vehicle.plateLetters, w.vehicle.plateNumber)))
       .sort((a, b) => +endedAt(b) - +endedAt(a));
     const p = paginate(rows, param(sp, "page"), size);
-    const th = "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap";
-    const td = "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap";
+    const th = "[&>th]:px-3 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap";
+    const td = "[&>td]:px-3 [&>td]:py-2 [&>td]:whitespace-nowrap";
     // WO and vehicle stay put when the table scrolls sideways. Solid
     // backgrounds so the cells sliding under them don't show through; the
     // hover colour is the row's muted/50 tint mixed onto the card.
@@ -136,7 +136,6 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                   <th>{mb.cols.closed}</th>
                   <th className="text-end!">{mb.cols.downtime}</th>
                   <th className="text-end!">{mb.cols.cost}</th>
-                  <th>{mb.cols.status}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border-subtle">
@@ -152,7 +151,15 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                         <PlateNumber letters={w.vehicle.plateLetters} number={w.vehicle.plateNumber} row={locale} />
                       </Link>
                     </td>
-                    <td className="max-w-64 truncate">{locale === "ar" ? w.titleAr : w.titleEn}</td>
+                    <td className="max-w-72 truncate">
+                      {/* Cancelled: say so, with the reason on hover. */}
+                      {w.status === "cancelled" && (
+                        <span className="me-1.5" title={cancelled.get(w.id)?.reason ?? mb.noReason}>
+                          <StatusBadge tone={workOrderTone.cancelled}>{t.woStatus.cancelled}</StatusBadge>
+                        </span>
+                      )}
+                      {locale === "ar" ? w.titleAr : w.titleEn}
+                    </td>
                     <td>
                       <TypeBadge type={typeOf(w)} mt={mt} />
                     </td>
@@ -160,15 +167,6 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                     <td className="tabular-nums">{formatDate(endedAt(w), locale)}</td>
                     <td className="text-end tabular-nums">{w.startedAt ? fill(tm.hours, { h: n(downtimeHours(w.startedAt, w.closedAt, new Date(now))) }) : "—"}</td>
                     <td className="text-end tabular-nums">{w.costSar !== null ? n(w.costSar) : "—"}</td>
-                    <td>
-                      <StatusBadge tone={workOrderTone[w.status]}>{t.woStatus[w.status]}</StatusBadge>
-                      {/* Cancelled: say why, right under the badge. */}
-                      {w.status === "cancelled" && (
-                        <p className="mt-1 max-w-56 truncate text-xs text-muted-foreground" title={cancelled.get(w.id)?.reason ?? undefined}>
-                          {cancelled.get(w.id)?.reason ?? mb.noReason}
-                        </p>
-                      )}
-                    </td>
                   </tr>
                 ))}
               </tbody>
