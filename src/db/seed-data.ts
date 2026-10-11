@@ -585,6 +585,19 @@ export function buildSeed(now: Date = new Date()) {
         incidentId: null,
         createdAt: new Date(startedAt.getTime() - 2 * 3_600_000),
         startedAt,
+        // Phase 2 demo: the first waits for Finance and is past its ready-by
+        // date; the second has a small quote and is due in two days.
+        ...(i === 0 && {
+          quotePartsSar: 4_800,
+          quoteLaborSar: 1_400,
+          approval: "pending" as const,
+          etaAt: new Date(now.getTime() - 4 * 3_600_000),
+        }),
+        ...(i === 1 && {
+          quotePartsSar: 1_250,
+          quoteLaborSar: 600,
+          etaAt: new Date(now.getTime() + 2 * 86_400_000),
+        }),
       };
     });
 

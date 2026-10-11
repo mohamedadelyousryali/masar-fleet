@@ -51,10 +51,13 @@ Top to bottom:
 2. **Waiting check-in** → the truck arrives → **Vehicle checked in**.
    - The vehicle goes to "In maintenance". Its remaining shipments go back to Dispatch (dashed: continues in the Shipments flow). The work order says how many and links to them.
 3. **In workshop** → optionally **Waiting for parts** ↔ **Parts arrived**.
-4. **Mark repair complete** with the cost if it's known.
-5. **To approve** → **Approve & close**. The cost is required here (0 is allowed for internal work with no parts). Closing puts the vehicle back to Active and closes its reports.
+   - **Workshop quote** (parts + labor) and **Ready by** date can be set from Waiting check-in to Waiting for parts. Past the date the order shows **Late** (page and board card).
+   - A quote of **5,000 SAR or more** (Settings → Alert rules → Finance approval) shows **Waiting for Finance**. Finance, Ops or Admin **Approve** or **Refuse** (refuse needs a reason). Changing the quote asks again.
+4. **Mark repair complete** with the cost if it's known. Blocked while the quote waits for Finance or was refused.
+5. **To approve** → **Approve & close**: how it ended (**Fixed** / **No fault found** / **Done elsewhere**) and the final cost as parts + labor, filled from the quote (0 is allowed for internal work with no parts). Closing puts the vehicle back to Active and closes its reports.
    - Not fixed after all → **Reopen** (back to In workshop).
 6. **Cancel** is possible before check-in only, and needs a reason.
+7. Opened from an accident: a **Najm & insurance** card holds the Najm report no., insurer and claim no.
 
 Every step is written to the work order's **History** with who and when (and the reason, cost or workshop).
 
@@ -69,7 +72,7 @@ Unchanged from P6: the Services due card and `/maintenance/schedule`. **Book** o
 3. Type, two cards: **Fault** (default, "something broken or not working right") or **Scheduled service**. No free typing: the title is built from the picks.
    - **Fault**: system chips (engine, transmission, brakes, tires, electrical, AC / cooling, body, other) → symptom chips for that system (each list ends in "Other") → **Can it keep working?** yes / no. "No" means the vehicle is stopped and the order comes first. The lists live in `src/domain/maintenance/faults.ts` and will be shared with driver reports.
    - **Scheduled service**: tick one or more services, each with its due status. A service already booked on an open order is disabled ("Booked · WO-2006").
-4. Workshop (optional; with a workshop the order goes straight to Waiting check-in), attachments (only the count is kept; there's no file storage yet), note (required when "Other" is picked) → **Create work order**.
+4. Workshop (optional; with a workshop the order goes straight to Waiting check-in), attachments (up to 5 files, 10 MB each; only the count is kept, there's no file storage yet), note (required when "Other" is picked) → **Create work order**.
 5. From a report or incident the system, "can it keep working" and the note (fault code or the driver's words) are filled in.
 
 ## Decisions
@@ -79,4 +82,4 @@ Unchanged from P6: the Services due card and `/maintenance/schedule`. **Book** o
 - Cost is required to close, not to complete: external invoices arrive later.
 - Cancel needs a reason and is only offered before check-in. After check-in the truck was in the workshop: finish it and close it (cost can be 0).
 - History is the audit trail; seeded/older work orders without logged steps show their dates (created, checked in, completed, closed).
-- Finance sees the same pages with no buttons.
+- Finance sees the same pages with no buttons, except Approve / Refuse on a quote waiting for them.

@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { inputClass } from "@/components/settings/field";
 import { moveWorkOrderAction, setWorkshopAction } from "@/server/actions";
-import type { WorkOrderStatus } from "@/db/schema";
+import type { WoResolution, WorkOrderStatus } from "@/db/schema";
+import { Money } from "./wo-extras";
 import { workOrderTransitions } from "@/domain/maintenance/work-order";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { useAction } from "@/lib/use-action";
@@ -32,6 +33,7 @@ export function WorkOrderControls({
   status,
   workshopId,
   costSar,
+  quote,
   workshops,
   labels,
   mt,
@@ -40,25 +42,33 @@ export function WorkOrderControls({
   status: WorkOrderStatus;
   workshopId: string | null;
   costSar: number | null;
+  quote: { parts: number | null; labor: number | null };
   workshops: Workshop[];
   labels: Labels;
-  mt: Pick<MaintenanceDictionary, "wo" | "errors">;
+  mt: Pick<MaintenanceDictionary, "wo" | "errors" | "phase2">;
 }) {
   const { pending, run: act } = useAction();
   const [ws, setWs] = useState(workshopId ?? workshops[0]?.id ?? "");
   const [cost, setCost] = useState("");
   const [sheet, setSheet] = useState<"close" | "cancel" | null>(null);
-  const [closeCost, setCloseCost] = useState("");
+  // Closing: how it ended and the final cost as parts + labor.
+  const [resolution, setResolution] = useState<WoResolution>("fixed");
+  const [parts, setParts] = useState("");
+  const [labor, setLabor] = useState("");
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const next = workOrderTransitions[status];
   const failure = (r: { code?: string }) => mt.errors[r.code as keyof typeof mt.errors];
 
-  const go = (to: WorkOrderStatus, extra: { costSar?: number; reason?: string } = {}, onDone?: () => void) =>
+  const go = (to: WorkOrderStatus, extra: Parameters<typeof moveWorkOrderAction>[2] = {}, onDone?: () => void) =>
     act(() => moveWorkOrderAction(id, to, extra), { success: "saved", failure, onDone });
 
   const openSheet = (which: "close" | "cancel") => {
-    setCloseCost(costSar !== null ? String(costSar) : "");
+    // Start from the quote; an older order with only a total puts it under parts.
+    const hasQuote = quote.parts !== null || quote.labor !== null;
+    setParts(hasQuote ? String(quote.parts ?? 0) : costSar !== null ? String(costSar) : "");
+    setLabor(hasQuote ? String(quote.labor ?? 0) : costSar !== null ? "0" : "");
+    setResolution("fixed");
     setReason("");
     setError(null);
     setSheet(which);
@@ -66,9 +76,10 @@ export function WorkOrderControls({
 
   const submitSheet = () => {
     if (sheet === "close") {
-      const n = Number(closeCost);
-      if (closeCost.trim() === "" || !Number.isFinite(n) || n < 0) return setError(mt.errors.cost_required);
-      go("closed", { costSar: n }, () => setSheet(null));
+      const p = parts.trim() === "" ? 0 : Number(parts);
+      const l = labor.trim() === "" ? 0 : Number(labor);
+      if ((parts.trim() === "" && labor.trim() === "") || !Number.isFinite(p) || !Number.isFinite(l) || p < 0 || l < 0) return setError(mt.errors.cost_required);
+      go("closed", { partsSar: p, laborSar: l, resolution }, () => setSheet(null));
     } else if (sheet === "cancel") {
       if (!reason.trim()) return setError(mt.errors.reason_required);
       go("cancelled", { reason: reason.trim() }, () => setSheet(null));
@@ -156,22 +167,30 @@ export function WorkOrderControls({
             </SheetHeader>
             <div className="space-y-4 px-4">
               {sheet === "close" ? (
-                <label className="block space-y-1.5">
-                  <span className="text-sm font-medium">{labels.cost}</span>
-                  <input
-                    autoFocus
-                    type="number"
-                    min={0}
-                    step="any"
-                    inputMode="decimal"
-                    value={closeCost}
-                    onChange={(e) => (setCloseCost(e.target.value), setError(null))}
-                    className={inputClass}
-                    aria-invalid={!!error}
-                    data-testid="close-cost"
-                  />
-                  {error && <span className="block text-xs text-destructive">{error}</span>}
-                </label>
+                <>
+                  <fieldset className="space-y-1.5">
+                    <legend className="mb-1.5 text-sm font-medium">{mt.phase2.resolution}</legend>
+                    <div className="flex flex-wrap gap-2">
+                      {(Object.keys(mt.phase2.resolutions) as WoResolution[]).map((r) => (
+                        <label key={r} className="cursor-pointer rounded-full border px-3 py-1.5 text-sm has-checked:border-primary has-checked:bg-primary/10 has-checked:text-primary">
+                          <input type="radio" name="resolution" value={r} checked={resolution === r} onChange={() => setResolution(r)} className="sr-only" data-testid={`res-${r}`} />
+                          {mt.phase2.resolutions[r]}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <div className="space-y-1.5">
+                    <span className="block text-sm font-medium">{mt.phase2.finalCost}</span>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Money label={mt.phase2.parts} value={parts} onChange={(v) => (setParts(v), setError(null))} testId="close-parts" />
+                      <Money label={mt.phase2.labor} value={labor} onChange={(v) => (setLabor(v), setError(null))} testId="close-labor" />
+                    </div>
+                    <span className="block text-xs text-muted-foreground">
+                      {mt.phase2.total}: <span className="tabular-nums">{(Number(parts) || 0) + (Number(labor) || 0)}</span> {mt.phase2.sar}
+                    </span>
+                    {error && <span className="block text-xs text-destructive">{error}</span>}
+                  </div>
+                </>
               ) : (
                 <label className="block space-y-1.5">
                   <span className="text-sm font-medium">{mt.wo.reasonLabel}</span>
