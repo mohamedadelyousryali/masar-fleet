@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Sun } from "lucide-react";
+import { Plus, Sun } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { InfoTip } from "@/components/ui/info-tip";
 import { PageHeader } from "@/components/fleet/page-header";
@@ -147,7 +148,19 @@ export default async function ServiceSchedulePage({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <PageHeader title={t.maintenance.title} />
+      <PageHeader title={t.maintenance.title}>
+        {gate.canAct && (
+          <Link
+            prefetch={false}
+            href={`/${locale}/maintenance/new`}
+            className={buttonVariants({ size: "sm" })}
+            data-testid="new-wo"
+          >
+            <Plus className="size-4" />
+            {mt.newWorkOrder}
+          </Link>
+        )}
+      </PageHeader>
       {!gate.canAct && <ViewOnlyNote />}
       <MaintenanceTabs
         current="schedule"
