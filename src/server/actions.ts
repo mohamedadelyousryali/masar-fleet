@@ -19,7 +19,7 @@ import { serviceByKey } from "@/domain/maintenance/preventive";
 import { isServiceKey, listServiceSchedule } from "@/db/queries/preventive";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import { closeAs, handOff, mayClose, type HandleResult } from "./handle-incident";
-import { markRead } from "./notifications";
+import { markRead, markWorkOrderRead } from "./notifications";
 import { importFuel, logDriverFill, type DriverFill, type FuelImportRow } from "./fuel-import";
 import {
   acknowledgeMessage,
@@ -98,11 +98,13 @@ export async function incidentAction(
 }
 
 // The bell: opening a notification reads it and goes to the incident.
-export async function openNotificationAction(incidentId: string, locale: string) {
+export async function openNotificationAction(target: { type: "incident" | "work_order"; id: string }, locale: string) {
   const user = await requireUser();
-  await markRead(user.id, [incidentId]);
+  const id = String(target?.id ?? "");
+  if (target?.type === "work_order") await markWorkOrderRead(user.id, [id]);
+  else await markRead(user.id, [id]);
   refresh();
-  redirect(`/${locale}/incidents/${incidentId}`);
+  redirect(`/${locale}/${target?.type === "work_order" ? "maintenance" : "incidents"}/${encodeURIComponent(id)}`);
 }
 
 export async function markAllReadAction() {

@@ -20,6 +20,7 @@ import { signOutAction } from "@/server/auth-actions";
 import { NotificationBell, type BellItem } from "@/components/layout/notification-bell";
 import { isCriticalKind, listNotifications, unreadSummary } from "@/server/notifications";
 import { formatAgo, requestNow } from "@/lib/format";
+import { plateText } from "@/components/fleet/plate-number";
 
 export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">) {
   const [t, locale, user, counts] = await Promise.all([getDictionary(), getLocale(), getCurrentUser(), sidebarCounts()]);
@@ -31,21 +32,21 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
   const theme = (await cookies()).get(THEME_COOKIE)?.value;
   const [notes, unread] = await Promise.all([listNotifications(user.id), unreadSummary(user.id)]);
   const now = requestNow();
-  // Work-order rows (wo_*) get their own bell item with the office UI; for
-  // now the bell lists incident rows.
-  const bellItems: BellItem[] = notes.flatMap(({ notification: n, incident: i, by }) => !i ? [] : [{
+  const kindLabel = (kind: string) => t.notifications.kinds[kind as keyof typeof t.notifications.kinds] ?? kind;
+  // Incident rows link to the incident; work-order rows (wo_*) to the order.
+  const bellItems: BellItem[] = notes.map(({ type, notification: n, incident: i, workOrder: w, plate, by }) => ({
     id: n.id,
-    incidentId: i.id,
-    title: `INC-${i.number} · ${t.alertType[i.primaryType]}`,
-    kind:
-      n.kind === "assigned" && by
-        ? fill(t.notifications.assignedBy, { name: locale === "ar" ? by.nameAr : by.nameEn })
-        : (t.notifications.kinds[n.kind as keyof typeof t.notifications.kinds] ?? n.kind),
+    target: type === "incident" ? { type, id: i.id } : { type, id: w.id },
+    title:
+      type === "incident"
+        ? `INC-${i.number} · ${t.alertType[i.primaryType]}`
+        : `WO-${w.number}${plate ? ` · ${plateText(plate.letters, plate.number, locale)}` : ""}`,
+    kind: n.kind === "assigned" && by ? fill(t.notifications.assignedBy, { name: locale === "ar" ? by.nameAr : by.nameEn }) : kindLabel(n.kind),
     critical: isCriticalKind(n.kind),
     push: n.push,
     ago: formatAgo(n.createdAt, locale, now),
     read: !!n.readAt,
-  }]);
+  }));
 
   // SOS / hard impact: the Ops Manager and the Dispatcher see it together on
   // every page until someone takes it; the Admin once it has escalated.

@@ -892,11 +892,11 @@
   },
   "woStatus": {
     "open": "مفتوح",
-    "assigned": "مُسند",
+    "assigned": "بانتظار وصول المركبة",
     "in_progress": "فحص وتسعير",
     "repairing": "قيد الإصلاح",
     "waiting_parts": "بانتظار القطع",
-    "completed": "مكتمل",
+    "completed": "جاهزة للاستلام",
     "closed": "مغلق",
     "cancelled": "ملغى"
   },

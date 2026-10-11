@@ -18,7 +18,7 @@ import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { getThresholds } from "@/server/settings";
-import { WoInsurance, WoPhase2Rows, WoPlanning } from "@/components/maintenance/wo-phase2";
+import { WoInsurance, WoPhase2Rows, WoPlanning, WoTimelineRows, WorkshopContact } from "@/components/maintenance/wo-phase2";
 import { WoProgress } from "@/components/maintenance/wo-progress";
 
 export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maintenance/[id]">) {
@@ -86,7 +86,9 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
         <Card>
           <CardContent>
             <dl className="divide-y text-sm">
-              <Row label={tm.workshop}>{wo.workshop ? (locale === "ar" ? wo.workshop.nameAr : wo.workshop.nameEn) : "—"}</Row>
+              <Row label={tm.workshop}>
+                <WorkshopContact wo={wo} locale={locale} mt={mt} />
+              </Row>
               {wo.owner && <Row label={mt.owner}>{locale === "ar" ? wo.owner.nameAr : wo.owner.nameEn}</Row>}
               <Row label={tm.created}>
                 {formatDate(wo.createdAt, locale)} {formatTime(wo.createdAt, locale)}
@@ -98,6 +100,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
                 </Row>
               )}
               <WoPhase2Rows {...p2} Row={Row} />
+              <WoTimelineRows wo={wo} mt={mt} locale={locale} Row={Row} />
             </dl>
           </CardContent>
         </Card>
@@ -174,6 +177,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
                 costSar={wo.costSar}
                 quote={{ parts: wo.quotePartsSar, labor: wo.quoteLaborSar }}
                 approval={wo.approval}
+                vehicleOdometerKm={wo.vehicle.odometerKm}
                 mt={mt}
                 workshops={toWorkshopOptions(rankWorkshops(wo.workshops, wo.vehicle), wo.vehicle.branchId, locale)}
                 labels={{

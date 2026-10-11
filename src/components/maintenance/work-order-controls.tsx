@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { inputClass } from "@/components/settings/field";
 import { moveWorkOrderAction, setWorkshopAction } from "@/server/actions";
+import { officeRecordArrivalAction, officeRecordPickupAction } from "@/server/driver-maintenance";
+import { fill } from "@/i18n/fill";
 import type { QuoteApproval, WoResolution, WorkOrderStatus } from "@/db/schema";
 import { Money } from "./wo-extras";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
@@ -28,8 +31,10 @@ type Labels = {
 
 // One clear next step per status (the stepper above says what it is), plus
 // the side moves: another workshop before repair starts, waiting parts,
-// reopen, cancel. Done asks for the final cost and cancel for a reason, each in
-// a sheet so the step can't be taken by a stray click.
+// reopen, cancel. Repair done asks for the final bill, pickup for the odometer
+// and the vehicle's condition, cancel for a reason, each in a sheet so the step
+// can't be taken by a stray click. The driver usually confirms the drop-off and
+// pickup in the app; the office records them here when they don't.
 export function WorkOrderControls({
   id,
   status,
@@ -37,6 +42,7 @@ export function WorkOrderControls({
   costSar,
   quote,
   approval,
+  vehicleOdometerKm,
   workshops,
   labels,
   mt,
@@ -47,18 +53,27 @@ export function WorkOrderControls({
   costSar: number | null;
   quote: { parts: number | null; labor: number | null };
   approval: QuoteApproval | null;
+  vehicleOdometerKm: number;
   workshops: Workshop[];
   labels: Labels;
   mt: Pick<MaintenanceDictionary, "wo" | "errors" | "phase2" | "workshops">;
 }) {
   const { pending, run: act } = useAction();
+  const { lang } = useParams<{ lang: string }>();
   const [ws, setWs] = useState(workshopId ?? workshops[0]?.id ?? "");
-  const [sheet, setSheet] = useState<"close" | "cancel" | null>(null);
-  // Done: how it ended and the final cost as parts + labor.
+  const [sheet, setSheet] = useState<"close" | "cancel" | "pickup" | null>(null);
+  // Repair done: how it ended, the final bill as parts + labor, its number.
   const [resolution, setResolution] = useState<WoResolution>("fixed");
   const [parts, setParts] = useState("");
   const [labor, setLabor] = useState("");
+  const [invoiceNo, setInvoiceNo] = useState("");
   const [reason, setReason] = useState("");
+  // Pickup: the odometer and whether the vehicle is OK (a note when it isn't).
+  const [odometer, setOdometer] = useState("");
+  const [vehicleOk, setVehicleOk] = useState(true);
+  const [note, setNote] = useState("");
+  // The final bill went over the quote: kept in repair and sent for approval.
+  const [overrunTotal, setOverrunTotal] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const quoted = quote.parts !== null || quote.labor !== null;
   const waiting = approval === "pending" || approval === "rejected";
@@ -67,13 +82,17 @@ export function WorkOrderControls({
   const go = (to: WorkOrderStatus, extra: Parameters<typeof moveWorkOrderAction>[2] = {}, onDone?: () => void) =>
     act(() => moveWorkOrderAction(id, to, extra), { success: "saved", failure, onDone });
 
-  const openSheet = (which: "close" | "cancel") => {
+  const openSheet = (which: "close" | "cancel" | "pickup") => {
     // Start from the quote; an older order with only a total puts it under parts.
     const hasQuote = quote.parts !== null || quote.labor !== null;
     setParts(hasQuote ? String(quote.parts ?? 0) : costSar !== null ? String(costSar) : "");
     setLabor(hasQuote ? String(quote.labor ?? 0) : costSar !== null ? "0" : "");
     setResolution("fixed");
+    setInvoiceNo("");
     setReason("");
+    setOdometer(String(vehicleOdometerKm));
+    setVehicleOk(true);
+    setNote("");
     setError(null);
     setSheet(which);
   };
@@ -86,17 +105,35 @@ export function WorkOrderControls({
       // Over the quote: saved and sent for approval, not an error.
       act(
         async () => {
-          // The final cost goes in when the workshop is done (completed).
-          const r = await moveWorkOrderAction(id, "completed", { partsSar: p, laborSar: l, resolution });
+          // Waiting for parts that came with the finished job: back to repair first.
+          if (status === "waiting_parts") {
+            const back = await moveWorkOrderAction(id, "repairing");
+            if (!back.ok) return back;
+          }
+          // The final bill goes in when the workshop is done (ready for pickup).
+          const r = await moveWorkOrderAction(id, "completed", { partsSar: p, laborSar: l, resolution, invoiceNo: invoiceNo.trim() || undefined });
           if (!r.ok && r.code === "overrun") {
             setSheet(null);
-            toast.info(mt.errors.overrun);
+            setOverrunTotal(p + l);
             return { ok: true as const };
           }
+          if (r.ok) toast.success(mt.wo.to.completed);
           return r;
         },
         { failure, onDone: () => setSheet(null) }
       );
+    } else if (sheet === "pickup") {
+      const km = Number(odometer);
+      if (odometer.trim() === "" || !Number.isInteger(km) || km < vehicleOdometerKm) return setError(mt.errors.odometer_low);
+      if (!vehicleOk && !note.trim()) return setError(mt.errors.note_required);
+      act(() => officeRecordPickupAction(id, { odometerKm: km, ok: vehicleOk, note: vehicleOk ? null : note.trim() }), {
+        success: "saved",
+        failure: (r) => {
+          if (r.code === "odometer_low" || r.code === "note_required") setError(mt.errors[r.code]);
+          return failure(r);
+        },
+        onDone: () => setSheet(null),
+      });
     } else if (sheet === "cancel") {
       if (!reason.trim()) return setError(mt.errors.reason_required);
       go("cancelled", { reason: reason.trim() }, () => setSheet(null));
@@ -129,9 +166,10 @@ export function WorkOrderControls({
       )}
 
       <div className="flex flex-wrap gap-2">
+        {/* The driver taps Arrived in the app; the office records it otherwise. */}
         {status === "assigned" && (
-          <Button disabled={pending} onClick={() => go("in_progress")} data-testid="wo-to-in_progress">
-            {labels.checkIn}
+          <Button disabled={pending} onClick={() => act(() => officeRecordArrivalAction(id), { success: "saved", failure })} data-testid="wo-record-arrival">
+            {mt.wo.recordArrival}
           </Button>
         )}
         {/* Locked until the quote is in and, when it needs one, approved; the
@@ -141,8 +179,8 @@ export function WorkOrderControls({
             {mt.wo.startRepair}
           </Button>
         )}
-        {status === "repairing" && (
-          <Button disabled={pending} onClick={() => openSheet("close")} data-testid="wo-complete">
+        {(status === "repairing" || status === "waiting_parts") && (
+          <Button variant={status === "repairing" ? "default" : "outline"} disabled={pending || approval === "pending"} onClick={() => openSheet("close")} data-testid="wo-complete">
             {labels.complete}
           </Button>
         )}
@@ -158,8 +196,8 @@ export function WorkOrderControls({
         )}
         {status === "completed" && (
           <>
-            <Button disabled={pending || waiting} onClick={() => go("closed")} data-testid="wo-close">
-              {mt.wo.closeTitle}
+            <Button disabled={pending || approval === "pending"} onClick={() => openSheet("pickup")} data-testid="wo-record-pickup">
+              {mt.wo.recordPickup}
             </Button>
             <Button variant="outline" disabled={pending} onClick={() => go("repairing")} data-testid="wo-reopen">
               {labels.reopen}
@@ -192,8 +230,8 @@ export function WorkOrderControls({
             }}
           >
             <SheetHeader>
-              <SheetTitle>{sheet === "close" ? mt.wo.closeTitle : mt.wo.cancelTitle}</SheetTitle>
-              <SheetDescription>{sheet === "close" ? mt.wo.closeHint : mt.wo.cancelHint}</SheetDescription>
+              <SheetTitle>{sheet === "close" ? mt.wo.completeTitle : sheet === "pickup" ? mt.wo.recordPickup : mt.wo.cancelTitle}</SheetTitle>
+              <SheetDescription>{sheet === "close" ? mt.wo.completeHint : sheet === "pickup" ? mt.wo.pickupHint : mt.wo.cancelHint}</SheetDescription>
             </SheetHeader>
             <div className="space-y-4 px-4">
               {sheet === "close" ? (
@@ -220,6 +258,53 @@ export function WorkOrderControls({
                     </span>
                     {error && <span className="block text-xs text-destructive">{error}</span>}
                   </div>
+                  <label className="block space-y-1.5">
+                    <span className="text-sm font-medium">{mt.wo.invoiceNo}</span>
+                    <input value={invoiceNo} onChange={(e) => setInvoiceNo(e.target.value)} maxLength={60} dir="auto" className={inputClass} data-testid="close-invoice" />
+                  </label>
+                </>
+              ) : sheet === "pickup" ? (
+                <>
+                  <label className="block space-y-1.5">
+                    <span className="text-sm font-medium">{mt.wo.odometer}</span>
+                    <input
+                      type="number"
+                      min={vehicleOdometerKm}
+                      step={1}
+                      inputMode="numeric"
+                      dir="ltr"
+                      value={odometer}
+                      onChange={(e) => (setOdometer(e.target.value), setError(null))}
+                      className={inputClass + " tabular-nums"}
+                      data-testid="pickup-odometer"
+                    />
+                  </label>
+                  <fieldset className="space-y-1.5">
+                    <legend className="mb-1.5 text-sm font-medium">{mt.wo.vehicleOk}</legend>
+                    <div className="flex gap-2">
+                      {([true, false] as const).map((v) => (
+                        <label key={String(v)} className="cursor-pointer rounded-full border px-4 py-1.5 text-sm has-checked:border-primary has-checked:bg-primary/10 has-checked:text-primary">
+                          <input type="radio" name="vehicle-ok" checked={vehicleOk === v} onChange={() => (setVehicleOk(v), setError(null))} className="sr-only" data-testid={`pickup-ok-${v ? "yes" : "no"}`} />
+                          {v ? mt.wo.yes : mt.wo.no}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                  {!vehicleOk && (
+                    <label className="block space-y-1.5">
+                      <span className="text-sm font-medium">{mt.wo.pickupNote}</span>
+                      <textarea
+                        rows={3}
+                        maxLength={500}
+                        value={note}
+                        onChange={(e) => (setNote(e.target.value), setError(null))}
+                        placeholder={mt.wo.pickupNotePlaceholder}
+                        className={inputClass + " h-auto py-2"}
+                        data-testid="pickup-note"
+                      />
+                    </label>
+                  )}
+                  {error && <span className="block text-xs text-destructive">{error}</span>}
                 </>
               ) : (
                 <label className="block space-y-1.5">
@@ -241,13 +326,26 @@ export function WorkOrderControls({
             </div>
             <SheetFooter className="mt-auto">
               <Button type="submit" variant={sheet === "cancel" ? "destructive" : "default"} disabled={pending} data-testid="sheet-submit">
-                {sheet === "close" ? mt.wo.confirmClose : mt.wo.confirmCancel}
+                {sheet === "close" ? mt.wo.confirmComplete : sheet === "pickup" ? mt.wo.recordPickup : mt.wo.confirmCancel}
               </Button>
               <Button type="button" variant="outline" onClick={() => setSheet(null)}>
                 {mt.wo.back}
               </Button>
             </SheetFooter>
           </form>
+        </SheetContent>
+      </Sheet>
+
+      {/* Over the quote: say plainly that it was saved but waits for approval. */}
+      <Sheet open={overrunTotal !== null} onOpenChange={(o) => !o && setOverrunTotal(null)}>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>{mt.wo.overrunTitle}</SheetTitle>
+            <SheetDescription data-testid="wo-overrun">{fill(mt.wo.overrunSent, { total: (overrunTotal ?? 0).toLocaleString(lang === "ar" ? "ar-SA" : "en-US") })}</SheetDescription>
+          </SheetHeader>
+          <SheetFooter className="mt-auto">
+            <Button onClick={() => setOverrunTotal(null)}>{mt.wo.ok}</Button>
+          </SheetFooter>
         </SheetContent>
       </Sheet>
     </div>

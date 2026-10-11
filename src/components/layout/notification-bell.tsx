@@ -11,8 +11,8 @@ import { cn } from "@/lib/utils";
 
 export type BellItem = {
   id: string;
-  incidentId: string;
-  title: string; // "INC-1009 · Fuel anomaly"
+  target: { type: "incident" | "work_order"; id: string };
+  title: string; // "INC-1009 · Fuel anomaly" or "WO-1042 · UUN 2121"
   kind: string; // "Assigned to you"
   critical: boolean;
   push: boolean;
@@ -21,7 +21,7 @@ export type BellItem = {
 };
 
 // The in-app bell (docs/ux/incidents.md, "Notifications"). Opening one reads
-// it and goes to the incident.
+// it and goes to the incident or the work order.
 export function NotificationBell({
   locale,
   items,
@@ -81,7 +81,7 @@ export function NotificationBell({
                 <li key={n.id}>
                   <button
                     disabled={pending}
-                    onClick={() => run(() => openNotificationAction(n.incidentId, locale), { onDone: () => setOpen(false) })}
+                    onClick={() => run(() => openNotificationAction(n.target, locale), { onDone: () => setOpen(false) })}
                     className={cn("flex w-full flex-col gap-0.5 px-3 py-2 text-start text-sm hover:bg-muted/60", !n.read && "bg-brand-subtle")}
                   >
                     <span className="flex items-center gap-1.5">
