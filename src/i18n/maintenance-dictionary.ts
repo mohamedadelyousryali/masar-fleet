@@ -175,6 +175,9 @@ const en = {
     approval_pending: "The quote needs approval first.",
     quote_required: "Add the workshop's quote first.",
     overrun: "The final cost is over the quote, so it went for approval before closing.",
+    not_found: "This work order no longer exists. Reload the page.",
+    odometer_low: "The odometer can't be lower than the vehicle's last reading.",
+    note_required: "Write what's wrong.",
   },
   // Workshop picker (Task 4): dealer for the make, then the vehicle's branch.
   workshops: {
@@ -392,6 +395,9 @@ const ar: MaintenanceDictionary = {
     approval_pending: "عرض السعر يحتاج موافقة أولًا.",
     quote_required: "أضف عرض سعر الورشة أولًا.",
     overrun: "التكلفة النهائية أعلى من العرض، فأُرسلت للموافقة قبل الإغلاق.",
+    not_found: "أمر العمل هذا لم يعد موجودًا. أعد تحميل الصفحة.",
+    odometer_low: "لا يمكن أن تقل قراءة العداد عن آخر قراءة للمركبة.",
+    note_required: "اكتب ما الخلل.",
   },
   workshops: {
     suggested: "مقترحة",

@@ -445,7 +445,7 @@ export async function getWorkOrder(id: string) {
   const [wo] = await db.select().from(s.workOrders).where(eq(s.workOrders.id, id));
   if (!wo) return null;
   const [[vehicle], workshops, issues, alerts, [incident], history, [owner]] = await Promise.all([
-    db.select(vehicleCols).from(s.vehicles).where(eq(s.vehicles.id, wo.vehicleId)),
+    db.select({ ...vehicleCols, odometerKm: s.vehicles.odometerKm }).from(s.vehicles).where(eq(s.vehicles.id, wo.vehicleId)),
     db.select().from(s.workshops),
     db.select().from(s.issues).where(eq(s.issues.workOrderId, id)),
     // Alerts that fired while the vehicle was in the workshop land here

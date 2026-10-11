@@ -12,7 +12,7 @@ import { toWorkshopOptions } from "@/components/maintenance/workshop-option";
 import { rankWorkshops } from "@/domain/maintenance/workshop-suggest";
 import { WoProgress } from "@/components/maintenance/wo-progress";
 import { historyText } from "@/components/maintenance/history-text";
-import { WoInsurance, WoPhase2Rows, WoPlanning } from "@/components/maintenance/wo-phase2";
+import { WoInsurance, WoPhase2Rows, WoPlanning, WoTimelineRows, WorkshopContact } from "@/components/maintenance/wo-phase2";
 import type { getWorkOrder, listMaintenance } from "@/db/queries/ops";
 import type { Role } from "@/db/schema";
 import { canApproveLevel, downtimeHours, isOffRoad, quoteLevel } from "@/domain/maintenance/work-order";
@@ -127,6 +127,7 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, role, limits, t, m
             costSar={wo.costSar}
             quote={{ parts: wo.quotePartsSar, labor: wo.quoteLaborSar }}
             approval={wo.approval}
+            vehicleOdometerKm={wo.vehicle.odometerKm}
             mt={mt}
             workshops={toWorkshopOptions(rankWorkshops(wo.workshops, wo.vehicle), wo.vehicle.branchId, locale)}
             labels={{
@@ -146,7 +147,9 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, role, limits, t, m
       )}
 
       <dl className={cn(section, "text-sm")}>
-        <Row label={tm.workshop}>{wo.workshop ? name(wo.workshop) : "—"}</Row>
+        <Row label={tm.workshop}>
+          <WorkshopContact wo={wo} locale={locale} mt={mt} />
+        </Row>
         {wo.owner && <Row label={mt.owner}>{name(wo.owner)}</Row>}
         <Row label={tm.created}>
           {formatDate(wo.createdAt, locale)} {formatTime(wo.createdAt, locale)}
@@ -158,6 +161,7 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, role, limits, t, m
           </Row>
         )}
         <WoPhase2Rows {...p2} Row={Row} />
+        <WoTimelineRows wo={wo} mt={mt} locale={locale} Row={Row} />
       </dl>
 
       {wo.incidentId && (canAct || wo.najmReportNo || wo.insurer || wo.claimNo) && (

@@ -892,11 +892,11 @@
   },
   "woStatus": {
     "open": "Open",
-    "assigned": "Assigned",
+    "assigned": "Waiting for vehicle",
     "in_progress": "Diagnosis",
     "repairing": "Repairing",
     "waiting_parts": "Waiting parts",
-    "completed": "Completed",
+    "completed": "Ready for pickup",
     "closed": "Closed",
     "cancelled": "Cancelled"
   },
