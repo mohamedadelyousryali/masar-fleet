@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Sun } from "lucide-react";
 import { DataTable } from "@/components/ui/data-table";
+import { InfoTip } from "@/components/ui/info-tip";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, workOrderTone } from "@/components/fleet/status-badge";
@@ -59,40 +60,37 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
     return `?${qs.toString()}`;
   };
 
+  const chips = (
+    <div className="flex flex-wrap items-center gap-1.5" data-testid="service-chips">
+      {SERVICES.map((x) => (
+        <Link prefetch={false}
+          key={x.key}
+          href={chipHref(x.key)}
+          scroll={false}
+          aria-current={x.key === service ? "true" : undefined}
+          className={cn(
+            "inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-xs transition-colors",
+            x.key === service ? "border-primary/40 bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+          )}
+        >
+          {tp.services[x.key]}
+          {x.heat && <Sun className="size-3" aria-label={tp.heat} />}
+          <span className="tabular-nums">{n(count(x.key))}</span>
+        </Link>
+      ))}
+    </div>
+  );
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <PageHeader title={t.maintenance.title} />
       {!gate.canAct && <ViewOnlyNote />}
       <MaintenanceTabs current="schedule" locale={locale} mt={mt} due={all.filter(needsBooking).length} />
 
-      <div className="mb-3 flex shrink-0 flex-wrap items-center gap-2" data-testid="service-chips">
-        {SERVICES.map((x) => (
-          <Link prefetch={false}
-            key={x.key}
-            href={chipHref(x.key)}
-            scroll={false}
-            aria-current={x.key === service ? "true" : undefined}
-            className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors",
-              x.key === service ? "border-primary/40 bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"
-            )}
-          >
-            {tp.services[x.key]}
-            {x.heat && <Sun className="size-3.5" aria-label={tp.heat} />}
-            <span className="tabular-nums text-xs">{n(count(x.key))}</span>
-          </Link>
-        ))}
-      </div>
-
-      {gate.canAct && (
-        <p className="mb-3 shrink-0 text-xs text-muted-foreground" data-testid="plan-hint">
-          {fill(tp.planHint, { cap: n(limits.workshopDailyCapacity), max: n(limits.maxOffRoadPerBranch) })}
-        </p>
-      )}
-
       <div className="flex min-h-0 flex-1 flex-col">
         <DataTable
           filters={[]}
+          tools={chips}
           summary={fill(t.list.showing, { from: n(p.from), to: n(p.to), total: n(p.total) })}
           page={p.page}
           pages={p.pages}
@@ -102,17 +100,24 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
         >
           <table className="w-full text-sm" data-testid="schedule-table">
             <thead className="bg-muted text-muted-foreground">
-              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap">
+              <tr className="[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap">
                 <th>{t.vehicles.vehicle}</th>
                 <th className="w-px">{tp.interval}</th>
                 <th className="w-px">{tp.lastService}</th>
                 <th className="w-px">{tp.next}</th>
-                <th className={cn("sticky end-0 z-[11] w-px bg-muted", pinEdge)}>{gate.canAct && tp.bookDay}</th>
+                <th className={cn("sticky end-0 z-[11] w-px bg-muted", pinEdge)}>
+                  {gate.canAct && (
+                    <span className="inline-flex items-center gap-1.5" data-testid="plan-hint">
+                      {tp.bookDay}
+                      <InfoTip label={tp.bookDay} text={fill(tp.planHint, { cap: n(limits.workshopDailyCapacity), max: n(limits.maxOffRoadPerBranch) })} />
+                    </span>
+                  )}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
               {p.rows.map((r) => (
-                <tr key={`${r.vehicle.id}-${r.service.key}`} className="group hover:bg-muted/50 [&>td]:px-4 [&>td]:py-3">
+                <tr key={`${r.vehicle.id}-${r.service.key}`} className="group hover:bg-muted/50 [&>td]:px-4 [&>td]:py-1.5">
                   <td className="whitespace-nowrap">
                     <Link href={`/${locale}/vehicles/${r.vehicle.id}`} prefetch={false} className="inline-flex items-center gap-2">
                       <PlateNumber letters={r.vehicle.plateLetters} number={r.vehicle.plateNumber} row={locale} />

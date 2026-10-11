@@ -31,11 +31,12 @@ export function ServiceDueButton({
         min={min}
         onChange={(e) => setDay(e.target.value)}
         aria-label={labels.day}
-        className="h-8 rounded-lg border bg-background px-2 text-xs tabular-nums"
+        className="h-7 rounded-lg border bg-background px-2 text-xs tabular-nums"
         data-testid="service-day"
       />
       <Button
         size="sm"
+        className="h-7"
         disabled={pending || !day}
         onClick={() => act(() => createServiceWorkOrderAction(vehicleId, serviceKey, day), { success: "saved", failure: () => labels.badDay })}
         data-testid="service-book"

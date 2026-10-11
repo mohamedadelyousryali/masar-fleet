@@ -47,33 +47,39 @@ export function nextStepText(wo: WorkOrder, limits: Limits, mt: MaintenanceDicti
   }
 }
 
-export function WoProgress({ wo, limits, mt, locale, compact = false }: { wo: WorkOrder; limits: Limits; mt: MaintenanceDictionary; locale: Locale; compact?: boolean }) {
+export function WoProgress({ wo, limits, mt, locale }: { wo: WorkOrder; limits: Limits; mt: MaintenanceDictionary; locale: Locale }) {
   const current = STEPS.indexOf((wo.status === "waiting_parts" ? "repairing" : wo.status) as (typeof STEPS)[number]);
   const cancelled = wo.status === "cancelled";
   const next = nextStepText(wo, limits, mt, locale);
   const waiting = wo.approval === "pending" || wo.approval === "rejected";
   return (
     <div className="space-y-3" data-testid="wo-progress">
-      <ol className="flex items-center" aria-label={mt.flow.next}>
+      {/* Same names as the board's columns; labels wrap in the narrow panel. */}
+      <ol className="grid max-w-2xl grid-cols-6" aria-label={mt.flow.next}>
         {STEPS.map((st, idx) => {
           const done = !cancelled && idx < current;
           const now = !cancelled && idx === current;
           return (
-            <li key={st} className={cn("flex min-w-0 items-center", idx > 0 && "flex-1")} aria-current={now ? "step" : undefined}>
-              {idx > 0 && <span className={cn("mx-1 h-px min-w-2 flex-1", done || now ? "bg-primary" : "bg-border")} aria-hidden />}
-              <span className="flex flex-col items-center gap-1">
-                <span
-                  className={cn(
-                    "flex size-5 shrink-0 items-center justify-center rounded-full border text-[10px] tabular-nums",
-                    done && "border-primary bg-primary text-primary-foreground",
-                    now && "border-primary bg-primary/10 font-semibold text-primary ring-3 ring-primary/15",
-                    !done && !now && "text-muted-foreground"
-                  )}
-                >
-                  {done ? <Check className="size-3" /> : idx + 1}
-                </span>
-                {!compact && <span className={cn("text-[11px] whitespace-nowrap", now ? "font-medium text-foreground" : "text-muted-foreground")}>{mt.flow.steps[st]}</span>}
+            <li
+              key={st}
+              className={cn(
+                "relative flex flex-col items-center gap-1 px-0.5",
+                idx > 0 && "before:absolute before:end-1/2 before:top-2.5 before:h-px before:w-full",
+                idx > 0 && (done || now ? "before:bg-primary" : "before:bg-border")
+              )}
+              aria-current={now ? "step" : undefined}
+            >
+              <span
+                className={cn(
+                  "relative flex size-5 shrink-0 items-center justify-center rounded-full border bg-card text-[10px] tabular-nums",
+                  done && "border-primary bg-primary text-primary-foreground",
+                  now && "border-primary bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] font-semibold text-primary ring-3 ring-primary/15",
+                  !done && !now && "text-muted-foreground"
+                )}
+              >
+                {done ? <Check className="size-3" /> : idx + 1}
               </span>
+              <span className={cn("text-center text-[11px] leading-tight", now ? "font-medium text-foreground" : "text-muted-foreground")}>{mt.flow.steps[st]}</span>
             </li>
           );
         })}

@@ -24,7 +24,7 @@ type Labels = PaginationLabels & {
 };
 
 // The one layout for list tables:
-//   toolbar   search · filters · clear ······ actions (view switch, buttons)
+//   toolbar   search · filters · tools · clear ······ actions (view switch, buttons)
 //   table     as tall as its rows, up to the space left; then only the rows
 //             scroll and the header stays
 //   footer    <Pagination>: Rows [20] ······ 1–20 of 114  ‹ 1 2 … 6 ›
@@ -33,6 +33,7 @@ type Labels = PaginationLabels & {
 // the current rows stay and dim, so the table doesn't jump.
 export function DataTable({
   filters,
+  tools,
   actions,
   summary,
   page,
@@ -44,6 +45,8 @@ export function DataTable({
   children,
 }: {
   filters: DataTableFilter[];
+  // Extra controls beside the filters (e.g. chips).
+  tools?: React.ReactNode;
   actions?: React.ReactNode;
   summary: string;
   page: number;
@@ -166,6 +169,7 @@ export function DataTable({
             />
           ),
         )}
+        {tools}
         {active && (
           <Button
             variant="ghost"
