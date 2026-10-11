@@ -101,10 +101,11 @@ export default async function ServiceSchedulePage({ searchParams }: PageProps<"/
           <table className="w-full text-sm" data-testid="schedule-table">
             <thead className="bg-muted text-muted-foreground">
               <tr className="[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap">
-                <th>{t.vehicles.vehicle}</th>
-                <th className="w-px">{tp.interval}</th>
-                <th className="w-px">{tp.lastService}</th>
-                <th className="w-px">{tp.next}</th>
+                {/* The plate keeps its own width; the rest share what's left. */}
+                <th className="w-px">{t.vehicles.vehicle}</th>
+                <th>{tp.interval}</th>
+                <th>{tp.lastService}</th>
+                <th>{tp.next}</th>
                 <th className={cn("sticky end-0 z-[11] w-px bg-muted", pinEdge)}>
                   {gate.canAct && (
                     <span className="inline-flex items-center gap-1.5" data-testid="plan-hint">

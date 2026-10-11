@@ -35,7 +35,7 @@ function Shell({ label, closeHref, mt, children }: { label: string; closeHref: s
     <PanelShell>
       <aside
         aria-label={label}
-        className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-background lg:static lg:z-auto lg:ms-4 lg:h-full lg:w-[420px] lg:rounded-xl lg:border"
+        className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-background lg:static lg:z-auto lg:ms-4 lg:h-full lg:w-(--panel-w) lg:rounded-xl lg:border"
         data-testid="board-panel"
       >
         {children}
