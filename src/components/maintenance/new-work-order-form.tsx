@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import {
   AlertTriangle,
-  CalendarClock,
   Check,
   ChevronDown,
   Paperclip,
@@ -160,21 +158,6 @@ export function NewWorkOrderForm({
           </p>
         )}
       </Field>
-
-      <p
-        className="-mt-3 text-sm text-muted-foreground"
-        data-testid="scheduled-note"
-      >
-        <CalendarClock className="me-1.5 inline size-4 align-[-3px]" />
-        {mt.scheduledNote}{" "}
-        <Link
-          prefetch={false}
-          href={`/${locale}/maintenance/schedule`}
-          className="font-medium text-brand-text hover:underline"
-        >
-          {mt.scheduledLink}
-        </Link>
-      </p>
 
       <Field label={mt.system}>
         <div className="flex flex-wrap gap-2" data-testid="systems">
