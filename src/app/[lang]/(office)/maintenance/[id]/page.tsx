@@ -17,6 +17,9 @@ import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { canApproveQuote } from "@/lib/auth/permissions";
+import { getThresholds } from "@/server/settings";
+import { WoInsurance, WoPhase2Rows, WoPlanning } from "@/components/maintenance/wo-phase2";
 
 const STEPS: WorkOrderStatus[] = ["open", "assigned", "in_progress", "completed", "closed"];
 
@@ -24,13 +27,16 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
   const gate = await pageAccess("maintenance", await getLocale());
   if (!gate) return <NoAccess />;
   const { id } = await params;
-  const [t, locale, wo] = await Promise.all([getDictionary(), getLocale(), getWorkOrder(id)]);
+  const [t, locale, wo, limits] = await Promise.all([getDictionary(), getLocale(), getWorkOrder(id), getThresholds()]);
   if (!wo) notFound();
   const tm = t.maintenance;
   const mt = getMaintenanceDictionary(locale);
   const stepIndex = STEPS.indexOf(wo.status === "waiting_parts" ? "in_progress" : wo.status);
   const down = downtimeHours(wo.startedAt, wo.closedAt, new Date(requestNow()));
   const offRoad = ["in_progress", "waiting_parts", "completed"].includes(wo.status);
+  const now = requestNow();
+  const p2 = { wo, canAct: gate.canAct, canApprove: canApproveQuote(gate.user.role), limit: limits.approvalSar, mt, locale, now };
+  const planning = <WoPlanning {...p2} />;
 
   return (
     <>
@@ -106,6 +112,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
                   {formatNumber(wo.costSar, locale)} {t.fuel.sar}
                 </Row>
               )}
+              <WoPhase2Rows {...p2} Row={Row} />
             </dl>
           </CardContent>
         </Card>
@@ -157,17 +164,30 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
             </CardContent>
           </Card>
         )}
-        {gate.canAct && !["closed", "cancelled"].includes(wo.status) && (
-          <Card className="self-start lg:col-start-2 lg:row-span-4 lg:row-start-1">
+        {wo.incidentId && (gate.canAct || wo.najmReportNo || wo.insurer || wo.claimNo) && (
+          <Card className="lg:col-start-1" data-testid="wo-insurance">
+            <CardHeader>
+              <CardTitle>{mt.phase2.insurance}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <WoInsurance {...p2} />
+            </CardContent>
+          </Card>
+        )}
+        {((gate.canAct && !["closed", "cancelled"].includes(wo.status)) || (wo.approval === "pending" && p2.canApprove)) && (
+          <Card className="self-start lg:col-start-2 lg:row-span-5 lg:row-start-1">
             <CardHeader>
               <CardTitle>{t.incidents.actions}</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-5">
+              {planning}
+              {gate.canAct && !["closed", "cancelled"].includes(wo.status) && (
               <WorkOrderControls
                 id={wo.id}
                 status={wo.status}
                 workshopId={wo.workshopId}
                 costSar={wo.costSar}
+                quote={{ parts: wo.quotePartsSar, labor: wo.quoteLaborSar }}
                 mt={mt}
                 workshops={wo.workshops
                   .filter((w) => w.branchId === wo.vehicle.branchId)
@@ -185,6 +205,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
                   external: tm.external,
                 }}
               />
+              )}
             </CardContent>
           </Card>
         )}

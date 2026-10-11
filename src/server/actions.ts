@@ -9,7 +9,8 @@ import type { TemplateKey } from "@/domain/messages/templates";
 import { isAssignable, mayAssign } from "@/domain/incident/assign";
 import { requireDriver, requireUser } from "@/lib/session";
 import { requireAccess } from "@/lib/auth/guard";
-import { canSeeDocument, canView, type Module } from "@/lib/auth/permissions";
+import { canApproveQuote, canSeeDocument, canView, type Module } from "@/lib/auth/permissions";
+import { getThresholds } from "./settings";
 import { ROLE_HOME } from "@/lib/auth/role-home";
 import { CLOSE_REASONS } from "@/domain/incident/lifecycle";
 import { HAND_OFF_TARGETS, type HandOffTarget } from "@/domain/incident/next-step";
@@ -24,6 +25,9 @@ import { importFuel, logDriverFill, type DriverFill, type FuelImportRow } from "
 import {
   acknowledgeMessage,
   createWorkOrder,
+  decideQuote,
+  setQuote,
+  setWorkOrderDetails,
   askDriverAboutFuel,
   confirmFuelWorkOrder,
   decideFuel,
@@ -249,7 +253,7 @@ export async function createWorkOrderAction(input: {
       symptom: preventive ? null : input.symptom,
       canContinue: preventive ? null : input.canContinue,
       note,
-      attachments: Math.max(0, Math.floor(input.attachments)),
+      attachments: Math.min(5, Math.max(0, Math.floor(input.attachments))),
     },
     actor: { userId: user.id },
   });
@@ -257,7 +261,48 @@ export async function createWorkOrderAction(input: {
   redirect(`/${input.locale}/maintenance/${id}`);
 }
 
-export async function moveWorkOrderAction(id: string, to: s.WorkOrderStatus, extra: { costSar?: number; reason?: string } = {}) {
+const money = (n: number) => Number.isFinite(n) && n >= 0;
+
+export async function setQuoteAction(id: string, partsSar: number, laborSar: number) {
+  const user = await requireAccess("maintenance");
+  if (!money(partsSar) || !money(laborSar)) return { ok: false as const, code: "cost_required" as const };
+  await setQuote(id, partsSar, laborSar, (await getThresholds()).approvalSar, { userId: user.id });
+  refresh();
+  return { ok: true as const };
+}
+
+export async function decideQuoteAction(id: string, approve: boolean, reason = "") {
+  const user = await requireAccess("maintenance", "view");
+  if (!canApproveQuote(user.role)) throw new Error("Not allowed");
+  if (!approve && !reason.trim()) return { ok: false as const, code: "reason_required" as const };
+  const r = await decideQuote(id, approve, reason, { userId: user.id });
+  if (r.ok) refresh();
+  return r;
+}
+
+// ETA (a Riyadh "YYYY-MM-DD", or "" to clear) and the accident's Najm / insurance numbers.
+export async function setWorkOrderDetailsAction(id: string, input: { eta?: string; najmReportNo?: string; insurer?: string; claimNo?: string }) {
+  const user = await requireAccess("maintenance");
+  const text = (v?: string) => (v === undefined ? undefined : v.trim().slice(0, 60) || null);
+  await setWorkOrderDetails(
+    id,
+    {
+      ...(input.eta !== undefined && { etaAt: input.eta ? riyadh(input.eta, "17:00") : null }),
+      najmReportNo: text(input.najmReportNo),
+      insurer: text(input.insurer),
+      claimNo: text(input.claimNo),
+    },
+    { userId: user.id }
+  );
+  refresh();
+  return { ok: true as const };
+}
+
+export async function moveWorkOrderAction(
+  id: string,
+  to: s.WorkOrderStatus,
+  extra: { costSar?: number; reason?: string; partsSar?: number; laborSar?: number; resolution?: s.WoResolution } = {}
+) {
   const user = await requireAccess("maintenance");
   const r = await moveWorkOrder(id, to, { userId: user.id }, extra);
   if (r.ok) refresh();
