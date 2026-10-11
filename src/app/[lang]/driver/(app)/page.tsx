@@ -3,6 +3,7 @@ import { CircleCheck, Fuel, MapPin, Wrench } from "lucide-react";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { TripButton } from "@/components/driver/trip-button";
 import { CantDeliver } from "@/components/driver/cant-deliver";
+import { MaintenanceTask } from "@/components/driver/maintenance-task";
 import { getDriverHome } from "@/db/queries/ops";
 import { getRootLocale } from "@/i18n/dictionary";
 import { driverDictionaries } from "@/i18n/driver-dictionary";
@@ -17,6 +18,12 @@ export default async function DriverToday() {
   const name = (x: { nameAr: string; nameEn: string }) => (arabicScript ? x.nameAr : x.nameEn);
   const time = (d: Date) =>
     new Intl.DateTimeFormat(lang === "ar" ? "ar-SA" : lang, { hour: "numeric", minute: "2-digit", timeZone: "Asia/Riyadh" }).format(d);
+
+  const task = home.maintenanceTask;
+  // Workshop names exist in Arabic and English only.
+  const byLocale = (x: { nameAr: string; nameEn: string }) => (lang === "ar" ? x.nameAr : x.nameEn);
+  const day = (d: Date) =>
+    new Intl.DateTimeFormat(lang === "ar" ? "ar-SA-u-ca-gregory" : lang, { weekday: "long", day: "numeric", month: "short", timeZone: "Asia/Riyadh" }).format(d);
 
   // One shipment is "now": the one in progress, else the next one to start.
   // The list is the vehicle's route, in stop order.
@@ -47,11 +54,21 @@ export default async function DriverToday() {
         </section>
       )}
 
-      {home.vehicle?.status === "in_maintenance" && (
+      {home.vehicle?.status === "in_maintenance" && !task && (
         <p className="flex items-center gap-2 rounded-xl bg-info/10 p-3 text-info">
           <Wrench className="size-5 shrink-0" />
           {t.inWorkshop}
         </p>
+      )}
+
+      {task && (
+        <MaintenanceTask
+          task={task}
+          workshopName={task.workshop && byLocale(task.workshop)}
+          day={task.scheduledAt && day(task.scheduledAt)}
+          title={lang === "ar" ? task.titleAr : task.titleEn}
+          labels={{ ...t.maintenance, yes: t.yes, no: t.no, send: t.send }}
+        />
       )}
 
       {current && (
