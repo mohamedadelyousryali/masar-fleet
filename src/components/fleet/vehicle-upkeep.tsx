@@ -46,7 +46,7 @@ export function FuelTab({ data, t, tm, locale, can }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">{tm.window}</p>
         {can.fuel && (
-          <Link href={`/${locale}/fuel`} className="text-sm underline underline-offset-2">
+          <Link prefetch={false} href={`/${locale}/fuel`} className="text-sm underline underline-offset-2">
             {tf.all}
           </Link>
         )}
@@ -90,7 +90,7 @@ export function FuelTab({ data, t, tm, locale, can }: Props) {
                         const label = f.check.verdict ? fill(tf.checkDone, { verdict: t.verdict[f.check.verdict] }) : tf.checkWaiting;
                         const badge = <StatusBadge tone={f.check.verdict === "fraud" ? "danger" : f.check.verdict ? "info" : "warn"}>{label}</StatusBadge>;
                         return can.fuel ? (
-                          <Link href={`/${locale}/fuel/${f.check.incidentId}`} data-testid="fill-check">
+                          <Link prefetch={false} href={`/${locale}/fuel/${f.check.incidentId}`} data-testid="fill-check">
                             {badge}
                           </Link>
                         ) : (
@@ -112,7 +112,7 @@ export function MaintenanceTab({ data, vehicleId, t, tm, locale, can }: Props) {
   const tw = tm.maintenance;
   const open = (href: string, children: React.ReactNode, className?: string) =>
     can.maintenance ? (
-      <Link href={href} className={className ?? "hover:underline"}>
+      <Link prefetch={false} href={href} className={className ?? "hover:underline"}>
         {children}
       </Link>
     ) : (
@@ -138,7 +138,7 @@ export function MaintenanceTab({ data, vehicleId, t, tm, locale, can }: Props) {
                     </span>
                   </span>
                   {can.maintenanceAct && (
-                    <Link href={`/${locale}/maintenance/new?vehicle=${vehicleId}&issue=${i.id}`} className={buttonVariants({ size: "sm" })}>
+                    <Link prefetch={false} href={`/${locale}/maintenance/new?vehicle=${vehicleId}&issue=${i.id}`} className={buttonVariants({ size: "sm" })}>
                       {tw.openWo}
                     </Link>
                   )}
@@ -152,7 +152,7 @@ export function MaintenanceTab({ data, vehicleId, t, tm, locale, can }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-medium">{tw.workOrders}</h2>
         {can.maintenance && (
-          <Link href={`/${locale}/maintenance`} className="text-sm underline underline-offset-2">
+          <Link prefetch={false} href={`/${locale}/maintenance`} className="text-sm underline underline-offset-2">
             {tw.all}
           </Link>
         )}
@@ -241,7 +241,7 @@ export function CostsTab({ data, tm, locale, can }: Props) {
           <CardHeader>
             <CardDescription className="flex flex-wrap items-center justify-between gap-2">
               {tc.reports}
-              <Link href={`/${locale}/reports`} className={buttonVariants({ size: "sm", variant: "outline" })}>
+              <Link prefetch={false} href={`/${locale}/reports`} className={buttonVariants({ size: "sm", variant: "outline" })}>
                 {tc.openReports}
               </Link>
             </CardDescription>

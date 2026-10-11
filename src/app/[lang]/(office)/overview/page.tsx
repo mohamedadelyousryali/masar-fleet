@@ -49,7 +49,7 @@ export default async function OverviewPage() {
           Star, MTTR, leads), then the state of the fleet. */}
       <div className="grid gap-3 2xl:grid-cols-[4fr_5fr]">
         <StatGroup title={t.overview.groups.ops} cols="sm:grid-cols-4">
-          <Link href={`/${locale}/incidents`} className={cell}>
+          <Link prefetch={false} href={`/${locale}/incidents`} className={cell}>
             <p className="text-xs text-muted-foreground">{t.overviewP3.activeIncidents}</p>
             <p className={cn("mt-1 text-2xl font-semibold tabular-nums", incidents.length > 0 && "text-warning-text")}>{n(incidents.length)}</p>
           </Link>
@@ -85,7 +85,7 @@ export default async function OverviewPage() {
               <ul className="divide-y border-b">
                 {incidents.slice(0, 5).map(({ incident: i, vehicle: v }) => (
                   <li key={i.id}>
-                    <Link href={`/${locale}/incidents/${i.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/40">
+                    <Link prefetch={false} href={`/${locale}/incidents/${i.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/40">
                       <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm">{t.alertType[i.primaryType]}</span>
@@ -134,7 +134,7 @@ export default async function OverviewPage() {
                         {who && <p className="truncate text-xs text-muted-foreground">{who}</p>}
                       </div>
                       {d.vehicle && (
-                        <Link href={`/${locale}/vehicles`}>
+                        <Link prefetch={false} href={`/${locale}/vehicles`}>
                           <PlateNumber letters={d.vehicle.plateLetters} number={d.vehicle.plateNumber} />
                         </Link>
                       )}

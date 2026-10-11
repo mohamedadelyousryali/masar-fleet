@@ -207,7 +207,7 @@ export function ImportWizard({
               </Button>
             </>
           )}
-          <Link
+          <Link prefetch={false}
             href={`/${locale}/shipments?f=needs`}
             className={buttonVariants({
               variant: result.failed ? "ghost" : "default",

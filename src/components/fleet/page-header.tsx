@@ -29,7 +29,7 @@ export function PageHeader({
       <HeaderTitle>
         {parent ? (
           <nav aria-label="breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
-            <Link href={parent.href} className="shrink-0 text-muted-foreground hover:text-foreground">
+            <Link prefetch={false} href={parent.href} className="shrink-0 text-muted-foreground hover:text-foreground">
               {parent.label}
             </Link>
             <ChevronRight className="size-3.5 shrink-0 text-muted-foreground rtl:rotate-180" aria-hidden />

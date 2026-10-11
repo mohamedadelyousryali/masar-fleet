@@ -22,7 +22,7 @@ export function BottomNav({ lang, labels }: { lang: string; labels: { today: str
       {items.map(({ href, label, icon: Icon, danger }) => {
         const active = path === href;
         return (
-          <Link
+          <Link prefetch={false}
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}

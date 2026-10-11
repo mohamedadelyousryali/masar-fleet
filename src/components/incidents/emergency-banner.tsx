@@ -73,7 +73,7 @@ function Row({ locale, meId, item, labels }: { locale: "ar" | "en"; meId: string
         >
           {labels.take}
         </Button>
-        <Link href={`/${locale}/incidents/${item.id}`} className="inline-flex h-7 items-center rounded-lg border border-danger-foreground/60 px-2.5 text-sm font-medium hover:bg-danger-foreground/10">
+        <Link prefetch={false} href={`/${locale}/incidents/${item.id}`} className="inline-flex h-7 items-center rounded-lg border border-danger-foreground/60 px-2.5 text-sm font-medium hover:bg-danger-foreground/10">
           {labels.open}
         </Link>
       </span>

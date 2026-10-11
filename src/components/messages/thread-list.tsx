@@ -20,7 +20,7 @@ export function ThreadList({
     <ul className="divide-y overflow-y-auto rounded-xl border bg-card lg:max-h-[calc(100svh-12rem)]">
       {threads.map(({ driver: d, last, pendingAck }) => (
         <li key={d.id}>
-          <Link
+          <Link prefetch={false}
             href={`/${locale}/messages/${d.id}`}
             className={cn("flex items-center gap-3 px-3 py-2.5 text-sm hover:bg-muted/50", d.id === activeId && "bg-muted")}
           >

@@ -28,11 +28,11 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
   return (
     <main className="mx-auto flex min-h-svh max-w-5xl flex-col px-4 py-8 sm:px-8">
       <header className="flex items-center justify-between">
-        <Link href={`/${locale}`} className="flex items-center gap-2 font-semibold">
+        <Link prefetch={false} href={`/${locale}`} className="flex items-center gap-2 font-semibold">
           <LogoMark />
           {t.app.name}
         </Link>
-        <Link
+        <Link prefetch={false}
           href={`/${otherLocale}/demo`}
           className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
         >
@@ -74,7 +74,7 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
               </button>
             </form>
           ))}
-          <Link
+          <Link prefetch={false}
             href={`/${locale}/driver/login`}
             className="group flex w-full items-start justify-between gap-4 rounded-xl border border-dashed bg-card p-4 text-start transition hover:border-primary/50 hover:shadow-sm"
           >

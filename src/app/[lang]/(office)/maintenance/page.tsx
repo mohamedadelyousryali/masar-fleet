@@ -51,7 +51,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
     <>
       <PageHeader title={tm.title}>
         {gate.canAct && (
-          <Link href={`/${locale}/maintenance/new`} className={buttonVariants({ size: "sm" })} data-testid="new-wo">
+          <Link prefetch={false} href={`/${locale}/maintenance/new`} className={buttonVariants({ size: "sm" })} data-testid="new-wo">
             <Plus className="size-4" />
             {mt.newWorkOrder}
           </Link>
@@ -103,7 +103,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                 {p.rows.map((w) => (
                   <tr key={w.id} className={cn(td, "hover:bg-muted/50")}>
                     <td>
-                      <Link href={`/${locale}/maintenance/${w.id}`} dir="ltr" className="font-medium text-brand-text tabular-nums hover:underline">
+                      <Link prefetch={false} href={`/${locale}/maintenance/${w.id}`} dir="ltr" className="font-medium text-brand-text tabular-nums hover:underline">
                         WO-{w.number}
                       </Link>
                     </td>

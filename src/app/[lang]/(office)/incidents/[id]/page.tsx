@@ -150,7 +150,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                 <span key={h.href}>
                   {" · "}
                   {ti.handedOffTo}{" "}
-                  <Link href={h.href} className="font-medium text-foreground underline-offset-2 hover:underline">
+                  <Link prefetch={false} href={h.href} className="font-medium text-foreground underline-offset-2 hover:underline">
                     {h.label}
                   </Link>
                 </span>
@@ -158,7 +158,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
             </p>
           )}
         </div>
-        <Link href={`/${locale}/vehicles/${v.id}`} className="flex items-center gap-3 rounded-xl border bg-card p-3">
+        <Link prefetch={false} href={`/${locale}/vehicles/${v.id}`} className="flex items-center gap-3 rounded-xl border bg-card p-3">
           <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
           <span className="text-sm">
             <span className="block font-medium">
@@ -360,7 +360,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
             </CardHeader>
             <CardContent className="flex flex-col gap-4 text-sm">
               {inc.investigation?.verdict && (
-                <Link href={`/${locale}/fuel/${i.id}`} className="flex items-center justify-between gap-2 hover:underline">
+                <Link prefetch={false} href={`/${locale}/fuel/${i.id}`} className="flex items-center justify-between gap-2 hover:underline">
                   <span>{t.fuel.investigation}</span>
                   <StatusBadge tone={inc.investigation.verdict === "fraud" ? "danger" : "info"}>{t.verdict[inc.investigation.verdict]}</StatusBadge>
                 </Link>
@@ -368,7 +368,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
               {inc.workOrders.length > 0 && (
                 <Section title={ti.workOrders}>
                   {inc.workOrders.map((w) => (
-                    <Link key={w.id} href={`/${locale}/maintenance/${w.id}`} className="flex items-center justify-between gap-2 hover:underline">
+                    <Link prefetch={false} key={w.id} href={`/${locale}/maintenance/${w.id}`} className="flex items-center justify-between gap-2 hover:underline">
                       <span dir="ltr">WO-{w.number}</span>
                       <StatusBadge tone={workOrderTone[w.status]}>{t.woStatus[w.status]}</StatusBadge>
                     </Link>
@@ -379,7 +379,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                 <Section title={ti.trips}>
                   {inc.trips.map((tr) => (
                     <div key={tr.id} className="flex items-center justify-between gap-2">
-                      <Link href={`/${locale}/shipments/${tr.id}`} className="hover:underline">
+                      <Link prefetch={false} href={`/${locale}/shipments/${tr.id}`} className="hover:underline">
                         <span dir="ltr">SH-{tr.number}</span> · {locale === "ar" ? tr.customerAr : tr.customerEn}
                       </Link>
                       <StatusBadge tone={tripTone[tr.status]}>{t.tripStatus[tr.status]}</StatusBadge>
@@ -426,7 +426,7 @@ function Shortcut({
   primary?: boolean;
 }) {
   return (
-    <Link
+    <Link prefetch={false}
       href={href}
       className={cn(
         "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium",

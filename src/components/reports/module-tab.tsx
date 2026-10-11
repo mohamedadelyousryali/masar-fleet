@@ -181,7 +181,7 @@ export async function moduleTab(
               </CardTitle>
               <CardDescription>{c.desc}</CardDescription>
               <CardAction>
-                <Link
+                <Link prefetch={false}
                   href={ctx.builderHref(c.config)}
                   className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "text-muted-foreground print:hidden")}
                 >

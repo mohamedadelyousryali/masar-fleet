@@ -219,7 +219,7 @@ export function LiveFleetView({
               </dl>
 
               {incident && (
-                <Link
+                <Link prefetch={false}
                   href={`/${locale}/incidents/${incident.id}`}
                   data-testid="panel-incident"
                   className="flex items-center gap-2 rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-sm hover:bg-danger/10"
@@ -242,7 +242,7 @@ export function LiveFleetView({
                   {t.map.openProfile}
                 </Link>
                 {canMessage && selected.driver && (
-                  <Link
+                  <Link prefetch={false}
                     href={`/${locale}/messages/${selected.driver.id}`}
                     data-testid="panel-message"
                     className="flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium hover:bg-muted"

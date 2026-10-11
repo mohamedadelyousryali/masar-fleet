@@ -134,7 +134,7 @@ export default async function FuelPage({
     // The page never scrolls: the table takes the height left and scrolls inside.
     <div className="flex h-full min-h-0 flex-col">
       <PageHeader title={tf.title}>
-        <Link
+        <Link prefetch={false}
           href={`/${locale}/reports?tab=fuel`}
           className={buttonVariants({ size: "sm", variant: "outline" })}
         >
@@ -142,7 +142,7 @@ export default async function FuelPage({
           {tf.trends}
         </Link>
         {gate.canAct && (
-          <Link
+          <Link prefetch={false}
             href={`/${locale}/fuel/import`}
             className={buttonVariants({ size: "sm" })}
           >

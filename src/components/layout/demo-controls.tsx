@@ -59,7 +59,7 @@ export function DemoMenu({ locale, labels }: { locale: string; labels: Dictionar
           {labels.hardImpact}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link href={`/${locale}/driver/login`} target="_blank" />}>
+        <DropdownMenuItem render={<Link prefetch={false} href={`/${locale}/driver/login`} target="_blank" />}>
           <Smartphone />
           {labels.openDriver}
         </DropdownMenuItem>

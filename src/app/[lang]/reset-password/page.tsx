@@ -17,7 +17,7 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/[l
           {ta.errors.expired}
         </p>
       )}
-      <Link href={`/${locale}/login`} className="mt-6 text-center text-sm text-brand-text hover:underline">
+      <Link prefetch={false} href={`/${locale}/login`} className="mt-6 text-center text-sm text-brand-text hover:underline">
         {ta.backToSignIn}
       </Link>
     </AuthShell>

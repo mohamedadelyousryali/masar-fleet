@@ -455,7 +455,7 @@ function Kpi({ label, value, alert, tone }: { label: string; value: string; aler
 
 function ActionLink({ href, children, primary }: { href: string; children: React.ReactNode; primary?: boolean }) {
   return (
-    <Link
+    <Link prefetch={false}
       href={href}
       className={cn(
         "inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-medium whitespace-nowrap",
@@ -471,7 +471,7 @@ function Pills({ items, active }: { items: { key: string; label: string; href: s
   return (
     <div className="flex gap-1">
       {items.map((i) => (
-        <Link
+        <Link prefetch={false}
           key={i.key}
           href={i.href}
           scroll={false}
