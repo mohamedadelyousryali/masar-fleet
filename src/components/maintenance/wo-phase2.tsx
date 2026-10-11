@@ -9,7 +9,7 @@ import { isLate, quoteLevel } from "@/domain/maintenance/work-order";
 import { fill } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/config";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDate, formatNumber, formatTime } from "@/lib/format";
 
 type WorkOrder = NonNullable<Awaited<ReturnType<typeof getWorkOrder>>>;
 type Limits = { approvalSar: number; financeApprovalSar: number };
@@ -33,7 +33,8 @@ export function LateBadge({ mt }: { mt: MaintenanceDictionary }) {
 /** Quote, approval and ETA forms. Finance only views maintenance, so the
  *  approve buttons sit outside the canAct check. */
 export function WoPlanning({ wo, canAct, canApprove, limits, mt, locale }: Props) {
-  const planning = PLANNING.includes(wo.status) || (wo.status === "completed" && wo.approval === "rejected");
+  // A refused overrun (repairing) or an older one (completed): a new quote.
+  const planning = PLANNING.includes(wo.status) || (["repairing", "waiting_parts", "completed"].includes(wo.status) && wo.approval === "rejected");
   const deciding = wo.approval === "pending" && canApprove;
   if (!deciding && !(canAct && planning)) return null;
   return (
@@ -89,7 +90,75 @@ export function WoPhase2Rows({ wo, mt, locale, now, Row }: Props & { Row: (p: { 
           {fill(`${mt.phase2.parts} {p} · ${mt.phase2.labor} {l}`, { p: sar(wo.partsSar), l: sar(wo.laborSar) })}
         </Row>
       )}
+      {wo.invoiceNo && (
+        <Row label={mt.wo.invoiceNo}>
+          <span dir="auto" data-testid="wo-invoice-no">
+            {wo.invoiceNo}
+          </span>
+        </Row>
+      )}
       {wo.resolution && <Row label={mt.phase2.resolution}>{mt.phase2.resolutions[wo.resolution]}</Row>}
+      {wo.pickupOdometerKm !== null && <Row label={mt.wo.pickupOdometer}>{fill(mt.wo.km, { n: formatNumber(wo.pickupOdometerKm, locale) })}</Row>}
+      {wo.pickupOk !== null && (
+        <Row label={mt.wo.pickupOk}>
+          <span className="inline-flex flex-col items-end gap-1" data-testid="wo-pickup-ok">
+            <StatusBadge tone={wo.pickupOk ? "ok" : "danger"}>{wo.pickupOk ? mt.wo.okYes : mt.wo.okNo}</StatusBadge>
+            {wo.pickupNote && <span dir="auto">{wo.pickupNote}</span>}
+          </span>
+        </Row>
+      )}
+    </>
+  );
+}
+
+/** The workshop's name with its phone and map links. */
+export function WorkshopContact({ wo, locale, mt }: Pick<Props, "wo" | "locale" | "mt">) {
+  const w = wo.workshop;
+  if (!w) return <>—</>;
+  const map = w.lat !== null && w.lng !== null ? `https://maps.google.com/?q=${w.lat},${w.lng}` : w.address ? `https://maps.google.com/?q=${encodeURIComponent(w.address)}` : null;
+  const link = "text-brand-text hover:underline";
+  return (
+    <span className="inline-flex flex-col items-end gap-0.5">
+      {locale === "ar" ? w.nameAr : w.nameEn}
+      {(w.phone || map) && (
+        <span className="inline-flex flex-wrap justify-end gap-x-3 text-xs" data-testid="wo-workshop-contact">
+          {w.phone && (
+            <a href={`tel:${w.phone}`} className={link} dir="ltr" aria-label={`${mt.wo.phone} ${w.phone}`}>
+              {w.phone}
+            </a>
+          )}
+          {map && (
+            <a href={map} target="_blank" rel="noreferrer" className={link}>
+              {mt.wo.map}
+            </a>
+          )}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** When each step of the cycle happened, and who confirmed the drop-off and pickup. */
+export function WoTimelineRows({ wo, mt, locale, Row }: Pick<Props, "wo" | "mt" | "locale"> & { Row: (p: { label: string; children: React.ReactNode }) => React.ReactNode }) {
+  const at = (d: Date) => `${formatDate(d, locale)} ${formatTime(d, locale)}`;
+  const by = (b: string | null) => (b === "driver" ? mt.wo.byDriver : b === "office" ? mt.wo.byOffice : null);
+  const steps: [string, Date | null, string | null][] = [
+    [mt.wo.arrived, wo.startedAt, by(wo.arrivedBy)],
+    [mt.wo.quoted, wo.quotedAt, null],
+    [mt.wo.repairStarted, wo.repairStartedAt, null],
+    [mt.wo.ready, wo.completedAt, null],
+    [mt.wo.collected, wo.collectedBy ? wo.closedAt : null, by(wo.collectedBy)],
+  ];
+  return (
+    <>
+      {steps.map(([label, d, who]) =>
+        d ? (
+          <Row key={label} label={label}>
+            {at(d)}
+            {who && <span className="block text-xs text-muted-foreground">{who}</span>}
+          </Row>
+        ) : null
+      )}
     </>
   );
 }

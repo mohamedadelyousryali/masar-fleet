@@ -14,6 +14,7 @@ import { fill } from "@/i18n/fill";
 import { createWorkOrderAction } from "@/server/actions";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
+import { workshopOptionLabel, type WorkshopOption } from "./workshop-option";
 
 export type FormVehicle = {
   id: string;
@@ -21,7 +22,7 @@ export type FormVehicle = {
   plateNumber: string;
   model: string;
   openWo: number | null;
-  workshops: { id: string; name: string; internal: boolean }[];
+  workshops: WorkshopOption[];
   services: { key: ServiceKey; state: DueState; due: string; booked: number | null }[];
 };
 
@@ -54,6 +55,7 @@ export function NewWorkOrderForm({
   issueIds,
   locale,
   mt,
+  tw,
   serviceNames,
   labels,
 }: {
@@ -64,6 +66,7 @@ export function NewWorkOrderForm({
   issueIds: string[];
   locale: string;
   mt: MaintenanceDictionary["newWo"];
+  tw: MaintenanceDictionary["workshops"];
   serviceNames: Record<ServiceKey, string>;
   labels: { create: string; internal: string; external: string };
 }) {
@@ -255,7 +258,7 @@ export function NewWorkOrderForm({
           <option value="">{mt.noWorkshop}</option>
           {vehicle?.workshops.map((w) => (
             <option key={w.id} value={w.id}>
-              {w.name} · {w.internal ? labels.internal : labels.external}
+              {workshopOptionLabel(w, labels, tw)}
             </option>
           ))}
         </select>

@@ -33,9 +33,11 @@ export function nextStepText(wo: WorkOrder, limits: Limits, mt: MaintenanceDicti
       if (wo.approval === "rejected") return mt.phase2.rejectedNext;
       return f.ready;
     case "repairing":
-      return f.repairing;
     case "waiting_parts":
-      return f.waiting_parts;
+      // The final bill went over the quote: it waits here for approval.
+      if (wo.approval === "pending" && wo.costSar !== null) return fill(f.overrun, { who });
+      if (wo.approval === "rejected") return mt.phase2.rejectedNext;
+      return wo.status === "repairing" ? f.repairing : f.waiting_parts;
     case "completed":
       if (wo.approval === "pending") return fill(f.overrun, { who });
       if (wo.approval === "rejected") return mt.phase2.rejectedNext;

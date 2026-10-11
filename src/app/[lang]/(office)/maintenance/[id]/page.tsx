@@ -7,6 +7,8 @@ import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, severityTone, workOrderTone } from "@/components/fleet/status-badge";
 import { describeAlert } from "@/components/incidents/describe";
 import { WorkOrderControls } from "@/components/maintenance/work-order-controls";
+import { toWorkshopOptions } from "@/components/maintenance/workshop-option";
+import { rankWorkshops } from "@/domain/maintenance/workshop-suggest";
 import { getWorkOrder } from "@/db/queries/ops";
 import { historyText } from "@/components/maintenance/history-text";
 import { canApproveLevel, downtimeHours, isOffRoad, quoteLevel } from "@/domain/maintenance/work-order";
@@ -173,9 +175,7 @@ export default async function WorkOrderPage({ params }: PageProps<"/[lang]/maint
                 quote={{ parts: wo.quotePartsSar, labor: wo.quoteLaborSar }}
                 approval={wo.approval}
                 mt={mt}
-                workshops={wo.workshops
-                  .filter((w) => w.branchId === wo.vehicle.branchId)
-                  .map((w) => ({ id: w.id, name: locale === "ar" ? w.nameAr : w.nameEn, internal: w.internal }))}
+                workshops={toWorkshopOptions(rankWorkshops(wo.workshops, wo.vehicle), wo.vehicle.branchId, locale)}
                 labels={{
                   chooseWorkshop: tm.chooseWorkshop,
                   checkIn: tm.checkIn,

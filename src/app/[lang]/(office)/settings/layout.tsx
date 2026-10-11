@@ -26,6 +26,7 @@ export default async function SettingsLayout({ children }: LayoutProps<"/[lang]/
             items: [
               { href: "alert-rules", label: ts.nav.alertRules },
               { href: "branches", label: ts.nav.branches },
+              { href: "workshops", label: ts.nav.workshops },
             ],
           },
         ]
