@@ -49,16 +49,17 @@ export function nextStepText(wo: WorkOrder, limits: Limits, mt: MaintenanceDicti
   }
 }
 
-export function WoProgress({ wo, limits, mt, locale }: { wo: WorkOrder; limits: Limits; mt: MaintenanceDictionary; locale: Locale }) {
+// `hideNext`: the WO page says the next step in its action card instead.
+export function WoProgress({ wo, limits, mt, locale, hideNext }: { wo: WorkOrder; limits: Limits; mt: MaintenanceDictionary; locale: Locale; hideNext?: boolean }) {
   const current = STEPS.indexOf((wo.status === "waiting_parts" ? "repairing" : wo.status) as (typeof STEPS)[number]);
   const cancelled = wo.status === "cancelled";
-  const next = nextStepText(wo, limits, mt, locale);
+  const next = hideNext ? null : nextStepText(wo, limits, mt, locale);
   const waiting = wo.approval === "pending" || wo.approval === "rejected";
   return (
     <div className="space-y-3" data-testid="wo-progress">
       {/* Same names as the board's columns; labels wrap in the narrow panel,
           and below that it scrolls rather than letting them collide. */}
-      <div className="-mx-1 overflow-x-auto px-1 pb-1">
+      <div className="-m-1 overflow-x-auto p-1">
       <ol className="grid min-w-[26rem] grid-cols-6 gap-1" aria-label={mt.flow.next}>
         {STEPS.map((st, idx) => {
           const done = !cancelled && idx < current;

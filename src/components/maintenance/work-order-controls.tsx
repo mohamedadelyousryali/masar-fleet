@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { inputClass } from "@/components/settings/field";
@@ -141,13 +142,14 @@ export function WorkOrderControls({
   };
 
   const workshopPicker = (
-    <select value={ws} onChange={(e) => setWs(e.target.value)} className="h-9 min-w-0 flex-1 rounded-lg border bg-background px-2 text-sm" aria-label={labels.chooseWorkshop} data-testid="wo-workshop">
-      {workshops.map((w) => (
-        <option key={w.id} value={w.id}>
-          {workshopOptionLabel(w, labels, mt.workshops)}
-        </option>
-      ))}
-    </select>
+    <SelectMenu
+      value={ws}
+      onChange={setWs}
+      options={workshops.map((w) => ({ value: w.id, label: workshopOptionLabel(w, labels, mt.workshops) }))}
+      ariaLabel={labels.chooseWorkshop}
+      className="h-(--control-height) min-w-0 flex-1 justify-between ps-3 text-sm"
+      testId="wo-workshop"
+    />
   );
   const sendTo = () => act(() => setWorkshopAction(id, ws), { success: "saved", failure });
   // Another workshop: before the car is checked in, or after a refused quote.
@@ -205,7 +207,7 @@ export function WorkOrderControls({
           </>
         )}
         {cancellable && (
-          <Button variant="ghost" disabled={pending} onClick={() => openSheet("cancel")} data-testid="wo-cancel">
+          <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-danger" disabled={pending} onClick={() => openSheet("cancel")} data-testid="wo-cancel">
             {labels.cancel}
           </Button>
         )}

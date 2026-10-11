@@ -27,6 +27,7 @@ export function SelectMenu({
   active,
   disabled,
   className,
+  testId,
 }: {
   value: string;
   options: { value: string; label: string }[];
@@ -36,6 +37,7 @@ export function SelectMenu({
   active?: boolean;
   disabled?: boolean;
   className?: string;
+  testId?: string;
 }) {
   const current = options.find((o) => o.value === value)?.label ?? "";
   return (
@@ -43,6 +45,7 @@ export function SelectMenu({
       <DropdownMenuTrigger
         disabled={disabled}
         aria-label={ariaLabel ?? label}
+        data-testid={testId}
         className={cn(
           control,
           "group inline-flex shrink-0 items-center gap-1.5 ps-2.5 pe-2 text-foreground hover:bg-accent data-popup-open:border-border-strong data-popup-open:bg-accent dark:hover:bg-accent/60",
