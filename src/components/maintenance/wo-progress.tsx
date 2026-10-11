@@ -56,8 +56,10 @@ export function WoProgress({ wo, limits, mt, locale }: { wo: WorkOrder; limits: 
   const waiting = wo.approval === "pending" || wo.approval === "rejected";
   return (
     <div className="space-y-3" data-testid="wo-progress">
-      {/* Same names as the board's columns; labels wrap in the narrow panel. */}
-      <ol className="grid max-w-2xl grid-cols-6" aria-label={mt.flow.next}>
+      {/* Same names as the board's columns; labels wrap in the narrow panel,
+          and below that it scrolls rather than letting them collide. */}
+      <div className="-mx-1 overflow-x-auto px-1 pb-1">
+      <ol className="grid min-w-[26rem] grid-cols-6 gap-1" aria-label={mt.flow.next}>
         {STEPS.map((st, idx) => {
           const done = !cancelled && idx < current;
           const now = !cancelled && idx === current;
@@ -65,27 +67,28 @@ export function WoProgress({ wo, limits, mt, locale }: { wo: WorkOrder; limits: 
             <li
               key={st}
               className={cn(
-                "relative flex flex-col items-center gap-1 px-0.5",
-                idx > 0 && "before:absolute before:end-1/2 before:top-2.5 before:h-px before:w-full",
+                "relative flex min-w-0 flex-col items-center gap-1.5",
+                idx > 0 && "before:absolute before:end-[calc(50%+0.875rem)] before:top-3 before:h-px before:w-[calc(100%-1.75rem+0.25rem)]",
                 idx > 0 && (done || now ? "before:bg-primary" : "before:bg-border")
               )}
               aria-current={now ? "step" : undefined}
             >
               <span
                 className={cn(
-                  "relative flex size-5 shrink-0 items-center justify-center rounded-full border bg-card text-[10px] tabular-nums",
+                  "relative flex size-6 shrink-0 items-center justify-center rounded-full border bg-card text-xs tabular-nums",
                   done && "border-primary bg-primary text-primary-foreground",
                   now && "border-primary bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] font-semibold text-primary ring-3 ring-primary/15",
                   !done && !now && "text-muted-foreground"
                 )}
               >
-                {done ? <Check className="size-3" /> : idx + 1}
+                {done ? <Check className="size-3.5" /> : idx + 1}
               </span>
-              <span className={cn("text-center text-[11px] leading-tight", now ? "font-medium text-foreground" : "text-muted-foreground")}>{mt.flow.steps[st]}</span>
+              <span className={cn("text-center text-[13px] leading-snug text-balance [overflow-wrap:anywhere]", now ? "font-medium text-foreground" : "text-muted-foreground")}>{mt.flow.steps[st]}</span>
             </li>
           );
         })}
       </ol>
+      </div>
       {next && (
         <p
           className={cn("rounded-lg px-3 py-2 text-sm", cancelled ? "bg-muted text-muted-foreground" : waiting ? "bg-warning/10" : "bg-primary/5")}

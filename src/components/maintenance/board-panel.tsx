@@ -87,7 +87,8 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, role, limits, t, m
           <Link href={`/${locale}/vehicles/${wo.vehicle.id}`} prefetch={false}>
             <PlateNumber letters={wo.vehicle.plateLetters} number={wo.vehicle.plateNumber} />
           </Link>
-          <StatusBadge tone={workOrderTone[wo.status]}>{t.woStatus[wo.status]}</StatusBadge>
+          {/* The stepper shows the rest; it's hidden once closed. */}
+          {(wo.status === "closed" || wo.status === "cancelled") && <StatusBadge tone={workOrderTone[wo.status]}>{t.woStatus[wo.status]}</StatusBadge>}
         </div>
       </header>
 
