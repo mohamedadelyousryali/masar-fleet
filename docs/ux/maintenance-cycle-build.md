@@ -81,3 +81,15 @@ Driver languages: ar, en, ur, hi, bn (`src/i18n/driver-dictionary.ts`).
    - workshop costs per month with invoice numbers + Excel export;
    - downtime by stage (created → booked → arrived → quoted → approved → repair started → completed → closed);
    - workshop performance: turnaround, on-time vs ETA, quote vs final, comeback rate (same vehicle + same system within 30 days of close).
+
+## Status (2026-10-11, branch `maintenance-tables`)
+
+Done: all five tasks above (core + migration 0023, driver card, office cycle UI and bell, workshops settings and suggestion, workshops report tab), plus the board flow v2, the in-place side panel on the board and the schedule, the period filter and pinned columns on the tables, the fault-only new-WO form with the note composer.
+
+Left:
+- Apply migration `0023_maintenance_cycle.sql` to Supabase (production DB).
+- Merge `maintenance-tables` into `main`.
+- File storage for attachments (only the count is kept today).
+- The in-place panel on the vehicle page, incidents and the bell (they open the full WO page).
+- The full WO page should mirror the panel's layout.
+- About 20 native `<select>` elements left to move to `SelectMenu`.
