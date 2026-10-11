@@ -8,6 +8,7 @@ import { severityRank } from "@/domain/incident/routing";
 import type { NextStepInput } from "@/domain/incident/next-step";
 import { checkTransaction, FUEL_RULES, hasGps, metresBetween, suggestVerdict, type FuelFlag } from "@/domain/fuel/anomaly";
 import { riyadhDayStart } from "@/domain/dispatch/day-plan";
+import { driverTaskOf, type DriverTask } from "@/domain/maintenance/work-order";
 import { DEPOTS, DESTINATIONS } from "@/simulator/places";
 import { blockingCount, complianceSnapshot } from "./compliance";
 import { getThresholds } from "@/server/settings";
@@ -435,8 +436,8 @@ async function workOrderHistory(wo: s.WorkOrder): Promise<WorkOrderHistoryItem[]
   }
   const out: WorkOrderHistoryItem[] = [{ at: wo.createdAt, kind: "created", actor: null }];
   if (wo.startedAt) out.push({ at: wo.startedAt, kind: "moved", to: "in_progress", actor: null });
-  if (wo.completedAt) out.push({ at: wo.completedAt, kind: "moved", to: "completed", actor: null });
-  if (wo.closedAt) out.push({ at: wo.closedAt, kind: "moved", to: "closed", cost: wo.costSar ?? undefined, actor: null });
+  if (wo.completedAt) out.push({ at: wo.completedAt, kind: "moved", to: "completed", cost: wo.costSar ?? undefined, actor: null });
+  if (wo.closedAt) out.push({ at: wo.closedAt, kind: "moved", to: "closed", actor: null });
   return out;
 }
 
@@ -514,6 +515,20 @@ export async function getThread(driverId: string) {
 
 // The driver layout and each driver page both need this; cache() runs it
 // once per request.
+// The driver home's Maintenance task card (docs/ux/maintenance-cycle-build.md,
+// Driver): the workshop to take the vehicle to, or to collect it from.
+export type DriverMaintenanceTask = {
+  woId: string;
+  number: number;
+  kind: DriverTask;
+  workshop: { nameAr: string; nameEn: string; phone: string | null; whatsapp: string | null; address: string | null; lat: number | null; lng: number | null } | null;
+  scheduledAt: Date | null;
+  titleAr: string;
+  titleEn: string;
+  // The pickup odometer can't be lower than this.
+  vehicleOdometerKm: number;
+};
+
 export const getDriverHome = cache((driverId: string) => loadDriverHome(driverId));
 
 async function loadDriverHome(driverId: string, now = new Date()) {
@@ -524,7 +539,7 @@ async function loadDriverHome(driverId: string, now = new Date()) {
   const vehicleId = assignment?.vehicleId ?? null;
   const [vehicle] = vehicleId ? await db.select().from(s.vehicles).where(eq(s.vehicles.id, vehicleId)) : [];
   const dayStart = riyadhDayStart(now);
-  const [trips, messages, docs] = await Promise.all([
+  const [trips, messages, docs, [task]] = await Promise.all([
     db
       .select()
       .from(s.trips)
@@ -532,8 +547,43 @@ async function loadDriverHome(driverId: string, now = new Date()) {
       .orderBy(sql`coalesce(${s.trips.plannedAt}, ${s.trips.windowStart})`),
     db.select().from(s.messages).where(eq(s.messages.driverId, driverId)).orderBy(desc(s.messages.createdAt)).limit(50),
     db.select().from(s.documents).where(eq(s.documents.driverId, driverId)),
+    // The vehicle's order waiting on the driver: drop it off or collect it.
+    vehicleId
+      ? db
+          .select({ wo: s.workOrders, workshop: s.workshops })
+          .from(s.workOrders)
+          .leftJoin(s.workshops, eq(s.workshops.id, s.workOrders.workshopId))
+          .where(and(eq(s.workOrders.vehicleId, vehicleId), inArray(s.workOrders.status, ["assigned", "completed"])))
+          .orderBy(desc(s.workOrders.createdAt))
+          .limit(1)
+      : [],
   ]);
+  const kind = task ? driverTaskOf(task.wo.status) : null;
+  const maintenanceTask: DriverMaintenanceTask | null =
+    task && kind
+      ? {
+          woId: task.wo.id,
+          number: task.wo.number,
+          kind,
+          workshop: task.workshop
+            ? {
+                nameAr: task.workshop.nameAr,
+                nameEn: task.workshop.nameEn,
+                phone: task.workshop.phone,
+                whatsapp: task.workshop.whatsapp,
+                address: task.workshop.address,
+                lat: task.workshop.lat,
+                lng: task.workshop.lng,
+              }
+            : null,
+          scheduledAt: task.wo.scheduledAt,
+          titleAr: task.wo.titleAr,
+          titleEn: task.wo.titleEn,
+          vehicleOdometerKm: vehicle?.odometerKm ?? 0,
+        }
+      : null;
   return {
+    maintenanceTask,
     vehicle: vehicle ?? null,
     // Cancelled or failed shipments left this driver's route.
     trips: trips

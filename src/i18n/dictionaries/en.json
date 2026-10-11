@@ -1265,7 +1265,8 @@
     "fuel_ask_location_mismatch": "Question: away from station",
     "fuel_ask_high_consumption": "Question: high fuel use",
     "fuel_ask_wrong_fuel": "Question: wrong fuel",
-    "fuel_ask_repeat_fill": "Question: two fills close together"
+    "fuel_ask_repeat_fill": "Question: two fills close together",
+    "pickup_ready": "Truck ready for pickup"
   },
   "demo": {
     "title": "Demo controls",

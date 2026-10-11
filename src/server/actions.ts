@@ -300,10 +300,11 @@ export async function setWorkOrderDetailsAction(id: string, input: { eta?: strin
 export async function moveWorkOrderAction(
   id: string,
   to: s.WorkOrderStatus,
-  extra: { costSar?: number; reason?: string; partsSar?: number; laborSar?: number; resolution?: s.WoResolution } = {}
+  extra: { costSar?: number; reason?: string; partsSar?: number; laborSar?: number; resolution?: s.WoResolution; invoiceNo?: string } = {}
 ) {
   const user = await requireAccess("maintenance");
-  const r = await moveWorkOrder(id, to, { userId: user.id }, extra);
+  const { costSar, reason, partsSar, laborSar, resolution, invoiceNo } = extra;
+  const r = await moveWorkOrder(id, to, { userId: user.id }, { costSar, reason, partsSar, laborSar, resolution, invoiceNo });
   // An overrun saved the cost and sent it for approval: the page changed.
   if (r.ok || r.code === "overrun") refresh();
   return r;

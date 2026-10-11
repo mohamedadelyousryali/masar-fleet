@@ -31,7 +31,9 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
   const theme = (await cookies()).get(THEME_COOKIE)?.value;
   const [notes, unread] = await Promise.all([listNotifications(user.id), unreadSummary(user.id)]);
   const now = requestNow();
-  const bellItems: BellItem[] = notes.map(({ notification: n, incident: i, by }) => ({
+  // Work-order rows (wo_*) get their own bell item with the office UI; for
+  // now the bell lists incident rows.
+  const bellItems: BellItem[] = notes.flatMap(({ notification: n, incident: i, by }) => !i ? [] : [{
     id: n.id,
     incidentId: i.id,
     title: `INC-${i.number} · ${t.alertType[i.primaryType]}`,
@@ -43,7 +45,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
     push: n.push,
     ago: formatAgo(n.createdAt, locale, now),
     read: !!n.readAt,
-  }));
+  }]);
 
   // SOS / hard impact: the Ops Manager and the Dispatcher see it together on
   // every page until someone takes it; the Admin once it has escalated.

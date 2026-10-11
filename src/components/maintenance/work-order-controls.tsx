@@ -27,7 +27,7 @@ type Labels = {
 
 // One clear next step per status (the stepper above says what it is), plus
 // the side moves: another workshop before repair starts, waiting parts,
-// reopen, cancel. Close asks for the cost and cancel for a reason, each in
+// reopen, cancel. Done asks for the final cost and cancel for a reason, each in
 // a sheet so the step can't be taken by a stray click.
 export function WorkOrderControls({
   id,
@@ -52,9 +52,8 @@ export function WorkOrderControls({
 }) {
   const { pending, run: act } = useAction();
   const [ws, setWs] = useState(workshopId ?? workshops[0]?.id ?? "");
-  const [cost, setCost] = useState("");
   const [sheet, setSheet] = useState<"close" | "cancel" | null>(null);
-  // Closing: how it ended and the final cost as parts + labor.
+  // Done: how it ended and the final cost as parts + labor.
   const [resolution, setResolution] = useState<WoResolution>("fixed");
   const [parts, setParts] = useState("");
   const [labor, setLabor] = useState("");
@@ -86,7 +85,8 @@ export function WorkOrderControls({
       // Over the quote: saved and sent for approval, not an error.
       act(
         async () => {
-          const r = await moveWorkOrderAction(id, "closed", { partsSar: p, laborSar: l, resolution });
+          // The final cost goes in when the workshop is done (completed).
+          const r = await moveWorkOrderAction(id, "completed", { partsSar: p, laborSar: l, resolution });
           if (!r.ok && r.code === "overrun") {
             setSheet(null);
             toast.info(mt.errors.overrun);
@@ -127,30 +127,6 @@ export function WorkOrderControls({
         </div>
       )}
 
-      {status === "repairing" && (
-        <form
-          className="flex gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            go("completed", cost ? { costSar: Number(cost) } : {});
-          }}
-        >
-          <input
-            type="number"
-            min={0}
-            inputMode="decimal"
-            value={cost}
-            onChange={(e) => setCost(e.target.value)}
-            placeholder={mt.wo.costKnown}
-            aria-label={mt.wo.costKnown}
-            className="h-9 min-w-0 flex-1 rounded-lg border bg-background px-3 text-sm"
-          />
-          <Button type="submit" disabled={pending} data-testid="wo-complete">
-            {labels.complete}
-          </Button>
-        </form>
-      )}
-
       <div className="flex flex-wrap gap-2">
         {status === "assigned" && (
           <Button disabled={pending} onClick={() => go("in_progress")} data-testid="wo-to-in_progress">
@@ -165,6 +141,11 @@ export function WorkOrderControls({
           </Button>
         )}
         {status === "repairing" && (
+          <Button disabled={pending} onClick={() => openSheet("close")} data-testid="wo-complete">
+            {labels.complete}
+          </Button>
+        )}
+        {status === "repairing" && (
           <Button variant="outline" disabled={pending} onClick={() => go("waiting_parts")} data-testid="wo-to-waiting_parts">
             {labels.waitingParts}
           </Button>
@@ -176,7 +157,7 @@ export function WorkOrderControls({
         )}
         {status === "completed" && (
           <>
-            <Button disabled={pending || waiting} onClick={() => openSheet("close")} data-testid="wo-close">
+            <Button disabled={pending || waiting} onClick={() => go("closed")} data-testid="wo-close">
               {mt.wo.closeTitle}
             </Button>
             <Button variant="outline" disabled={pending} onClick={() => go("repairing")} data-testid="wo-reopen">
