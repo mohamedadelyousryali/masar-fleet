@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { AlertTriangle, Fuel, Gauge, List, Map as MapIcon, MapPin, MessageSquare, User, X } from "lucide-react";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, vehicleStatusTone } from "@/components/fleet/status-badge";
 import { MOVEMENTS, movementIcon, movementTone } from "@/components/fleet/movement";
@@ -117,22 +118,16 @@ export function LiveFleetView({
     <div className="flex flex-col gap-3">
       {/* Filters: branch + movement chips (the chips double as the map legend) */}
       <div className="flex flex-wrap items-center gap-2">
-        <select
+        <SelectMenu
           value={branch}
-          onChange={(e) => {
-            setBranch(e.target.value);
+          options={[{ value: "all", label: t.map.allBranches }, ...branches.map((b) => ({ value: b.id, label: name(b) }))]}
+          onChange={(v) => {
+            setBranch(v);
             setSelectedId(null);
           }}
-          className="h-8 rounded-lg border bg-background px-2 text-sm"
-          aria-label={t.map.allBranches}
-        >
-          <option value="all">{t.map.allBranches}</option>
-          {branches.map((b) => (
-            <option key={b.id} value={b.id}>
-              {name(b)}
-            </option>
-          ))}
-        </select>
+          ariaLabel={t.map.allBranches}
+          active={branch !== "all"}
+        />
 
         <div className="flex flex-wrap gap-1.5">
           <Chip active={movement === "all"} onClick={() => setMovement("all")}>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { SelectMenu } from "@/components/ui/select-menu";
 import {
   describeBlockReason,
   type ReasonLabels,
@@ -61,21 +62,16 @@ export function ManualAssign({
         {labels.otherVehicle}
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <select
+        <SelectMenu
           value={vehicleId}
-          onChange={(e) => {
-            setVehicleId(e.target.value);
+          options={[{ value: "", label: labels.pick }, ...options.map((o) => ({ value: o.id, label: o.label }))]}
+          onChange={(v) => {
+            setVehicleId(v);
             setRefusal(null);
           }}
-          className="h-8 min-w-0 flex-1 rounded-lg border border-border bg-transparent px-2 text-sm"
-        >
-          <option value="">{labels.pick}</option>
-          {options.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+          ariaLabel={labels.otherVehicle}
+          className="h-8 min-w-0 flex-1 justify-between text-sm"
+        />
         <Button
           size="sm"
           variant="outline"

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { BarChart3, BarChartHorizontal, LineChart, Loader2, PieChart, RotateCcw, Table2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
 import {
   CHARTS,
   MAX_MEASURES,
@@ -22,7 +23,6 @@ import {
 import type { ReportBuilderDictionary } from "@/i18n/report-builder-dictionary";
 import { cn } from "@/lib/utils";
 
-const select = "h-9 w-full rounded-lg border border-transparent bg-muted/60 px-2 text-sm disabled:opacity-50";
 const CHART_ICONS: Record<ChartKind, typeof BarChart3> = { bar: BarChart3, hbar: BarChartHorizontal, line: LineChart, donut: PieChart, table: Table2 };
 // Params that aren't the report itself: period, branch, the saved report.
 const KEEP = ["range", "from", "to", "branch", "saved"];
@@ -71,23 +71,25 @@ export function BuilderControls({
   return (
     <div className="space-y-5 text-sm" data-testid="builder-controls">
       <Section label={b.source} hint={rb.sourceHints[config.source]}>
-        <select className={select} value={config.source} onChange={(e) => changeSource(e.target.value as SourceKey)} aria-label={b.source} data-testid="b-source">
-          {SOURCES.map((s) => (
-            <option key={s} value={s}>
-              {rb.sources[s]}
-            </option>
-          ))}
-        </select>
+        <SelectMenu
+          value={config.source}
+          options={SOURCES.map((s) => ({ value: s, label: rb.sources[s] }))}
+          onChange={(v) => changeSource(v as SourceKey)}
+          ariaLabel={b.source}
+          testId="b-source"
+          className={fieldSelect}
+        />
       </Section>
 
       <Section label={b.group}>
-        <select className={select} value={config.group} onChange={(e) => go({ group: e.target.value })} aria-label={b.group} data-testid="b-group">
-          {def.dims.map((d) => (
-            <option key={d} value={d}>
-              {dimName(d)}
-            </option>
-          ))}
-        </select>
+        <SelectMenu
+          value={config.group}
+          options={def.dims.map((d) => ({ value: d, label: dimName(d) }))}
+          onChange={(v) => go({ group: v })}
+          ariaLabel={b.group}
+          testId="b-group"
+          className={fieldSelect}
+        />
       </Section>
 
       <Section label={b.measures} hint={b.measuresHint}>
@@ -109,34 +111,29 @@ export function BuilderControls({
           ))}
         </ul>
         {config.measures.length < MAX_MEASURES && freeMeasures.length > 0 && (
-          <select
-            className={cn(select, "mt-1.5 text-muted-foreground")}
+          <SelectMenu
             value=""
-            onChange={(e) => e.target.value && go({ measures: [...config.measures, e.target.value] })}
-            aria-label={b.addMeasure}
-            data-testid="b-add-measure"
-          >
-            <option value="">+ {b.addMeasure}</option>
-            {freeMeasures.map((m) => (
-              <option key={m} value={m}>
-                {measureName(m)}
-              </option>
-            ))}
-          </select>
+            options={[{ value: "", label: `+ ${b.addMeasure}` }, ...freeMeasures.map((m) => ({ value: m, label: measureName(m) }))]}
+            onChange={(v) => v && go({ measures: [...config.measures, v] })}
+            ariaLabel={b.addMeasure}
+            testId="b-add-measure"
+            className={cn(fieldSelect, "mt-1.5 text-muted-foreground")}
+          />
         )}
       </Section>
 
       <Section label={b.split} hint={b.splitHint}>
-        <select className={select} value={config.split ?? ""} onChange={(e) => go({ split: e.target.value || null })} aria-label={b.split} data-testid="b-split">
-          <option value="">{b.noSplit}</option>
-          {def.dims
-            .filter((d) => d !== config.group && !isTimeDim(d))
-            .map((d) => (
-              <option key={d} value={d}>
-                {dimName(d)}
-              </option>
-            ))}
-        </select>
+        <SelectMenu
+          value={config.split ?? ""}
+          options={[
+            { value: "", label: b.noSplit },
+            ...def.dims.filter((d) => d !== config.group && !isTimeDim(d)).map((d) => ({ value: d, label: dimName(d) })),
+          ]}
+          onChange={(v) => go({ split: v || null })}
+          ariaLabel={b.split}
+          testId="b-split"
+          className={fieldSelect}
+        />
       </Section>
 
       <Section label={b.chart} hint={!donutOk ? b.donutHint : undefined}>
@@ -187,54 +184,51 @@ export function BuilderControls({
           </ul>
         )}
         <div className="grid grid-cols-2 gap-1.5">
-          <select className={cn(select, "text-muted-foreground")} value={filterDim} onChange={(e) => setFilterDim(e.target.value)} aria-label={b.addFilter} data-testid="b-filter-dim">
-            <option value="">+ {b.addFilter}</option>
-            {filterDims.map((d) => (
-              <option key={d} value={d}>
-                {dimName(d)}
-              </option>
-            ))}
-          </select>
-          <select
-            className={select}
+          <SelectMenu
+            value={filterDim}
+            options={[{ value: "", label: `+ ${b.addFilter}` }, ...filterDims.map((d) => ({ value: d, label: dimName(d) }))]}
+            onChange={setFilterDim}
+            ariaLabel={b.addFilter}
+            testId="b-filter-dim"
+            className={cn(fieldSelect, !filterDim && "text-muted-foreground")}
+          />
+          <SelectMenu
             value=""
+            options={[{ value: "", label: b.anyValue }, ...(options[filterDim] ?? []).map((o) => ({ value: o.k, label: o.l }))]}
             disabled={!filterDim}
-            onChange={(e) => {
-              if (!e.target.value) return;
-              go({ filters: [...config.filters.filter((f) => !(f.dim === filterDim && f.value === e.target.value)), { dim: filterDim, value: e.target.value }] });
+            onChange={(v) => {
+              if (!v) return;
+              go({ filters: [...config.filters.filter((f) => !(f.dim === filterDim && f.value === v)), { dim: filterDim, value: v }] });
               setFilterDim("");
             }}
-            aria-label={b.anyValue}
-            data-testid="b-filter-value"
-          >
-            <option value="">{b.anyValue}</option>
-            {(options[filterDim] ?? []).map((o) => (
-              <option key={o.k} value={o.k}>
-                {o.l}
-              </option>
-            ))}
-          </select>
+            ariaLabel={b.anyValue}
+            testId="b-filter-value"
+            className={fieldSelect}
+          />
         </div>
       </Section>
 
       <div className="grid grid-cols-2 gap-3">
         <Section label={b.sort} hint={isTimeDim(config.group) ? b.timeSorted : undefined}>
-          <select className={select} value={config.sort} disabled={isTimeDim(config.group)} onChange={(e) => go({ sort: e.target.value as ReportConfig["sort"] })} aria-label={b.sort}>
-            {SORTS.map((s) => (
-              <option key={s} value={s}>
-                {rb.sorts[s]}
-              </option>
-            ))}
-          </select>
+          <SelectMenu
+            value={config.sort}
+            options={SORTS.map((s) => ({ value: s, label: rb.sorts[s] }))}
+            disabled={isTimeDim(config.group)}
+            onChange={(v) => go({ sort: v as ReportConfig["sort"] })}
+            ariaLabel={b.sort}
+            className={fieldSelect}
+          />
         </Section>
         <Section label={b.show}>
-          <select className={select} value={config.top} disabled={isTimeDim(config.group)} onChange={(e) => go({ top: Number(e.target.value) })} aria-label={b.show} data-testid="b-top">
-            {TOPS.map((n) => (
-              <option key={n} value={n}>
-                {rb.tops[String(n) as keyof typeof rb.tops]}
-              </option>
-            ))}
-          </select>
+          <SelectMenu
+            value={String(config.top)}
+            options={TOPS.map((n) => ({ value: String(n), label: rb.tops[String(n) as keyof typeof rb.tops] }))}
+            disabled={isTimeDim(config.group)}
+            onChange={(v) => go({ top: Number(v) })}
+            ariaLabel={b.show}
+            testId="b-top"
+            className={fieldSelect}
+          />
         </Section>
       </div>
 

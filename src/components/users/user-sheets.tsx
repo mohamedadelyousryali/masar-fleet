@@ -6,6 +6,7 @@ import { Send } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { StatusBadge } from "@/components/fleet/status-badge";
 import { Field, inputClass } from "@/components/settings/field";
@@ -115,14 +116,14 @@ function BranchField({ value, onChange, ctx, disabled }: { value: string; onChan
   if (ctx.branches.length < 2) return null;
   return (
     <Field label={ctx.t.branch}>
-      <select value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled} className={`${inputClass} px-2`}>
-        <option value="">{ctx.t.allBranches}</option>
-        {ctx.branches.map((b) => (
-          <option key={b.id} value={b.id}>
-            {b.name}
-          </option>
-        ))}
-      </select>
+      <SelectMenu
+        value={value}
+        options={[{ value: "", label: ctx.t.allBranches }, ...ctx.branches.map((b) => ({ value: b.id, label: b.name }))]}
+        onChange={onChange}
+        disabled={disabled}
+        ariaLabel={ctx.t.branch}
+        className={fieldSelect}
+      />
     </Field>
   );
 }
@@ -133,13 +134,14 @@ function HandOverField({ candidates, picked, onPick, ctx }: { candidates: Person
   if (!candidates.length) return <p className="text-danger">{td.handoverNone}</p>;
   return (
     <Field label={td.handoverTo}>
-      <select value={picked} onChange={(e) => onPick(e.target.value)} className={`${inputClass} px-2`} data-testid="handover-to">
-        {candidates.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.name} · {ctx.roleLabels[p.role]}
-          </option>
-        ))}
-      </select>
+      <SelectMenu
+        value={picked}
+        options={candidates.map((p) => ({ value: p.id, label: `${p.name} · ${ctx.roleLabels[p.role]}` }))}
+        onChange={onPick}
+        ariaLabel={td.handoverTo}
+        testId="handover-to"
+        className={fieldSelect}
+      />
     </Field>
   );
 }

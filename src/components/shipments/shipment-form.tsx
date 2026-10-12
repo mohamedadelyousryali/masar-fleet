@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Field, FormStatus, inputClass } from "@/components/settings/field";
+import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
 import type { Dictionary } from "@/i18n/dictionary";
 import { useAction } from "@/lib/use-action";
 import { createShipmentAction, editShipmentAction } from "@/server/actions";
@@ -51,22 +52,19 @@ export function ShipmentForm({
   const [error, setError] = useState<keyof T["form"]["errors"] | null>(null);
   const [ok, setOk] = useState<string | null>(null);
   const { pending, run } = useAction();
+  const pick = (k: keyof ShipmentFormValues) => (value: string) => {
+    setOk(null);
+    // A new branch has other places: start again from its depot.
+    setV((x) =>
+      k === "branchId"
+        ? { ...x, branchId: value, pickupId: "", destinationId: "" }
+        : { ...x, [k]: value },
+    );
+  };
   const set =
     (k: keyof ShipmentFormValues) =>
-    (
-      e: React.ChangeEvent<
-        HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-      >,
-    ) => {
-      setOk(null);
-      const value = e.target.value;
-      // A new branch has other places: start again from its depot.
-      setV((x) =>
-        k === "branchId"
-          ? { ...x, branchId: value, pickupId: "", destinationId: "" }
-          : { ...x, [k]: value },
-      );
-    };
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      pick(k)(e.target.value);
   const branchPlaces = places[v.branchId] ?? {
     depot: { id: "", name: "" },
     destinations: [],
@@ -121,50 +119,39 @@ export function ShipmentForm({
               />
             </Field>
             <Field label={tf.branch}>
-              <select
+              <SelectMenu
                 value={v.branchId}
-                onChange={set("branchId")}
-                className={`${inputClass} px-2`}
-              >
-                {branches.map((b) => (
-                  <option key={b.value} value={b.value}>
-                    {b.label}
-                  </option>
-                ))}
-              </select>
+                options={branches}
+                onChange={pick("branchId")}
+                ariaLabel={tf.branch}
+                className={fieldSelect}
+              />
             </Field>
             <Field label={tf.pickup}>
-              <select
+              <SelectMenu
                 value={v.pickupId}
-                onChange={set("pickupId")}
-                className={`${inputClass} px-2`}
-              >
-                <option value="">
-                  {tf.depot.replace("{name}", branchPlaces.depot.name)}
-                </option>
-                {branchPlaces.destinations.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: "", label: tf.depot.replace("{name}", branchPlaces.depot.name) },
+                  ...branchPlaces.destinations.map((p) => ({ value: p.id, label: p.name })),
+                ]}
+                onChange={pick("pickupId")}
+                ariaLabel={tf.pickup}
+                className={fieldSelect}
+              />
             </Field>
           </>
         )}
         <Field label={tf.destination} error={err(["place"])}>
-          <select
+          <SelectMenu
             value={v.destinationId}
-            onChange={set("destinationId")}
-            aria-invalid={error === "place"}
-            className={`${inputClass} px-2`}
-          >
-            <option value="">—</option>
-            {branchPlaces.destinations.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: "—" },
+              ...branchPlaces.destinations.map((p) => ({ value: p.id, label: p.name })),
+            ]}
+            onChange={pick("destinationId")}
+            ariaLabel={tf.destination}
+            className={`${fieldSelect} ${error === "place" ? "border-danger ring-2 ring-danger/20" : ""}`}
+          />
         </Field>
         <Field label={tf.addressNote}>
           <input
