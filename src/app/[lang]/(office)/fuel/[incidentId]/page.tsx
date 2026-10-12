@@ -371,7 +371,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                 <span dir="ltr">INC-{incident.incident.number}</span>
               </Link>
               {workOrder && (
-                <Link prefetch={false} href={`/${locale}/maintenance/${workOrder.id}`} className="flex justify-between gap-2 hover:underline">
+                <Link prefetch={false} href={`/${locale}/maintenance?wo=${workOrder.id}`} className="flex justify-between gap-2 hover:underline">
                   <span className="text-muted-foreground">{tc.workOrder}</span>
                   <span dir="ltr">WO-{workOrder.number}</span>
                 </Link>

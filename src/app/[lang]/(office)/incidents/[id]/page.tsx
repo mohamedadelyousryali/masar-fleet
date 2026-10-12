@@ -97,7 +97,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
   const handedTo =
     i.closeKind === "hand_off"
       ? [
-          ...inc.workOrders.map((w) => ({ href: `/${locale}/maintenance/${w.id}`, label: `${ti.targets.work_order} WO-${w.number}` })),
+          ...inc.workOrders.map((w) => ({ href: `/${locale}/maintenance?wo=${w.id}`, label: `${ti.targets.work_order} WO-${w.number}` })),
           ...(inc.investigation ? [{ href: `/${locale}/fuel/${i.id}`, label: ti.targets.fuel_check }] : []),
           ...(inc.trips.length && !inc.workOrders.length && !inc.investigation ? [{ href: `/${locale}/shipments?f=down`, label: ti.targets.trip_cover }] : []),
         ]
@@ -368,7 +368,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
               {inc.workOrders.length > 0 && (
                 <Section title={ti.workOrders}>
                   {inc.workOrders.map((w) => (
-                    <Link prefetch={false} key={w.id} href={`/${locale}/maintenance/${w.id}`} className="flex items-center justify-between gap-2 hover:underline">
+                    <Link prefetch={false} key={w.id} href={`/${locale}/maintenance?wo=${w.id}`} className="flex items-center justify-between gap-2 hover:underline">
                       <span dir="ltr">WO-{w.number}</span>
                       <StatusBadge tone={workOrderTone[w.status]}>{t.woStatus[w.status]}</StatusBadge>
                     </Link>

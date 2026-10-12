@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { Dictionary } from "@/i18n/dictionary";
 import { useAction } from "@/lib/use-action";
@@ -130,13 +131,7 @@ export function WorkshopSheet({
                 {text("nameEn", { dir: "ltr", "aria-invalid": error === "name" && !form.nameEn.trim() })}
               </Field>
               <Field label={tw.branch} error={err("branch")}>
-                <select value={form.branchId} onChange={(e) => set("branchId", e.target.value)} className={`${inputClass} px-2`}>
-                  {branches.map((b) => (
-                    <option key={b.value} value={b.value}>
-                      {b.label}
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu value={form.branchId} options={branches} onChange={(v) => set("branchId", v)} ariaLabel={tw.branch} className="w-full" />
               </Field>
               <Check label={tw.internalField} hint={tw.internalHint} checked={form.internal} onChange={(v) => set("internal", v)} />
               <div className="grid gap-4 sm:grid-cols-2">

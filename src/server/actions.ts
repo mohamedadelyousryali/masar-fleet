@@ -104,7 +104,8 @@ export async function openNotificationAction(target: { type: "incident" | "work_
   if (target?.type === "work_order") await markWorkOrderRead(user.id, [id]);
   else await markRead(user.id, [id]);
   refresh();
-  redirect(`/${locale}/${target?.type === "work_order" ? "maintenance" : "incidents"}/${encodeURIComponent(id)}`);
+  // A work order opens in the board's side panel.
+  redirect(target?.type === "work_order" ? `/${locale}/maintenance?wo=${encodeURIComponent(id)}` : `/${locale}/incidents/${encodeURIComponent(id)}`);
 }
 
 export async function markAllReadAction() {
@@ -207,7 +208,6 @@ export async function createWorkOrderAction(input: {
   symptom: string | null;
   canContinue: boolean | null;
   note: string;
-  attachments: number;
   workshopId: string | null;
   incidentId: string | null;
   issueIds?: string[];
@@ -254,12 +254,13 @@ export async function createWorkOrderAction(input: {
       symptom: preventive ? null : input.symptom,
       canContinue: preventive ? null : input.canContinue,
       note,
-      attachments: Math.min(5, Math.max(0, Math.floor(input.attachments))),
+      attachments: 0, // counted as the files arrive (server/wo-files.ts)
     },
     actor: { userId: user.id },
   });
   refresh();
-  redirect(`/${input.locale}/maintenance/${id}`);
+  // The form uploads its files to the new order, then opens it.
+  return { ok: true as const, id };
 }
 
 const money = (n: number) => Number.isFinite(n) && n >= 0;

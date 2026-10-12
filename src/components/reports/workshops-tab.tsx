@@ -285,7 +285,7 @@ export async function workshopsTab(ctx: {
                               return (
                                 <tr key={o.id} className={td}>
                                   <td>
-                                    <Link prefetch={false} href={`/${locale}/maintenance/${o.id}`} className="font-medium hover:underline">
+                                    <Link prefetch={false} href={`/${locale}/maintenance?wo=${o.id}`} className="font-medium hover:underline">
                                       WO-{o.number}
                                     </Link>
                                   </td>

@@ -9,6 +9,7 @@ import type { MonitoringDictionary } from "@/i18n/monitoring-dictionary";
 import type { Locale } from "@/i18n/config";
 import { formatDate, formatNumber, formatTime } from "@/lib/format";
 import { Figure } from "@/components/ui/figure";
+import { PanelLink } from "@/components/ui/side-panel";
 
 // The vehicle profile's Fuel, Maintenance and Costs tabs
 // (docs/ux/monitoring.md). Read only: each row links to where the work is done.
@@ -108,7 +109,7 @@ export function FuelTab({ data, t, tm, locale, can }: Props) {
   );
 }
 
-export function MaintenanceTab({ data, vehicleId, t, tm, locale, can }: Props) {
+export function MaintenanceTab({ data, vehicleId, t, tm, locale, can, woHref, activeWo }: Props & { woHref?: (id: string) => string; activeWo?: string }) {
   const tw = tm.maintenance;
   const open = (href: string, children: React.ReactNode, className?: string) =>
     can.maintenance ? (
@@ -176,7 +177,13 @@ export function MaintenanceTab({ data, vehicleId, t, tm, locale, can }: Props) {
               {data.workOrders.map((w) => (
                 <tr key={w.id} className="[&>td]:px-4 [&>td]:py-3" data-testid="vehicle-wo">
                   <td dir="ltr" className="text-start font-medium whitespace-nowrap">
-                    {open(`/${locale}/maintenance/${w.id}`, `WO-${w.number}`)}
+                    {woHref ? (
+                      <PanelLink href={woHref(w.id)} aria-current={w.id === activeWo || undefined} className="hover:underline aria-[current]:text-brand-text">
+                        WO-{w.number}
+                      </PanelLink>
+                    ) : (
+                      open(`/${locale}/maintenance/${w.id}`, `WO-${w.number}`)
+                    )}
                   </td>
                   <td>{locale === "ar" ? w.titleAr : w.titleEn}</td>
                   <td className="whitespace-nowrap">{w.workshop ? name(w.workshop, locale) : "—"}</td>

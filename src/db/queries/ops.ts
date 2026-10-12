@@ -444,7 +444,7 @@ async function workOrderHistory(wo: s.WorkOrder): Promise<WorkOrderHistoryItem[]
 export async function getWorkOrder(id: string) {
   const [wo] = await db.select().from(s.workOrders).where(eq(s.workOrders.id, id));
   if (!wo) return null;
-  const [[vehicle], workshops, issues, alerts, [incident], history, [owner]] = await Promise.all([
+  const [[vehicle], workshops, issues, alerts, [incident], history, [owner], files] = await Promise.all([
     db.select({ ...vehicleCols, odometerKm: s.vehicles.odometerKm }).from(s.vehicles).where(eq(s.vehicles.id, wo.vehicleId)),
     db.select().from(s.workshops),
     db.select().from(s.issues).where(eq(s.issues.workOrderId, id)),
@@ -459,6 +459,12 @@ export async function getWorkOrder(id: string) {
     wo.ownerUserId
       ? db.select({ nameAr: s.users.nameAr, nameEn: s.users.nameEn }).from(s.users).where(eq(s.users.id, wo.ownerUserId))
       : Promise.resolve([]),
+    // The file bytes stay in the table; /api/wo-files/<id> serves them.
+    db
+      .select({ id: s.workOrderFiles.id, name: s.workOrderFiles.name, type: s.workOrderFiles.type, size: s.workOrderFiles.size, createdAt: s.workOrderFiles.createdAt })
+      .from(s.workOrderFiles)
+      .where(eq(s.workOrderFiles.workOrderId, id))
+      .orderBy(s.workOrderFiles.createdAt),
   ]);
   // Trips this vehicle gave up when it was checked in (they went to dispatch),
   // so the work order can hand the story over to the dispatcher.
@@ -478,6 +484,7 @@ export async function getWorkOrder(id: string) {
     incident: incident ?? null,
     history,
     owner: owner ?? null,
+    files,
     releasedTrips: { total: released.length, waiting: released.filter((t) => t.needsReassignment).length },
   };
 }
