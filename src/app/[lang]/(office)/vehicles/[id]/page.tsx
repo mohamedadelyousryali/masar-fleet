@@ -18,6 +18,12 @@ import { accessTo } from "@/lib/auth/permissions";
 import { vehicleUpkeep } from "@/db/queries/vehicle-upkeep";
 import { getMonitoringDictionary } from "@/i18n/monitoring-dictionary";
 import { CostsTab, FuelTab, MaintenanceTab } from "@/components/fleet/vehicle-upkeep";
+import { WorkOrderPanel } from "@/components/maintenance/board-panel";
+import { PanelHost } from "@/components/ui/side-panel";
+import { getWorkOrder } from "@/db/queries/ops";
+import { isPreventive } from "@/domain/maintenance/faults";
+import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
+import { getThresholds } from "@/server/settings";
 
 // Tabs from the IA (D3). Fuel, Maintenance and Costs read the last 30 days
 // (docs/ux/monitoring.md).
@@ -40,7 +46,12 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
     maintenanceAct: accessTo(role, "maintenance") === "act",
     reports: !!accessTo(role, "reports"),
   };
-  const upkeepProps = upkeep && { data: upkeep, vehicleId: v.id, t, tm: getMonitoringDictionary(locale), locale, can };
+  // A work order opens in the side panel right here (?tab=maintenance&wo=<id>).
+  const woHref = (wo?: string) => `/${locale}/vehicles/${v.id}?tab=maintenance${wo ? `&wo=${encodeURIComponent(wo)}` : ""}`;
+  const woId = tab === "maintenance" && can.maintenance && typeof sp.wo === "string" ? sp.wo : "";
+  const [openWo, limits] = woId ? await Promise.all([getWorkOrder(woId), getThresholds()]) : [null, null];
+  const panelWo = openWo && openWo.vehicleId === v.id ? openWo : null;
+  const upkeepProps = upkeep && { data: upkeep, vehicleId: v.id, t, tm: getMonitoringDictionary(locale), locale, can, woHref: can.maintenance ? woHref : undefined, activeWo: panelWo?.id };
 
   const tp = t.profile;
   const n = (x: number) => formatNumber(x, locale);
@@ -236,7 +247,25 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
       )}
 
       {tab === "fuel" && upkeepProps && <FuelTab {...upkeepProps} />}
-      {tab === "maintenance" && upkeepProps && <MaintenanceTab {...upkeepProps} />}
+      {tab === "maintenance" && upkeepProps && (
+        <PanelHost hasPanel={Boolean(panelWo)} width={500}>
+          <MaintenanceTab {...upkeepProps} />
+          {panelWo && limits && (
+            <WorkOrderPanel
+              wo={panelWo}
+              type={panelWo.incidentId ? "incident" : isPreventive(panelWo) ? "preventive" : "repair"}
+              closeHref={woHref()}
+              canAct={can.maintenanceAct}
+              role={role}
+              limits={limits}
+              t={t}
+              mt={getMaintenanceDictionary(locale)}
+              locale={locale}
+              now={requestNow()}
+            />
+          )}
+        </PanelHost>
+      )}
       {tab === "costs" && upkeepProps && <CostsTab {...upkeepProps} />}
     </>
   );

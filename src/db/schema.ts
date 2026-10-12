@@ -4,6 +4,7 @@
 // connects as the database owner, can.
 import {
   boolean,
+  customType,
   date,
   index,
   integer,
@@ -522,7 +523,7 @@ export const workOrders = pgTable("work_orders", {
   symptom: text("symptom"),
   canContinue: boolean("can_continue"),
   note: text("note"),
-  // Files the office attached. Like the driver's photo, only counted for now.
+  // How many files are in work_order_files.
   attachments: integer("attachments").notNull().default(0),
   // The workshop's quote (parts + labor) and Finance's answer when it needs one.
   quotePartsSar: real("quote_parts_sar"),
@@ -553,6 +554,23 @@ export const workOrders = pgTable("work_orders", {
   pickupOk: boolean("pickup_ok"),
   pickupNote: text("pickup_note"),
 }, (t) => [index("work_orders_vehicle_idx").on(t.vehicleId)]).enableRLS();
+
+// Raw file bytes. Kept in Postgres so storage costs nothing extra; uploads
+// are capped at 4 MB each (images are shrunk in the browser first).
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
+
+// Photos, PDFs and voice notes on a work order. work_orders.attachments is
+// kept as their count.
+export const workOrderFiles = pgTable("work_order_files", {
+  id: text("id").primaryKey(),
+  workOrderId: text("work_order_id").notNull().references(() => workOrders.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  type: text("type").notNull(),
+  size: integer("size").notNull(),
+  data: bytea("data").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdByUserId: text("created_by_user_id").references(() => users.id),
+}, (t) => [index("work_order_files_wo_idx").on(t.workOrderId)]).enableRLS();
 
 // =====================================================================
 // P4: trips, dispatch, messages

@@ -4,11 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FileAudio, FileText, Paperclip, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { ACCEPT_FILES as ACCEPT, fileSize, fileTypeOk, fitsUpload } from "@/lib/wo-upload";
 
-// Kept small until real storage lands (docs/ux/maintenance.md).
+// Uploaded once the work order exists (src/lib/wo-upload.ts).
 const MAX_FILES = 5;
-const MAX_FILE_MB = 10;
-const ACCEPT = "image/*,application/pdf,audio/*";
 
 type Labels = {
   placeholder: string;
@@ -43,11 +42,7 @@ export function NoteComposer({
   const full = files.length >= MAX_FILES;
 
   const add = (picked: File[]) => {
-    const ok = picked.filter(
-      (f) =>
-        f.size <= MAX_FILE_MB * 1024 * 1024 &&
-        (/^(image|audio)\//.test(f.type) || f.type === "application/pdf"),
-    );
+    const ok = picked.filter((f) => fitsUpload(f) && fileTypeOk(f));
     const next = [...files, ...ok].slice(0, MAX_FILES);
     setRefused(next.length < files.length + picked.length);
     onFiles(next);
@@ -166,10 +161,7 @@ function FileTile({
   const Icon = file.type.startsWith("audio/") ? FileAudio : FileText;
   const dot = file.name.lastIndexOf(".");
   const ext = dot > 0 ? file.name.slice(dot + 1).toUpperCase() : "";
-  const size =
-    file.size < 1024 * 1024
-      ? `${Math.max(1, Math.round(file.size / 1024))} KB`
-      : `${(file.size / 1024 / 1024).toFixed(1)} MB`;
+  const size = fileSize(file.size);
 
   return (
     <li className="group relative" title={file.name}>

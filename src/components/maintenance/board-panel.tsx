@@ -11,6 +11,7 @@ import { WorkOrderControls } from "@/components/maintenance/work-order-controls"
 import { toWorkshopOptions } from "@/components/maintenance/workshop-option";
 import { rankWorkshops } from "@/domain/maintenance/workshop-suggest";
 import { WoProgress } from "@/components/maintenance/wo-progress";
+import { WoFiles } from "@/components/maintenance/wo-files";
 import { historyText } from "@/components/maintenance/history-text";
 import { WoInsurance, WoPhase2Rows, WoPlanning, WoTimelineRows, WorkshopContact } from "@/components/maintenance/wo-phase2";
 import type { getWorkOrder, listMaintenance } from "@/db/queries/ops";
@@ -164,6 +165,13 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, role, limits, t, m
         <WoPhase2Rows {...p2} Row={Row} />
         <WoTimelineRows wo={wo} mt={mt} locale={locale} Row={Row} />
       </dl>
+
+      {(canAct || wo.note || wo.files.length > 0) && (
+        <section className={section}>
+          <h3 className="mb-2 text-sm font-medium">{mt.wo.files}</h3>
+          <WoFiles workOrderId={wo.id} note={wo.note} files={wo.files} canAct={canAct} mt={mt} />
+        </section>
+      )}
 
       {wo.incidentId && (canAct || wo.najmReportNo || wo.insurer || wo.claimNo) && (
         <section className={section}>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/fleet/page-header";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { WoFiles } from "@/components/maintenance/wo-files";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import {
@@ -189,6 +190,27 @@ export default async function WorkOrderPage({
                 </dl>
               </CardContent>
             </Card>
+            {(gate.canAct || wo.note || wo.files.length > 0) && (
+              <Card data-testid="wo-files-card">
+                <CardHeader>
+                  <CardTitle>{mt.wo.files}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <WoFiles workOrderId={wo.id} note={wo.note} files={wo.files} canAct={gate.canAct} mt={mt} />
+                </CardContent>
+              </Card>
+            )}
+            {wo.incidentId &&
+              (gate.canAct || wo.najmReportNo || wo.insurer || wo.claimNo) && (
+                <Card data-testid="wo-insurance">
+                  <CardHeader>
+                    <CardTitle>{mt.phase2.insurance}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <WoInsurance {...p2} />
+                  </CardContent>
+                </Card>
+              )}
             {wo.issues.length > 0 && (
               <Card data-testid="wo-reports">
                 <CardHeader>
@@ -263,17 +285,6 @@ export default async function WorkOrderPage({
                 </CardContent>
               </Card>
             )}
-            {wo.incidentId &&
-              (gate.canAct || wo.najmReportNo || wo.insurer || wo.claimNo) && (
-                <Card data-testid="wo-insurance">
-                  <CardHeader>
-                    <CardTitle>{mt.phase2.insurance}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <WoInsurance {...p2} />
-                  </CardContent>
-                </Card>
-              )}
             <Card data-testid="wo-history">
               <CardHeader>
                 <CardTitle>{mt.wo.history}</CardTitle>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AlertTriangle, Check, ChevronDown, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SelectMenu } from "@/components/ui/select-menu";
@@ -10,6 +11,7 @@ import { OTHER, SYSTEMS, systemByKey } from "@/domain/maintenance/faults";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { fill } from "@/i18n/fill";
 import { createWorkOrderAction } from "@/server/actions";
+import { uploadWoFile } from "@/lib/wo-upload";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import { NoteComposer } from "./note-composer";
@@ -83,6 +85,7 @@ export function NewWorkOrderForm({
   const [files, setFiles] = useState<File[]>([]);
   const [note, setNote] = useState(initial.note);
   const { pending, run } = useAction();
+  const router = useRouter();
 
   const vehicle = vehicles.find((v) => v.id === vehicleId) ?? null;
   const sys = systemByKey(system);
@@ -106,8 +109,8 @@ export function NewWorkOrderForm({
       onSubmit={(e) => {
         e.preventDefault();
         if (!ready) return;
-        run(() =>
-          createWorkOrderAction({
+        run(async () => {
+          const r = await createWorkOrderAction({
             vehicleId,
             kind: "fault",
             serviceKeys: [],
@@ -115,13 +118,17 @@ export function NewWorkOrderForm({
             symptom,
             canContinue,
             note,
-            attachments: files.length,
             workshopId: workshopId || null,
             incidentId,
             issueIds,
             locale,
-          }),
-        );
+          });
+          // One request per file (src/lib/wo-upload.ts); a file that fails
+          // can be added again from the order.
+          for (const f of files) await uploadWoFile(r.id, f);
+          router.push(`/${locale}/maintenance?wo=${encodeURIComponent(r.id)}`);
+          return r;
+        });
       }}
     >
       <Field label={mt.vehicle}>

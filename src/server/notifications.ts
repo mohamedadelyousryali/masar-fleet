@@ -111,7 +111,7 @@ export async function notifyWorkOrder(
       }))
     );
   }
-  await sendPush(push, { title: `WO-${wo.number} · ${row.plateNumber} ${row.plateLetters}`, body: kind, url: `/maintenance/${workOrderId}` });
+  await sendPush(push, { title: `WO-${wo.number} · ${row.plateNumber} ${row.plateLetters}`, body: kind, url: `/maintenance?wo=${workOrderId}` });
 }
 
 type Named = { id: string; nameAr: string; nameEn: string };
