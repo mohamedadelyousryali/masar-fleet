@@ -1,20 +1,18 @@
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, expiryTone, type Tone } from "@/components/fleet/status-badge";
 import { complianceSnapshot, renewalOwners } from "@/db/queries/compliance";
 import { CsvDownload } from "@/components/compliance/csv-download";
-import { ExpiryForecast, type ForecastWeek } from "@/components/compliance/expiry-forecast";
 import { getComplianceDictionary } from "@/i18n/compliance-dictionary";
-import { SCORE_CATEGORIES, SCORE_TARGET } from "@/domain/compliance/dashboard";
+import { SCORE_TARGET } from "@/domain/compliance/dashboard";
 import { CRITICAL_DRIVER_DOCS } from "@/domain/compliance/block-rules";
 import { CRITICAL_VEHICLE_DOCS } from "@/domain/compliance/expiry";
 import { blocksNewTrips } from "@/domain/incident/silence";
 import { matches, pageSize, paginate, param, plateSearchText } from "@/domain/list/query";
-import { WASL_BLOCK_AFTER_MIN } from "@/integrations/wasl";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { DOCUMENT_SCOPE, canSeeDocument } from "@/lib/auth/permissions";
 import type { BlockReason } from "@/domain/compliance/block-rules";
@@ -30,14 +28,9 @@ const WHEN = ["expired", "d30", "d60", "d90", "renewing"] as const;
 const WHEN_DAYS = { d30: 30, d60: 60, d90: 90 } as const;
 const DOC_TYPES: DocumentType[] = ["istimara", "insurance", "fahas", "operating_card", "license", "iqama", "driver_card"];
 const SOON_DAYS = 30;
-const WEEKS = 13; // the next 90 days
 
 type Snap = Awaited<ReturnType<typeof complianceSnapshot>>;
 type Doc = Snap["docs"][number];
-// What a vehicle or driver looks like today, worst first.
-type EntityState = "blocked" | "attention" | "renewing" | "ok";
-const STATES: EntityState[] = ["blocked", "attention", "renewing", "ok"];
-const STATE_BAR: Record<EntityState, string> = { blocked: "bg-danger", attention: "bg-warning", renewing: "bg-info", ok: "bg-success" };
 // A document's state in the table.
 type DocState = "blocking" | "expired" | "soon" | "valid";
 const DOC_RANK: Record<DocState, number> = { blocking: 0, expired: 1, soon: 2, valid: 3 };
@@ -57,14 +50,6 @@ function scopeSnapshot(snap: Snap, role: Role) {
 
 const isCritical = (d: Doc) => (d.driverId ? CRITICAL_DRIVER_DOCS : CRITICAL_VEHICLE_DOCS).includes(d.type);
 const docState = (d: Doc): DocState => (d.days < 0 ? (isCritical(d) ? "blocking" : "expired") : d.days <= SOON_DAYS ? "soon" : "valid");
-
-// Blocked wins; then anything due that nobody has picked up; then due but in renewal.
-function entityState(docs: Doc[], blocked: boolean): EntityState {
-  if (blocked) return "blocked";
-  const due = docs.filter((d) => d.days <= SOON_DAYS);
-  if (due.some((d) => !d.renewalStartedAt)) return "attention";
-  return due.length ? "renewing" : "ok";
-}
 
 export default async function CompliancePage({ searchParams }: PageProps<"/[lang]/compliance">) {
   const gate = await pageAccess("compliance", await getLocale());
@@ -88,31 +73,15 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
     return o ? name(o) : null;
   };
 
-  // ---- Overview: one bar per group, every vehicle / driver counted once ----
+  // ---- Overview: counts that need someone to act, each opens the table ----
   const active = snap.vehicles.filter((r) => r.vehicle.status !== "retired");
-  const docBlock = (r: BlockReason) => r.kind !== "wasl_not_transmitting";
-  const vehicleStates = active.map((r) => entityState(snap.docs.filter((d) => d.vehicleId === r.vehicle.id), r.reasons.some(docBlock)));
-  const driverStates = snap.drivers.map((r) => entityState(snap.docs.filter((d) => d.driverId === r.driver.id), r.reasons.length > 0));
-  const count = (xs: EntityState[]) => Object.fromEntries(STATES.map((s) => [s, xs.filter((x) => x === s).length])) as Record<EntityState, number>;
+  const blockedVehicles = active.filter((r) => r.reasons.some((x) => x.kind !== "wasl_not_transmitting")).length;
+  const blockedDrivers = snap.drivers.filter((r) => r.reasons.length > 0).length;
   const showDrivers = snap.docs.some((d) => d.driverId);
-  const wasl = { transmitting: 0, delayed: 0, not_transmitting: 0 };
-  for (const r of active) wasl[r.wasl.status]++;
-  const scoreTone: Tone = snap.score.score > SCORE_TARGET ? "ok" : snap.score.score >= 85 ? "warn" : "danger";
-
-  // ---- Forecast: documents expiring per week, next 90 days ----
-  const short = new Intl.DateTimeFormat(locale === "ar" ? "ar-SA" : "en-SA", { day: "numeric", month: "numeric", calendar: "gregory", timeZone: "Asia/Riyadh" });
-  const forecast: ForecastWeek[] = Array.from({ length: WEEKS }, (_, i) => {
-    const start = new Date(now + i * 7 * 86_400_000);
-    const inWeek = snap.docs.filter((d) => d.days >= i * 7 && d.days < (i + 1) * 7);
-    return {
-      label: short.format(start),
-      title: fill(cp.week, { date: formatDate(start, locale) }),
-      vehicles: inWeek.filter((d) => d.vehicleId).length,
-      drivers: inWeek.filter((d) => d.driverId).length,
-    };
-  });
+  const due = snap.docs.filter((d) => d.days >= 0 && d.days <= SOON_DAYS);
   const expiredNow = snap.docs.filter((d) => d.days < 0).length;
-  const in90 = snap.docs.filter((d) => d.days >= 0 && d.days < WEEKS * 7).length;
+  const renewing = snap.docs.filter((d) => d.renewalStartedAt).length;
+  const scoreTone: Tone = snap.score.score > SCORE_TARGET ? "ok" : snap.score.score >= 85 ? "warn" : "danger";
 
   // ---- The table ----
   const tab = param(sp, "tab") === "all" ? "all" : "action";
@@ -177,9 +146,6 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
     const qs = next.toString();
     return qs ? `?${qs}` : "?";
   };
-  const linkFor = (whoKey: "vehicles" | "drivers", s: EntityState) =>
-    s === "ok" ? null : s === "renewing" ? `?tab=all&when=renewing&who=${whoKey}` : `?who=${whoKey}`;
-
   const ownerText = (d: Doc) => {
     const v = vehicleById(d.vehicleId)?.vehicle;
     if (v) return `${v.plateLetters} ${v.plateNumber}`;
@@ -221,121 +187,56 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
     <>
       <PageHeader title={tc.title} />
 
-      <div className="grid gap-4 lg:grid-cols-5">
-        {/* Overview: the score, then who can work, as counts on one scale */}
-        <Card className="lg:col-span-3" data-testid="compliance-overview">
-          <CardContent className="grid gap-6 sm:grid-cols-[minmax(0,11rem)_1fr]">
-            <div className="sm:border-e sm:pe-6">
-              <p className="text-xs font-medium text-muted-foreground">{tc.score}</p>
-              <p
-                className={cn(
-                  "mt-1 text-4xl font-semibold tabular-nums",
-                  scoreTone === "ok" && "text-success",
-                  scoreTone === "warn" && "text-warning-text",
-                  scoreTone === "danger" && "text-danger"
-                )}
-                data-testid="compliance-score"
-              >
-                {pct(snap.score.score, locale)}
-              </p>
-              <Meter value={snap.score.score} target={SCORE_TARGET} tone={scoreTone} />
-              <p className="mt-2 text-xs text-muted-foreground">
-                {fill(tc.target, { n: n(SCORE_TARGET) })}
-                <br />
-                {fill(tc.checksOk, { ok: n(snap.score.ok), total: n(snap.score.total) })}
-              </p>
-              <ul className="mt-4 space-y-1 text-xs">
-                {SCORE_CATEGORIES.map((c) => {
-                  const { ok, total } = snap.score.breakdown[c];
-                  return (
-                    <li key={c} className="flex justify-between gap-2">
-                      <span className="text-muted-foreground">{tc.categories[c]}</span>
-                      <span className={cn("tabular-nums", ok < total && "font-medium text-danger")}>
-                        {n(ok)}/{n(total)}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            <div className="min-w-0">
-              <p className="text-sm font-medium">{cp.overview}</p>
-              <p className="text-xs text-muted-foreground">{cp.overviewHint}</p>
-              <div className="mt-4 space-y-5">
-                <StatusRow
-                  testId="bar-vehicles"
-                  title={cp.vehicles}
-                  total={n(active.length)}
-                  segments={STATES.map((s) => ({
-                    key: s,
-                    value: count(vehicleStates)[s],
-                    label: cp.state[s],
-                    hint: cp.stateHint[s],
-                    bar: STATE_BAR[s],
-                    href: linkFor("vehicles", s),
-                  }))}
-                  n={n}
-                />
-                {showDrivers && (
-                  <StatusRow
-                    testId="bar-drivers"
-                    title={cp.drivers}
-                    total={n(snap.drivers.length)}
-                    segments={STATES.map((s) => ({
-                      key: s,
-                      value: count(driverStates)[s],
-                      label: cp.state[s],
-                      hint: cp.stateHint[s],
-                      bar: STATE_BAR[s],
-                      href: linkFor("drivers", s),
-                    }))}
-                    n={n}
-                  />
-                )}
-                {!scoped && (
-                  <StatusRow
-                    testId="bar-wasl"
-                    title={cp.wasl}
-                    badge={tc.simulatedBadge}
-                    badgeHint={`${fill(tc.waslRule, { min: n(WASL_BLOCK_AFTER_MIN) })} ${tc.waslSimulated}`}
-                    total={n(active.length)}
-                    segments={(["not_transmitting", "delayed", "transmitting"] as const).map((s) => ({
-                      key: s,
-                      value: wasl[s],
-                      label: tc.waslStatus[s],
-                      bar: s === "transmitting" ? "bg-success" : s === "delayed" ? "bg-warning" : "bg-danger",
-                      href: s === "transmitting" ? null : "?who=vehicles",
-                    }))}
-                    n={n}
-                  />
-                )}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* What's coming: plan renewals before they become blocks */}
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>{cp.forecast}</CardTitle>
-            <p className="text-xs text-muted-foreground">
-              {cp.forecastHint}{" "}
-              <span className="font-medium text-foreground tabular-nums">{n(in90)}</span>
-              {expiredNow > 0 && (
-                <>
-                  {" · "}
-                  <Link prefetch={false} href="?tab=all&when=expired" scroll={false} className="font-medium text-danger hover:underline">
-                    {fill(cp.expiredNow, { n: n(expiredNow) })}
-                  </Link>
-                </>
-              )}
-            </p>
-          </CardHeader>
+      <div className={cn("grid gap-3 sm:grid-cols-2", showDrivers ? "lg:grid-cols-5" : "lg:grid-cols-4")} data-testid="compliance-overview">
+        <Card size="sm">
           <CardContent>
-            <ExpiryForecast data={forecast} locale={locale} labels={{ vehicles: cp.vehicleDocs, drivers: cp.driverDocs }} />
+            <p className="text-xs font-medium text-muted-foreground">{tc.score}</p>
+            <p className="mt-1 text-3xl font-semibold tabular-nums" data-testid="compliance-score">
+              {pct(snap.score.score, locale)}
+            </p>
+            <Meter value={snap.score.score} target={SCORE_TARGET} tone={scoreTone} />
+            <p className="mt-2 text-xs text-muted-foreground">{fill(tc.target, { n: n(SCORE_TARGET) })}</p>
           </CardContent>
         </Card>
+        <Tile
+          testId="tile-blocked-vehicles"
+          label={cp.tiles.blockedVehicles}
+          value={blockedVehicles}
+          tone="danger"
+          sub={fill(cp.ofVehicles, { n: n(active.length) })}
+          href="?who=vehicles"
+          n={n}
+        />
+        {showDrivers && (
+          <Tile
+            testId="tile-blocked-drivers"
+            label={cp.tiles.blockedDrivers}
+            value={blockedDrivers}
+            tone="danger"
+            sub={fill(cp.ofDrivers, { n: n(snap.drivers.length) })}
+            href="?who=drivers"
+            n={n}
+          />
+        )}
+        <Tile
+          testId="tile-due"
+          label={cp.tiles.due}
+          value={due.length}
+          tone="warn"
+          sub={
+            <>
+              {fill(cp.dueSplit, { v: n(due.filter((d) => d.vehicleId).length), d: n(due.filter((d) => d.driverId).length) })}
+              {expiredNow > 0 && (
+                <Link prefetch={false} href="?tab=all&when=expired#documents" scroll={false} className="block text-danger hover:underline">
+                  {fill(cp.expiredNow, { n: n(expiredNow) })}
+                </Link>
+              )}
+            </>
+          }
+          href="?tab=all&when=d30"
+          n={n}
+        />
+        <Tile testId="tile-renewing" label={cp.tiles.renewing} value={renewing} sub={cp.renewingHint} href="?tab=all&when=renewing" n={n} />
       </div>
 
       {/* One list: what needs action now, or every document */}
@@ -495,69 +396,42 @@ function Meter({ value, target, tone }: { value: number; target: number; tone: T
   );
 }
 
-type Segment = { key: string; value: number; label: string; hint?: string; bar: string; href: string | null };
-
-// One group (vehicles, drivers, WASL) as a single stacked bar: each segment's
-// length is its share, the legend under it carries the counts.
-function StatusRow({
-  title,
-  total,
-  segments,
-  badge,
-  badgeHint,
+// One number to act on. Colour only when it isn't zero; the whole tile opens
+// the table already filtered to those rows.
+function Tile({
+  label,
+  value,
+  sub,
+  href,
+  tone,
   testId,
   n,
 }: {
-  title: string;
-  total: string;
-  segments: Segment[];
-  badge?: string;
-  badgeHint?: string;
+  label: string;
+  value: number;
+  sub: React.ReactNode;
+  href: string;
+  tone?: "danger" | "warn";
   testId: string;
   n: (x: number) => string;
 }) {
-  const shown = segments.filter((s) => s.value > 0);
   return (
-    <div data-testid={testId}>
-      <div className="flex items-baseline justify-between gap-2 text-sm">
-        <span className="font-medium">
-          {title}
-          {badge && (
-            <span title={badgeHint} className="ms-2 rounded-full bg-muted px-2 py-0.5 text-[11px] font-normal text-muted-foreground">
-              {badge}
-            </span>
+    <Card size="sm" className="relative transition-colors hover:bg-muted/40" data-testid={testId}>
+      <CardContent>
+        <Link prefetch={false} href={`${href}#documents`} scroll={false} className="text-xs font-medium text-muted-foreground after:absolute after:inset-0">
+          {label}
+        </Link>
+        <p
+          className={cn(
+            "mt-1 text-3xl font-semibold tabular-nums",
+            value === 0 ? "text-muted-foreground" : tone === "danger" ? "text-danger" : tone === "warn" ? "text-warning-text" : "text-foreground"
           )}
-        </span>
-        <span className="text-xs text-muted-foreground tabular-nums">{total}</span>
-      </div>
-      <div className="mt-2 flex h-2.5 gap-0.5">
-        {shown.map((s) => (
-          <span key={s.key} title={`${s.label}: ${n(s.value)}`} className={cn("rounded-sm", s.bar)} style={{ flexGrow: s.value, flexBasis: 0, minWidth: 6 }} />
-        ))}
-      </div>
-      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-        {segments.map((s) => {
-          const body = (
-            <>
-              <span className={cn("size-2 shrink-0 rounded-[2px]", s.bar, s.value === 0 && "opacity-30")} aria-hidden />
-              <span className={cn("text-muted-foreground", s.value === 0 && "opacity-60")}>{s.label}</span>
-              <span className={cn("font-medium tabular-nums", s.value === 0 && "text-muted-foreground opacity-60")}>{n(s.value)}</span>
-            </>
-          );
-          return (
-            <li key={s.key} title={s.hint}>
-              {s.href && s.value > 0 ? (
-                <Link prefetch={false} href={`${s.href}#documents`} scroll={false} className="inline-flex items-center gap-1.5 rounded hover:underline">
-                  {body}
-                </Link>
-              ) : (
-                <span className="inline-flex items-center gap-1.5">{body}</span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+        >
+          {n(value)}
+        </p>
+        <div className="relative mt-2 text-xs text-muted-foreground">{sub}</div>
+      </CardContent>
+    </Card>
   );
 }
 
