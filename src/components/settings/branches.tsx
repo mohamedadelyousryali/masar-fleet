@@ -4,6 +4,7 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
 import { CITIES, CITY_KEYS, type CityKey } from "@/domain/settings/cities";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/config";
@@ -76,13 +77,13 @@ export function AddBranchForm({ locale, t }: { locale: Locale; t: T }) {
           />
         </Field>
         <Field label={tb.cityField} error={error === "city" ? tb.errors.city : null}>
-          <select value={city} onChange={(e) => setCity(e.target.value as CityKey)} className={`${inputClass} px-2`}>
-            {CITY_KEYS.map((c) => (
-              <option key={c} value={c}>
-                {t.cities[c]}
-              </option>
-            ))}
-          </select>
+          <SelectMenu
+            value={city}
+            options={CITY_KEYS.map((c) => ({ value: c, label: t.cities[c] }))}
+            onChange={(v) => setCity(v as CityKey)}
+            ariaLabel={tb.cityField}
+            className={fieldSelect}
+          />
         </Field>
       </div>
       <div className="flex flex-col gap-1.5 text-sm">

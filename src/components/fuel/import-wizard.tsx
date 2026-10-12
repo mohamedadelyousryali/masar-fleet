@@ -1,11 +1,11 @@
 "use client";
 
+import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Download, FileText, TriangleAlert, Upload } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { inputClass } from "@/components/settings/field";
 import type { Dictionary } from "@/i18n/dictionary";
 import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
@@ -242,29 +242,20 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
           {(showMapping || match.ambiguous.length > 0 || match.missing.length > 0) && (
             <div className="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {FUEL_FIELDS.filter((f) => showMapping || match.ambiguous.includes(f) || match.missing.includes(f)).map((f) => (
-                <label key={f} className="flex flex-col gap-1">
+                <div key={f} className="flex flex-col gap-1">
                   <span className="font-medium">
                     {t.fields[f]}
                     {FUEL_REQUIRED.includes(f) && <span className="ms-1 text-xs text-muted-foreground">({t.required})</span>}
                   </span>
-                  <select
-                    data-field={f}
-                    value={mapping[f]}
-                    onChange={(e) => remap(f, Number(e.target.value))}
-                    className={cn(
-                      inputClass,
-                      "px-2",
-                      (mapping[f] < 0 && FUEL_REQUIRED.includes(f)) || match.ambiguous.includes(f) ? "border-warning" : ""
-                    )}
-                  >
-                    <option value={-1}>{t.notInFile}</option>
-                    {file.table[0].map((h, i) => (
-                      <option key={i} value={i}>
-                        {h}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                  <SelectMenu
+                    value={String(mapping[f])}
+                    options={[{ value: "-1", label: t.notInFile }, ...file.table[0].map((h, i) => ({ value: String(i), label: h }))]}
+                    onChange={(v) => remap(f, Number(v))}
+                    ariaLabel={t.fields[f]}
+                    testId={`map-${f}`}
+                    className={cn(fieldSelect, ((mapping[f] < 0 && FUEL_REQUIRED.includes(f)) || match.ambiguous.includes(f)) && "border-warning")}
+                  />
+                </div>
               ))}
             </div>
           )}

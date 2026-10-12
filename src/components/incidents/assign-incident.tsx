@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { UserPlus } from "lucide-react";
 import { assignIncidentAction, type AssignActionResult } from "@/server/actions";
 import { Button } from "@/components/ui/button";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
 
@@ -54,10 +55,14 @@ export function AssignIncident({
   const { pending, run } = useAction();
   const [open, setOpen] = useState(false);
   const [to, setTo] = useState("");
-  // "Me" is its own first choice, so it isn't repeated in a team group.
-  const others = groups
-    .map((g) => ({ ...g, people: g.people.filter((p) => p.id !== meId) }))
-    .filter((g) => g.people.length > 0);
+  // "Me" is its own first choice, so it isn't repeated in a team group; the
+  // person who has it already isn't offered. Each name carries its team.
+  const choices = [
+    ...(meId !== assigneeUserId ? [{ value: meId, label: labels.me }] : []),
+    ...groups.flatMap((g) =>
+      g.people.filter((p) => p.id !== meId && p.id !== assigneeUserId).map((p) => ({ value: p.id, label: `${p.name} · ${g.label}` }))
+    ),
+  ];
 
   const assign = (userId: string) =>
     run(() => assignIncidentAction(id, userId, assigneeUserId), {
@@ -103,30 +108,17 @@ export function AssignIncident({
             if (to) assign(to);
           }}
         >
-          <label className="flex flex-col gap-1 text-sm">
+          <div className="flex flex-col gap-1 text-sm">
             <span className="text-muted-foreground">{labels.who}</span>
-            <select
-              name="assignee"
+            <SelectMenu
               value={to}
-              required
-              onChange={(e) => setTo(e.target.value)}
-              className="h-8 rounded-lg border bg-background px-2"
-            >
-              <option value="" disabled>
-                …
-              </option>
-              {meId !== assigneeUserId && <option value={meId}>{labels.me}</option>}
-              {others.map((g) => (
-                <optgroup key={g.role} label={g.label}>
-                  {g.people.map((p) => (
-                    <option key={p.id} value={p.id} disabled={p.id === assigneeUserId}>
-                      {p.id === assigneeUserId ? `${p.name} (${labels.hasIt})` : p.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </label>
+              options={[{ value: "", label: "…" }, ...choices]}
+              onChange={setTo}
+              ariaLabel={labels.who}
+              testId="assignee-pick"
+              className="h-8 w-full justify-between text-sm"
+            />
+          </div>
           {to && to !== meId && <p className="text-xs text-muted-foreground">{labels.fresh}</p>}
           <div className="flex gap-2">
             <Button type="submit" size="sm" disabled={pending || !to}>
