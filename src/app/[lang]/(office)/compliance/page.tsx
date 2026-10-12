@@ -204,7 +204,6 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
           value={blockedVehicles}
           tone="danger"
           sub={fill(cp.ofVehicles, { n: n(active.length) })}
-          href="?who=vehicles"
           n={n}
         />
         {showDrivers && (
@@ -214,7 +213,6 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
             value={blockedDrivers}
             tone="danger"
             sub={fill(cp.ofDrivers, { n: n(snap.drivers.length) })}
-            href="?who=drivers"
             n={n}
           />
         )}
@@ -227,16 +225,13 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
             <>
               {fill(cp.dueSplit, { v: n(due.filter((d) => d.vehicleId).length), d: n(due.filter((d) => d.driverId).length) })}
               {expiredNow > 0 && (
-                <Link prefetch={false} href="?tab=all&when=expired#documents" scroll={false} className="block text-danger hover:underline">
-                  {fill(cp.expiredNow, { n: n(expiredNow) })}
-                </Link>
+                <span className="block text-danger">{fill(cp.expiredNow, { n: n(expiredNow) })}</span>
               )}
             </>
           }
-          href="?tab=all&when=d30"
           n={n}
         />
-        <Tile testId="tile-renewing" label={cp.tiles.renewing} value={renewing} sub={cp.renewingHint} href="?tab=all&when=renewing" n={n} />
+        <Tile testId="tile-renewing" label={cp.tiles.renewing} value={renewing} sub={cp.renewingHint} n={n} />
       </div>
 
       {/* One list: what needs action now, or every document */}
@@ -396,13 +391,11 @@ function Meter({ value, target, tone }: { value: number; target: number; tone: T
   );
 }
 
-// One number to act on. Colour only when it isn't zero; the whole tile opens
-// the table already filtered to those rows.
+// One number to act on. Colour only when it isn't zero.
 function Tile({
   label,
   value,
   sub,
-  href,
   tone,
   testId,
   n,
@@ -410,17 +403,14 @@ function Tile({
   label: string;
   value: number;
   sub: React.ReactNode;
-  href: string;
   tone?: "danger" | "warn";
   testId: string;
   n: (x: number) => string;
 }) {
   return (
-    <Card size="sm" className="relative transition-colors hover:bg-muted/40" data-testid={testId}>
+    <Card size="sm" data-testid={testId}>
       <CardContent>
-        <Link prefetch={false} href={`${href}#documents`} scroll={false} className="text-xs font-medium text-muted-foreground after:absolute after:inset-0">
-          {label}
-        </Link>
+        <p className="text-xs font-medium text-muted-foreground">{label}</p>
         <p
           className={cn(
             "mt-1 text-3xl font-semibold tabular-nums",
@@ -429,7 +419,7 @@ function Tile({
         >
           {n(value)}
         </p>
-        <div className="relative mt-2 text-xs text-muted-foreground">{sub}</div>
+        <div className="mt-2 text-xs text-muted-foreground">{sub}</div>
       </CardContent>
     </Card>
   );
