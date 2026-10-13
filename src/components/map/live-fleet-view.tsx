@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { AlertTriangle, Fuel, Gauge, List, Map as MapIcon, MapPin, MessageSquare, Search, User, X } from "lucide-react";
+import { AlertTriangle, Fuel, Gauge, List, Map as MapIcon, MapPin, MessageSquare, User, X } from "lucide-react";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, vehicleStatusTone, type Tone } from "@/components/fleet/status-badge";
 import { MOVEMENTS, movementIcon, movementTone } from "@/components/fleet/movement";
@@ -11,8 +11,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { tableBox } from "@/components/ui/data-table";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { Pagination } from "@/components/ui/pagination";
-import { control, SelectMenu } from "@/components/ui/select-menu";
-import { matches, PAGE_SIZES, paginate, plateSearchText } from "@/domain/list/query";
+import { SelectMenu } from "@/components/ui/select-menu";
+import { PAGE_SIZES, paginate } from "@/domain/list/query";
 import { fill } from "@/i18n/fill";
 import type { LiveVehicle } from "@/db/queries/fleet";
 import type { Dictionary } from "@/i18n/dictionary";
@@ -31,7 +31,7 @@ const POLL_MS = 4000; // P2-1: at least every 5 s
 
 type Branch = { id: string; nameAr: string; nameEn: string };
 type T = Pick<Dictionary, "map" | "movement" | "movementHint" | "phase" | "vehicleStatus" | "alertType" | "list">;
-type Filters = { q: string; branch: string; movement: Movement | "all"; view: "map" | "list" };
+type Filters = { branch: string; movement: Movement | "all"; view: "map" | "list" };
 type ActiveIncident = { id: string; number: number; type: keyof Dictionary["alertType"] };
 
 export function LiveFleetView({
@@ -58,7 +58,6 @@ export function LiveFleetView({
 }) {
   const [vehicles, setVehicles] = useState(initial);
   const [serverNow, setServerNow] = useState(initialNow);
-  const [q, setQ] = useState(filters.q);
   const [branch, setBranch] = useState<string>(filters.branch);
   const [movement, setMovement] = useState<Movement | "all">(filters.movement);
   const [view, setView] = useState<"map" | "list">(filters.view);
@@ -72,12 +71,11 @@ export function LiveFleetView({
     const url = new URL(window.location.href);
     const set = (key: string, value: string, fallback: string) =>
       value === fallback ? url.searchParams.delete(key) : url.searchParams.set(key, value);
-    set("q", q.trim(), "");
     set("branch", branch, "all");
     set("movement", movement, "all");
     set("view", view, "map");
     window.history.replaceState(window.history.state, "", url);
-  }, [q, branch, movement, view]);
+  }, [branch, movement, view]);
 
   // Poll for fresh positions; pause while the tab is hidden.
   useEffect(() => {
@@ -98,15 +96,11 @@ export function LiveFleetView({
   }, []);
 
   const name = (x: { nameAr: string; nameEn: string }) => (locale === "ar" ? x.nameAr : x.nameEn);
-  // Branch and search narrow the fleet; the movement chips count within that.
+  // Branch narrows the fleet; the movement chips count within that.
   const inScope = useMemo(
     () =>
-      vehicles.filter(
-        (v) =>
-          (branch === "all" || v.branchId === branch) &&
-          matches(q, v.make, v.model, `${v.make} ${v.model}`, v.driver?.nameAr, v.driver?.nameEn, ...plateSearchText(v.plateLetters, v.plateNumber)),
-      ),
-    [vehicles, branch, q],
+      vehicles.filter((v) => branch === "all" || v.branchId === branch),
+    [vehicles, branch],
   );
   const visible = useMemo(
     () => inScope.filter((v) => movement === "all" || v.live.movement === movement),
@@ -132,28 +126,13 @@ export function LiveFleetView({
     t.phase[v.live.phase].replace("{place}", v.live.destination ? name(v.live.destination) : "");
   const labelFor = useCallback((v: LiveVehicle) => `${v.plateNumber} · ${v.make} ${v.model}`, []);
 
-  const filtersOn = q.trim() !== "" || branch !== "all" || movement !== "all";
+  const filtersOn = branch !== "all" || movement !== "all";
   const paged = paginate(visible, String(page), size);
 
   return (
     // The page never scrolls: the map or the table takes the height left.
     <div className="flex h-full min-h-0 flex-col">
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <label className="relative min-w-0 flex-1 basis-56 sm:max-w-xs">
-          <span className="sr-only">{tm.searchHint}</span>
-          <Search className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
-              setPage(1);
-            }}
-            placeholder={tm.searchHint}
-            className={cn(control, "w-full ps-8 pe-3 placeholder:text-muted-foreground")}
-          />
-        </label>
-
         <SelectMenu
           label={tm.branch}
           value={branch === "all" ? "" : branch}
@@ -203,7 +182,6 @@ export function LiveFleetView({
             size="sm"
             className="text-muted-foreground hover:text-foreground"
             onClick={() => {
-              setQ("");
               setBranch("all");
               setMovement("all");
               setPage(1);
@@ -337,7 +315,9 @@ export function LiveFleetView({
                     <th>{t.map.vehicle}</th>
                     <th>{t.map.driver}</th>
                     <th>{t.map.activity}</th>
-                    <th>{t.map.speed}</th>
+                    <th>
+                      {t.map.speed} <span className="font-normal">({t.map.kmh})</span>
+                    </th>
                     <th>{t.map.lastUpdate}</th>
                   </tr>
                 </thead>
@@ -347,7 +327,7 @@ export function LiveFleetView({
                       <td>
                         {/* Only the plate and the name open the vehicle, not the whole row. */}
                         <Link href={`/${locale}/vehicles/${v.id}`} prefetch={false} className="inline-flex items-center gap-3 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/35">
-                          <PlateNumber letters={v.plateLetters} number={v.plateNumber} row={locale} />
+                          <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
                           <span className="font-medium">
                             {v.make} {v.model}
                           </span>
@@ -358,9 +338,7 @@ export function LiveFleetView({
                         <StatusBadge tone={movementTone[v.live.movement]}>{t.movement[v.live.movement]}</StatusBadge>
                         <div className="mt-1 truncate text-xs text-muted-foreground">{phaseText(v)}</div>
                       </td>
-                      <td className="tabular-nums">
-                        {n(v.live.speedKmh)} <span className="text-muted-foreground">{t.map.kmh}</span>
-                      </td>
+                      <td className="tabular-nums">{n(v.live.speedKmh)}</td>
                       <td className={cn(v.live.movement === "offline" && "text-danger")}>{ago(v.live.lastUpdate)}</td>
                     </tr>
                   ))}
