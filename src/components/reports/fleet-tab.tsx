@@ -1,4 +1,4 @@
-import { BarChart3 } from "lucide-react";
+import { BarChart3, Clock, Gauge, Route, Wallet } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { CostPerKmChart, UtilizationChart, type WeekPoint } from "@/components/reports/charts";
@@ -148,6 +148,7 @@ export async function fleetTab(ctx: {
             width, and the vehicles table. */}
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Kpi
+            icon={Route}
             label={tr.costPerKm} info={info(tr.how.costPerKm)}
             value={sum.costPerKm === null ? "—" : fill(tr.perKm, { amount: formatSar(sum.costPerKm, locale, 2) })}
             change={report.trend.costPerKm.changePct}
@@ -155,14 +156,16 @@ export async function fleetTab(ctx: {
             locale={locale}
             labels={tr}
           />
-          <Kpi label={tr.totalSpend} info={info(tr.how.maintenance)} value={formatSar(sum.totalSar, locale)} locale={locale} labels={tr} />
+          <Kpi icon={Wallet} label={tr.totalSpend} info={info(tr.how.maintenance)} value={formatSar(sum.totalSar, locale)} locale={locale} labels={tr} />
           <Kpi
+            icon={Gauge}
             label={tr.utilization} info={info(tr.how.utilization)}
             value={sum.utilizationPct === null ? "—" : formatPct(sum.utilizationPct, locale)}
             locale={locale}
             labels={tr}
           />
           <Kpi
+            icon={Clock}
             label={tr.downtime} info={info(tr.how.downtime)}
             value={fill(tr.hours, { n: n(Math.round(sum.downtimeH)) })}
             locale={locale}

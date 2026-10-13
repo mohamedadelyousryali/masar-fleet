@@ -8,7 +8,8 @@ import { fill } from "@/i18n/dictionary";
 import type { MonitoringDictionary } from "@/i18n/monitoring-dictionary";
 import type { Locale } from "@/i18n/config";
 import { formatDate, formatNumber, formatTime } from "@/lib/format";
-import { Figure } from "@/components/ui/figure";
+import { StatCard } from "@/components/ui/stat-card";
+import { Droplet, Fuel, Gauge, Receipt, Wallet, Wrench, type LucideIcon } from "lucide-react";
 import { PanelLink } from "@/components/ui/side-panel";
 
 // The vehicle profile's Fuel, Maintenance and Costs tabs
@@ -25,18 +26,8 @@ type Props = {
 const name = (x: { nameAr: string; nameEn: string }, locale: Locale) => (locale === "ar" ? x.nameAr : x.nameEn);
 const sar = (n: number, locale: Locale) => formatNumber(Math.round(n), locale);
 
-function Stat({ label, value, hint, testid }: { label: string; value: string; hint?: string; testid?: string }) {
-  return (
-    <Card size="sm">
-      <CardContent>
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums" data-testid={testid}>
-          {typeof value === "string" ? <Figure value={value} /> : value}
-        </p>
-        {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
-      </CardContent>
-    </Card>
-  );
+function Stat({ icon, label, value, hint, testid }: { icon: LucideIcon; label: string; value: string; hint?: string; testid?: string }) {
+  return <StatCard icon={icon} label={label} value={value} sub={hint} valueTestId={testid} />;
 }
 
 export function FuelTab({ data, t, tm, locale, can }: Props) {
@@ -53,10 +44,10 @@ export function FuelTab({ data, t, tm, locale, can }: Props) {
         )}
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label={tf.fills} value={n(data.fuel.count)} testid="fuel-count" />
-        <Stat label={tf.liters} value={n(Math.round(data.fuel.liters))} />
-        <Stat label={tf.sar} value={sar(data.fuel.sar, locale)} />
-        <Stat label={tf.per100} value={data.fuel.per100km === null ? "—" : n(Math.round(data.fuel.per100km * 10) / 10)} hint={tf.per100Hint} />
+        <Stat icon={Fuel} label={tf.fills} value={n(data.fuel.count)} testid="fuel-count" />
+        <Stat icon={Droplet} label={tf.liters} value={n(Math.round(data.fuel.liters))} />
+        <Stat icon={Wallet} label={tf.sar} value={sar(data.fuel.sar, locale)} />
+        <Stat icon={Gauge} label={tf.per100} value={data.fuel.per100km === null ? "—" : n(Math.round(data.fuel.per100km * 10) / 10)} hint={tf.per100Hint} />
       </div>
       {data.fills.length === 0 ? (
         <p className="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground">{tf.empty}</p>
@@ -213,10 +204,11 @@ export function CostsTab({ data, tm, locale, can }: Props) {
     <div className="space-y-6" data-testid="tab-costs">
       <p className="text-sm text-muted-foreground">{tm.window}</p>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label={`${tc.fuel} · ${tm.fuel.sar}`} value={sar(c.fuelSar, locale)} />
-        <Stat label={`${tc.maintenance} · ${tm.fuel.sar}`} value={sar(c.maintenanceSar, locale)} hint={tc.maintenanceHint} />
-        <Stat label={`${tc.total} · ${tm.fuel.sar}`} value={sar(c.total, locale)} testid="cost-total" />
+        <Stat icon={Fuel} label={`${tc.fuel} · ${tm.fuel.sar}`} value={sar(c.fuelSar, locale)} />
+        <Stat icon={Wrench} label={`${tc.maintenance} · ${tm.fuel.sar}`} value={sar(c.maintenanceSar, locale)} hint={tc.maintenanceHint} />
+        <Stat icon={Receipt} label={`${tc.total} · ${tm.fuel.sar}`} value={sar(c.total, locale)} testid="cost-total" />
         <Stat
+          icon={Gauge}
           label={tc.perKm}
           value={c.perKm === null ? "—" : n(Math.round(c.perKm * 100) / 100)}
           hint={c.perKm === null ? tc.unknownKm : fill(tc.km, { km: n(c.km) })}

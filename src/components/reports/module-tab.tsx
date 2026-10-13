@@ -1,5 +1,23 @@
 import Link from "next/link";
-import { SlidersHorizontal } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Droplet,
+  Fuel,
+  Gauge,
+  PackageCheck,
+  PackageX,
+  Receipt,
+  ShieldAlert,
+  SlidersHorizontal,
+  Siren,
+  Timer,
+  Truck,
+  Wallet,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Kpi, type KpiLabels } from "@/components/reports/kpi";
@@ -24,7 +42,7 @@ import type { Sheet } from "@/lib/xlsx";
 
 export type ModuleTabKey = "fuel" | "maintenance" | "shipments" | "incidents";
 
-type KpiDef = { label: string; source: SourceKey; measure: string; goodWhenDown?: boolean; how?: string };
+type KpiDef = { icon: LucideIcon; label: string; source: SourceKey; measure: string; goodWhenDown?: boolean; how?: string };
 type ChartDef = { title: string; desc: string; q: string; wide?: boolean; how?: string };
 
 // What each tab shows (docs/ux/reports.md, "Tabs"). Every chart is a
@@ -37,10 +55,10 @@ function presets(tab: ModuleTabKey, rb: ReportBuilderDictionary): { kpis: KpiDef
     const h = rb.how.fuel;
     return {
       kpis: [
-        { label: x.spend, source: "fuel", measure: "sar", goodWhenDown: true, how: h.spend },
-        { label: x.sarPerL, source: "fuel", measure: "sarPerL", goodWhenDown: true, how: h.spend },
-        { label: x.l100, source: "fuel", measure: "l100", goodWhenDown: true, how: h.l100 },
-        { label: x.fraud, source: "checks", measure: "fraud", goodWhenDown: true, how: h.checks },
+        { icon: Wallet, label: x.spend, source: "fuel", measure: "sar", goodWhenDown: true, how: h.spend },
+        { icon: Droplet, label: x.sarPerL, source: "fuel", measure: "sarPerL", goodWhenDown: true, how: h.spend },
+        { icon: Fuel, label: x.l100, source: "fuel", measure: "l100", goodWhenDown: true, how: h.l100 },
+        { icon: ShieldAlert, label: x.fraud, source: "checks", measure: "fraud", goodWhenDown: true, how: h.checks },
       ],
       charts: [
         { title: x.spendWeek, desc: x.spendWeekDesc, q: "src=fuel&by=week&m=sar&chart=bar", wide: true, how: h.spend },
@@ -56,10 +74,10 @@ function presets(tab: ModuleTabKey, rb: ReportBuilderDictionary): { kpis: KpiDef
     const h = rb.how.maintenance;
     return {
       kpis: [
-        { label: x.opened, source: "work_orders", measure: "orders", goodWhenDown: true, how: h.scope },
-        { label: x.cost, source: "work_orders", measure: "cost", goodWhenDown: true, how: h.cost },
-        { label: x.avgCost, source: "work_orders", measure: "avgCost", goodWhenDown: true, how: h.cost },
-        { label: x.downtime, source: "work_orders", measure: "downtime", goodWhenDown: true, how: h.downtime },
+        { icon: Wrench, label: x.opened, source: "work_orders", measure: "orders", goodWhenDown: true, how: h.scope },
+        { icon: Wallet, label: x.cost, source: "work_orders", measure: "cost", goodWhenDown: true, how: h.cost },
+        { icon: Receipt, label: x.avgCost, source: "work_orders", measure: "avgCost", goodWhenDown: true, how: h.cost },
+        { icon: Timer, label: x.downtime, source: "work_orders", measure: "downtime", goodWhenDown: true, how: h.downtime },
       ],
       charts: [
         { title: x.byWeek, desc: x.byWeekDesc, q: "src=work_orders&by=week&m=orders&split=kind&chart=bar", wide: true, how: h.scope },
@@ -74,10 +92,10 @@ function presets(tab: ModuleTabKey, rb: ReportBuilderDictionary): { kpis: KpiDef
     const h = rb.how.shipments;
     return {
       kpis: [
-        { label: x.count, source: "shipments", measure: "shipments", how: h.scope },
-        { label: x.delivered, source: "shipments", measure: "delivered", how: h.scope },
-        { label: x.failed, source: "shipments", measure: "failed", goodWhenDown: true, how: h.scope },
-        { label: x.onTime, source: "shipments", measure: "onTime", how: h.onTime },
+        { icon: Truck, label: x.count, source: "shipments", measure: "shipments", how: h.scope },
+        { icon: PackageCheck, label: x.delivered, source: "shipments", measure: "delivered", how: h.scope },
+        { icon: PackageX, label: x.failed, source: "shipments", measure: "failed", goodWhenDown: true, how: h.scope },
+        { icon: Clock, label: x.onTime, source: "shipments", measure: "onTime", how: h.onTime },
       ],
       charts: [
         { title: x.byWeek, desc: x.byWeekDesc, q: "src=shipments&by=week&m=shipments&split=status&chart=bar", wide: true, how: h.scope },
@@ -91,10 +109,10 @@ function presets(tab: ModuleTabKey, rb: ReportBuilderDictionary): { kpis: KpiDef
   const h = rb.how.incidents;
   return {
     kpis: [
-      { label: x.count, source: "incidents", measure: "incidents", goodWhenDown: true, how: h.scope },
-      { label: x.mttr, source: "incidents", measure: "mttr", goodWhenDown: true, how: h.mttr },
-      { label: x.slaMet, source: "incidents", measure: "slaMet", how: h.sla },
-      { label: x.escalated, source: "incidents", measure: "escalated", goodWhenDown: true, how: h.sla },
+      { icon: Siren, label: x.count, source: "incidents", measure: "incidents", goodWhenDown: true, how: h.scope },
+      { icon: Gauge, label: x.mttr, source: "incidents", measure: "mttr", goodWhenDown: true, how: h.mttr },
+      { icon: CheckCircle2, label: x.slaMet, source: "incidents", measure: "slaMet", how: h.sla },
+      { icon: AlertTriangle, label: x.escalated, source: "incidents", measure: "escalated", goodWhenDown: true, how: h.sla },
     ],
     charts: [
       { title: x.byWeek, desc: x.byWeekDesc, q: "src=incidents&by=week&m=incidents&split=severity&chart=bar", wide: true, how: h.scope },
@@ -168,7 +186,7 @@ export async function moduleTab(
     <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map((k) => (
-          <Kpi key={k.label} label={k.label} value={k.value} change={k.change} goodWhenDown={k.goodWhenDown} info={k.how ? { text: k.how, label: rb.howTitle } : undefined} locale={locale} labels={ctx.kpiLabels} />
+          <Kpi key={k.label} icon={k.icon} label={k.label} value={k.value} change={k.change} goodWhenDown={k.goodWhenDown} info={k.how ? { text: k.how, label: rb.howTitle } : undefined} locale={locale} labels={ctx.kpiLabels} />
         ))}
       </div>
 

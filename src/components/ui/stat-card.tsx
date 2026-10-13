@@ -1,0 +1,93 @@
+import Link from "next/link";
+import type { LucideIcon } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Figure } from "@/components/ui/figure";
+import { InfoTip } from "@/components/ui/info-tip";
+import { cn } from "@/lib/utils";
+
+export type StatTone = "ok" | "warn" | "danger" | "info" | "muted";
+
+const ICON_TONE: Record<StatTone, string> = {
+  ok: "bg-success/12 text-success",
+  warn: "bg-warning/15 text-warning-text",
+  danger: "bg-danger/12 text-danger",
+  info: "bg-primary/10 text-primary",
+  muted: "bg-muted text-muted-foreground",
+};
+const VALUE_TONE: Record<StatTone, string> = {
+  ok: "text-success",
+  warn: "text-warning-text",
+  danger: "text-danger",
+  info: "",
+  muted: "text-muted-foreground",
+};
+
+// The one stat card used across the app: icon, label, the number and an
+// optional line under it. Start-aligned, one line each and a fixed height,
+// so a row of cards always lines up whatever is in them.
+export function StatCard({
+  icon: Icon,
+  label,
+  value,
+  tone = "info",
+  sub,
+  subTone,
+  info,
+  href,
+  testId,
+  valueTestId,
+  className,
+}: {
+  icon?: LucideIcon;
+  label: string;
+  value: React.ReactNode;
+  // Colours the icon and the number. "info" keeps the number in plain ink.
+  tone?: StatTone;
+  sub?: React.ReactNode;
+  subTone?: StatTone;
+  // How the number is worked out, behind an "i" beside the label.
+  info?: { text: string; label: string };
+  href?: string;
+  testId?: string;
+  valueTestId?: string;
+  className?: string;
+}) {
+  const body = (
+    <CardContent className="flex h-full items-center gap-3">
+      {Icon && (
+        <span className={cn("grid size-10 shrink-0 place-items-center rounded-lg", ICON_TONE[tone])} aria-hidden>
+          <Icon className="size-5" />
+        </span>
+      )}
+      <div className="min-w-0 flex-1 text-start">
+        <p className="flex items-center gap-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground">
+          <span className="truncate" title={label}>
+            {label}
+          </span>
+          {info && <InfoTip text={info.text} label={info.label} />}
+        </p>
+        <p className={cn("truncate text-2xl leading-tight font-semibold tabular-nums", VALUE_TONE[tone])} data-testid={valueTestId}>
+          {typeof value === "string" ? <Figure value={value} /> : value}
+        </p>
+        {sub && (
+          <p className={cn("truncate text-xs", subTone ? VALUE_TONE[subTone] || "text-muted-foreground" : "text-muted-foreground")}>{sub}</p>
+        )}
+      </div>
+    </CardContent>
+  );
+  return (
+    <Card
+      size="sm"
+      className={cn("h-24 justify-center break-inside-avoid", href && "transition-colors hover:bg-muted/50", className)}
+      data-testid={testId}
+    >
+      {href ? (
+        <Link prefetch={false} href={href} className="h-full">
+          {body}
+        </Link>
+      ) : (
+        body
+      )}
+    </Card>
+  );
+}

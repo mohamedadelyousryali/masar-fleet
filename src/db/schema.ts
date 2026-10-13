@@ -584,7 +584,25 @@ export const documentFiles = pgTable("document_files", {
   data: bytea("data").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   createdByUserId: text("created_by_user_id").references(() => users.id),
-}, (t) => [index("document_files_doc_idx").on(t.documentId)]).enableRLS();
+  // SHA-256 of the bytes: one scan can't be filed against two documents.
+  sha256: text("sha256"),
+}, (t) => [index("document_files_doc_idx").on(t.documentId), uniqueIndex("document_files_sha256_idx").on(t.sha256)]).enableRLS();
+
+// Every renewal (or a missing document filed for the first time): what
+// changed, what it cost and which scan proves it. Saved with the file in one
+// transaction, so a renewal never exists without its PDF.
+export const documentRenewals = pgTable("document_renewals", {
+  id: text("id").primaryKey(),
+  documentId: text("document_id").notNull().references(() => documents.id, { onDelete: "cascade" }),
+  previousNumber: text("previous_number"), // null = first filing
+  newNumber: text("new_number").notNull(),
+  previousExpiresAt: date("previous_expires_at", { mode: "date" }),
+  newExpiresAt: date("new_expires_at", { mode: "date" }).notNull(),
+  costSar: real("cost_sar").notNull(),
+  fileId: text("file_id").notNull().references(() => documentFiles.id),
+  byUserId: text("by_user_id").references(() => users.id),
+  at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("document_renewals_doc_idx").on(t.documentId)]).enableRLS();
 
 // =====================================================================
 // P4: trips, dispatch, messages
