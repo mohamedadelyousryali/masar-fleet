@@ -55,7 +55,7 @@ const en = {
     status: "Status",
   },
   page: {
-    tiles: { blockedVehicles: "Blocked vehicles", blockedDrivers: "Blocked drivers", due: "Documents to renew" },
+    tiles: { blockedVehicles: "Non-compliant vehicles", blockedDrivers: "Non-compliant drivers" },
     tabs: { vehicles: "Vehicles", drivers: "Drivers" },
     sections: {
       vehicles: { blocked: "Blocked", action: "Needs action", valid: "Compliant" },
@@ -189,7 +189,7 @@ const ar: ComplianceDictionary = {
     status: "الحالة",
   },
   page: {
-    tiles: { blockedVehicles: "مركبات موقوفة", blockedDrivers: "سائقون موقوفون", due: "وثائق تحتاج تجديدًا" },
+    tiles: { blockedVehicles: "مركبات غير ملتزمة", blockedDrivers: "سائقون غير ملتزمين" },
     tabs: { vehicles: "المركبات", drivers: "السائقون" },
     sections: {
       vehicles: { blocked: "موقوفة", action: "تحتاج إجراء", valid: "سليمة" },
