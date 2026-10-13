@@ -21,7 +21,7 @@ A link to a module the user can't open is not shown (e.g. a dispatcher sees no f
 2. **Map**: positions refresh every 4 s (paused while the tab is hidden).
 3. **Side panel** (click a truck):
    - Plate, make and model.
-   - Movement badge and what it's doing ("On the way to …"). **New**: the availability badge next to it (Active / In maintenance / Blocked / Out of service). Movement and availability are never merged (D6).
+   - Movement badge and what it's doing ("On the way to …"). One status badge only: movement. Availability (In maintenance / Blocked / Out of service) shows as its own labeled row, and only when it is not Active, so two statuses never sit side by side (changes D6).
    - Offline warning when the tracker is silent.
    - Driver, speed, fuel, last update.
    - **New** · **Open incident**: "INC-1042 · {type}" when the truck has an active incident, linking to it.

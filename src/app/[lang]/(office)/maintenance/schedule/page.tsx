@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Plus, Sun } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
+import { chipClass } from "@/components/ui/filter-chip";
 import { InfoTip } from "@/components/ui/info-tip";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
@@ -131,12 +132,7 @@ export default async function ServiceSchedulePage({
           href={chipHref(x.key)}
           scroll={false}
           aria-current={x.key === service ? "true" : undefined}
-          className={cn(
-            "inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-xs transition-colors",
-            x.key === service
-              ? "border-primary/40 bg-primary/10 font-medium text-primary"
-              : "text-muted-foreground hover:bg-muted hover:text-foreground",
-          )}
+          className={chipClass(x.key === service)}
         >
           {tp.services[x.key]}
           {x.heat && <Sun className="size-3" aria-label={tp.heat} />}
