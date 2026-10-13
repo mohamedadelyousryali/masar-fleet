@@ -69,8 +69,9 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
           <RenewSheetButton
             target={{ docId: doc.id }}
             title={docName}
-            owner={ownerLabel}
+            owner={doc.vehicle ? { plate: { letters: doc.vehicle.plateLetters, number: doc.vehicle.plateNumber } } : { name: who }}
             current={{ number: doc.number, expires: formatDate(doc.expiresAt, locale) }}
+            status={{ tone: expiryTone[doc.status], label: t.expiry[doc.status] }}
             defaultExpiry={defaultExpiry}
             labels={cd.renew}
             locale={locale}

@@ -1,12 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { FileText } from "lucide-react";
+import { FileText, Paperclip, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Field, inputClass } from "@/components/settings/field";
+import { PlateNumber } from "@/components/fleet/plate-number";
+import { StatusBadge, type Tone } from "@/components/fleet/status-badge";
+import { fileSize } from "@/lib/wo-upload";
+import { cn } from "@/lib/utils";
 import type { DocumentType } from "@/db/schema";
 import type { ComplianceDictionary } from "@/i18n/compliance-dictionary";
 import { fill } from "@/i18n/fill";
@@ -16,6 +20,9 @@ import { fill } from "@/i18n/fill";
 export type RecordTarget = { docId: string } | { type: DocumentType; vehicleId: string } | { type: DocumentType; driverId: string };
 type Labels = ComplianceDictionary["renew"];
 type ErrorCode = keyof Labels["errors"];
+// Whose document: a vehicle shows its plate, a driver their name.
+export type RecordOwner = { plate: { letters: string; number: string } } | { name: string };
+type Status = { tone: Tone; label: string };
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
@@ -24,6 +31,7 @@ export function RenewSheetButton({
   title,
   owner,
   current,
+  status,
   defaultExpiry,
   labels,
   locale,
@@ -33,8 +41,9 @@ export function RenewSheetButton({
 }: {
   target: RecordTarget;
   title: string; // the document's name, e.g. "Insurance"
-  owner: string; // plate or driver name
+  owner: RecordOwner;
   current: { number: string; expires: string } | null; // null = missing, so this adds it
+  status?: Status;
   defaultExpiry: string; // YYYY-MM-DD
   labels: Labels;
   locale: "ar" | "en";
@@ -60,6 +69,7 @@ export function RenewSheetButton({
               title={title}
               owner={owner}
               current={current}
+              status={status}
               defaultExpiry={defaultExpiry}
               labels={labels}
               locale={locale}
@@ -77,6 +87,7 @@ function RenewForm({
   title,
   owner,
   current,
+  status,
   defaultExpiry,
   labels: t,
   locale,
@@ -84,8 +95,9 @@ function RenewForm({
 }: {
   target: RecordTarget;
   title: string;
-  owner: string;
+  owner: RecordOwner;
   current: { number: string; expires: string } | null;
+  status?: Status;
   defaultExpiry: string;
   labels: Labels;
   locale: "ar" | "en";
@@ -94,8 +106,9 @@ function RenewForm({
   const adding = !current;
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [v, setV] = useState({ number: "", expiresAt: defaultExpiry, cost: "" });
+  const [v, setV] = useState({ number: current?.number ?? "", expiresAt: defaultExpiry, cost: "" });
   const [file, setFile] = useState<File | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<ErrorCode | null>(null);
   const err = (...codes: ErrorCode[]) => (error && codes.includes(error) ? t.errors[error] : null);
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -150,19 +163,27 @@ function RenewForm({
         <SheetTitle className="text-base">
           {adding ? t.addTitle : t.title}: {title}
         </SheetTitle>
-        <SheetDescription>
-          {owner}
-          {current && (
-            <>
-              <br />
-              {fill(t.current, { number: current.number, date: current.expires })}
-            </>
-          )}
-        </SheetDescription>
       </SheetHeader>
 
       <div className="flex-1 space-y-5 overflow-y-auto p-4">
-        <Field label={adding ? t.addNumber : t.number} error={err("number_required", "duplicate_number")}>
+        {/* Whose document and where it stands now. The number isn't repeated
+            here: it sits in the field below, ready to keep or change. */}
+        <div className="flex items-center gap-3 rounded-xl border bg-muted/40 p-3" data-testid="renew-summary">
+          {"plate" in owner ? (
+            <PlateNumber letters={owner.plate.letters} number={owner.plate.number} className="shrink-0 text-sm" />
+          ) : (
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-subtle text-sm font-semibold text-brand-text">
+              {owner.name.trim().charAt(0)}
+            </span>
+          )}
+          <div className="min-w-0 flex-1 space-y-1">
+            {"name" in owner && <p className="truncate text-sm font-medium">{owner.name}</p>}
+            <p className="text-sm text-muted-foreground">{current ? fill(t.expires, { date: current.expires }) : t.notOnFile}</p>
+            {status && <StatusBadge tone={status.tone}>{status.label}</StatusBadge>}
+          </div>
+        </div>
+
+        <Field label={t.number} hint={adding ? undefined : t.numberHint} error={err("number_required", "duplicate_number")}>
           <input
             dir="ltr"
             value={v.number}
@@ -192,25 +213,61 @@ function RenewForm({
         </Field>
         <Field label={t.file} hint={t.fileHint} error={err("file_required", "not_pdf", "too_big", "duplicate_file")}>
           <input
+            ref={fileRef}
             type="file"
             accept="application/pdf,.pdf"
+            className="hidden"
             onChange={(e) => {
               setError(null);
               setFile(e.target.files?.[0] ?? null);
+              e.target.value = "";
             }}
-            aria-invalid={!!err("file_required", "not_pdf", "too_big", "duplicate_file")}
-            className={`${inputClass} py-1.5 file:me-3 file:border-0 file:bg-transparent file:text-sm file:font-medium`}
             data-testid="renew-file"
           />
+          {file ? (
+            <div
+              className={cn(
+                "flex items-center gap-2.5 rounded-lg border bg-muted/50 px-3 py-2",
+                err("file_required", "not_pdf", "too_big", "duplicate_file") && "border-danger/50",
+              )}
+              data-testid="renew-file-chip"
+            >
+              <FileText className="size-5 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 flex-1 text-xs leading-tight">
+                <span className="block truncate font-medium" dir="auto" title={file.name}>
+                  {file.name.replace(/\.pdf$/i, "")}
+                </span>
+                <span className="block text-muted-foreground" dir="ltr">
+                  PDF · {fileSize(file.size)}
+                </span>
+              </span>
+              <button
+                type="button"
+                aria-label={`${t.remove} ${file.name}`}
+                onClick={() => {
+                  setError(null);
+                  setFile(null);
+                }}
+                className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                data-testid="renew-file-remove"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => fileRef.current?.click()}
+              aria-invalid={!!err("file_required", "not_pdf", "too_big", "duplicate_file")}
+              className="w-full border-dashed text-muted-foreground"
+              data-testid="renew-attach"
+            >
+              <Paperclip className="size-4" />
+              {t.attach}
+            </Button>
+          )}
         </Field>
-        {file && (
-          <p className="flex items-center gap-2 text-xs text-muted-foreground">
-            <FileText className="size-4 shrink-0" />
-            <span dir="ltr" className="truncate">
-              {file.name}
-            </span>
-          </p>
-        )}
         {(error === "exists" || error === "failed") && (
           <p role="alert" className="text-sm text-danger">
             {t.errors[error]}
