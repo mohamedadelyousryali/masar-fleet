@@ -12,7 +12,7 @@ import { DataTable } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatCard, type StatTone } from "@/components/ui/stat-card";
-import { RenewSheetButton, type RecordTarget } from "@/components/compliance/renew-sheet";
+import { RenewSheetButton, type RecordOwner, type RecordTarget } from "@/components/compliance/renew-sheet";
 import type { ComplianceDictionary } from "@/i18n/compliance-dictionary";
 import { complianceSnapshot } from "@/db/queries/compliance";
 import { DownloadMenu } from "@/components/reports/download-menu";
@@ -517,8 +517,9 @@ export default async function CompliancePage({
                               canEdit
                                 ? {
                                     target: { docId: d.id },
-                                    owner: v ? `${v.plateLetters} ${v.plateNumber}` : name(dr!),
+                                    owner: v ? { plate: { letters: v.plateLetters, number: v.plateNumber } } : { name: name(dr!) },
                                     current: { number: d.number, expires: formatDate(d.expiresAt, locale) },
+                                    status: { tone: d.days < 0 ? "danger" : "warn", label: daysText(d.days) },
                                     defaultExpiry: nextExpiry(d.type, d.expiresAt),
                                   }
                                 : undefined
@@ -539,7 +540,7 @@ export default async function CompliancePage({
                               canEdit
                                 ? {
                                     target: v ? { type, vehicleId: v.id } : { type, driverId: dr!.id },
-                                    owner: v ? `${v.plateLetters} ${v.plateNumber}` : name(dr!),
+                                    owner: v ? { plate: { letters: v.plateLetters, number: v.plateNumber } } : { name: name(dr!) },
                                     current: null,
                                     defaultExpiry: nextExpiry(type),
                                   }
@@ -620,8 +621,9 @@ function Issue({
   href?: string;
   renew?: {
     target: RecordTarget;
-    owner: string;
+    owner: RecordOwner;
     current: { number: string; expires: string } | null;
+    status?: { tone: "danger" | "warn" | "ok"; label: string };
     defaultExpiry: string;
   };
   labels: RenewLabels;
