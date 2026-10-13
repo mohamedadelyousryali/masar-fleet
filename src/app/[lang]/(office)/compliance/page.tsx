@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { chipClass } from "@/components/ui/filter-chip";
 import { complianceEntities, type ComplianceEntity, type ComplianceKind } from "@/components/compliance/entities";
 import {
   CalendarClock,
   CheckCircle2,
+  ChevronRight,
   Hourglass,
   ShieldCheck,
   Truck,
@@ -142,22 +142,19 @@ export default async function CompliancePage({
   const rows = complianceEntities(full, tab, user.role)
     .filter((e) => !branch || e.branchId === branch)
     .filter((e) => matches(q, ...search(e)));
-  // Two chips; the default is the first one with anyone in it.
-  const count = (k: Standing) => rows.filter((e) => (k === "ok") === e.ok).length;
-  const state: Standing =
-    STANDINGS.find((k) => k === param(sp, "state")) ??
-    STANDINGS.find((k) => count(k) > 0) ??
-    "open";
+  // Only who needs work, unless asked; the compliant follow, already sorted last.
+  const showOk = param(sp, "all") === "1";
+  const okCount = rows.filter((e) => e.ok).length;
   const size = pageSize(param(sp, "size"));
   const p = paginate(
-    rows.filter((e) => (state === "ok") === e.ok),
+    showOk ? rows : rows.filter((e) => !e.ok),
     param(sp, "page"),
     size,
   );
 
   const href = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams();
-    for (const key of ["tab", "branch", "q", "state", "size"])
+    for (const key of ["tab", "branch", "q", "all", "size"])
       if (param(sp, key)) next.set(key, param(sp, key));
     for (const [k, v] of Object.entries(changes)) {
       if (v) next.set(k, v);
@@ -200,28 +197,35 @@ export default async function CompliancePage({
     ),
   ];
 
-  const chips = (
-    <div
-      className="flex flex-wrap items-center gap-1.5"
-      data-testid="state-chips"
-    >
-      {STANDINGS.map((k) => (
-        <Link
-          prefetch={false}
-          key={k}
-          href={href({ state: k, page: null })}
-          scroll={false}
-          aria-current={k === state ? "true" : undefined}
-          data-testid={`chip-${k}`}
-          className={chipClass(k === state)}
+  const toggle = (
+    <div className="flex flex-wrap items-center gap-3">
+      <Link
+        prefetch={false}
+        href={href({ all: showOk ? null : "1", page: null })}
+        scroll={false}
+        role="switch"
+        aria-checked={showOk}
+        data-testid="show-ok"
+        className="group inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground"
+      >
+        <span
+          className={cn(
+            "relative h-4 w-7 shrink-0 rounded-full transition-colors",
+            showOk ? "bg-primary" : "bg-input",
+          )}
         >
-          <span className={cn("me-0.5 size-2 rounded-full", k === "open" ? "bg-danger" : "bg-success")} />
-          {cd.table[k]}
-          <span className="tabular-nums">{n(count(k))}</span>
-        </Link>
-      ))}
-      {rows.length > 0 && count("open") === 0 && (
-        <span className="ms-1 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span
+            className={cn(
+              "absolute top-0.5 size-3 rounded-full bg-background shadow-sm transition-[inset-inline-start]",
+              showOk ? "start-3.5" : "start-0.5",
+            )}
+          />
+        </span>
+        {cd.table.showOk}
+        <span className="tabular-nums">({n(okCount)})</span>
+      </Link>
+      {rows.length > 0 && okCount === rows.length && (
+        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
           <CheckCircle2 className="size-3.5 text-success" />
           {cd.table.allOk}
         </span>
@@ -326,11 +330,11 @@ export default async function CompliancePage({
             pending={[
               readiness.vehicles > 0 && {
                 text: fill(cp.readiness.vehicles, { count: n(readiness.vehicles) }),
-                href: href({ tab: null, state: "open", page: null }),
+                href: href({ tab: null, all: null, page: null }),
               },
               readiness.drivers > 0 && showDrivers && {
                 text: fill(cp.readiness.drivers, { count: n(readiness.drivers) }),
-                href: href({ tab: "drivers", state: "open", page: null }),
+                href: href({ tab: "drivers", all: null, page: null }),
               },
             ].filter((x): x is { text: string; href: string } => !!x)}
             done={cp.readiness.done}
@@ -344,7 +348,7 @@ export default async function CompliancePage({
         filters={[
           { key: "branch", label: cp.filters.branch, options: branchOpts },
         ]}
-        tools={chips}
+        tools={toggle}
         summary={fill(t.list.showing, {
           from: n(p.from),
           to: n(p.to),
@@ -365,50 +369,59 @@ export default async function CompliancePage({
             <col className="w-[36%]" />
             <col className="w-[18%]" />
             <col />
-            <col className="w-24" />
+            <col className="w-12" />
           </colgroup>
           <thead className="bg-muted text-muted-foreground">
             <tr className={th}>
               <th>{tab === "vehicles" ? cp.vehicle : cp.driver}</th>
               <th>{cp.filters.branch}</th>
               <th>{cd.table.docs}</th>
-              <th>
-                <span className="sr-only">{cd.table.view}</span>
-              </th>
+              <th />
             </tr>
           </thead>
           <tbody className="divide-y divide-border-subtle">
             {p.rows.map((e) => {
               const v = e.vehicle;
               const dr = e.driver;
-              const open = `/${locale}/compliance/${tab}/${e.id}`;
               return (
+                // The whole row opens the vehicle's / driver's documents: the
+                // link sits in the first cell and stretches over the row.
                 <tr
                   key={e.id}
-                  className="align-middle [&>td]:px-4 [&>td]:py-3"
+                  className={cn(
+                    "relative align-middle transition-colors hover:bg-muted/60 focus-within:bg-muted/60 [&>td]:px-4 [&>td]:py-3",
+                    e.ok && "text-muted-foreground",
+                  )}
                   data-testid="entity-row"
                 >
                   <td>
-                    {v ? (
-                      <Owner locale={locale} vehicle={v} />
-                    ) : (
-                      dr && (
-                        <Link
-                          href={`/${locale}/drivers/${dr.id}`}
-                          prefetch={false}
-                          className="font-medium whitespace-nowrap hover:underline"
-                        >
-                          {name(dr)}
-                        </Link>
-                      )
-                    )}
+                    <Link
+                      href={`/${locale}/compliance/${tab}/${e.id}`}
+                      prefetch={false}
+                      className="flex min-w-0 items-center gap-2 outline-none after:absolute after:inset-0 after:content-['']"
+                      data-testid="entity-open"
+                    >
+                      {v ? (
+                        <>
+                          <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
+                          <span className="min-w-0 truncate text-xs text-muted-foreground" title={`${v.make} ${v.model}`}>
+                            {v.make} {v.model}
+                          </span>
+                        </>
+                      ) : (
+                        dr && <span className="font-medium whitespace-nowrap">{name(dr)}</span>
+                      )}
+                    </Link>
                   </td>
                   <td className="whitespace-nowrap">
                     {branchLabel(e.branchId)}
                   </td>
                   <td className="whitespace-nowrap" data-testid="entity-docs">
                     {e.ok ? (
-                      <span className="text-xs text-muted-foreground">{cd.table.ok} ✓</span>
+                      <span className="inline-flex items-center gap-1.5 text-xs">
+                        <CheckCircle2 className="size-3.5 text-success" />
+                        {cd.table.ok}
+                      </span>
                     ) : (
                       <span className="font-medium text-danger tabular-nums">
                         {fill(cd.table.bad, { bad: n(e.bad), total: n(e.total) })}
@@ -416,14 +429,7 @@ export default async function CompliancePage({
                     )}
                   </td>
                   <td className="text-end">
-                    <Link
-                      href={open}
-                      prefetch={false}
-                      className="text-sm font-medium text-primary hover:underline"
-                      data-testid="entity-open"
-                    >
-                      {cd.table.view}
-                    </Link>
+                    <ChevronRight className="inline size-4 text-muted-foreground rtl:rotate-180" aria-hidden />
                   </td>
                 </tr>
               );
@@ -433,43 +439,6 @@ export default async function CompliancePage({
       </DataTable>
       </div>
     </div>
-  );
-}
-
-const STANDINGS = ["open", "ok"] as const;
-type Standing = (typeof STANDINGS)[number];
-
-// Plate and model on one line, like the report tables.
-function Owner({
-  locale,
-  vehicle,
-}: {
-  locale: string;
-  vehicle: {
-    id: string;
-    plateLetters: string;
-    plateNumber: string;
-    make: string;
-    model: string;
-  };
-}) {
-  return (
-    <Link
-      href={`/${locale}/vehicles/${vehicle.id}`}
-      prefetch={false}
-      className="group flex min-w-0 items-center gap-2"
-    >
-      <PlateNumber
-        letters={vehicle.plateLetters}
-        number={vehicle.plateNumber}
-      />
-      <span
-        className="min-w-0 truncate text-xs text-muted-foreground group-hover:underline"
-        title={`${vehicle.make} ${vehicle.model}`}
-      >
-        {vehicle.make} {vehicle.model}
-      </span>
-    </Link>
   );
 }
 
