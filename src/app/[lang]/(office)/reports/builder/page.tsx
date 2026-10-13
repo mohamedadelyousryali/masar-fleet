@@ -83,7 +83,7 @@ export default async function ReportBuilderPage({ searchParams }: PageProps<"/[l
             sheets={sheets}
             fileBase={`masar-report_${fileTag(period, branch)}`}
             rtl={locale === "ar"}
-            labels={{ download: rb.download, excel: rb.excel, excelHint: rb.excelHint, csv: rb.csv, pdf: rb.pdf, pdfHint: rb.pdfHint }}
+            labels={{ download: rb.download, excel: rb.excel, excelHint: rb.excelHint, pdf: rb.pdf, pdfHint: rb.pdfHint }}
           />
         </div>
       </PageHeader>

@@ -86,7 +86,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/[lang]/r
             sheets={sheets}
             fileBase={`masar-${tab}_${fileTag(period, branch)}`}
             rtl={locale === "ar"}
-            labels={{ download: rb.download, excel: rb.excel, excelHint: rb.excelHint, csv: rb.csv, pdf: rb.pdf, pdfHint: rb.pdfHint }}
+            labels={{ download: rb.download, excel: rb.excel, excelHint: rb.excelHint, pdf: rb.pdf, pdfHint: rb.pdfHint }}
           />
         )}
         <Link prefetch={false} href={builderHref()} className={buttonVariants({ size: "sm" })} data-testid="new-report">

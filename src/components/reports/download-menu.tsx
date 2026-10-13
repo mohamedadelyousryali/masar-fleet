@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Download, FileSpreadsheet, FileText, Printer } from "lucide-react";
+import { ChevronDown, Download, FileSpreadsheet, Printer } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -9,12 +9,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { buildCsv, buildXlsx, saveBlob, type Sheet } from "@/lib/xlsx";
-import { fill } from "@/i18n/fill";
+import { buildXlsx, saveBlob, type Sheet } from "@/lib/xlsx";
 import { cn } from "@/lib/utils";
 
 // One menu for every way out of a report (docs/ux/reports.md, "Downloads"):
-// Excel with every table on the page, a CSV per table, or the page as PDF
+// Excel with every table on the page, or the page as PDF
 // through the browser's print dialog. Files are built from what's on screen,
 // so they always match the period, branch and settings.
 export function DownloadMenu({
@@ -26,14 +25,8 @@ export function DownloadMenu({
   sheets: Sheet[];
   fileBase: string; // "masar-fuel_2026-07-01_2026-09-29"
   rtl: boolean;
-  labels: { download: string; excel: string; excelHint: string; csv: string; pdf: string; pdfHint: string };
+  labels: { download: string; excel: string; excelHint: string; pdf: string; pdfHint: string };
 }) {
-  const slug = (s: string) =>
-    s
-      .toLowerCase()
-      .replace(/[^\p{L}\p{N}]+/gu, "-")
-      .replace(/^-|-$/g, "")
-      .slice(0, 40);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className={cn(buttonVariants({ size: "sm", variant: "outline" }), "print:hidden")} data-testid="report-download">
@@ -51,12 +44,6 @@ export function DownloadMenu({
             </span>
           </DropdownMenuItem>
         )}
-        {sheets.map((s, i) => (
-          <DropdownMenuItem key={i} onClick={() => saveBlob(buildCsv(s.rows), `${fileBase}_${slug(s.name) || i + 1}.csv`)}>
-            <FileText className="size-4" />
-            {fill(labels.csv, { name: s.name })}
-          </DropdownMenuItem>
-        ))}
         {sheets.length > 0 && <DropdownMenuSeparator />}
         <DropdownMenuItem onClick={() => setTimeout(() => window.print(), 50)} className="items-start py-1.5">
           <Printer className="mt-0.5 size-4" />
