@@ -5,19 +5,22 @@ import { PlateNumber } from "@/components/fleet/plate-number";
 import { NoAccess } from "@/components/fleet/no-access";
 import { EntityDocs, type Slot } from "@/components/compliance/entity-docs";
 import { complianceEntities, type ComplianceKind } from "@/components/compliance/entities";
-import { complianceSnapshot } from "@/db/queries/compliance";
+import { complianceSnapshot, documentHistory } from "@/db/queries/compliance";
 import { branchOptions } from "@/db/queries/branches";
 import { DEFAULT_VALIDITY_YEARS } from "@/domain/compliance/block-rules";
+import { HOLDS_UP, RENEW_AT } from "@/domain/compliance/guide";
 import { docOk } from "@/domain/compliance/standing";
 import { getComplianceDictionary } from "@/i18n/compliance-dictionary";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { pageAccess } from "@/lib/auth/guard";
-import { formatDate, formatNumber, requestNow } from "@/lib/format";
+import { formatDate, formatHijri, formatNumber, requestNow } from "@/lib/format";
+import { formatSar } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 // One vehicle or driver from the Compliance table: who it is, compliant or
-// not, and a tab per required document to upload or renew it.
-export async function ComplianceEntityPage({ kind, id }: { kind: ComplianceKind; id: string }) {
+// not, and a tab per required document: its current file and dates, the
+// form when it needs renewing, and every past renewal with its PDF.
+export async function ComplianceEntityPage({ kind, id, doc: initial }: { kind: ComplianceKind; id: string; doc?: string }) {
   const gate = await pageAccess("compliance", await getLocale());
   if (!gate) return <NoAccess />;
   const now = requestNow();
@@ -37,12 +40,34 @@ export async function ComplianceEntityPage({ kind, id }: { kind: ComplianceKind;
     const base = new Date(Math.max(from?.getTime() ?? 0, now));
     return new Date(Date.UTC(base.getUTCFullYear() + DEFAULT_VALIDITY_YEARS[type], base.getUTCMonth(), base.getUTCDate())).toISOString().slice(0, 10);
   };
-  const slots: Slot[] = e.slots.map(({ type, doc }) => ({
+  const day = (iso: string) => formatDate(new Date(`${iso}T00:00:00Z`), locale);
+  const histories = await Promise.all(e.slots.map(({ doc }) => (doc ? documentHistory(doc) : Promise.resolve([]))));
+  const slots: Slot[] = e.slots.map(({ type, doc }, i) => ({
     type,
     label: t.documentType[type],
     ok: docOk(doc),
-    doc: doc ? { id: doc.id, number: doc.number, expires: formatDate(doc.expiresAt, locale), days: doc.days } : null,
+    doc: doc
+      ? {
+          id: doc.id,
+          number: doc.number,
+          expires: formatDate(doc.expiresAt, locale),
+          hijri: formatHijri(doc.expiresAt, locale),
+          days: doc.days,
+          fileId: histories[i][0]?.fileId ?? null,
+        }
+      : null,
     defaultExpiry: defaultExpiry(type, doc?.expiresAt),
+    renewAt: { site: cd.sites[RENEW_AT[type].site as keyof typeof cd.sites], url: RENEW_AT[type].url },
+    holdsUp: HOLDS_UP[type]?.length ? fill(cd.holdsUpLong, { docs: HOLDS_UP[type]!.map((d) => t.documentType[d]).join(locale === "ar" ? "، " : ", ") }) : null,
+    history: histories[i].map((h) => ({
+      at: formatDate(h.at, locale),
+      kind: h.kind,
+      by: h.actor ? name(h.actor) : cd.history.system,
+      to: h.to ? day(h.to) : null,
+      number: h.number ?? null,
+      cost: h.costSar != null ? formatSar(h.costSar, locale) : null,
+      fileId: h.fileId ?? null,
+    })),
   }));
 
   // Next: the next one in the table's order that still isn't compliant.
@@ -89,7 +114,8 @@ export async function ComplianceEntityPage({ kind, id }: { kind: ComplianceKind;
         owner={v ? { vehicleId: v.id } : { driverId: dr!.id }}
         slots={slots}
         canEdit={gate.canAct}
-        labels={{ entity: te, renew: cd.renew }}
+        labels={{ entity: te, renew: cd.renew, history: cd.history, renewAt: cd.renewAt }}
+        initial={initial}
         locale={locale}
         next={next}
       />
