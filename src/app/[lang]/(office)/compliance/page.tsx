@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   CalendarClock,
   CheckCircle2,
@@ -7,7 +8,6 @@ import {
   Truck,
   UserX,
 } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
@@ -292,7 +292,8 @@ export default async function CompliancePage({
     "[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap";
 
   return (
-    <>
+    // The page never scrolls: the table takes the height left and scrolls inside.
+    <div className="flex h-full min-h-0 flex-col">
       <PageHeader title={tc.title}>
         {csvRows.length > 1 && (
           <DownloadMenu
@@ -312,7 +313,7 @@ export default async function CompliancePage({
 
       <div
         className={cn(
-          "grid gap-3 sm:grid-cols-2",
+          "grid shrink-0 gap-3 sm:grid-cols-2",
           showDrivers ? "lg:grid-cols-4" : "lg:grid-cols-3",
         )}
         data-testid="compliance-overview"
@@ -349,61 +350,7 @@ export default async function CompliancePage({
         />
       </div>
 
-      {readiness && (
-        <Card size="sm" className="mt-3" data-testid="tga-readiness">
-          <CardContent className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <span
-              className={cn(
-                "grid size-10 shrink-0 place-items-center rounded-lg",
-                readiness.vehicles + readiness.drivers > 0
-                  ? "bg-warning/15 text-warning-text"
-                  : "bg-success/12 text-success",
-              )}
-              aria-hidden
-            >
-              <Hourglass className="size-5" />
-            </span>
-            <div className="min-w-48 flex-1">
-              <p className="text-sm font-medium">
-                {cp.readiness.title}
-                <span className="ms-2 text-xs font-normal text-muted-foreground">
-                  {fill(cp.readiness.daysLeft, { days: n(daysToDeadline) })}
-                </span>
-              </p>
-              <p className="text-xs text-muted-foreground">{cp.readiness.body}</p>
-            </div>
-            {readiness.vehicles + readiness.drivers === 0 ? (
-              <span className="inline-flex items-center gap-1.5 text-sm text-success">
-                <CheckCircle2 className="size-4" />
-                {cp.readiness.done}
-              </span>
-            ) : (
-              <div className="flex flex-wrap gap-1.5 text-xs">
-                {readiness.vehicles > 0 && (
-                  <Link
-                    prefetch={false}
-                    href={href({ tab: null, state: "action", page: null })}
-                    className="rounded-lg border border-warning/40 px-2.5 py-1 hover:bg-muted"
-                  >
-                    {fill(cp.readiness.vehicles, { count: n(readiness.vehicles) })}
-                  </Link>
-                )}
-                {readiness.drivers > 0 && showDrivers && (
-                  <Link
-                    prefetch={false}
-                    href={href({ tab: "drivers", state: "action", page: null })}
-                    className="rounded-lg border border-warning/40 px-2.5 py-1 hover:bg-muted"
-                  >
-                    {fill(cp.readiness.drivers, { count: n(readiness.drivers) })}
-                  </Link>
-                )}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      <div className="mt-6 mb-3 flex gap-1 border-b" id="documents">
+      <div className="mt-6 mb-3 flex shrink-0 items-end gap-1 border-b" id="documents">
         {(showDrivers
           ? (["vehicles", "drivers"] as const)
           : (["vehicles"] as const)
@@ -431,8 +378,28 @@ export default async function CompliancePage({
             </Link>
           );
         })}
+        {readiness && (
+          <Deadline
+            title={cp.readiness.title}
+            days={fill(cp.readiness.daysLeft, { days: n(daysToDeadline) })}
+            body={cp.readiness.body}
+            pending={[
+              readiness.vehicles > 0 && {
+                text: fill(cp.readiness.vehicles, { count: n(readiness.vehicles) }),
+                href: href({ tab: null, state: "action", page: null }),
+              },
+              readiness.drivers > 0 && showDrivers && {
+                text: fill(cp.readiness.drivers, { count: n(readiness.drivers) }),
+                href: href({ tab: "drivers", state: "action", page: null }),
+              },
+            ].filter((x): x is { text: string; href: string } => !!x)}
+            done={cp.readiness.done}
+          />
+        )}
       </div>
 
+      {/* On a phone the tiles stack, so the table keeps a usable height and the page scrolls to it. */}
+      <div className="flex min-h-[70svh] flex-1 flex-col lg:min-h-0">
       <DataTable
         filters={[
           { key: "branch", label: cp.filters.branch, options: branchOpts },
@@ -450,9 +417,15 @@ export default async function CompliancePage({
         labels={{ ...t.list, search: cp.search }}
       >
         <table
-          className="w-full min-w-[640px] text-sm"
+          className="w-full min-w-[720px] table-fixed text-sm"
           data-testid="compliance-table"
         >
+          {/* Fixed widths: the columns stay put when a filter changes the rows. */}
+          <colgroup>
+            <col className="w-[34%]" />
+            <col className="w-[14%]" />
+            <col />
+          </colgroup>
           <thead className="bg-muted text-muted-foreground">
             <tr className={th}>
               <th>{tab === "vehicles" ? cp.vehicle : cp.driver}</th>
@@ -559,7 +532,8 @@ export default async function CompliancePage({
           </tbody>
         </table>
       </DataTable>
-    </>
+      </div>
+    </div>
   );
 }
 
@@ -687,18 +661,64 @@ function Owner({
     <Link
       href={`/${locale}/vehicles/${vehicle.id}`}
       prefetch={false}
-      className="group flex items-center gap-2"
+      className="group flex min-w-0 items-center gap-2"
     >
       <PlateNumber
         letters={vehicle.plateLetters}
         number={vehicle.plateNumber}
       />
       <span
-        className="max-w-32 truncate text-xs text-muted-foreground group-hover:underline"
+        className="min-w-0 truncate text-xs text-muted-foreground group-hover:underline"
         title={`${vehicle.make} ${vehicle.model}`}
       >
         {vehicle.make} {vehicle.model}
       </span>
     </Link>
+  );
+}
+
+// The TGA deadline, small at the end of the tabs: the date and days left, the
+// rule on hover, and only when someone still lacks a card, a link to them.
+function Deadline({
+  title,
+  days,
+  body,
+  pending,
+  done,
+}: {
+  title: string;
+  days: string;
+  body: string;
+  pending: { text: string; href: string }[];
+  done: string;
+}) {
+  const late = pending.length > 0;
+  return (
+    <div className="ms-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1 pb-2 text-xs" data-testid="tga-readiness">
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <span
+              className={cn(
+                "inline-flex cursor-default items-center gap-1.5",
+                late ? "text-warning-text" : "text-muted-foreground",
+              )}
+            />
+          }
+        >
+          <Hourglass className="size-3.5" aria-hidden />
+          {title}
+          <span className="text-muted-foreground">· {days}</span>
+        </TooltipTrigger>
+        <TooltipContent className="max-w-64">
+          {body} {late ? "" : done}
+        </TooltipContent>
+      </Tooltip>
+      {pending.map((x) => (
+        <Link key={x.href} prefetch={false} href={x.href} className="text-warning-text underline underline-offset-2">
+          {x.text}
+        </Link>
+      ))}
+    </div>
   );
 }
