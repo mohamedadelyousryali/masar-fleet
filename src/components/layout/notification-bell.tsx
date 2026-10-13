@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 export type BellItem = {
   id: string;
-  target: { type: "incident" | "work_order"; id: string };
+  target: { type: "incident" | "work_order" | "document"; id: string };
   title: string; // "INC-1009 · Fuel anomaly" or "WO-1042 · UUN 2121"
   kind: string; // "Assigned to you"
   critical: boolean;

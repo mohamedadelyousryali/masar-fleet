@@ -37,19 +37,26 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
   const now = requestNow();
   const kindLabel = (kind: string) => t.notifications.kinds[kind as keyof typeof t.notifications.kinds] ?? kind;
   // Incident rows link to the incident; work-order rows (wo_*) to the order.
-  const bellItems: BellItem[] = notes.map(({ type, notification: n, incident: i, workOrder: w, plate, by }) => ({
+  // Document rows (doc_due_*) to the document.
+  const bellItems: BellItem[] = notes.map((r) => {
+    const { type, notification: n, plate, by } = r;
+    const plateTxt = plate ? plateText(plate.letters, plate.number, locale) : "";
+    return {
     id: n.id,
-    target: type === "incident" ? { type, id: i.id } : { type, id: w.id },
+    target: r.type === "incident" ? { type, id: r.incident.id } : r.type === "work_order" ? { type, id: r.workOrder.id } : { type, id: r.document.id },
     title:
-      type === "incident"
-        ? `INC-${i.number} · ${t.alertType[i.primaryType]}`
-        : `WO-${w.number}${plate ? ` · ${plateText(plate.letters, plate.number, locale)}` : ""}`,
+      r.type === "incident"
+        ? `INC-${r.incident.number} · ${t.alertType[r.incident.primaryType]}`
+        : r.type === "work_order"
+          ? `WO-${r.workOrder.number}${plateTxt ? ` · ${plateTxt}` : ""}`
+          : `${t.documentType[r.document.type]} · ${r.driver ? (locale === "ar" ? r.driver.nameAr : r.driver.nameEn) : plateTxt}`,
     kind: n.kind === "assigned" && by ? fill(t.notifications.assignedBy, { name: locale === "ar" ? by.nameAr : by.nameEn }) : kindLabel(n.kind),
     critical: isCriticalKind(n.kind),
     push: n.push,
     ago: formatAgo(n.createdAt, locale, now),
     read: !!n.readAt,
-  }));
+    };
+  });
 
   // SOS / hard impact: the Ops Manager and the Dispatcher see it together on
   // every page until someone takes it; the Admin once it has escalated.

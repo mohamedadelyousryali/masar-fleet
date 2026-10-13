@@ -1,5 +1,6 @@
 import "server-only";
-import { and, eq, gt, inArray, isNull } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, notInArray } from "drizzle-orm";
+import { FAHAS_TITLE } from "@/domain/compliance/guide";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { approvalFor, canApproveLevel, quoteLevel, checkMove, isOverrun, vehicleStatusFor, type MoveCheck, type MoveCode } from "@/domain/maintenance/work-order";
@@ -605,3 +606,18 @@ export async function reportIssue(input: {
   return id;
 }
 
+
+// The vehicle's inspection work order that's still open, if any.
+export async function openFahasWorkOrder(vehicleId: string) {
+  const [wo] = await db
+    .select({ id: s.workOrders.id })
+    .from(s.workOrders)
+    .where(
+      and(
+        eq(s.workOrders.vehicleId, vehicleId),
+        eq(s.workOrders.titleEn, FAHAS_TITLE.en),
+        notInArray(s.workOrders.status, ["completed", "closed", "cancelled"])
+      )
+    );
+  return wo?.id ?? null;
+}

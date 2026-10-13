@@ -225,11 +225,11 @@
     "startRenewal": "Start renewal",
     "startRenewalHint": "Marks that someone is on it, so nobody is surprised on the day it expires.",
     "startedOn": "Renewal started {when}",
-    "recordRenewal": "Record the new document",
+    "recordRenewal": "Record the renewal",
     "newNumber": "New document number",
     "newExpiry": "New expiry date",
     "upload": "Scan of the new document",
-    "uploadHint": "Simulated: the file isn't stored in the demo.",
+    "uploadHint": "Optional: an image or PDF, up to 4 MB. It is kept with the document.",
     "save": "Save renewal",
     "saved": "Renewed. Valid until {date}.",
     "renewedOn": "Renewed {when}; it was valid until {prev}.",
@@ -1770,7 +1770,9 @@
       "wo_quote_pending": "Quote waiting for approval",
       "wo_quote_decided": "Quote decided",
       "wo_collected": "Vehicle collected",
-      "wo_not_ok": "Collected, but not OK"
+      "wo_not_ok": "Collected, but not OK",
+      "doc_due_30": "Document expires within 30 days",
+      "doc_due_7": "Document expires within 7 days"
     },
     "assignedBy": "Assigned to you by {name}"
   }

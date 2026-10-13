@@ -114,11 +114,34 @@ export async function notifyWorkOrder(
   await sendPush(push, { title: `WO-${wo.number} · ${row.plateNumber} ${row.plateLetters}`, body: kind, url: `/maintenance?wo=${workOrderId}` });
 }
 
+// A document due in 30 or 7 days: the Ops Managers and Admins of its
+// branch hear about it in the bell (Maintenance too, for Fahas). Once per
+// document per step (server/engine.ts documentRules).
+export type DocumentNotificationKind = "doc_due_30" | "doc_due_7";
+
+export async function notifyDocumentDue(
+  doc: { id: string; type: s.DocumentType; branchId: string },
+  kind: DocumentNotificationKind,
+  data: Record<string, unknown> = {},
+  at = new Date()
+) {
+  const people = await db
+    .select({ id: s.users.id, role: s.users.role, branchId: s.users.branchId, active: s.users.active, notifyInApp: s.users.notifyInApp })
+    .from(s.users);
+  const roles: s.Role[] = doc.type === "fahas" ? ["ops_manager", "admin", "maintenance"] : ["ops_manager", "admin"];
+  const to = people.filter((p) => p.active && p.notifyInApp !== false && roles.includes(p.role) && (!p.branchId || p.branchId === doc.branchId));
+  if (!to.length) return;
+  await db.insert(s.notifications).values(
+    to.map((p) => ({ id: `ntf-${crypto.randomUUID().slice(0, 8)}`, userId: p.id, documentId: doc.id, kind, push: false, data, createdAt: at }))
+  );
+}
+
 type Named = { id: string; nameAr: string; nameEn: string };
 type BellBase = { notification: s.Notification; plate: { letters: string; number: string } | null; by: Named | null };
 export type NotificationRow =
   | (BellBase & { type: "incident"; incident: { id: string; number: number; primaryType: s.AlertType; severity: s.Severity }; workOrder: null })
-  | (BellBase & { type: "work_order"; incident: null; workOrder: { id: string; number: number; status: s.WorkOrderStatus } });
+  | (BellBase & { type: "work_order"; incident: null; workOrder: { id: string; number: number; status: s.WorkOrderStatus } })
+  | (BellBase & { type: "document"; incident: null; workOrder: null; document: { id: string; type: s.DocumentType }; driver: Named | null });
 
 // The bell: newest first, with what each one is about. A row is about an
 // incident or a work order (`type`); the plate is the vehicle's either way.
@@ -129,12 +152,19 @@ export async function listNotifications(userId: string, limit = 15) {
         notification: s.notifications,
         incident: { id: s.incidents.id, number: s.incidents.number, primaryType: s.incidents.primaryType, severity: s.incidents.severity },
         workOrder: { id: s.workOrders.id, number: s.workOrders.number, status: s.workOrders.status },
+        document: { id: s.documents.id, type: s.documents.type },
+        driver: { id: s.drivers.id, nameAr: s.drivers.nameAr, nameEn: s.drivers.nameEn },
         plate: { letters: s.vehicles.plateLetters, number: s.vehicles.plateNumber },
       })
       .from(s.notifications)
       .leftJoin(s.incidents, eq(s.incidents.id, s.notifications.incidentId))
       .leftJoin(s.workOrders, eq(s.workOrders.id, s.notifications.workOrderId))
-      .leftJoin(s.vehicles, or(eq(s.vehicles.id, s.incidents.vehicleId), eq(s.vehicles.id, s.workOrders.vehicleId)))
+      .leftJoin(s.documents, eq(s.documents.id, s.notifications.documentId))
+      .leftJoin(s.drivers, eq(s.drivers.id, s.documents.driverId))
+      .leftJoin(
+        s.vehicles,
+        or(eq(s.vehicles.id, s.incidents.vehicleId), eq(s.vehicles.id, s.workOrders.vehicleId), eq(s.vehicles.id, s.documents.vehicleId))
+      )
       .where(eq(s.notifications.userId, userId))
       .orderBy(desc(s.notifications.createdAt))
       .limit(limit),
@@ -146,6 +176,8 @@ export async function listNotifications(userId: string, limit = 15) {
     const plate = r.plate?.number ? { letters: r.plate.letters, number: r.plate.number } : null;
     if (r.incident?.id) return [{ type: "incident" as const, notification: r.notification, incident: r.incident, workOrder: null, plate, by }];
     if (r.workOrder?.id) return [{ type: "work_order" as const, notification: r.notification, incident: null, workOrder: r.workOrder, plate, by }];
+    if (r.document?.id)
+      return [{ type: "document" as const, notification: r.notification, incident: null, workOrder: null, document: r.document, driver: r.driver?.id ? r.driver : null, plate, by }];
     return [];
   });
 }
@@ -183,6 +215,15 @@ export async function markRead(userId: string, incidentIds?: string[]) {
         incidentIds ? inArray(s.notifications.incidentId, incidentIds) : undefined
       )
     );
+}
+
+// Opening a document reads its notifications.
+export async function markDocumentRead(userId: string, documentIds: string[]) {
+  if (!documentIds.length) return;
+  await db
+    .update(s.notifications)
+    .set({ readAt: new Date() })
+    .where(and(eq(s.notifications.userId, userId), isNull(s.notifications.readAt), inArray(s.notifications.documentId, documentIds)));
 }
 
 // Opening a work order reads its notifications.

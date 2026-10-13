@@ -14,7 +14,7 @@ import { releaseStops } from "./shipments";
 import { runEscalation } from "./escalation";
 import { expireSafetyChecks } from "./sos";
 import { getThresholds } from "./settings";
-import { notifyWorkOrder } from "./notifications";
+import { notifyDocumentDue, notifyWorkOrder } from "./notifications";
 
 // The rules engine (Features.md §9). It runs every minute from the
 // background scheduler (src/instrumentation.ts → /api/engine), and also
@@ -48,6 +48,7 @@ export async function runEngine(now = new Date(), force = false) {
   await runEscalation(now);
   await serviceRules();
   await workOrderRules(now);
+  await documentRules(now);
 }
 
 // The booked day passed and the vehicle never reached the workshop: tell
@@ -66,6 +67,41 @@ export async function workOrderRules(now: Date) {
   for (const wo of late) {
     if (done.has(wo.id)) continue;
     await notifyWorkOrder(wo.id, "wo_late", { scheduledAt: wo.scheduledAt?.toISOString() ?? null }, { at: now });
+  }
+}
+
+// A document expires within 30 days, then within 7: tell the office once
+// for each, per expiry date (a renewal moves the date, so the next cycle
+// notifies again). A document first seen at ≤ 7 days gets only the 7-day one.
+export async function documentRules(now: Date) {
+  const today = riyadhDayStart(now);
+  const until = new Date(today.getTime() + 30 * 86_400_000);
+  const due = await db
+    .select({
+      id: s.documents.id,
+      type: s.documents.type,
+      expiresAt: s.documents.expiresAt,
+      vehicleBranch: s.vehicles.branchId,
+      driverBranch: s.drivers.branchId,
+    })
+    .from(s.documents)
+    .leftJoin(s.vehicles, eq(s.vehicles.id, s.documents.vehicleId))
+    .leftJoin(s.drivers, eq(s.drivers.id, s.documents.driverId))
+    .where(and(gte(s.documents.expiresAt, today), lte(s.documents.expiresAt, until)));
+  if (!due.length) return;
+  const told = await db
+    .select({ documentId: s.notifications.documentId, kind: s.notifications.kind, data: s.notifications.data })
+    .from(s.notifications)
+    .where(and(inArray(s.notifications.kind, ["doc_due_30", "doc_due_7"]), inArray(s.notifications.documentId, due.map((d) => d.id))));
+  for (const doc of due) {
+    const branchId = doc.vehicleBranch ?? doc.driverBranch;
+    if (!branchId) continue;
+    const expiresAt = doc.expiresAt.toISOString().slice(0, 10);
+    const sent = told.filter((t) => t.documentId === doc.id && (t.data as { expiresAt?: string } | null)?.expiresAt === expiresAt);
+    const days = Math.round((doc.expiresAt.getTime() - today.getTime()) / 86_400_000);
+    const kind = days <= 7 ? "doc_due_7" : "doc_due_30";
+    if (sent.some((t) => t.kind === kind || t.kind === "doc_due_7")) continue;
+    await notifyDocumentDue({ id: doc.id, type: doc.type, branchId }, kind, { expiresAt, days }, now);
   }
 }
 
