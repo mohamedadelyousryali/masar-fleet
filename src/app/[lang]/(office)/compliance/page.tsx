@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { chipClass } from "@/components/ui/filter-chip";
+import { complianceEntities, type ComplianceEntity, type ComplianceKind } from "@/components/compliance/entities";
 import {
   CalendarClock,
   CheckCircle2,
@@ -12,21 +14,13 @@ import { DataTable } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatCard, type StatTone } from "@/components/ui/stat-card";
-import { RenewSheetButton, type RecordOwner, type RecordTarget } from "@/components/compliance/renew-sheet";
-import type { ComplianceDictionary } from "@/i18n/compliance-dictionary";
 import { complianceSnapshot } from "@/db/queries/compliance";
 import { DownloadMenu } from "@/components/reports/download-menu";
 import { getReportBuilderDictionary } from "@/i18n/report-builder-dictionary";
 import { getComplianceDictionary } from "@/i18n/compliance-dictionary";
 import { SCORE_TARGET } from "@/domain/compliance/dashboard";
-import {
-  HOLDS_UP,
-  REQUIRED_VEHICLE_DOCS,
-  TGA_DEADLINE,
-  missingDocs,
-  requiredDriverDocs,
-} from "@/domain/compliance/guide";
-import { CRITICAL_DRIVER_DOCS, DEFAULT_VALIDITY_YEARS } from "@/domain/compliance/block-rules";
+import { TGA_DEADLINE } from "@/domain/compliance/guide";
+import { CRITICAL_DRIVER_DOCS } from "@/domain/compliance/block-rules";
 import { CRITICAL_VEHICLE_DOCS } from "@/domain/compliance/expiry";
 import {
   matches,
@@ -39,7 +33,7 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { DOCUMENT_SCOPE, canSeeDocument } from "@/lib/auth/permissions";
 import type { BlockReason } from "@/domain/compliance/block-rules";
 import type { DocumentType, Role } from "@/db/schema";
-import { formatDate, formatHijri, formatNumber, requestNow } from "@/lib/format";
+import { formatHijri, formatNumber, requestNow } from "@/lib/format";
 import { pct } from "@/components/compliance/describe";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/fleet/no-access";
@@ -108,16 +102,6 @@ export default async function CompliancePage({
   const n = (x: number) => formatNumber(x, locale);
   const name = (x: { nameAr: string; nameEn: string }) =>
     locale === "ar" ? x.nameAr : x.nameEn;
-  const canEdit = gate.canAct;
-  // Default new expiry: the standard validity from the old expiry, or from
-  // today when it has lapsed or isn't on file yet.
-  const nextExpiry = (type: DocumentType, from?: Date) => {
-    const base = new Date(Math.max(from?.getTime() ?? 0, now));
-    return new Date(Date.UTC(base.getUTCFullYear() + DEFAULT_VALIDITY_YEARS[type], base.getUTCMonth(), base.getUTCDate()))
-      .toISOString()
-      .slice(0, 10);
-  };
-
   // ---- Cards: one number each ----
   const active = snap.vehicles.filter((r) => r.vehicle.status !== "retired");
   const showDrivers = snap.docs.some((d) => d.driverId);
@@ -129,74 +113,44 @@ export default async function CompliancePage({
         ? "warn"
         : "danger";
 
-  // ---- One row per vehicle or driver, grouped by its state ----
-  const tab: Tab =
+  // ---- One row per vehicle or driver: compliant or not ----
+  const tab: ComplianceKind =
     showDrivers && param(sp, "tab") === "drivers" ? "drivers" : "vehicles";
   const branch = param(sp, "branch");
   const q = param(sp, "q");
 
-  const vehicleRows: Entity[] = active.map((r) => {
-    const v = r.vehicle;
-    const docs = snap.docs.filter((d) => d.vehicleId === v.id);
-    // WASL lives in Incidents; here only documents count.
-    const blocked = r.reasons.some((x) => x.kind !== "wasl_not_transmitting");
-    return entity(
-      `v-${v.id}`,
-      v.branchId,
-      docs,
-      blocked,
-      scoped ? [] : missingDocs(REQUIRED_VEHICLE_DOCS, docs),
-      [
-        ...plateSearchText(v.plateLetters, v.plateNumber),
-        `${v.make} ${v.model}`,
-      ],
-      { vehicle: v },
-    );
-  });
-  const driverRows: Entity[] = snap.drivers.map((r) => {
-    const docs = snap.docs.filter((d) => d.driverId === r.driver.id);
-    return entity(
-      `d-${r.driver.id}`,
-      r.driver.branchId,
-      docs,
-      r.reasons.length > 0,
-      scoped ? [] : missingDocs(requiredDriverDocs(r.driver.nationality), docs),
-      [r.driver.nameAr, r.driver.nameEn],
-      { driver: r.driver },
-    );
-  });
-  const blockedVehicles = vehicleRows.filter(
-    (e) => e.state === "blocked",
+  // WASL lives in Incidents; here only documents count.
+  const blockedVehicles = active.filter((r) =>
+    r.reasons.some((x) => x.kind !== "wasl_not_transmitting"),
   ).length;
-  const blockedDrivers = driverRows.filter((e) => e.state === "blocked").length;
+  const blockedDrivers = snap.drivers.filter((r) => r.reasons.length > 0).length;
   // TGA's last grace period: who still lacks the card it requires.
   const daysToDeadline = Math.ceil((TGA_DEADLINE.getTime() - now) / 86_400_000);
+  const lacks = (kind: ComplianceKind, type: DocumentType) =>
+    complianceEntities(full, kind, user.role).filter((e) =>
+      e.slots.some((s) => s.type === type && !s.doc),
+    ).length;
   const readiness =
     !scoped && daysToDeadline > 0
-      ? {
-          vehicles: vehicleRows.filter((e) => e.missing.includes("operating_card")).length,
-          drivers: driverRows.filter((e) => e.missing.includes("driver_card")).length,
-        }
+      ? { vehicles: lacks("vehicles", "operating_card"), drivers: lacks("drivers", "driver_card") }
       : null;
-  const holdsUp = (type: DocumentType) =>
-    HOLDS_UP[type]
-      ? fill(cd.holdsUp, { docs: HOLDS_UP[type]!.map((x) => t.documentType[x]).join(locale === "ar" ? "، " : ", ") })
-      : undefined;
 
-  const rows = (tab === "vehicles" ? vehicleRows : driverRows)
+  const search = (e: ComplianceEntity) =>
+    e.vehicle
+      ? [...plateSearchText(e.vehicle.plateLetters, e.vehicle.plateNumber), `${e.vehicle.make} ${e.vehicle.model}`]
+      : [e.driver?.nameAr, e.driver?.nameEn];
+  const rows = complianceEntities(full, tab, user.role)
     .filter((e) => !branch || e.branchId === branch)
-    .filter((e) => matches(q, ...e.search))
-    .sort((a, b) => a.urgency - b.urgency);
-  // One chip per state, like the preventive schedule; the default is the
-  // most urgent state that has anyone in it.
-  const count = (k: EntityState) => rows.filter((e) => e.state === k).length;
-  const state: EntityState =
-    STATES.find((k) => k === param(sp, "state")) ??
-    STATES.find((k) => count(k) > 0) ??
-    "valid";
+    .filter((e) => matches(q, ...search(e)));
+  // Two chips; the default is the first one with anyone in it.
+  const count = (k: Standing) => rows.filter((e) => (k === "ok") === e.ok).length;
+  const state: Standing =
+    STANDINGS.find((k) => k === param(sp, "state")) ??
+    STANDINGS.find((k) => count(k) > 0) ??
+    "open";
   const size = pageSize(param(sp, "size"));
   const p = paginate(
-    rows.filter((e) => e.state === state),
+    rows.filter((e) => (state === "ok") === e.ok),
     param(sp, "page"),
     size,
   );
@@ -230,28 +184,28 @@ export default async function CompliancePage({
       cd.csv.status,
     ],
     ...rows.flatMap((e) =>
-      e.docs.map((d) => [
-        t.documentType[d.type],
-        d.number,
-        ownerText(d),
-        d.expiresAt.toISOString().slice(0, 10),
-        formatHijri(d.expiresAt, locale),
-        d.days,
-        t.expiry[d.status],
-      ]),
+      e.slots.flatMap(({ doc: d }) =>
+        d
+          ? [[
+              t.documentType[d.type],
+              d.number,
+              ownerText(d),
+              d.expiresAt.toISOString().slice(0, 10),
+              formatHijri(d.expiresAt, locale),
+              d.days,
+              t.expiry[d.status],
+            ]]
+          : [],
+      ),
     ),
   ];
 
-  const daysText = (days: number) =>
-    days >= 0
-      ? fill(t.profile.daysLeft, { days: n(days) })
-      : fill(t.profile.daysAgo, { days: n(-days) });
   const chips = (
     <div
       className="flex flex-wrap items-center gap-1.5"
       data-testid="state-chips"
     >
-      {STATES.map((k) => (
+      {STANDINGS.map((k) => (
         <Link
           prefetch={false}
           key={k}
@@ -259,31 +213,17 @@ export default async function CompliancePage({
           scroll={false}
           aria-current={k === state ? "true" : undefined}
           data-testid={`chip-${k}`}
-          className={cn(
-            "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs transition-colors",
-            k === state
-              ? "border-primary/40 bg-primary/10 font-medium text-primary"
-              : "text-muted-foreground hover:bg-muted hover:text-foreground",
-          )}
+          className={chipClass(k === state)}
         >
-          <span
-            className={cn(
-              "size-2 rounded-full",
-              k === "blocked"
-                ? "bg-danger"
-                : k === "action"
-                  ? "bg-warning"
-                  : "bg-success",
-            )}
-          />
-          {cp.sections[tab][k]}
+          <span className={cn("me-0.5 size-2 rounded-full", k === "open" ? "bg-danger" : "bg-success")} />
+          {cd.table[k]}
           <span className="tabular-nums">{n(count(k))}</span>
         </Link>
       ))}
-      {rows.length > 0 && count("blocked") + count("action") === 0 && (
+      {rows.length > 0 && count("open") === 0 && (
         <span className="ms-1 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
           <CheckCircle2 className="size-3.5 text-success" />
-          {cp.actionEmpty}
+          {cd.table.allOk}
         </span>
       )}
     </div>
@@ -386,11 +326,11 @@ export default async function CompliancePage({
             pending={[
               readiness.vehicles > 0 && {
                 text: fill(cp.readiness.vehicles, { count: n(readiness.vehicles) }),
-                href: href({ tab: null, state: "action", page: null }),
+                href: href({ tab: null, state: "open", page: null }),
               },
               readiness.drivers > 0 && showDrivers && {
                 text: fill(cp.readiness.drivers, { count: n(readiness.drivers) }),
-                href: href({ tab: "drivers", state: "action", page: null }),
+                href: href({ tab: "drivers", state: "open", page: null }),
               },
             ].filter((x): x is { text: string; href: string } => !!x)}
             done={cp.readiness.done}
@@ -422,28 +362,29 @@ export default async function CompliancePage({
         >
           {/* Fixed widths: the columns stay put when a filter changes the rows. */}
           <colgroup>
-            <col className="w-[34%]" />
-            <col className="w-[14%]" />
+            <col className="w-[36%]" />
+            <col className="w-[18%]" />
             <col />
+            <col className="w-24" />
           </colgroup>
           <thead className="bg-muted text-muted-foreground">
             <tr className={th}>
               <th>{tab === "vehicles" ? cp.vehicle : cp.driver}</th>
               <th>{cp.filters.branch}</th>
-              <th>{cp.issues}</th>
+              <th>{cd.table.docs}</th>
+              <th>
+                <span className="sr-only">{cd.table.view}</span>
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border-subtle">
             {p.rows.map((e) => {
-              const problems = e.docs.filter((d) => docState(d) !== "valid");
-              const next = e.docs
-                .filter((d) => d.days >= 0)
-                .sort((a, b) => a.days - b.days)[0];
               const v = e.vehicle;
               const dr = e.driver;
+              const open = `/${locale}/compliance/${tab}/${e.id}`;
               return (
                 <tr
-                  key={e.key}
+                  key={e.id}
                   className="align-middle [&>td]:px-4 [&>td]:py-3"
                   data-testid="entity-row"
                 >
@@ -465,66 +406,24 @@ export default async function CompliancePage({
                   <td className="whitespace-nowrap">
                     {branchLabel(e.branchId)}
                   </td>
-                  <td>
-                    {problems.length === 0 && e.missing.length === 0 ? (
-                      <span className="text-xs text-muted-foreground">
-                        {next
-                          ? fill(cp.nextExpiry, {
-                              doc: t.documentType[next.type],
-                              days: n(next.days),
-                            })
-                          : cp.noDocs}
-                      </span>
+                  <td className="whitespace-nowrap" data-testid="entity-docs">
+                    {e.ok ? (
+                      <span className="text-xs text-muted-foreground">{cd.table.ok} ✓</span>
                     ) : (
-                      <div className="flex flex-wrap gap-1.5">
-                        {problems.map((d) => (
-                          <Issue
-                            key={d.id}
-                            tone={d.days < 0 ? "danger" : "warn"}
-                            label={t.documentType[d.type]}
-                            detail={daysText(d.days)}
-                            hint={holdsUp(d.type)}
-                            testId="issue-doc"
-                            href={canEdit ? undefined : `/${locale}/compliance/documents/${d.id}`}
-                            renew={
-                              canEdit
-                                ? {
-                                    target: { docId: d.id },
-                                    owner: v ? { plate: { letters: v.plateLetters, number: v.plateNumber } } : { name: name(dr!) },
-                                    current: { number: d.number, expires: formatDate(d.expiresAt, locale) },
-                                    status: { tone: d.days < 0 ? "danger" : "warn", label: daysText(d.days) },
-                                    defaultExpiry: nextExpiry(d.type, d.expiresAt),
-                                  }
-                                : undefined
-                            }
-                            labels={cd.renew}
-                            locale={locale}
-                          />
-                        ))}
-                        {e.missing.map((type) => (
-                          <Issue
-                            key={type}
-                            tone="warn"
-                            label={t.documentType[type]}
-                            detail={cp.missing}
-                            testId="issue-missing"
-                            href={canEdit ? undefined : v ? `/${locale}/vehicles/${v.id}` : `/${locale}/drivers/${dr!.id}`}
-                            renew={
-                              canEdit
-                                ? {
-                                    target: v ? { type, vehicleId: v.id } : { type, driverId: dr!.id },
-                                    owner: v ? { plate: { letters: v.plateLetters, number: v.plateNumber } } : { name: name(dr!) },
-                                    current: null,
-                                    defaultExpiry: nextExpiry(type),
-                                  }
-                                : undefined
-                            }
-                            labels={cd.renew}
-                            locale={locale}
-                          />
-                        ))}
-                      </div>
+                      <span className="font-medium text-danger tabular-nums">
+                        {fill(cd.table.bad, { bad: n(e.bad), total: n(e.total) })}
+                      </span>
                     )}
+                  </td>
+                  <td className="text-end">
+                    <Link
+                      href={open}
+                      prefetch={false}
+                      className="text-sm font-medium text-primary hover:underline"
+                      data-testid="entity-open"
+                    >
+                      {cd.table.view}
+                    </Link>
                   </td>
                 </tr>
               );
@@ -537,111 +436,8 @@ export default async function CompliancePage({
   );
 }
 
-type Tab = "vehicles" | "drivers";
-type RenewLabels = ComplianceDictionary["renew"];
-const STATES = ["blocked", "action", "valid"] as const;
-type EntityState = (typeof STATES)[number];
-type Entity = {
-  key: string;
-  branchId: string;
-  docs: Doc[];
-  missing: DocumentType[];
-  state: EntityState;
-  urgency: number;
-  search: (string | null | undefined)[];
-  vehicle?: Snap["vehicles"][number]["vehicle"];
-  driver?: Snap["drivers"][number]["driver"];
-};
-
-// Blocked: a critical document expired. Needs action: anything else expired,
-// due within 30 days, or missing from file. Otherwise compliant.
-function entity(
-  key: string,
-  branchId: string,
-  docs: Doc[],
-  blocked: boolean,
-  missing: DocumentType[],
-  search: Entity["search"],
-  who: Pick<Entity, "vehicle" | "driver">,
-): Entity {
-  const problem =
-    docs.some((d) => docState(d) !== "valid") || missing.length > 0;
-  const state: EntityState = blocked ? "blocked" : problem ? "action" : "valid";
-  const urgency = Math.min(
-    ...docs.map((d) => d.days),
-    missing.length ? 0 : Infinity,
-  );
-  return { key, branchId, docs, missing, state, urgency, search, ...who };
-}
-
-// One problem on a row. Opens the renew sheet (or, for someone who can only
-// look, the document or the vehicle / driver page).
-function Issue({
-  tone,
-  label,
-  detail,
-  hint,
-  testId,
-  href,
-  renew,
-  labels,
-  locale,
-}: {
-  tone: "danger" | "warn";
-  label: string;
-  detail: string;
-  hint?: string;
-  testId: string;
-  href?: string;
-  renew?: {
-    target: RecordTarget;
-    owner: RecordOwner;
-    current: { number: string; expires: string } | null;
-    status?: { tone: "danger" | "warn" | "ok"; label: string };
-    defaultExpiry: string;
-  };
-  labels: RenewLabels;
-  locale: "ar" | "en";
-}) {
-  const className = cn(
-    "inline-flex flex-col rounded-lg border px-2.5 py-1 text-start text-xs hover:bg-muted",
-    tone === "danger" ? "border-danger/30" : "border-warning/40",
-  );
-  const body = (
-    <>
-      <span>
-        <span className="font-medium">{label}</span>
-        <span
-          className={cn(
-            "ms-1.5",
-            tone === "danger" ? "text-danger" : "text-warning-text",
-          )}
-        >
-          {detail}
-        </span>
-      </span>
-      {hint && <span className="text-muted-foreground">{hint}</span>}
-    </>
-  );
-  if (renew)
-    return (
-      <RenewSheetButton
-        {...renew}
-        title={label}
-        labels={labels}
-        locale={locale}
-        className={className}
-        testId={testId}
-      >
-        {body}
-      </RenewSheetButton>
-    );
-  return (
-    <Link prefetch={false} href={href ?? "#"} data-testid={testId} className={className}>
-      {body}
-    </Link>
-  );
-}
+const STANDINGS = ["open", "ok"] as const;
+type Standing = (typeof STANDINGS)[number];
 
 // Plate and model on one line, like the report tables.
 function Owner({
