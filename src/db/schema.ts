@@ -339,6 +339,8 @@ export const notifications = pgTable("notifications", {
   // A maintenance notification (wo_arrived, wo_late, …) points at its work
   // order instead of an incident (server/notifications.ts notifyWorkOrder).
   workOrderId: text("work_order_id"),
+  // A document due soon (doc_due_30, doc_due_7) points at the document.
+  documentId: text("document_id"),
   // new_incident, assigned, critical, escalated, escalation_reminder, sos
   // (domain/incident/audience.ts NotificationKind), and the wo_* kinds.
   kind: text("kind").notNull(),
@@ -571,6 +573,18 @@ export const workOrderFiles = pgTable("work_order_files", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   createdByUserId: text("created_by_user_id").references(() => users.id),
 }, (t) => [index("work_order_files_wo_idx").on(t.workOrderId)]).enableRLS();
+
+// A scan of a renewed document (istimara, card...), kept like work-order files.
+export const documentFiles = pgTable("document_files", {
+  id: text("id").primaryKey(),
+  documentId: text("document_id").notNull().references(() => documents.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  type: text("type").notNull(),
+  size: integer("size").notNull(),
+  data: bytea("data").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdByUserId: text("created_by_user_id").references(() => users.id),
+}, (t) => [index("document_files_doc_idx").on(t.documentId)]).enableRLS();
 
 // =====================================================================
 // P4: trips, dispatch, messages

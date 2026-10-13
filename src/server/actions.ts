@@ -16,14 +16,16 @@ import { HAND_OFF_TARGETS, type HandOffTarget } from "@/domain/incident/next-ste
 import { addEvent, assignIncident, newId } from "./incidents";
 import { faultTitle, OTHER, systemByKey } from "@/domain/maintenance/faults";
 import { serviceByKey } from "@/domain/maintenance/preventive";
+import { FAHAS_TITLE } from "@/domain/compliance/guide";
 import { isServiceKey, listServiceSchedule } from "@/db/queries/preventive";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import { closeAs, handOff, mayClose, type HandleResult } from "./handle-incident";
-import { markRead, markWorkOrderRead } from "./notifications";
+import { markDocumentRead, markRead, markWorkOrderRead } from "./notifications";
 import { importFuel, logDriverFill, type DriverFill, type FuelImportRow } from "./fuel-import";
 import {
   acknowledgeMessage,
   createWorkOrder,
+  openFahasWorkOrder,
   decideQuote,
   setQuote,
   setWorkOrderDetails,
@@ -98,12 +100,14 @@ export async function incidentAction(
 }
 
 // The bell: opening a notification reads it and goes to the incident.
-export async function openNotificationAction(target: { type: "incident" | "work_order"; id: string }, locale: string) {
+export async function openNotificationAction(target: { type: "incident" | "work_order" | "document"; id: string }, locale: string) {
   const user = await requireUser();
   const id = String(target?.id ?? "");
   if (target?.type === "work_order") await markWorkOrderRead(user.id, [id]);
+  else if (target?.type === "document") await markDocumentRead(user.id, [id]);
   else await markRead(user.id, [id]);
   refresh();
+  if (target?.type === "document") redirect(`/${locale}/compliance/documents/${encodeURIComponent(id)}`);
   // A work order opens in the board's side panel.
   redirect(target?.type === "work_order" ? `/${locale}/maintenance?wo=${encodeURIComponent(id)}` : `/${locale}/incidents/${encodeURIComponent(id)}`);
 }
@@ -443,6 +447,25 @@ export async function renewDocumentAction(docId: string, input: { number: string
   const result = await renewDocument(docId, { number: input.number, expiresAt }, user.id);
   if (result.ok) refresh();
   return result;
+}
+
+// Fahas is done at an MVPI centre, so Maintenance takes the truck there:
+// one work order per lapsing inspection, opened from the document page.
+export async function fahasWorkOrderAction(docId: string) {
+  const user = await requireAccess("maintenance");
+  const [doc] = await db.select({ type: s.documents.type, vehicleId: s.documents.vehicleId }).from(s.documents).where(eq(s.documents.id, docId));
+  if (doc?.type !== "fahas" || !doc.vehicleId) throw new Error("Not a vehicle inspection");
+  const open = await openFahasWorkOrder(doc.vehicleId);
+  if (open) return { ok: true as const, id: open };
+  const id = await createWorkOrder({
+    vehicleId: doc.vehicleId,
+    titleAr: FAHAS_TITLE.ar,
+    titleEn: FAHAS_TITLE.en,
+    form: { kind: "preventive", note: null, attachments: 0 },
+    actor: { userId: user.id },
+  });
+  refresh();
+  return { ok: true as const, id };
 }
 
 // ---------- messages ----------

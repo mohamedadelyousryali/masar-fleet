@@ -1,16 +1,19 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/fleet/page-header";
 import { notFound } from "next/navigation";
-import { CheckCircle2, ShieldAlert } from "lucide-react";
+import { CheckCircle2, ExternalLink, FileText, ShieldAlert } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, expiryTone } from "@/components/fleet/status-badge";
-import { RenewForm, StartRenewalButton } from "@/components/compliance/renew-form";
+import { FahasWorkOrderButton, RenewForm, StartRenewalButton } from "@/components/compliance/renew-form";
 import { getDocument } from "@/db/queries/compliance";
 import { CRITICAL_DRIVER_DOCS, DEFAULT_VALIDITY_YEARS } from "@/domain/compliance/block-rules";
 import { CRITICAL_VEHICLE_DOCS } from "@/domain/compliance/expiry";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
-import { canSeeDocument } from "@/lib/auth/permissions";
+import { canAct, canSeeDocument } from "@/lib/auth/permissions";
+import { HOLDS_UP, RENEW_AT } from "@/domain/compliance/guide";
+import { listDocFiles } from "@/server/doc-files";
+import { openFahasWorkOrder } from "@/server/operations";
 import { formatAgo, formatDate, formatHijri, formatNumber, requestNow } from "@/lib/format";
 import { NoAccess } from "@/components/fleet/no-access";
 import { describeBlockReason } from "@/components/compliance/describe";
@@ -37,6 +40,10 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
   const ownerLabel = doc.vehicle ? `${doc.vehicle.plateLetters} ${doc.vehicle.plateNumber}` : who;
   const critical = doc.vehicleId ? CRITICAL_VEHICLE_DOCS.includes(doc.type) : CRITICAL_DRIVER_DOCS.includes(doc.type);
   const blocking = critical && doc.status === "expired";
+  const renewAt = RENEW_AT[doc.type];
+  const holds = HOLDS_UP[doc.type];
+  const fahasVehicle = doc.type === "fahas" && doc.vehicleId && canAct(gate.user.role, "maintenance") ? doc.vehicleId : null;
+  const [files, fahasWo] = await Promise.all([listDocFiles(doc.id), fahasVehicle ? openFahasWorkOrder(fahasVehicle) : null]);
 
   // Default new expiry: the standard validity, counted from the old expiry
   // (or from today, if it has already lapsed).
@@ -84,6 +91,37 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
                 value={doc.days >= 0 ? fill(t.profile.daysLeft, { days: n(doc.days) }) : fill(t.profile.daysAgo, { days: n(-doc.days) })}
               />
             </dl>
+            <dl className="divide-y border-t text-sm">
+              <Row
+                label={cd.renewAt}
+                value={
+                  renewAt.url ? (
+                    <a href={renewAt.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-primary hover:underline" data-testid="renew-at">
+                      {cd.sites[renewAt.site as keyof typeof cd.sites]}
+                      <ExternalLink className="size-3.5" />
+                    </a>
+                  ) : (
+                    cd.sites[renewAt.site as keyof typeof cd.sites]
+                  )
+                }
+              />
+            </dl>
+            {holds && (
+              <p className="mt-3 text-xs text-muted-foreground" data-testid="holds-up">
+                {fill(cd.holdsUpLong, { docs: holds.map((x) => t.documentType[x]).join(locale === "ar" ? "، " : ", ") })}
+              </p>
+            )}
+            {fahasVehicle && (
+              <div className="mt-3">
+                {fahasWo ? (
+                  <Link prefetch={false} href={`/${locale}/maintenance?wo=${encodeURIComponent(fahasWo)}`} className="inline-flex h-8 items-center rounded-lg border px-3 text-sm font-medium hover:bg-muted" data-testid="fahas-wo-open">
+                    {cd.fahasWoOpen}
+                  </Link>
+                ) : (
+                  <FahasWorkOrderButton docId={doc.id} locale={locale} label={cd.fahasWo} />
+                )}
+              </div>
+            )}
             {doc.renewalStartedAt && (
               <p className="mt-3 text-sm text-info" data-testid="renewal-owner">
                 {doc.renewalOwner
@@ -99,7 +137,7 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
           </CardContent>
         </Card>
 
-        <Card className="lg:col-start-2 lg:row-span-3 lg:row-start-1">
+        <Card className="lg:col-start-2 lg:row-span-4 lg:row-start-1">
           <CardHeader>
             <CardTitle>{tc.recordRenewal}</CardTitle>
           </CardHeader>
@@ -127,6 +165,7 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
                     save: tc.save,
                     saved: tc.saved,
                     errors: tc.errors,
+                    uploadFailed: cd.uploadFailed,
                   }}
                 />
               </>
@@ -171,6 +210,29 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
                   ))}
                 </ul>
               </>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card data-testid="doc-files">
+          <CardHeader>
+            <CardTitle>{cd.files}</CardTitle>
+          </CardHeader>
+          <CardContent className="text-sm">
+            {files.length === 0 ? (
+              <p className="text-muted-foreground">{cd.noFiles}</p>
+            ) : (
+              <ul className="divide-y">
+                {files.map((f) => (
+                  <li key={f.id} className="flex items-center justify-between gap-3 py-2">
+                    <a href={`/api/doc-files/${f.id}`} target="_blank" rel="noopener noreferrer" className="flex min-w-0 items-center gap-2 hover:underline" data-testid="doc-file">
+                      <FileText className="size-4 shrink-0 text-muted-foreground" />
+                      <span className="truncate" dir="auto">{f.name}</span>
+                    </a>
+                    <span className="shrink-0 text-xs text-muted-foreground">{formatAgo(f.createdAt, locale, requestNow())}</span>
+                  </li>
+                ))}
+              </ul>
             )}
           </CardContent>
         </Card>

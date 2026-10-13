@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   CalendarClock,
   CheckCircle2,
+  Hourglass,
   ShieldCheck,
   Truck,
   UserX,
@@ -17,6 +18,13 @@ import { DownloadMenu } from "@/components/reports/download-menu";
 import { getReportBuilderDictionary } from "@/i18n/report-builder-dictionary";
 import { getComplianceDictionary } from "@/i18n/compliance-dictionary";
 import { SCORE_TARGET } from "@/domain/compliance/dashboard";
+import {
+  HOLDS_UP,
+  REQUIRED_VEHICLE_DOCS,
+  TGA_DEADLINE,
+  missingDocs,
+  requiredDriverDocs,
+} from "@/domain/compliance/guide";
 import { CRITICAL_DRIVER_DOCS } from "@/domain/compliance/block-rules";
 import { CRITICAL_VEHICLE_DOCS } from "@/domain/compliance/expiry";
 import { blocksNewTrips } from "@/domain/incident/silence";
@@ -30,7 +38,7 @@ import {
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { DOCUMENT_SCOPE, canSeeDocument } from "@/lib/auth/permissions";
 import type { BlockReason } from "@/domain/compliance/block-rules";
-import type { Role } from "@/db/schema";
+import type { DocumentType, Role } from "@/db/schema";
 import { formatAgo, formatHijri, formatNumber, requestNow } from "@/lib/format";
 import { pct } from "@/components/compliance/describe";
 import { cn } from "@/lib/utils";
@@ -136,6 +144,7 @@ export default async function CompliancePage({
       docs,
       blocked,
       wasl,
+      scoped ? [] : missingDocs(REQUIRED_VEHICLE_DOCS, docs),
       [
         ...plateSearchText(v.plateLetters, v.plateNumber),
         `${v.make} ${v.model}`,
@@ -151,6 +160,7 @@ export default async function CompliancePage({
       docs,
       r.reasons.length > 0,
       null,
+      scoped ? [] : missingDocs(requiredDriverDocs(r.driver.nationality), docs),
       [r.driver.nameAr, r.driver.nameEn],
       { driver: r.driver },
     );
@@ -159,6 +169,19 @@ export default async function CompliancePage({
     (e) => e.state === "blocked",
   ).length;
   const blockedDrivers = driverRows.filter((e) => e.state === "blocked").length;
+  // TGA's last grace period: who still lacks the card it requires.
+  const daysToDeadline = Math.ceil((TGA_DEADLINE.getTime() - now) / 86_400_000);
+  const readiness =
+    !scoped && daysToDeadline > 0
+      ? {
+          vehicles: vehicleRows.filter((e) => e.missing.includes("operating_card")).length,
+          drivers: driverRows.filter((e) => e.missing.includes("driver_card")).length,
+        }
+      : null;
+  const holdsUp = (type: DocumentType) =>
+    HOLDS_UP[type]
+      ? fill(cd.holdsUp, { docs: HOLDS_UP[type]!.map((x) => t.documentType[x]).join(locale === "ar" ? "، " : ", ") })
+      : undefined;
 
   const rows = (tab === "vehicles" ? vehicleRows : driverRows)
     .filter((e) => !branch || e.branchId === branch)
@@ -349,6 +372,53 @@ export default async function CompliancePage({
         />
       </div>
 
+      {readiness && (
+        <Card size="sm" className="mt-3" data-testid="tga-readiness">
+          <CardContent className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <TileIcon
+              icon={Hourglass}
+              tone={readiness.vehicles + readiness.drivers > 0 ? "warn" : "ok"}
+            />
+            <div className="min-w-48 flex-1">
+              <p className="text-sm font-medium">
+                {cp.readiness.title}
+                <span className="ms-2 text-xs font-normal text-muted-foreground">
+                  {fill(cp.readiness.daysLeft, { days: n(daysToDeadline) })}
+                </span>
+              </p>
+              <p className="text-xs text-muted-foreground">{cp.readiness.body}</p>
+            </div>
+            {readiness.vehicles + readiness.drivers === 0 ? (
+              <span className="inline-flex items-center gap-1.5 text-sm text-success">
+                <CheckCircle2 className="size-4" />
+                {cp.readiness.done}
+              </span>
+            ) : (
+              <div className="flex flex-wrap gap-1.5 text-xs">
+                {readiness.vehicles > 0 && (
+                  <Link
+                    prefetch={false}
+                    href={href({ tab: null, state: "action", page: null })}
+                    className="rounded-lg border border-warning/40 px-2.5 py-1 hover:bg-muted"
+                  >
+                    {fill(cp.readiness.vehicles, { count: n(readiness.vehicles) })}
+                  </Link>
+                )}
+                {readiness.drivers > 0 && showDrivers && (
+                  <Link
+                    prefetch={false}
+                    href={href({ tab: "drivers", state: "action", page: null })}
+                    className="rounded-lg border border-warning/40 px-2.5 py-1 hover:bg-muted"
+                  >
+                    {fill(cp.readiness.drivers, { count: n(readiness.drivers) })}
+                  </Link>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
       <div className="mt-6 mb-3 flex gap-1 border-b" id="documents">
         {(showDrivers
           ? (["vehicles", "drivers"] as const)
@@ -440,7 +510,7 @@ export default async function CompliancePage({
                     {branchLabel(e.branchId)}
                   </td>
                   <td>
-                    {problems.length === 0 && !e.wasl ? (
+                    {problems.length === 0 && !e.wasl && e.missing.length === 0 ? (
                       <span className="text-xs text-muted-foreground">
                         {next
                           ? fill(cp.nextExpiry, {
@@ -477,6 +547,7 @@ export default async function CompliancePage({
                             tone={d.days < 0 ? "danger" : "warn"}
                             label={t.documentType[d.type]}
                             detail={daysText(d.days)}
+                            hint={holdsUp(d.type)}
                             note={
                               d.renewalStartedAt
                                 ? ownerOf(d.id)
@@ -492,6 +563,20 @@ export default async function CompliancePage({
                                 : undefined
                             }
                             testId="issue-doc"
+                          />
+                        ))}
+                        {e.missing.map((type) => (
+                          <Issue
+                            key={type}
+                            href={
+                              v
+                                ? `/${locale}/vehicles/${v.id}`
+                                : `/${locale}/drivers/${dr!.id}`
+                            }
+                            tone="warn"
+                            label={t.documentType[type]}
+                            detail={cp.missing}
+                            testId="issue-missing"
                           />
                         ))}
                       </div>
@@ -526,6 +611,7 @@ type Entity = {
   branchId: string;
   docs: Doc[];
   wasl: Snap["vehicles"][number] | null;
+  missing: DocumentType[];
   state: EntityState;
   urgency: number;
   search: (string | null | undefined)[];
@@ -534,20 +620,26 @@ type Entity = {
 };
 
 // Blocked: a critical document expired. Needs action: anything else expired,
-// due within 30 days, or WASL silent. Otherwise compliant.
+// due within 30 days, missing from file, or WASL silent. Otherwise compliant.
 function entity(
   key: string,
   branchId: string,
   docs: Doc[],
   blocked: boolean,
   wasl: Entity["wasl"],
+  missing: DocumentType[],
   search: Entity["search"],
   who: Pick<Entity, "vehicle" | "driver">,
 ): Entity {
-  const problem = docs.some((d) => docState(d) !== "valid") || !!wasl;
+  const problem =
+    docs.some((d) => docState(d) !== "valid") || !!wasl || missing.length > 0;
   const state: EntityState = blocked ? "blocked" : problem ? "action" : "valid";
-  const urgency = Math.min(...docs.map((d) => d.days), wasl ? -1000 : Infinity);
-  return { key, branchId, docs, wasl, state, urgency, search, ...who };
+  const urgency = Math.min(
+    ...docs.map((d) => d.days),
+    wasl ? -1000 : Infinity,
+    missing.length ? 0 : Infinity,
+  );
+  return { key, branchId, docs, wasl, missing, state, urgency, search, ...who };
 }
 
 const TILE = "flex items-center justify-center gap-3";
@@ -625,6 +717,7 @@ function Issue({
   tone,
   label,
   detail,
+  hint,
   note,
   testId,
 }: {
@@ -632,6 +725,7 @@ function Issue({
   tone: "danger" | "warn";
   label: string;
   detail: string;
+  hint?: string;
   note?: string;
   testId: string;
 }) {
@@ -656,6 +750,7 @@ function Issue({
           {detail}
         </span>
       </span>
+      {hint && <span className="text-muted-foreground">{hint}</span>}
       {note && <span className="text-info">{note}</span>}
     </Link>
   );
