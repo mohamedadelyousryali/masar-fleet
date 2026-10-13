@@ -45,7 +45,7 @@ export default async function MapPage({ searchParams }: PageProps<"/[lang]/map">
         filters={filters}
         incidents={incidents}
         canMessage={canView(gate.user.role, "messages")}
-        t={{ map: t.map, movement: t.movement, movementHint: t.movementHint, phase: t.phase, vehicleStatus: t.vehicleStatus, alertType: t.alertType }}
+        t={{ map: t.map, movement: t.movement, movementHint: t.movementHint, phase: t.phase, vehicleStatus: t.vehicleStatus, alertType: t.alertType, list: t.list }}
         tm={tm.map}
       />
     </>

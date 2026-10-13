@@ -105,6 +105,13 @@
   --map-marker-ring-selected: var(--color-neutral-925);
   --map-marker-brand: var(--color-brand-700);
   --map-marker-ink: var(--color-neutral-925);
+
+  /* Number plate (component tier): follows the theme, so a column of plates
+     reads as data in both modes instead of a row of white boxes in dark. */
+  --plate-bg: var(--color-neutral-0);
+  --plate-fg: var(--color-neutral-925);
+  --plate-border: var(--color-neutral-350);
+  --plate-divider: var(--color-neutral-200);
 }
 
 .dark {
@@ -164,4 +171,9 @@
   --chart-4: var(--color-gold-500);
   --chart-5: var(--color-magenta-500);
   --chart-6: var(--color-neutral-600);
+
+  --plate-bg: var(--color-neutral-875);
+  --plate-fg: var(--color-neutral-75);
+  --plate-border: var(--color-neutral-600);
+  --plate-divider: var(--color-neutral-700);
 }

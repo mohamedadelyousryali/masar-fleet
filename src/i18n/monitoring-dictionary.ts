@@ -7,6 +7,8 @@ const en = {
   map: {
     openIncident: "Open incident",
     messageDriver: "Message driver",
+    branch: "Branch",
+    vehicleState: "Vehicle status",
   },
   window: "Last 30 days",
   fuel: {
@@ -71,6 +73,8 @@ const ar: MonitoringDictionary = {
   map: {
     openIncident: "بلاغ مفتوح",
     messageDriver: "راسل السائق",
+    branch: "الفرع",
+    vehicleState: "حالة المركبة",
   },
   window: "آخر ٣٠ يومًا",
   fuel: {

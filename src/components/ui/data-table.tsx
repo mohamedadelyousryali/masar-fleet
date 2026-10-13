@@ -16,6 +16,11 @@ export type DataTableFilter =
   | { key: string; label: string; options: { value: string; label: string }[]; emptyLabel?: string; toggle?: never }
   | { key: string; label: string; toggle: true };
 
+// The scrolling box around a list table (also used by lists that keep their
+// state locally, like the Live map): only it scrolls, the header row sticks.
+export const tableBox =
+  "group/box relative min-h-0 shrink overflow-auto rounded-xl border border-border bg-card shadow-xs dark:shadow-none [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-muted";
+
 type Labels = PaginationLabels & {
   search: string;
   all: string;
@@ -200,8 +205,8 @@ export function DataTable({
       <div
         ref={box}
         className={cn(
-          "group/box relative min-h-0 shrink overflow-auto rounded-xl border border-border bg-card shadow-xs dark:shadow-none transition-opacity",
-          "[&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-muted",
+          tableBox,
+          "transition-opacity",
           pending && "opacity-60",
           classNames?.box,
         )}

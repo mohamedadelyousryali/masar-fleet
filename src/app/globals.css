@@ -65,6 +65,10 @@
   --color-info-foreground: var(--info-foreground);
   --color-info-subtle: var(--info-subtle);
   --color-info-subtle-foreground: var(--info-subtle-foreground);
+  --color-plate: var(--plate-bg);
+  --color-plate-foreground: var(--plate-fg);
+  --color-plate-border: var(--plate-border);
+  --color-plate-divider: var(--plate-divider);
   --color-neutral: var(--neutral);
   --color-neutral-foreground: var(--neutral-foreground);
   --color-neutral-subtle: var(--neutral-subtle);

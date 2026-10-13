@@ -76,3 +76,7 @@ Figma `group/name` ↔ CSS `--group-name` ↔ utility `bg-name`. Dark falls back
 | `--map-marker-ring-selected` | `neutral-925` | = |
 | `--map-marker-brand` | `brand-700` | = |
 | `--map-marker-ink` | `neutral-925` | = |
+| `--plate-bg` | `neutral-0` | `neutral-875` |
+| `--plate-fg` | `neutral-925` | `neutral-75` |
+| `--plate-border` | `neutral-350` | `neutral-600` |
+| `--plate-divider` | `neutral-200` | `neutral-700` |
