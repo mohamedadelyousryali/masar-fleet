@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { complianceEntities, type ComplianceEntity, type ComplianceKind } from "@/components/compliance/entities";
 import {
-  CalendarClock,
   CheckCircle2,
   ChevronRight,
   Hourglass,
@@ -20,8 +19,6 @@ import { getReportBuilderDictionary } from "@/i18n/report-builder-dictionary";
 import { getComplianceDictionary } from "@/i18n/compliance-dictionary";
 import { SCORE_TARGET } from "@/domain/compliance/dashboard";
 import { TGA_DEADLINE } from "@/domain/compliance/guide";
-import { CRITICAL_DRIVER_DOCS } from "@/domain/compliance/block-rules";
-import { CRITICAL_VEHICLE_DOCS } from "@/domain/compliance/expiry";
 import {
   matches,
   pageSize,
@@ -40,11 +37,8 @@ import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { branchOptions } from "@/db/queries/branches";
 
-const SOON_DAYS = 30;
-
 type Snap = Awaited<ReturnType<typeof complianceSnapshot>>;
 type Doc = Snap["docs"][number];
-type DocState = "blocking" | "expired" | "soon" | "valid";
 
 // A role with a document scope (Maintenance: Fahas only) sees just those
 // documents and the blocks they cause. The score stays the fleet's.
@@ -65,17 +59,6 @@ function scopeSnapshot(snap: Snap, role: Role) {
     })),
   };
 }
-
-const isCritical = (d: Doc) =>
-  (d.driverId ? CRITICAL_DRIVER_DOCS : CRITICAL_VEHICLE_DOCS).includes(d.type);
-const docState = (d: Doc): DocState =>
-  d.days < 0
-    ? isCritical(d)
-      ? "blocking"
-      : "expired"
-    : d.days <= SOON_DAYS
-      ? "soon"
-      : "valid";
 
 export default async function CompliancePage({
   searchParams,
@@ -103,9 +86,7 @@ export default async function CompliancePage({
   const name = (x: { nameAr: string; nameEn: string }) =>
     locale === "ar" ? x.nameAr : x.nameEn;
   // ---- Cards: one number each ----
-  const active = snap.vehicles.filter((r) => r.vehicle.status !== "retired");
   const showDrivers = snap.docs.some((d) => d.driverId);
-  const toRenew = snap.docs.filter((d) => docState(d) !== "valid").length;
   const scoreTone: StatTone =
     snap.score.score > SCORE_TARGET
       ? "ok"
@@ -119,11 +100,11 @@ export default async function CompliancePage({
   const branch = param(sp, "branch");
   const q = param(sp, "q");
 
-  // WASL lives in Incidents; here only documents count.
-  const blockedVehicles = active.filter((r) =>
-    r.reasons.some((x) => x.kind !== "wasl_not_transmitting"),
-  ).length;
-  const blockedDrivers = snap.drivers.filter((r) => r.reasons.length > 0).length;
+  // Same rule as the table: anyone with a missing or expired document.
+  const notOk = (kind: ComplianceKind) =>
+    complianceEntities(full, kind, user.role).filter((e) => !e.ok).length;
+  const blockedVehicles = notOk("vehicles");
+  const blockedDrivers = showDrivers ? notOk("drivers") : 0;
   // TGA's last grace period: who still lacks the card it requires.
   const daysToDeadline = Math.ceil((TGA_DEADLINE.getTime() - now) / 86_400_000);
   const lacks = (kind: ComplianceKind, type: DocumentType) =>
@@ -258,7 +239,7 @@ export default async function CompliancePage({
       <div
         className={cn(
           "grid shrink-0 gap-3 sm:grid-cols-2",
-          showDrivers ? "lg:grid-cols-4" : "lg:grid-cols-3",
+          showDrivers ? "lg:grid-cols-3" : "lg:grid-cols-2",
         )}
         data-testid="compliance-overview"
       >
@@ -285,13 +266,6 @@ export default async function CompliancePage({
             tone={blockedDrivers ? "danger" : "muted"}
           />
         )}
-        <StatCard
-          testId="tile-due"
-          icon={CalendarClock}
-          label={cp.tiles.due}
-          value={n(toRenew)}
-          tone={toRenew ? "warn" : "muted"}
-        />
       </div>
 
       <div className="mt-6 mb-3 flex shrink-0 items-end gap-1 border-b" id="documents">
