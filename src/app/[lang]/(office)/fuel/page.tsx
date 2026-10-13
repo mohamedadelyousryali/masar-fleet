@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { TrendingUp, Upload } from "lucide-react";
+import { Flame, Route, TrendingUp, Truck, Upload, Wallet } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { InfoTip } from "@/components/ui/info-tip";
+import { StatCard } from "@/components/ui/stat-card";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber, plateText } from "@/components/fleet/plate-number";
 import { StatusBadge } from "@/components/fleet/status-badge";
@@ -23,7 +22,6 @@ import { formatDate, formatNumber, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
-import { Figure } from "@/components/ui/figure";
 
 const PERIODS = ["7", "30", "90"] as const;
 
@@ -157,6 +155,7 @@ export default async function FuelPage({
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
             <StatCard
+              icon={Wallet}
               label={tf.cards.spend}
               info={info(tf.cards.info.spend)}
               value={sar(sum(inPeriod))}
@@ -165,6 +164,7 @@ export default async function FuelPage({
               })}
             />
             <StatCard
+              icon={Route}
               label={tf.cards.perKm}
               info={info(tf.cards.info.perKm)}
               value={
@@ -180,6 +180,7 @@ export default async function FuelPage({
               sub={km > 0 ? undefined : tf.cards.perKmNone}
             />
             <StatCard
+              icon={Truck}
               label={tf.cards.perVehicle}
               info={info(tf.cards.info.perVehicle)}
               value={byVehicle.size ? sar(sum(inPeriod) / byVehicle.size) : "—"}
@@ -188,8 +189,9 @@ export default async function FuelPage({
             <StatCard
               label={tf.cards.highUse}
               info={info(tf.cards.info.highUse)}
+              icon={Flame}
               value={n(highUse)}
-              warn={highUse > 0}
+              tone={highUse > 0 ? "warn" : "muted"}
             />
           </div>
 
@@ -332,50 +334,5 @@ export default async function FuelPage({
         )}
       </PanelHost>
     </div>
-  );
-}
-
-function StatCard({
-  label,
-  info,
-  value,
-  sub,
-  warn,
-}: {
-  label: string;
-  info: { text: string; label: string };
-  value: string;
-  sub?: string;
-  warn?: boolean;
-}) {
-  return (
-    <Card size="sm">
-      <CardContent>
-        {/* One line each, so the cards keep their height as the panel
-            narrows them. */}
-        <p className="flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
-          <span className="truncate" title={label}>
-            {label}
-          </span>
-          <InfoTip text={info.text} label={info.label} />
-        </p>
-        <p
-          className={cn(
-            "mt-1 truncate text-2xl font-semibold tabular-nums",
-            warn && "text-warning-text",
-          )}
-        >
-          {typeof value === "string" ? <Figure value={value} /> : value}
-        </p>
-        {sub && (
-          <p
-            className="mt-0.5 truncate text-xs text-muted-foreground"
-            title={sub}
-          >
-            {sub}
-          </p>
-        )}
-      </CardContent>
-    </Card>
   );
 }

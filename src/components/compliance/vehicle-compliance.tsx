@@ -57,7 +57,6 @@ export async function VehicleCompliance({ vehicleId, t, locale }: { vehicleId: s
               {soon.map((d) => (
                 <li key={d.id}>
                   {t.documentType[d.type]} · {fill(t.profile.daysLeft, { days: n(d.days) })}
-                  {d.renewalStartedAt && <span className="text-info"> · {tc.renewalStarted}</span>}
                 </li>
               ))}
             </ul>

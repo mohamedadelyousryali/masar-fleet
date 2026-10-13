@@ -5,15 +5,15 @@ import { CheckCircle2, ExternalLink, FileText, ShieldAlert } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, expiryTone } from "@/components/fleet/status-badge";
-import { FahasWorkOrderButton, RenewForm, StartRenewalButton } from "@/components/compliance/renew-form";
+import { RenewSheetButton } from "@/components/compliance/renew-sheet";
 import { getDocument } from "@/db/queries/compliance";
 import { CRITICAL_DRIVER_DOCS, DEFAULT_VALIDITY_YEARS } from "@/domain/compliance/block-rules";
 import { CRITICAL_VEHICLE_DOCS } from "@/domain/compliance/expiry";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
-import { canAct, canSeeDocument } from "@/lib/auth/permissions";
+import { canSeeDocument } from "@/lib/auth/permissions";
 import { HOLDS_UP, RENEW_AT } from "@/domain/compliance/guide";
 import { listDocFiles } from "@/server/doc-files";
-import { openFahasWorkOrder } from "@/server/operations";
+import { formatSar } from "@/lib/money";
 import { formatAgo, formatDate, formatHijri, formatNumber, requestNow } from "@/lib/format";
 import { NoAccess } from "@/components/fleet/no-access";
 import { describeBlockReason } from "@/components/compliance/describe";
@@ -42,8 +42,7 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
   const blocking = critical && doc.status === "expired";
   const renewAt = RENEW_AT[doc.type];
   const holds = HOLDS_UP[doc.type];
-  const fahasVehicle = doc.type === "fahas" && doc.vehicleId && canAct(gate.user.role, "maintenance") ? doc.vehicleId : null;
-  const [files, fahasWo] = await Promise.all([listDocFiles(doc.id), fahasVehicle ? openFahasWorkOrder(fahasVehicle) : null]);
+  const files = await listDocFiles(doc.id);
 
   // Default new expiry: the standard validity, counted from the old expiry
   // (or from today, if it has already lapsed).
@@ -66,6 +65,21 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
           <p className="text-sm text-muted-foreground">{who}</p>
         </div>
         <StatusBadge tone={expiryTone[doc.status]}>{t.expiry[doc.status]}</StatusBadge>
+        {canEdit && (
+          <RenewSheetButton
+            target={{ docId: doc.id }}
+            title={docName}
+            owner={ownerLabel}
+            current={{ number: doc.number, expires: formatDate(doc.expiresAt, locale) }}
+            defaultExpiry={defaultExpiry}
+            labels={cd.renew}
+            locale={locale}
+            className="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            testId="renew-open"
+          >
+            {cd.renew.title}
+          </RenewSheetButton>
+        )}
       </header>
 
       {blocking && (
@@ -79,7 +93,6 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
         <Card>
           <CardHeader>
             <CardTitle>{tc.current}</CardTitle>
-            <p className="text-xs text-muted-foreground">{tc.flow}</p>
           </CardHeader>
           <CardContent>
             <dl className="divide-y text-sm">
@@ -111,64 +124,10 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
                 {fill(cd.holdsUpLong, { docs: holds.map((x) => t.documentType[x]).join(locale === "ar" ? "، " : ", ") })}
               </p>
             )}
-            {fahasVehicle && (
-              <div className="mt-3">
-                {fahasWo ? (
-                  <Link prefetch={false} href={`/${locale}/maintenance?wo=${encodeURIComponent(fahasWo)}`} className="inline-flex h-8 items-center rounded-lg border px-3 text-sm font-medium hover:bg-muted" data-testid="fahas-wo-open">
-                    {cd.fahasWoOpen}
-                  </Link>
-                ) : (
-                  <FahasWorkOrderButton docId={doc.id} locale={locale} label={cd.fahasWo} />
-                )}
-              </div>
-            )}
-            {doc.renewalStartedAt && (
-              <p className="mt-3 text-sm text-info" data-testid="renewal-owner">
-                {doc.renewalOwner
-                  ? fill(cd.startedBy, { name: person(doc.renewalOwner), when: formatAgo(doc.renewalStartedAt, locale, requestNow()) })
-                  : fill(tc.startedOn, { when: formatAgo(doc.renewalStartedAt, locale, requestNow()) })}
-              </p>
-            )}
             {doc.renewedAt && doc.previousExpiresAt && (
               <p className="mt-3 text-sm text-success">
                 {fill(tc.renewedOn, { when: formatAgo(doc.renewedAt, locale, requestNow()), prev: formatDate(doc.previousExpiresAt, locale) })}
               </p>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-start-2 lg:row-span-4 lg:row-start-1">
-          <CardHeader>
-            <CardTitle>{tc.recordRenewal}</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-5">
-            {!canEdit ? (
-              <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">{tc.viewOnly}</p>
-            ) : (
-              <>
-                {!doc.renewalStartedAt && doc.status !== "valid" && (
-                  <StartRenewalButton docId={doc.id} labels={{ startRenewal: tc.startRenewal, startRenewalHint: tc.startRenewalHint }} />
-                )}
-                <RenewForm
-                  key={`${doc.id}-${doc.expiresAt}`}
-                  docId={doc.id}
-                  defaultExpiry={defaultExpiry}
-                  locale={locale}
-                  labels={{
-                    startRenewal: tc.startRenewal,
-                    startRenewalHint: tc.startRenewalHint,
-                    recordRenewal: tc.recordRenewal,
-                    newNumber: tc.newNumber,
-                    newExpiry: tc.newExpiry,
-                    upload: tc.upload,
-                    uploadHint: tc.uploadHint,
-                    save: tc.save,
-                    saved: tc.saved,
-                    errors: tc.errors,
-                    uploadFailed: cd.uploadFailed,
-                  }}
-                />
-              </>
             )}
           </CardContent>
         </Card>
@@ -249,20 +208,32 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/compli
                 {doc.history.map((h, i) => (
                   <li key={i}>
                     <p className="font-medium">
-                      {h.kind === "renewed" ? cd.history.renewed : cd.history.started}{" "}
+                      {h.kind === "renewed" ? cd.history.renewed : cd.history.added}{" "}
                       <span className="font-normal text-muted-foreground">{fill(cd.history.by, { name: person(h.actor) })}</span>
                     </p>
-                    {h.kind === "renewed" && (
-                      <p className="text-xs text-muted-foreground">
-                        {fill(cd.history.range, { from: day(h.from), to: day(h.to) })}
-                        {h.number && (
-                          <>
-                            {" · "}
-                            {fill(cd.history.number, { number: h.number })}
-                          </>
-                        )}
-                      </p>
-                    )}
+                    <p className="text-xs text-muted-foreground">
+                      {h.kind === "renewed" && h.from ? fill(cd.history.range, { from: day(h.from), to: day(h.to) }) : day(h.to)}
+                      {h.number && (
+                        <>
+                          {" · "}
+                          {fill(cd.history.number, { number: h.number })}
+                        </>
+                      )}
+                      {h.costSar != null && (
+                        <>
+                          {" · "}
+                          {fill(cd.history.cost, { amount: formatSar(h.costSar, locale) })}
+                        </>
+                      )}
+                      {h.fileId && (
+                        <>
+                          {" · "}
+                          <a href={`/api/doc-files/${h.fileId}`} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline" data-testid="history-pdf">
+                            {cd.history.pdf}
+                          </a>
+                        </>
+                      )}
+                    </p>
                     <p className="text-xs text-muted-foreground">{formatAgo(h.at, locale, requestNow())}</p>
                   </li>
                 ))}

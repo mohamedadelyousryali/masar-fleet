@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronDown, TriangleAlert } from "lucide-react";
+import { CheckCircle2, ChevronDown, FileWarning, Timer, TriangleAlert, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TitleWithInfo } from "@/components/ui/info-tip";
@@ -149,16 +149,17 @@ export async function workshopsTab(ctx: {
   const content = (
     <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label={x.cost} value={formatSar(totalCost, locale)} info={{ text: how.cost, label: rb.howTitle }} locale={locale} labels={ctx.kpiLabels} />
-        <Kpi label={x.completed} value={n(allOrders.length)} info={{ text: how.cost, label: rb.howTitle }} locale={locale} labels={ctx.kpiLabels} />
+        <Kpi icon={Wallet} label={x.cost} value={formatSar(totalCost, locale)} info={{ text: how.cost, label: rb.howTitle }} locale={locale} labels={ctx.kpiLabels} />
+        <Kpi icon={CheckCircle2} label={x.completed} value={n(allOrders.length)} info={{ text: how.cost, label: rb.howTitle }} locale={locale} labels={ctx.kpiLabels} />
         <Kpi
+          icon={Timer}
           label={x.turnaround}
           value={turnaround == null ? "—" : `${formatDecimal(turnaround, locale)} ${x.hours}`}
           info={{ text: how.perf, label: rb.howTitle }}
           locale={locale}
           labels={ctx.kpiLabels}
         />
-        <Kpi label={x.missingInvoice} value={n(missing)} info={{ text: how.cost, label: rb.howTitle }} locale={locale} labels={ctx.kpiLabels} />
+        <Kpi icon={FileWarning} label={x.missingInvoice} value={n(missing)} info={{ text: how.cost, label: rb.howTitle }} locale={locale} labels={ctx.kpiLabels} />
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-2">

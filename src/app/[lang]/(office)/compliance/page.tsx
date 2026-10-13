@@ -6,14 +6,15 @@ import {
   ShieldCheck,
   Truck,
   UserX,
-  type LucideIcon,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
-import type { Tone } from "@/components/fleet/status-badge";
-import { complianceSnapshot, renewalOwners } from "@/db/queries/compliance";
+import { StatCard, type StatTone } from "@/components/ui/stat-card";
+import { RenewSheetButton, type RecordTarget } from "@/components/compliance/renew-sheet";
+import type { ComplianceDictionary } from "@/i18n/compliance-dictionary";
+import { complianceSnapshot } from "@/db/queries/compliance";
 import { DownloadMenu } from "@/components/reports/download-menu";
 import { getReportBuilderDictionary } from "@/i18n/report-builder-dictionary";
 import { getComplianceDictionary } from "@/i18n/compliance-dictionary";
@@ -25,9 +26,8 @@ import {
   missingDocs,
   requiredDriverDocs,
 } from "@/domain/compliance/guide";
-import { CRITICAL_DRIVER_DOCS } from "@/domain/compliance/block-rules";
+import { CRITICAL_DRIVER_DOCS, DEFAULT_VALIDITY_YEARS } from "@/domain/compliance/block-rules";
 import { CRITICAL_VEHICLE_DOCS } from "@/domain/compliance/expiry";
-import { blocksNewTrips } from "@/domain/incident/silence";
 import {
   matches,
   pageSize,
@@ -39,7 +39,7 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { DOCUMENT_SCOPE, canSeeDocument } from "@/lib/auth/permissions";
 import type { BlockReason } from "@/domain/compliance/block-rules";
 import type { DocumentType, Role } from "@/db/schema";
-import { formatAgo, formatHijri, formatNumber, requestNow } from "@/lib/format";
+import { formatDate, formatHijri, formatNumber, requestNow } from "@/lib/format";
 import { pct } from "@/components/compliance/describe";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/fleet/no-access";
@@ -105,22 +105,24 @@ export default async function CompliancePage({
   const cd = getComplianceDictionary(locale);
   const cp = cd.page;
   const rb = getReportBuilderDictionary(locale);
-  const owners = await renewalOwners(
-    snap.docs.filter((d) => d.renewalStartedAt).map((d) => d.id),
-  );
   const n = (x: number) => formatNumber(x, locale);
   const name = (x: { nameAr: string; nameEn: string }) =>
     locale === "ar" ? x.nameAr : x.nameEn;
-  const ownerOf = (id: string) => {
-    const o = owners.get(id);
-    return o ? name(o) : null;
+  const canEdit = gate.canAct;
+  // Default new expiry: the standard validity from the old expiry, or from
+  // today when it has lapsed or isn't on file yet.
+  const nextExpiry = (type: DocumentType, from?: Date) => {
+    const base = new Date(Math.max(from?.getTime() ?? 0, now));
+    return new Date(Date.UTC(base.getUTCFullYear() + DEFAULT_VALIDITY_YEARS[type], base.getUTCMonth(), base.getUTCDate()))
+      .toISOString()
+      .slice(0, 10);
   };
 
   // ---- Cards: one number each ----
   const active = snap.vehicles.filter((r) => r.vehicle.status !== "retired");
   const showDrivers = snap.docs.some((d) => d.driverId);
   const toRenew = snap.docs.filter((d) => docState(d) !== "valid").length;
-  const scoreTone: Tone =
+  const scoreTone: StatTone =
     snap.score.score > SCORE_TARGET
       ? "ok"
       : snap.score.score >= 85
@@ -136,14 +138,13 @@ export default async function CompliancePage({
   const vehicleRows: Entity[] = active.map((r) => {
     const v = r.vehicle;
     const docs = snap.docs.filter((d) => d.vehicleId === v.id);
-    const wasl = !scoped && r.wasl.status !== "transmitting" ? r : null;
+    // WASL lives in Incidents; here only documents count.
     const blocked = r.reasons.some((x) => x.kind !== "wasl_not_transmitting");
     return entity(
       `v-${v.id}`,
       v.branchId,
       docs,
       blocked,
-      wasl,
       scoped ? [] : missingDocs(REQUIRED_VEHICLE_DOCS, docs),
       [
         ...plateSearchText(v.plateLetters, v.plateNumber),
@@ -159,7 +160,6 @@ export default async function CompliancePage({
       r.driver.branchId,
       docs,
       r.reasons.length > 0,
-      null,
       scoped ? [] : missingDocs(requiredDriverDocs(r.driver.nationality), docs),
       [r.driver.nameAr, r.driver.nameEn],
       { driver: r.driver },
@@ -228,7 +228,6 @@ export default async function CompliancePage({
       cd.csv.hijri,
       cd.csv.days,
       cd.csv.status,
-      cd.csv.renewingBy,
     ],
     ...rows.flatMap((e) =>
       e.docs.map((d) => [
@@ -239,7 +238,6 @@ export default async function CompliancePage({
         formatHijri(d.expiresAt, locale),
         d.days,
         t.expiry[d.status],
-        d.renewalStartedAt ? (ownerOf(d.id) ?? cd.renewing) : "",
       ]),
     ),
   ];
@@ -319,66 +317,52 @@ export default async function CompliancePage({
         )}
         data-testid="compliance-overview"
       >
-        <Card size="sm" className="justify-center">
-          <CardContent className={TILE}>
-            <TileIcon
-              icon={ShieldCheck}
-              tone={
-                scoreTone === "ok"
-                  ? "ok"
-                  : scoreTone === "warn"
-                    ? "warn"
-                    : "danger"
-              }
-            />
-            <div>
-              <p className="text-xs font-medium text-muted-foreground">
-                {tc.score}
-              </p>
-              <p
-                className="text-2xl font-semibold tabular-nums"
-                data-testid="compliance-score"
-              >
-                {pct(snap.score.score, locale)}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-        <Tile
+        <StatCard
+          icon={ShieldCheck}
+          label={tc.score}
+          value={pct(snap.score.score, locale)}
+          tone={scoreTone}
+          valueTestId="compliance-score"
+        />
+        <StatCard
           testId="tile-blocked-vehicles"
           icon={Truck}
           label={cp.tiles.blockedVehicles}
-          value={blockedVehicles}
-          tone="danger"
-          n={n}
+          value={n(blockedVehicles)}
+          tone={blockedVehicles ? "danger" : "muted"}
         />
         {showDrivers && (
-          <Tile
+          <StatCard
             testId="tile-blocked-drivers"
             icon={UserX}
             label={cp.tiles.blockedDrivers}
-            value={blockedDrivers}
-            tone="danger"
-            n={n}
+            value={n(blockedDrivers)}
+            tone={blockedDrivers ? "danger" : "muted"}
           />
         )}
-        <Tile
+        <StatCard
           testId="tile-due"
           icon={CalendarClock}
           label={cp.tiles.due}
-          value={toRenew}
-          tone="warn"
-          n={n}
+          value={n(toRenew)}
+          tone={toRenew ? "warn" : "muted"}
         />
       </div>
 
       {readiness && (
         <Card size="sm" className="mt-3" data-testid="tga-readiness">
           <CardContent className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <TileIcon
-              icon={Hourglass}
-              tone={readiness.vehicles + readiness.drivers > 0 ? "warn" : "ok"}
-            />
+            <span
+              className={cn(
+                "grid size-10 shrink-0 place-items-center rounded-lg",
+                readiness.vehicles + readiness.drivers > 0
+                  ? "bg-warning/15 text-warning-text"
+                  : "bg-success/12 text-success",
+              )}
+              aria-hidden
+            >
+              <Hourglass className="size-5" />
+            </span>
             <div className="min-w-48 flex-1">
               <p className="text-sm font-medium">
                 {cp.readiness.title}
@@ -474,7 +458,6 @@ export default async function CompliancePage({
               <th>{tab === "vehicles" ? cp.vehicle : cp.driver}</th>
               <th>{cp.filters.branch}</th>
               <th>{cp.issues}</th>
-              <th />
             </tr>
           </thead>
           <tbody className="divide-y divide-border-subtle">
@@ -488,7 +471,7 @@ export default async function CompliancePage({
               return (
                 <tr
                   key={e.key}
-                  className="align-top [&>td]:px-4 [&>td]:py-3"
+                  className="align-middle [&>td]:px-4 [&>td]:py-3"
                   data-testid="entity-row"
                 >
                   <td>
@@ -510,7 +493,7 @@ export default async function CompliancePage({
                     {branchLabel(e.branchId)}
                   </td>
                   <td>
-                    {problems.length === 0 && !e.wasl && e.missing.length === 0 ? (
+                    {problems.length === 0 && e.missing.length === 0 ? (
                       <span className="text-xs text-muted-foreground">
                         {next
                           ? fill(cp.nextExpiry, {
@@ -521,77 +504,53 @@ export default async function CompliancePage({
                       </span>
                     ) : (
                       <div className="flex flex-wrap gap-1.5">
-                        {e.wasl && (
-                          <Issue
-                            href={
-                              e.wasl.incidents[0]
-                                ? `/${locale}/incidents/${e.wasl.incidents[0].id}`
-                                : `/${locale}/vehicles/${e.wasl.vehicle.id}`
-                            }
-                            tone={
-                              blocksNewTrips(e.wasl.wasl.silentMinutes)
-                                ? "danger"
-                                : "warn"
-                            }
-                            label={cp.waslItem}
-                            detail={fill(tc.waslSilent, {
-                              min: n(e.wasl.wasl.silentMinutes),
-                            })}
-                            testId="issue-wasl"
-                          />
-                        )}
                         {problems.map((d) => (
                           <Issue
                             key={d.id}
-                            href={`/${locale}/compliance/documents/${d.id}`}
                             tone={d.days < 0 ? "danger" : "warn"}
                             label={t.documentType[d.type]}
                             detail={daysText(d.days)}
                             hint={holdsUp(d.type)}
-                            note={
-                              d.renewalStartedAt
-                                ? ownerOf(d.id)
-                                  ? fill(cd.renewingSince, {
-                                      name: ownerOf(d.id)!,
-                                      when: formatAgo(
-                                        d.renewalStartedAt,
-                                        locale,
-                                        now,
-                                      ),
-                                    })
-                                  : tc.renewalStarted
+                            testId="issue-doc"
+                            href={canEdit ? undefined : `/${locale}/compliance/documents/${d.id}`}
+                            renew={
+                              canEdit
+                                ? {
+                                    target: { docId: d.id },
+                                    owner: v ? `${v.plateLetters} ${v.plateNumber}` : name(dr!),
+                                    current: { number: d.number, expires: formatDate(d.expiresAt, locale) },
+                                    defaultExpiry: nextExpiry(d.type, d.expiresAt),
+                                  }
                                 : undefined
                             }
-                            testId="issue-doc"
+                            labels={cd.renew}
+                            locale={locale}
                           />
                         ))}
                         {e.missing.map((type) => (
                           <Issue
                             key={type}
-                            href={
-                              v
-                                ? `/${locale}/vehicles/${v.id}`
-                                : `/${locale}/drivers/${dr!.id}`
-                            }
                             tone="warn"
                             label={t.documentType[type]}
                             detail={cp.missing}
                             testId="issue-missing"
+                            href={canEdit ? undefined : v ? `/${locale}/vehicles/${v.id}` : `/${locale}/drivers/${dr!.id}`}
+                            renew={
+                              canEdit
+                                ? {
+                                    target: v ? { type, vehicleId: v.id } : { type, driverId: dr!.id },
+                                    owner: v ? `${v.plateLetters} ${v.plateNumber}` : name(dr!),
+                                    current: null,
+                                    defaultExpiry: nextExpiry(type),
+                                  }
+                                : undefined
+                            }
+                            labels={cd.renew}
+                            locale={locale}
                           />
                         ))}
                       </div>
                     )}
-                  </td>
-                  <td className="text-end">
-                    <ActionLink
-                      href={
-                        v
-                          ? `/${locale}/vehicles/${v.id}`
-                          : `/${locale}/drivers/${dr!.id}`
-                      }
-                    >
-                      {tc.view}
-                    </ActionLink>
                   </td>
                 </tr>
               );
@@ -604,13 +563,13 @@ export default async function CompliancePage({
 }
 
 type Tab = "vehicles" | "drivers";
+type RenewLabels = ComplianceDictionary["renew"];
 const STATES = ["blocked", "action", "valid"] as const;
 type EntityState = (typeof STATES)[number];
 type Entity = {
   key: string;
   branchId: string;
   docs: Doc[];
-  wasl: Snap["vehicles"][number] | null;
   missing: DocumentType[];
   state: EntityState;
   urgency: number;
@@ -620,125 +579,60 @@ type Entity = {
 };
 
 // Blocked: a critical document expired. Needs action: anything else expired,
-// due within 30 days, missing from file, or WASL silent. Otherwise compliant.
+// due within 30 days, or missing from file. Otherwise compliant.
 function entity(
   key: string,
   branchId: string,
   docs: Doc[],
   blocked: boolean,
-  wasl: Entity["wasl"],
   missing: DocumentType[],
   search: Entity["search"],
   who: Pick<Entity, "vehicle" | "driver">,
 ): Entity {
   const problem =
-    docs.some((d) => docState(d) !== "valid") || !!wasl || missing.length > 0;
+    docs.some((d) => docState(d) !== "valid") || missing.length > 0;
   const state: EntityState = blocked ? "blocked" : problem ? "action" : "valid";
   const urgency = Math.min(
     ...docs.map((d) => d.days),
-    wasl ? -1000 : Infinity,
     missing.length ? 0 : Infinity,
   );
-  return { key, branchId, docs, wasl, missing, state, urgency, search, ...who };
+  return { key, branchId, docs, missing, state, urgency, search, ...who };
 }
 
-const TILE = "flex items-center justify-center gap-3";
-
-const ICON_TONE = {
-  ok: "bg-success/12 text-success",
-  warn: "bg-warning/15 text-warning-text",
-  danger: "bg-danger/12 text-danger",
-  muted: "bg-muted text-muted-foreground",
-} as const;
-
-function TileIcon({
-  icon: Icon,
-  tone,
-}: {
-  icon: LucideIcon;
-  tone: keyof typeof ICON_TONE;
-}) {
-  return (
-    <span
-      className={cn(
-        "grid size-10 shrink-0 place-items-center rounded-lg",
-        ICON_TONE[tone],
-      )}
-      aria-hidden
-    >
-      <Icon className="size-5" />
-    </span>
-  );
-}
-
-// One number to act on. Colour only when it isn't zero.
-function Tile({
-  label,
-  value,
-  icon,
-  tone,
-  testId,
-  n,
-}: {
-  label: string;
-  value: number;
-  icon: LucideIcon;
-  tone: "danger" | "warn";
-  testId: string;
-  n: (x: number) => string;
-}) {
-  return (
-    <Card size="sm" className="justify-center" data-testid={testId}>
-      <CardContent className={TILE}>
-        <TileIcon icon={icon} tone={value === 0 ? "muted" : tone} />
-        <div>
-          <p className="text-xs font-medium text-muted-foreground">{label}</p>
-          <p
-            className={cn(
-              "text-2xl font-semibold tabular-nums",
-              value === 0
-                ? "text-muted-foreground"
-                : tone === "danger"
-                  ? "text-danger"
-                  : "text-warning-text",
-            )}
-          >
-            {n(value)}
-          </p>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-// One problem on a row; opens the document (or the WASL incident).
+// One problem on a row. Opens the renew sheet (or, for someone who can only
+// look, the document or the vehicle / driver page).
 function Issue({
-  href,
   tone,
   label,
   detail,
   hint,
-  note,
   testId,
+  href,
+  renew,
+  labels,
+  locale,
 }: {
-  href: string;
   tone: "danger" | "warn";
   label: string;
   detail: string;
   hint?: string;
-  note?: string;
   testId: string;
+  href?: string;
+  renew?: {
+    target: RecordTarget;
+    owner: string;
+    current: { number: string; expires: string } | null;
+    defaultExpiry: string;
+  };
+  labels: RenewLabels;
+  locale: "ar" | "en";
 }) {
-  return (
-    <Link
-      prefetch={false}
-      href={href}
-      data-testid={testId}
-      className={cn(
-        "inline-flex flex-col rounded-lg border px-2.5 py-1 text-xs hover:bg-muted",
-        tone === "danger" ? "border-danger/30" : "border-warning/40",
-      )}
-    >
+  const className = cn(
+    "inline-flex flex-col rounded-lg border px-2.5 py-1 text-start text-xs hover:bg-muted",
+    tone === "danger" ? "border-danger/30" : "border-warning/40",
+  );
+  const body = (
+    <>
       <span>
         <span className="font-medium">{label}</span>
         <span
@@ -751,7 +645,24 @@ function Issue({
         </span>
       </span>
       {hint && <span className="text-muted-foreground">{hint}</span>}
-      {note && <span className="text-info">{note}</span>}
+    </>
+  );
+  if (renew)
+    return (
+      <RenewSheetButton
+        {...renew}
+        title={label}
+        labels={labels}
+        locale={locale}
+        className={className}
+        testId={testId}
+      >
+        {body}
+      </RenewSheetButton>
+    );
+  return (
+    <Link prefetch={false} href={href ?? "#"} data-testid={testId} className={className}>
+      {body}
     </Link>
   );
 }
@@ -786,31 +697,6 @@ function Owner({
       >
         {vehicle.make} {vehicle.model}
       </span>
-    </Link>
-  );
-}
-
-function ActionLink({
-  href,
-  children,
-  primary,
-}: {
-  href: string;
-  children: React.ReactNode;
-  primary?: boolean;
-}) {
-  return (
-    <Link
-      prefetch={false}
-      href={href}
-      className={cn(
-        "inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-medium whitespace-nowrap",
-        primary
-          ? "bg-primary text-primary-foreground hover:bg-primary-hover"
-          : "border hover:bg-muted",
-      )}
-    >
-      {children}
     </Link>
   );
 }

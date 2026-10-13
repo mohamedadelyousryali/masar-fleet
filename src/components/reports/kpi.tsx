@@ -1,17 +1,16 @@
-import { TrendingDown, TrendingUp } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { InfoTip } from "@/components/ui/info-tip";
+import { TrendingDown, TrendingUp, type LucideIcon } from "lucide-react";
+import { StatCard } from "@/components/ui/stat-card";
 import { fill } from "@/i18n/fill";
 import { formatPct } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
-import { Figure } from "@/components/ui/figure";
 
 export type KpiLabels = { change: string; changeHint: string; better: string; worse: string };
 
 // A headline number for a report tab, with its change against the previous
-// period of the same length when we have one.
+// period of the same length when we have one (the line under the number).
 export function Kpi({
+  icon,
   label,
   value,
   change,
@@ -20,6 +19,7 @@ export function Kpi({
   locale,
   labels,
 }: {
+  icon?: LucideIcon;
   label: string;
   value: string;
   change?: number | null;
@@ -30,32 +30,16 @@ export function Kpi({
   labels?: KpiLabels;
 }) {
   const good = change != null && (goodWhenDown ? change < 0 : change > 0);
-  const Icon = change != null && change < 0 ? TrendingDown : TrendingUp;
-  return (
-    <Card className="break-inside-avoid">
-      <CardContent>
-        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          {label}
-          {info && <InfoTip text={info.text} label={info.label} />}
-        </p>
-        {/* The number, and beside it only how much it moved (colored: green
-            when it moved the right way). What it's compared with is in the title. */}
-        <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
-          <p className="text-2xl font-semibold tabular-nums"><Figure value={value} /></p>
-          {labels && change != null && Math.abs(change) >= 0.05 && (
-            <p
-              className={cn("inline-flex items-center gap-1 text-xs font-medium tabular-nums", good ? "text-success" : "text-danger")}
-              title={labels.changeHint}
-            >
-              <Icon className="size-3.5 self-center rtl:-scale-x-100" aria-hidden />
-              {formatPct(change, locale, true)}
-              <span className="sr-only">
-                {fill(labels.change, { pct: "" })} ({good ? labels.better : labels.worse})
-              </span>
-            </p>
-          )}
-        </div>
-      </CardContent>
-    </Card>
-  );
+  const Trend = change != null && change < 0 ? TrendingDown : TrendingUp;
+  const sub =
+    labels && change != null && Math.abs(change) >= 0.05 ? (
+      <span className={cn("inline-flex items-center gap-1 font-medium tabular-nums", good ? "text-success" : "text-danger")} title={labels.changeHint}>
+        <Trend className="size-3.5 rtl:-scale-x-100" aria-hidden />
+        {formatPct(change, locale, true)}
+        <span className="sr-only">
+          {fill(labels.change, { pct: "" })} ({good ? labels.better : labels.worse})
+        </span>
+      </span>
+    ) : undefined;
+  return <StatCard icon={icon} label={label} value={value} info={info} sub={sub} />;
 }

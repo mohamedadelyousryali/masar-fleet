@@ -9,14 +9,13 @@ import type { TemplateKey } from "@/domain/messages/templates";
 import { isAssignable, mayAssign } from "@/domain/incident/assign";
 import { requireDriver, requireUser } from "@/lib/session";
 import { requireAccess } from "@/lib/auth/guard";
-import { canApproveQuote, canSeeDocument, canView, type Module } from "@/lib/auth/permissions";
+import { canApproveQuote, canView, type Module } from "@/lib/auth/permissions";
 import { ROLE_HOME } from "@/lib/auth/role-home";
 import { CLOSE_REASONS } from "@/domain/incident/lifecycle";
 import { HAND_OFF_TARGETS, type HandOffTarget } from "@/domain/incident/next-step";
 import { addEvent, assignIncident, newId } from "./incidents";
 import { faultTitle, OTHER, systemByKey } from "@/domain/maintenance/faults";
 import { serviceByKey } from "@/domain/maintenance/preventive";
-import { FAHAS_TITLE } from "@/domain/compliance/guide";
 import { isServiceKey, listServiceSchedule } from "@/db/queries/preventive";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import { closeAs, handOff, mayClose, type HandleResult } from "./handle-incident";
@@ -25,7 +24,6 @@ import { importFuel, logDriverFill, type DriverFill, type FuelImportRow } from "
 import {
   acknowledgeMessage,
   createWorkOrder,
-  openFahasWorkOrder,
   decideQuote,
   setQuote,
   setWorkOrderDetails,
@@ -36,11 +34,8 @@ import {
   moveWorkOrder,
   addIssueToWorkOrder,
   dismissIssue,
-  renewDocument,
   reportIssue,
   sendTemplate,
-  startRenewal,
-  type RenewResult,
 } from "./operations";
 import {
   assignShipment,
@@ -425,48 +420,6 @@ export async function cancelShipmentAction(id: string, reason: string): Promise<
 
 // ---------- compliance ----------
 
-// Who may renew (lib/auth/permissions.ts): Admin and Ops any document,
-// Maintenance only its own (Fahas).
-async function requireDocumentEditor(docId: string) {
-  const user = await requireAccess("compliance");
-  const [doc] = await db.select({ type: s.documents.type }).from(s.documents).where(eq(s.documents.id, docId));
-  if (!doc || !canSeeDocument(user.role, doc.type)) throw new Error("Not allowed");
-  return user;
-}
-
-export async function startRenewalAction(docId: string) {
-  const user = await requireDocumentEditor(docId);
-  await startRenewal(docId, user.id);
-  refresh();
-}
-
-export async function renewDocumentAction(docId: string, input: { number: string; expiresAt: string }): Promise<RenewResult> {
-  const user = await requireDocumentEditor(docId);
-  // The form sends a calendar date (YYYY-MM-DD); store it as UTC midnight like the seed.
-  const expiresAt = new Date(`${input.expiresAt}T00:00:00Z`);
-  const result = await renewDocument(docId, { number: input.number, expiresAt }, user.id);
-  if (result.ok) refresh();
-  return result;
-}
-
-// Fahas is done at an MVPI centre, so Maintenance takes the truck there:
-// one work order per lapsing inspection, opened from the document page.
-export async function fahasWorkOrderAction(docId: string) {
-  const user = await requireAccess("maintenance");
-  const [doc] = await db.select({ type: s.documents.type, vehicleId: s.documents.vehicleId }).from(s.documents).where(eq(s.documents.id, docId));
-  if (doc?.type !== "fahas" || !doc.vehicleId) throw new Error("Not a vehicle inspection");
-  const open = await openFahasWorkOrder(doc.vehicleId);
-  if (open) return { ok: true as const, id: open };
-  const id = await createWorkOrder({
-    vehicleId: doc.vehicleId,
-    titleAr: FAHAS_TITLE.ar,
-    titleEn: FAHAS_TITLE.en,
-    form: { kind: "preventive", note: null, attachments: 0 },
-    actor: { userId: user.id },
-  });
-  refresh();
-  return { ok: true as const, id };
-}
 
 // ---------- messages ----------
 

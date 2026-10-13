@@ -1,6 +1,6 @@
 import "server-only";
-import { and, eq, gt, inArray, isNull, notInArray } from "drizzle-orm";
-import { FAHAS_TITLE } from "@/domain/compliance/guide";
+import { createHash } from "node:crypto";
+import { and, eq, gt, inArray, isNull, ne } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { approvalFor, canApproveLevel, quoteLevel, checkMove, isOverrun, vehicleStatusFor, type MoveCheck, type MoveCode } from "@/domain/maintenance/work-order";
@@ -393,39 +393,127 @@ export async function dismissIssue(issueId: string, note: string, actor: Actor) 
 
 // Expired documents are handled here in Compliance, not as incidents.
 
-// Renewal workflow, step 1: someone owns it now (Features.md §8).
-// The first person to start it is its owner (docs/ux/compliance.md).
-export async function startRenewal(docId: string, actorUserId: string | null) {
-  const [doc] = await db.select().from(s.documents).where(eq(s.documents.id, docId));
-  if (!doc) throw new Error("Document not found");
-  if (doc.renewalStartedAt) return;
-  const now = new Date();
-  await db.update(s.documents).set({ renewalStartedAt: now }).where(eq(s.documents.id, docId));
-  await logChange(actorUserId, "doc.renewal_started", docId);
+// A renewal (or a missing document filed for the first time) is recorded
+// with its PDF in one transaction: the new number and date, the cost, the
+// scan. Either all of it is saved or none of it. Masar doesn't read the PDF;
+// it checks it is a real PDF, that this exact file isn't already filed
+// against another document, and that the number isn't someone else's.
+// The host takes request bodies up to 4.5 MB, so the scan stays under 4 MB.
+export const MAX_DOC_PDF_BYTES = 4 * 1024 * 1024;
+
+export type RecordDocumentCode =
+  | "number_required"
+  | "date_not_future"
+  | "cost_invalid"
+  | "file_required"
+  | "not_pdf"
+  | "too_big"
+  | "duplicate_file"
+  | "duplicate_number"
+  | "exists";
+export type RecordDocumentResult = { ok: true; id: string } | { ok: false; code: RecordDocumentCode };
+
+export type RecordDocumentTarget =
+  | { docId: string }
+  | { type: s.DocumentType; vehicleId: string; driverId?: undefined }
+  | { type: s.DocumentType; driverId: string; vehicleId?: undefined };
+
+const isPdf = (data: Buffer) => data.subarray(0, 5).toString("latin1") === "%PDF-";
+
+function isUniqueViolation(e: unknown) {
+  const err = e as { code?: string; cause?: { code?: string } };
+  return err?.code === "23505" || err?.cause?.code === "23505";
 }
 
-export type RenewResult = { ok: true } | { ok: false; code: "number_required" | "date_not_future" };
-
-// Step 2: the new document is in. In the demo this records the new number
-// and expiry date (no file is stored). Then the rules run right away, so
-// the block lifts and the incident resolves without waiting for the heartbeat.
-export async function renewDocument(docId: string, input: { number: string; expiresAt: Date }, actorUserId: string | null = null): Promise<RenewResult> {
-  const [doc] = await db.select().from(s.documents).where(eq(s.documents.id, docId));
-  if (!doc) throw new Error("Document not found");
+export async function recordDocument(
+  target: RecordDocumentTarget,
+  input: { number: string; expiresAt: Date; costSar: number; file: { name: string; data: Buffer } | null },
+  actorUserId: string | null,
+): Promise<RecordDocumentResult> {
   const now = new Date();
-  if (!input.number.trim()) return { ok: false, code: "number_required" };
+  const number = input.number.trim();
+  if (!number) return { ok: false, code: "number_required" };
   if (Number.isNaN(input.expiresAt.getTime()) || daysUntil(input.expiresAt, now) <= 0) return { ok: false, code: "date_not_future" };
-  await db
-    .update(s.documents)
-    .set({ number: input.number.trim(), expiresAt: input.expiresAt, previousExpiresAt: doc.expiresAt, renewedAt: now, renewalStartedAt: null })
-    .where(eq(s.documents.id, docId));
-  await logChange(actorUserId, "doc.renewed", docId, {
-    from: doc.expiresAt.toISOString().slice(0, 10),
+  if (!Number.isFinite(input.costSar) || input.costSar < 0) return { ok: false, code: "cost_invalid" };
+  if (!input.file || !input.file.data.length) return { ok: false, code: "file_required" };
+  if (input.file.data.length > MAX_DOC_PDF_BYTES) return { ok: false, code: "too_big" };
+  if (!isPdf(input.file.data)) return { ok: false, code: "not_pdf" };
+  const sha256 = createHash("sha256").update(input.file.data).digest("hex");
+
+  let doc: s.Document | undefined;
+  let type: s.DocumentType;
+  if ("docId" in target) {
+    [doc] = await db.select().from(s.documents).where(eq(s.documents.id, target.docId));
+    if (!doc) throw new Error("Document not found");
+    type = doc.type;
+  } else {
+    type = target.type;
+    const owner = target.vehicleId ? eq(s.documents.vehicleId, target.vehicleId) : eq(s.documents.driverId, target.driverId!);
+    const [existing] = await db.select({ id: s.documents.id }).from(s.documents).where(and(owner, eq(s.documents.type, type)));
+    if (existing) return { ok: false, code: "exists" };
+  }
+  const [sameNumber] = await db
+    .select({ id: s.documents.id })
+    .from(s.documents)
+    .where(and(eq(s.documents.type, type), eq(s.documents.number, number), doc ? ne(s.documents.id, doc.id) : undefined));
+  if (sameNumber) return { ok: false, code: "duplicate_number" };
+  const [sameFile] = await db.select({ id: s.documentFiles.id }).from(s.documentFiles).where(eq(s.documentFiles.sha256, sha256));
+  if (sameFile) return { ok: false, code: "duplicate_file" };
+
+  const docId = doc?.id ?? newId("doc");
+  const fileId = newId("dcf");
+  try {
+    await db.transaction(async (tx) => {
+      if (doc)
+        await tx
+          .update(s.documents)
+          .set({ number, expiresAt: input.expiresAt, previousExpiresAt: doc.expiresAt, renewedAt: now, renewalStartedAt: null })
+          .where(eq(s.documents.id, doc.id));
+      else if (!("docId" in target))
+        await tx.insert(s.documents).values({
+          id: docId,
+          type,
+          vehicleId: target.vehicleId ?? null,
+          driverId: target.driverId ?? null,
+          number,
+          expiresAt: input.expiresAt,
+        });
+      await tx.insert(s.documentFiles).values({
+        id: fileId,
+        documentId: docId,
+        name: input.file!.name.slice(0, 120) || "document.pdf",
+        type: "application/pdf",
+        size: input.file!.data.length,
+        data: input.file!.data,
+        sha256,
+        createdByUserId: actorUserId,
+      });
+      await tx.insert(s.documentRenewals).values({
+        id: newId("rnw"),
+        documentId: docId,
+        previousNumber: doc?.number ?? null,
+        newNumber: number,
+        previousExpiresAt: doc?.expiresAt ?? null,
+        newExpiresAt: input.expiresAt,
+        costSar: input.costSar,
+        fileId,
+        byUserId: actorUserId,
+        at: now,
+      });
+    });
+  } catch (e) {
+    // Two people sending the same scan at once: the unique index catches it.
+    if (isUniqueViolation(e)) return { ok: false, code: "duplicate_file" };
+    throw e;
+  }
+  await logChange(actorUserId, doc ? "doc.renewed" : "doc.added", docId, {
+    from: doc?.expiresAt.toISOString().slice(0, 10),
     to: input.expiresAt.toISOString().slice(0, 10),
-    number: input.number.trim(),
+    number,
+    costSar: input.costSar,
   });
   await syncCompliance(now);
-  return { ok: true };
+  return { ok: true, id: docId };
 }
 
 // ---------- fuel checks (docs/ux/fuel.md) ----------
@@ -607,17 +695,3 @@ export async function reportIssue(input: {
 }
 
 
-// The vehicle's inspection work order that's still open, if any.
-export async function openFahasWorkOrder(vehicleId: string) {
-  const [wo] = await db
-    .select({ id: s.workOrders.id })
-    .from(s.workOrders)
-    .where(
-      and(
-        eq(s.workOrders.vehicleId, vehicleId),
-        eq(s.workOrders.titleEn, FAHAS_TITLE.en),
-        notInArray(s.workOrders.status, ["completed", "closed", "cancelled"])
-      )
-    );
-  return wo?.id ?? null;
-}
