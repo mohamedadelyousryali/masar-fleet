@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
+import { CalendarClock, CheckCircle2, ShieldCheck, Truck, UserX, type LucideIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge, expiryTone, type Tone } from "@/components/fleet/status-badge";
+import type { Tone } from "@/components/fleet/status-badge";
 import { complianceSnapshot, renewalOwners } from "@/db/queries/compliance";
 import { CsvDownload } from "@/components/compliance/csv-download";
 import { getComplianceDictionary } from "@/i18n/compliance-dictionary";
@@ -12,28 +12,23 @@ import { SCORE_TARGET } from "@/domain/compliance/dashboard";
 import { CRITICAL_DRIVER_DOCS } from "@/domain/compliance/block-rules";
 import { CRITICAL_VEHICLE_DOCS } from "@/domain/compliance/expiry";
 import { blocksNewTrips } from "@/domain/incident/silence";
-import { matches, pageSize, paginate, param, plateSearchText } from "@/domain/list/query";
+import { matches, pageSize, param, plateSearchText } from "@/domain/list/query";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { DOCUMENT_SCOPE, canSeeDocument } from "@/lib/auth/permissions";
 import type { BlockReason } from "@/domain/compliance/block-rules";
-import type { DocumentType, Role } from "@/db/schema";
-import { formatAgo, formatDate, formatHijri, formatNumber, requestNow } from "@/lib/format";
+import type { Role } from "@/db/schema";
+import { formatAgo, formatHijri, formatNumber, requestNow } from "@/lib/format";
 import { pct } from "@/components/compliance/describe";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { branchOptions } from "@/db/queries/branches";
 
-const WHEN = ["expired", "d30", "d60", "d90", "renewing"] as const;
-const WHEN_DAYS = { d30: 30, d60: 60, d90: 90 } as const;
-const DOC_TYPES: DocumentType[] = ["istimara", "insurance", "fahas", "operating_card", "license", "iqama", "driver_card"];
 const SOON_DAYS = 30;
 
 type Snap = Awaited<ReturnType<typeof complianceSnapshot>>;
 type Doc = Snap["docs"][number];
-// A document's state in the table.
 type DocState = "blocking" | "expired" | "soon" | "valid";
-const DOC_RANK: Record<DocState, number> = { blocking: 0, expired: 1, soon: 2, valid: 3 };
 
 // A role with a document scope (Maintenance: Fahas only) sees just those
 // documents and the blocks they cause. The score stays the fleet's.
@@ -59,7 +54,7 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
   const [t, locale, full] = await Promise.all([getDictionary(), getLocale(), complianceSnapshot(new Date(now))]);
   const branchOpts = await branchOptions(locale);
   const branchLabel = (id: string) => branchOpts.find((b) => b.value === id)?.label ?? id;
-  const { user, canAct: canEdit } = gate;
+  const { user } = gate;
   const snap = scopeSnapshot(full, user.role);
   const scoped = !!DOCUMENT_SCOPE[user.role];
   const tc = t.compliance;
@@ -73,315 +68,267 @@ export default async function CompliancePage({ searchParams }: PageProps<"/[lang
     return o ? name(o) : null;
   };
 
-  // ---- Overview: counts that need someone to act, each opens the table ----
+  // ---- Cards: one number each ----
   const active = snap.vehicles.filter((r) => r.vehicle.status !== "retired");
-  const blockedVehicles = active.filter((r) => r.reasons.some((x) => x.kind !== "wasl_not_transmitting")).length;
-  const blockedDrivers = snap.drivers.filter((r) => r.reasons.length > 0).length;
   const showDrivers = snap.docs.some((d) => d.driverId);
-  const due = snap.docs.filter((d) => d.days >= 0 && d.days <= SOON_DAYS);
-  const expiredNow = snap.docs.filter((d) => d.days < 0).length;
-  const renewing = snap.docs.filter((d) => d.renewalStartedAt).length;
+  const toRenew = snap.docs.filter((d) => docState(d) !== "valid").length;
   const scoreTone: Tone = snap.score.score > SCORE_TARGET ? "ok" : snap.score.score >= 85 ? "warn" : "danger";
 
-  // ---- The table ----
-  const tab = param(sp, "tab") === "all" ? "all" : "action";
-  const when = WHEN.find((w) => w === param(sp, "when")) ?? "";
-  const who = param(sp, "who");
-  const type = DOC_TYPES.find((x) => x === param(sp, "type")) ?? "";
+  // ---- One row per vehicle or driver, grouped by its state ----
+  const tab: Tab = showDrivers && param(sp, "tab") === "drivers" ? "drivers" : "vehicles";
   const branch = param(sp, "branch");
   const q = param(sp, "q");
-  const vehicleById = (id: string | null) => snap.vehicles.find((r) => r.vehicle.id === id) ?? null;
-  const driverById = (id: string | null) => snap.drivers.find((r) => r.driver.id === id) ?? null;
+  const openValid = param(sp, "valid") === "1";
 
-  type Row =
-    | { kind: "doc"; key: string; rank: number; sort: number; doc: Doc; state: DocState }
-    | { kind: "wasl"; key: string; rank: number; sort: number; v: Snap["vehicles"][number] };
-  const docRows: Row[] = snap.docs.map((d) => {
-    const state = docState(d);
-    return { kind: "doc", key: d.id, rank: DOC_RANK[state], sort: d.days, doc: d, state };
+  const vehicleRows: Entity[] = active.map((r) => {
+    const v = r.vehicle;
+    const docs = snap.docs.filter((d) => d.vehicleId === v.id);
+    const wasl = !scoped && r.wasl.status !== "transmitting" ? r : null;
+    const blocked = r.reasons.some((x) => x.kind !== "wasl_not_transmitting");
+    return entity(`v-${v.id}`, v.branchId, docs, blocked, wasl, [...plateSearchText(v.plateLetters, v.plateNumber), `${v.make} ${v.model}`], { vehicle: v });
   });
-  const waslRows: Row[] = scoped
-    ? []
-    : active
-        .filter((r) => r.wasl.status !== "transmitting")
-        .map((r) => ({ kind: "wasl", key: `w-${r.vehicle.id}`, rank: blocksNewTrips(r.wasl.silentMinutes) ? 0 : 2, sort: -1000 - r.wasl.silentMinutes, v: r }));
+  const driverRows: Entity[] = snap.drivers.map((r) => {
+    const docs = snap.docs.filter((d) => d.driverId === r.driver.id);
+    return entity(`d-${r.driver.id}`, r.driver.branchId, docs, r.reasons.length > 0, null, [r.driver.nameAr, r.driver.nameEn], { driver: r.driver });
+  });
+  const blockedVehicles = vehicleRows.filter((e) => e.state === "blocked").length;
+  const blockedDrivers = driverRows.filter((e) => e.state === "blocked").length;
 
-  const branchOfRow = (r: Row) =>
-    r.kind === "wasl" ? r.v.vehicle.branchId : (vehicleById(r.doc.vehicleId)?.vehicle.branchId ?? driverById(r.doc.driverId)?.driver.branchId);
-  const searchText = (r: Row) => {
-    const v = r.kind === "wasl" ? r.v.vehicle : vehicleById(r.doc.vehicleId)?.vehicle;
-    const dr = r.kind === "doc" ? driverById(r.doc.driverId)?.driver : null;
-    return [
-      r.kind === "doc" ? r.doc.number : null,
-      ...(v ? [...plateSearchText(v.plateLetters, v.plateNumber), `${v.make} ${v.model}`] : []),
-      dr?.nameAr,
-      dr?.nameEn,
-    ];
-  };
+  const rows = (tab === "vehicles" ? vehicleRows : driverRows)
+    .filter((e) => !branch || e.branchId === branch)
+    .filter((e) => matches(q, ...e.search))
+    .sort((a, b) => a.urgency - b.urgency);
+  const sections = (["blocked", "action", "valid"] as const).map((k) => ({ k, rows: rows.filter((e) => e.state === k) }));
+  const needsAction = (list: Entity[]) => list.filter((e) => e.state !== "valid").length;
 
-  const inTab = (r: Row) => {
-    if (r.kind === "wasl") return tab === "action";
-    const d = r.doc;
-    if (tab === "action") return r.state !== "valid";
-    if (when === "renewing") return !!d.renewalStartedAt;
-    if (when === "expired") return d.days < 0;
-    if (when) return d.days >= 0 && d.days <= WHEN_DAYS[when];
-    return true;
-  };
-  const rows = [...waslRows, ...docRows]
-    .filter(inTab)
-    .filter((r) => (who === "vehicles" ? r.kind === "wasl" || !!r.doc.vehicleId : who === "drivers" ? r.kind === "doc" && !!r.doc.driverId : true))
-    .filter((r) => !type || (r.kind === "doc" && r.doc.type === type))
-    .filter((r) => !branch || branchOfRow(r) === branch)
-    .filter((r) => matches(q, ...searchText(r)))
-    .sort((a, b) => a.rank - b.rank || a.sort - b.sort);
-  const actionCount = [...waslRows, ...docRows].filter((r) => r.kind === "wasl" || r.state !== "valid").length;
-  const size = pageSize(param(sp, "size"));
-  const p = paginate(rows, param(sp, "page"), size);
-
-  const tabHref = (k: "action" | "all") => {
+  const href = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams();
-    for (const key of ["who", "type", "branch", "q"]) if (param(sp, key)) next.set(key, param(sp, key));
-    if (k === "all") next.set("tab", "all");
+    for (const key of ["tab", "branch", "q", "valid"]) if (param(sp, key)) next.set(key, param(sp, key));
+    for (const [k, v] of Object.entries(changes)) {
+      if (v) next.set(k, v);
+      else next.delete(k);
+    }
     const qs = next.toString();
     return qs ? `?${qs}` : "?";
   };
+
   const ownerText = (d: Doc) => {
-    const v = vehicleById(d.vehicleId)?.vehicle;
+    const v = snap.vehicles.find((r) => r.vehicle.id === d.vehicleId)?.vehicle;
     if (v) return `${v.plateLetters} ${v.plateNumber}`;
-    const dr = driverById(d.driverId)?.driver;
+    const dr = snap.drivers.find((r) => r.driver.id === d.driverId)?.driver;
     return dr ? name(dr) : "";
   };
   const csvRows = [
     [cd.csv.document, cd.csv.number, cd.csv.owner, cd.csv.expires, cd.csv.hijri, cd.csv.days, cd.csv.status, cd.csv.renewingBy],
-    ...rows.flatMap((r) =>
-      r.kind === "wasl"
-        ? []
-        : [
-            [
-              t.documentType[r.doc.type],
-              r.doc.number,
-              ownerText(r.doc),
-              r.doc.expiresAt.toISOString().slice(0, 10),
-              formatHijri(r.doc.expiresAt, locale),
-              r.doc.days,
-              t.expiry[r.doc.status],
-              r.doc.renewalStartedAt ? (ownerOf(r.doc.id) ?? cd.renewing) : "",
-            ],
-          ]
+    ...rows.flatMap((e) =>
+      e.docs.map((d) => [
+        t.documentType[d.type],
+        d.number,
+        ownerText(d),
+        d.expiresAt.toISOString().slice(0, 10),
+        formatHijri(d.expiresAt, locale),
+        d.days,
+        t.expiry[d.status],
+        d.renewalStartedAt ? (ownerOf(d.id) ?? cd.renewing) : "",
+      ])
     ),
   ];
 
-  const docBadge = (s: DocState): { tone: Tone; label: string } =>
-    s === "blocking"
-      ? { tone: "danger", label: tc.urgency.blocking }
-      : s === "expired"
-        ? { tone: "danger", label: t.expiry.expired }
-        : s === "soon"
-          ? { tone: "warn", label: t.expiry.expiring }
-          : { tone: expiryTone.valid, label: t.expiry.valid };
-
+  const daysText = (days: number) => (days >= 0 ? fill(t.profile.daysLeft, { days: n(days) }) : fill(t.profile.daysAgo, { days: n(-days) }));
   const th = "[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap";
 
   return (
     <>
       <PageHeader title={tc.title} />
 
-      <div className={cn("grid gap-3 sm:grid-cols-2", showDrivers ? "lg:grid-cols-5" : "lg:grid-cols-4")} data-testid="compliance-overview">
+      <div className={cn("grid gap-3 sm:grid-cols-2", showDrivers ? "lg:grid-cols-4" : "lg:grid-cols-3")} data-testid="compliance-overview">
         <Card size="sm">
-          <CardContent>
-            <p className="text-xs font-medium text-muted-foreground">{tc.score}</p>
-            <p className="mt-1 text-3xl font-semibold tabular-nums" data-testid="compliance-score">
-              {pct(snap.score.score, locale)}
-            </p>
-            <Meter value={snap.score.score} target={SCORE_TARGET} tone={scoreTone} />
-            <p className="mt-2 text-xs text-muted-foreground">{fill(tc.target, { n: n(SCORE_TARGET) })}</p>
+          <CardContent className="flex items-center gap-3">
+            <TileIcon icon={ShieldCheck} tone={scoreTone === "ok" ? "ok" : scoreTone === "warn" ? "warn" : "danger"} />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-medium text-muted-foreground">{tc.score}</p>
+              <p className="text-2xl font-semibold tabular-nums" data-testid="compliance-score">
+                {pct(snap.score.score, locale)}
+              </p>
+              <Meter value={snap.score.score} target={SCORE_TARGET} tone={scoreTone} label={fill(tc.target, { n: n(SCORE_TARGET) })} />
+            </div>
           </CardContent>
         </Card>
-        <Tile
-          testId="tile-blocked-vehicles"
-          label={cp.tiles.blockedVehicles}
-          value={blockedVehicles}
-          tone="danger"
-          sub={fill(cp.ofVehicles, { n: n(active.length) })}
-          n={n}
-        />
-        {showDrivers && (
-          <Tile
-            testId="tile-blocked-drivers"
-            label={cp.tiles.blockedDrivers}
-            value={blockedDrivers}
-            tone="danger"
-            sub={fill(cp.ofDrivers, { n: n(snap.drivers.length) })}
-            n={n}
-          />
-        )}
-        <Tile
-          testId="tile-due"
-          label={cp.tiles.due}
-          value={due.length}
-          tone="warn"
-          sub={
-            <>
-              {fill(cp.dueSplit, { v: n(due.filter((d) => d.vehicleId).length), d: n(due.filter((d) => d.driverId).length) })}
-              {expiredNow > 0 && (
-                <span className="block text-danger">{fill(cp.expiredNow, { n: n(expiredNow) })}</span>
-              )}
-            </>
-          }
-          n={n}
-        />
-        <Tile testId="tile-renewing" label={cp.tiles.renewing} value={renewing} sub={cp.renewingHint} n={n} />
+        <Tile testId="tile-blocked-vehicles" icon={Truck} label={cp.tiles.blockedVehicles} value={blockedVehicles} tone="danger" n={n} />
+        {showDrivers && <Tile testId="tile-blocked-drivers" icon={UserX} label={cp.tiles.blockedDrivers} value={blockedDrivers} tone="danger" n={n} />}
+        <Tile testId="tile-due" icon={CalendarClock} label={cp.tiles.due} value={toRenew} tone="warn" n={n} />
       </div>
 
-      {/* One list: what needs action now, or every document */}
       <div className="mt-6 mb-3 flex gap-1 border-b" id="documents">
-        {(["action", "all"] as const).map((k) => (
-          <Link
-            prefetch={false}
-            key={k}
-            href={tabHref(k)}
-            scroll={false}
-            aria-current={tab === k ? "page" : undefined}
-            data-testid={`tab-${k}`}
-            className={cn(
-              "-mb-px border-b-2 px-3 py-2 text-sm transition-colors",
-              tab === k ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {cp.tabs[k]}
-            {k === "action" && actionCount > 0 && (
-              <span className="ms-1.5 rounded-full bg-danger/12 px-1.5 text-xs font-medium text-danger tabular-nums">{n(actionCount)}</span>
-            )}
-          </Link>
-        ))}
+        {(showDrivers ? (["vehicles", "drivers"] as const) : (["vehicles"] as const)).map((k) => {
+          const list = k === "vehicles" ? vehicleRows : driverRows;
+          const open = needsAction(list);
+          return (
+            <Link
+              prefetch={false}
+              key={k}
+              href={href({ tab: k === "vehicles" ? null : k, valid: null })}
+              scroll={false}
+              aria-current={tab === k ? "page" : undefined}
+              data-testid={`tab-${k}`}
+              className={cn(
+                "-mb-px border-b-2 px-3 py-2 text-sm transition-colors",
+                tab === k ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {cp.tabs[k]} <span className="text-muted-foreground tabular-nums">{n(list.length)}</span>
+              {open > 0 && <span className="ms-1.5 rounded-full bg-danger/12 px-1.5 text-xs font-medium text-danger tabular-nums">{n(open)}</span>}
+            </Link>
+          );
+        })}
       </div>
 
-      {tab === "action" && actionCount === 0 ? (
-        <div className="grid place-items-center rounded-xl border border-dashed py-16 text-center">
-          <CheckCircle2 className="size-6 text-success" />
-          <p className="mt-3 text-sm text-muted-foreground">{cp.actionEmpty}</p>
-        </div>
-      ) : (
-        <DataTable
-          filters={[
-            ...(tab === "all" ? [{ key: "when", label: cp.filters.when, options: WHEN.map((w) => ({ value: w, label: cp.when[w] })) }] : []),
-            { key: "who", label: cp.filters.who, options: (["vehicles", "drivers"] as const).map((w) => ({ value: w, label: tc.who[w] })) },
-            {
-              key: "type",
-              label: cp.filters.type,
-              options: DOC_TYPES.filter((x) => !scoped || canSeeDocument(user.role, x)).map((x) => ({ value: x, label: t.documentType[x] })),
-            },
-            { key: "branch", label: cp.filters.branch, options: branchOpts },
-          ]}
-          actions={csvRows.length > 1 && <CsvDownload rows={csvRows} fileName={`${cd.csv.file}-${tab}`} label={cd.download} />}
-          summary={fill(t.list.showing, { from: n(p.from), to: n(p.to), total: n(p.total) })}
-          page={p.page}
-          pages={p.pages}
-          size={size}
-          empty={p.total === 0}
-          labels={{ ...t.list, search: cp.search }}
-        >
-          <table className="w-full min-w-[720px] text-sm" data-testid="documents-table">
-            <thead className="bg-muted text-muted-foreground">
-              <tr className={th}>
-                <th>{cp.item}</th>
-                <th>{tc.owner}</th>
-                <th>{tc.expires}</th>
-                <th>{tc.status}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border-subtle">
-              {p.rows.map((r) => {
-                if (r.kind === "wasl") {
-                  const v = r.v.vehicle;
-                  const blocking = r.rank === 0;
-                  const incident = r.v.incidents[0];
-                  return (
-                    <tr key={r.key} className="[&>td]:px-4 [&>td]:py-3" data-testid="row-wasl">
-                      <td>
-                        <span className="font-medium">{cp.waslItem}</span>
-                        <span className="block text-xs text-muted-foreground">{fill(tc.waslSilent, { min: n(r.v.wasl.silentMinutes) })}</span>
-                      </td>
-                      <td>
-                        <Owner locale={locale} vehicle={v} sub={`${v.make} ${v.model} · ${branchLabel(v.branchId)}`} />
-                      </td>
-                      <td className="text-muted-foreground">—</td>
-                      <td>
-                        <StatusBadge tone={blocking ? "danger" : "warn"}>{blocking ? tc.urgency.blocking : tc.waslStatus[r.v.wasl.status]}</StatusBadge>
-                      </td>
-                      <td className="text-end">
-                        <ActionLink href={incident ? `/${locale}/incidents/${incident.id}` : `/${locale}/vehicles/${v.id}`}>
-                          {incident ? tc.incident : tc.view}
-                        </ActionLink>
-                      </td>
-                    </tr>
-                  );
-                }
-                const d = r.doc;
-                const v = vehicleById(d.vehicleId)?.vehicle;
-                const dr = driverById(d.driverId)?.driver;
-                const badge = docBadge(r.state);
-                return (
-                  <tr key={r.key} className="[&>td]:px-4 [&>td]:py-3">
-                    <td>
-                      <span className="font-medium">{t.documentType[d.type]}</span>
-                      <span dir="ltr" className="block text-start font-mono text-xs text-muted-foreground">
-                        {d.number}
-                      </span>
-                    </td>
-                    <td>
-                      {v ? (
-                        <Owner locale={locale} vehicle={v} sub={`${v.make} ${v.model} · ${branchLabel(v.branchId)}`} />
-                      ) : (
-                        dr && (
-                          <span>
-                            <span className="block">{name(dr)}</span>
+      <DataTable
+        filters={[{ key: "branch", label: cp.filters.branch, options: branchOpts }]}
+        actions={csvRows.length > 1 && <CsvDownload rows={csvRows} fileName={`${cd.csv.file}-${tab}`} label={cd.download} />}
+        summary={fill(t.list.showing, { from: n(rows.length ? 1 : 0), to: n(rows.length), total: n(rows.length) })}
+        page={1}
+        pages={1}
+        size={pageSize(param(sp, "size"))}
+        empty={rows.length === 0}
+        labels={{ ...t.list, search: cp.search }}
+      >
+        <table className="w-full min-w-[640px] text-sm" data-testid="compliance-table">
+          <thead className="bg-muted text-muted-foreground">
+            <tr className={th}>
+              <th className="w-56">{tab === "vehicles" ? cp.vehicle : cp.driver}</th>
+              <th>{cp.issues}</th>
+              <th />
+            </tr>
+          </thead>
+          {sections.map(({ k, rows: list }) => {
+            if (list.length === 0) return null;
+            const collapsed = k === "valid" && !openValid;
+            return (
+              <tbody key={k} className="divide-y divide-border-subtle" data-testid={`section-${k}`}>
+                <tr className="bg-muted/50">
+                  <td colSpan={3} className="px-4 py-2 text-xs font-medium">
+                    <span className={cn("me-2 inline-block size-2 rounded-full", k === "blocked" ? "bg-danger" : k === "action" ? "bg-warning" : "bg-success")} />
+                    {cp.sections[tab][k]} <span className="text-muted-foreground tabular-nums">({n(list.length)})</span>
+                    {k === "valid" && (
+                      <Link prefetch={false} scroll={false} href={href({ valid: collapsed ? "1" : null })} className="ms-3 text-primary hover:underline" data-testid="toggle-valid">
+                        {collapsed ? cp.show : cp.hide}
+                      </Link>
+                    )}
+                  </td>
+                </tr>
+                {!collapsed &&
+                  list.map((e) => {
+                    const problems = e.docs.filter((d) => docState(d) !== "valid");
+                    const next = e.docs.filter((d) => d.days >= 0).sort((a, b) => a.days - b.days)[0];
+                    const v = e.vehicle;
+                    const dr = e.driver;
+                    return (
+                      <tr key={e.key} className="align-top [&>td]:px-4 [&>td]:py-3" data-testid="entity-row">
+                        <td>
+                          {v ? (
+                            <Owner locale={locale} vehicle={v} sub={`${v.make} ${v.model} · ${branchLabel(v.branchId)}`} />
+                          ) : (
+                            dr && (
+                              <Link href={`/${locale}/drivers/${dr.id}`} prefetch={false} className="group block">
+                                <span className="block font-medium group-hover:underline">{name(dr)}</span>
+                                <span className="text-xs text-muted-foreground">{branchLabel(dr.branchId)}</span>
+                              </Link>
+                            )
+                          )}
+                        </td>
+                        <td>
+                          {problems.length === 0 && !e.wasl ? (
                             <span className="text-xs text-muted-foreground">
-                              {tc.who.drivers} · {branchLabel(dr.branchId)}
+                              {next ? fill(cp.nextExpiry, { doc: t.documentType[next.type], days: n(next.days) }) : cp.noDocs}
                             </span>
-                          </span>
-                        )
-                      )}
-                    </td>
-                    <td className="whitespace-nowrap">
-                      {formatDate(d.expiresAt, locale)}
-                      <span className="block text-xs text-muted-foreground">{formatHijri(d.expiresAt, locale)}</span>
-                    </td>
-                    <td>
-                      <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
-                      <div className="mt-1 text-xs text-muted-foreground">
-                        {d.days >= 0 ? fill(t.profile.daysLeft, { days: n(d.days) }) : fill(t.profile.daysAgo, { days: n(-d.days) })}
-                        {d.renewalStartedAt && (
-                          <span className="block text-info" data-testid="tracker-owner">
-                            {ownerOf(d.id)
-                              ? fill(cd.renewingSince, { name: ownerOf(d.id)!, when: formatAgo(d.renewalStartedAt, locale, now) })
-                              : tc.renewalStarted}
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="text-end">
-                      <ActionLink href={`/${locale}/compliance/documents/${d.id}`} primary={canEdit && r.state === "blocking"}>
-                        {canEdit && r.state !== "valid" ? tc.renew : tc.view}
-                      </ActionLink>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </DataTable>
-      )}
+                          ) : (
+                            <div className="flex flex-wrap gap-1.5">
+                              {e.wasl && (
+                                <Issue
+                                  href={e.wasl.incidents[0] ? `/${locale}/incidents/${e.wasl.incidents[0].id}` : `/${locale}/vehicles/${e.wasl.vehicle.id}`}
+                                  tone={blocksNewTrips(e.wasl.wasl.silentMinutes) ? "danger" : "warn"}
+                                  label={cp.waslItem}
+                                  detail={fill(tc.waslSilent, { min: n(e.wasl.wasl.silentMinutes) })}
+                                  testId="issue-wasl"
+                                />
+                              )}
+                              {problems.map((d) => (
+                                <Issue
+                                  key={d.id}
+                                  href={`/${locale}/compliance/documents/${d.id}`}
+                                  tone={d.days < 0 ? "danger" : "warn"}
+                                  label={t.documentType[d.type]}
+                                  detail={daysText(d.days)}
+                                  note={
+                                    d.renewalStartedAt
+                                      ? ownerOf(d.id)
+                                        ? fill(cd.renewingSince, { name: ownerOf(d.id)!, when: formatAgo(d.renewalStartedAt, locale, now) })
+                                        : tc.renewalStarted
+                                      : undefined
+                                  }
+                                  testId="issue-doc"
+                                />
+                              ))}
+                            </div>
+                          )}
+                        </td>
+                        <td className="text-end">
+                          <ActionLink href={v ? `/${locale}/vehicles/${v.id}` : `/${locale}/drivers/${dr!.id}`}>{tc.view}</ActionLink>
+                        </td>
+                      </tr>
+                    );
+                  })}
+              </tbody>
+            );
+          })}
+        </table>
+        {needsAction(rows) === 0 && rows.length > 0 && (
+          <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
+            <CheckCircle2 className="size-4 text-success" />
+            {cp.actionEmpty}
+          </div>
+        )}
+      </DataTable>
     </>
   );
 }
 
+type Tab = "vehicles" | "drivers";
+type EntityState = "blocked" | "action" | "valid";
+type Entity = {
+  key: string;
+  branchId: string;
+  docs: Doc[];
+  wasl: Snap["vehicles"][number] | null;
+  state: EntityState;
+  urgency: number;
+  search: (string | null | undefined)[];
+  vehicle?: Snap["vehicles"][number]["vehicle"];
+  driver?: Snap["drivers"][number]["driver"];
+};
+
+// Blocked: a critical document expired. Needs action: anything else expired,
+// due within 30 days, or WASL silent. Otherwise compliant.
+function entity(
+  key: string,
+  branchId: string,
+  docs: Doc[],
+  blocked: boolean,
+  wasl: Entity["wasl"],
+  search: Entity["search"],
+  who: Pick<Entity, "vehicle" | "driver">
+): Entity {
+  const problem = docs.some((d) => docState(d) !== "valid") || !!wasl;
+  const state: EntityState = blocked ? "blocked" : problem ? "action" : "valid";
+  const urgency = Math.min(...docs.map((d) => d.days), wasl ? -1000 : Infinity);
+  return { key, branchId, docs, wasl, state, urgency, search, ...who };
+}
+
 // Score against its target: the fill is the score, the tick is the target.
-function Meter({ value, target, tone }: { value: number; target: number; tone: Tone }) {
+function Meter({ value, target, tone, label }: { value: number; target: number; tone: Tone; label: string }) {
   return (
-    <div className="relative mt-3 h-2 rounded-full bg-muted" role="meter" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
+    <div className="relative mt-2 h-1.5 rounded-full bg-muted" role="meter" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} aria-label={label} title={label}>
       <span
         className={cn("absolute inset-y-0 start-0 rounded-full", tone === "ok" ? "bg-success" : tone === "warn" ? "bg-warning" : "bg-danger")}
         style={{ width: `${value}%` }}
@@ -391,37 +338,75 @@ function Meter({ value, target, tone }: { value: number; target: number; tone: T
   );
 }
 
+const ICON_TONE = {
+  ok: "bg-success/12 text-success",
+  warn: "bg-warning/15 text-warning-text",
+  danger: "bg-danger/12 text-danger",
+  muted: "bg-muted text-muted-foreground",
+} as const;
+
+function TileIcon({ icon: Icon, tone }: { icon: LucideIcon; tone: keyof typeof ICON_TONE }) {
+  return (
+    <span className={cn("grid size-10 shrink-0 place-items-center rounded-lg", ICON_TONE[tone])} aria-hidden>
+      <Icon className="size-5" />
+    </span>
+  );
+}
+
 // One number to act on. Colour only when it isn't zero.
 function Tile({
   label,
   value,
-  sub,
+  icon,
   tone,
   testId,
   n,
 }: {
   label: string;
   value: number;
-  sub: React.ReactNode;
-  tone?: "danger" | "warn";
+  icon: LucideIcon;
+  tone: "danger" | "warn";
   testId: string;
   n: (x: number) => string;
 }) {
   return (
     <Card size="sm" data-testid={testId}>
-      <CardContent>
-        <p className="text-xs font-medium text-muted-foreground">{label}</p>
-        <p
-          className={cn(
-            "mt-1 text-3xl font-semibold tabular-nums",
-            value === 0 ? "text-muted-foreground" : tone === "danger" ? "text-danger" : tone === "warn" ? "text-warning-text" : "text-foreground"
-          )}
-        >
-          {n(value)}
-        </p>
-        <div className="mt-2 text-xs text-muted-foreground">{sub}</div>
+      <CardContent className="flex items-center gap-3">
+        <TileIcon icon={icon} tone={value === 0 ? "muted" : tone} />
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-muted-foreground">{label}</p>
+          <p
+            className={cn(
+              "text-2xl font-semibold tabular-nums",
+              value === 0 ? "text-muted-foreground" : tone === "danger" ? "text-danger" : "text-warning-text"
+            )}
+          >
+            {n(value)}
+          </p>
+        </div>
       </CardContent>
     </Card>
+  );
+}
+
+// One problem on a row; opens the document (or the WASL incident).
+function Issue({ href, tone, label, detail, note, testId }: { href: string; tone: "danger" | "warn"; label: string; detail: string; note?: string; testId: string }) {
+  return (
+    <Link
+      prefetch={false}
+      href={href}
+      data-testid={testId}
+      className={cn(
+        "inline-flex flex-col rounded-lg border px-2.5 py-1 text-xs hover:bg-muted",
+        tone === "danger" ? "border-danger/30" : "border-warning/40"
+      )}
+    >
+      <span>
+        <span className="font-medium">{label}</span>
+        <span className={cn("ms-1.5", tone === "danger" ? "text-danger" : "text-warning-text")}>{detail}</span>
+      </span>
+      {note && <span className="text-info">{note}</span>}
+    </Link>
   );
 }
 
