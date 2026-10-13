@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, CircleAlert, Download, FileText, Loader2, Sparkles, Upload, X } from "lucide-react";
+import { CheckCircle2, CircleAlert, Download, ExternalLink, FileText, Loader2, Sparkles, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, inputClass } from "@/components/settings/field";
@@ -14,18 +14,27 @@ import type { DocumentType } from "@/db/schema";
 import type { ComplianceDictionary } from "@/i18n/compliance-dictionary";
 import { fill } from "@/i18n/fill";
 
-// The documents of one vehicle or driver, one tab each. A tab that isn't
-// valid opens on its upload form: drop the PDF, the number and expiry are
-// read from it where possible, check them and save. Each tab saves on its
-// own (api/documents/record), then the next one that needs work opens.
+// The documents of one vehicle or driver, one tab each. A valid tab shows
+// its current file and dates; one that's expired or missing also opens its
+// upload form: drop the PDF, the number and expiry are read from it where
+// possible, check them and save (api/documents/record), then the next one
+// that needs work opens. Under both, every past filing with its PDF.
 export type Slot = {
   type: DocumentType;
   label: string;
   ok: boolean;
-  doc: { id: string; number: string; expires: string; days: number } | null;
+  doc: { id: string; number: string; expires: string; hijri: string; days: number; fileId: string | null } | null;
   defaultExpiry: string; // YYYY-MM-DD
+  renewAt: { site: string; url: string | null };
+  holdsUp: string | null;
+  history: { at: string; kind: "renewed" | "added"; by: string; to: string | null; number: string | null; cost: string | null; fileId: string | null }[];
 };
-type Labels = { entity: ComplianceDictionary["entity"]; renew: ComplianceDictionary["renew"] };
+type Labels = {
+  entity: ComplianceDictionary["entity"];
+  renew: ComplianceDictionary["renew"];
+  history: ComplianceDictionary["history"];
+  renewAt: string;
+};
 type ErrorCode = keyof Labels["renew"]["errors"];
 
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -37,6 +46,7 @@ export function EntityDocs({
   labels,
   locale,
   next,
+  initial,
 }: {
   owner: { vehicleId: string } | { driverId: string };
   slots: Slot[];
@@ -44,8 +54,9 @@ export function EntityDocs({
   labels: Labels;
   locale: "ar" | "en";
   next: { href: string; label: string };
+  initial?: string;
 }) {
-  const [active, setActive] = useState<DocumentType>((slots.find((s) => !s.ok) ?? slots[0]).type);
+  const [active, setActive] = useState<DocumentType>((slots.find((s) => s.type === initial) ?? slots.find((s) => !s.ok) ?? slots[0]).type);
   const slot = slots.find((s) => s.type === active) ?? slots[0];
   const allOk = slots.every((s) => s.ok);
   const te = labels.entity;
@@ -91,19 +102,25 @@ export function EntityDocs({
               <span className={cn("font-medium", slot.doc.days < 0 ? "text-danger" : "text-success")}>
                 {slot.doc.days < 0 ? fill(te.expired, { days: n(-slot.doc.days) }) : fill(te.left, { days: n(slot.doc.days) })}
               </span>
-              <span className="text-muted-foreground">{fill(te.until, { date: slot.doc.expires })}</span>
+              <span className="text-muted-foreground">
+                {fill(te.until, { date: slot.doc.expires })} <span className="text-xs">({slot.doc.hijri})</span>
+              </span>
               <span className="text-muted-foreground" dir="auto">
                 {fill(te.number, { number: slot.doc.number })}
               </span>
-              <Link prefetch={false} href={`/${locale}/compliance/documents/${slot.doc.id}`} className="text-primary hover:underline">
-                {te.history}
-              </Link>
+              {slot.doc.fileId && (
+                <a href={`/api/doc-files/${slot.doc.fileId}`} className="inline-flex items-center gap-1 text-primary hover:underline" data-testid="doc-current-file">
+                  <Download className="size-3.5" />
+                  {te.file}
+                </a>
+              )}
             </>
           ) : (
             <span className="font-medium text-danger">{te.missing}</span>
           )}
         </p>
-        {canEdit && <DocForm key={`${slot.type}-${slot.doc?.id ?? "new"}-${slot.doc?.expires ?? ""}`} slot={slot} slots={slots} owner={owner} labels={labels} locale={locale} onSaved={setActive} />}
+        {canEdit && !slot.ok && <DocForm key={`${slot.type}-${slot.doc?.id ?? "new"}-${slot.doc?.expires ?? ""}`} slot={slot} slots={slots} owner={owner} labels={labels} locale={locale} onSaved={setActive} />}
+        <History rows={slot.history} labels={labels.history} />
       </section>
     </div>
   );
@@ -126,8 +143,6 @@ function DocForm({
 }) {
   const { entity: te, renew: t } = labels;
   const router = useRouter();
-  // A valid document shows only "Renew" until asked.
-  const [open, setOpen] = useState(!slot.ok);
   const [pending, start] = useTransition();
   const [v, setV] = useState({ number: slot.doc?.number ?? "", expiresAt: slot.defaultExpiry, cost: "" });
   const [read, setRead] = useState<{ number?: boolean; expiresAt?: boolean } | null>(null);
@@ -198,13 +213,6 @@ function DocForm({
     });
   };
 
-  if (!open)
-    return (
-      <Button type="button" variant="outline" onClick={() => setOpen(true)} data-testid="doc-renew">
-        {te.renew}
-      </Button>
-    );
-
   const readTag = (on?: boolean) =>
     on ? (
       <span className="ms-2 inline-flex items-center gap-1 rounded-full bg-info-subtle px-2 py-0.5 text-[11px] font-normal text-info-subtle-foreground" data-testid="read-tag">
@@ -224,6 +232,20 @@ function DocForm({
       }}
       data-testid="doc-form"
     >
+      <div className="flex flex-col gap-1 text-sm" data-testid="doc-renew-at">
+        <p>
+          {labels.renewAt}{" "}
+          {slot.renewAt.url ? (
+            <a href={slot.renewAt.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+              {slot.renewAt.site}
+              <ExternalLink className="size-3.5" />
+            </a>
+          ) : (
+            <span className="font-medium">{slot.renewAt.site}</span>
+          )}
+        </p>
+        {slot.holdsUp && <p className="text-xs text-muted-foreground">{slot.holdsUp}</p>}
+      </div>
       <input ref={fileRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => (pick(e.target.files?.[0]), (e.target.value = ""))} data-testid="doc-file" />
       {file ? (
         <div className={cn("flex items-center gap-3 rounded-lg border bg-muted/50 px-3 py-2.5", fileErr && "border-danger/50")} data-testid="doc-file-chip">
@@ -323,16 +345,47 @@ function DocForm({
         <Button type="submit" disabled={pending || reading} data-testid="doc-save">
           {pending ? t.saving : slot.doc ? t.save : t.addSave}
         </Button>
-        {slot.ok && (
-          <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
-            {t.cancel}
-          </Button>
-        )}
         <a href={`/api/documents/sample?type=${slot.type}`} className="ms-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground hover:underline" data-testid="doc-sample">
           <Download className="size-3.5" />
           {te.sample}
         </a>
       </div>
     </form>
+  );
+}
+
+// Every filing of this document, newest first, each with its own PDF.
+function History({ rows, labels: t }: { rows: Slot["history"]; labels: Labels["history"] }) {
+  return (
+    <div className="mt-6" data-testid="doc-history">
+      <h2 className="mb-2 text-sm font-semibold">{t.title}</h2>
+      {rows.length ? (
+        <ol className="divide-y rounded-xl border">
+          {rows.map((r, i) => (
+            <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm" data-testid="history-row">
+              <span className="font-medium">{r.kind === "added" ? t.added : t.renewed}</span>
+              <span className="text-muted-foreground">{r.at}</span>
+              <span className="text-muted-foreground">{fill(t.by, { name: r.by })}</span>
+              <span className="basis-full" />
+              {r.to && <span className="text-xs text-muted-foreground">{fill(t.until, { date: r.to })}</span>}
+              {r.number && (
+                <span className="text-xs text-muted-foreground" dir="auto">
+                  {fill(t.number, { number: r.number })}
+                </span>
+              )}
+              {r.cost && <span className="text-xs text-muted-foreground">{fill(t.cost, { amount: r.cost })}</span>}
+              {r.fileId && (
+                <a href={`/api/doc-files/${r.fileId}`} className="ms-auto inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline" data-testid="history-pdf">
+                  <Download className="size-3.5" />
+                  {t.pdf}
+                </a>
+              )}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="text-sm text-muted-foreground">{t.empty}</p>
+      )}
+    </div>
   );
 }

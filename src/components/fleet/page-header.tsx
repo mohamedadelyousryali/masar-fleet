@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { HeaderActions, HeaderTitle } from "@/components/layout/header-actions";
+import { ParentLink } from "@/components/layout/parent-link";
 
 // The page's title and its page-level actions, shown in the top bar rather
 // than above the content. A detail page passes `parent` and the title becomes
@@ -29,9 +29,7 @@ export function PageHeader({
       <HeaderTitle>
         {parent ? (
           <nav aria-label="breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
-            <Link prefetch={false} href={parent.href} className="shrink-0 text-muted-foreground hover:text-foreground">
-              {parent.label}
-            </Link>
+            <ParentLink href={parent.href} label={parent.label} />
             <ChevronRight className="size-3.5 shrink-0 text-muted-foreground rtl:rotate-180" aria-hidden />
             {h1}
           </nav>

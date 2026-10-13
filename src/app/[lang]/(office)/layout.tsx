@@ -1,5 +1,5 @@
 import { OfficeSidebar } from "@/components/layout/office-sidebar";
-import { HEADER_ACTIONS_ID, HEADER_TITLE_ID } from "@/components/layout/header-actions";
+import { HEADER_ACTIONS_ID, HEADER_TITLE_ID, PendingTitle } from "@/components/layout/header-actions";
 import { LivePulse } from "@/components/layout/live-pulse";
 import { SidebarAutoCollapse } from "@/components/layout/sidebar-auto-collapse";
 import { AppToaster } from "@/components/layout/app-toaster";
@@ -86,7 +86,8 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
       <SidebarInset className="h-svh min-w-0 overflow-hidden bg-canvas md:h-[calc(100svh-1rem)] md:border md:border-border md:shadow-none">
         <header data-print="hide" className="flex h-11 shrink-0 items-center gap-2 border-b px-3">
           <SidebarTrigger className="-ms-1" />
-          <div id={HEADER_TITLE_ID} className="flex min-w-0 shrink items-center" />
+          <div id={HEADER_TITLE_ID} className="peer flex min-w-0 shrink items-center" />
+          <PendingTitle />
           <span className="ms-auto" />
           {/* Page actions portal in here; the divider sets them apart from the global bell. */}
           <div id={HEADER_ACTIONS_ID} className="me-1 flex items-center gap-2 border-e pe-3 empty:hidden" />

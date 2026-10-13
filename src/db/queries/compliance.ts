@@ -111,7 +111,7 @@ const actorOf = (r: { nameAr: string | null; nameEn: string | null }): Person | 
 
 const day = (d: Date | null) => d?.toISOString().slice(0, 10);
 
-async function documentHistory(doc: s.Document): Promise<DocumentHistoryItem[]> {
+export async function documentHistory(doc: s.Document): Promise<DocumentHistoryItem[]> {
   const renewals = await db
     .select({ r: s.documentRenewals, nameAr: s.users.nameAr, nameEn: s.users.nameEn })
     .from(s.documentRenewals)
