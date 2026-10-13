@@ -28,6 +28,7 @@ export default async function MapPage({ searchParams }: PageProps<"/[lang]/map">
   const branch = param(sp, "branch");
   const movement = param(sp, "movement");
   const filters = {
+    q: param(sp, "q"),
     branch: branchRows.some((b) => b.id === branch) ? branch : "all",
     movement: (MOVEMENTS as readonly string[]).includes(movement) ? (movement as (typeof MOVEMENTS)[number]) : ("all" as const),
     view: param(sp, "view") === "list" ? ("list" as const) : ("map" as const),
@@ -45,7 +46,7 @@ export default async function MapPage({ searchParams }: PageProps<"/[lang]/map">
         filters={filters}
         incidents={incidents}
         canMessage={canView(gate.user.role, "messages")}
-        t={{ map: t.map, movement: t.movement, movementHint: t.movementHint, phase: t.phase, vehicleStatus: t.vehicleStatus, alertType: t.alertType }}
+        t={{ map: t.map, movement: t.movement, movementHint: t.movementHint, phase: t.phase, vehicleStatus: t.vehicleStatus, alertType: t.alertType, list: t.list }}
         tm={tm.map}
       />
     </>
