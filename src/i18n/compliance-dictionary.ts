@@ -83,8 +83,9 @@ const en = {
   table: {
     open: "Not compliant",
     ok: "Compliant",
-    docs: "Documents",
+    docs: "Status",
     bad: "{bad} of {total} missing",
+    showOk: "Show compliant",
     view: "Open",
     allOk: "Every one is compliant.",
   },
@@ -216,8 +217,9 @@ const ar: ComplianceDictionary = {
   table: {
     open: "غير ملتزم",
     ok: "ملتزم",
-    docs: "الوثائق",
+    docs: "الحالة",
     bad: "{bad} ناقصة من {total}",
+    showOk: "إظهار الملتزمين",
     view: "فتح",
     allOk: "الجميع ملتزم.",
   },
