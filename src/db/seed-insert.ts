@@ -5,6 +5,7 @@ import type { PgDatabase, PgTable } from "drizzle-orm/pg-core";
 import * as s from "./schema";
 import { buildSeed, SEED_ORDER, SEQUENCE_SQL } from "./seed-data";
 import { buildHistory, HISTORY_ORDER } from "./seed-history";
+import { buildRenewals } from "./seed-renewals";
 
 const TABLE_FOR: Record<(typeof SEED_ORDER)[number], PgTable> = {
   branches: s.branches,
@@ -83,9 +84,13 @@ export async function insertSeed(db: AnyDb, now = new Date()) {
       await db.insert(HISTORY_TABLE[key]).values(rows.slice(i, i + 200) as never);
     }
   }
+  const { files, renewals } = buildRenewals(data.documents as s.Document[], now);
+  for (let i = 0; i < files.length; i += 100) await db.insert(s.documentFiles).values(files.slice(i, i + 100));
+  for (let i = 0; i < renewals.length; i += 200) await db.insert(s.documentRenewals).values(renewals.slice(i, i + 200));
   for (const stmt of SEQUENCE_SQL) await db.execute(sql.raw(stmt));
   return [
     ...SEED_ORDER.map((k) => `${(data[k] as unknown[]).length} ${k}`),
+    `${renewals.length} document renewals`,
     `history: ${HISTORY_ORDER.map((k) => `${history[k].length} ${k}`).join(", ")}`,
   ].join(", ");
 }
