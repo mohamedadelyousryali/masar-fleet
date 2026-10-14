@@ -44,6 +44,7 @@ Tags: **P0** = fix before any non-demo or real-customer use; **P1** = next sprin
 **R3. A cold start can drop production tables. P0 / S**
 - `src/db/hosted-migrate.ts:45`: `if (!tracked) await dropOurTables(db);`. If the `drizzle` schema or migrations table is missing (restored backup, different schema search_path, manual cleanup), the next serverless boot deletes all data.
 - **Fix:** never drop on boot. Fail loudly and require an explicit `MASAR_ALLOW_RESET=1` plus a manual CLI. Move hosted migrations out of the request path into a build/deploy step (`drizzle-kit migrate` in CI). This also removes the extra connection opened at `client.ts:49` on every cold start.
+- **Status:** fixed on `sec/safe-migrations`. Boot no longer migrates or drops; hosted migrations run as `npm run db:migrate:hosted` from the Vercel build command, and a hosted `db:reset` needs `MASAR_ALLOW_RESET=1`. See `docs/deploy.md`.
 
 **R4. No tests and no CI. P0 / M**
 - There are no `*.test.*` or `*.spec.*` files, no test script in `package.json`, and no `.github/`. Nothing is checked before Vercel deploys `main`.
