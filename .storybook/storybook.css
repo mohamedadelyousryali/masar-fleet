@@ -1,0 +1,5 @@
+/* The app's stylesheet, plus the Storybook-only folders Tailwind should scan
+   for class names (globals.css itself is untouched). */
+@import "../src/app/globals.css";
+@source "../src";
+@source "../.storybook";

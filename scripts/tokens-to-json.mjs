@@ -1,0 +1,441 @@
+// Parses the token CSS (src/styles/tokens/*.css, the @theme inline map in
+// src/app/globals.css and the Tailwind defaults those build on) into one JSON
+// file the Storybook Foundations pages render from, so the docs can't drift
+// from the code. Also scans src/ for the lucide icons the app imports.
+//
+//   npm run tokens:json            (also runs before storybook / build-storybook)
+//   npm run tokens:json -- --check (exit 1 if the committed output is stale; for CI)
+//
+// Output: src/stories/foundations/generated/{tokens.json,icons.ts}
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSync } from "node:fs";
+import { join, relative } from "node:path";
+
+const ROOT = process.cwd();
+const TOKENS = "src/styles/tokens/";
+const OUT = "src/stories/foundations/generated/";
+const check = process.argv.includes("--check");
+
+const raw = (f) => readFileSync(join(ROOT, f), "utf8");
+const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
+
+/** Declarations inside the first block whose selector is exactly `sel`. */
+function block(css, sel) {
+  const re = new RegExp(`(^|\\n)\\s*${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{`);
+  const m = re.exec(css);
+  if (!m) return null;
+  const start = css.indexOf("{", m.index) + 1;
+  let depth = 1;
+  let i = start;
+  while (depth && i < css.length) {
+    if (css[i] === "{") depth++;
+    else if (css[i] === "}") depth--;
+    i++;
+  }
+  return css.slice(start, i - 1);
+}
+
+/** Ordered [name, value, inlineComment] from a block body (comments kept). */
+function decls(body) {
+  if (!body) return [];
+  const out = [];
+  const re = /(--[\w-]+)\s*:\s*([^;]+);[ \t]*(?:\/\*\s*([\s\S]*?)\s*\*\/)?/g;
+  for (const m of body.matchAll(re)) out.push([m[1], m[2].trim(), m[3]?.trim() || undefined]);
+  return out;
+}
+
+/**
+ * Group declarations by the section comment above them. A comment opens a new
+ * group only when it follows a blank line (or the start of the block); a
+ * comment glued to the declarations above it is a note on the next tokens.
+ */
+function grouped(body) {
+  const groups = [];
+  let cur = null;
+  let pendingNote = null;
+  const lines = body.split("\n");
+  let prevBlank = true;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) {
+      prevBlank = true;
+      continue;
+    }
+    if (line.startsWith("/*")) {
+      let text = line;
+      while (!text.includes("*/") && i + 1 < lines.length) text += " " + lines[++i].trim();
+      text = text.replace(/^\/\*\s*|\s*\*\/$/g, "").replace(/\s+/g, " ");
+      if (prevBlank || !cur) {
+        const title = text.split(/:| — | \(|\. /)[0].trim();
+        cur = { title, note: text, tokens: [] };
+        groups.push(cur);
+      } else pendingNote = text;
+      prevBlank = false;
+      continue;
+    }
+    const m = line.match(/^(--[\w-]+)\s*:\s*([^;]+);\s*(?:\/\*\s*(.*?)\s*\*\/)?/);
+    if (m) {
+      if (!cur) groups.push((cur = { title: "Other", note: "", tokens: [] }));
+      cur.tokens.push({ name: m[1], value: m[2].trim(), comment: m[3] || pendingNote || undefined });
+      pendingNote = null;
+    }
+    prevBlank = false;
+  }
+  return groups;
+}
+
+// ── oklch → sRGB hex ─────────────────────────────────────────────────────
+function oklchToRgb(l, c, h) {
+  const hr = (h * Math.PI) / 180;
+  const a = c * Math.cos(hr);
+  const b = c * Math.sin(hr);
+  const l_ = l + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = l - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = l - 0.0894841775 * a - 1.291485548 * b;
+  const L = l_ ** 3, M = m_ ** 3, S = s_ ** 3;
+  const lin = [
+    4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * S,
+    -1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * S,
+    -0.0041960863 * L - 0.7034186147 * M + 1.707614701 * S,
+  ];
+  const inGamut = lin.every((v) => v >= -0.0005 && v <= 1.0005);
+  const enc = (v) => {
+    v = Math.min(1, Math.max(0, v));
+    return v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055;
+  };
+  return { rgb: lin.map(enc), lin: lin.map((v) => Math.min(1, Math.max(0, v))), inGamut };
+}
+const hexOf = (rgb) => "#" + rgb.map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
+function parseColor(v) {
+  const m = v.match(/^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)\s*\)$/);
+  if (!m) return null;
+  const l = m[2] ? +m[1] / 100 : +m[1];
+  const { rgb, lin, inGamut } = oklchToRgb(l, +m[3], +m[4]);
+  // Luminance from the encoded (rounded) hex, as a checker tool would.
+  const hex = hexOf(rgb);
+  const chan = (x) => {
+    const s = parseInt(x, 16) / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  const [r, g, b] = [hex.slice(1, 3), hex.slice(3, 5), hex.slice(5, 7)].map(chan);
+  void lin;
+  return { hex, luminance: 0.2126 * r + 0.7152 * g + 0.0722 * b, inGamut };
+}
+const contrast = (a, b) => {
+  const [hi, lo] = a > b ? [a, b] : [b, a];
+  return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
+};
+
+// ── Tier 1 · Primitives ──────────────────────────────────────────────────
+const primCss = raw(TOKENS + "primitives.css");
+const primBody = block(primCss, "@theme static");
+const primitive = {};
+const ramps = [];
+for (const g of grouped(primBody)) {
+  for (const t of g.tokens) {
+    const m = t.name.match(/^--color-([a-z]+)(?:-(\d+))?$/);
+    if (!m) continue;
+    const col = parseColor(t.value);
+    if (!col) continue;
+    const hue = m[2] ? m[1] : "base";
+    let ramp = ramps.find((r) => r.hue === hue);
+    if (!ramp) ramps.push((ramp = { hue, group: g.title, note: g.note, steps: [] }));
+    const step = { name: t.name, step: m[2] ?? m[1], value: t.value, ...col };
+    ramp.steps.push(step);
+    primitive[t.name] = step;
+  }
+}
+
+// ── Tier 2 · Semantic color (Light · Dark) ───────────────────────────────
+const colorCss = raw(TOKENS + "color.css");
+const lightGroups = grouped(block(colorCss, ":root"));
+const darkDecls = Object.fromEntries(decls(block(colorCss, ".dark")).map(([k, v]) => [k, v]));
+const lightDecls = Object.fromEntries(lightGroups.flatMap((g) => g.tokens.map((t) => [t.name, t.value])));
+
+function resolve(name, mode, chain = []) {
+  const v = (mode === "dark" && darkDecls[name]) || lightDecls[name];
+  if (!v) return { chain, missing: name };
+  const ref = v.match(/^var\((--[\w-]+)\)$/);
+  if (!ref) return { chain, missing: v };
+  if (primitive[ref[1]]) return { chain: [...chain, ref[1]], primitive: primitive[ref[1]] };
+  return resolve(ref[1], mode, [...chain, ref[1]]);
+}
+
+// Utilities: @theme inline in globals.css maps --color-<utility>: var(--token)
+const globals = raw("src/app/globals.css");
+const inline = decls(block(strip(globals), "@theme inline"));
+const utilityOf = {};
+const brokenMaps = [];
+for (const [k, v] of inline) {
+  const m = k.match(/^--color-([\w-]+)$/);
+  const ref = v.match(/^var\((--[\w-]+)\)$/);
+  if (m && ref) {
+    (utilityOf[ref[1]] ??= []).push(m[1]);
+    if (!lightDecls[ref[1]]) brokenMaps.push(`${k} → ${ref[1]} (not defined in color.css)`);
+  }
+}
+
+const semantic = lightGroups.map((g) => ({
+  title: g.title,
+  note: g.note,
+  tokens: g.tokens.map((t) => {
+    const mode = (m) => {
+      const r = resolve(t.name, m);
+      return {
+        value: (m === "dark" && darkDecls[t.name]) || t.value,
+        chain: r.chain,
+        primitive: r.primitive?.name ?? null,
+        hex: r.primitive?.hex ?? null,
+        luminance: r.primitive?.luminance ?? null,
+      };
+    };
+    return {
+      name: t.name,
+      comment: t.comment,
+      utility: utilityOf[t.name] ?? [],
+      overridesInDark: t.name in darkDecls,
+      light: mode("light"),
+      dark: mode("dark"),
+    };
+  }),
+}));
+const tokenByName = Object.fromEntries(semantic.flatMap((g) => g.tokens.map((t) => [t.name, t])));
+
+// Contrast pairs, derived from the naming rules in color.css / README:
+//   <x> + <x>-foreground, <x>-subtle + <x>-subtle-foreground (text, 4.5:1)
+//   text tokens on the page surfaces (text, 4.5:1)
+//   focus ring, solid status fills and chart hues on the background (non-text, 3:1)
+const pairs = [];
+const addPair = (fg, bg, kind, why, advisory = false) => {
+  if (!tokenByName[fg] || !tokenByName[bg]) return;
+  if (pairs.some((p) => p.fg === fg && p.bg === bg)) return;
+  const min = kind === "text" ? 4.5 : 3;
+  const r = (m) => {
+    const a = tokenByName[fg][m].luminance;
+    const b = tokenByName[bg][m].luminance;
+    if (a == null || b == null) return null;
+    const ratio = contrast(a, b);
+    return { ratio, pass: ratio >= min, fgHex: tokenByName[fg][m].hex, bgHex: tokenByName[bg][m].hex };
+  };
+  pairs.push({ fg, bg, kind, min, why, advisory, light: r("light"), dark: r("dark") });
+};
+for (const name of Object.keys(tokenByName)) {
+  if (name.endsWith("-foreground")) {
+    const base = name.slice(0, -"-foreground".length);
+    addPair(name, base, "text", "fill + its foreground");
+  }
+}
+for (const fg of ["--foreground", "--foreground-secondary", "--muted-foreground", "--foreground-faint", "--brand-text", "--warning-text", "--success", "--danger", "--info"]) {
+  addPair(fg, "--background", "text", "text on the page surface");
+}
+addPair("--foreground", "--canvas", "text", "text on the canvas");
+addPair("--muted-foreground", "--muted", "text", "caption on a muted fill");
+addPair("--muted-foreground", "--sidebar", "text", "meta text in the sidebar");
+addPair("--plate-fg", "--plate-bg", "text", "number plate");
+for (const s of ["ok", "warn", "neutral", "danger", "brand"]) addPair("--map-marker-glyph", `--map-marker-${s}`, "text", "glyph on a map marker");
+addPair("--ring", "--background", "ui", "focus ring (WCAG 1.4.11)");
+// Borders: 1.4.11 applies only where the edge is the only cue, so advisory.
+addPair("--border-strong", "--background", "ui", "control edge under the pointer", true);
+addPair("--input", "--background", "ui", "input edge at rest", true);
+addPair("--warning", "--background", "ui", "warning used as an icon fill");
+addPair("--neutral", "--background", "ui", "neutral status dot");
+for (let i = 1; i <= 6; i++) addPair(`--chart-${i}`, "--background", "ui", "chart mark on the background");
+
+// ── Tier 2 · Density (Compact · Touch) ───────────────────────────────────
+const densCss = raw(TOKENS + "density.css");
+const compactGroups = grouped(block(densCss, ":root"));
+const touchDecls = Object.fromEntries(decls(block(densCss, '[data-density="touch"]')).map(([k, v]) => [k, v]));
+const compactDecls = Object.fromEntries(compactGroups.flatMap((g) => g.tokens.map((t) => [t.name, t.value])));
+/** Evaluate rem / var() / calc() arithmetic to px. */
+function toPx(v, scope, depth = 0) {
+  if (depth > 8) return null;
+  let s = v.replace(/var\((--[\w-]+)\)/g, (_, n) => {
+    const r = scope[n] != null ? toPx(scope[n], scope, depth + 1) : null;
+    return r == null ? "NaN" : String(r);
+  });
+  s = s.replace(/([\d.]+)rem/g, (_, n) => String(+n * 16)).replace(/([\d.]+)px/g, "$1").replace(/calc\(/g, "(");
+  if (!/^[\d.\s()+\-*/]+$/.test(s)) return null;
+  try {
+    const n = Function(`"use strict";return (${s})`)();
+    return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
+  } catch {
+    return null;
+  }
+}
+const touchScope = { ...compactDecls, ...touchDecls };
+const density = compactGroups.flatMap((g) =>
+  g.tokens.map((t) => ({
+    name: t.name,
+    comment: t.comment,
+    compact: { value: t.value, px: toPx(t.value, compactDecls) },
+    touch: { value: touchDecls[t.name] ?? t.value, px: toPx(touchDecls[t.name] ?? t.value, touchScope), overridden: t.name in touchDecls },
+  }))
+);
+
+// ── Tailwind defaults the app builds on (spacing, type scale, weights …) ─
+const twPath = "node_modules/tailwindcss/theme.css";
+const tw = existsSync(join(ROOT, twPath)) ? Object.fromEntries(decls(block(strip(raw(twPath)), "@theme default")).map(([k, v]) => [k, v])) : {};
+const twVersion = existsSync(join(ROOT, "node_modules/tailwindcss/package.json")) ? JSON.parse(raw("node_modules/tailwindcss/package.json")).version : null;
+const spacingPx = toPx(tw["--spacing"] ?? "0.25rem", {});
+
+// ── Tier 2 · Typography (one mode per script) ───────────────────────────
+const typoCss = raw(TOKENS + "typography.css");
+const typoStripped = strip(typoCss);
+const langBlocks = {};
+for (const m of typoStripped.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  const sels = m[1].split(",").map((s) => s.trim());
+  for (const sel of sels) {
+    const lm = sel.match(/^:lang\((\w+)\)$/);
+    const key = lm ? lm[1] : sel === ":root" ? "root" : null;
+    if (!key) continue;
+    (langBlocks[key] ??= {});
+    for (const [k, v] of decls(m[2])) langBlocks[key][k] = v;
+  }
+}
+const scriptModes = [
+  { mode: "Arabic", lang: "ar", dir: "rtl" },
+  { mode: "Latin", lang: "en", dir: "ltr" },
+  { mode: "Urdu", lang: "ur", dir: "rtl" },
+  { mode: "Hindi", lang: "hi", dir: "ltr" },
+  { mode: "Bengali", lang: "bn", dir: "ltr" },
+];
+const sizeSteps = ["xs", "sm", "base", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl"];
+const weightNames = ["normal", "medium", "semibold", "bold"];
+const typography = {
+  family: {
+    sans: { token: "--font-sans", value: inline.find(([k]) => k === "--font-sans")?.[1] ?? null },
+    mono: { token: "--font-mono", value: inline.find(([k]) => k === "--font-mono")?.[1] ?? null },
+    heading: { token: "--font-heading", value: inline.find(([k]) => k === "--font-heading")?.[1] ?? null },
+  },
+  scripts: scriptModes.map((s) => {
+    const o = { ...(langBlocks.root ?? {}), ...(langBlocks[s.lang] ?? {}) };
+    return {
+      ...s,
+      fontScript: o["--font-script"] ?? null,
+      overrides: Object.keys(langBlocks[s.lang] ?? {}),
+      sizes: sizeSteps.map((step) => {
+        const size = tw[`--text-${step}`];
+        const lh = o[`--text-${step}--line-height`] ?? tw[`--text-${step}--line-height`];
+        const sizePx = size ? toPx(size, {}) : null;
+        const lhVal = lh ? (lh.includes("rem") ? toPx(lh, {}) : (toPx(lh, {}) ?? 0) * sizePx) : null;
+        return { step, token: `--text-${step}`, size, sizePx, lineHeight: lh ?? null, lineHeightPx: lhVal == null ? null : Math.round(lhVal * 100) / 100, overridden: `--text-${step}--line-height` in (langBlocks[s.lang] ?? {}) };
+      }),
+      weights: weightNames.map((w) => ({ name: w, token: `--font-weight-${w}`, value: Number(o[`--font-weight-${w}`] ?? tw[`--font-weight-${w}`]), overridden: `--font-weight-${w}` in (langBlocks[s.lang] ?? {}) })),
+    };
+  }),
+  tracking: Object.entries(tw).filter(([k]) => k.startsWith("--tracking-")).map(([k, v]) => ({ token: k, value: v })),
+  leading: Object.entries(tw).filter(([k]) => k.startsWith("--leading-")).map(([k, v]) => ({ token: k, value: v })),
+};
+
+// ── Dimension (spacing, radius, elevation) ───────────────────────────────
+const radiusBase = compactDecls["--radius"];
+const dimension = {
+  spacing: {
+    token: "--spacing",
+    value: tw["--spacing"] ?? null,
+    px: spacingPx,
+    steps: [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 20].map((n) => ({ step: String(n), utility: `p-${n}`, px: Math.round(n * spacingPx * 100) / 100 })),
+  },
+  radius: {
+    base: { token: "--radius", value: radiusBase, px: toPx(radiusBase, {}) },
+    steps: inline
+      .filter(([k]) => k.startsWith("--radius-"))
+      .map(([k, v]) => ({ token: k, utility: "rounded-" + k.slice("--radius-".length), value: v, px: toPx(v, compactDecls) })),
+  },
+  // No Masar elevation tokens yet (planned: tokens/elevation.css). These
+  // are the Tailwind defaults the app's shadow-* utilities resolve to today.
+  shadow: {
+    source: Object.keys(lightDecls).some((k) => k.startsWith("--elevation")) ? "masar" : "tailwind-default",
+    steps: ["2xs", "xs", "sm", "md", "lg", "xl", "2xl"].filter((s) => tw[`--shadow-${s}`]).map((s) => ({ token: `--shadow-${s}`, utility: `shadow-${s}`, value: tw[`--shadow-${s}`] })),
+  },
+};
+
+// ── Drift checks (reported, never auto-fixed) ────────────────────────────
+const drift = [];
+for (const b of brokenMaps) drift.push({ level: "error", where: "src/app/globals.css", message: b });
+const referenced = new Set(semantic.flatMap((g) => g.tokens.flatMap((t) => [t.light.primitive, t.dark.primitive])));
+const unused = Object.keys(primitive).filter((k) => !referenced.has(k) && !/^--color-(white|black)$/.test(k));
+if (unused.length) drift.push({ level: "info", where: "primitives.css", message: `${unused.length} primitive steps are not aliased by any semantic token: ${unused.join(", ")}` });
+const outOfGamut = Object.values(primitive).filter((p) => !p.inGamut).map((p) => p.name);
+if (outOfGamut.length) drift.push({ level: "info", where: "primitives.css", message: `Outside sRGB, the hex shown is clipped: ${outOfGamut.join(", ")}` });
+const unmapped = Object.keys(tokenByName).filter((k) => !utilityOf[k] && !k.startsWith("--map-marker-") && !k.startsWith("--sidebar-") && k !== "--sidebar");
+if (unmapped.length) drift.push({ level: "info", where: "src/app/globals.css", message: `Semantic tokens with no utility in @theme inline: ${unmapped.join(", ")}` });
+const unresolved = semantic.flatMap((g) => g.tokens).filter((t) => !t.light.hex || !t.dark.hex).map((t) => t.name);
+if (unresolved.length) drift.push({ level: "error", where: "color.css", message: `Tokens that don't resolve to a primitive: ${unresolved.join(", ")}` });
+const failing = (adv) => pairs.filter((p) => p.advisory === adv).flatMap((p) => ["light", "dark"].filter((m) => p[m] && !p[m].pass).map((m) => `${p.fg} on ${p.bg} (${m} ${p[m].ratio}:1 < ${p.min})`));
+if (failing(false).length) drift.push({ level: "warn", where: "color.css", message: `Contrast below AA: ${failing(false).join("; ")}` });
+if (failing(true).length) drift.push({ level: "info", where: "color.css", message: `Advisory (edges): ${failing(true).join("; ")}` });
+const dimDoc = existsSync(join(ROOT, "docs/design-system/dimension.md")) ? raw("docs/design-system/dimension.md") : "";
+const undocRadius = dimension.radius.steps.filter((r) => !dimDoc.includes("radius/" + r.utility.slice("rounded-".length) + "`")).map((r) => r.token);
+if (undocRadius.length) drift.push({ level: "info", where: "docs/design-system/dimension.md", message: `Radius steps in globals.css missing from the doc: ${undocRadius.join(", ")}` });
+// Each `--*` token in tokens/*.css must appear on a page: list any the JSON above didn't pick up.
+const covered = new Set([...Object.keys(primitive), ...Object.keys(tokenByName), ...density.map((d) => d.name), "--color-*"]);
+for (const s of Object.values(langBlocks)) for (const k of Object.keys(s)) covered.add(k);
+for (const f of ["primitives.css", "color.css", "density.css", "typography.css"]) {
+  for (const m of strip(raw(TOKENS + f)).matchAll(/(--[\w-*]+)\s*:/g)) {
+    if (!covered.has(m[1])) drift.push({ level: "warn", where: f, message: `${m[1]} isn't shown on any Foundations page` });
+  }
+}
+
+// ── Icons: every lucide-react import under src/ ─────────────────────────
+function walk(dir, files = []) {
+  for (const e of readdirSync(dir)) {
+    const p = join(dir, e);
+    if (statSync(p).isDirectory()) {
+      if (e === "stories" || e === "node_modules") continue;
+      walk(p, files);
+    } else if (/\.(tsx?|jsx?)$/.test(e) && !/\.stories\./.test(e)) files.push(p);
+  }
+  return files;
+}
+const iconUse = {};
+for (const file of walk(join(ROOT, "src"))) {
+  const src = readFileSync(file, "utf8");
+  for (const m of src.matchAll(/import\s+(type\s+)?\{([^}]*)\}\s+from\s+["']lucide-react["']/g)) {
+    if (m[1]) continue;
+    for (const spec of m[2].split(",")) {
+      const s = spec.trim();
+      if (!s || s.startsWith("type ")) continue;
+      const name = s.split(/\s+as\s+/)[0].trim();
+      if (!/^[A-Z]/.test(name) || name === "LucideIcon" || name === "LucideProps" || name === "Icon") continue;
+      (iconUse[name] ??= new Set()).add(relative(ROOT, file));
+    }
+  }
+}
+const iconNames = Object.keys(iconUse).sort();
+const icons = iconNames.map((n) => ({ name: n, files: [...iconUse[n]].sort() }));
+
+const tokens = {
+  $schema: "Generated by scripts/tokens-to-json.mjs. Don't edit by hand.",
+  sources: [TOKENS + "primitives.css", TOKENS + "color.css", TOKENS + "density.css", TOKENS + "typography.css", "src/app/globals.css", `${twPath} (tailwindcss ${twVersion})`],
+  primitives: ramps,
+  color: { groups: semantic, pairs },
+  density,
+  typography,
+  dimension,
+  icons,
+  drift,
+};
+
+const json = JSON.stringify(tokens, null, 2) + "\n";
+const iconsTs =
+  "// Generated by scripts/tokens-to-json.mjs from the lucide-react imports in src/. Don't edit by hand.\n" +
+  "import type { LucideIcon } from \"lucide-react\";\n" +
+  `import {\n${iconNames.map((n) => `  ${n},`).join("\n")}\n} from "lucide-react";\n\n` +
+  `export const usedIcons: Record<string, LucideIcon> = {\n${iconNames.map((n) => `  ${n},`).join("\n")}\n};\n`;
+
+const outputs = [
+  [OUT + "tokens.json", json],
+  [OUT + "icons.ts", iconsTs],
+];
+if (check) {
+  const stale = outputs.filter(([p, c]) => !existsSync(join(ROOT, p)) || raw(p) !== c).map(([p]) => p);
+  if (stale.length) {
+    console.error(`Stale token docs: ${stale.join(", ")}. Run npm run tokens:json and commit.`);
+    process.exit(1);
+  }
+  console.log("token json up to date");
+} else {
+  mkdirSync(join(ROOT, OUT), { recursive: true });
+  for (const [p, c] of outputs) writeFileSync(join(ROOT, p), c);
+  console.log(`tokens.json: ${ramps.length} ramps, ${Object.keys(tokenByName).length} semantic, ${pairs.length} pairs, ${density.length} density, ${icons.length} icons, ${drift.length} drift notes`);
+}
