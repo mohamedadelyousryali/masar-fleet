@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { SendHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FilterChip } from "@/components/ui/filter-chip";
+import { Input } from "@/components/ui/input";
 import { sendMessageAction } from "@/server/actions";
 import type { TemplateKey } from "@/domain/messages/templates";
 import { useAction } from "@/lib/use-action";
@@ -21,34 +24,33 @@ export function Composer({
   const [picked, setPicked] = useState<TemplateKey | null>(null);
   const preview = templates.find((x) => x.key === picked);
   return (
-    <div className="flex flex-col gap-3 border-t pt-4">
-      <p className="text-xs font-medium text-muted-foreground">{labels.templates}</p>
-      <div className="flex flex-wrap gap-2">
-        {templates.map((x) => (
-          <button
-            key={x.key}
-            type="button"
-            onClick={() => setPicked(x.key)}
-            className={`rounded-full border px-3 py-1 text-sm ${picked === x.key ? "border-primary bg-brand-subtle" : "hover:bg-muted"}`}
-          >
-            {x.label}
-          </button>
-        ))}
+    <div className="flex flex-col gap-2 border-t bg-card px-4 py-3">
+      <div className="flex items-center gap-2">
+        <span className="shrink-0 text-xs text-muted-foreground">{labels.templates}</span>
+        <div className="flex min-w-0 gap-1.5 overflow-x-auto [scrollbar-width:none]">
+          {templates.map((x) => (
+            <FilterChip key={x.key} active={picked === x.key} onClick={() => setPicked(picked === x.key ? null : x.key)}>
+              {x.label}
+            </FilterChip>
+          ))}
+        </div>
       </div>
       {preview && (
-        <div className="rounded-lg bg-muted/60 p-3 text-sm">
-          <p className="text-xs text-muted-foreground">{labels.theyRead}</p>
-          <p dir={preview.rtl ? "rtl" : "ltr"} className="mt-1 text-base">
-            {preview.preview}
-          </p>
+        <div className="flex items-end gap-3 rounded-lg border bg-muted/40 p-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs text-muted-foreground">{labels.theyRead}</p>
+            <p dir={preview.rtl ? "rtl" : "ltr"} className="mt-1 text-sm leading-relaxed">
+              {preview.preview}
+            </p>
+          </div>
           <Button
             size="sm"
-            className="mt-2"
             disabled={pending}
             onClick={() =>
               act(() => sendMessageAction(driverId, { templateKey: preview.key }), { success: "sent", onDone: () => setPicked(null) })
             }
           >
+            <SendHorizontal className="rtl:rotate-180" />
             {labels.send}
           </Button>
         </div>
@@ -60,14 +62,15 @@ export function Composer({
           act(() => sendMessageAction(driverId, { body }), { success: "sent", onDone: () => setBody("") });
         }}
       >
-        <input
+        <Input
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder={`${labels.freeText}: ${labels.placeholder}`}
-          className="h-9 min-w-0 flex-1 rounded-lg border bg-background px-3 text-sm"
+          placeholder={labels.freeText}
+          aria-label={labels.placeholder}
+          className="flex-1"
         />
-        <Button type="submit" variant="outline" disabled={pending || !body.trim()}>
-          {labels.send}
+        <Button type="submit" size="icon" disabled={pending || !body.trim()} aria-label={labels.send} title={labels.send}>
+          <SendHorizontal className="rtl:rotate-180" />
         </Button>
       </form>
     </div>

@@ -1219,7 +1219,7 @@
     "pickDriver": "اختر سائقًا",
     "send": "إرسال",
     "templates": "رسائل سريعة (مترجمة)",
-    "freeText": "أو اكتب رسالة (غير مترجمة)",
+    "freeText": "اكتب رسالة (غير مترجمة)…",
     "freePlaceholder": "اكتب رسالة…",
     "theyRead": "يقرأها {name} باللغة {lang}:",
     "awaitingAck": "بانتظار تأكيد السائق",
@@ -1227,7 +1227,9 @@
     "notTranslated": "غير مترجمة",
     "empty": "لا توجد رسائل بعد.",
     "fromDriver": "السائق",
-    "aboutFill": "عن تعبئة {date}"
+    "aboutFill": "عن تعبئة {date}",
+    "you": "أنت",
+    "pickHint": "اختر سائقًا لعرض المحادثة."
   },
   "templates": {
     "go_to_workshop": "اذهب إلى الورشة",

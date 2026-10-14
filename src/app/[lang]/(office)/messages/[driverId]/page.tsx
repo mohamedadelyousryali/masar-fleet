@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Fuel } from "lucide-react";
+import { Fragment } from "react";
+import { CheckCheck, Fuel } from "lucide-react";
 import { PageHeader } from "@/components/fleet/page-header";
 import { Composer } from "@/components/messages/composer";
-import { ThreadList } from "@/components/messages/thread-list";
+import { Inbox } from "@/components/messages/inbox";
+import { DriverAvatar, ThreadList } from "@/components/messages/thread-list";
 import { getThread, listThreads } from "@/db/queries/ops";
 import { MANUAL_TEMPLATES, isRtl, renderTemplate, type TemplateKey } from "@/domain/messages/templates";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
@@ -22,53 +24,78 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
   const tm = t.messages;
   const driverName = locale === "ar" ? d.nameAr : d.nameEn;
 
+  // Oldest first, with a date line wherever the day changes.
+  const dayKey = (d: Date) => formatDate(d, locale);
+
   return (
-    <>
+    <div className="flex h-full min-h-0 flex-col">
       <PageHeader title={driverName} parent={{ label: tm.title, href: `/${locale}/messages` }} />
-      <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
-        <div className="hidden lg:block">
-          <ThreadList threads={threads} activeId={d.id} locale={locale} t={t} />
-        </div>
-        <section className="flex flex-col rounded-xl border bg-card p-4">
-          <header className="mb-4">
-            <p className="font-medium">{driverName}</p>
+      <Inbox open list={<ThreadList threads={threads} activeId={d.id} locale={locale} t={t} />}>
+        <header className="flex items-center gap-3 border-b px-4 py-3">
+          <DriverAvatar name={driverName} />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">{driverName}</p>
             <p className="text-xs text-muted-foreground">{t.languages[d.language]}</p>
-          </header>
-          <ol className="flex flex-1 flex-col gap-3">
-            {messages.length === 0 && <li className="text-sm text-muted-foreground">{tm.empty}</li>}
-            {messages.map((m) => {
+          </div>
+        </header>
+        {/* column-reverse keeps the newest message in view without any script. */}
+        <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto bg-muted/30 px-4 py-4">
+          <ol className="flex flex-col gap-2">
+            {messages.length === 0 && <li className="py-10 text-center text-sm text-muted-foreground">{tm.empty}</li>}
+            {messages.map((m, i) => {
               const mine = !m.fromDriver;
               const office = m.templateKey ? renderTemplate(m.templateKey as TemplateKey, locale, m.params) : m.body;
               const theirs = m.templateKey ? renderTemplate(m.templateKey as TemplateKey, d.language, m.params) : null;
+              const day = dayKey(m.createdAt);
+              const newDay = i === 0 || dayKey(messages[i - 1].createdAt) !== day;
               return (
-                <li key={m.id} className={cn("max-w-[80%] rounded-2xl px-3 py-2 text-sm", mine ? "self-end bg-brand-subtle" : "self-start bg-muted")}>
-                  {/* A message about a fill links back to it on the Fuel page. */}
-                  {m.params.txId && (
-                    <Link prefetch={false}
-                      href={`/${locale}/fuel?days=90&fill=${m.params.txId}`}
-                      className="mb-1 inline-flex items-center gap-1 rounded bg-background/70 px-1.5 py-0.5 text-[11px] text-brand-text hover:underline"
-                    >
-                      <Fuel className="size-3" />
-                      {fill(tm.aboutFill, { date: formatDate(new Date(m.params.fillAt), locale) })}
-                    </Link>
+                <Fragment key={m.id}>
+                  {newDay && (
+                    <li className="my-2 self-center rounded-full bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground shadow-xs">{day}</li>
                   )}
-                  <p>{office}</p>
-                  {/* Show the office exactly what the driver sees */}
-                  {theirs && d.language !== locale && (
-                    <p dir={isRtl(d.language) ? "rtl" : "ltr"} className="mt-1 border-t pt-1 text-muted-foreground">
-                      {theirs}
+                  <li
+                    className={cn(
+                      "max-w-[min(85%,32rem)] rounded-2xl px-3 py-2 text-sm shadow-xs",
+                      mine ? "self-end rounded-se-sm bg-brand-subtle" : "self-start rounded-ss-sm bg-card",
+                    )}
+                  >
+                    {/* A message about a fill links back to it on the Fuel page. */}
+                    {m.params.txId && (
+                      <Link prefetch={false}
+                        href={`/${locale}/fuel?days=90&fill=${m.params.txId}`}
+                        className="mb-1 inline-flex items-center gap-1 rounded bg-background/70 px-1.5 py-0.5 text-[11px] text-brand-text hover:underline"
+                      >
+                        <Fuel className="size-3" />
+                        {fill(tm.aboutFill, { date: formatDate(new Date(m.params.fillAt), locale) })}
+                      </Link>
+                    )}
+                    <p className="leading-relaxed">{office}</p>
+                    {/* Show the office exactly what the driver sees */}
+                    {theirs && d.language !== locale && (
+                      <p dir={isRtl(d.language) ? "rtl" : "ltr"} className="mt-1 border-t border-foreground/10 pt-1 text-muted-foreground">
+                        {theirs}
+                      </p>
+                    )}
+                    <p className="mt-1 flex items-center justify-end gap-1 text-[11px] text-muted-foreground">
+                      {!m.templateKey && m.body && <span>{tm.notTranslated} ·</span>}
+                      {m.requiresAck &&
+                        (m.acknowledgedAt ? (
+                          <span className="inline-flex items-center gap-0.5 text-success">
+                            <CheckCheck className="size-3.5" />
+                            {tm.acked} ·
+                          </span>
+                        ) : (
+                          <span className="text-warning-text">{tm.awaitingAck} ·</span>
+                        ))}
+                      <span className="tabular-nums">{formatTime(m.createdAt, locale)}</span>
                     </p>
-                  )}
-                  <p className="mt-1 text-[11px] text-muted-foreground">
-                    {formatTime(m.createdAt, locale)}
-                    {!m.templateKey && m.body && ` · ${tm.notTranslated}`}
-                    {m.requiresAck && ` · ${m.acknowledgedAt ? `✓ ${tm.acked}` : tm.awaitingAck}`}
-                  </p>
-                </li>
+                  </li>
+                </Fragment>
               );
             })}
           </ol>
-          <Composer
+        </div>
+        <Composer
             driverId={d.id}
             templates={MANUAL_TEMPLATES.map((key) => ({
               key,
@@ -84,8 +111,7 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
               theyRead: fill(tm.theyRead, { name: driverName, lang: t.languages[d.language] }),
             }}
           />
-        </section>
-      </div>
-    </>
+      </Inbox>
+    </div>
   );
 }
