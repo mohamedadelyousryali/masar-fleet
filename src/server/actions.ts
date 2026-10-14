@@ -11,6 +11,7 @@ import { requireDriver, requireUser } from "@/lib/session";
 import { requireAccess } from "@/lib/auth/guard";
 import { canApproveQuote, canView, type Module } from "@/lib/auth/permissions";
 import { ROLE_HOME } from "@/lib/auth/role-home";
+import { isDemoMode } from "@/lib/env";
 import { CLOSE_REASONS } from "@/domain/incident/lifecycle";
 import { HAND_OFF_TARGETS, type HandOffTarget } from "@/domain/incident/next-step";
 import { addEvent, assignIncident, newId } from "./incidents";
@@ -441,28 +442,34 @@ export async function sendMessageAction(driverId: string, input: { templateKey?:
 }
 
 // ---------- demo controls ----------
-// Open to every demo role. Each one lands where that role can follow the
-// story, or on its own Home when the role can't open that page.
+// They inject fake incidents or wipe the data, so they need demo mode
+// (DEMO_MODE=true) and an admin, whatever the browser sent. Each one lands
+// where the user can follow the story, or on their own Home.
+
+async function requireDemoAdmin() {
+  if (!isDemoMode()) throw new Error("Not allowed");
+  return requireAccess("workspace", "act");
+}
 
 const demoTarget = (role: s.Role, locale: string, module: Module, path: string) =>
   canView(role, module) ? `/${locale}/${path}` : `/${locale}/${ROLE_HOME[role]}`;
 
 export async function playHeroAction(locale: string) {
-  const user = await requireUser();
+  const user = await requireDemoAdmin();
   const incidentId = await playHeroScenario();
   refresh();
   redirect(demoTarget(user.role, locale, "incidents", `incidents/${incidentId}`));
 }
 
 export async function cutWaslAction(locale: string) {
-  const user = await requireUser();
+  const user = await requireDemoAdmin();
   const vehicleId = await cutWaslSignal();
   refresh();
   redirect(vehicleId ? demoTarget(user.role, locale, "vehicles", `vehicles/${vehicleId}`) : demoTarget(user.role, locale, "compliance", "compliance"));
 }
 
 export async function restoreWaslAction(locale: string) {
-  const user = await requireUser();
+  const user = await requireDemoAdmin();
   await restoreWaslSignal();
   refresh();
   redirect(demoTarget(user.role, locale, "compliance", "compliance"));
@@ -471,7 +478,7 @@ export async function restoreWaslAction(locale: string) {
 // The tracker reports a hard impact on a truck: its driver's phone asks "Are
 // you OK?". The office stays where it is and sees the incident if no "I'm OK" comes.
 export async function hardImpactAction() {
-  await requireUser();
+  await requireDemoAdmin();
   const hit = await simulateHardImpact();
   if (!hit) return { ok: false as const, code: "no_vehicle" };
   refresh();
@@ -483,7 +490,7 @@ export async function hardImpactAction() {
 }
 
 export async function resetDemoAction(locale: string) {
-  const user = await requireUser();
+  const user = await requireDemoAdmin();
   await resetDemo();
   await runEngine(new Date(), true);
   refresh();
