@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, CircleDollarSign, Gauge, PackageCheck, Route, ShieldCheck, Timer, Truck, Users } from "lucide-react";
+import { ArrowUpRight, CircleDollarSign, Gauge, PackageCheck, Route, ShieldCheck, Timer, Users } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Figure } from "@/components/ui/figure";
 import { StatCard } from "@/components/ui/stat-card";
@@ -140,30 +140,35 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
             {o.nowBadge}
           </span>
         </div>
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-          <Card size="sm" className="overflow-hidden py-0">
-            <Link prefetch={false} href={mapHref} className="group relative block h-44 lg:h-full lg:min-h-52" data-testid="mini-map">
-              <MiniMapLazy points={points} locale={locale} />
-              <span className="absolute bottom-2 start-2 inline-flex items-center gap-1 rounded-md bg-card/90 px-2 py-1 text-xs font-medium shadow-sm group-hover:underline">
-                {o.mapOpen}
-                <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
-              </span>
-            </Link>
-          </Card>
-          <Card size="sm" data-testid="vehicles-now">
-            <CardContent>
-              <div className="flex items-center gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary" aria-hidden>
-                  <Truck className="size-5" />
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
+          {/* The map, with the vehicle states floating on it: the same colors
+              as the dots, so the card reads as the map's key. Below lg it
+              sits under the map instead. */}
+          <Card size="sm" className="relative gap-0 overflow-hidden py-0">
+            <div className="relative h-56 lg:h-[23rem]">
+              <MiniMapLazy points={points} locale={locale} reserveStart={300} />
+              <Link
+                prefetch={false}
+                href={mapHref}
+                data-testid="mini-map"
+                className="absolute inset-0 flex items-start justify-end p-2"
+                aria-label={o.mapOpen}
+              >
+                <span className="inline-flex items-center gap-1 rounded-md bg-card/90 px-2 py-1 text-xs shadow-sm hover:underline">
+                  {o.mapOpen}
+                  <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
                 </span>
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-medium text-muted-foreground">{o.available}</p>
-                  <p className="text-2xl leading-tight font-semibold tabular-nums">
-                    <Figure value={n(fleet.active)} />
-                    <span className="ms-1.5 text-sm font-normal text-muted-foreground">{fill(o.ofTotal, { n: n(fleet.total) })}</span>
-                  </p>
-                </div>
-              </div>
+              </Link>
+            </div>
+            <div
+              data-testid="vehicles-now"
+              className="border-t p-4 lg:absolute lg:start-3 lg:bottom-3 lg:w-72 lg:rounded-lg lg:border lg:bg-card/95 lg:shadow-md lg:backdrop-blur-sm"
+            >
+              <p className="text-xs text-muted-foreground">{o.available}</p>
+              <p className="text-2xl leading-tight font-medium tabular-nums">
+                <Figure value={n(fleet.active)} />
+                <span className="ms-1.5 text-sm text-muted-foreground">{fill(o.ofTotal, { n: n(fleet.total) })}</span>
+              </p>
               <StatusBar
                 total={fleet.total}
                 parts={[
@@ -179,28 +184,30 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
                 <StatusKey href={`/${locale}/compliance`} dot="bg-danger" label={o.fleet.blocked} value={n(fleet.blocked)} />
                 {other > 0 && <StatusKey href={`/${locale}/vehicles`} dot="bg-muted-foreground/40" label={o.fleet.other} value={n(other)} />}
               </ul>
-            </CardContent>
+            </div>
           </Card>
-        </div>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          <StatCard icon={Users} label={o.fleet.drivers} value={n(fleet.drivers)} href={`/${locale}/drivers`} testId="now-drivers" />
-          <StatCard
-            icon={ShieldCheck}
-            label={o.fleet.compliance}
-            value={formatPct(fleet.compliance, locale)}
-            tone={fleet.compliance > SCORE_TARGET ? "ok" : "warn"}
-            href={`/${locale}/compliance`}
-            testId="now-compliance"
-          />
-          <StatCard
-            icon={Route}
-            label={o.tripsToday}
-            value={n(fleet.tripsToday)}
-            sub={fleet.uncovered > 0 ? fill(o.uncovered, { n: n(fleet.uncovered) }) : fleet.tripsToday > 0 ? o.allCovered : undefined}
-            subTone={fleet.uncovered > 0 ? "warn" : undefined}
-            href={`/${locale}/shipments`}
-            testId="now-trips"
-          />
+          <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 lg:grid-rows-3">
+            <StatCard icon={Users} label={o.fleet.drivers} value={n(fleet.drivers)} href={`/${locale}/drivers`} testId="now-drivers" className="lg:h-full" />
+            <StatCard
+              icon={ShieldCheck}
+              label={o.fleet.compliance}
+              value={formatPct(fleet.compliance, locale)}
+              tone={fleet.compliance > SCORE_TARGET ? "ok" : "warn"}
+              href={`/${locale}/compliance`}
+              testId="now-compliance"
+              className="lg:h-full"
+            />
+            <StatCard
+              icon={Route}
+              label={o.tripsToday}
+              value={n(fleet.tripsToday)}
+              sub={fleet.uncovered > 0 ? fill(o.uncovered, { n: n(fleet.uncovered) }) : fleet.tripsToday > 0 ? o.allCovered : undefined}
+              subTone={fleet.uncovered > 0 ? "warn" : undefined}
+              href={`/${locale}/shipments`}
+              testId="now-trips"
+              className="lg:h-full"
+            />
+          </div>
         </div>
       </section>
 
@@ -329,7 +336,7 @@ function StatusKey({ href, dot, label, value }: { href: string; dot: string; lab
       <Link prefetch={false} href={href} className="flex items-center gap-2 rounded-md py-0.5 hover:underline">
         <span className={cn("size-2 shrink-0 rounded-full", dot)} aria-hidden />
         <span className="min-w-0 flex-1 truncate text-muted-foreground">{label}</span>
-        <span className="font-semibold tabular-nums">
+        <span className="font-medium tabular-nums">
           <Figure value={value} />
         </span>
       </Link>
