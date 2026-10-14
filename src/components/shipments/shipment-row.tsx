@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/components/fleet/status-badge";
+import { PlateNumber } from "@/components/fleet/plate-number";
 import { AssignPicker } from "@/components/shipments/assign-picker";
 import { InlineCell } from "@/components/shipments/inline-fields";
 import type { ShipmentRow as Row } from "@/db/queries/shipments";
@@ -16,8 +17,7 @@ import { cn } from "@/lib/utils";
 // Reason lines under a suggestion: "On the way to Granada Mall at 13:00 · 2,500 kg spare".
 // The action column sticks to the end edge, so Assign stays in reach when the
 // table is wider than the screen and scrolls sideways.
-const ACTION_CELL =
-  "sticky end-0 bg-card text-end shadow-[inset_1px_0_0_var(--border)] rtl:shadow-[inset_-1px_0_0_var(--border)]";
+const ACTION_CELL = "sticky end-0 bg-card text-end";
 
 export function reasonText(r: Reason, t: Dictionary, locale: Locale) {
   const name = (x: { nameAr: string; nameEn: string }) =>
@@ -124,7 +124,7 @@ export function ShipmentRow({
           {shipmentNo(row.number)}
         </Link>
       </td>
-      <td className="max-w-32">
+      <td className="w-[15%] max-w-0">
         <span
           className="block truncate"
           title={locale === "ar" ? row.customerAr : row.customerEn}
@@ -150,7 +150,7 @@ export function ShipmentRow({
         )}
       </td>
       <td
-        className="max-w-32 truncate text-muted-foreground"
+        className="w-[32%] max-w-0 truncate text-muted-foreground"
         title={`${row.pickup ? name(row.pickup) : ""} → ${row.place ? name(row.place) : ""}`}
       >
         {row.pickup && name(row.pickup)} {locale === "ar" ? "←" : "→"}{" "}
@@ -217,10 +217,8 @@ export function ShipmentRow({
             {ts.choose}
           </Link>
         ) : row.vehicle ? (
-          <span className="flex items-center gap-1.5">
-            <span dir="ltr" className="shrink-0 tabular-nums">
-              {plate(row.vehicle)}
-            </span>
+          <span className="flex items-center gap-2">
+            <PlateNumber letters={row.vehicle.plateLetters} number={row.vehicle.plateNumber} row={locale} />
             <span className="truncate text-muted-foreground">
               {row.driver && name(row.driver)}
             </span>

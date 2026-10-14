@@ -20,6 +20,7 @@ import type { MonitoringDictionary } from "@/i18n/monitoring-dictionary";
 import type { Locale } from "@/i18n/config";
 import type { Movement } from "@/simulator/engine";
 import { cn } from "@/lib/utils";
+import { segmentClass, segmentedClass } from "@/components/ui/segmented";
 
 // MapLibre touches `window`, so it only loads in the browser.
 const FleetMap = dynamic(() => import("./fleet-map").then((m) => m.FleetMap), {
@@ -192,7 +193,7 @@ export function LiveFleetView({
           </Button>
         )}
 
-        <div className="ms-auto inline-flex rounded-lg border border-border bg-card p-0.5 dark:bg-transparent">
+        <div className={cn(segmentedClass, "ms-auto")}>
           <ViewButton active={view === "map"} onClick={() => setView("map")} icon={MapIcon} label={t.map.viewMap} />
           <ViewButton active={view === "list"} onClick={() => setView("list")} icon={List} label={t.map.viewList} />
         </div>
@@ -392,12 +393,9 @@ function ViewButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={cn(
-        "flex h-6 items-center gap-1.5 rounded-md px-2.5 text-xs outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/35",
-        active ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
-      )}
+      className={segmentClass(active)}
     >
-      <Icon className="size-3.5" />
+      <Icon />
       {label}
     </button>
   );

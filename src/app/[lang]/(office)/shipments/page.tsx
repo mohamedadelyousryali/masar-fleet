@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus, Upload, X } from "lucide-react";
+import { CircleCheck, Clock, List, Plus, Truck, TruckElectric, Upload, X } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/fleet/page-header";
@@ -35,7 +35,8 @@ import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { canAct } from "@/lib/auth/permissions";
 import { branchOptions } from "@/db/queries/branches";
-import { Figure } from "@/components/ui/figure";
+import { StatCard, type StatTone } from "@/components/ui/stat-card";
+import { segmentClass, segmentedClass } from "@/components/ui/segmented";
 
 // Shipments (docs/ux/shipments.md): Dispatch and Trips in one table. Every
 // shipment today has a vehicle and driver; what falls out of the morning
@@ -148,19 +149,12 @@ export default async function ShipmentsPage({
 
   // Four tiles, and they are the filters: click to select, again to clear.
   const total = scoped.filter((r) => r.status !== "cancelled").length;
-  const tiles = [
-    { key: "needs" as const, value: n(count("needs")), danger: false },
-    {
-      key: "down" as const,
-      value: n(count("down")),
-      danger: count("down") > 0,
-    },
-    { key: "late" as const, value: n(count("late")), danger: false },
-    {
-      key: "delivered" as const,
-      value: `${n(count("delivered"))} / ${n(total)}`,
-      danger: false,
-    },
+  const c = { needs: count("needs"), down: count("down"), late: count("late"), delivered: count("delivered") };
+  const tiles: { key: keyof typeof c; icon: typeof Truck; tone: StatTone; value: string }[] = [
+    { key: "needs", icon: Truck, tone: c.needs ? "warn" : "muted", value: n(c.needs) },
+    { key: "down", icon: TruckElectric, tone: c.down ? "danger" : "muted", value: n(c.down) },
+    { key: "late", icon: Clock, tone: c.late ? "warn" : "muted", value: n(c.late) },
+    { key: "delivered", icon: CircleCheck, tone: "ok", value: `${n(c.delivered)} / ${n(total)}` },
   ];
 
   // By vehicle: the same filtered shipments grouped under each route.
@@ -193,21 +187,34 @@ export default async function ShipmentsPage({
 
   const actions = (
     <>
-      <div className="flex rounded-lg border p-0.5 text-sm">
-        {(["list", "vehicle"] as const).map((v) => (
-          <Link prefetch={false}
-            key={v}
-            href={link({ view: v === "list" ? null : v })}
-            className={cn(
-              "rounded-md px-3 py-1",
-              view === v
-                ? "bg-foreground text-background"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {ts.view[v]}
-          </Link>
-        ))}
+      {data.isToday && (
+        <Link prefetch={false}
+          href={link({ show: show === "free" ? null : "free" })}
+          aria-current={show === "free" ? "true" : undefined}
+          data-testid="free-vehicles"
+          className={cn(segmentedClass, "items-center")}
+        >
+          <span className={segmentClass(show === "free")}>
+            <Truck />
+            {fill(ts.freeLink, { n: n(data.free.length) })}
+          </span>
+        </Link>
+      )}
+      <div className={segmentedClass} data-testid="view-switch">
+        {(["list", "vehicle"] as const).map((v) => {
+          const Icon = v === "list" ? List : Truck;
+          return (
+            <Link prefetch={false}
+              key={v}
+              href={link({ view: v === "list" ? null : v })}
+              aria-current={view === v ? "page" : undefined}
+              className={segmentClass(view === v)}
+            >
+              <Icon />
+              {ts.view[v]}
+            </Link>
+          );
+        })}
       </div>
     </>
   );
@@ -244,49 +251,23 @@ export default async function ShipmentsPage({
         />
       )}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {tiles.map((tile) => {
-          const selected = f === tile.key;
-          return (
-            <Link prefetch={false}
-              key={tile.key}
-              href={link({ f: selected ? "all" : tile.key })}
-              aria-pressed={selected}
-              data-tile={tile.key}
-              className={cn(
-                "rounded-xl border bg-card p-4 transition-colors hover:bg-muted/50",
-                tile.danger && "border-danger/40 bg-danger/5",
-                selected && "border-foreground ring-2 ring-foreground",
-              )}
-            >
-              <span
-                className={cn(
-                  "block text-3xl font-semibold tabular-nums",
-                  tile.danger && "text-danger",
-                )}
-              >
-                {typeof tile.value === "string" ? <Figure value={tile.value} /> : tile.value}
-              </span>
-              <span className="mt-1 block text-sm text-muted-foreground">
-                {ts.tiles[tile.key]}
-              </span>
-            </Link>
-          );
-        })}
+      <div className="grid shrink-0 grid-cols-2 gap-3 md:grid-cols-4">
+        {tiles.map((tile) => (
+          <StatCard
+            key={tile.key}
+            icon={tile.icon}
+            label={ts.tiles[tile.key]}
+            value={tile.value}
+            tone={tile.tone}
+            href={link({ f: f === tile.key ? "all" : tile.key })}
+            active={f === tile.key}
+            testId={`tile-${tile.key}`}
+          />
+        ))}
       </div>
-      {data.isToday && (
-        <p className="mt-2 text-end text-xs">
-          <Link prefetch={false}
-            href={link({ show: show === "free" ? null : "free" })}
-            className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-          >
-            {fill(ts.freeLink, { n: n(data.free.length) })}
-          </Link>
-        </p>
-      )}
 
       {show === "free" && data.isToday && (
-        <Card className="mt-2">
+        <Card className="mt-3">
           <CardHeader className="flex flex-row items-start justify-between gap-2">
             <div>
               <CardTitle>{ts.freeTitle}</CardTitle>
@@ -394,10 +375,9 @@ export default async function ShipmentsPage({
                         <span className="flex items-center gap-3">
                           <Link
                             href={`/${locale}/vehicles/${g.vehicle.id}`} prefetch={false}
-                            dir="ltr"
-                            className="font-medium tabular-nums hover:underline"
+                            className="rounded hover:opacity-80"
                           >
-                            {g.vehicle.plateNumber} {g.vehicle.plateLetters}
+                            <PlateNumber letters={g.vehicle.plateLetters} number={g.vehicle.plateNumber} row={locale} />
                           </Link>
                           <span>{g.driver ? name(g.driver) : "—"}</span>
                           <span className="text-xs text-muted-foreground">

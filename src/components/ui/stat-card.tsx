@@ -35,6 +35,7 @@ export function StatCard({
   info,
   aside,
   href,
+  active,
   testId,
   valueTestId,
   className,
@@ -51,6 +52,8 @@ export function StatCard({
   // Something small at the end of the card, e.g. a sparkline.
   aside?: React.ReactNode;
   href?: string;
+  // The card is a filter and it is on (click again to clear).
+  active?: boolean;
   testId?: string;
   valueTestId?: string;
   className?: string;
@@ -82,11 +85,16 @@ export function StatCard({
   return (
     <Card
       size="sm"
-      className={cn("h-24 justify-center break-inside-avoid", href && "transition-colors hover:bg-muted/50", className)}
+      className={cn(
+        "h-24 justify-center break-inside-avoid",
+        href && "transition-colors hover:bg-muted/50",
+        active && "ring-2 ring-primary",
+        className,
+      )}
       data-testid={testId}
     >
       {href ? (
-        <Link prefetch={false} href={href} className="h-full">
+        <Link prefetch={false} href={href} className="h-full" aria-current={active ? "true" : undefined}>
           {body}
         </Link>
       ) : (
