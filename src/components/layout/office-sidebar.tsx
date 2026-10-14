@@ -104,7 +104,7 @@ export function OfficeSidebar({
   locale: Locale;
   labels: Dictionary["nav"];
   menuLabels: Dictionary["nameMenu"];
-  demoLabels: Dictionary["demo"];
+  demoLabels?: Dictionary["demo"];
   theme: Theme;
   appName: string;
   userName: string;

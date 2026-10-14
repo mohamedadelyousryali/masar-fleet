@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { LogoMark } from "@/components/brand/logo";
 import { ArrowUpRight, Languages } from "lucide-react";
 import { inArray } from "drizzle-orm";
@@ -6,6 +7,7 @@ import { db } from "@/db/client";
 import { users } from "@/db/schema";
 import { DEMO_ACCOUNTS } from "@/db/demo-credentials";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
+import { isDemoMode } from "@/lib/env";
 import { demoSignInAction } from "@/server/auth-actions";
 import { ensureCredentials } from "@/server/bootstrap";
 
@@ -13,6 +15,8 @@ import { ensureCredentials } from "@/server/bootstrap";
 const ORDER: string[] = DEMO_ACCOUNTS.map((a) => a.id);
 
 export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/demo">) {
+  // Passwordless sign-in exists only in demo mode (DEMO_MODE=true).
+  if (!isDemoMode()) notFound();
   await ensureCredentials();
   const [t, locale, found, sp] = await Promise.all([
     getDictionary(),

@@ -1,14 +1,14 @@
 "use server";
 
 import { randomInt } from "node:crypto";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { hasLocale, isDriverLocale } from "@/i18n/config";
 import { afterSignIn } from "@/lib/auth/role-home";
 import { burnTime, hashSecret, newToken, tokenHash, verifySecret } from "@/lib/auth/secret";
+import { appUrl, isDemoMode } from "@/lib/env";
 import { endDriverSession, endUserSession, startDriverSession, startUserSession } from "@/lib/session";
 import { sendPasswordResetEmail } from "@/integrations/email";
 import { sendPinResetSms } from "@/integrations/sms";
@@ -66,8 +66,10 @@ export async function signInAction(_: FormResult, form: FormData): Promise<FormR
   redirect(afterSignIn(locale, user.role, next));
 }
 
-// "Try the demo": sign in as a demo role without a password.
+// "Try the demo": sign in as a demo role without a password. Server Actions
+// are public endpoints, so this refuses outside demo mode even if called directly.
 export async function demoSignInAction(userId: string, locale: string, next?: string) {
+  if (!isDemoMode()) notFound();
   await ensureCredentials();
   const [user] = await db.select().from(s.users).where(eq(s.users.id, userId));
   if (!user || !user.active) redirect(`/${office(locale)}/demo`);
@@ -89,6 +91,10 @@ export async function requestResetAction(_: FormResult, form: FormData): Promise
   const locale = office(String(form.get("locale")));
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   if (!email) return { error: "missing" };
+  // From config, never the Host header (a visitor could point the link at
+  // their own site). Read before the lookup so a misconfiguration fails the
+  // same way for every email.
+  const origin = appUrl();
   const [user] = await db.select().from(s.users).where(eq(s.users.email, email));
   if (user) {
     const token = newToken();
@@ -98,8 +104,6 @@ export async function requestResetAction(_: FormResult, form: FormData): Promise
       tokenHash: tokenHash(token),
       expiresAt: new Date(Date.now() + RESET_TTL_MS),
     });
-    const h = await headers();
-    const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
     await sendPasswordResetEmail(email, `${origin}/${locale}/reset-password?token=${token}`);
   }
   return { done: true };
@@ -186,8 +190,9 @@ export async function driverSignInAction(_: FormResult, form: FormData): Promise
   redirect(driverNext(next, driverLang(driver, lang)));
 }
 
-// Demo: open the driver app as a demo driver without a PIN.
+// Demo: open the driver app as a demo driver without a PIN. Demo mode only.
 export async function driverDemoSignInAction(driverId: string, lang: string) {
+  if (!isDemoMode()) notFound();
   const [driver] = await db.select().from(s.drivers).where(eq(s.drivers.id, driverId));
   if (!driver) redirect(`/${isDriverLocale(lang) ? lang : "ar"}/driver/login`);
   await startDriverSession(driver.id);

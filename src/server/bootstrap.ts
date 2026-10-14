@@ -5,6 +5,7 @@ import { branches, drivers, users } from "@/db/schema";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, DEMO_PIN } from "@/db/demo-credentials";
 import { USERS } from "@/db/seed-data";
 import { hashSecret } from "@/lib/auth/secret";
+import { isDemoMode } from "@/lib/env";
 import { insertSeed } from "@/db/seed-insert";
 
 // First run on a fresh hosted database: build the demo company once.
@@ -37,13 +38,18 @@ export async function ensureSeeded() {
 // sign-in existed, so this fills in whatever is missing (emails, password and
 // PIN hashes) once per server instance. On a fresh database it runs right
 // after the seed. A database seeded before the Finance role existed gets its
-// demo Finance user here too.
+// demo Finance user here too. Demo mode only: outside it nobody gets the
+// public demo password or PIN, and deleted demo users stay deleted.
 const DEMO_EMAILS: Record<string, string> = Object.fromEntries(DEMO_ACCOUNTS.map((a) => [a.id, a.email]));
 let credentialsDone = false;
 
 export async function ensureCredentials(force = false) {
   if (credentialsDone && !force) return;
   await ensureSeeded();
+  if (!isDemoMode()) {
+    credentialsDone = true;
+    return;
+  }
   await db.insert(users).values(USERS).onConflictDoNothing();
   const noEmail = await db.select({ id: users.id }).from(users).where(isNull(users.email));
   // Every office user signs in with an email; older demo databases had one without.

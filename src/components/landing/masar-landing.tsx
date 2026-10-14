@@ -71,11 +71,12 @@ function Waypoint({ n, label }: { n: string; label: string }) {
   );
 }
 
-export function MasarLanding({ locale, t, appName }: { locale: Locale; t: LandingCopy; appName: string }) {
+export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale; t: LandingCopy; appName: string; demoMode: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const Arrow = locale === "ar" ? ArrowLeft : ArrowRight;
   const other = locale === "ar" ? "en" : "ar";
-  const demo = `/${locale}/demo`;
+  // Outside demo mode there is no passwordless demo: the calls to action sign in.
+  const demo = demoMode ? `/${locale}/demo` : `/${locale}/login`;
 
   // Driver section: the same instruction cycles through five languages.
   const [langIdx, setLangIdx] = useState(0);
@@ -371,9 +372,11 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
             <Link href={`/${locale}/login`} className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-nav)] transition hover:bg-[var(--fg-nav)]/5">
               {t.nav.signIn}
             </Link>
-            <Link href={demo} className="rounded-lg lp-grad-bg px-4 py-2 text-sm font-semibold text-neutral-0 transition hover:brightness-110">
-              {t.nav.demo}
-            </Link>
+            {demoMode && (
+              <Link href={demo} className="rounded-lg lp-grad-bg px-4 py-2 text-sm font-semibold text-neutral-0 transition hover:brightness-110">
+                {t.nav.demo}
+              </Link>
+            )}
           </div>
         </div>
       </header>
@@ -783,7 +786,7 @@ export function MasarLanding({ locale, t, appName }: { locale: Locale; t: Landin
             <span className="hidden sm:inline">{t.footer.tagline}</span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-5">
-            <Link href={demo} className="hover:text-[var(--fg)]">{t.footer.demo}</Link>
+            {demoMode && <Link href={demo} className="hover:text-[var(--fg)]">{t.footer.demo}</Link>}
             <Link href={`/${locale}/driver/login`} className="hover:text-[var(--fg)]">{t.footer.driverApp}</Link>
             <span>{t.footer.madeBy}</span>
           </div>
