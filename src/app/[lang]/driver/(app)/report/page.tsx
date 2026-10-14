@@ -1,4 +1,4 @@
-import { ReportFlow } from "@/components/driver/report-flow";
+import { ReportFlow } from "@/components/driver-app/report-flow";
 import { getRootLocale } from "@/i18n/dictionary";
 import { driverDictionaries } from "@/i18n/driver-dictionary";
 

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { CircleCheck, Fuel, MapPin, Wrench } from "lucide-react";
 import { PlateNumber } from "@/components/fleet/plate-number";
-import { TripButton } from "@/components/driver/trip-button";
-import { CantDeliver } from "@/components/driver/cant-deliver";
-import { MaintenanceTask } from "@/components/driver/maintenance-task";
+import { TripButton } from "@/components/driver-app/trip-button";
+import { CantDeliver } from "@/components/driver-app/cant-deliver";
+import { MaintenanceTask } from "@/components/driver-app/maintenance-task";
 import { getDriverHome } from "@/db/queries/ops";
 import { getRootLocale } from "@/i18n/dictionary";
 import { driverDictionaries } from "@/i18n/driver-dictionary";

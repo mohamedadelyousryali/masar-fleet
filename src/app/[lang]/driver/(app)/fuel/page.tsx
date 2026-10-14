@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { FuelLog } from "@/components/driver/fuel-log";
+import { FuelLog } from "@/components/driver-app/fuel-log";
 import { getDriverHome } from "@/db/queries/ops";
 import { getRootLocale } from "@/i18n/dictionary";
 import { driverDictionaries } from "@/i18n/driver-dictionary";

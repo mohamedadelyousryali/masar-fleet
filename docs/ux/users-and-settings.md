@@ -1,7 +1,5 @@
 # Users & settings
 
-Decided by the product owner (not yet drawn on the FigJam board). Builds on [Sign in & roles](sign-in-and-roles.md).
-
 ## What it is
 
 Two places for running the workspace:

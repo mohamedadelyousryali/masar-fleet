@@ -8,7 +8,7 @@ import { requireDriver } from "@/lib/session";
 import { requireAccess } from "@/lib/auth/guard";
 import { currentDriverOf, declineDropoff, recordArrival, recordPickup, type CycleCode } from "./operations";
 
-// The maintenance cycle's drop-off and pickup (docs/ux/maintenance-cycle-build.md):
+// The maintenance cycle's drop-off and pickup (docs/ux/maintenance.md):
 // the driver confirms in the app, or the office records it for them.
 
 const refresh = () => revalidatePath("/[lang]", "layout");

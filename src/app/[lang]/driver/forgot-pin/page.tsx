@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, Truck } from "lucide-react";
-import { PinReset } from "@/components/driver/pin-reset";
+import { PinReset } from "@/components/driver-app/pin-reset";
 import { getRootLocale } from "@/i18n/dictionary";
 import { driverDictionaries } from "@/i18n/driver-dictionary";
 

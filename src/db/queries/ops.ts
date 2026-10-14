@@ -522,7 +522,7 @@ export async function getThread(driverId: string) {
 
 // The driver layout and each driver page both need this; cache() runs it
 // once per request.
-// The driver home's Maintenance task card (docs/ux/maintenance-cycle-build.md,
+// The driver home's Maintenance task card (docs/ux/maintenance.md,
 // Driver): the workshop to take the vehicle to, or to collect it from.
 export type DriverMaintenanceTask = {
   woId: string;

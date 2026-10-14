@@ -7,7 +7,7 @@ import { branchName, listBranches } from "@/db/queries/branches";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { pageAccess } from "@/lib/auth/guard";
 
-// Settings → Workshops (docs/ux/maintenance-cycle.md, Setup): the company's
+// Settings → Workshops (docs/ux/maintenance.md, Setup): the company's
 // own list. Phone and location go to the driver with the WO task; makes and
 // "dealer" drive the suggestion in the booking picker.
 export default async function WorkshopsPage() {

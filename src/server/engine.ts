@@ -52,7 +52,7 @@ export async function runEngine(now = new Date(), force = false) {
 }
 
 // The booked day passed and the vehicle never reached the workshop: tell
-// the owner and Maintenance, once per order (docs/ux/maintenance-cycle-build.md).
+// the owner and Maintenance, once per order (docs/ux/maintenance.md).
 export async function workOrderRules(now: Date) {
   const late = await db
     .select({ id: s.workOrders.id, scheduledAt: s.workOrders.scheduledAt })

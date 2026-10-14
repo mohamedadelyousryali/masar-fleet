@@ -1,6 +1,6 @@
 "use server";
 
-// Settings → Workshops (docs/ux/maintenance-cycle.md, Setup): each company
+// Settings → Workshops (docs/ux/maintenance.md, Setup): each company
 // keeps its own list. Admin only, checked here whatever the browser sent.
 // No delete: work orders keep pointing at their workshop.
 import { revalidatePath } from "next/cache";

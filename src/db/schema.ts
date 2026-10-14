@@ -543,7 +543,7 @@ export const workOrders = pgTable("work_orders", {
   najmReportNo: text("najm_report_no"),
   insurer: text("insurer"),
   claimNo: text("claim_no"),
-  // The maintenance cycle (docs/ux/maintenance-cycle.md): the workshop's
+  // The maintenance cycle (docs/ux/maintenance.md): the workshop's
   // invoice / job card number, entered with the final cost on `completed`.
   invoiceNo: text("invoice_no"),
   quotedAt: timestamp("quoted_at", { withTimezone: true }), // quote entered

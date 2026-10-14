@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Masar Fleet (مسار)
 
-## Getting Started
+Fleet operations for Saudi trucking companies: live map, shipments, incidents, maintenance, fuel, compliance and reports. Arabic-first (RTL), with English. Office web app + a driver mobile app (ar, en, ur, hi, bn).
 
-First, run the development server:
+## Run it on your machine
+
+You need Node 20+ and git.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/mohamedadelyousryali/masar-fleet.git
+cd masar-fleet
+npm install
+cp .env.example .env.local   # leave DATABASE_URL empty → local database in .data/
+npm run db:reset             # create tables + demo data
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open in VS Code: `code .`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the app locally |
+| `npm run build` | Production build |
+| `npm run lint` / `npm test` | Check code / run tests |
+| `npm run db:reset` | Wipe the local database and reseed demo data |
+| `npm run db:generate` | New migration after editing `src/db/schema.ts` |
+| `npm run storybook` | Design system pages (port 6006) |
+| `npm run tokens:docs` | Regenerate the color/density docs from the tokens |
 
-## Learn More
+## Folders
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+  app/            Pages and API routes (Next.js). [lang]/(office) = office app, [lang]/driver = driver app
+  components/     UI, one folder per module (fuel, maintenance, …)
+    ui/           Shared building blocks (buttons, tables, StatCard, …)
+    driver-app/   Driver mobile app parts
+  domain/         Business rules as pure functions (no database). Tests live here.
+  server/         Server actions: everything that changes data
+  db/             Database: schema, migrations, seed, queries (read-only)
+  integrations/   Outside services: email, push, SMS, WASL
+  simulator/      Fake trucks moving on the map (demo)
+  i18n/           All text, per language
+  lib/            Small helpers (formatting, auth, env)
+  styles/tokens/  Design tokens (colors, density, type)
+  stories/        Storybook pages
+docs/             Read this → docs/README.md
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**The rule:** a page reads from `db/queries`, changes go through `server/`, and the logic itself sits in `domain/`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Database
 
-## Deploy on Vercel
+- Locally: PGlite (Postgres in a file, `.data/pglite`). Nothing to install.
+- Online: Supabase, via `DATABASE_URL`. See [docs/deploy.md](docs/deploy.md).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Docs
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Start at [docs/README.md](docs/README.md).

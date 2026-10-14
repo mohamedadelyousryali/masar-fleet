@@ -1,4 +1,4 @@
-// Which workshop to book a vehicle into (docs/ux/maintenance-cycle.md, 2):
+// Which workshop to book a vehicle into (docs/ux/maintenance.md, 2):
 // a dealer that services the vehicle's make first, then the vehicle's own
 // branch (internal before external), then the rest. The first one is shown
 // as "Suggested" when it is a dealer match or in the same branch.

@@ -49,7 +49,7 @@ export async function notifyIncident(
   );
 }
 
-// The maintenance cycle (docs/ux/maintenance-cycle-build.md, Notifications).
+// The maintenance cycle (docs/ux/maintenance.md, Notifications).
 export type WorkOrderNotificationKind =
   | "wo_arrived"
   | "wo_declined"

@@ -1,7 +1,5 @@
 # Compliance
 
-Decided by the product owner (the PM/UX pass, October 2026). Built on branch `ux/compliance`.
-
 ## What it is & why
 
 Compliance keeps every truck and driver legal to work: the vehicle's documents (Istimara, insurance, Fahas, operating card), the driver's documents (licence, Iqama, health card) and the WASL tracker link. A truck with a blocking problem can't be dispatched. The page answers one question: **"Am I going to be surprised?"** Nothing should expire without someone owning its renewal first.
@@ -25,25 +23,25 @@ Who uses it:
 
 ## Page: Compliance (`/compliance`)
 
-Top to bottom (unchanged layout, new parts marked **new**):
+Top to bottom:
 
 1. **Numbers**: blocked vehicles, blocked drivers, WASL problems, expiring in 30 days.
 2. **Score** card with the categories.
-3. **What to do next**: blocking first, then expired, then expiring. A row in renewal says **"In renewal · {owner}"** (**new**: the owner's name).
+3. **What to do next**: blocking first, then expired, then expiring. A row in renewal says **"In renewal · {owner}"** (the owner's name).
 4. **Blocked** card (vehicles and drivers, with their reasons; each reason links to its document).
 5. **WASL** card.
-6. **Expiry tracker**: windows **Expired · 30 · 60 · 90 days · In renewal** (**new** last chip, with a count) and **All · Vehicles · Drivers**. A row in renewal shows the owner and since when. **Download** (**new**) saves the rows on screen as CSV (document, number, vehicle or driver, expiry, Hijri, days, status, in renewal by).
+6. **Expiry tracker**: windows **Expired · 30 · 60 · 90 days · In renewal** and **All · Vehicles · Drivers**. A row in renewal shows the owner and since when. **Download** saves the rows on screen as CSV (document, number, vehicle or driver, expiry, Hijri, days, status, in renewal by).
 
 ## Page: Document (`/compliance/documents/[id]`)
 
 1. Header: plate (links to the vehicle), "Renew {document}", who it belongs to, status badge.
 2. Blocking banner when the expired document stops the vehicle or driver.
 3. **Current document** card: number, expiry (Gregorian and Hijri), days left. If in renewal: **"Renewal started by {owner} {when}"**.
-4. **Can it work?** card (**new**): the live block state of the vehicle (or driver) this document belongs to.
+4. **Can it work?** card: the live block state of the vehicle (or driver) this document belongs to.
    - Clear → "{who} can take trips." (green)
    - Still blocked → "{who} is still blocked by:" + the reasons, each linking to its own document (or the WASL card).
 5. **Record renewal** card: Start renewal (step 1, optional) → new number, new expiry (default: standard validity from the old expiry or today), upload (simulated) → **Save renewal**.
-6. **History** card (**new**): every step with who and when: renewal started, renewed (old expiry → new expiry, new number). Seeded documents without logged steps show their last renewal date only.
+6. **History** card: every step with who and when: renewal started, renewed (old expiry → new expiry, new number). Seeded documents without logged steps show their last renewal date only.
 
 ## Flow 1 · A document is about to expire
 

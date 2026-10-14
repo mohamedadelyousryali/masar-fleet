@@ -61,7 +61,7 @@ const EXPECTED: Record<string, string> = {
   driverFailAction: "driver",
   // auth-actions.ts: signing in needs no session. demoSignInAction and
   // driverDemoSignInAction sign in as any user/driver id without a password
-  // (docs/audit/dev.md R1). Known issue.
+  // (docs/archive/audit-2026-10/dev.md R1). Known issue.
   signInAction: "public",
   demoSignInAction: "public",
   signOutAction: "public",

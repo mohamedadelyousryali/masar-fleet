@@ -1,7 +1,5 @@
 # Shipments
 
-Decided by the product owner (not yet drawn on the FigJam board). Replaces the old **Dispatch** and **Trips** pages: they are merged into one module, **Shipments**.
-
 ## What it is & why
 
 The goal of the module: **every shipment today has a vehicle and a driver.**

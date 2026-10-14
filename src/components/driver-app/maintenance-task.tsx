@@ -19,7 +19,7 @@ const mapUrl = (w: NonNullable<DriverMaintenanceTask["workshop"]>) =>
       : null;
 
 // The driver's drop-off or pickup for a work order: where, when, and one button
-// to confirm it (docs/ux/maintenance-cycle-build.md → Driver).
+// to confirm it (docs/ux/maintenance.md → Driver).
 export function MaintenanceTask({
   task,
   workshopName,

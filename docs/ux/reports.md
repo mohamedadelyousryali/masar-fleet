@@ -1,7 +1,5 @@
 # Reports
 
-Decided by the product owner (not yet drawn on the FigJam board).
-
 ## What it is & why
 
 Reports answer the owner's and Finance's questions without opening every module: **is the fleet getting cheaper to run, and where does the money and time go?**

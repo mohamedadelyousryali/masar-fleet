@@ -35,17 +35,15 @@ Why the code is built the way it is. What each module does for the user lives in
    history the reports can read.
 7. **RTL charts.** Recharts draws left-to-right, so in Arabic the x-axis is reversed and the
    value axis moves to the right. Numbers and SAR use `Intl` with `ar-SA` (Arabic digits).
-8. **Colors**: charts use a categorical palette (blue, orange, gray); status colors stay
-   reserved for status. Every chart with 2+ series has a legend.
-9. **Separate files to avoid merge pain** with the parallel P5 branch: P6 copy lives in
-   `src/i18n/insights-dictionary.ts`, actions in `src/server/planning-actions.ts`.
+8. **Colors**: charts use the fixed chart palette in [brand.md](../design-system/brand.md);
+   status colors stay reserved for status. Every chart with 2+ series has a legend.
 
 ## Dev-environment gotchas
 
-- `next dev` loads page modules in short-lived `jest-worker` processes. Each one opened `./.data/pglite` a second time, which crashed the dev server's own PGlite connection ("Aborted()"). `db/client.ts` now gives those workers a stub instead of a real connection. This comes on top of the "migrate only on Vercel" fix, which is cherry-picked from `landing`.
+- **PGlite opened twice.** `next dev` runs helper processes (jest-worker) that import page
+  modules. PGlite allows one connection, so a second open crashes it ("Aborted()").
+  `src/db/client.ts` gives those helpers a stub instead of a real connection.
+- **Migrations run only on Vercel** at build, never on `next dev` start.
 - Next 16 error boundaries get `retry` (not `reset`).
-- Next dev runs helper processes (jest-worker) that import page modules. With a
-  single-process database like PGlite, a module that connects at import time gets opened
-  twice and the local database breaks. Fix: detect the helper and don't connect there.
-- Cookies are shared across ports on `localhost`, so two apps on 3100/3101/3102 log each
+- Cookies are shared across ports on `localhost`, so two apps on different ports log each
   other out.

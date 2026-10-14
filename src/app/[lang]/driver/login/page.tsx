@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CircleCheck, Truck } from "lucide-react";
-import { PinSignIn } from "@/components/driver/pin-sign-in";
+import { PinSignIn } from "@/components/driver-app/pin-sign-in";
 import { DEMO_PIN } from "@/db/demo-credentials";
 import { listDriversForLogin } from "@/db/queries/ops";
 import { findHeroVehicle } from "@/server/demo";

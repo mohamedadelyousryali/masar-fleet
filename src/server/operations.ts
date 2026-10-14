@@ -265,7 +265,7 @@ export async function moveWorkOrder(id: string, to: s.WorkOrderStatus, actor: Ac
   return { ok: true };
 }
 
-// ---------- the drop-off / pickup cycle (docs/ux/maintenance-cycle-build.md) ----------
+// ---------- the drop-off / pickup cycle (docs/ux/maintenance.md) ----------
 
 export type CycleCode = MoveCode | "not_found" | "odometer_low" | "note_required";
 export type CycleResult = { ok: true } | { ok: false; code: CycleCode };

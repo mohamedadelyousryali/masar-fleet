@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { BottomNav } from "@/components/driver/bottom-nav";
-import { ChangeCard } from "@/components/driver/change-card";
-import { SafetyCheck, SosButton } from "@/components/driver/safety-check";
+import { BottomNav } from "@/components/driver-app/bottom-nav";
+import { ChangeCard } from "@/components/driver-app/change-card";
+import { SafetyCheck, SosButton } from "@/components/driver-app/safety-check";
 import { LivePulse } from "@/components/layout/live-pulse";
 import { AppToaster } from "@/components/layout/app-toaster";
 import { getDriverHome } from "@/db/queries/ops";

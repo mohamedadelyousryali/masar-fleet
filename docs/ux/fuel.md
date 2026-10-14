@@ -1,7 +1,5 @@
 # Fuel
 
-Decided by the product owner (not yet drawn on the FigJam board).
-
 ## What it is & why
 
 The goal of the module: **every litre the fleet pays for went into the right truck, and was used for driving.**

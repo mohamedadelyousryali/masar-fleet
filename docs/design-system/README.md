@@ -23,7 +23,7 @@ Tier 3  Component    only where a component needs a value no semantic token expr
 | Dimension | Value | Tailwind spacing + `--radius` scale | [dimension.md](dimension.md) |
 | Typography | Arabic · Latin · Urdu · Hindi · Bengali | `typography.css` (`:lang()`) | [typography.md](typography.md) |
 
-Brand rationale, contrast, do/don'ts: [../ux/identity.md](../ux/identity.md).
+Brand rationale and color rules: [brand.md](brand.md).
 
 Live pages for each collection: [storybook.md](storybook.md) (`npm run storybook`, port 6006).
 
@@ -39,6 +39,3 @@ Live pages for each collection: [storybook.md](storybook.md) (`npm run storybook
 
 ## Next collections
 Elevation (shadows), Motion (durations/easing), z-index — add as `src/styles/tokens/<name>.css` with the same rules.
-
-## Figma sync (pending edit access)
-[`figma-sync-colors.js`](figma-sync-colors.js) predates the rename: update it to the names in [color.md](color.md) (`status/ok` → `status/success`, `Responsive` → `Density`, add `color/green|blue|amber|red|orange|violet|gold|magenta/*`) before running. `color/teal/*` is superseded by `color/brand/*`.
