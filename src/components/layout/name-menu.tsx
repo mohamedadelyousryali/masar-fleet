@@ -42,7 +42,8 @@ export function NameMenu({
   userName: string;
   roleLabel: string;
   labels: Dictionary["nameMenu"];
-  demoLabels: Dictionary["demo"];
+  // Only when the demo controls are allowed (demo mode, admin).
+  demoLabels?: Dictionary["demo"];
   // From the cookie, read on the server, so the first render already matches.
   theme: Theme;
   onLogout: () => Promise<void>;
@@ -126,7 +127,7 @@ export function NameMenu({
           <Settings />
           {labels.settings}
         </DropdownMenuItem>
-        <DemoMenu locale={locale} labels={demoLabels} />
+        {demoLabels && <DemoMenu locale={locale} labels={demoLabels} />}
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => start(() => onLogout())}>
           <LogOut />

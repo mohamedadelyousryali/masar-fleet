@@ -4,6 +4,7 @@ import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { LANDING } from "@/i18n/landing";
 import { MasarLanding } from "@/components/landing/masar-landing";
 import { afterSignIn } from "@/lib/auth/role-home";
+import { isDemoMode } from "@/lib/env";
 import { getCurrentUser } from "@/lib/session";
 
 // Display face for the brand: geometric, modern Arabic.
@@ -20,7 +21,7 @@ export default async function Landing() {
   if (user) redirect(afterSignIn(locale, user.role));
   return (
     <div className={display.variable}>
-      <MasarLanding locale={locale} t={LANDING[locale]} appName={t.app.name} />
+      <MasarLanding locale={locale} t={LANDING[locale]} appName={t.app.name} demoMode={isDemoMode()} />
     </div>
   );
 }
