@@ -11,7 +11,7 @@ import { driverScorecards } from "@/db/queries/scoring";
 import { fraudVerdicts } from "@/db/queries/ops";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
-import { formatDate, formatHijri, formatNumber, formatTime, requestNow } from "@/lib/format";
+import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { canSeeDocument, canView } from "@/lib/auth/permissions";
@@ -193,7 +193,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
                     {d.number}
                   </span>
                   <span className="text-muted-foreground">
-                    {tdoc.expires}: {formatDate(d.expiresAt, locale)} · {formatHijri(d.expiresAt, locale)}
+                    {tdoc.expires}: {formatDate(d.expiresAt, locale)}
                   </span>
                   <span className="ms-auto flex items-center gap-3">
                     <StatusBadge tone={expiryTone[d.status]}>{t.expiry[d.status]}</StatusBadge>

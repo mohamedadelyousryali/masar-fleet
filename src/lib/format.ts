@@ -20,17 +20,6 @@ export function formatDate(d: Date, l: Locale) {
   }).format(d);
 }
 
-// Hijri (Umm al-Qura, the official Saudi calendar). Shown next to the
-// Gregorian date on documents, because many are issued with Hijri dates.
-export function formatHijri(d: Date, l: Locale) {
-  return new Intl.DateTimeFormat(`${intlLocale(l)}-u-ca-islamic-umalqura`, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Riyadh",
-  }).format(d);
-}
-
 // "5 minutes ago" / "منذ ٥ دقائق"
 export function formatAgo(d: Date, l: Locale, now: number = Date.now()) {
   const rtf = new Intl.RelativeTimeFormat(l === "ar" ? "ar-SA" : "en", { numeric: "auto" });
