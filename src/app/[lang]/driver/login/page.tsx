@@ -10,6 +10,7 @@ import { driverLocales } from "@/i18n/config";
 import { getRootLocale } from "@/i18n/dictionary";
 import { LANGUAGE_NAMES, driverDictionaries } from "@/i18n/driver-dictionary";
 import { getCurrentDriver } from "@/lib/session";
+import { isDemoMode } from "@/lib/env";
 import { cn } from "@/lib/utils";
 
 export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/driver/login">) {
@@ -18,7 +19,8 @@ export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/d
   // A deep link into the app that sent the driver here: go back to it after.
   const next = typeof sp.next === "string" ? sp.next : undefined;
   const t = driverDictionaries[lang];
-  const [rows, hero] = await Promise.all([listDriversForLogin(), findHeroVehicle()]);
+  const demo = isDemoMode();
+  const [rows, hero] = demo ? await Promise.all([listDriversForLogin(), findHeroVehicle()]) : [[], null];
   // The hero scenario's driver first: that's who a reviewer should open.
   const sorted = rows
     .filter((r) => r.vehicleId)
@@ -71,35 +73,37 @@ export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/d
       />
 
       {/* Portfolio demo: open the app as any demo driver without a PIN. */}
-      <details className="rounded-2xl border bg-card p-4">
-        <summary className="cursor-pointer font-medium">{t.orDemo}</summary>
-        <p className="mt-1 mb-3 text-sm text-muted-foreground">
-          {t.demoHint} {t.pin}: <span dir="ltr" className="font-mono">{DEMO_PIN}</span>
-        </p>
-        <ul className="flex flex-col gap-2">
-          {sorted.map(({ driver: d }) => (
-            <li key={d.id}>
-              <form action={driverDemoSignInAction.bind(null, d.id, lang)}>
-                <button
-                  type="submit"
-                  className={cn(
-                    "flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-start transition hover:border-primary/50",
-                    d.id === hero?.driver.id ? "border-primary bg-brand-subtle" : "bg-background"
-                  )}
-                >
-                  <span>
-                    <span className="block font-medium">{lang === "ar" || lang === "ur" ? d.nameAr : d.nameEn}</span>
-                    <span className="text-sm text-muted-foreground">
-                      {LANGUAGE_NAMES[d.language]} · <span dir="ltr">{d.phone}</span>
+      {demo && (
+        <details className="rounded-2xl border bg-card p-4">
+          <summary className="cursor-pointer font-medium">{t.orDemo}</summary>
+          <p className="mt-1 mb-3 text-sm text-muted-foreground">
+            {t.demoHint} {t.pin}: <span dir="ltr" className="font-mono">{DEMO_PIN}</span>
+          </p>
+          <ul className="flex flex-col gap-2">
+            {sorted.map(({ driver: d }) => (
+              <li key={d.id}>
+                <form action={driverDemoSignInAction.bind(null, d.id, lang)}>
+                  <button
+                    type="submit"
+                    className={cn(
+                      "flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-start transition hover:border-primary/50",
+                      d.id === hero?.driver.id ? "border-primary bg-brand-subtle" : "bg-background"
+                    )}
+                  >
+                    <span>
+                      <span className="block font-medium">{lang === "ar" || lang === "ur" ? d.nameAr : d.nameEn}</span>
+                      <span className="text-sm text-muted-foreground">
+                        {LANGUAGE_NAMES[d.language]} · <span dir="ltr">{d.phone}</span>
+                      </span>
                     </span>
-                  </span>
-                  {d.id === hero?.driver.id && <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">★</span>}
-                </button>
-              </form>
-            </li>
-          ))}
-        </ul>
-      </details>
+                    {d.id === hero?.driver.id && <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">★</span>}
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </main>
   );
 }

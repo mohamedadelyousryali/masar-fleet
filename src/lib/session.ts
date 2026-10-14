@@ -1,10 +1,11 @@
 import "server-only";
 import { cache } from "react";
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { drivers, users } from "@/db/schema";
+import { authSecret } from "@/lib/env";
 
 // Sessions: the cookie holds "<id>.<expires>.<signature>". The signature is an
 // HMAC of the id and expiry with a server secret, so a visitor can't edit the
@@ -14,16 +15,8 @@ export const SESSION_COOKIE = "masar_user";
 export const DRIVER_COOKIE = "masar_driver";
 const MAX_AGE_S = 60 * 60 * 24 * 14; // two weeks
 
-// AUTH_SECRET in production. Without it, fall back to a hash of the database
-// URL (already a server-only secret), and only locally to a fixed dev value.
-function secret(): string {
-  if (process.env.AUTH_SECRET) return process.env.AUTH_SECRET;
-  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
-  if (url) return createHash("sha256").update(`masar-session:${url}`).digest("hex");
-  return "masar-local-dev-only";
-}
-
-const sign = (payload: string) => createHmac("sha256", secret()).update(payload).digest("base64url");
+// AUTH_SECRET (required in production; see src/lib/env.ts).
+const sign = (payload: string) => createHmac("sha256", authSecret()).update(payload).digest("base64url");
 
 function seal(id: string): string {
   const payload = `${id}.${Math.floor(Date.now() / 1000) + MAX_AGE_S}`;

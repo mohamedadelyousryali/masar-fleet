@@ -15,6 +15,7 @@ import { EMERGENCY_ROLES } from "@/domain/incident/sos";
 import { redirectToSignIn } from "@/lib/auth/guard";
 import { SIDEBAR_MODULES, canView } from "@/lib/auth/permissions";
 import { ROLE_HOME } from "@/lib/auth/role-home";
+import { isDemoMode } from "@/lib/env";
 import { THEME_COOKIE, isTheme } from "@/lib/theme";
 import { signOutAction } from "@/server/auth-actions";
 import { NotificationBell, type BellItem } from "@/components/layout/notification-bell";
@@ -72,7 +73,8 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
         locale={locale}
         labels={t.nav}
         menuLabels={t.nameMenu}
-        demoLabels={t.demo}
+        // Demo controls: demo mode and admins only (the actions check it too).
+        demoLabels={isDemoMode() && user.role === "admin" ? t.demo : undefined}
         theme={isTheme(theme) ? theme : "light"}
         appName={t.app.name}
         userName={locale === "ar" ? user.nameAr : user.nameEn}

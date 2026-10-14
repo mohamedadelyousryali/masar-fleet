@@ -6,6 +6,7 @@ import { SignInForm } from "@/components/auth/sign-in-form";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/db/demo-credentials";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { afterSignIn } from "@/lib/auth/role-home";
+import { isDemoMode } from "@/lib/env";
 import { getCurrentUser } from "@/lib/session";
 
 export default async function SignInPage({ searchParams }: PageProps<"/[lang]/login">) {
@@ -50,28 +51,32 @@ export default async function SignInPage({ searchParams }: PageProps<"/[lang]/lo
           errors: ta.errors,
         }}
       />
-      <Link prefetch={false}
-        href={`/${locale}/demo${keepNext}`}
-        className="mt-6 flex items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm font-medium hover:bg-muted"
-      >
-        <FlaskConical className="size-4" />
-        {ta.orDemo}
-      </Link>
-      {/* Portfolio demo: the test accounts are listed so a reviewer can try the real sign-in. */}
-      <details className="mt-4 rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-        <summary className="cursor-pointer font-medium">{ta.demoAccounts}</summary>
-        <p className="mt-2">
-          {ta.demoAccountsHint}{" "}
-          <code dir="ltr" className="rounded bg-background px-1">
-            {DEMO_PASSWORD}
-          </code>
-        </p>
-        <ul dir="ltr" className="mt-1 grid grid-cols-2 gap-x-3 font-mono">
-          {DEMO_ACCOUNTS.map((a) => (
-            <li key={a.id}>{a.email}</li>
-          ))}
-        </ul>
-      </details>
+      {isDemoMode() && (
+        <>
+          <Link prefetch={false}
+            href={`/${locale}/demo${keepNext}`}
+            className="mt-6 flex items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm font-medium hover:bg-muted"
+          >
+            <FlaskConical className="size-4" />
+            {ta.orDemo}
+          </Link>
+          {/* Portfolio demo: the test accounts are listed so a reviewer can try the real sign-in. */}
+          <details className="mt-4 rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+            <summary className="cursor-pointer font-medium">{ta.demoAccounts}</summary>
+            <p className="mt-2">
+              {ta.demoAccountsHint}{" "}
+              <code dir="ltr" className="rounded bg-background px-1">
+                {DEMO_PASSWORD}
+              </code>
+            </p>
+            <ul dir="ltr" className="mt-1 grid grid-cols-2 gap-x-3 font-mono">
+              {DEMO_ACCOUNTS.map((a) => (
+                <li key={a.id}>{a.email}</li>
+              ))}
+            </ul>
+          </details>
+        </>
+      )}
     </AuthShell>
   );
 }
