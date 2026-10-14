@@ -26,7 +26,7 @@ export type Slot = {
   type: DocumentType;
   label: string;
   ok: boolean;
-  doc: { id: string; number: string; expires: string; hijri: string; days: number; fileId: string | null } | null;
+  doc: { id: string; number: string; expires: string; days: number; fileId: string | null } | null;
   defaultExpiry: string; // YYYY-MM-DD
   renewAt: { site: string; url: string | null };
   holdsUp: string | null;
@@ -363,12 +363,7 @@ function Current({ slot, labels, locale }: { slot: Slot; labels: Labels; locale:
                   {d.number}
                 </span>
               </Row>
-              <Row label={te.expires}>
-                {d.expires}
-                <span className="block text-xs text-muted-foreground" title={te.hijri} data-testid="doc-hijri">
-                  {d.hijri}
-                </span>
-              </Row>
+              <Row label={te.expires}>{d.expires}</Row>
             </>
           )}
           <Row label={labels.renewAt}>

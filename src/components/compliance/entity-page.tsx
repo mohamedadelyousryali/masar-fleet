@@ -13,7 +13,7 @@ import { docOk } from "@/domain/compliance/standing";
 import { getComplianceDictionary } from "@/i18n/compliance-dictionary";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { pageAccess } from "@/lib/auth/guard";
-import { formatDate, formatHijri, formatNumber, requestNow } from "@/lib/format";
+import { formatDate, formatNumber, requestNow } from "@/lib/format";
 import { formatSar } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
@@ -51,7 +51,6 @@ export async function ComplianceEntityPage({ kind, id, doc: initial }: { kind: C
           id: doc.id,
           number: doc.number,
           expires: formatDate(doc.expiresAt, locale),
-          hijri: formatHijri(doc.expiresAt, locale),
           days: doc.days,
           fileId: histories[i][0]?.fileId ?? null,
         }
