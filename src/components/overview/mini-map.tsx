@@ -16,7 +16,9 @@ const TONE_TOKEN = {
 } as const;
 
 // A glance, not a tool: no zoom, no popups. The card around it links to /map.
-export default function MiniMap({ points, locale }: { points: MiniMapPoint[]; locale: Locale }) {
+// `reserveStart` keeps the points clear of a card floating on the start side
+// (wide screens only; below lg the card sits under the map).
+export default function MiniMap({ points, locale, reserveStart = 0 }: { points: MiniMapPoint[]; locale: Locale; reserveStart?: number }) {
   const container = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -32,7 +34,9 @@ export default function MiniMap({ points, locale }: { points: MiniMapPoint[]; lo
     if (points.length) {
       const bounds = new maplibregl.LngLatBounds();
       points.forEach((p) => bounds.extend([p.lng, p.lat]));
-      m.fitBounds(bounds, { padding: 24, maxZoom: 10, duration: 0 });
+      const start = window.matchMedia("(min-width: 1024px)").matches ? reserveStart : 0;
+      const side = locale === "ar" ? "right" : "left";
+      m.fitBounds(bounds, { padding: { top: 24, bottom: 24, left: 24, right: 24, [side]: 24 + start }, maxZoom: 10, duration: 0 });
     }
     m.on("style.load", () => {
       localizeLabels(m, locale);
@@ -57,7 +61,7 @@ export default function MiniMap({ points, locale }: { points: MiniMapPoint[]; lo
       });
     });
     return () => m.remove();
-  }, [points, locale]);
+  }, [points, locale, reserveStart]);
 
   return <div ref={container} className="size-full" aria-hidden />;
 }

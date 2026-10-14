@@ -63,13 +63,13 @@ export function StatCard({
         </span>
       )}
       <div className="min-w-0 flex-1 text-start">
-        <p className="flex items-center gap-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground">
+        <p className="flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
           <span className="truncate" title={label}>
             {label}
           </span>
           {info && <InfoTip text={info.text} label={info.label} />}
         </p>
-        <p className={cn("truncate text-2xl leading-tight font-semibold tabular-nums", VALUE_TONE[tone])} data-testid={valueTestId}>
+        <p className={cn("truncate text-2xl leading-tight font-medium tabular-nums", VALUE_TONE[tone])} data-testid={valueTestId}>
           {typeof value === "string" ? <Figure value={value} /> : value}
         </p>
         {sub && (
