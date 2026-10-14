@@ -304,7 +304,6 @@
     "liveNow": "Right now",
     "documentNumber": "Number",
     "expires": "Expires",
-    "hijri": "Hijri",
     "docStatus": "Status",
     "activityEmpty": "This vehicle isn't running shipments, so there's no recent activity.",
     "activityHint": "Last 6 hours, from the vehicle's tracker (simulated).",

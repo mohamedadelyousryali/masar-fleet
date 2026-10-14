@@ -10,7 +10,7 @@ import { getVehicle } from "@/db/queries/fleet";
 import { vehicleRouteToday } from "@/db/queries/shipments";
 import { shipmentNo } from "@/domain/dispatch/shipment";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
-import { formatDate, formatHijri, formatNumber, formatTime, requestNow } from "@/lib/format";
+import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/fleet/no-access";
 import { pageAccess } from "@/lib/auth/guard";
@@ -190,7 +190,6 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
                 <th>{t.vehicles.documents}</th>
                 <th>{tp.documentNumber}</th>
                 <th>{tp.expires}</th>
-                <th>{tp.hijri}</th>
                 <th>{tp.docStatus}</th>
               </tr>
             </thead>
@@ -202,7 +201,6 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
                     {d.number}
                   </td>
                   <td className="whitespace-nowrap">{formatDate(d.expiresAt, locale)}</td>
-                  <td className="whitespace-nowrap text-muted-foreground">{formatHijri(d.expiresAt, locale)}</td>
                   <td>
                     <StatusBadge tone={expiryTone[d.status]}>{t.expiry[d.status]}</StatusBadge>
                     <div className="mt-1 text-xs text-muted-foreground">

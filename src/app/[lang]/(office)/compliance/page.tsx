@@ -31,7 +31,7 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { DOCUMENT_SCOPE, canSeeDocument } from "@/lib/auth/permissions";
 import type { BlockReason } from "@/domain/compliance/block-rules";
 import type { DocumentType, Role } from "@/db/schema";
-import { formatHijri, formatNumber, requestNow } from "@/lib/format";
+import { formatNumber, requestNow } from "@/lib/format";
 import { pct } from "@/components/compliance/describe";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/fleet/no-access";
@@ -158,7 +158,6 @@ export default async function CompliancePage({
       cd.csv.number,
       cd.csv.owner,
       cd.csv.expires,
-      cd.csv.hijri,
       cd.csv.days,
       cd.csv.status,
     ],
@@ -170,7 +169,6 @@ export default async function CompliancePage({
               d.number,
               ownerText(d),
               d.expiresAt.toISOString().slice(0, 10),
-              formatHijri(d.expiresAt, locale),
               d.days,
               t.expiry[d.status],
             ]]
