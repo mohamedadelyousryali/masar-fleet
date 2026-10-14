@@ -4,6 +4,7 @@ import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { getCurrentUser } from "@/lib/session";
 import { accessTo } from "@/lib/auth/permissions";
+import { baseType, fileBytesOk, fileNameAndTypeOk } from "@/lib/file-types";
 import { newId } from "./incidents";
 
 // Work-order files live in Postgres (docs/ux/maintenance.md, Flow 4): free,
@@ -11,7 +12,10 @@ import { newId } from "./incidents";
 // request keeps each upload under the host's 4.5 MB body limit.
 export const MAX_FILE_BYTES = 4 * 1024 * 1024;
 export const MAX_FILES_PER_WO = 20;
-export const fileTypeOk = (type: string) => /^(image|audio)\//.test(type) || type === "application/pdf";
+// Only the allow-list (src/lib/file-types.ts): the declared type, the file
+// name's extension and the first bytes must all agree. No SVG or HTML.
+export const fileOk = (file: { name: string; type: string; data: Uint8Array }) =>
+  fileNameAndTypeOk(file.name, file.type) && fileBytesOk(file.type, file.data);
 
 // The signed-in office user who may see (or, with act, add to) work orders.
 export async function maintenanceUser(level: "view" | "act") {
@@ -27,6 +31,8 @@ async function syncCount(workOrderId: string) {
 }
 
 export async function addWoFile(workOrderId: string, file: { name: string; type: string; data: Buffer }, userId: string) {
+  if (file.data.length > MAX_FILE_BYTES) return { ok: false as const, code: "too_big" as const };
+  if (!fileOk(file)) return { ok: false as const, code: "type" as const };
   const [wo] = await db.select({ id: s.workOrders.id }).from(s.workOrders).where(eq(s.workOrders.id, workOrderId));
   if (!wo) return { ok: false as const, code: "not_found" as const };
   const [{ n }] = await db.select({ n: count() }).from(s.workOrderFiles).where(eq(s.workOrderFiles.workOrderId, workOrderId));
@@ -36,7 +42,7 @@ export async function addWoFile(workOrderId: string, file: { name: string; type:
     id,
     workOrderId,
     name: file.name.slice(0, 120) || "file",
-    type: file.type,
+    type: baseType(file.type),
     size: file.data.length,
     data: file.data,
     createdByUserId: userId,
