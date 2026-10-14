@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { CircleCheck, Clock, List, Plus, Truck, TruckElectric, Upload, X } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CircleCheck, Clock, List, Plus, Truck, TruckElectric, Upload } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
@@ -28,7 +27,7 @@ import {
   plateSearchText,
 } from "@/domain/list/query";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
-import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
+import { formatDate, formatNumber, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { getCurrentUser } from "@/lib/session";
 import { NoAccess } from "@/components/fleet/no-access";
@@ -79,7 +78,6 @@ export default async function ShipmentsPage({
   const q = param(sp, "q");
   const branch = param(sp, "branch");
   const vehicle = param(sp, "vehicle");
-  const show = param(sp, "show");
 
   // Links keep every other filter: they live in the URL.
   const link = (changes: Record<string, string | null>) => {
@@ -186,20 +184,6 @@ export default async function ShipmentsPage({
   })();
 
   const actions = (
-    <>
-      {data.isToday && (
-        <Link prefetch={false}
-          href={link({ show: show === "free" ? null : "free" })}
-          aria-current={show === "free" ? "true" : undefined}
-          data-testid="free-vehicles"
-          className={cn(segmentedClass, "items-center")}
-        >
-          <span className={segmentClass(show === "free")}>
-            <Truck />
-            {fill(ts.freeLink, { n: n(data.free.length) })}
-          </span>
-        </Link>
-      )}
       <div className={segmentedClass} data-testid="view-switch">
         {(["list", "vehicle"] as const).map((v) => {
           const Icon = v === "list" ? List : Truck;
@@ -216,7 +200,6 @@ export default async function ShipmentsPage({
           );
         })}
       </div>
-    </>
   );
 
   return (
@@ -265,57 +248,6 @@ export default async function ShipmentsPage({
           />
         ))}
       </div>
-
-      {show === "free" && data.isToday && (
-        <Card className="mt-3">
-          <CardHeader className="flex flex-row items-start justify-between gap-2">
-            <div>
-              <CardTitle>{ts.freeTitle}</CardTitle>
-              <p className="text-xs text-muted-foreground">{ts.freeHint}</p>
-            </div>
-            <Link prefetch={false}
-              href={link({ show: null })}
-              aria-label={ts.close}
-              className="rounded-md p-1 hover:bg-muted"
-            >
-              <X className="size-4" />
-            </Link>
-          </CardHeader>
-          <CardContent>
-            {data.free.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{ts.noFree}</p>
-            ) : (
-              <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                {data.free.map((v) => (
-                  <li
-                    key={v.id}
-                    className="flex items-center gap-3 rounded-lg bg-muted/50 p-2 text-sm"
-                  >
-                    <Link href={`/${locale}/vehicles/${v.id}`} prefetch={false}>
-                      <PlateNumber
-                        letters={v.plateLetters}
-                        number={v.plateNumber}
-                      />
-                    </Link>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate">
-                        {v.driver && name(v.driver)}
-                      </span>
-                      <span className="block text-xs text-muted-foreground">
-                        {fill(ts.freeFrom, {
-                          time: formatTime(v.freeFrom, locale),
-                        })}{" "}
-                        · {fill(ts.stopsLeft, { n: n(v.stopsLeft) })} ·{" "}
-                        {fill(ts.reasons.spare, { kg: n(v.spareKg) })}
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
-      )}
 
       <div className="mt-4 flex min-h-0 flex-1 flex-col">
         <DataTable

@@ -957,11 +957,6 @@
       "spare": "{kg} kg spare"
     },
     "weight": "{kg} kg",
-    "freeTitle": "Free vehicles",
-    "freeHint": "Active, not blocked, has a driver and time left today.",
-    "freeFrom": "Free from {time}",
-    "stopsLeft": "{n} stops left",
-    "noFree": "No free vehicles right now.",
     "close": "Close",
     "pickVehicle": "Assign vehicle",
     "otherVehicle": "Other vehicle…",
@@ -1176,7 +1171,6 @@
       "late": "Late",
       "delivered": "Delivered today"
     },
-    "freeLink": "{n} free vehicles",
     "statuses": {
       "needs": "Needs a vehicle",
       "vehicle_down": "Vehicle went down",

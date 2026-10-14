@@ -4,7 +4,7 @@ import { db } from "../client";
 import * as s from "../schema";
 import { pickupStopId, suggestFor, type Candidate } from "@/domain/dispatch/suggest";
 import { riyadhDayStart } from "@/domain/dispatch/day-plan";
-import { bestInsertion, DAY_END_H, peakLoad, timeRoute } from "@/domain/dispatch/route";
+import { bestInsertion, DAY_END_H, timeRoute } from "@/domain/dispatch/route";
 import { shipmentState, type NeedsWhy } from "@/domain/dispatch/shipment";
 import { DEPOTS, DESTINATIONS } from "@/simulator/places";
 import type { ImportContext } from "@/domain/dispatch/import";
@@ -197,13 +197,6 @@ export async function listShipments(dayKey: string | null, now = new Date()) {
     late: counted.filter((r) => r.state.bucket === "late").length,
   };
   const needsRows = rows.filter((r) => r.state.needsVehicle);
-  // Free = may take work and its route leaves at least an hour before the day ends.
-  const free = (ctx?.candidates ?? [])
-    .filter((c) => c.available && c.docsValid)
-    .map((c) => ({ c, finish: timeRoute(c.origin, c.startAt, c.stops).finish }))
-    .filter(({ finish }) => ctx!.dayEnd.getTime() - finish.getTime() >= 60 * 60_000)
-    .map(({ c, finish }) => ({ ...c.vehicle, stopsLeft: c.stops.length, spareKg: c.capacityKg - peakLoad(c.stops), freeFrom: finish }));
-
   return {
     isToday,
     dayStart,
@@ -214,7 +207,6 @@ export async function listShipments(dayKey: string | null, now = new Date()) {
       noVehicle: needsRows.filter((r) => r.state.why !== "vehicle_down").length,
       vehicleDown: needsRows.filter((r) => r.state.why === "vehicle_down").length,
     },
-    free,
     vehicles: vehicles.filter((v) => v.status !== "retired"),
     routes: routes.byVehicle,
   };
