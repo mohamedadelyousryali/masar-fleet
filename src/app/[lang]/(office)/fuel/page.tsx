@@ -219,7 +219,8 @@ export default async function FuelPage({
                 },
                 {
                   key: "flagged",
-                  label: `${tf.filters.flagged} (${n(flagged.length)})`,
+                  label: tf.filters.flagged,
+                  count: n(flagged.length),
                   toggle: true,
                 },
               ]}
