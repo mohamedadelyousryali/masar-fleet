@@ -1273,18 +1273,8 @@
     "hardImpactNone": "No truck with a driver is available."
   },
   "overviewV2": {
-    "openNow": "Open now",
-    "openNone": "Nothing open right now.",
-    "groups": {
-      "incidents": "Incidents",
-      "compliance": "Compliance",
-      "shipments": "Shipments",
-      "maintenance": "Maintenance",
-      "fuel": "Fuel checks"
-    },
     "now": "Fleet now",
     "nowBadge": "Live",
-    "nowHint": "Right now, whatever period is picked.",
     "fleet": {
       "active": "Available",
       "maintenance": "In maintenance",
@@ -1294,10 +1284,14 @@
       "compliance": "Compliance"
     },
     "ofTotal": "of {n}",
+    "sar": "{n} SAR",
+    "available": "Vehicles available",
+    "tripsToday": "Shipments today",
+    "uncovered": "{n} need a vehicle",
+    "allCovered": "All have a vehicle",
     "period": "This period",
-    "periodHint": "Against the previous period of the same length. Open Reports for the detail.",
     "kpi": {
-      "cost": "Running cost",
+      "cost": "Spending",
       "utilization": "Utilization",
       "onTime": "On-time delivery",
       "mttr": "Time to resolve"
@@ -1305,13 +1299,17 @@
     "mapOpen": "Open the live map",
     "status": "Vehicle status",
     "charts": {
-      "cumulative": "Spend so far",
+      "cumulative": "Spending so far",
+      "all": "All",
       "current": "This period",
       "previous": "Previous period",
       "noPrevious": "No earlier period to compare yet: the data starts {date}.",
-      "fuelMaint": "Fuel and maintenance, by week",
       "fuel": "Fuel",
       "maintenance": "Maintenance",
+      "renewals": "Renewals",
+      "costPerKm": "Cost per km by branch",
+      "perKm": "{v} SAR/km",
+      "tripsN": "{v} · {n} trips",
       "onTimeBranch": "On-time delivery by branch",
       "details": "Details"
     },

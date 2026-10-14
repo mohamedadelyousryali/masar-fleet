@@ -1,6 +1,7 @@
 "use client";
 
-import { Area, AreaChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
+import { useMemo, useState } from "react";
+import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import {
   ChartContainer,
   ChartLegend,
@@ -9,21 +10,25 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
+import { FilterChip } from "@/components/ui/filter-chip";
 import type { Locale } from "@/i18n/config";
 
 // Rows carry an axis label and a tooltip title, formatted on the server in the UI language.
 type Row = { label: string; title: string };
-export type CumulativePoint = Row & { current: number | null; previous: number | null };
-export type SplitPoint = Row & { fuel: number; maintenance: number };
+export type SpendKind = "fuel" | "maintenance" | "renewals";
+export const SPEND_KINDS: SpendKind[] = ["fuel", "maintenance", "renewals"];
+type Spend = Record<SpendKind, number>;
+// One day of the period, with the same day of the previous period (null when there is none).
+export type SpendDay = Row & { current: Spend | null; previous: Spend | null };
 export type BranchPoint = Row & Record<string, number | null | string>;
 
 const intl = (l: Locale) => (l === "ar" ? "ar-SA" : "en-SA");
 const compactSar = (l: Locale) => (v: number) =>
   new Intl.NumberFormat(intl(l), { notation: "compact", maximumFractionDigits: 1 }).format(v);
-const sar = (l: Locale) => (v: number) =>
-  new Intl.NumberFormat(intl(l), { style: "currency", currency: "SAR", maximumFractionDigits: 0 }).format(v);
 const pct = (l: Locale) => (v: number) =>
   new Intl.NumberFormat(intl(l), { style: "percent", maximumFractionDigits: 0 }).format(v / 100);
+const decimal = (l: Locale, digits = 2) => (v: number) =>
+  new Intl.NumberFormat(intl(l), { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v);
 
 // Time runs right-to-left in Arabic: reverse the x-axis, move the value axis right.
 function axes(locale: Locale, tick: (v: number) => string, domain?: [number, number]) {
@@ -45,12 +50,12 @@ function axes(locale: Locale, tick: (v: number) => string, domain?: [number, num
   );
 }
 
-function Tooltip({ fmt }: { fmt: (v: number) => string }) {
+function Tooltip({ fmt }: { fmt: (v: number, key: string, row?: Record<string, unknown>) => string }) {
   return (
     <ChartTooltip
       content={
         <ChartTooltipContent
-          valueFormatter={(v) => fmt(v)}
+          valueFormatter={fmt}
           labelFormatter={(_, payload) => (payload?.[0]?.payload as Row | undefined)?.title ?? ""}
         />
       }
@@ -58,90 +63,96 @@ function Tooltip({ fmt }: { fmt: (v: number) => string }) {
   );
 }
 
-// Running total of the period's spend against the same days of the previous
-// period: the gap between the lines is the story, so lines, not areas.
-export function CumulativeCostChart({
-  data,
+// Running total of the period's spending against the same days of the
+// previous period: the gap between the lines is the story, so lines, not
+// areas. The chips narrow both lines to one kind and carry the breakdown.
+export function SpendChart({
+  days,
   locale,
   labels,
 }: {
-  data: CumulativePoint[];
+  days: SpendDay[];
   locale: Locale;
-  labels: { current: string; previous: string };
+  // `sar` is "{n} SAR": the unit sits where the rest of the app puts it.
+  labels: { all: string; current: string; previous: string; sar: string } & Record<SpendKind, string>;
 }) {
-  const hasPrevious = data.some((d) => d.previous != null);
+  const [kind, setKind] = useState<SpendKind | "all">("all");
+  const data = useMemo(() => {
+    const pick = (d: Spend) => (kind === "all" ? d.fuel + d.maintenance + d.renewals : d[kind]);
+    const rows: (Row & { current: number | null; previous: number | null })[] = [];
+    let cur = 0;
+    let prev = 0;
+    for (const d of days) {
+      if (d.current) cur += pick(d.current);
+      if (d.previous) prev += pick(d.previous);
+      rows.push({ label: d.label, title: d.title, current: d.current ? cur : null, previous: d.previous ? prev : null });
+    }
+    return rows;
+  }, [days, kind]);
+  const totals = useMemo(() => {
+    const t: Spend = { fuel: 0, maintenance: 0, renewals: 0 };
+    for (const d of days) if (d.current) for (const k of SPEND_KINDS) t[k] += d.current[k];
+    return t;
+  }, [days]);
+  const hasPrevious = days.some((d) => d.previous != null);
   const config = {
     current: { label: labels.current, color: "var(--chart-1)" },
     previous: { label: labels.previous, color: "var(--chart-6)" },
   } satisfies ChartConfig;
+  const compact = compactSar(locale);
   return (
-    <ChartContainer config={config} className="aspect-auto h-64 w-full">
-      <LineChart data={data} accessibilityLayer margin={{ top: 8, left: 12, right: 12 }}>
-        {axes(locale, compactSar(locale))}
-        <Tooltip fmt={sar(locale)} />
-        {hasPrevious && <ChartLegend content={<ChartLegendContent />} />}
-        {hasPrevious && (
-          <Line dataKey="previous" type="monotone" stroke="var(--color-previous)" strokeWidth={2} strokeDasharray="4 4" dot={false} />
-        )}
-        <Line dataKey="current" type="monotone" stroke="var(--color-current)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
-      </LineChart>
-    </ChartContainer>
-  );
-}
-
-// Fuel and maintenance add up to the week's spend, so they stack.
-export function FuelMaintChart({
-  data,
-  locale,
-  labels,
-}: {
-  data: SplitPoint[];
-  locale: Locale;
-  labels: { fuel: string; maintenance: string };
-}) {
-  const config = {
-    fuel: { label: labels.fuel, color: "var(--chart-1)" },
-    maintenance: { label: labels.maintenance, color: "var(--chart-2)" },
-  } satisfies ChartConfig;
-  return (
-    <ChartContainer config={config} className="aspect-auto h-56 w-full">
-      <AreaChart data={data} accessibilityLayer margin={{ top: 8, left: 12, right: 12 }}>
-        {axes(locale, compactSar(locale))}
-        <Tooltip fmt={sar(locale)} />
-        <ChartLegend content={<ChartLegendContent />} />
-        {(["fuel", "maintenance"] as const).map((k) => (
-          <Area
-            key={k}
-            dataKey={k}
-            stackId="cost"
-            type="monotone"
-            stroke={`var(--color-${k})`}
-            strokeWidth={2}
-            fill={`var(--color-${k})`}
-            fillOpacity={0.35}
-          />
+    <>
+      <div className="mb-3 flex flex-wrap gap-1.5" role="group" data-testid="spend-chips">
+        {(["all", ...SPEND_KINDS] as const).map((k) => (
+          <FilterChip key={k} active={kind === k} onClick={() => setKind(k)} data-testid={`spend-${k}`}>
+            {labels[k]}
+            <span className="tabular-nums opacity-75">{compact(k === "all" ? totals.fuel + totals.maintenance + totals.renewals : totals[k])}</span>
+          </FilterChip>
         ))}
-      </AreaChart>
-    </ChartContainer>
+      </div>
+      <ChartContainer config={config} className="aspect-auto h-64 w-full">
+        <LineChart data={data} accessibilityLayer margin={{ top: 8, left: 12, right: 12 }}>
+          {axes(locale, compact)}
+          <Tooltip fmt={(v) => labels.sar.replace("{n}", new Intl.NumberFormat(intl(locale)).format(Math.round(v)))} />
+          {hasPrevious && <ChartLegend content={<ChartLegendContent />} />}
+          {hasPrevious && (
+            <Line dataKey="previous" type="monotone" stroke="var(--color-previous)" strokeWidth={2} strokeDasharray="4 4" dot={false} />
+          )}
+          <Line dataKey="current" type="monotone" stroke="var(--color-current)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+        </LineChart>
+      </ChartContainer>
+    </>
   );
 }
 
-// On-time rate per branch: a rate, so lines on a 0–100 scale.
-export function BranchOnTimeChart({
+// One line per branch, week by week: on-time rate (0–100) or cost per km.
+// A branch keeps its color whatever the filter. For on-time, the tooltip
+// adds how many trips the rate stands on (`${key}__n`): 2 of 2 is not 100%
+// in the same way 200 of 200 is.
+export function BranchLinesChart({
   data,
   series,
   locale,
+  measure,
+  unit,
 }: {
   data: BranchPoint[];
   series: { key: string; label: string; color: string }[];
   locale: Locale;
+  measure: "onTime" | "costPerKm";
+  // "{v} · {n} trips" or "{v} SAR/km": how a value reads in the tooltip.
+  unit: string;
 }) {
   const config = Object.fromEntries(series.map((s) => [s.key, { label: s.label, color: s.color }])) satisfies ChartConfig;
+  const num = (v: number) => new Intl.NumberFormat(intl(locale)).format(v);
+  const value = measure === "onTime" ? pct(locale) : decimal(locale);
+  const fmt = (v: number, key: string, row?: Record<string, unknown>) =>
+    unit.replace("{v}", value(v)).replace("{n}", num(Number(row?.[`${key}__n`] ?? 0)));
   return (
     <ChartContainer config={config} className="aspect-auto h-56 w-full">
       <LineChart data={data} accessibilityLayer margin={{ top: 8, left: 12, right: 12 }}>
-        {axes(locale, pct(locale), [0, 100])}
-        <Tooltip fmt={pct(locale)} />
+        {axes(locale, measure === "onTime" ? pct(locale) : decimal(locale, 1), measure === "onTime" ? [0, 100] : undefined)}
+        <Tooltip fmt={fmt} />
         {series.length > 1 && <ChartLegend content={<ChartLegendContent />} />}
         {series.map((s) => (
           <Line

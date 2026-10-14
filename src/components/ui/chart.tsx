@@ -138,7 +138,8 @@ function ChartTooltipContent({
     nameKey?: string
     labelKey?: string
     // Masar: format values for the UI language (Arabic digits, units).
-    valueFormatter?: (value: number, key: string) => string
+    // The row comes third, for values that need a neighbour (e.g. a count).
+    valueFormatter?: (value: number, key: string, row?: Record<string, unknown>) => string
   } & Omit<
     RechartsPrimitive.DefaultTooltipContentProps<
       TooltipValueType,
@@ -258,7 +259,7 @@ function ChartTooltipContent({
                         <span className="font-mono font-medium text-foreground tabular-nums">
                           {typeof item.value === "number"
                             ? valueFormatter
-                              ? valueFormatter(item.value, key)
+                              ? valueFormatter(item.value, key, item.payload as Record<string, unknown> | undefined)
                               : item.value.toLocaleString()
                             : String(item.value)}
                         </span>

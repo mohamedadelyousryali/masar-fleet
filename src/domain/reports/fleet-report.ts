@@ -7,6 +7,9 @@
 //   the period of the later fill-up.
 // - Cost per km = (fuel spend + maintenance spend) ÷ distance.
 // - Maintenance spend: work orders completed in the period (their cost).
+// - Renewals: what renewing documents cost, on the day it was filed. Kept
+//   apart from the running cost (fuel + maintenance) and from cost per km;
+//   spending = all three.
 //   Preventive = a scheduled-service work order (see preventive.ts); the rest is reactive.
 // - MTTR: minutes from an incident opening to it being resolved, for incidents opened in the period.
 // - On time: a finished trip delivered before its window closed. Failed trips count as late.
@@ -53,6 +56,9 @@ export type ReportTrip = {
   deliveredAt: Date | null;
 };
 
+// A vehicle document counts to its vehicle; a driver's to the driver's branch.
+export type ReportRenewal = { at: Date; costSar: number; vehicleId: string | null; branchId: string | null };
+
 export type ReportInput = {
   from: Date;
   to: Date;
@@ -62,6 +68,7 @@ export type ReportInput = {
   workOrders: ReportWorkOrder[];
   incidents: ReportIncident[];
   trips: ReportTrip[];
+  renewals?: ReportRenewal[];
 };
 
 type Totals = {
@@ -70,6 +77,7 @@ type Totals = {
   fuelSar: number;
   preventiveSar: number;
   reactiveSar: number;
+  renewalSar: number;
   downtimeH: number;
   anomalies: number;
   resolvedMinutes: number[];
@@ -86,6 +94,7 @@ const emptyTotals = (): Totals => ({
   fuelSar: 0,
   preventiveSar: 0,
   reactiveSar: 0,
+  renewalSar: 0,
   downtimeH: 0,
   anomalies: 0,
   resolvedMinutes: [],
@@ -112,6 +121,8 @@ function summarize(t: Totals) {
     reactiveSar: Math.round(t.reactiveSar),
     maintSar: Math.round(maintSar),
     totalSar: Math.round(t.fuelSar + maintSar),
+    renewalSar: Math.round(t.renewalSar),
+    spendSar: Math.round(t.fuelSar + maintSar + t.renewalSar),
     costPerKm: t.km > 0 ? round((t.fuelSar + maintSar) / t.km, 2) : null,
     fuelPerKm: t.km > 0 ? round(t.fuelSar / t.km, 2) : null,
     maintPerKm: t.km > 0 ? round(maintSar / t.km, 2) : null,
@@ -220,6 +231,15 @@ export function buildFleetReport(input: ReportInput) {
     }
   }
 
+  // ---- document renewals ----
+  const branchIds = new Set(input.vehicles.map((v) => v.branchId));
+  for (const rn of input.renewals ?? []) {
+    if (rn.vehicleId ? !vehicleIds.has(rn.vehicleId) : !rn.branchId || !branchIds.has(rn.branchId)) continue;
+    add(rn.at.getTime(), rn.vehicleId ?? "", (t) => {
+      t.renewalSar += rn.costSar;
+    });
+  }
+
   // ---- incidents: MTTR + fuel anomalies ----
   for (const inc of input.incidents) {
     if (!vehicleIds.has(inc.vehicleId)) continue;
@@ -291,6 +311,7 @@ export function buildFleetReport(input: ReportInput) {
       start: new Date(from + i * DAY),
       fuelSar: Math.round(d.fuelSar),
       maintSar: Math.round(d.preventiveSar + d.reactiveSar),
+      renewalSar: Math.round(d.renewalSar),
     })),
     vehicles: input.vehicles.map((v) => ({ vehicleId: v.id, ...summarize(perVehicle.get(v.id)!) })),
   };
