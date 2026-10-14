@@ -1272,6 +1272,68 @@
     "hardImpactSent": "جوال {driver} ({plate}) يسأل الآن «هل أنت بخير؟». افتح تطبيق السائق باسم {driver}.",
     "hardImpactNone": "لا توجد شاحنة عليها سائق."
   },
+  "overviewV2": {
+    "attentionHint": "ما يحتاج قرارًا الآن فقط. العمل الجاري يبقى في صفحته.",
+    "showAll": "الكل ({n})",
+    "showLess": "عرض أقل",
+    "groups": {
+      "incidents": "البلاغات",
+      "compliance": "الامتثال",
+      "shipments": "الشحنات",
+      "maintenance": "الصيانة",
+      "fuel": "مراجعات الوقود"
+    },
+    "severity": {
+      "critical": "حرج",
+      "high": "عالٍ",
+      "medium": "قريب"
+    },
+    "rows": {
+      "incidentNew": "لم يُستلم بعد · {ago}",
+      "incidentEscalated": "مُصعَّد · {ago}",
+      "vehicleBlocked": "موقوفة: {doc} منتهية منذ {days} يومًا",
+      "driverBlocked": "{name}: {doc} منتهية منذ {days} يومًا",
+      "docExpiring": "{doc} تنتهي خلال {days} أيام",
+      "docExpiringToday": "{doc} تنتهي اليوم",
+      "quotePending": "أمر العمل WO-{n}: عرض سعر ينتظر الموافقة",
+      "serviceOverdue": "{n} خدمات متأخرة غير محجوزة",
+      "fuelCheck": "مراجعة وقود تنتظر القرار",
+      "shipment": "الشحنة SH-{n} بلا مركبة · {customer}",
+      "shipmentReassign": "الشحنة SH-{n} فقدت مركبتها · {customer}",
+      "leaves": "تنطلق {time}"
+    },
+    "act": {
+      "incident": "فتح",
+      "vehicle_blocked": "تجديد",
+      "driver_blocked": "تجديد",
+      "doc_expiring": "تجديد",
+      "quote_pending": "مراجعة",
+      "service_overdue": "حجز",
+      "fuel_check": "قرار",
+      "shipment": "إسناد"
+    },
+    "now": "الأسطول الآن",
+    "nowBadge": "مباشر",
+    "nowHint": "الوضع الحالي، أيًّا كانت الفترة المختارة.",
+    "fleet": {
+      "active": "متاحة",
+      "maintenance": "في الصيانة",
+      "blocked": "موقوفة",
+      "drivers": "سائقون على رأس العمل",
+      "compliance": "الامتثال"
+    },
+    "ofTotal": "من {n}",
+    "period": "أداء الفترة",
+    "periodHint": "مقارنةً بالفترة السابقة بالطول نفسه. التفاصيل في التقارير.",
+    "kpi": {
+      "cost": "تكلفة التشغيل",
+      "utilization": "نسبة الاستخدام",
+      "onTime": "التسليم في الموعد",
+      "mttr": "وقت الحل"
+    },
+    "minutes": "{n} دقيقة",
+    "toReports": "التقارير"
+  },
   "overviewP3": {
     "activeIncidents": "البلاغات النشطة",
     "mttr": "متوسط وقت الحل (٧ أيام)",

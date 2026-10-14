@@ -1272,6 +1272,68 @@
     "hardImpactSent": "{driver}'s phone ({plate}) now asks “Are you OK?”. Open the driver app as {driver}.",
     "hardImpactNone": "No truck with a driver is available."
   },
+  "overviewV2": {
+    "attentionHint": "Only what needs a decision now. Work already moving stays on its page.",
+    "showAll": "All {n}",
+    "showLess": "Show fewer",
+    "groups": {
+      "incidents": "Incidents",
+      "compliance": "Compliance",
+      "shipments": "Shipments",
+      "maintenance": "Maintenance",
+      "fuel": "Fuel checks"
+    },
+    "severity": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Soon"
+    },
+    "rows": {
+      "incidentNew": "Not picked up · {ago}",
+      "incidentEscalated": "Escalated · {ago}",
+      "vehicleBlocked": "Blocked: {doc} expired {days} days ago",
+      "driverBlocked": "{name}: {doc} expired {days} days ago",
+      "docExpiring": "{doc} expires in {days} days",
+      "docExpiringToday": "{doc} expires today",
+      "quotePending": "WO-{n}: quote waiting for approval",
+      "serviceOverdue": "{n} overdue services, not booked",
+      "fuelCheck": "Fuel check waiting for a verdict",
+      "shipment": "SH-{n} has no vehicle · {customer}",
+      "shipmentReassign": "SH-{n} lost its vehicle · {customer}",
+      "leaves": "Leaves {time}"
+    },
+    "act": {
+      "incident": "Open",
+      "vehicle_blocked": "Renew",
+      "driver_blocked": "Renew",
+      "doc_expiring": "Renew",
+      "quote_pending": "Review",
+      "service_overdue": "Book",
+      "fuel_check": "Decide",
+      "shipment": "Assign"
+    },
+    "now": "Fleet now",
+    "nowBadge": "Live",
+    "nowHint": "Right now, whatever period is picked.",
+    "fleet": {
+      "active": "Available",
+      "maintenance": "In maintenance",
+      "blocked": "Blocked",
+      "drivers": "Drivers on duty",
+      "compliance": "Compliance"
+    },
+    "ofTotal": "of {n}",
+    "period": "This period",
+    "periodHint": "Against the previous period of the same length. Open Reports for the detail.",
+    "kpi": {
+      "cost": "Running cost",
+      "utilization": "Utilization",
+      "onTime": "On-time delivery",
+      "mttr": "Time to resolve"
+    },
+    "minutes": "{n} min",
+    "toReports": "Reports"
+  },
   "overviewP3": {
     "activeIncidents": "Active incidents",
     "mttr": "Avg. time to resolve (7 days)",
