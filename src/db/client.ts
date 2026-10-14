@@ -1,6 +1,7 @@
 import "server-only";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "./schema";
+import { sessionPooler } from "./pooler";
 
 // Two ways to reach Postgres, same Drizzle code on top:
 // - DATABASE_URL set (Supabase): the real hosted database, used by the
@@ -10,14 +11,6 @@ import * as schema from "./schema";
 // Both drivers expose the same query API; we type it once as the
 // postgres-js flavour so the rest of the code sees a single type.
 type Db = PostgresJsDatabase<typeof schema>;
-
-// Supabase's pooler has two modes on the same host: transaction (6543) and
-// session (5432). Transaction mode left queries stuck mid-protocol on
-// Vercel functions (504 after 300 s), so we use session mode, which
-// behaves like a normal Postgres connection.
-function sessionPooler(url: string) {
-  return url.includes("pooler.supabase.com:6543") ? url.replace(":6543", ":5432") : url;
-}
 
 const POOL_OPTIONS = {
   prepare: false,
@@ -39,14 +32,15 @@ async function connect(): Promise<Db> {
   const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   // `next build` imports every route to collect its config; it never needs
   // the database, and taking a pooler slot there failed the deploy when the
-  // pool was full. Migrations run on the first request instead.
+  // pool was full.
   if (url && process.env.NEXT_PHASE === "phase-production-build") return noDb("next build");
   if (url) {
+    // The hosted schema is never changed from here: no migrations, no drops.
+    // `npm run db:migrate:hosted` brings it up to date as a deploy step
+    // (docs/deploy.md).
     const { default: postgres } = await import("postgres");
     const { drizzle } = await import("drizzle-orm/postgres-js");
-    const { migrateHosted } = await import("./hosted-migrate");
     const { attachDatabasePool } = await import("@vercel/functions");
-    await migrateHosted(sessionPooler(url));
     // Vercel freezes an instance once its response is sent, and a frozen
     // instance never runs the 5 s idle timer, so its connection kept one of
     // the 15 slots until the instance was reclaimed. attachDatabasePool keeps

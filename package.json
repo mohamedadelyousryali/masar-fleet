@@ -9,6 +9,7 @@
     "lint": "eslint",
     "db:generate": "drizzle-kit generate",
     "db:reset": "tsx src/db/seed.ts",
+    "db:migrate:hosted": "tsx src/db/hosted-migrate.ts",
     "sim:routes": "tsx scripts/fetch-routes.ts",
     "tokens:docs": "node scripts/gen-token-docs.mjs",
     "postinstall": "node scripts/copy-maplibre-worker.mjs"

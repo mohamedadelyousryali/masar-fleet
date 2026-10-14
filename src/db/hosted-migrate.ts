@@ -1,36 +1,32 @@
-// Brings the hosted database (Supabase) up to date when the app starts.
-// Vercel never exposes the database password outside its servers, so the
-// migrations run here, inside the deployed app, like the seed does.
+// Brings the hosted database (Supabase) up to date: `npm run db:migrate:hosted`.
+// It's a deploy step, not part of app start: run it from the Vercel build
+// command or by hand (see docs/deploy.md). The app itself never migrates or
+// drops anything on the hosted database.
 //
-// - Tracked by Drizzle (drizzle.__drizzle_migrations exists): apply any new
-//   migrations. Nothing happens when it's already current.
-// - Not tracked: either a brand-new database, or the early demo database whose
-//   first migrations were applied by hand. Either way it only holds demo data,
-//   so our tables are dropped and rebuilt from all migrations; ensureSeeded()
-//   then fills in a fresh demo company. After this the database is tracked,
-//   so the rebuild never runs again.
-import { getTableName, is, sql } from "drizzle-orm";
+// Forward-only and non-destructive: it applies the Drizzle migrations in
+// src/db/migrations that aren't in drizzle.__drizzle_migrations yet, all in
+// one transaction. Nothing happens when the database is already current.
+//
+// - Tracked (drizzle.__drizzle_migrations exists): apply new migrations.
+// - Not tracked and none of our tables exist: a brand-new database, so every
+//   migration runs; the app's ensureSeeded() then fills in the demo company.
+// - Not tracked but our tables exist (restored backup, migrations table
+//   removed by hand): stop with an error. Nothing is dropped; a person has to
+//   decide (see docs/deploy.md).
+// - No DATABASE_URL / POSTGRES_URL (local dev, Vercel previews): nothing to do.
+import { getTableName, is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
 import * as s from "./schema";
+import { sessionPooler } from "./pooler";
 
-const TABLES = Object.values(s).filter((x) => is(x, PgTable)) as PgTable[];
-const ENUM_NAMES = (Object.values(s) as unknown[])
-  .filter((x) => typeof x === "function" && "enumName" in (x as object))
-  .map((x) => (x as { enumName: string }).enumName);
+const TABLE_NAMES = Object.values(s)
+  .filter((x) => is(x, PgTable))
+  .map((t) => getTableName(t as PgTable));
 
 const MIGRATIONS = "./src/db/migrations";
 const LOCK_KEY = 424243;
 
-type Exec = { execute: (q: ReturnType<typeof sql.raw>) => Promise<unknown> };
-
-// Drops only our own tables and types; Supabase's own schemas stay untouched.
-export async function dropOurTables(db: Exec) {
-  for (const t of TABLES) await db.execute(sql.raw(`drop table if exists "${getTableName(t)}" cascade`));
-  for (const name of ENUM_NAMES) await db.execute(sql.raw(`drop type if exists "${name}" cascade`));
-  await db.execute(sql.raw(`drop schema if exists drizzle cascade`));
-}
-
-export async function migrateHosted(url: string) {
+async function migrateHosted(url: string) {
   const { default: postgres } = await import("postgres");
   const { drizzle } = await import("drizzle-orm/postgres-js");
   const { migrate } = await import("drizzle-orm/postgres-js/migrator");
@@ -42,10 +38,35 @@ export async function migrateHosted(url: string) {
     await client`select pg_advisory_lock(${LOCK_KEY})`;
     const [{ tracked }] = await client<{ tracked: boolean }[]>`
       select to_regclass('drizzle.__drizzle_migrations') is not null as tracked`;
-    if (!tracked) await dropOurTables(db);
+    if (!tracked) {
+      const existing = await client<{ tablename: string }[]>`
+        select tablename from pg_tables where schemaname = 'public' and tablename in ${client(TABLE_NAMES)}`;
+      if (existing.length > 0) {
+        throw new Error(
+          `The database has ${existing.length} of our tables but no drizzle.__drizzle_migrations, ` +
+            `so it's unclear which migrations already ran. Nothing was changed. See docs/deploy.md.`,
+        );
+      }
+    }
     await migrate(db, { migrationsFolder: MIGRATIONS });
   } finally {
     await client`select pg_advisory_unlock(${LOCK_KEY})`.catch(() => {});
     await client.end();
   }
 }
+
+async function main() {
+  // Same variables as the app (src/db/client.ts).
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  if (!url) {
+    console.log("db:migrate:hosted: no DATABASE_URL or POSTGRES_URL, nothing to migrate.");
+    return;
+  }
+  await migrateHosted(sessionPooler(url));
+  console.log("db:migrate:hosted: hosted database is up to date.");
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
