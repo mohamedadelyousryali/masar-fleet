@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { ReportFilters } from "@/components/reports/report-filters";
 import type { InsightsDictionary } from "@/i18n/insights-dictionary";
 import { dayString, lastDay, REPORT_DAY, type Period } from "@/lib/report-period";
@@ -11,6 +12,8 @@ export function PeriodBar({
   now,
   tr,
   children,
+  only,
+  className,
 }: {
   period: Period;
   branch: string | null;
@@ -19,9 +22,11 @@ export function PeriodBar({
   now: Date;
   tr: InsightsDictionary["reports"];
   children?: React.ReactNode;
+  only?: "period" | "branch";
+  className?: string;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
+    <div className={cn("mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden", className)}>
       <ReportFilters
         range={period.range}
         branch={branch ?? "all"}
@@ -30,6 +35,7 @@ export function PeriodBar({
         min={earliest ? dayString(earliest) : dayString(new Date(now.getTime() - 84 * REPORT_DAY))}
         max={dayString(now)}
         branches={branches.map((b) => ({ id: b.value, name: b.label }))}
+        only={only}
         labels={{
           period: tr.period,
           weeks4: tr.weeks4,

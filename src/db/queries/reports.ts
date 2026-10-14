@@ -10,7 +10,10 @@ const DAY = 86_400_000;
 
 // Loads just the rows the period needs, then hands them to the pure report
 // builder (domain/reports/fleet-report.ts), where every formula lives.
-export async function getFleetReport(opts: { from: Date; to: Date; branchId?: string | null }, now = new Date()) {
+export async function getFleetReport(
+  opts: { from: Date; to: Date; branchId?: string | null; perBranch?: boolean },
+  now = new Date()
+) {
   const { from, to } = opts;
   const [branches, allVehicles, fuel, workOrders, incidents, trips, docs] = await Promise.all([
     db.select().from(s.branches),
@@ -78,18 +81,24 @@ export async function getFleetReport(opts: { from: Date; to: Date; branchId?: st
     if (!prev || d.expiresAt < prev) expiredSince.set(d.vehicleId!, d.expiresAt);
   }
 
+  const build = (vs: typeof allVehicles) =>
+    buildFleetReport({
+      from,
+      to,
+      now,
+      vehicles: vs.map((v) => ({ ...v, blockedSince: expiredSince.get(v.id) ?? null })),
+      fuel,
+      workOrders,
+      incidents,
+      trips,
+    });
   const vehicles = opts.branchId ? allVehicles.filter((v) => v.branchId === opts.branchId) : allVehicles;
-  const report = buildFleetReport({
-    from,
-    to,
-    now,
-    vehicles: vehicles.map((v) => ({ ...v, blockedSince: expiredSince.get(v.id) ?? null })),
-    fuel,
-    workOrders,
-    incidents,
-    trips,
-  });
-  return { report, vehicles, branches };
+  const report = build(vehicles);
+  // The same rows, one report per branch (the overview compares branches).
+  const byBranch = opts.perBranch
+    ? branches.map((b) => ({ branch: b, report: build(allVehicles.filter((v) => v.branchId === b.id)) }))
+    : [];
+  return { report, vehicles, branches, byBranch };
 }
 
 // Workshops tab: every work order (comebacks can follow the period), the

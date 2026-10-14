@@ -149,6 +149,9 @@ export function buildFleetReport(input: ReportInput) {
   const all = emptyTotals();
   const weeks = weekStarts.map(() => emptyTotals());
   const halves = [emptyTotals(), emptyTotals()];
+  // Daily buckets, for the running cost on the overview.
+  const dayCount = Math.ceil((to - from) / DAY);
+  const days = Array.from({ length: Math.max(0, dayCount) }, () => emptyTotals());
   const perVehicle = new Map(input.vehicles.map((v) => [v.id, emptyTotals()]));
 
   // Add to the period, its week, its half and its vehicle in one go.
@@ -158,6 +161,7 @@ export function buildFleetReport(input: ReportInput) {
     f(all);
     f(weeks[w]);
     f(halves[halfOf(ms)]);
+    f(days[Math.floor((ms - from) / DAY)]);
     const v = perVehicle.get(vehicleId);
     if (v) f(v);
   };
@@ -244,7 +248,6 @@ export function buildFleetReport(input: ReportInput) {
   }
 
   // ---- utilization, one vehicle-day at a time ----
-  const dayCount = Math.ceil((to - from) / DAY);
   for (const v of input.vehicles) {
     if (v.status === "retired") continue;
     // Blocked with no known start (e.g. WASL silence): today only.
@@ -284,6 +287,11 @@ export function buildFleetReport(input: ReportInput) {
       utilization: { first: first.utilizationPct, second: second.utilizationPct },
     },
     weeks: weekStarts.map((start, i) => ({ start: new Date(start), ...summarize(weeks[i]) })),
+    days: days.map((d, i) => ({
+      start: new Date(from + i * DAY),
+      fuelSar: Math.round(d.fuelSar),
+      maintSar: Math.round(d.preventiveSar + d.reactiveSar),
+    })),
     vehicles: input.vehicles.map((v) => ({ vehicleId: v.id, ...summarize(perVehicle.get(v.id)!) })),
   };
 }

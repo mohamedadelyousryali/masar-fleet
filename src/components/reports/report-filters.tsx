@@ -31,6 +31,7 @@ export function ReportFilters({
   max,
   branches,
   labels,
+  only,
 }: {
   range: string;
   branch: string;
@@ -40,6 +41,8 @@ export function ReportFilters({
   max: string;
   branches: { id: string; name: string }[];
   labels: Labels;
+  /** Show just one of the two controls (the overview splits them). */
+  only?: "period" | "branch";
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -65,21 +68,23 @@ export function ReportFilters({
   const dateLabel = "flex items-center gap-1.5 text-xs text-muted-foreground";
   return (
     <div className="flex flex-wrap items-center gap-3" aria-busy={pending}>
-      <SelectMenu
-        label={labels.period}
-        value={mode}
-        options={[
-          { value: "4", label: labels.weeks4 },
-          { value: "8", label: labels.weeks8 },
-          { value: "12", label: labels.weeks12 },
-          { value: "custom", label: labels.custom },
-        ]}
-        onChange={(v) => {
-          setMode(v);
-          if (v !== "custom") go({ range: v });
-        }}
-      />
-      {mode === "custom" && (
+      {only !== "branch" && (
+        <SelectMenu
+          label={labels.period}
+          value={mode}
+          options={[
+            { value: "4", label: labels.weeks4 },
+            { value: "8", label: labels.weeks8 },
+            { value: "12", label: labels.weeks12 },
+            { value: "custom", label: labels.custom },
+          ]}
+          onChange={(v) => {
+            setMode(v);
+            if (v !== "custom") go({ range: v });
+          }}
+        />
+      )}
+      {only !== "branch" && mode === "custom" && (
         <form
           className="flex flex-wrap items-center gap-2"
           onSubmit={(e) => {
@@ -116,13 +121,15 @@ export function ReportFilters({
           </Button>
         </form>
       )}
-      <SelectMenu
-        label={labels.branch}
-        value={branch}
-        active={branch !== "all"}
-        options={[{ value: "all", label: labels.allBranches }, ...branches.map((b) => ({ value: b.id, label: b.name }))]}
-        onChange={(v) => go({ branch: v })}
-      />
+      {only !== "period" && (
+        <SelectMenu
+          label={labels.branch}
+          value={branch}
+          active={branch !== "all"}
+          options={[{ value: "all", label: labels.allBranches }, ...branches.map((b) => ({ value: b.id, label: b.name }))]}
+          onChange={(v) => go({ branch: v })}
+        />
+      )}
       {pending && <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden />}
     </div>
   );
