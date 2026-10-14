@@ -5,7 +5,7 @@ import * as s from "@/db/schema";
 import { getCurrentUser } from "@/lib/session";
 import { accessTo, canSeeDocument } from "@/lib/auth/permissions";
 import { REQUIRED_VEHICLE_DOCS, requiredDriverDocs } from "@/domain/compliance/guide";
-import { recordDocument, type RecordDocumentTarget } from "@/server/operations";
+import { MAX_DOC_PDF_BYTES, recordDocument, type RecordDocumentTarget } from "@/server/operations";
 
 const text = (f: FormData, k: string) => {
   const v = f.get(k);
@@ -17,6 +17,9 @@ const text = (f: FormData, k: string) => {
 export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user || accessTo(user.role, "compliance") !== "act") return Response.json({ ok: false, code: "forbidden" }, { status: 403 });
+  // Refuse an oversized body before reading it (the form fields add a little).
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_DOC_PDF_BYTES + 64 * 1024)
+    return Response.json({ ok: false, code: "too_big" }, { status: 413 });
   const form = await req.formData();
   const docId = text(form, "docId");
   let target: RecordDocumentTarget;

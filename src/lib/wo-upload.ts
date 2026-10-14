@@ -1,8 +1,11 @@
 // Browser side of work-order files (src/server/wo-files.ts): photos are
 // shrunk before upload, then each file goes up on its own request.
+import { fileNameAndTypeOk } from "./file-types";
+
 export const MAX_UPLOAD_MB = 4;
-export const ACCEPT_FILES = "image/*,application/pdf,audio/*";
-export const fileTypeOk = (f: File) => /^(image|audio)\//.test(f.type) || f.type === "application/pdf";
+// The allow-list in src/lib/file-types.ts: photos, PDFs, voice notes. No SVG.
+export { ACCEPT_FILES } from "./file-types";
+export const fileTypeOk = (f: File) => fileNameAndTypeOk(f.name, f.type);
 
 // A phone photo (often 3–8 MB) becomes a ~300 KB JPEG at 1600 px, plenty
 // to read a part number. Anything the browser can't draw is sent as is.

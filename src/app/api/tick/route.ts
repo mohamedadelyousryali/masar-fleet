@@ -8,18 +8,21 @@ import { unreadCount } from "@/server/notifications";
 import { emergencyFingerprint } from "@/db/queries/emergencies";
 import { getCurrentDriver, getCurrentUser } from "@/lib/session";
 import { driverSafetyState } from "@/server/sos";
+import { canView, type Module } from "@/lib/auth/permissions";
+import { EMERGENCY_ROLES } from "@/domain/incident/sos";
 
 // Heartbeat from any open page (office or driver app): runs the rules engine
 // (throttled inside) and returns a small fingerprint, so the page knows
-// when something changed and it should re-render.
+// when something changed and it should re-render. Each scope needs its own
+// session: a driver never gets the office's counts.
 export async function GET(request: Request) {
   const forDriver = new URL(request.url).searchParams.get("scope") === "driver";
-  const [user, driver] = await Promise.all([getCurrentUser(), getCurrentDriver()]);
+  const [user, driver] = await Promise.all([forDriver ? null : getCurrentUser(), forDriver ? getCurrentDriver() : null]);
   if (!user && !driver) return new Response("Unauthorized", { status: 401 });
   await ensureSeeded();
   await runEngine();
 
-  if (forDriver && driver) {
+  if (driver) {
     const [msgs, trips, safety] = await Promise.all([
       db.select({ id: s.messages.id, ack: s.messages.acknowledgedAt }).from(s.messages).where(eq(s.messages.driverId, driver.id)),
       db
@@ -37,8 +40,13 @@ export async function GET(request: Request) {
       sos,
     });
   }
+  if (!user) return new Response("Unauthorized", { status: 401 });
   // The bell's count too, so a new notification shows without a reload; and
-  // the emergencies, so the SOS banner appears within seconds.
-  const [counts, sos, unread] = await Promise.all([sidebarCounts(), emergencyFingerprint(), user ? unreadCount(user.id) : 0]);
-  return Response.json({ ...counts, sos, unread });
+  // the emergencies, so the SOS banner appears within seconds. Only the
+  // sidebar counts of modules this role can open, and the emergencies only
+  // for the roles the banner shows to (office layout).
+  const seesSos = EMERGENCY_ROLES.includes(user.role) || user.role === "admin";
+  const [counts, sos, unread] = await Promise.all([sidebarCounts(), seesSos ? emergencyFingerprint() : "", unreadCount(user.id)]);
+  const visible = Object.fromEntries(Object.entries(counts).filter(([m]) => canView(user.role, m as Module)));
+  return Response.json({ ...visible, sos, unread });
 }
