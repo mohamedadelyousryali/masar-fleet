@@ -25,6 +25,8 @@ Tier 3  Component    only where a component needs a value no semantic token expr
 
 Brand rationale, contrast, do/don'ts: [../ux/identity.md](../ux/identity.md).
 
+Live pages for each collection: [storybook.md](storybook.md) (`npm run storybook`, port 6006).
+
 ## Rules
 
 1. **One name per meaning.** Figma `status/danger/subtle` ↔ CSS `--danger-subtle` ↔ utility `bg-danger-subtle`. No synonyms (the old `status-ok/warn/danger/info` are gone).

@@ -145,7 +145,7 @@ export function NewWorkOrderForm({
             className="flex items-start gap-2 rounded-lg bg-warning/10 px-3 py-2 text-sm"
             data-testid="already-open"
           >
-            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" />
+            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-text" />
             <span>
               <span className="font-medium">
                 {fill(mt.alreadyOpen, { n: String(vehicle.openWo) })}

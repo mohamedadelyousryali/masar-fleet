@@ -443,12 +443,16 @@ export async function sendMessageAction(driverId: string, input: { templateKey?:
 
 // ---------- demo controls ----------
 // They inject fake incidents or wipe the data, so they need demo mode
-// (DEMO_MODE=true) and an admin, whatever the browser sent. Each one lands
+// (DEMO_MODE=true) and an admin or ops manager, whatever the browser sent. Each one lands
 // where the user can follow the story, or on their own Home.
+
+const DEMO_ROLES: readonly s.Role[] = ["admin", "ops_manager"];
 
 async function requireDemoAdmin() {
   if (!isDemoMode()) throw new Error("Not allowed");
-  return requireAccess("workspace", "act");
+  const user = await requireUser();
+  if (!DEMO_ROLES.includes(user.role)) throw new Error("Not allowed");
+  return user;
 }
 
 const demoTarget = (role: s.Role, locale: string, module: Module, path: string) =>
