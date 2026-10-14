@@ -33,6 +33,7 @@ export function StatCard({
   sub,
   subTone,
   info,
+  aside,
   href,
   testId,
   valueTestId,
@@ -47,6 +48,8 @@ export function StatCard({
   subTone?: StatTone;
   // How the number is worked out, behind an "i" beside the label.
   info?: { text: string; label: string };
+  // Something small at the end of the card, e.g. a sparkline.
+  aside?: React.ReactNode;
   href?: string;
   testId?: string;
   valueTestId?: string;
@@ -73,6 +76,7 @@ export function StatCard({
           <p className={cn("truncate text-xs", subTone ? VALUE_TONE[subTone] || "text-muted-foreground" : "text-muted-foreground")}>{sub}</p>
         )}
       </div>
+      {aside}
     </CardContent>
   );
   return (

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, gte, inArray, isNotNull, lt } from "drizzle-orm";
+import { and, eq, gte, inArray, isNotNull, lt } from "drizzle-orm";
 import { db } from "../client";
 import * as s from "../schema";
 import { buildFleetReport } from "@/domain/reports/fleet-report";
@@ -15,7 +15,7 @@ export async function getFleetReport(
   now = new Date()
 ) {
   const { from, to } = opts;
-  const [branches, allVehicles, fuel, workOrders, incidents, trips, docs] = await Promise.all([
+  const [branches, allVehicles, fuel, workOrders, incidents, trips, docs, renewalRows] = await Promise.all([
     db.select().from(s.branches),
     db.select().from(s.vehicles).orderBy(s.vehicles.id),
     // A little before the period, so the first fill-up's distance can be measured.
@@ -72,7 +72,19 @@ export async function getFleetReport(
       .select({ vehicleId: s.documents.vehicleId, expiresAt: s.documents.expiresAt })
       .from(s.documents)
       .where(and(isNotNull(s.documents.vehicleId), inArray(s.documents.type, CRITICAL_VEHICLE_DOCS), lt(s.documents.expiresAt, now))),
+    db
+      .select({
+        at: s.documentRenewals.at,
+        costSar: s.documentRenewals.costSar,
+        vehicleId: s.documents.vehicleId,
+        driverBranchId: s.drivers.branchId,
+      })
+      .from(s.documentRenewals)
+      .innerJoin(s.documents, eq(s.documents.id, s.documentRenewals.documentId))
+      .leftJoin(s.drivers, eq(s.drivers.id, s.documents.driverId))
+      .where(and(gte(s.documentRenewals.at, from), lt(s.documentRenewals.at, to))),
   ]);
+  const renewals = renewalRows.map((r) => ({ at: r.at, costSar: r.costSar, vehicleId: r.vehicleId, branchId: r.driverBranchId }));
 
   // A blocked vehicle has been down since its oldest expired critical document.
   const expiredSince = new Map<string, Date>();
@@ -91,6 +103,7 @@ export async function getFleetReport(
       workOrders,
       incidents,
       trips,
+      renewals,
     });
   const vehicles = opts.branchId ? allVehicles.filter((v) => v.branchId === opts.branchId) : allVehicles;
   const report = build(vehicles);

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, inArray, isNull, lt, gte, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt, gte, ne, or } from "drizzle-orm";
 import { db } from "../client";
 import * as s from "../schema";
 import { ACTIVE_STATUSES } from "@/domain/incident/lifecycle";
@@ -70,7 +70,7 @@ export async function getAttention(opts: { branchId?: string | null }, now = new
     db
       .select()
       .from(s.trips)
-      .where(and(eq(s.trips.status, "planned"), gte(s.trips.windowEnd, dayStart), lt(s.trips.windowStart, new Date(dayStart.getTime() + DAY)))),
+      .where(and(ne(s.trips.status, "cancelled"), gte(s.trips.windowEnd, dayStart), lt(s.trips.windowStart, new Date(dayStart.getTime() + DAY)))),
     listDueServices(now, branchId ? { branchId } : {}),
   ]);
 
@@ -158,9 +158,9 @@ export async function getAttention(opts: { branchId?: string | null }, now = new
     items.push({ group: "fuel", kind: "fuel_check", severity: "medium", at: c.openedAt, incidentId: c.incidentId, vehicle: plate(c.vehicleId) });
   }
 
-  for (const tr of trips) {
-    if (tr.vehicleId && !tr.needsReassignment) continue;
-    if (branchId && tr.branchId !== branchId) continue;
+  const today = trips.filter((tr) => !branchId || tr.branchId === branchId);
+  for (const tr of today) {
+    if (tr.status !== "planned" || (tr.vehicleId && !tr.needsReassignment)) continue;
     // A shipment due to leave within 2 hours with no vehicle is urgent.
     const soon = tr.windowStart.getTime() - now.getTime() < 2 * 3_600_000;
     items.push({
@@ -200,6 +200,9 @@ export async function getAttention(opts: { branchId?: string | null }, now = new
     total: live.length,
     drivers: snap.drivers.filter((r) => r.driver.status === "on_duty" && (!branchId || r.driver.branchId === branchId)).length,
     compliance: score,
+    // Today's shipments, and how many still need a vehicle.
+    tripsToday: today.length,
+    uncovered: counts.shipments,
   };
 
   return { items, counts, fleet };

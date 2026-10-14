@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { and, desc, eq, gt, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, gte, inArray, isNull, lt, sql } from "drizzle-orm";
 import { db } from "../client";
 import * as s from "../schema";
 import { ACTIVE_STATUSES, minutesToResolve } from "@/domain/incident/lifecycle";
@@ -10,7 +10,7 @@ import { checkTransaction, FUEL_RULES, hasGps, metresBetween, suggestVerdict, ty
 import { riyadhDayStart } from "@/domain/dispatch/day-plan";
 import { driverTaskOf, type DriverTask } from "@/domain/maintenance/work-order";
 import { DEPOTS, DESTINATIONS } from "@/simulator/places";
-import { blockingCount, complianceSnapshot } from "./compliance";
+import { getAttention } from "./attention";
 import { getThresholds } from "@/server/settings";
 
 const vehicleCols = {
@@ -610,16 +610,10 @@ export async function listDriversForLogin() {
   return rows;
 }
 
-// Open work for the badge next to each sidebar item.
+// Open work for the badge next to each sidebar item: the same rules as the
+// Overview's "needs attention" (attention.ts), for the whole fleet. Counts
+// only; the items themselves will move to the bell.
 export async function sidebarCounts() {
-  const [incidents, trips, wo, compliance, fuel] = await Promise.all([
-    db.select({ id: s.incidents.id }).from(s.incidents).where(inArray(s.incidents.status, ACTIVE_STATUSES)),
-    // Shipments today that need a vehicle (Shipments → "Needs a vehicle").
-    db.select({ id: s.trips.id }).from(s.trips).where(and(eq(s.trips.status, "planned"), gte(s.trips.windowEnd, riyadhDayStart(new Date())))),
-    db.select({ id: s.workOrders.id }).from(s.workOrders).where(or(eq(s.workOrders.status, "open"), eq(s.workOrders.status, "assigned"))),
-    complianceSnapshot(),
-    // Fuel checks waiting for a verdict.
-    db.select({ id: s.fuelInvestigations.id }).from(s.fuelInvestigations).where(isNull(s.fuelInvestigations.verdict)),
-  ]);
-  return { incidents: incidents.length, shipments: trips.length, maintenance: wo.length, compliance: blockingCount(compliance), fuel: fuel.length };
+  const { counts } = await getAttention({});
+  return counts;
 }
