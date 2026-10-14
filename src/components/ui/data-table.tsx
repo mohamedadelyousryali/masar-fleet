@@ -9,12 +9,13 @@ import { control, SelectMenu } from "@/components/ui/select-menu";
 import { PAGE_SIZES } from "@/domain/list/query";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
+import { SwitchLabel, switchClass } from "@/components/ui/switch";
 
 // `emptyLabel` names the no-choice option when it isn't "all" (e.g. a day filter defaulting to today).
 // A `toggle` filter is an on/off switch beside the dropdowns (?key=1 when on).
 export type DataTableFilter =
   | { key: string; label: string; options: { value: string; label: string }[]; emptyLabel?: string; toggle?: never }
-  | { key: string; label: string; toggle: true };
+  | { key: string; label: string; toggle: true; count?: string };
 
 // The scrolling box around a list table (also used by lists that keep their
 // state locally, like the Live map): only it scrolls, the header row sticks.
@@ -156,12 +157,9 @@ export function DataTable({
               role="switch"
               aria-checked={params.get(f.key) === "1"}
               onClick={() => go({ [f.key]: params.get(f.key) === "1" ? null : "1" })}
-              className="group inline-flex h-7 items-center gap-1.5 rounded-lg px-1.5 text-xs font-medium text-foreground outline-none hover:text-foreground/80 focus-visible:ring-3 focus-visible:ring-ring/30 aria-checked:text-brand-text"
+              className={switchClass}
             >
-              <span className="relative h-4 w-7 shrink-0 rounded-full bg-muted-foreground/45 transition-colors group-aria-checked:bg-primary">
-                <span className="absolute start-0.5 top-0.5 size-3 rounded-full bg-white shadow-sm transition-transform group-aria-checked:translate-x-3 rtl:group-aria-checked:-translate-x-3" />
-              </span>
-              {f.label}
+              <SwitchLabel label={f.label} count={f.count} />
             </button>
           ) : (
             <SelectMenu

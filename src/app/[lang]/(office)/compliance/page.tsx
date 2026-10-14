@@ -10,6 +10,7 @@ import {
   UserX,
 } from "lucide-react";
 import { DataTable } from "@/components/ui/data-table";
+import { SwitchLabel, switchClass } from "@/components/ui/switch";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatCard, type StatTone } from "@/components/ui/stat-card";
@@ -187,23 +188,9 @@ export default async function CompliancePage({
         role="switch"
         aria-checked={showOk}
         data-testid="show-ok"
-        className="group inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground"
+        className={switchClass}
       >
-        <span
-          className={cn(
-            "relative h-4 w-7 shrink-0 rounded-full transition-colors",
-            showOk ? "bg-primary" : "bg-input",
-          )}
-        >
-          <span
-            className={cn(
-              "absolute top-0.5 size-3 rounded-full bg-background shadow-sm transition-[inset-inline-start]",
-              showOk ? "start-3.5" : "start-0.5",
-            )}
-          />
-        </span>
-        {cd.table.showOk}
-        <span className="tabular-nums">({n(okCount)})</span>
+        <SwitchLabel label={cd.table.showOk} count={n(okCount)} />
       </Link>
       {rows.length > 0 && okCount === rows.length && (
         <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
