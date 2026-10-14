@@ -74,7 +74,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
         labels={t.nav}
         menuLabels={t.nameMenu}
         // Demo controls: demo mode and admins only (the actions check it too).
-        demoLabels={isDemoMode() && user.role === "admin" ? t.demo : undefined}
+        demoLabels={isDemoMode() && (user.role === "admin" || user.role === "ops_manager") ? t.demo : undefined}
         theme={isTheme(theme) ? theme : "light"}
         appName={t.app.name}
         userName={locale === "ar" ? user.nameAr : user.nameEn}

@@ -3,6 +3,7 @@
 //   "act:<module>" / "view:<module>"  requireAccess(module, level) — see the
 //                                     role × module matrix in permissions.test.ts
 //   "user"    any signed-in office user, whatever their role (requireUser)
+//   "demo"    demo mode on and an admin or ops manager (requireDemoAdmin)
 //   "driver"  any signed-in driver (requireDriver)
 //   "public"  no session needed
 // Read from the source (the actions import the database), following calls to
@@ -44,13 +45,12 @@ const EXPECTED: Record<string, string> = {
   quickEditShipmentAction: "act:shipments",
   cancelShipmentAction: "act:shipments",
   sendMessageAction: "act:messages",
-  // Demo levers: any signed-in role, including finance, can fire these and
-  // resetDemoAction wipes the database (docs/audit/dev.md R2). Known issue.
-  playHeroAction: "user",
-  cutWaslAction: "user",
-  restoreWaslAction: "user",
-  hardImpactAction: "user",
-  resetDemoAction: "user",
+  // Demo levers: off unless DEMO_MODE=true, then admin or ops manager only.
+  playHeroAction: "demo",
+  cutWaslAction: "demo",
+  restoreWaslAction: "demo",
+  hardImpactAction: "demo",
+  resetDemoAction: "demo",
   driverAckAction: "driver",
   driverReportAction: "driver",
   driverSosStartAction: "driver",
@@ -140,6 +140,7 @@ function guardsOf(file: string): Record<string, string> {
       (m) => `${m[2] ?? "act"}:${m[1]}`
     );
     if (access.length) return access;
+    if (/DEMO_ROLES/.test(body)) return ["demo"];
     if (/requireUser\(\)/.test(body)) return ["user"];
     if (/requireDriver\(\)/.test(body)) return ["driver"];
     return [];

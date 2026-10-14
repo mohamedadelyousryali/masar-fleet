@@ -26,7 +26,7 @@
   --popover-foreground: var(--foreground);
   --foreground-secondary: var(--color-neutral-650); /* table cells, secondary text */
   --muted-foreground: var(--color-neutral-550); /* captions, labels, meta */
-  --foreground-faint: var(--color-neutral-450); /* placeholder, disabled — never body text */
+  --foreground-faint: var(--color-neutral-500); /* placeholder, disabled — never body text */
 
   /* Interaction fills & lines */
   --muted: var(--color-neutral-75);
@@ -90,9 +90,9 @@
   --chart-1: var(--color-brand-550);
   --chart-2: var(--color-orange-500);
   --chart-3: var(--color-violet-650);
-  --chart-4: var(--color-gold-400);
+  --chart-4: var(--color-gold-500);
   --chart-5: var(--color-magenta-450);
-  --chart-6: var(--color-neutral-350); /* other */
+  --chart-6: var(--color-neutral-450); /* other */
 
   /* Map markers (component tier). The basemap is light in both themes,
      so markers keep these values in dark mode on purpose. */
@@ -170,7 +170,7 @@
   --chart-3: var(--color-violet-600);
   --chart-4: var(--color-gold-500);
   --chart-5: var(--color-magenta-500);
-  --chart-6: var(--color-neutral-600);
+  --chart-6: var(--color-neutral-500);
 
   --plate-bg: var(--color-neutral-875);
   --plate-fg: var(--color-neutral-75);

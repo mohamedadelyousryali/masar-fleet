@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     "src/hooks/use-mobile.ts",
     // Copied from node_modules at install time.
     "public/maplibre/**",
+    // Storybook build output.
+    "storybook-static/**",
   ]),
 ]);
 
