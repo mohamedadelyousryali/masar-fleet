@@ -1,0 +1,114 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { Globe, Layers, Palette, Ruler, Shapes, SunMoon, Type, Waypoints } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { FIGMA_FILE, Mono, Page, Panel, Section } from "@/stories/kit/docs";
+import { useStoryEnv, useT } from "@/stories/kit/env";
+import { tokens } from "@/stories/foundations/tokens";
+
+const PAGES = [
+  { id: "foundations-primitives--color-ramps", icon: Palette, title: { ar: "الألوان الأولية", en: "Primitives" }, body: { ar: "سلالم oklch مع القيمة الست عشرية.", en: "oklch ramps with their hex." } },
+  { id: "foundations-color--semantic-tokens", icon: SunMoon, title: { ar: "الألوان الدلالية", en: "Color" }, body: { ar: "الفاتح والداكن معاً، مع التباين.", en: "Light and Dark side by side, plus contrast." } },
+  { id: "foundations-typography--type-scale", icon: Type, title: { ar: "الطباعة", en: "Typography" }, body: { ar: "السلّم بالعربية واللاتينية وتعديلات اللغات.", en: "The scale in Arabic and Latin, and language overrides." } },
+  { id: "foundations-dimension--spacing-radius-shadow", icon: Ruler, title: { ar: "الأبعاد", en: "Dimension" }, body: { ar: "المسافات والزوايا والظلال.", en: "Spacing, radius and shadows." } },
+  { id: "foundations-density--compact-vs-touch", icon: Layers, title: { ar: "الكثافة", en: "Density" }, body: { ar: "مدمج مقابل لمس بمكونات حقيقية.", en: "Compact vs Touch with real components." } },
+  { id: "foundations-iconography--used-icons", icon: Shapes, title: { ar: "الأيقونات", en: "Iconography" }, body: { ar: "أيقونات lucide المستخدمة فعلاً.", en: "The lucide icons in use." } },
+];
+
+function Intro() {
+  const t = useT();
+  const env = useStoryEnv();
+  const toolbar = [
+    { icon: SunMoon, name: { ar: "السمة", en: "Theme" }, value: env.theme, how: '.dark + data-theme on <html>' },
+    { icon: Globe, name: { ar: "اللغة", en: "Locale" }, value: `${env.locale} · ${env.dir}`, how: "<html lang dir> + DirectionProvider" },
+    { icon: Layers, name: { ar: "الكثافة", en: "Density" }, value: env.density, how: 'data-density="touch" on <html>' },
+    { icon: Waypoints, name: { ar: "إطار العرض", en: "Viewport" }, value: "360 · 768 · 1280 · 1440", how: "parameters.viewport" },
+  ];
+  return (
+    <Page
+      kicker={{ ar: "مسار · نظام التصميم", en: "Masar · Design system" }}
+      title={{ ar: "مرحباً بك في Storybook مسار", en: "Masar Storybook" }}
+      description={{
+        ar: "الكود وStorybook هما المرجع. صفحات الأسس تُولَّد من ملفات الرموز، فما تراه هنا هو ما يشحنه التطبيق. Figma يعكس المجموعات نفسها بالأسماء نفسها.",
+        en: "Code and Storybook are the source of truth. The Foundations pages are generated from the token files, so what you see is what the app ships. Figma mirrors the same collections under the same names.",
+      }}
+      sources={tokens.sources.slice(0, 5)}
+    >
+      <Section n="01" title={{ ar: "شريط الأدوات", en: "Toolbar" }} description={{ ar: "يطبّق المفاتيح نفسها التي يستخدمها التطبيق، على كل القصص.", en: "Applies the same switches the app uses, to every story." }}>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {toolbar.map((x) => (
+            <Panel key={x.how} className="p-4">
+              <x.icon className="size-5 text-brand-text" />
+              <div className="mt-3 text-sm font-semibold">{t(x.name)}</div>
+              <Mono className="mt-0.5 block text-sm text-brand-text">{x.value}</Mono>
+              <Mono className="mt-2 block text-[11px] text-muted-foreground">{x.how}</Mono>
+            </Panel>
+          ))}
+        </div>
+      </Section>
+
+      <Section n="02" title={{ ar: "الصفحات", en: "Pages" }}>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {PAGES.map((p) => (
+            <a
+              key={p.id}
+              href={`?path=/story/${p.id}`}
+              target="_top"
+              className="group rounded-xl border border-border bg-card p-4 outline-none hover:border-border-strong hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/35"
+            >
+              <p.icon className="size-5 text-muted-foreground group-hover:text-brand-text" />
+              <div className="mt-3 text-sm font-semibold">{t(p.title)}</div>
+              <div className="mt-0.5 text-xs text-muted-foreground">{t(p.body)}</div>
+            </a>
+          ))}
+        </div>
+      </Section>
+
+      <Section n="03" title={{ ar: "مصدر الرموز", en: "Where tokens come from" }}>
+        <Panel className="p-5">
+          <ol className="space-y-2 text-sm">
+            {tokens.sources.map((s) => (
+              <li key={s}>
+                <Mono className="text-foreground-secondary">{s}</Mono>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-4 rounded-lg bg-muted px-3 py-2">
+            <Mono className="text-xs">npm run tokens:json</Mono>
+            <span className="ms-2 text-xs text-muted-foreground">
+              {t({ ar: "يعمل تلقائياً قبل storybook وbuild-storybook", en: "runs automatically before storybook and build-storybook" })}
+            </span>
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            {t({ ar: "Figma:", en: "Figma:" })}{" "}
+            <a className="text-brand-text underline-offset-4 hover:underline" href={FIGMA_FILE} target="_blank" rel="noreferrer">
+              <Mono>{FIGMA_FILE.replace("https://www.", "")}</Mono>
+            </a>
+          </p>
+        </Panel>
+      </Section>
+
+      <Section n="04" title={{ ar: "ملاحظات الانحراف", en: "Drift notes" }} description={{ ar: "يكتبها المولّد عند كل تشغيل. لا يغيّر Storybook القيم.", en: "Written by the generator on every run. Storybook never changes values." }}>
+        <ul className="space-y-2">
+          {tokens.drift.map((d, i) => (
+            <li key={i} className={cn("rounded-xl border px-4 py-3 text-sm", d.level === "warn" ? "border-transparent bg-warning-subtle text-warning-subtle-foreground" : "border-border bg-card")}>
+              <Mono className="text-xs font-medium opacity-80">
+                {d.level} · {d.where}
+              </Mono>
+              <p dir="ltr" className="mt-1 text-start text-pretty">
+                {d.message}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    </Page>
+  );
+}
+
+const meta = {
+  title: "Introduction",
+  tags: ["!autodocs"],
+} satisfies Meta;
+export default meta;
+
+export const Welcome: StoryObj = { name: "Welcome", render: () => <Intro /> };
