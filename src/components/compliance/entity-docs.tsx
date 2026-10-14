@@ -103,7 +103,7 @@ export function EntityDocs({
         data-testid="doc-panel"
       >
         {canEdit && !slot.ok && <DocForm key={`${slot.type}-${slot.doc?.id ?? "new"}-${slot.doc?.expires ?? ""}`} slot={slot} slots={slots} owner={owner} labels={labels} locale={locale} onSaved={setActive} />}
-        <div className={cn("grid gap-4", canEdit && !slot.ok ? "" : "contents")}>
+        <div className={cn(canEdit && !slot.ok ? "flex flex-col gap-4 self-stretch" : "contents")}>
           <Current slot={slot} labels={labels} locale={locale} />
           <History rows={slot.history} labels={labels.history} inForce={!!slot.doc && slot.doc.days >= 0} />
         </div>
@@ -345,12 +345,11 @@ function Current({ slot, labels, locale }: { slot: Slot; labels: Labels; locale:
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
         {d ? (
-          <p
-            className={cn("text-lg font-semibold", tone === "danger" ? "text-danger" : tone === "warn" ? "text-warning-text" : "text-success")}
-            data-testid="doc-state"
-          >
-            {d.days < 0 ? fill(te.expired, { days: days(-d.days) }) : fill(te.left, { days: days(d.days) })}
-          </p>
+          tone !== "ok" && (
+            <p className={cn("text-base font-semibold", tone === "danger" ? "text-danger" : "text-warning-text")} data-testid="doc-state">
+              {d.days < 0 ? fill(te.expired, { days: days(-d.days) }) : fill(te.left, { days: days(d.days) })}
+            </p>
+          )
         ) : (
           <p className="text-muted-foreground" data-testid="doc-state">
             {te.missingBody}
@@ -364,8 +363,12 @@ function Current({ slot, labels, locale }: { slot: Slot; labels: Labels; locale:
                   {d.number}
                 </span>
               </Row>
-              <Row label={te.expires}>{d.expires}</Row>
-              <Row label={te.hijri}>{d.hijri}</Row>
+              <Row label={te.expires}>
+                {d.expires}
+                <span className="block text-xs text-muted-foreground" title={te.hijri} data-testid="doc-hijri">
+                  {d.hijri}
+                </span>
+              </Row>
             </>
           )}
           <Row label={labels.renewAt}>
@@ -406,47 +409,51 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 // Every filing of this document, newest first, each with its own PDF. The
-// newest one is the term in force, unless it has run out.
+// newest one is the term in force, unless it has run out. On wide screens the
+// card takes the height of its row and scrolls inside, so a long history
+// never stretches the page.
 function History({ rows, labels: t, inForce }: { rows: Slot["history"]; labels: Labels["history"]; inForce: boolean }) {
   return (
-    <Card data-testid="doc-history">
-      <CardHeader>
-        <CardTitle className="text-sm">{t.title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        {rows.length ? (
-          <ol className="relative ms-1.5 border-s">
-            {rows.map((r, i) => (
-              <li key={i} className="relative ps-5 pb-5 last:pb-0" data-testid="history-row">
-                <span className={cn("absolute -start-[5px] top-1.5 size-2.5 rounded-full ring-4 ring-card", i === 0 && inForce ? "bg-primary" : "bg-muted-foreground/40")} />
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-                  <span className="font-medium">{r.kind === "added" ? t.added : t.renewed}</span>
-                  {i === 0 && inForce && <StatusBadge tone="info">{t.current}</StatusBadge>}
-                  <span className="text-muted-foreground">· {r.at}</span>
-                </div>
-                <p className="mt-0.5 text-xs text-muted-foreground">{fill(t.by, { name: r.by })}</p>
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                  {r.to && <span>{fill(t.until, { date: r.to })}</span>}
-                  {r.number && (
-                    <span dir="auto">
-                      {fill(t.number, { number: r.number })}
-                    </span>
-                  )}
-                  {r.cost && <span>{fill(t.cost, { amount: r.cost })}</span>}
-                  {r.fileId && (
-                    <a href={`/api/doc-files/${r.fileId}`} className="inline-flex items-center gap-1 font-medium text-primary hover:underline" data-testid="history-pdf">
-                      <Download className="size-3.5" />
-                      {t.pdf}
-                    </a>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p className="text-sm text-muted-foreground">{t.empty}</p>
-        )}
-      </CardContent>
-    </Card>
+    <div className="relative min-h-64 flex-1 self-stretch max-lg:min-h-0">
+      <Card className="lg:absolute lg:inset-0" data-testid="doc-history">
+        <CardHeader>
+          <CardTitle className="text-sm">{t.title}</CardTitle>
+        </CardHeader>
+        <CardContent className="min-h-0 flex-1 overflow-y-auto">
+          {rows.length ? (
+            <ol className="relative ms-1.5 border-s">
+              {rows.map((r, i) => (
+                <li key={i} className="relative ps-5 pb-5 last:pb-0" data-testid="history-row">
+                  <span className={cn("absolute -start-[5px] top-1.5 size-2.5 rounded-full ring-4 ring-card", i === 0 && inForce ? "bg-primary" : "bg-muted-foreground/40")} />
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                    <span className="font-medium">{r.at}</span>
+                    {i === 0 && inForce && <StatusBadge tone="info">{t.current}</StatusBadge>}
+                    {r.kind === "added" && <StatusBadge tone="neutral">{t.added}</StatusBadge>}
+                  </div>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{fill(t.by, { name: r.by })}</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                    {r.to && <span>{fill(t.until, { date: r.to })}</span>}
+                    {r.number && (
+                      <span dir="auto">
+                        {fill(t.number, { number: r.number })}
+                      </span>
+                    )}
+                    {r.cost && <span>{fill(t.cost, { amount: r.cost })}</span>}
+                    {r.fileId && (
+                      <a href={`/api/doc-files/${r.fileId}`} className="inline-flex items-center gap-1 font-medium text-primary hover:underline" data-testid="history-pdf">
+                        <Download className="size-3.5" />
+                        {t.pdf}
+                      </a>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="text-sm text-muted-foreground">{t.empty}</p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
