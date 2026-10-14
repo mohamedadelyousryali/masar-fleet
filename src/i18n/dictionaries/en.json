@@ -1273,44 +1273,14 @@
     "hardImpactNone": "No truck with a driver is available."
   },
   "overviewV2": {
-    "attentionHint": "Only what needs a decision now. Work already moving stays on its page.",
-    "showAll": "All {n}",
-    "showLess": "Show fewer",
+    "openNow": "Open now",
+    "openNone": "Nothing open right now.",
     "groups": {
       "incidents": "Incidents",
       "compliance": "Compliance",
       "shipments": "Shipments",
       "maintenance": "Maintenance",
       "fuel": "Fuel checks"
-    },
-    "severity": {
-      "critical": "Critical",
-      "high": "High",
-      "medium": "Soon"
-    },
-    "rows": {
-      "incidentNew": "Not picked up · {ago}",
-      "incidentEscalated": "Escalated · {ago}",
-      "vehicleBlocked": "Blocked: {doc} expired {days} days ago",
-      "driverBlocked": "{name}: {doc} expired {days} days ago",
-      "docExpiring": "{doc} expires in {days} days",
-      "docExpiringToday": "{doc} expires today",
-      "quotePending": "WO-{n}: quote waiting for approval",
-      "serviceOverdue": "{n} overdue services, not booked",
-      "fuelCheck": "Fuel check waiting for a verdict",
-      "shipment": "SH-{n} has no vehicle · {customer}",
-      "shipmentReassign": "SH-{n} lost its vehicle · {customer}",
-      "leaves": "Leaves {time}"
-    },
-    "act": {
-      "incident": "Open",
-      "vehicle_blocked": "Renew",
-      "driver_blocked": "Renew",
-      "doc_expiring": "Renew",
-      "quote_pending": "Review",
-      "service_overdue": "Book",
-      "fuel_check": "Decide",
-      "shipment": "Assign"
     },
     "now": "Fleet now",
     "nowBadge": "Live",
@@ -1319,6 +1289,7 @@
       "active": "Available",
       "maintenance": "In maintenance",
       "blocked": "Blocked",
+      "other": "Out of service",
       "drivers": "Drivers on duty",
       "compliance": "Compliance"
     },
@@ -1330,6 +1301,19 @@
       "utilization": "Utilization",
       "onTime": "On-time delivery",
       "mttr": "Time to resolve"
+    },
+    "mapOpen": "Open the live map",
+    "status": "Vehicle status",
+    "charts": {
+      "cumulative": "Spend so far",
+      "current": "This period",
+      "previous": "Previous period",
+      "noPrevious": "No earlier period to compare yet: the data starts {date}.",
+      "fuelMaint": "Fuel and maintenance, by week",
+      "fuel": "Fuel",
+      "maintenance": "Maintenance",
+      "onTimeBranch": "On-time delivery by branch",
+      "details": "Details"
     },
     "minutes": "{n} min",
     "toReports": "Reports"

@@ -1273,44 +1273,14 @@
     "hardImpactNone": "لا توجد شاحنة عليها سائق."
   },
   "overviewV2": {
-    "attentionHint": "ما يحتاج قرارًا الآن فقط. العمل الجاري يبقى في صفحته.",
-    "showAll": "الكل ({n})",
-    "showLess": "عرض أقل",
+    "openNow": "مفتوح الآن",
+    "openNone": "لا شيء مفتوح الآن.",
     "groups": {
       "incidents": "البلاغات",
       "compliance": "الامتثال",
       "shipments": "الشحنات",
       "maintenance": "الصيانة",
       "fuel": "مراجعات الوقود"
-    },
-    "severity": {
-      "critical": "حرج",
-      "high": "عالٍ",
-      "medium": "قريب"
-    },
-    "rows": {
-      "incidentNew": "لم يُستلم بعد · {ago}",
-      "incidentEscalated": "مُصعَّد · {ago}",
-      "vehicleBlocked": "موقوفة: {doc} منتهية منذ {days} يومًا",
-      "driverBlocked": "{name}: {doc} منتهية منذ {days} يومًا",
-      "docExpiring": "{doc} تنتهي خلال {days} أيام",
-      "docExpiringToday": "{doc} تنتهي اليوم",
-      "quotePending": "أمر العمل WO-{n}: عرض سعر ينتظر الموافقة",
-      "serviceOverdue": "{n} خدمات متأخرة غير محجوزة",
-      "fuelCheck": "مراجعة وقود تنتظر القرار",
-      "shipment": "الشحنة SH-{n} بلا مركبة · {customer}",
-      "shipmentReassign": "الشحنة SH-{n} فقدت مركبتها · {customer}",
-      "leaves": "تنطلق {time}"
-    },
-    "act": {
-      "incident": "فتح",
-      "vehicle_blocked": "تجديد",
-      "driver_blocked": "تجديد",
-      "doc_expiring": "تجديد",
-      "quote_pending": "مراجعة",
-      "service_overdue": "حجز",
-      "fuel_check": "قرار",
-      "shipment": "إسناد"
     },
     "now": "الأسطول الآن",
     "nowBadge": "مباشر",
@@ -1319,6 +1289,7 @@
       "active": "متاحة",
       "maintenance": "في الصيانة",
       "blocked": "موقوفة",
+      "other": "خارج الخدمة",
       "drivers": "سائقون على رأس العمل",
       "compliance": "الامتثال"
     },
@@ -1330,6 +1301,19 @@
       "utilization": "نسبة الاستخدام",
       "onTime": "التسليم في الموعد",
       "mttr": "وقت الحل"
+    },
+    "mapOpen": "افتح الخريطة المباشرة",
+    "status": "حالة المركبات",
+    "charts": {
+      "cumulative": "الإنفاق حتى الآن",
+      "current": "هذه الفترة",
+      "previous": "الفترة السابقة",
+      "noPrevious": "لا توجد فترة سابقة للمقارنة بعد: البيانات تبدأ {date}.",
+      "fuelMaint": "الوقود والصيانة أسبوعيًا",
+      "fuel": "الوقود",
+      "maintenance": "الصيانة",
+      "onTimeBranch": "التسليم في الموعد حسب الفرع",
+      "details": "التفاصيل"
     },
     "minutes": "{n} دقيقة",
     "toReports": "التقارير"
