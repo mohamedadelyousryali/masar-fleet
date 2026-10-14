@@ -133,14 +133,14 @@ const en = {
   history: {
     title: "History",
     empty: "No renewals recorded yet.",
-    added: "Added",
+    added: "First filing",
     renewed: "Renewed",
     cost: "Cost {amount}",
     pdf: "PDF",
     by: "by {name}",
     system: "system",
     until: "Valid until {date}",
-    number: "New number {number}",
+    number: "Number {number}",
     current: "Current",
   },
 };
@@ -277,14 +277,14 @@ const ar: ComplianceDictionary = {
   history: {
     title: "السجل",
     empty: "لم يُسجَّل أي تجديد بعد.",
-    added: "أُضيفت",
+    added: "أول تسجيل",
     renewed: "جُدِّدت",
     cost: "التكلفة {amount}",
     pdf: "PDF",
     by: "بواسطة {name}",
     system: "النظام",
     until: "صالحة حتى {date}",
-    number: "الرقم الجديد {number}",
+    number: "الرقم {number}",
     current: "الحالية",
   },
 };
