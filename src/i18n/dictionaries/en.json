@@ -1219,7 +1219,7 @@
     "pickDriver": "Pick a driver",
     "send": "Send",
     "templates": "Quick messages (translated)",
-    "freeText": "Or write a message (not translated)",
+    "freeText": "Write a message (not translated)…",
     "freePlaceholder": "Type a message…",
     "theyRead": "{name} reads this in {lang}:",
     "awaitingAck": "Waiting for driver to confirm",
@@ -1227,7 +1227,9 @@
     "notTranslated": "Not translated",
     "empty": "No messages yet.",
     "fromDriver": "Driver",
-    "aboutFill": "About the {date} fill"
+    "aboutFill": "About the {date} fill",
+    "you": "You",
+    "pickHint": "Pick a driver to see the conversation."
   },
   "templates": {
     "go_to_workshop": "Go to workshop",

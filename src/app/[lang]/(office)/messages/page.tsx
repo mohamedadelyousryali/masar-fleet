@@ -1,4 +1,6 @@
+import { MessagesSquare } from "lucide-react";
 import { PageHeader } from "@/components/fleet/page-header";
+import { Inbox } from "@/components/messages/inbox";
 import { ThreadList } from "@/components/messages/thread-list";
 import { listThreads } from "@/db/queries/ops";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
@@ -10,14 +12,18 @@ export default async function MessagesPage() {
   if (!gate) return <NoAccess />;
   const [t, locale, threads] = await Promise.all([getDictionary(), getLocale(), listThreads()]);
   return (
-    <>
+    <div className="flex h-full min-h-0 flex-col">
       <PageHeader title={t.messages.title} />
-      <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
-        <ThreadList threads={threads} locale={locale} t={t} />
-        <div className="hidden place-items-center rounded-xl border border-dashed text-sm text-muted-foreground lg:grid">
-          {t.messages.pickDriver}
+      <Inbox open={false} list={<ThreadList threads={threads} locale={locale} t={t} />}>
+        <div className="grid flex-1 place-items-center p-6 text-center">
+          <div className="flex flex-col items-center gap-3 text-sm text-muted-foreground">
+            <span className="grid size-12 place-items-center rounded-full bg-muted">
+              <MessagesSquare className="size-5" />
+            </span>
+            <p className="max-w-56">{t.messages.pickHint}</p>
+          </div>
         </div>
-      </div>
-    </>
+      </Inbox>
+    </div>
   );
 }
