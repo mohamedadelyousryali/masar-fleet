@@ -20,35 +20,35 @@ const step = (v: SemanticToken["light"]) => (v.primitive?.replace("--color-", ""
 
 const GROUPS: Record<Group, { title: { ar: string; en: string }; what: { ar: string; en: string } }> = {
   bg: {
-    title: { ar: "الخلفيات", en: "Background" },
+    title: { ar: "bg", en: "bg" },
     what: {
       ar: "الأسطح من الأوطى للأعلى: sunken ← page ← surface ← raised. الحالات والبراند ليها solid (اللون كامل) وsubtle (لون خفيف).",
       en: "Surfaces from lowest to highest: sunken → page → surface → raised. Brand and status come as solid (the full color) and subtle (a light tint).",
     },
   },
   text: {
-    title: { ar: "النص", en: "Text" },
+    title: { ar: "text", en: "text" },
     what: {
       ar: "ألوان النص. on-<role> هو النص فوق اللون الـ solid بتاع الـ role ده. كل زوج لازم يعدّي 4.5:1.",
       en: "Text colors. on-<role> is text on that role's solid fill. Every pair must pass 4.5:1.",
     },
   },
   icon: {
-    title: { ar: "الأيقونات", en: "Icon" },
+    title: { ar: "icon", en: "icon" },
     what: {
       ar: "ألوان الأيقونات، بالـ utility بتاع مسار icon-*. بيحط color، وأيقونات lucide بترسم بيه (currentColor). محتاجة 3:1 بس.",
       en: "Icon colors, through Masar's icon-* utility. It sets color, which lucide icons draw with (currentColor). They need 3:1, not 4.5:1.",
     },
   },
   border: {
-    title: { ar: "الحدود", en: "Border" },
+    title: { ar: "border", en: "border" },
     what: {
       ar: "الحدود والفواصل وحلقة الـ focus. ring-* وoutline-* وdivide-* بيقروا نفس الـ tokens.",
       en: "Borders, dividers and the focus ring. ring-*, outline-* and divide-* read the same tokens.",
     },
   },
   chart: {
-    title: { ar: "الرسوم البيانية", en: "Chart" },
+    title: { ar: "chart", en: "chart" },
     what: {
       ar: "علامات البيانات بترتيب ثابت. ألوان الحالات مش منها. مش مربوطة بخاصية واحدة: bg-chart-1 وfill-chart-1.",
       en: "Data marks in a fixed order, without the status hues. Not scoped to one property: bg-chart-1, fill-chart-1.",
@@ -103,7 +103,6 @@ function GroupTable({ group, list }: { group: Group; list: SemanticToken[] }) {
             <tr key={tok.name} className="border-t">
               <td className="w-px px-3 py-3 whitespace-nowrap">
                 <TokenName name={tok.name} className="text-sm" />
-                <Mono className="mt-0.5 block text-2xs text-tertiary">{tok.utility[0]}</Mono>
               </td>
               <td className="w-px px-3 py-3">
                 <Sample group={group} token={tok} mode="light" />
@@ -180,7 +179,7 @@ function Contrast() {
   return (
     <Page
       kicker={{ ar: "الأسس · المستوى ٢ · Color", en: "Foundations · Tier 2 · Color" }}
-      title={{ ar: "التباين", en: "Contrast" }}
+      title={{ ar: "contrast", en: "contrast" }}
       description={{
         ar: "الـ contrast صفة لزوج ألوان، مش للون لوحده، عشان كده بيتقاس هنا في الـ semantic. كل زوج في الوضعين وفق WCAG 2.2: ‎4.5:1‎ للنص و‎3:1‎ للأيقونات وعناصر الواجهة. «إرشادي» يعني حدود مش بتحمل المعنى لوحدها.",
         en: "Contrast belongs to a pair of colors, not to one color, so it's measured here in the semantic tier. Every pair, in both modes, with WCAG 2.2: 4.5:1 for text, 3:1 for icons and UI parts. “Advisory” means an edge that doesn't carry meaning alone.",
@@ -246,9 +245,9 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-export const Background: StoryObj = { render: () => <GroupPage group="bg" /> };
-export const Text: StoryObj = { render: () => <GroupPage group="text" /> };
-export const Icon: StoryObj = { render: () => <GroupPage group="icon" /> };
-export const Border: StoryObj = { render: () => <GroupPage group="border" /> };
-export const Chart: StoryObj = { render: () => <GroupPage group="chart" /> };
-export const ContrastPairs: StoryObj = { name: "Contrast", render: () => <Contrast /> };
+export const Background: StoryObj = { name: "bg", render: () => <GroupPage group="bg" /> };
+export const Text: StoryObj = { name: "text", render: () => <GroupPage group="text" /> };
+export const Icon: StoryObj = { name: "icon", render: () => <GroupPage group="icon" /> };
+export const Border: StoryObj = { name: "border", render: () => <GroupPage group="border" /> };
+export const Chart: StoryObj = { name: "chart", render: () => <GroupPage group="chart" /> };
+export const ContrastPairs: StoryObj = { name: "contrast", render: () => <Contrast /> };
