@@ -38,7 +38,7 @@ Primitive colors use the plural, `--colors-<hue>-<step>` (`--colors-brand-700`; 
 
 Behind the scenes, `semantic/color.css` connects each token to Tailwind's namespace for its property (`--background-color-*`, `--text-color-*`, `--border-color-*`) and to Masar's `icon-*` utility. That connection makes each token work **only** on its own property: `bg-surface` exists, `text-surface` doesn't.
 
-Scale tokens have a shorter shape, `category / step`: `spacing/4`, `radius/md`, `opacity/50`.
+Scale tokens have a shorter shape, `category / step`: `spacing/4`, `border-radius/md`, `opacity/50`. The step is written the same in Figma and CSS: `spacing/1_5` = `--spacing-1_5` (a CSS name can't hold a `.`).
 
 ## Words
 

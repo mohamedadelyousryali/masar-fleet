@@ -5,10 +5,10 @@ import { Mono, Page, Section } from "@/stories/kit/docs";
 import { useT } from "@/stories/kit/env";
 import { tokens } from "../tokens";
 
-const { spacing, radius, borderWidth, iconSize, focus } = tokens.dimension;
+const { spacing, borderRadius, borderWidth, iconSize, focus } = tokens.dimension;
 const maxSpace = Math.max(...spacing.steps.map((s) => s.px ?? 0));
 
-type Group = "spacing" | "radius" | "border-width" | "icon-size" | "focus";
+type Group = "spacing" | "border-radius" | "border-width" | "icon-size" | "focus";
 type Row = { token: string; alias: string | null; px: number | null; usedFor: string | null };
 
 const ABOUT: Record<Group, { ar: string; en: string }> = {
@@ -16,9 +16,9 @@ const ABOUT: Record<Group, { ar: string; en: string }> = {
     ar: "المسافات والأحجام. الـ class هو رقم الخطوة: ‎--spacing-4‎ = ‎p-4‎ و‎gap-4‎ و‎w-4‎. الخطوة × 4 = px.",
     en: "Padding, gap and sizes. The class is the step: --spacing-4 = p-4, gap-4, w-4. Step × 4 = px.",
   },
-  radius: {
-    ar: "الزوايا. الـ class هو رقم الخطوة: ‎--radius-lg‎ = ‎rounded-lg‎.",
-    en: "Corners. The class is the step: --radius-lg = rounded-lg.",
+  "border-radius": {
+    ar: "الزوايا. الـ class هو ‎rounded-‎ ورقم الخطوة: ‎--border-radius-lg‎ = ‎rounded-lg‎.",
+    en: "Corners. The class is rounded- and the step: --border-radius-lg = rounded-lg.",
   },
   "border-width": {
     ar: "سُمك الخطوط: البوردر والفواصل والـ rings. الـ class هو رقم الخطوة: ‎--border-width-2‎ = ‎border-2‎ و‎ring-2‎. ‎border‎ لوحده = 1.",
@@ -74,7 +74,7 @@ function TokenTable({ rows, preview }: { rows: Row[]; preview: (r: Row) => React
 }
 
 function DimensionPage({ group }: { group: Group }) {
-  const list = { spacing: spacing.steps, radius: radius.steps, "border-width": borderWidth.steps, "icon-size": iconSize.steps, focus: focus.steps }[group] as Row[];
+  const list = { spacing: spacing.steps, "border-radius": borderRadius.steps, "border-width": borderWidth.steps, "icon-size": iconSize.steps, focus: focus.steps }[group] as Row[];
   return (
     <Page
       kicker={{ ar: "الأسس · المستوى ٢ · Dimension", en: "Foundations · Tier 2 · Dimension" }}
@@ -87,7 +87,7 @@ function DimensionPage({ group }: { group: Group }) {
         {group === "spacing" && (
           <TokenTable rows={list} preview={(r) => <span className="block h-3 rounded-sm bg-brand-subtle ring-1 ring-brand/40 ring-inset" style={{ width: `${((r.px ?? 0) / maxSpace) * 100}%`, minWidth: r.px ? 2 : 0 }} />} />
         )}
-        {group === "radius" && <TokenTable rows={list} preview={(r) => <span className="block size-10 border-2 border-brand bg-brand-subtle" style={{ borderRadius: `var(${r.token})` }} />} />}
+        {group === "border-radius" && <TokenTable rows={list} preview={(r) => <span className="block size-10 border-2 border-brand bg-brand-subtle" style={{ borderRadius: `var(${r.token})` }} />} />}
         {group === "border-width" && (
           <TokenTable rows={list} preview={(r) => <span className="block h-8 w-24 rounded-md bg-surface" style={{ borderWidth: `var(${r.token})`, borderStyle: "solid", borderColor: "var(--color-border-strong)" }} />} />
         )}
@@ -123,7 +123,7 @@ export default meta;
 
 // Story names = the Figma groups = the ### sections in 02-semantic/dimension.md.
 export const Spacing: StoryObj = { name: "spacing", render: () => <DimensionPage group="spacing" /> };
-export const Radius: StoryObj = { name: "radius", render: () => <DimensionPage group="radius" /> };
+export const BorderRadius: StoryObj = { name: "border-radius", render: () => <DimensionPage group="border-radius" /> };
 export const BorderWidth: StoryObj = { name: "border-width", render: () => <DimensionPage group="border-width" /> };
 export const IconSize: StoryObj = { name: "icon-size", render: () => <DimensionPage group="icon-size" /> };
 export const Focus: StoryObj = { name: "focus", render: () => <DimensionPage group="focus" /> };

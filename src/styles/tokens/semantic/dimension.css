@@ -1,12 +1,13 @@
 /* ─────────────────────────────────────────────────────────────────────────
    Tier 2 · Dimension (Figma collection "Dimension", mode: Value)
    Sizes that don't change with the screen (those that do: responsive.css).
-   Groups: spacing · radius · border-width · icon-size · focus. Every value
+   Groups: spacing · border-radius · border-width · icon-size · focus. Every value
    aliases a number primitive or another step here. The scales are closed: Tailwind's defaults
    are cleared, so only the steps below get utilities. `p-13` or
    `rounded-3xl` produce nothing.
-   Naming: Figma `spacing/4` ↔ CSS `--spacing-4` ↔ utility `p-4`.
-           Figma `radius/lg` ↔ CSS `--radius-lg` ↔ utility `rounded-lg`.
+   Naming: Figma `spacing/4` ↔ CSS `--spacing-4` ↔ utility `p-4`
+           (a half step: `spacing/1_5` ↔ `--spacing-1_5` ↔ `p-1.5`).
+           Figma `border-radius/lg` ↔ CSS `--border-radius-lg` ↔ utility `rounded-lg`.
            Figma `border-width/2` ↔ CSS `--border-width-2` ↔ utility `border-2`.
            Figma `icon-size/md` ↔ CSS `--icon-size-md` ↔ utility `icon-size-md`.
            Figma `focus/width` ↔ CSS `--focus-width` ↔ utility `focus-ring`.
@@ -51,17 +52,17 @@
   --spacing-80: var(--number-320);
   --spacing-96: var(--number-384);
 
-  /* Radius */
-  --radius-*: initial;
-  --radius-none: var(--number-0); /* skeleton rows inside a table */
-  --radius-2xs: var(--number-2); /* tiny marks: chart legend dots, tooltip arrow */
-  --radius-xs: var(--number-4); /* inline chips, code, small inputs */
-  --radius-sm: var(--number-6); /* number plate, chart legend squares */
-  --radius-md: var(--number-8); /* menu items, small buttons, tooltips */
-  --radius-lg: var(--number-10); /* controls on desktop */
-  --radius-xl: var(--number-14); /* cards and panels */
-  --radius-2xl: var(--number-18); /* cards on mobile */
-  --radius-full: var(--number-9999); /* badges, avatars, dots */
+  /* Border radius: corners. The @theme inline block below connects them
+     to Tailwind's rounded-* classes. */
+  --border-radius-none: var(--number-0); /* skeleton rows inside a table */
+  --border-radius-2xs: var(--number-2); /* tiny marks: chart legend dots, tooltip arrow */
+  --border-radius-xs: var(--number-4); /* inline chips, code, small inputs */
+  --border-radius-sm: var(--number-6); /* number plate, chart legend squares */
+  --border-radius-md: var(--number-8); /* menu items, small buttons, tooltips */
+  --border-radius-lg: var(--number-10); /* controls on desktop */
+  --border-radius-xl: var(--number-14); /* cards and panels */
+  --border-radius-2xl: var(--number-18); /* cards on mobile */
+  --border-radius-full: var(--number-9999); /* badges, avatars, dots */
 
   /* Border width: borders, dividers, rings and outlines. border-2 reads
      --border-width-2. Tailwind still accepts any number (border-5), so
@@ -83,6 +84,21 @@
   /* Focus: the keyboard focus ring, drawn by focus-ring in border/focus. */
   --focus-width: var(--border-width-2); /* thickness of the ring */
   --focus-offset: var(--border-width-2); /* gap between the control and its ring */
+}
+
+/* Connects border-radius to Tailwind's rounded-* classes (rounded-lg reads
+   --border-radius-lg). Not tokens. --radius-*: initial keeps the scale closed. */
+@theme inline {
+  --radius-*: initial;
+  --radius-none: var(--border-radius-none);
+  --radius-2xs: var(--border-radius-2xs);
+  --radius-xs: var(--border-radius-xs);
+  --radius-sm: var(--border-radius-sm);
+  --radius-md: var(--border-radius-md);
+  --radius-lg: var(--border-radius-lg);
+  --radius-xl: var(--border-radius-xl);
+  --radius-2xl: var(--border-radius-2xl);
+  --radius-full: var(--border-radius-full);
 }
 
 /* icon-size-md → width and height 16px. */
