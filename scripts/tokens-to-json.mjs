@@ -18,7 +18,7 @@ const check = process.argv.includes("--check");
 const raw = (f) => readFileSync(join(ROOT, f), "utf8");
 // Same tree as docs/design-system: one folder per tier, one file per group.
 const FILES = {
-  primitives: ["border-width", "colors", "number", "opacity", "typography"].map((f) => `${TOKENS}primitives/${f}.css`),
+  primitives: ["colors", "number", "opacity", "typography"].map((f) => `${TOKENS}primitives/${f}.css`),
   semantic: ["color", "dimension", "responsive", "typography"].map((f) => `${TOKENS}semantic/${f}.css`),
   components: ["map-marker", "plate"].map((f) => `${TOKENS}components/${f}.css`),
 };
@@ -277,8 +277,7 @@ for (const s of ["ok", "warn", "neutral", "danger", "brand"]) addPair("--map-mar
 // Responsive values alias these, so they're parsed first to resolve px.
 const numberDecls = Object.fromEntries([...strip(primCss).matchAll(/(--number-\d+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 const dimDecls = Object.fromEntries(decls(block(strip(raw(TOKENS + "semantic/dimension.css")), "@theme static")).map(([k, v]) => [k, v]));
-const bwDecls = Object.fromEntries(decls(block(strip(raw(TOKENS + "primitives/border-width.css")), "@theme static")).map(([k, v]) => [k, v]));
-const dimScope = { ...numberDecls, ...bwDecls, ...dimDecls };
+const dimScope = { ...numberDecls, ...dimDecls };
 // Tier 1 · opacity: the closed list (Figma `opacity/*`).
 const opacity = [...strip(primCss).matchAll(/(--opacity-(\d+))\s*:\s*([^;]+);/g)].map((m) => ({ token: m[1], figma: "opacity/" + m[2], value: m[3].trim(), percent: +m[2] }));
 
@@ -381,7 +380,7 @@ const typography = {
   weights: weightNames.map((w) => ({ name: w, token: `--font-weight-${w}`, utility: `font-${w}`, value: Number(typeDecls[`--font-weight-${w}`]) })),
 };
 
-// ── Dimension (spacing, radius, icon-size, focus) + border-width ──────────
+// ── Dimension (spacing, radius, border-width, icon-size, focus) ───────────
 const aliasOf = (v) => v.match(/^var\((--[\w-]+)\)$/)?.[1] ?? null;
 // Figma name of a token: --spacing-1_5 → spacing/1-5, --icon-size-md → icon-size/md.
 const FIGMA_GROUPS = ["border-width", "icon-size", "spacing", "radius", "focus", "number"];
@@ -399,8 +398,7 @@ const usedFor = (name) => {
   return null;
 };
 const step = (k, v, utility) => ({ token: k, figma: figmaOf(k), utility, alias: aliasOf(v), value: v, px: toPx(v, dimScope), usedFor: usedFor(k) });
-const bwCss = raw(TOKENS + "primitives/border-width.css");
-const borderWidth = decls(block(bwCss, "@theme static")).map(([k, v, c]) => ({ token: k, figma: figmaOf(k), value: v, px: toPx(v, {}), usedFor: c ?? null }));
+
 const dimension = {
   // Tier 1: the closed number scale every spacing and radius step aliases.
   number: Object.entries(numberDecls).map(([k, v]) => ({ token: k, figma: "number/" + k.slice("--number-".length), value: v, px: toPx(v, {}) })),
@@ -428,7 +426,11 @@ const dimension = {
       .filter(([k]) => k.startsWith("--focus-"))
       .map(([k, v]) => step(k, v, "focus-ring")),
   },
-  borderWidth,
+  borderWidth: {
+    steps: Object.entries(dimDecls)
+      .filter(([k]) => k.startsWith("--border-width-"))
+      .map(([k, v]) => step(k, v, null)), // no class name here: Tailwind would scan it and emit border-0/1/3
+  },
   // No Masar elevation tokens yet (planned: tokens/elevation.css). These
   // are the Tailwind defaults the app's shadow-* utilities resolve to today.
   shadow: {

@@ -4,7 +4,7 @@
 
 Primitives · Figma: Primitives › `number/*` · Modes: Value
 
-The raw sizes. Spacing and radius alias them; nothing else uses them directly.
+The raw sizes. Spacing, radius and border width alias them; nothing else uses them directly.
 
 | Code | Storybook |
 |---|---|
@@ -12,15 +12,15 @@ The raw sizes. Spacing and radius alias them; nothing else uses them directly.
 
 ## Tokens
 
-The name is the px value; the value is in rem. *Used for* lists the spacing and radius steps that alias it.
+The name is the px value; the value is in rem. *Used for* lists the spacing, radius and border-width steps that alias it.
 
 | Token | Value | Used for |
 |---|---|---|
-| `--number-0` | `0rem` · 0px | `--spacing-0`, `--radius-none` |
-| `--number-1` | `0.0625rem` · 1px | Not used yet |
-| `--number-2` | `0.125rem` · 2px | `--spacing-0_5`, `--radius-2xs` |
-| `--number-3` | `0.1875rem` · 3px | Not used yet |
-| `--number-4` | `0.25rem` · 4px | `--spacing-1`, `--radius-xs` |
+| `--number-0` | `0rem` · 0px | `--spacing-0`, `--radius-none`, `--border-width-0` |
+| `--number-1` | `0.0625rem` · 1px | `--border-width-1` |
+| `--number-2` | `0.125rem` · 2px | `--spacing-0_5`, `--radius-2xs`, `--border-width-2` |
+| `--number-3` | `0.1875rem` · 3px | `--border-width-3` |
+| `--number-4` | `0.25rem` · 4px | `--spacing-1`, `--radius-xs`, `--border-width-4` |
 | `--number-6` | `0.375rem` · 6px | `--spacing-1_5`, `--radius-sm` |
 | `--number-8` | `0.5rem` · 8px | `--spacing-2`, `--radius-md` |
 | `--number-10` | `0.625rem` · 10px | `--spacing-2_5`, `--radius-lg` |

@@ -4,7 +4,7 @@
 
 Semantic · Figma: Dimension · Modes: Value
 
-Sizes that don't change with the screen. Every step aliases a [number](../01-primitives/number.md), a [border width](../01-primitives/border-width.md) or a spacing step. Sizes that do change are in [responsive](responsive.md).
+Sizes that don't change with the screen. Every step aliases a [number](../01-primitives/number.md) or another step on this page. Sizes that do change are in [responsive](responsive.md).
 
 | Code | Storybook |
 |---|---|
@@ -66,6 +66,18 @@ Corners. The class is the step: `--radius-lg` = `rounded-lg`.
 | `--radius-2xl` | `number-18` · 18px | Cards on mobile |
 | `--radius-full` | `number-9999` | Badges, avatars, dots |
 
+### border-width · 5
+
+Line widths: borders, dividers, rings and outlines. The class is the step: `--border-width-2` = `border-2`, `ring-2`, `outline-2`. `border` alone is 1.
+
+| Token | Value | Used for |
+|---|---|---|
+| `--border-width-0` | `number-0` · 0px | No border |
+| `--border-width-1` | `number-1` · 1px | Every default border and divider (border) |
+| `--border-width-2` | `number-2` · 2px | Selected tab underline, strong outline, focus ring |
+| `--border-width-3` | `number-3` · 3px | Invalid input ring |
+| `--border-width-4` | `number-4` · 4px | Colored edge stripe on alerts and cards |
+
 ### icon-size · 5
 
 Width and height of an icon: `icon-size-md`. Controls use `--control-icon-size` from [responsive](responsive.md) instead.
@@ -89,7 +101,7 @@ The keyboard focus ring. One utility draws it: `focus-visible:focus-ring` (or `f
 
 ## Rules
 
-1. The scales are closed: `p-13` or `rounded-3xl` produce nothing.
+1. The scales are closed: `p-13` or `rounded-3xl` produce nothing. Tailwind still accepts any border width (`border-5`), so `npm run check:scales` keeps those on the list.
 2. A half step is `_` in CSS, `-` in Figma and `.` in the class: `--spacing-1_5` = `spacing/1-5` = `p-1.5`.
 3. Every icon uses `icon-size-*`. Large illustration icons (28px and up, in the driver app's result screens) are sized with spacing instead.
 4. Every focusable element uses `focus-visible:focus-ring`. Don't draw focus with `ring-*`.
