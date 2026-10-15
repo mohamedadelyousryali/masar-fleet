@@ -122,7 +122,6 @@ const swatch = (v) => {
   return mix ? `\`${mix[1]}\` at ${mix[2]}%` : ref(v);
 };
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "Not used yet");
-const CLASS = { bg: (t) => "bg-" + t, text: (t) => "text-" + t, icon: (t) => "icon-" + t, border: (t) => "border-" + t, chart: (t) => "bg-" + t };
 md = header({
   title: "Color",
   tier: "Semantic · Figma: Color · Modes: Light · Dark",
@@ -138,11 +137,8 @@ const GROUP_WHAT = {
   chart: "Data marks, in a fixed order. Status hues are left out. Not scoped to one property: `bg-chart-1`, `fill-chart-1`, `stroke-chart-1`.",
 };
 for (const g of colorGroups) {
-  md += `### ${g.name} · ${g.rows.length}\n\n${GROUP_WHAT[g.name]}\n\n| Token | Class | Light | Dark | Used for |\n|---|---|---|---|---|\n`;
-  for (const r of g.rows) {
-    const tail = r.css.replace(/^--(bg|text|icon|border)-/, "").replace(/^--/, "");
-    md += `| \`${r.css}\` | \`${CLASS[g.name](tail)}\` | ${swatch(r.light)} | ${r.dark ? swatch(r.dark) : "="} | ${cap(r.use)} |\n`;
-  }
+  md += `### ${g.name} · ${g.rows.length}\n\n${GROUP_WHAT[g.name]}\n\n| Token | Light | Dark | Used for |\n|---|---|---|---|\n`;
+  for (const r of g.rows) md += `| \`${r.css}\` | ${swatch(r.light)} | ${r.dark ? swatch(r.dark) : "="} | ${cap(r.use)} |\n`;
   md += "\n";
 }
 md += "`=` means Dark uses the same value as Light.\n\n";
