@@ -27,7 +27,7 @@ function Ramps() {
   return (
     <Page
       kicker={{ ar: "الأسس · المستوى ١", en: "Foundations · Tier 1" }}
-      title={{ ar: "الألوان", en: "Color" }}
+      title={{ ar: "colors", en: "colors" }}
       description={{
         ar: "القيم الخام بصيغة oklch. لا تستخدمها المكونات مباشرة، بل عبر الرموز الدلالية. كل درجة تظهر هنا بقيمتها الست عشرية في sRGB.",
         en: "Raw oklch values. Components never use them directly; they go through the semantic tokens. Each step shows its sRGB hex.",
@@ -126,7 +126,7 @@ function OpacityPage() {
   return (
     <Page
       kicker={{ ar: "الأسس · المستوى ١", en: "Foundations · Tier 1" }}
-      title={{ ar: "الشفافية", en: "Opacity" }}
+      title={{ ar: "opacity", en: "opacity" }}
       description={{
         ar: "القائمة المغلقة للشفافية. أي قيمة مش موجودة هنا ممنوعة، والتحقق بيمنعها.",
         en: "The closed opacity list. A value that isn't here isn't allowed; the off-scale check blocks it.",
@@ -178,7 +178,7 @@ function NumberPage() {
   return (
     <Page
       kicker={{ ar: "الأسس · المستوى ١", en: "Foundations · Tier 1" }}
-      title={{ ar: "الأرقام", en: "Number" }}
+      title={{ ar: "number", en: "number" }}
       description={{
         ar: "الأحجام الخام. الـ spacing والـ radius بيعملوا alias ليها، ومحدش تاني بيستخدمها مباشرة.",
         en: "The raw sizes. Spacing and radius alias them; nothing else uses them directly.",
@@ -262,7 +262,7 @@ function TypographyPrimitivesPage() {
   return (
     <Page
       kicker={{ ar: "الأسس · المستوى ١", en: "Foundations · Tier 1" }}
-      title={{ ar: "الطباعة", en: "Typography" }}
+      title={{ ar: "typography", en: "typography" }}
       description={{
         ar: "القيم الخام للخط: الحجم، والوزن، وارتفاع السطر، والمسافة بين الحروف. الـ scale مقفول: أي حجم مش هنا مالهوش class.",
         en: "The raw type values: size, weight, line height and letter spacing. The scale is closed: a size that isn't here has no class.",
@@ -370,7 +370,7 @@ const meta = {
 export default meta;
 
 // Sidebar order matches docs/design-system/01-primitives/: color, number, opacity, typography.
-export const Colors: StoryObj = { name: "Colors", render: () => <Ramps /> };
-export const NumberScale: StoryObj = { name: "Number", render: () => <NumberPage /> };
-export const Opacity: StoryObj = { name: "Opacity", render: () => <OpacityPage /> };
-export const TypeScale: StoryObj = { name: "Typography", render: () => <TypographyPrimitivesPage /> };
+export const Colors: StoryObj = { name: "colors", render: () => <Ramps /> };
+export const NumberScale: StoryObj = { name: "number", render: () => <NumberPage /> };
+export const Opacity: StoryObj = { name: "opacity", render: () => <OpacityPage /> };
+export const TypeScale: StoryObj = { name: "typography", render: () => <TypographyPrimitivesPage /> };
