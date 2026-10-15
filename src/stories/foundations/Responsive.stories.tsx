@@ -29,28 +29,28 @@ function Sample({ mode }: { mode: Mode }) {
   const t = useT();
   return (
     <Panel className="flex flex-col">
-      <div className="flex items-center justify-between border-b border-border bg-muted px-4 py-2 text-xs">
+      <div className="flex items-center justify-between border-b border-default bg-neutral-subtle px-4 py-2 text-xs">
         <span className="font-semibold">{mode === "desktop" ? t({ ar: "Desktop · من 1024px", en: "Desktop · 1024px and up" }) : t({ ar: "Mobile · أقل من 1024px", en: "Mobile · below 1024px" })}</span>
-        <Mono className="text-muted-foreground">{mode === "desktop" ? ":root" : tokens.breakpoint.query}</Mono>
+        <Mono className="text-tertiary">{mode === "desktop" ? ":root" : tokens.breakpoint.query}</Mono>
       </div>
       <div style={varsFor(mode)} className="flex flex-1 flex-col gap-(--page-gap) p-(--page-padding)">
         <div className="flex items-center gap-(--control-gap)">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute start-(--control-padding-x) top-1/2 size-(--control-icon-size) -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute start-(--control-padding-x) top-1/2 size-(--control-icon-size) -translate-y-1/2 text-icon-tertiary" />
             <Input placeholder={t({ ar: "ابحث عن مركبة", en: "Search vehicles" })} className="ps-[calc(var(--control-padding-x)+var(--control-icon-size)+var(--control-gap))]" />
           </div>
           <Button variant="outline" size="icon" className="size-(--control-height) rounded-(--control-radius)" aria-label={t({ ar: "تصفية", en: "Filter" })}>
             <SlidersHorizontal className="size-(--control-icon-size)" />
           </Button>
         </div>
-        <div className="rounded-(--surface-radius) border border-border bg-background p-4">
+        <div className="rounded-(--surface-radius) border border-default bg-surface p-4">
           <div className="flex items-center gap-3">
-            <span className="flex size-(--touch-target) items-center justify-center rounded-(--control-radius) bg-brand-subtle text-brand-text">
+            <span className="flex size-(--touch-target) items-center justify-center rounded-(--control-radius) bg-brand-subtle text-brand">
               <Truck className="size-(--control-icon-size)" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="text-sm font-semibold">{t({ ar: "شاحنة ٤٢", en: "Truck 42" })}</div>
-              <div className="text-xs text-muted-foreground">{t({ ar: "في الطريق · الدمام", en: "En route · Dammam" })}</div>
+              <div className="text-xs text-tertiary">{t({ ar: "في الطريق · الدمام", en: "En route · Dammam" })}</div>
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-(--control-gap)">
@@ -88,7 +88,7 @@ function ResponsivePage() {
       <Section n="02" title={{ ar: "القيم", en: "Values" }}>
         <div className="overflow-x-auto rounded-xl border">
           <table className="w-full min-w-[40rem] text-start text-xs">
-            <thead className="bg-muted text-muted-foreground">
+            <thead className="bg-neutral-subtle text-tertiary">
               <tr>
                 <th className="px-3 py-2 text-start font-medium">Token</th>
                 <th className="px-3 py-2 text-start font-medium">Desktop</th>
@@ -101,13 +101,13 @@ function ResponsivePage() {
               {tokens.responsive.map((d) => (
                 <tr key={d.name} className="border-t">
                   <td className="px-3 py-3 whitespace-nowrap"><Mono className="font-medium">{d.name}</Mono></td>
-                  <td className="px-3 py-3 whitespace-nowrap"><Mono className="text-muted-foreground">{d.desktop.px}px</Mono></td>
-                  <td className="px-3 py-3 whitespace-nowrap"><Mono className={d.mobile.overridden ? "font-semibold text-brand-text" : "text-muted-foreground"}>{d.mobile.px}px</Mono></td>
-                  <td className="px-3 py-3 text-muted-foreground">{t(USE[d.name] ?? { ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
+                  <td className="px-3 py-3 whitespace-nowrap"><Mono className="text-tertiary">{d.desktop.px}px</Mono></td>
+                  <td className="px-3 py-3 whitespace-nowrap"><Mono className={d.mobile.overridden ? "font-semibold text-brand" : "text-tertiary"}>{d.mobile.px}px</Mono></td>
+                  <td className="px-3 py-3 text-tertiary">{t(USE[d.name] ?? { ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
                   <td className="px-3 py-3">
                     <div className="space-y-1">
-                      <div className="h-1.5 rounded-full bg-neutral" style={{ width: `${((d.desktop.px ?? 0) / max) * 100}%` }} />
-                      <div className="h-1.5 rounded-full bg-primary" style={{ width: `${((d.mobile.px ?? 0) / max) * 100}%` }} />
+                      <div className="h-1.5 rounded-full bg-neutral-solid" style={{ width: `${((d.desktop.px ?? 0) / max) * 100}%` }} />
+                      <div className="h-1.5 rounded-full bg-brand-solid" style={{ width: `${((d.mobile.px ?? 0) / max) * 100}%` }} />
                     </div>
                   </td>
                 </tr>
@@ -115,12 +115,12 @@ function ResponsivePage() {
             </tbody>
           </table>
         </div>
-        <p className="mt-2 flex items-center gap-4 text-xs text-muted-foreground">
+        <p className="mt-2 flex items-center gap-4 text-xs text-tertiary">
           <span className="flex items-center gap-1.5">
-            <span className="size-2 rounded-full bg-neutral" /> Desktop
+            <span className="size-2 rounded-full bg-neutral-solid" /> Desktop
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="size-2 rounded-full bg-primary" /> Mobile
+            <span className="size-2 rounded-full bg-brand-solid" /> Mobile
           </span>
         </p>
       </Section>

@@ -58,8 +58,8 @@ export function SavedList({ mine, shared, newHref, labels }: { mine: SavedItem[]
 function Empty({ text, action }: { text: string; action?: React.ReactNode }) {
   return (
     <div className="grid place-items-center gap-3 border-t px-4 py-10 text-center">
-      <FileBarChart className="size-6 text-muted-foreground" />
-      <p className="max-w-md text-sm text-muted-foreground">{text}</p>
+      <FileBarChart className="size-6 text-icon-tertiary" />
+      <p className="max-w-md text-sm text-tertiary">{text}</p>
       {action}
     </div>
   );
@@ -69,7 +69,7 @@ function Rows({ items, owned, labels }: { items: SavedItem[]; owned?: boolean; l
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm" data-testid={owned ? "saved-mine" : "saved-shared"}>
-        <thead className="bg-muted text-muted-foreground">
+        <thead className="bg-neutral-subtle text-tertiary">
           <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap">
             <th>{labels.cols.name}</th>
             <th>{labels.cols.source}</th>
@@ -79,7 +79,7 @@ function Rows({ items, owned, labels }: { items: SavedItem[]; owned?: boolean; l
             <th className="w-0" />
           </tr>
         </thead>
-        <tbody className="divide-y divide-border-subtle">
+        <tbody className="divide-y divide-subtle">
           {items.map((r) => (
             <Row key={r.id} r={r} owned={owned} labels={labels} />
           ))}
@@ -101,7 +101,7 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
   };
 
   return (
-    <tr className="hover:bg-muted/50 [&>td]:px-4 [&>td]:py-3">
+    <tr className="hover:bg-neutral-subtle/50 [&>td]:px-4 [&>td]:py-3">
       <td className="min-w-48">
         {mode === "rename" ? (
           <form
@@ -125,17 +125,17 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
           </Link>
         )}
       </td>
-      <td className="whitespace-nowrap text-muted-foreground">{r.source}</td>
+      <td className="whitespace-nowrap text-tertiary">{r.source}</td>
       {!owned && <td className="whitespace-nowrap">{r.owner}</td>}
       {owned && (
         <td className="whitespace-nowrap">
-          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1 text-xs text-tertiary">
             {r.shared ? <Users className="size-3.5" /> : <Lock className="size-3.5" />}
             {r.shared ? labels.sharedBadge : labels.private}
           </span>
         </td>
       )}
-      <td className="whitespace-nowrap text-muted-foreground tabular-nums">{r.updated}</td>
+      <td className="whitespace-nowrap text-tertiary tabular-nums">{r.updated}</td>
       <td className="whitespace-nowrap">
         {mode === "delete" ? (
           <span className="flex items-center gap-2">

@@ -104,10 +104,10 @@ export function SaveReport({
                   aria-invalid={!!error}
                   data-testid="save-name"
                 />
-                {error && <span className="block text-xs text-destructive">{error}</span>}
+                {error && <span className="block text-xs text-danger">{error}</span>}
               </label>
               <label className="flex items-start gap-2 text-sm">
-                <input type="checkbox" className="mt-0.5 size-4 accent-primary" checked={shared} onChange={(e) => setShared(e.target.checked)} />
+                <input type="checkbox" className="mt-0.5 size-4 accent-brand" checked={shared} onChange={(e) => setShared(e.target.checked)} />
                 <span>{rb.saveDialog.share}</span>
               </label>
             </div>

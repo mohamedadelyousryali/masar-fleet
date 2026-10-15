@@ -99,8 +99,8 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
     // WO and vehicle stay put when the table scrolls sideways. Solid
     // backgrounds so the cells sliding under them don't show through; the
     // hover colour is the row's muted/50 tint mixed onto the card.
-    const pin = "sticky z-[1] bg-card group-hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]";
-    const pinHead = "sticky z-[11] bg-muted";
+    const pin = "sticky z-[1] bg-surface group-hover:bg-[color-mix(in_oklab,var(--background-color-neutral-subtle)_50%,var(--background-color-surface))]";
+    const pinHead = "sticky z-[11] bg-neutral-subtle";
     // Shadow past the pinned edge, only while rows are scrolled under it.
     const pinEdge =
       "after:pointer-events-none after:absolute after:inset-y-0 after:-end-2 after:w-2 after:bg-linear-to-r rtl:after:bg-linear-to-l after:from-black/10 after:to-transparent after:opacity-0 after:transition-opacity group-data-scrolled/box:after:opacity-100";
@@ -126,7 +126,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
             labels={{ ...t.list, search: mb.historySearch }}
           >
             <table className="w-full text-sm" data-testid="wo-history-table">
-              <thead className="bg-muted text-muted-foreground">
+              <thead className="bg-neutral-subtle text-tertiary">
                 <tr className={th}>
                   <th className={cn(pinHead, "start-0 w-24 min-w-24")}>{mb.cols.wo}</th>
                   <th className={cn(pinHead, pinEdge, "start-24")}>{mb.cols.vehicle}</th>
@@ -138,11 +138,11 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                   <th className="text-end!">{mb.cols.cost}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border-subtle">
+              <tbody className="divide-y divide-subtle">
                 {p.rows.map((w) => (
-                  <tr key={w.id} className={cn(td, "group hover:bg-muted/50")}>
+                  <tr key={w.id} className={cn(td, "group hover:bg-neutral-subtle/50")}>
                     <td className={cn(pin, "start-0")}>
-                      <Link prefetch={false} href={`/${locale}/maintenance/${w.id}`} dir="ltr" className="font-medium text-brand-text tabular-nums hover:underline">
+                      <Link prefetch={false} href={`/${locale}/maintenance/${w.id}`} dir="ltr" className="font-medium text-brand tabular-nums hover:underline">
                         WO-{w.number}
                       </Link>
                     </td>
@@ -210,10 +210,10 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
 
       <PanelHost hasPanel={Boolean(openWo || openReport)} width={500}>
         <div className="flex min-w-0 flex-1 gap-3 overflow-x-auto pb-1" data-testid="board">
-          <Column title={mt.reports.title} count={reports.length} accent="bg-warning" testid="col-reports" locale={locale}>
+          <Column title={mt.reports.title} count={reports.length} accent="bg-warning-solid" testid="col-reports" locale={locale}>
             {reports.length === 0 ? (
-              <p className="flex items-center gap-2 p-2 text-xs text-muted-foreground">
-                <CheckCircle2 className="size-4 text-success" />
+              <p className="flex items-center gap-2 p-2 text-xs text-tertiary">
+                <CheckCircle2 className="size-4 text-icon-success" />
                 {mb.reportsEmpty}
               </p>
             ) : (
@@ -232,8 +232,8 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                     {(i.severity === "critical" || i.severity === "high") && <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>}
                   </div>
                   <p className="mt-1 line-clamp-2 font-medium">{shortTitle(reportTitle(i, t, locale))}</p>
-                  {i.source !== "inspection" && !i.canContinue && <p className="text-xs text-destructive">{tm.cannotContinue}</p>}
-                  <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  {i.source !== "inspection" && !i.canContinue && <p className="text-xs text-danger">{tm.cannotContinue}</p>}
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-tertiary">
                     {i.source === "inspection" ? <CalendarClock className="size-3.5" /> : i.source === "alert" ? <Bell className="size-3.5" /> : i.source === "fuel" ? <Fuel className="size-3.5" /> : <User className="size-3.5" />}
                     <span className="min-w-0 truncate">{source(i)}</span>
                     <span className="ms-auto shrink-0">{formatAgo(i.createdAt, locale, now)}</span>
@@ -247,7 +247,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
             return (
               <Column key={st} title={mt.stages[st]} count={wos.length} accent={ACCENT[st]} testid={`col-${st}`} locale={locale}>
                 {wos.length === 0 ? (
-                  <p className="p-2 text-xs text-muted-foreground">{mb.empty}</p>
+                  <p className="p-2 text-xs text-tertiary">{mb.empty}</p>
                 ) : (
                   wos.map((w) => <WoCard key={w.id} w={w} type={typeOf(w)} href={href({ wo: w.id })} active={w.id === openWo?.id} locale={locale} now={now} mt={mt} sar={t.fuel.sar} />)
                 )}
@@ -263,11 +263,11 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
 }
 
 const ACCENT: Record<(typeof COLUMNS)[number], string> = {
-  needs_workshop: "bg-warning",
-  waiting_checkin: "bg-info",
-  diagnosis: "bg-primary/50",
-  repairing: "bg-primary",
-  to_close: "bg-success",
+  needs_workshop: "bg-warning-solid",
+  waiting_checkin: "bg-info-solid",
+  diagnosis: "bg-brand-solid/50",
+  repairing: "bg-brand-solid",
+  to_close: "bg-success-solid",
 };
 
 // When the work order entered its current stage (no assigned-at column yet,
@@ -291,18 +291,18 @@ function CardPlate({ letters, number, locale }: { letters: string; number: strin
 // Nothing changes size, so cards never shift.
 const card = () =>
   cn(
-    "block rounded-lg border bg-card p-3 text-sm shadow-xs transition-[border-color,background-color,box-shadow]",
-    "hover:border-border-strong hover:shadow-sm active:bg-muted/60",
-    "data-selected:border-primary data-selected:bg-primary/5 data-selected:shadow-none data-selected:ring-1 data-selected:ring-primary"
+    "block rounded-lg border bg-surface p-3 text-sm shadow-xs transition-[border-color,background-color,box-shadow]",
+    "hover:border-strong hover:shadow-sm active:bg-neutral-subtle/60",
+    "data-selected:border-brand data-selected:bg-brand-solid/5 data-selected:shadow-none data-selected:ring-1 data-selected:ring-brand"
   );
 
 function Column({ title, count, accent, testid, locale, children }: { title: string; count: number; accent: string; testid: string; locale: Locale; children: React.ReactNode }) {
   return (
-    <section className="flex min-h-0 min-w-64 flex-1 basis-0 flex-col rounded-xl transition-colors hover:bg-muted/40" data-testid={testid}>
+    <section className="flex min-h-0 min-w-64 flex-1 basis-0 flex-col rounded-xl transition-colors hover:bg-neutral-subtle/40" data-testid={testid}>
       <h2 className="flex shrink-0 items-center gap-2 px-3 pt-3 pb-2 text-sm font-medium">
         <span className={cn("size-2 rounded-full", accent)} aria-hidden />
         {title}
-        <span className="ms-auto rounded-full bg-muted px-1.5 text-xs font-normal text-muted-foreground tabular-nums">{formatNumber(count, locale)}</span>
+        <span className="ms-auto rounded-full bg-neutral-subtle px-1.5 text-xs font-normal text-tertiary tabular-nums">{formatNumber(count, locale)}</span>
       </h2>
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">{children}</div>
     </section>
@@ -346,7 +346,7 @@ function WoCard({
           {parts && <StatusBadge tone="warn">{mt.board.waitingParts}</StatusBadge>}
         </div>
       )}
-      <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+      <p className="mt-2 flex items-center gap-1.5 text-xs text-tertiary">
         <span dir="ltr" className="shrink-0 tabular-nums">
           WO-{w.number}
         </span>

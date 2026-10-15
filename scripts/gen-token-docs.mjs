@@ -25,8 +25,6 @@ const rules = (list) => "## Rules\n\n" + list.map((r, i) => `${i + 1}. ${r}`).jo
 const primTable = (rows) =>
   "| Token | Value | Used for |\n|---|---|---|\n" +
   rows.map((r) => `| \`${r.css}\` | ${r.value} | ${r.usedFor.length ? r.usedFor.join(", ") : "Not used yet"} |`).join("\n") + "\n\n";
-// `brand-subtle-foreground` → "Brand subtle foreground"
-const words = (name) => name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, " ");
 
 // OKLCH → sRGB hex (clipped to sRGB), so the value can be pasted into Figma.
 const oklchHex = (v) => {
@@ -43,12 +41,26 @@ const oklchHex = (v) => {
   return "#" + lin.map((c) => Math.round(Math.min(1, Math.max(0, enc(c))) * 255).toString(16).padStart(2, "0")).join("");
 };
 
+// CSS name → Figma name (docs/design-system/00-rules/naming.md).
+const figmaName = (css) => {
+  const split = (rest) => rest.replace(/(^|-)on-/g, "$1on~").split("-").map((w) => w.replace("~", "-"));
+  let m;
+  if ((m = css.match(/^--background-color-(.+)$/))) return ["bg", ...split(m[1])].join("/");
+  if ((m = css.match(/^--text-color-icon-(.+)$/))) return ["icon", ...split(m[1])].join("/");
+  if ((m = css.match(/^--text-color-(.+)$/))) return ["text", ...split(m[1])].join("/");
+  if ((m = css.match(/^--border-color-(.+)$/))) return ["border", ...split(m[1])].join("/");
+  if ((m = css.match(/^--color-chart-(\d)$/))) return "chart/" + m[1];
+  return css.slice(2);
+};
+const EXPOSE = /^--(ring|outline|divide|accent)-color-/;
+
 // Which semantic tokens alias a primitive (Light and Dark).
 const colorCss = read("color.css");
 const usedBy = {};
-for (const [mode, sel] of [["", ":root"], [" (Dark)", ".dark"]]) {
+for (const [mode, sel] of [["", "@theme static"], [" (Dark)", ".dark"]]) {
   for (const [k, v] of Object.entries(block(colorCss, sel))) {
-    for (const m of v.matchAll(/var\(--(color-[\w-]+)\)/g)) (usedBy[m[1]] ??= []).push(words(k.slice(2)) + mode);
+    if (EXPOSE.test(k)) continue;
+    for (const m of v.matchAll(/var\(--(color-[\w-]+)\)/g)) (usedBy[m[1]] ??= []).push("`" + figmaName(k) + "`" + mode);
   }
 }
 
@@ -107,24 +119,52 @@ md += rules([
 ]);
 writeFileSync(out + "01-primitives/number.md", md);
 
-// Semantic color
-const color = colorCss;
-const light = block(color, ":root");
-const dark = block(color, ".dark");
+// Semantic color: one table per Figma group, Token | Light | Dark | Used for.
+const colorRaw = readFileSync(dir + "color.css", "utf8");
+const colorTheme = colorRaw.slice(colorRaw.indexOf("@theme static {"), colorRaw.indexOf("\n}", colorRaw.indexOf("@theme static {")));
+const colorDark = block(colorCss, ".dark");
+const colorGroups = [];
+for (const line of colorTheme.split("\n")) {
+  const g = line.match(/^\s*\/\*\s*(bg|text|icon|border|chart)\s*\*\/\s*$/);
+  if (g) { colorGroups.push({ name: g[1], rows: [] }); continue; }
+  const d = line.match(/^\s*(--[\w-]+):\s*([^;]+);\s*(?:\/\*\s*(.*?)\s*\*\/)?/);
+  if (d && colorGroups.length && !EXPOSE.test(d[1])) colorGroups.at(-1).rows.push({ css: d[1], light: d[2].trim(), dark: colorDark[d[1]], use: d[3] });
+}
+const swatch = (v) => {
+  const mix = v.match(/color-mix\(in \w+, var\(--color-([\w-]+)\) var\(--opacity-(\d+)\)/);
+  return mix ? `\`${mix[1]}\` at ${mix[2]}%` : ref(v);
+};
+const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "Not used yet");
+const CLASS = { bg: (t) => "bg-" + t, text: (t) => "text-" + t, icon: (t) => "text-" + t, border: (t) => "border-" + t, chart: (t) => "bg-" + t };
 md = header({
   title: "Color",
   tier: "Semantic · Figma: Color · Modes: Light · Dark",
-  what: "Colors with a meaning. Each one aliases a [color primitive](../01-primitives/color.md).",
+  what: "Colors with a meaning, named `property / role / emphasis / state` ([naming](../00-rules/naming.md)). Each one aliases a [color primitive](../01-primitives/color.md).",
   code: "src/styles/tokens/color.css",
   story: "Foundations › Semantic › Color",
 });
-md += "| CSS | Light | Dark |\n|---|---|---|\n";
-for (const [k, v] of Object.entries(light)) md += `| \`${k}\` | ${ref(v)} | ${dark[k] ? ref(dark[k]) : "="} |\n`;
-md += "\n`=` means Dark uses the same alias as Light.\n\n";
+const GROUP_WHAT = {
+  bg: "Backgrounds. Surfaces from lowest to highest: `sunken` → `page` → `surface` → `raised`.",
+  text: "Text colors. `on-<role>` is text on that role's solid fill.",
+  icon: "Icon colors. Icons take them through `currentColor`, so the class is `text-icon-*`. They need 3:1, not 4.5:1.",
+  border: "Borders, dividers and the focus ring. `ring-*`, `outline-*` and `divide-*` read the same tokens.",
+  chart: "Data marks, in a fixed order. Status hues are left out. Not scoped to one property: `bg-chart-1`, `fill-chart-1`, `stroke-chart-1`.",
+};
+for (const g of colorGroups) {
+  md += `### ${g.name} · ${g.rows.length}\n\n${GROUP_WHAT[g.name]}\n\n| Token | Class | Light | Dark | Used for |\n|---|---|---|---|---|\n`;
+  for (const r of g.rows) {
+    const tail = r.css.replace(/^--(background-color|text-color|border-color|color)-/, "");
+    md += `| \`${figmaName(r.css)}\` | \`${CLASS[g.name](tail)}\` | ${swatch(r.light)} | ${r.dark ? swatch(r.dark) : "="} | ${cap(r.use)} |\n`;
+  }
+  md += "\n";
+}
+md += "`=` means Dark uses the same value as Light.\n\n";
 md += rules([
-  "Components use only these (`bg-primary`, `text-danger`).",
-  "Status colors come in four parts: fill, `-foreground`, `-subtle`, `-subtle-foreground`.",
+  "Components use only these. Primitive classes (`bg-brand-700`) are for brand art only.",
+  "Each token works only on its own property: `bg-surface` exists, `text-surface` doesn't. A cross use is written out: `border-(--background-color-surface)`.",
+  "Text on a solid fill uses `text/on-<role>`. Text on a subtle fill uses `text/<role>`.",
   "Dark mode switches with the `.dark` class, never inside a component.",
+  "Component tokens (number plate, map markers) live in `src/styles/tokens/components.css`, not here.",
 ]);
 writeFileSync(out + "02-semantic/color.md", md);
 

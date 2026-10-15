@@ -46,7 +46,7 @@ export function AssignPicker({
         className={cn(buttonVariants({ size: "sm", variant: "outline" }))}
       >
         {labels.pick}
-        <ChevronDown data-icon="inline-end" className="size-3.5 text-muted-foreground" />
+        <ChevronDown data-icon="inline-end" className="size-3.5 text-icon-tertiary" />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-auto min-w-72">
         {options.map((o, i) => (
@@ -65,18 +65,18 @@ export function AssignPicker({
                 <span dir="ltr" className="tabular-nums">
                   {o.plate}
                 </span>
-                <span className="truncate text-muted-foreground">
+                <span className="truncate text-tertiary">
                   {o.driver}
                 </span>
                 {i === 0 && (
                   <Badge variant="secondary">{labels.suggested}</Badge>
                 )}
               </span>
-              <span className="block text-xs text-muted-foreground">
+              <span className="block text-xs text-tertiary">
                 {o.why.join(" · ")}
               </span>
             </span>
-            <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+            <span className="shrink-0 text-xs text-tertiary tabular-nums">
               {o.extra}
             </span>
           </DropdownMenuItem>

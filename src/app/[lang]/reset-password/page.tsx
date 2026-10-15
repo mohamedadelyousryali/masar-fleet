@@ -13,11 +13,11 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/[l
       {token ? (
         <ResetForm locale={locale} token={token} labels={{ newPassword: ta.newPassword, confirmPassword: ta.confirmPassword, savePassword: ta.savePassword, errors: ta.errors }} />
       ) : (
-        <p role="alert" className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="rounded-lg bg-danger-solid/10 px-3 py-2 text-sm text-danger">
           {ta.errors.expired}
         </p>
       )}
-      <Link prefetch={false} href={`/${locale}/login`} className="mt-6 text-center text-sm text-brand-text hover:underline">
+      <Link prefetch={false} href={`/${locale}/login`} className="mt-6 text-center text-sm text-brand hover:underline">
         {ta.backToSignIn}
       </Link>
     </AuthShell>

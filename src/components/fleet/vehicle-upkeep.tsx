@@ -36,7 +36,7 @@ export function FuelTab({ data, t, tm, locale, can }: Props) {
   return (
     <div className="space-y-6" data-testid="tab-fuel">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">{tm.window}</p>
+        <p className="text-sm text-tertiary">{tm.window}</p>
         {can.fuel && (
           <Link prefetch={false} href={`/${locale}/fuel`} className="text-sm underline underline-offset-2">
             {tf.all}
@@ -50,11 +50,11 @@ export function FuelTab({ data, t, tm, locale, can }: Props) {
         <Stat icon={Gauge} label={tf.per100} value={data.fuel.per100km === null ? "—" : n(Math.round(data.fuel.per100km * 10) / 10)} hint={tf.per100Hint} />
       </div>
       {data.fills.length === 0 ? (
-        <p className="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground">{tf.empty}</p>
+        <p className="rounded-xl border border-dashed py-10 text-center text-sm text-tertiary">{tf.empty}</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border bg-card">
+        <div className="overflow-x-auto rounded-xl border bg-surface">
           <table className="w-full text-sm">
-            <thead className="bg-muted text-muted-foreground">
+            <thead className="bg-neutral-subtle text-tertiary">
               <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium">
                 <th>{tf.when}</th>
                 <th>{tf.driver}</th>
@@ -65,11 +65,11 @@ export function FuelTab({ data, t, tm, locale, can }: Props) {
                 <th>{tf.check}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-subtle">
+            <tbody className="divide-y divide-subtle">
               {data.fills.map((f) => (
                 <tr key={f.id} className="[&>td]:px-4 [&>td]:py-3">
                   <td className="whitespace-nowrap">
-                    {formatDate(f.at, locale)} <span className="text-muted-foreground">{formatTime(f.at, locale)}</span>
+                    {formatDate(f.at, locale)} <span className="text-tertiary">{formatTime(f.at, locale)}</span>
                   </td>
                   <td className="whitespace-nowrap">{f.driver ? name(f.driver, locale) : "—"}</td>
                   <td>{locale === "ar" ? f.stationNameAr : f.stationNameEn}</td>
@@ -124,7 +124,7 @@ export function MaintenanceTab({ data, vehicleId, t, tm, locale, can, woHref, ac
                   <span>
                     <span className="font-medium">{t.issueCategory[i.category]}</span>
                     {(i.descriptionAr || i.descriptionEn) && <> · {locale === "ar" ? i.descriptionAr ?? i.descriptionEn : i.descriptionEn ?? i.descriptionAr}</>}
-                    <span className="block text-xs text-muted-foreground">
+                    <span className="block text-xs text-tertiary">
                       {i.reporter && <>{fill(tw.reportBy, { name: name(i.reporter, locale) })} · </>}
                       {formatDate(i.createdAt, locale)}
                     </span>
@@ -150,11 +150,11 @@ export function MaintenanceTab({ data, vehicleId, t, tm, locale, can, woHref, ac
         )}
       </div>
       {data.workOrders.length === 0 ? (
-        <p className="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground">{tw.empty}</p>
+        <p className="rounded-xl border border-dashed py-10 text-center text-sm text-tertiary">{tw.empty}</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border bg-card">
+        <div className="overflow-x-auto rounded-xl border bg-surface">
           <table className="w-full text-sm">
-            <thead className="bg-muted text-muted-foreground">
+            <thead className="bg-neutral-subtle text-tertiary">
               <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium">
                 <th>{tw.number}</th>
                 <th>{tw.title}</th>
@@ -164,12 +164,12 @@ export function MaintenanceTab({ data, vehicleId, t, tm, locale, can, woHref, ac
                 <th>{tw.dates}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-subtle">
+            <tbody className="divide-y divide-subtle">
               {data.workOrders.map((w) => (
                 <tr key={w.id} className="[&>td]:px-4 [&>td]:py-3" data-testid="vehicle-wo">
                   <td dir="ltr" className="text-start font-medium whitespace-nowrap">
                     {woHref ? (
-                      <PanelLink href={woHref(w.id)} aria-current={w.id === activeWo || undefined} className="hover:underline aria-[current]:text-brand-text">
+                      <PanelLink href={woHref(w.id)} aria-current={w.id === activeWo || undefined} className="hover:underline aria-[current]:text-brand">
                         WO-{w.number}
                       </PanelLink>
                     ) : (
@@ -182,7 +182,7 @@ export function MaintenanceTab({ data, vehicleId, t, tm, locale, can, woHref, ac
                     <StatusBadge tone={workOrderTone[w.status]}>{t.woStatus[w.status]}</StatusBadge>
                   </td>
                   <td className="text-end tabular-nums">{w.costSar === null ? "—" : sar(w.costSar, locale)}</td>
-                  <td className="whitespace-nowrap text-muted-foreground">
+                  <td className="whitespace-nowrap text-tertiary">
                     {formatDate(w.createdAt, locale)}
                     {w.closedAt && <> – {formatDate(w.closedAt, locale)}</>}
                   </td>
@@ -202,7 +202,7 @@ export function CostsTab({ data, tm, locale, can }: Props) {
   const n = (x: number) => formatNumber(x, locale);
   return (
     <div className="space-y-6" data-testid="tab-costs">
-      <p className="text-sm text-muted-foreground">{tm.window}</p>
+      <p className="text-sm text-tertiary">{tm.window}</p>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat icon={Fuel} label={`${tc.fuel} · ${tm.fuel.sar}`} value={sar(c.fuelSar, locale)} />
         <Stat icon={Wrench} label={`${tc.maintenance} · ${tm.fuel.sar}`} value={sar(c.maintenanceSar, locale)} hint={tc.maintenanceHint} />
@@ -222,7 +222,7 @@ export function CostsTab({ data, tm, locale, can }: Props) {
               <span className="bg-chart-1" style={{ width: `${(c.fuelSar / c.total) * 100}%` }} />
               <span className="bg-chart-2" style={{ width: `${(c.maintenanceSar / c.total) * 100}%` }} />
             </div>
-            <div className="mt-2 flex flex-wrap gap-4 text-xs text-muted-foreground">
+            <div className="mt-2 flex flex-wrap gap-4 text-xs text-tertiary">
               <span className="flex items-center gap-1.5">
                 <span className="size-2.5 rounded-sm bg-chart-1" />
                 {tc.fuel} · {n(Math.round((c.fuelSar / c.total) * 100))}%

@@ -191,8 +191,8 @@ export default async function CompliancePage({
         <SwitchLabel label={cd.table.showOk} count={n(okCount)} />
       </Link>
       {rows.length > 0 && okCount === rows.length && (
-        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-          <CheckCircle2 className="size-3.5 text-success" />
+        <span className="inline-flex items-center gap-1.5 text-xs text-tertiary">
+          <CheckCircle2 className="size-3.5 text-icon-success" />
           {cd.table.allOk}
         </span>
       )}
@@ -273,8 +273,8 @@ export default async function CompliancePage({
               className={cn(
                 "-mb-px border-b-2 px-3 py-2 text-sm transition-colors",
                 tab === k
-                  ? "border-primary font-medium text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground",
+                  ? "border-brand font-medium text-default"
+                  : "border-transparent text-tertiary hover:text-default",
               )}
             >
               {cp.tabs[k]}
@@ -330,7 +330,7 @@ export default async function CompliancePage({
             <col />
             <col className="w-12" />
           </colgroup>
-          <thead className="bg-muted text-muted-foreground">
+          <thead className="bg-neutral-subtle text-tertiary">
             <tr className={th}>
               <th>{tab === "vehicles" ? cp.vehicle : cp.driver}</th>
               <th>{cp.filters.branch}</th>
@@ -338,7 +338,7 @@ export default async function CompliancePage({
               <th />
             </tr>
           </thead>
-          <tbody className="divide-y divide-border-subtle">
+          <tbody className="divide-y divide-subtle">
             {p.rows.map((e) => {
               const v = e.vehicle;
               const dr = e.driver;
@@ -348,8 +348,8 @@ export default async function CompliancePage({
                 <tr
                   key={e.id}
                   className={cn(
-                    "relative align-middle transition-colors hover:bg-muted/60 focus-within:bg-muted/60 [&>td]:px-4 [&>td]:py-3",
-                    e.ok && "text-muted-foreground",
+                    "relative align-middle transition-colors hover:bg-neutral-subtle/60 focus-within:bg-neutral-subtle/60 [&>td]:px-4 [&>td]:py-3",
+                    e.ok && "text-tertiary",
                   )}
                   data-testid="entity-row"
                 >
@@ -363,7 +363,7 @@ export default async function CompliancePage({
                       {v ? (
                         <>
                           <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
-                          <span className="min-w-0 truncate text-xs text-muted-foreground" title={`${v.make} ${v.model}`}>
+                          <span className="min-w-0 truncate text-xs text-tertiary" title={`${v.make} ${v.model}`}>
                             {v.make} {v.model}
                           </span>
                         </>
@@ -378,7 +378,7 @@ export default async function CompliancePage({
                   <td className="whitespace-nowrap" data-testid="entity-docs">
                     {e.ok ? (
                       <span className="inline-flex items-center gap-1.5 text-xs">
-                        <CheckCircle2 className="size-3.5 text-success" />
+                        <CheckCircle2 className="size-3.5 text-icon-success" />
                         {cd.table.ok}
                       </span>
                     ) : (
@@ -388,7 +388,7 @@ export default async function CompliancePage({
                     )}
                   </td>
                   <td className="text-end">
-                    <ChevronRight className="inline size-4 text-muted-foreground rtl:rotate-180" aria-hidden />
+                    <ChevronRight className="inline size-4 text-icon-tertiary rtl:rotate-180" aria-hidden />
                   </td>
                 </tr>
               );
@@ -425,21 +425,21 @@ function Deadline({
             <span
               className={cn(
                 "inline-flex cursor-default items-center gap-1.5",
-                late ? "text-warning-text" : "text-muted-foreground",
+                late ? "text-warning" : "text-tertiary",
               )}
             />
           }
         >
           <Hourglass className="size-3.5" aria-hidden />
           {title}
-          <span className="text-muted-foreground">· {days}</span>
+          <span className="text-tertiary">· {days}</span>
         </TooltipTrigger>
         <TooltipContent className="max-w-64">
           {body} {late ? "" : done}
         </TooltipContent>
       </Tooltip>
       {pending.map((x) => (
-        <Link key={x.href} prefetch={false} href={x.href} className="text-warning-text underline underline-offset-2">
+        <Link key={x.href} prefetch={false} href={x.href} className="text-warning underline underline-offset-2">
           {x.text}
         </Link>
       ))}

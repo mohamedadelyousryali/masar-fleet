@@ -23,11 +23,11 @@ export function ResetForm({
       {(["password", "confirm"] as const).map((name) => (
         <label key={name} className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium">{name === "password" ? labels.newPassword : labels.confirmPassword}</span>
-          <input name={name} type="password" autoComplete="new-password" minLength={8} dir="ltr" required aria-invalid={!!error} className="h-11 rounded-lg border bg-background px-3 text-start" />
+          <input name={name} type="password" autoComplete="new-password" minLength={8} dir="ltr" required aria-invalid={!!error} className="h-11 rounded-lg border bg-surface px-3 text-start" />
         </label>
       ))}
       {error && (
-        <p role="alert" className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="rounded-lg bg-danger-solid/10 px-3 py-2 text-sm text-danger">
           {error}
         </p>
       )}

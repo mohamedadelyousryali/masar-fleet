@@ -53,7 +53,7 @@ export default async function FuelPage({
   const when = (d: Date) => (
     <>
       {formatDate(d, locale)}{" "}
-      <span className="text-muted-foreground">{formatTime(d, locale)}</span>
+      <span className="text-tertiary">{formatTime(d, locale)}</span>
     </>
   );
   const q = param(sp, "q");
@@ -226,7 +226,7 @@ export default async function FuelPage({
               ]}
             >
               <table className="w-full min-w-[calc(100cqw-2px)] text-sm">
-                <thead className="bg-muted text-muted-foreground">
+                <thead className="bg-neutral-subtle text-tertiary">
                   <tr className={th}>
                     <th>{tf.cols.date}</th>
                     <th>{tf.cols.vehicle}</th>
@@ -238,7 +238,7 @@ export default async function FuelPage({
                     <th>{tf.cols.status}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border-subtle">
+                <tbody className="divide-y divide-subtle">
                   {p.rows.map((r) => {
                     const flaggedRow = r.flags.length > 0;
                     const cells = (
@@ -284,14 +284,14 @@ export default async function FuelPage({
                               ))}
                             </span>
                           ) : (
-                            <span className="text-muted-foreground">—</span>
+                            <span className="text-tertiary">—</span>
                           )}
                         </td>
                         <td>
                           {flaggedRow ? (
                             state(r)
                           ) : (
-                            <span className="text-muted-foreground">—</span>
+                            <span className="text-tertiary">—</span>
                           )}
                         </td>
                       </>
@@ -302,7 +302,7 @@ export default async function FuelPage({
                         href={href({ fill: r.id })}
                         active={r.id === open?.id}
                         label={`${plate(r.vehicle)} · ${formatDate(r.at, locale)}`}
-                        className={cn(td, r.attention && "bg-warning/5")}
+                        className={cn(td, r.attention && "bg-warning-solid/5")}
                       >
                         {cells}
                       </FillRow>

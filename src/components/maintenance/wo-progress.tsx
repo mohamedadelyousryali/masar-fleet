@@ -70,21 +70,21 @@ export function WoProgress({ wo, limits, mt, locale, hideNext }: { wo: WorkOrder
               className={cn(
                 "relative flex min-w-0 flex-col items-center gap-1.5",
                 idx > 0 && "before:absolute before:end-[calc(50%+0.875rem)] before:top-3 before:h-px before:w-[calc(100%-1.75rem+0.25rem)]",
-                idx > 0 && (done || now ? "before:bg-primary" : "before:bg-border")
+                idx > 0 && (done || now ? "before:bg-brand-solid" : "before:bg-(--border-color-default)")
               )}
               aria-current={now ? "step" : undefined}
             >
               <span
                 className={cn(
-                  "relative flex size-6 shrink-0 items-center justify-center rounded-full border bg-card text-xs tabular-nums",
-                  done && "border-primary bg-primary text-primary-foreground",
-                  now && "border-primary bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] font-semibold text-primary ring-3 ring-primary/20",
-                  !done && !now && "text-muted-foreground"
+                  "relative flex size-6 shrink-0 items-center justify-center rounded-full border bg-surface text-xs tabular-nums",
+                  done && "border-brand bg-brand-solid text-on-brand",
+                  now && "border-brand bg-[color-mix(in_oklab,var(--background-color-brand-solid)_10%,var(--background-color-surface))] font-semibold text-brand ring-3 ring-brand/20",
+                  !done && !now && "text-tertiary"
                 )}
               >
                 {done ? <Check className="size-3.5" /> : idx + 1}
               </span>
-              <span className={cn("text-center text-sm leading-tight text-balance [overflow-wrap:anywhere]", now ? "font-medium text-foreground" : "text-muted-foreground")}>{mt.flow.steps[st]}</span>
+              <span className={cn("text-center text-sm leading-tight text-balance [overflow-wrap:anywhere]", now ? "font-medium text-default" : "text-tertiary")}>{mt.flow.steps[st]}</span>
             </li>
           );
         })}
@@ -92,7 +92,7 @@ export function WoProgress({ wo, limits, mt, locale, hideNext }: { wo: WorkOrder
       </div>
       {next && (
         <p
-          className={cn("rounded-lg px-3 py-2 text-sm", cancelled ? "bg-muted text-muted-foreground" : waiting ? "bg-warning/10" : "bg-primary/5")}
+          className={cn("rounded-lg px-3 py-2 text-sm", cancelled ? "bg-neutral-subtle text-tertiary" : waiting ? "bg-warning-solid/10" : "bg-brand-solid/5")}
           data-testid="wo-next"
         >
           {!cancelled && <span className="me-1 font-medium">{mt.flow.next}:</span>}

@@ -8,18 +8,18 @@ import { cn } from "@/lib/utils";
 export type StatTone = "ok" | "warn" | "danger" | "info" | "muted";
 
 const ICON_TONE: Record<StatTone, string> = {
-  ok: "bg-success/10 text-success",
-  warn: "bg-warning/20 text-warning-text",
-  danger: "bg-danger/10 text-danger",
-  info: "bg-primary/10 text-primary",
-  muted: "bg-muted text-muted-foreground",
+  ok: "bg-success-solid/10 text-success",
+  warn: "bg-warning-solid/20 text-warning",
+  danger: "bg-danger-solid/10 text-danger",
+  info: "bg-brand-solid/10 text-brand",
+  muted: "bg-neutral-subtle text-tertiary",
 };
 const VALUE_TONE: Record<StatTone, string> = {
   ok: "text-success",
-  warn: "text-warning-text",
+  warn: "text-warning",
   danger: "text-danger",
   info: "",
-  muted: "text-muted-foreground",
+  muted: "text-tertiary",
 };
 
 // The one stat card used across the app: icon, label, the number and an
@@ -66,7 +66,7 @@ export function StatCard({
         </span>
       )}
       <div className="min-w-0 flex-1 text-start">
-        <p className="flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
+        <p className="flex items-center gap-1.5 text-xs whitespace-nowrap text-tertiary">
           <span className="truncate" title={label}>
             {label}
           </span>
@@ -76,7 +76,7 @@ export function StatCard({
           {typeof value === "string" ? <Figure value={value} /> : value}
         </p>
         {sub && (
-          <p className={cn("truncate text-xs", subTone ? VALUE_TONE[subTone] || "text-muted-foreground" : "text-muted-foreground")}>{sub}</p>
+          <p className={cn("truncate text-xs", subTone ? VALUE_TONE[subTone] || "text-tertiary" : "text-tertiary")}>{sub}</p>
         )}
       </div>
       {aside}
@@ -87,8 +87,8 @@ export function StatCard({
       size="sm"
       className={cn(
         "h-24 justify-center break-inside-avoid",
-        href && "transition-colors hover:bg-muted/50",
-        active && "ring-2 ring-primary",
+        href && "transition-colors hover:bg-neutral-subtle/50",
+        active && "ring-2 ring-brand",
         className,
       )}
       data-testid={testId}

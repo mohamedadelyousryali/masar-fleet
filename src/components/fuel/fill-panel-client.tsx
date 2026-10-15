@@ -24,7 +24,7 @@ import {
 
 export { PanelClose, PanelHost, PanelShell } from "@/components/ui/side-panel";
 
-const field = "w-full rounded-lg border bg-background px-3 py-2 text-sm";
+const field = "w-full rounded-lg border bg-surface px-3 py-2 text-sm";
 
 // A flagged row opens the side panel; the URL carries it (?fill=<id>).
 export function FillRow({
@@ -57,9 +57,9 @@ export function FillRow({
         if (e.key === "Enter") open();
       }}
       className={cn(
-        "cursor-pointer outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+        "cursor-pointer outline-none hover:bg-neutral-subtle/50 focus-visible:bg-neutral-subtle/50 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset",
         className,
-        active && "bg-muted hover:bg-muted",
+        active && "bg-neutral-subtle hover:bg-neutral-subtle",
       )}
     >
       {children}
@@ -246,7 +246,7 @@ function NotProblemForm({ txId, labels, pending, run, onDone }: FormProps) {
               name="reason"
               checked={reason === r}
               onChange={() => setReason(r)}
-              className="accent-primary"
+              className="accent-brand"
             />
             {labels.reasons[r]}
           </label>
@@ -399,8 +399,8 @@ export function FillComposer({
         className={field}
       />
       {asTemplate && preview ? (
-        <div className="rounded-lg bg-muted/60 px-3 py-2 text-xs">
-          <p className="text-muted-foreground">{labels.theyRead}</p>
+        <div className="rounded-lg bg-neutral-subtle/60 px-3 py-2 text-xs">
+          <p className="text-tertiary">{labels.theyRead}</p>
           <p dir={preview.rtl ? "rtl" : "ltr"} className="mt-1">
             {preview.text}
           </p>
@@ -408,7 +408,7 @@ export function FillComposer({
       ) : (
         draft !== null &&
         text.trim() && (
-          <p className="text-xs text-muted-foreground">{labels.edited}</p>
+          <p className="text-xs text-tertiary">{labels.edited}</p>
         )
       )}
       <Button

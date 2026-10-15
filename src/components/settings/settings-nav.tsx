@@ -15,7 +15,7 @@ export function SettingsNav({ locale, groups }: { locale: string; groups: { labe
     <nav className="flex gap-6 overflow-x-auto md:flex-col md:gap-5 md:overflow-visible">
       {groups.map((g) => (
         <div key={g.label} className="flex shrink-0 flex-col gap-1">
-          <p className="px-2 text-xs font-medium text-muted-foreground">{g.label}</p>
+          <p className="px-2 text-xs font-medium text-tertiary">{g.label}</p>
           <ul className="flex gap-1 md:flex-col">
             {g.items.map((i) => {
               const href = `/${locale}/settings/${i.href}`;
@@ -26,8 +26,8 @@ export function SettingsNav({ locale, groups }: { locale: string; groups: { labe
                     href={href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "block rounded-md px-2 py-1.5 text-sm whitespace-nowrap hover:bg-muted",
-                      active && "bg-muted font-medium text-foreground"
+                      "block rounded-md px-2 py-1.5 text-sm whitespace-nowrap hover:bg-neutral-subtle",
+                      active && "bg-neutral-subtle font-medium text-default"
                     )}
                   >
                     {i.label}
