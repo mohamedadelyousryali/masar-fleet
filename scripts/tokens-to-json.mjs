@@ -364,9 +364,9 @@ if (unresolved.length) drift.push({ level: "error", where: "color.css", message:
 const failing = (adv) => pairs.filter((p) => p.advisory === adv).flatMap((p) => ["light", "dark"].filter((m) => p[m] && !p[m].pass).map((m) => `${p.fg} on ${p.bg} (${m} ${p[m].ratio}:1 < ${p.min})`));
 if (failing(false).length) drift.push({ level: "warn", where: "color.css", message: `Contrast below AA: ${failing(false).join("; ")}` });
 if (failing(true).length) drift.push({ level: "info", where: "color.css", message: `Advisory (edges): ${failing(true).join("; ")}` });
-const dimDoc = existsSync(join(ROOT, "docs/design-system/dimension.md")) ? raw("docs/design-system/dimension.md") : "";
+const dimDoc = existsSync(join(ROOT, "docs/design-system/02-semantic/dimension.md")) ? raw("docs/design-system/02-semantic/dimension.md") : "";
 const undocRadius = dimension.radius.steps.filter((r) => !dimDoc.includes("radius/" + r.utility.slice("rounded-".length) + "`")).map((r) => r.token);
-if (undocRadius.length) drift.push({ level: "info", where: "docs/design-system/dimension.md", message: `Radius steps in globals.css missing from the doc: ${undocRadius.join(", ")}` });
+if (undocRadius.length) drift.push({ level: "info", where: "docs/design-system/02-semantic/dimension.md", message: `Radius steps in globals.css missing from the doc: ${undocRadius.join(", ")}` });
 // Each `--*` token in tokens/*.css must appear on a page: list any the JSON above didn't pick up.
 const covered = new Set([...Object.keys(primitive), ...Object.keys(tokenByName), ...density.map((d) => d.name), "--color-*"]);
 for (const s of Object.values(langBlocks)) for (const k of Object.keys(s)) covered.add(k);

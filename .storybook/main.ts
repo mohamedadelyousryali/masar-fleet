@@ -3,7 +3,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 
 // Code + Storybook are the design system's source of truth; see
-// docs/design-system/storybook.md.
+// docs/design-system/guides/storybook.md.
 const config: StorybookConfig = {
   framework: { name: "@storybook/nextjs-vite", options: {} },
   stories: ["../src/**/*.mdx", "../src/**/*.stories.@(ts|tsx)"],

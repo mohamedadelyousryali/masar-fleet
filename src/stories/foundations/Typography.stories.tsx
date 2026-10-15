@@ -23,7 +23,7 @@ const WEIGHT_CLASS: Record<string, string> = {
   semibold: "font-semibold",
   bold: "font-bold",
 };
-// Role names from docs/design-system/typography.md.
+// Role names from docs/design-system/02-semantic/typography.md.
 const ROLE: Record<string, { ar: string; en: string }> = {
   xs: { ar: "تسمية توضيحية", en: "Caption" },
   sm: { ar: "النص الأساسي", en: "Body" },
