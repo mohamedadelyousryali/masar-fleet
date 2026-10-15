@@ -74,7 +74,7 @@ export function NameMenu({
           <span className="truncate text-sm font-medium">{userName}</span>
           <span className="truncate text-xs text-tertiary">{roleLabel}</span>
         </span>
-        <ChevronsUpDown className="ms-auto size-4 text-icon-tertiary" />
+        <ChevronsUpDown className="ms-auto size-4 icon-tertiary" />
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" className="w-56">
         <DropdownMenuGroup>

@@ -475,7 +475,7 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
 }
 
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button group/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start text-sm ring-focus outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! hover:bg-sunken-hover hover:text-default focus-visible:ring-2 active:bg-sunken-hover active:text-default disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-open:hover:bg-sunken-hover data-open:hover:text-default data-active:bg-sunken-hover data-active:font-medium data-active:text-default data-active:[&_svg]:text-icon-brand [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate",
+  "peer/menu-button group/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start text-sm ring-focus outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! hover:bg-sunken-hover hover:text-default focus-visible:ring-2 active:bg-sunken-hover active:text-default disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-open:hover:bg-sunken-hover data-open:hover:text-default data-active:bg-sunken-hover data-active:font-medium data-active:text-default data-active:[&_svg]:icon-brand [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate",
   {
     variants: {
       variant: {
@@ -679,7 +679,7 @@ function SidebarMenuSubButton({
     props: mergeProps<"a">(
       {
         className: cn(
-          "flex h-7 min-w-0 -translate-x-px rtl:translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-default ring-focus outline-hidden group-data-[collapsible=icon]:hidden hover:bg-sunken-hover hover:text-default focus-visible:ring-2 active:bg-sunken-hover active:text-default disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[size=md]:text-sm data-[size=sm]:text-xs data-active:bg-sunken-hover data-active:text-default [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-icon-default",
+          "flex h-7 min-w-0 -translate-x-px rtl:translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-default ring-focus outline-hidden group-data-[collapsible=icon]:hidden hover:bg-sunken-hover hover:text-default focus-visible:ring-2 active:bg-sunken-hover active:text-default disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[size=md]:text-sm data-[size=sm]:text-xs data-active:bg-sunken-hover data-active:text-default [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:icon-default",
           className
         ),
       },

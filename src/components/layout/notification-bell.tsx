@@ -87,7 +87,7 @@ export function NotificationBell({
                     <span className="flex items-center gap-1.5">
                       {!n.read && <span className="size-1.5 shrink-0 rounded-full bg-brand-solid" aria-hidden />}
                       <span className={cn("text-xs font-medium", n.critical ? "text-danger" : "text-tertiary")}>{n.kind}</span>
-                      {n.push && <Smartphone className="size-3 text-icon-tertiary" aria-label={labels.push} />}
+                      {n.push && <Smartphone className="size-3 icon-tertiary" aria-label={labels.push} />}
                       <span className="ms-auto text-xs text-tertiary">{n.ago}</span>
                     </span>
                     <span>{n.title}</span>

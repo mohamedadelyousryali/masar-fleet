@@ -32,7 +32,7 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
         <label className="flex flex-col gap-2">
           <span className="font-medium">{labels.phone}</span>
           <span className="relative">
-            <Phone className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-icon-tertiary" />
+            <Phone className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 icon-tertiary" />
             <input
               key={sent?.phone ?? ""}
               defaultValue={sent?.phone}

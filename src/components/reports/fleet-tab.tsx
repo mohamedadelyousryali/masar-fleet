@@ -135,7 +135,7 @@ export async function fleetTab(ctx: {
     <>
     {empty ? (
       <div className="grid place-items-center rounded-xl border border-dashed py-20 text-center">
-        <BarChart3 className="size-6 text-icon-tertiary" />
+        <BarChart3 className="size-6 icon-tertiary" />
         <p className="mt-3 font-medium">{tr.empty}</p>
         <p className="mt-1 max-w-sm text-sm text-tertiary">
           {fill(tr.emptyHint, { date: earliest ? formatDate(earliest, locale) : "—" })}

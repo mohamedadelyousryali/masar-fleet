@@ -12,7 +12,7 @@ export async function NoAccess() {
   const home = user ? ROLE_HOME[user.role] : "login";
   return (
     <div className="grid place-items-center rounded-xl border border-dashed py-20 text-center">
-      <Lock className="size-6 text-icon-tertiary" />
+      <Lock className="size-6 icon-tertiary" />
       <h1 className="mt-3 font-medium">{t.access.title}</h1>
       <p className="mt-1 max-w-sm text-sm text-tertiary">
         {user ? fill(t.access.body, { role: t.roles[user.role] }) : t.access.bodySignedOut}

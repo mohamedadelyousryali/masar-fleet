@@ -60,7 +60,7 @@ export function SelectMenu({
           <span className={cn("text-tertiary", active && "text-brand/80")}>{label}:</span>
         )}
         <span className="truncate">{current}</span>
-        <ChevronDown className="size-3 shrink-0 text-icon-tertiary transition-transform group-data-popup-open:rotate-180" />
+        <ChevronDown className="size-3 shrink-0 icon-tertiary transition-transform group-data-popup-open:rotate-180" />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-auto min-w-(--anchor-width) rounded-xl p-1.5 shadow-lg">
         <DropdownMenuRadioGroup value={value} onValueChange={(v) => onChange(String(v))}>

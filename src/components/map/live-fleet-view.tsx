@@ -269,7 +269,7 @@ export function LiveFleetView({
                     data-testid="panel-incident"
                     className="flex items-center gap-2 rounded-lg border border-danger/30 bg-danger-subtle px-3 py-2 text-sm text-danger hover:bg-danger-subtle/80"
                   >
-                    <AlertTriangle className="size-4 shrink-0 text-icon-danger" />
+                    <AlertTriangle className="size-4 shrink-0 icon-danger" />
                     <span className="min-w-0">
                       <span className="block text-xs opacity-80">{tm.openIncident}</span>
                       <span className="block truncate font-medium">

@@ -1,10 +1,13 @@
 /* ─────────────────────────────────────────────────────────────────────────
    Tier 2 · Semantic color (Figma collection "Color", modes Light · Dark)
    Names follow docs/design-system/00-rules/naming.md:
-     property / role / emphasis / state      bg/brand/solid/hover
+     property / role / emphasis / state      bg-brand-solid/hover
    Each group sits in Tailwind's namespace for its property, so a token
    only works where it belongs: --background-color-surface gives
    bg-surface, and text-surface doesn't exist.
+   Icons get their own utility (icon-*, below) so their tokens don't live
+   under text-. It sets `color`, which lucide icons draw with
+   (stroke="currentColor").
    Light values live here; .dark below overrides them.
    Every value aliases a primitive (primitives.css).
    ───────────────────────────────────────────────────────────────────────── */
@@ -39,31 +42,31 @@
   --text-color-tertiary: var(--color-neutral-600); /* captions, labels, meta */
   --text-color-placeholder: var(--color-neutral-500); /* input placeholder */
   --text-color-disabled: var(--color-neutral-500); /* disabled text, never body text */
-  --text-color-on-inverse: var(--color-white); /* text on bg/inverse */
-  --text-color-brand: var(--color-brand-700); /* links, text on bg/brand/subtle */
-  --text-color-on-brand: var(--color-brand-25); /* text on bg/brand/solid */
-  --text-color-success: var(--color-green-800); /* success text, text on bg/success/subtle */
-  --text-color-on-success: var(--color-green-25); /* text on bg/success/solid */
-  --text-color-warning: var(--color-amber-700); /* warning text, text on bg/warning/subtle */
-  --text-color-on-warning: var(--color-amber-950); /* text on bg/warning/solid */
-  --text-color-danger: var(--color-red-700); /* error text, text on bg/danger/subtle */
-  --text-color-on-danger: var(--color-red-25); /* text on bg/danger/solid */
-  --text-color-info: var(--color-blue-700); /* info text, text on bg/info/subtle */
-  --text-color-on-info: var(--color-blue-25); /* text on bg/info/solid */
-  --text-color-neutral: var(--color-neutral-600); /* inactive status text, text on bg/neutral/subtle */
-  --text-color-on-neutral: var(--color-white); /* text on bg/neutral/solid */
+  --text-color-on-inverse: var(--color-white); /* text on bg-inverse */
+  --text-color-brand: var(--color-brand-700); /* links, text on bg-brand-subtle */
+  --text-color-on-brand: var(--color-brand-25); /* text on bg-brand-solid */
+  --text-color-success: var(--color-green-800); /* success text, text on bg-success-subtle */
+  --text-color-on-success: var(--color-green-25); /* text on bg-success-solid */
+  --text-color-warning: var(--color-amber-700); /* warning text, text on bg-warning-subtle */
+  --text-color-on-warning: var(--color-amber-950); /* text on bg-warning-solid */
+  --text-color-danger: var(--color-red-700); /* error text, text on bg-danger-subtle */
+  --text-color-on-danger: var(--color-red-25); /* text on bg-danger-solid */
+  --text-color-info: var(--color-blue-700); /* info text, text on bg-info-subtle */
+  --text-color-on-info: var(--color-blue-25); /* text on bg-info-solid */
+  --text-color-neutral: var(--color-neutral-600); /* inactive status text, text on bg-neutral-subtle */
+  --text-color-on-neutral: var(--color-white); /* text on bg-neutral-solid */
 
   /* icon */
-  --text-color-icon-default: var(--color-neutral-925); /* icon next to body text */
-  --text-color-icon-secondary: var(--color-neutral-700); /* icon next to secondary text */
-  --text-color-icon-tertiary: var(--color-neutral-600); /* supporting icon, chevrons, meta */
-  --text-color-icon-disabled: var(--color-neutral-500); /* disabled icon */
-  --text-color-icon-brand: var(--color-brand-700); /* brand icon on a surface */
-  --text-color-icon-success: var(--color-green-700); /* success icon */
-  --text-color-icon-warning: var(--color-amber-600); /* warning icon */
-  --text-color-icon-danger: var(--color-red-600); /* danger icon */
-  --text-color-icon-info: var(--color-blue-600); /* info icon */
-  --text-color-icon-neutral: var(--color-neutral-500); /* inactive status icon */
+  --icon-color-default: var(--color-neutral-925); /* icon next to body text */
+  --icon-color-secondary: var(--color-neutral-700); /* icon next to secondary text */
+  --icon-color-tertiary: var(--color-neutral-600); /* supporting icon, chevrons, meta */
+  --icon-color-disabled: var(--color-neutral-500); /* disabled icon */
+  --icon-color-brand: var(--color-brand-700); /* brand icon on a surface */
+  --icon-color-success: var(--color-green-700); /* success icon */
+  --icon-color-warning: var(--color-amber-600); /* warning icon */
+  --icon-color-danger: var(--color-red-600); /* danger icon */
+  --icon-color-info: var(--color-blue-600); /* info icon */
+  --icon-color-neutral: var(--color-neutral-500); /* inactive status icon */
 
   /* border */
   --border-color-default: var(--color-neutral-200); /* cards, inputs, dividers */
@@ -93,6 +96,11 @@
   --divide-color-default: var(--border-color-default);
   --divide-color-subtle: var(--border-color-subtle);
   --accent-color-brand: var(--background-color-brand-solid);
+}
+
+/* icon/* → icon-brand, icon-tertiary … (color, read by currentColor) */
+@utility icon-* {
+  color: --value(--icon-color-*);
 }
 
 .dark {
@@ -138,16 +146,16 @@
   --text-color-neutral: var(--color-neutral-400);
   --text-color-on-neutral: var(--color-neutral-925);
 
-  --text-color-icon-default: var(--color-neutral-100);
-  --text-color-icon-secondary: var(--color-neutral-300);
-  --text-color-icon-tertiary: var(--color-neutral-400);
-  --text-color-icon-disabled: var(--color-neutral-400);
-  --text-color-icon-brand: var(--color-brand-300);
-  --text-color-icon-success: var(--color-green-400);
-  --text-color-icon-warning: var(--color-amber-300);
-  --text-color-icon-danger: var(--color-red-400);
-  --text-color-icon-info: var(--color-blue-400);
-  --text-color-icon-neutral: var(--color-neutral-400);
+  --icon-color-default: var(--color-neutral-100);
+  --icon-color-secondary: var(--color-neutral-300);
+  --icon-color-tertiary: var(--color-neutral-400);
+  --icon-color-disabled: var(--color-neutral-400);
+  --icon-color-brand: var(--color-brand-300);
+  --icon-color-success: var(--color-green-400);
+  --icon-color-warning: var(--color-amber-300);
+  --icon-color-danger: var(--color-red-400);
+  --icon-color-info: var(--color-blue-400);
+  --icon-color-neutral: var(--color-neutral-400);
 
   --border-color-default: var(--color-neutral-800);
   --border-color-subtle: var(--color-neutral-850);

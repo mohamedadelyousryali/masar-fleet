@@ -74,7 +74,7 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
                     {locale === "ar" ? u.nameAr : u.nameEn}
                   </span>
                 </span>
-                <ArrowUpRight className="size-4 shrink-0 text-icon-tertiary transition group-hover:text-icon-brand rtl:-scale-x-100" />
+                <ArrowUpRight className="size-4 shrink-0 icon-tertiary transition group-hover:icon-brand rtl:-scale-x-100" />
               </button>
             </form>
           ))}
@@ -88,7 +88,7 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
                 {locale === "ar" ? "الرحلات والرسائل والبلاغات، بخمس لغات" : "Trips, messages and reports, in five languages"}
               </span>
             </span>
-            <ArrowUpRight className="size-4 shrink-0 text-icon-tertiary transition group-hover:text-icon-brand rtl:-scale-x-100" />
+            <ArrowUpRight className="size-4 shrink-0 icon-tertiary transition group-hover:icon-brand rtl:-scale-x-100" />
           </Link>
         </div>
       </section>

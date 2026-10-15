@@ -237,7 +237,7 @@ export function BuilderControls({
           <RotateCcw className="size-3.5" />
           {b.reset}
         </Button>
-        {pending && <Loader2 className="size-4 animate-spin text-icon-tertiary" aria-hidden />}
+        {pending && <Loader2 className="size-4 animate-spin icon-tertiary" aria-hidden />}
       </div>
     </div>
   );
