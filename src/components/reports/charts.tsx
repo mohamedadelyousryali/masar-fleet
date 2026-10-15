@@ -27,10 +27,10 @@ export type WeekPoint = {
 
 // Categorical colors (--chart-* tokens, light/dark steps in globals.css).
 // Status colors stay reserved for status, so "down" is orange, not red.
-const PRIMARY = "var(--chart-1)";
-const PRIMARY_LIGHT = "color-mix(in oklch, var(--chart-1) 50%, var(--bg-surface))";
-const ORANGE = "var(--chart-2)";
-const GRAY = "var(--chart-6)";
+const PRIMARY = "var(--color-chart-1)";
+const PRIMARY_LIGHT = "color-mix(in oklch, var(--color-chart-1) 50%, var(--color-bg-surface))";
+const ORANGE = "var(--color-chart-2)";
+const GRAY = "var(--color-chart-6)";
 
 const intl = (l: Locale) => (l === "ar" ? "ar-SA" : "en-SA");
 
@@ -108,7 +108,7 @@ export function CostPerKmChart({
           type="monotone"
           stroke="var(--color-costPerKm)"
           strokeWidth={2}
-          dot={{ r: 3, fill: "var(--color-costPerKm)", stroke: "var(--bg-surface)", strokeWidth: 2 }}
+          dot={{ r: 3, fill: "var(--color-costPerKm)", stroke: "var(--color-bg-surface)", strokeWidth: 2 }}
           activeDot={{ r: 5 }}
           connectNulls
         />
@@ -146,7 +146,7 @@ export function SingleLineChart({
           type="monotone"
           stroke={`var(--color-${dataKey})`}
           strokeWidth={2}
-          dot={{ r: 3, fill: `var(--color-${dataKey})`, stroke: "var(--bg-surface)", strokeWidth: 2 }}
+          dot={{ r: 3, fill: `var(--color-${dataKey})`, stroke: "var(--color-bg-surface)", strokeWidth: 2 }}
           activeDot={{ r: 5 }}
           connectNulls
         />
@@ -190,9 +190,9 @@ export function UtilizationChart({
         {axes(locale, pct, [0, 100])}
         <Tooltip fmt={(v) => pct(v)} />
         <ChartLegend content={<ChartLegendContent />} />
-        <Bar dataKey="productive" stackId="u" fill="var(--color-productive)" stroke="var(--bg-surface)" strokeWidth={2} maxBarSize={36} />
-        <Bar dataKey="idle" stackId="u" fill="var(--color-idle)" stroke="var(--bg-surface)" strokeWidth={2} maxBarSize={36} />
-        <Bar dataKey="down" stackId="u" fill="var(--color-down)" stroke="var(--bg-surface)" strokeWidth={2} radius={[4, 4, 0, 0]} maxBarSize={36} />
+        <Bar dataKey="productive" stackId="u" fill="var(--color-productive)" stroke="var(--color-bg-surface)" strokeWidth={2} maxBarSize={36} />
+        <Bar dataKey="idle" stackId="u" fill="var(--color-idle)" stroke="var(--color-bg-surface)" strokeWidth={2} maxBarSize={36} />
+        <Bar dataKey="down" stackId="u" fill="var(--color-down)" stroke="var(--color-bg-surface)" strokeWidth={2} radius={[4, 4, 0, 0]} maxBarSize={36} />
       </BarChart>
     </ChartContainer>
   );

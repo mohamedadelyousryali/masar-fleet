@@ -13,7 +13,7 @@ How tokens are used and changed. Names follow [naming](naming.md).
 | # | Rule | Example |
 |---|---|---|
 | 1 | **One name per meaning, the same in every place.** Figma, CSS, Tailwind, Storybook and the docs use one name ([naming](naming.md)). | Figma `space/4` = CSS `--spacing-4` = class `p-4` |
-| 2 | **Semantic aliases primitives.** No raw value outside the primitives. Need a new shade or size? Add it to the primitives first, then alias it. | `var(--color-brand-700)`, never `#10687f` |
+| 2 | **Semantic aliases primitives.** No raw value outside the primitives. Need a new shade or size? Add it to the primitives first, then alias it. | `var(--colors-brand-700)`, never `#10687f` |
 | 3 | **Components use semantic tokens only.** Primitive classes (`bg-brand-700`) are only for brand art (logo, landing page). | A button uses the brand fill token, not `bg-brand-700` |
 | 4 | **Scales are closed.** A value that isn't in the scale has no class, and `npm run check:scales` fails on hand-typed values. | `p-4` works; `p-13`, `rounded-3xl` and `text-[13px]` don't |
 | 5 | **Modes switch values, never components.** Components don't check the theme, the screen width or the language. | Dark = `.dark`, Mobile = `@media (width < 64rem)`, Urdu = `:lang(ur)` |

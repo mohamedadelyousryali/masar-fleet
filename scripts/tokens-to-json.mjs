@@ -127,12 +127,12 @@ const contrast = (a, b) => {
 
 // ── Tier 1 · Primitives ──────────────────────────────────────────────────
 const primCss = raw(TOKENS + "primitives.css");
-const primBody = block(primCss, "@theme static");
+const primBody = block(primCss, ":root");
 const primitive = {};
 const ramps = [];
 for (const g of grouped(primBody)) {
   for (const t of g.tokens) {
-    const m = t.name.match(/^--color-([a-z]+)(?:-(\d+))?$/);
+    const m = t.name.match(/^--colors-([a-z]+)(?:-(\d+))?$/);
     if (!m) continue;
     const col = parseColor(t.value);
     if (!col) continue;
@@ -151,7 +151,7 @@ for (const g of grouped(primBody)) {
 // groups. The @theme inline block only connects them to Tailwind classes.
 const colorCss = raw(TOKENS + "color.css");
 const lightGroups = grouped(block(colorCss, ":root"));
-const exposed = decls(block(strip(colorCss), "@theme inline")).map(([k]) => k);
+const exposed = [...decls(block(strip(colorCss), "@theme inline")), ...decls(block(strip(primCss), "@theme inline"))].map(([k]) => k);
 const darkDecls = Object.fromEntries(decls(block(colorCss, ".dark")).map(([k, v]) => [k, v]));
 const lightDecls = Object.fromEntries(lightGroups.flatMap((g) => g.tokens.map((t) => [t.name, t.value])));
 // Tier 3 · component tokens (components.css), resolved the same way.
@@ -164,11 +164,11 @@ const compLight = Object.fromEntries(compGroups.flatMap((g) => g.tokens.map((t) 
 function naming(name) {
   const split = (rest) => rest.replace(/(^|-)on-/g, "$1on~").split("-").map((w) => w.replace("~", "-"));
   let m;
-  if ((m = name.match(/^--bg-(.+)$/))) return { figma: ["bg", ...split(m[1])].join("/"), utility: "bg-" + m[1] };
-  if ((m = name.match(/^--icon-(.+)$/))) return { figma: ["icon", ...split(m[1])].join("/"), utility: "icon-" + m[1] };
-  if ((m = name.match(/^--text-(.+)$/))) return { figma: ["text", ...split(m[1])].join("/"), utility: (m[1] === "placeholder" ? "placeholder:" : "") + "text-" + m[1] };
-  if ((m = name.match(/^--border-(.+)$/))) return { figma: ["border", ...split(m[1])].join("/"), utility: "border-" + m[1] + (m[1] === "focus" ? " · ring-focus · outline-focus" : "") };
-  if ((m = name.match(/^--chart-(\d)$/))) return { figma: "chart/" + m[1], utility: "bg-chart-" + m[1] + " · fill-chart-" + m[1] };
+  if ((m = name.match(/^--color-bg-(.+)$/))) return { figma: ["bg", ...split(m[1])].join("/"), utility: "bg-" + m[1] };
+  if ((m = name.match(/^--color-icon-(.+)$/))) return { figma: ["icon", ...split(m[1])].join("/"), utility: "icon-" + m[1] };
+  if ((m = name.match(/^--color-text-(.+)$/))) return { figma: ["text", ...split(m[1])].join("/"), utility: (m[1] === "placeholder" ? "placeholder:" : "") + "text-" + m[1] };
+  if ((m = name.match(/^--color-border-(.+)$/))) return { figma: ["border", ...split(m[1])].join("/"), utility: "border-" + m[1] + (m[1] === "focus" ? " · ring-focus · outline-focus" : "") };
+  if ((m = name.match(/^--color-chart-(\d)$/))) return { figma: "chart/" + m[1], utility: "bg-chart-" + m[1] + " · fill-chart-" + m[1] };
   if ((m = name.match(/^--(plate|map-marker)-(.+)$/))) return { figma: m[1] + "/" + m[2], utility: `var(${name})` };
   return { figma: name.slice(2), utility: null };
 }
@@ -176,14 +176,14 @@ function naming(name) {
 // "Used for" on each primitive step: the semantic colors that alias it, by Figma name.
 for (const [decls, mode] of [[lightDecls, ""], [darkDecls, " (Dark)"]]) {
   for (const [k, v] of Object.entries(decls)) {
-    for (const m of v.matchAll(/var\((--color-[\w-]+)\)/g)) if (primitive[m[1]]) (primitive[m[1]].usedFor ??= []).push(k + mode);
+    for (const m of v.matchAll(/var\((--colors-[\w-]+)\)/g)) if (primitive[m[1]]) (primitive[m[1]].usedFor ??= []).push(k + mode);
   }
 }
 
 function resolve(name, mode, L = lightDecls, D = darkDecls, chain = []) {
   const v = (mode === "dark" && D[name]) || L[name] || lightDecls[name];
   if (!v) return { chain, missing: name };
-  const mix = v.match(/^color-mix\(in \w+, var\((--color-[\w-]+)\) var\(--opacity-(\d+)\), transparent\)$/);
+  const mix = v.match(/^color-mix\(in \w+, var\((--colors-[\w-]+)\) var\(--opacity-(\d+)\), transparent\)$/);
   if (mix && primitive[mix[1]]) return { chain: [...chain, mix[1]], primitive: primitive[mix[1]], alpha: +mix[2] / 100 };
   const ref = v.match(/^var\((--[\w-]+)\)$/);
   if (!ref) return { chain, missing: v };
@@ -237,8 +237,8 @@ const addPair = (fg, bg, kind, why, advisory = false) => {
   };
   pairs.push({ group: G, fg, bg, fgFigma: tokenByName[fg].figma, bgFigma: tokenByName[bg].figma, kind, min, why, advisory, light: r("light"), dark: r("dark") });
 };
-const BGC = "--bg-";
-const TXT = "--text-";
+const BGC = "--color-bg-";
+const TXT = "--color-text-";
 G = "Text on solid fills";
 for (const x of ["brand", "success", "warning", "danger", "info", "neutral"]) addPair(`${TXT}on-${x}`, `${BGC}${x}-solid`, "text", "text on a solid fill");
 addPair(`${TXT}on-inverse`, `${BGC}inverse`, "text", "tooltip text");
@@ -251,16 +251,16 @@ addPair(`${TXT}default`, `${BGC}raised`, "text", "text in a menu or dialog");
 addPair(`${TXT}tertiary`, `${BGC}neutral-subtle`, "text", "caption on a subtle fill");
 addPair(`${TXT}tertiary`, `${BGC}sunken`, "text", "meta text in the sidebar");
 G = "Icons";
-for (const t of Object.keys(tokenByName).filter((k) => k.startsWith("--icon-") && !k.endsWith("-disabled"))) addPair(t, `${BGC}surface`, "ui", "icon on a card or panel");
+for (const t of Object.keys(tokenByName).filter((k) => k.startsWith("--color-icon-") && !k.endsWith("-disabled"))) addPair(t, `${BGC}surface`, "ui", "icon on a card or panel");
 G = "Borders and status dots";
-addPair("--border-focus", `${BGC}surface`, "ui", "focus ring (WCAG 1.4.11)");
+addPair("--color-border-focus", `${BGC}surface`, "ui", "focus ring (WCAG 1.4.11)");
 // Borders: 1.4.11 applies only where the edge is the only cue, so advisory.
-addPair("--border-strong", `${BGC}surface`, "ui", "control edge under the pointer", true);
-addPair("--border-default", `${BGC}surface`, "ui", "input edge at rest", true);
+addPair("--color-border-strong", `${BGC}surface`, "ui", "control edge under the pointer", true);
+addPair("--color-border-default", `${BGC}surface`, "ui", "input edge at rest", true);
 addPair(`${BGC}warning-solid`, `${BGC}surface`, "ui", "warning dot");
 addPair(`${BGC}neutral-solid`, `${BGC}surface`, "ui", "neutral status dot");
 G = "Charts";
-for (let i = 1; i <= 6; i++) addPair(`--chart-${i}`, `${BGC}surface`, "ui", "chart mark on a card");
+for (let i = 1; i <= 6; i++) addPair(`--color-chart-${i}`, `${BGC}surface`, "ui", "chart mark on a card");
 G = "Component tokens";
 addPair("--plate-text", "--plate-bg", "text", "number plate");
 for (const s of ["ok", "warn", "neutral", "danger", "brand"]) addPair("--map-marker-glyph", `--map-marker-${s}`, "text", "glyph on a map marker");
@@ -403,7 +403,7 @@ const dimension = {
 const drift = [];
 for (const b of brokenMaps) drift.push({ level: "error", where: "src/app/globals.css", message: b });
 const referenced = new Set(semantic.flatMap((g) => g.tokens.flatMap((t) => [t.light.primitive, t.dark.primitive])));
-const unused = Object.keys(primitive).filter((k) => !referenced.has(k) && !/^--color-(white|black)$/.test(k));
+const unused = Object.keys(primitive).filter((k) => !referenced.has(k) && !/^--colors-(white|black)$/.test(k));
 if (unused.length) drift.push({ level: "info", where: "primitives.css", message: `${unused.length} primitive steps are not aliased by any semantic token: ${unused.join(", ")}` });
 const outOfGamut = Object.values(primitive).filter((p) => !p.inGamut).map((p) => p.name);
 if (outOfGamut.length) drift.push({ level: "info", where: "primitives.css", message: `Outside sRGB, the hex shown is clipped: ${outOfGamut.join(", ")}` });

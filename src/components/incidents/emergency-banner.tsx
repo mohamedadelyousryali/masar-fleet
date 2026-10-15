@@ -29,7 +29,7 @@ export function EmergencyBanner({
 }) {
   if (!items.length) return null;
   return (
-    <div role="alert" className="flex flex-col divide-y divide-(--text-on-danger)/20 bg-danger-solid text-on-danger">
+    <div role="alert" className="flex flex-col divide-y divide-(--color-text-on-danger)/20 bg-danger-solid text-on-danger">
       {items.map((e) => (
         <Row key={`${e.id}:${e.secondsLeft}`} locale={locale} meId={meId} item={e} labels={labels} />
       ))}
@@ -56,7 +56,7 @@ function Row({ locale, meId, item, labels }: { locale: "ar" | "en"; meId: string
       <span className="ms-auto flex gap-2">
         <Button
           size="sm"
-          className="bg-(--text-on-danger) text-danger hover:bg-(--text-on-danger)/90"
+          className="bg-(--color-text-on-danger) text-danger hover:bg-(--color-text-on-danger)/90"
           disabled={pending}
           onClick={() =>
             // "Assign to me", expecting nobody on it: if a colleague was faster,
@@ -73,7 +73,7 @@ function Row({ locale, meId, item, labels }: { locale: "ar" | "en"; meId: string
         >
           {labels.take}
         </Button>
-        <Link prefetch={false} href={`/${locale}/incidents/${item.id}`} className="inline-flex h-7 items-center rounded-lg border border-(--text-on-danger)/60 px-2.5 text-sm font-medium hover:bg-(--text-on-danger)/10">
+        <Link prefetch={false} href={`/${locale}/incidents/${item.id}`} className="inline-flex h-7 items-center rounded-lg border border-(--color-text-on-danger)/60 px-2.5 text-sm font-medium hover:bg-(--color-text-on-danger)/10">
           {labels.open}
         </Link>
       </span>

@@ -4,22 +4,22 @@
    the brand's energy, ink is brand-950 for text, and the backgrounds are
    white or a faint brand-50 wash. The landing is light-only. */
 .landing {
-  --brand: var(--color-brand-800); /* the logo */
-  --route: var(--color-brand-700); /* solid accent: lines, icons, eyebrows (6.4:1 on white) */
-  --aqua: var(--color-brand-400);
-  --cyan: var(--color-brand-500);
-  --grad: linear-gradient(120deg, var(--color-brand-800) 0%, var(--color-brand-600) 45%, var(--color-brand-500) 100%);
-  --ink: var(--color-brand-950); /* text */
+  --brand: var(--colors-brand-800); /* the logo */
+  --route: var(--colors-brand-700); /* solid accent: lines, icons, eyebrows (6.4:1 on white) */
+  --aqua: var(--colors-brand-400);
+  --cyan: var(--colors-brand-500);
+  --grad: linear-gradient(120deg, var(--colors-brand-800) 0%, var(--colors-brand-600) 45%, var(--colors-brand-500) 100%);
+  --ink: var(--colors-brand-950); /* text */
   --fg-nav: var(--ink);
-  --danger: var(--color-red-600); /* light-mode danger; light-only page */
+  --danger: var(--colors-red-600); /* light-mode danger; light-only page */
   overflow-x: clip;
 }
 
 /* "Tinted" sections: a faint mint wash (they used to be dark). */
 .landing .t-dark {
-  --bg: var(--color-brand-50);
+  --bg: var(--colors-brand-50);
   --fg: var(--ink);
-  --card: var(--color-white);
+  --card: var(--colors-white);
   --muted: color-mix(in oklch, var(--ink) 66%, transparent);
   --line: color-mix(in oklch, var(--ink) 7%, transparent);
   --line-strong: color-mix(in oklch, var(--ink) 10%, transparent);
@@ -28,9 +28,9 @@
 }
 
 .landing .t-light {
-  --bg: var(--color-white);
+  --bg: var(--colors-white);
   --fg: var(--ink);
-  --card: var(--color-white);
+  --card: var(--colors-white);
   --muted: color-mix(in oklch, var(--ink) 66%, transparent);
   --line: color-mix(in oklch, var(--ink) 7%, transparent);
   --line-strong: color-mix(in oklch, var(--ink) 10%, transparent);
@@ -67,8 +67,8 @@
 .landing [data-wp].is-reached {
   background: var(--grad);
   border-color: transparent;
-  color: var(--color-white);
-  box-shadow: 0 0 0 6px color-mix(in oklch, var(--color-brand-600) 18%, transparent);
+  color: var(--colors-white);
+  box-shadow: 0 0 0 6px color-mix(in oklch, var(--colors-brand-600) 18%, transparent);
 }
 
 .landing [data-step] {
@@ -82,7 +82,7 @@
 }
 .landing [data-step].is-active [data-step-dot] {
   background: var(--grad);
-  box-shadow: 0 0 0 6px color-mix(in oklch, var(--color-brand-600) 18%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in oklch, var(--colors-brand-600) 18%, transparent);
 }
 
 .landing details > summary {
@@ -126,8 +126,8 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(620px 420px at var(--ax, 85%) var(--ay, 10%), color-mix(in oklch, var(--color-brand-400) 14%, transparent), transparent 70%),
-    radial-gradient(540px 380px at var(--bx, 10%) var(--by, 90%), color-mix(in oklch, var(--color-brand-500) 10%, transparent), transparent 70%);
+    radial-gradient(620px 420px at var(--ax, 85%) var(--ay, 10%), color-mix(in oklch, var(--colors-brand-400) 14%, transparent), transparent 70%),
+    radial-gradient(540px 380px at var(--bx, 10%) var(--by, 90%), color-mix(in oklch, var(--colors-brand-500) 10%, transparent), transparent 70%);
 }
 
 /* Icon tile in the brand gradient. */
@@ -135,8 +135,8 @@
   display: grid;
   place-items: center;
   background: var(--grad);
-  color: var(--color-white);
-  box-shadow: 0 8px 20px -8px color-mix(in oklch, var(--color-brand-600) 45%, transparent);
+  color: var(--colors-white);
+  box-shadow: 0 8px 20px -8px color-mix(in oklch, var(--colors-brand-600) 45%, transparent);
 }
 
 /* Dashes flowing along a line (modules hub). */
