@@ -25,7 +25,7 @@ This proposal adds what's missing, so every size on the screen comes from a toke
 
 | | Today | After |
 |---|---|---|
-| Groups | `spacing` 31 · `radius` 9 | `spacing` 31 · `radius` 9 · `border-width` 5 · `icon-size` 5 · `focus` 2 |
+| Groups | `spacing` 31 · `radius` 9 | `spacing` 31 · `border-radius` 9 · `border-width` 5 · `icon-size` 5 · `focus` 2 |
 | Doc tables | Figma · CSS · Utility · Alias | `Token \| Value \| Used for`, generated from the CSS like Color |
 
 ---
@@ -34,9 +34,9 @@ This proposal adds what's missing, so every size on the screen comes from a toke
 
 Values stay. Only the doc changes: one generated table, `Token | Value | Used for`. *Used for* comes from the comments already in the CSS: steps 0–24 are "padding, gap and sizes", steps 28–96 are "sizes only (sidebar, panels, empty states)".
 
-## radius · 9 (no change)
+## border-radius · 9 (renamed from radius)
 
-Values stay. The two steps without a *Used for* get one from where they're used today (`rounded-sm`, `rounded-none`).
+Values stay. The group is named after the CSS property, like `border-width`: `--border-radius-lg`, Figma `border-radius/lg`. The class stays `rounded-lg`. The two steps without a *Used for* get one from where they're used today (`rounded-sm`, `rounded-none`).
 
 ## icon-size · 5 (new)
 
@@ -114,3 +114,5 @@ The list is the one `check:scales` already enforces. Like `spacing` and `radius`
 - **`border-width/3` stays** for the invalid-input ring (`aria-invalid:ring-3`).
 - **The drop-zone highlight isn't focus.** The note composer's drag-over ring (`ring-3 ring-focus/40`) stays as it is.
 - **Border width is semantic, not a primitive.** It has the same shape as `spacing` and `radius`: named steps that alias `number`. So it lives in Dimension and `--border-width-2` = `var(--number-2)`. The values are rem now (`number/1` = 0.0625rem), so at the default font size they're the same 1–4px.
+- **`radius` became `border-radius`**, named after the CSS property like `border-width`. A connection block (`@theme inline`) keeps the classes `rounded-*`.
+- **Half steps keep `_` in Figma too.** `--spacing-1_5` is `spacing/1_5` in Figma, so the name is the same in both (rule 7). A CSS variable can't hold a `.`; Tailwind turns `p-1.5` into `--spacing-1_5`.

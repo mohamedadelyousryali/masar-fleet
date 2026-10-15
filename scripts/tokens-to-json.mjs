@@ -158,7 +158,8 @@ for (const g of grouped(primBody)) {
 // groups. The @theme inline block only connects them to Tailwind classes.
 const colorCss = raw(TOKENS + "semantic/color.css");
 const lightGroups = grouped(block(colorCss, ":root"));
-const exposed = [...decls(block(strip(colorCss), "@theme inline")), ...decls(block(strip(primCss), "@theme inline"))].map(([k]) => k);
+// Connection lines (@theme inline): they link tokens to Tailwind classes and add no tokens.
+const exposed = [colorCss, primCss, raw(TOKENS + "semantic/dimension.css")].flatMap((css) => decls(block(strip(css), "@theme inline"))).map(([k]) => k);
 const darkDecls = Object.fromEntries(decls(block(colorCss, ".dark")).map(([k, v]) => [k, v]));
 const lightDecls = Object.fromEntries(lightGroups.flatMap((g) => g.tokens.map((t) => [t.name, t.value])));
 // Tier 3 · component tokens (components/*.css), resolved the same way.
@@ -380,13 +381,14 @@ const typography = {
   weights: weightNames.map((w) => ({ name: w, token: `--font-weight-${w}`, utility: `font-${w}`, value: Number(typeDecls[`--font-weight-${w}`]) })),
 };
 
-// ── Dimension (spacing, radius, border-width, icon-size, focus) ───────────
+// ── Dimension (spacing, border-radius, border-width, icon-size, focus) ────
 const aliasOf = (v) => v.match(/^var\((--[\w-]+)\)$/)?.[1] ?? null;
-// Figma name of a token: --spacing-1_5 → spacing/1-5, --icon-size-md → icon-size/md.
-const FIGMA_GROUPS = ["border-width", "icon-size", "spacing", "radius", "focus", "number"];
+// Figma name of a token: the group, then the step as written in CSS
+// (--spacing-1_5 → spacing/1_5, --icon-size-md → icon-size/md).
+const FIGMA_GROUPS = ["border-radius", "border-width", "icon-size", "spacing", "focus", "number"];
 const figmaOf = (name) => {
   const g = FIGMA_GROUPS.find((x) => name.startsWith(`--${x}-`));
-  return g ? `${g}/${name.slice(g.length + 3).replace("_", "-")}` : name.slice(2);
+  return g ? `${g}/${name.slice(g.length + 3)}` : name.slice(2);
 };
 // "Used for" is the comment after each token; spacing steps without one use their section.
 const dimGroups = grouped(block(raw(TOKENS + "semantic/dimension.css"), "@theme static"));
@@ -411,10 +413,10 @@ const dimension = {
         return { ...step(k, v, `p-${s}`), step: s };
       }),
   },
-  radius: {
+  borderRadius: {
     steps: Object.entries(dimDecls)
-      .filter(([k]) => k.startsWith("--radius-"))
-      .map(([k, v]) => step(k, v, "rounded-" + k.slice("--radius-".length))),
+      .filter(([k]) => k.startsWith("--border-radius-"))
+      .map(([k, v]) => step(k, v, "rounded-" + k.slice("--border-radius-".length))),
   },
   iconSize: {
     steps: Object.entries(dimDecls)

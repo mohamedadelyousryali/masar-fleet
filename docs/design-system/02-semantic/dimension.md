@@ -50,21 +50,21 @@ Padding, margin, gap and sizes. The class is the step: `--spacing-4` = `p-4`, `g
 | `--spacing-80` | `number-320` · 320px | Sizes only: sidebar, panels, empty states |
 | `--spacing-96` | `number-384` · 384px | Sizes only: sidebar, panels, empty states |
 
-### radius · 9
+### border-radius · 9
 
-Corners. The class is the step: `--radius-lg` = `rounded-lg`.
+Corners. The class is `rounded-` and the step: `--border-radius-lg` = `rounded-lg`.
 
 | Token | Value | Used for |
 |---|---|---|
-| `--radius-none` | `number-0` · 0px | Skeleton rows inside a table |
-| `--radius-2xs` | `number-2` · 2px | Tiny marks: chart legend dots, tooltip arrow |
-| `--radius-xs` | `number-4` · 4px | Inline chips, code, small inputs |
-| `--radius-sm` | `number-6` · 6px | Number plate, chart legend squares |
-| `--radius-md` | `number-8` · 8px | Menu items, small buttons, tooltips |
-| `--radius-lg` | `number-10` · 10px | Controls on desktop |
-| `--radius-xl` | `number-14` · 14px | Cards and panels |
-| `--radius-2xl` | `number-18` · 18px | Cards on mobile |
-| `--radius-full` | `number-9999` | Badges, avatars, dots |
+| `--border-radius-none` | `number-0` · 0px | Skeleton rows inside a table |
+| `--border-radius-2xs` | `number-2` · 2px | Tiny marks: chart legend dots, tooltip arrow |
+| `--border-radius-xs` | `number-4` · 4px | Inline chips, code, small inputs |
+| `--border-radius-sm` | `number-6` · 6px | Number plate, chart legend squares |
+| `--border-radius-md` | `number-8` · 8px | Menu items, small buttons, tooltips |
+| `--border-radius-lg` | `number-10` · 10px | Controls on desktop |
+| `--border-radius-xl` | `number-14` · 14px | Cards and panels |
+| `--border-radius-2xl` | `number-18` · 18px | Cards on mobile |
+| `--border-radius-full` | `number-9999` | Badges, avatars, dots |
 
 ### border-width · 5
 
@@ -102,7 +102,7 @@ The keyboard focus ring. One utility draws it: `focus-visible:focus-ring` (or `f
 ## Rules
 
 1. The scales are closed: `p-13` or `rounded-3xl` produce nothing. Tailwind still accepts any border width (`border-5`), so `npm run check:scales` keeps those on the list.
-2. A half step is `_` in CSS, `-` in Figma and `.` in the class: `--spacing-1_5` = `spacing/1-5` = `p-1.5`.
+2. A half step is `_` in CSS and Figma, and `.` in the class: `--spacing-1_5` = `spacing/1_5` = `p-1.5`. A CSS variable name can't hold a `.`, so Tailwind reads `p-1.5` as `--spacing-1_5`.
 3. Every icon uses `icon-size-*`. Large illustration icons (28px and up, in the driver app's result screens) are sized with spacing instead.
 4. Every focusable element uses `focus-visible:focus-ring`. Don't draw focus with `ring-*`.
 5. Control height, padding and corners change with the screen width. See [responsive](responsive.md).

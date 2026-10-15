@@ -34,7 +34,7 @@ Every story is named after a Figma group, so its name is the same as the `###` s
 | Introduction | `introduction--welcome` | `README.md` | Toolbar, page links, token sources, drift notes |
 | Foundations/Primitives | `--colors` · `--number` · `--opacity` · `--typography` | `01-primitives/<group>.md` | One page per group |
 | Foundations/Semantic/Color | `--bg` · `--text` · `--icon` · `--border` · `--chart` · `--contrast` | `02-semantic/color.md` | Light and Dark side by side; `contrast` checks every pair |
-| Foundations/Semantic/Dimension | `--spacing` · `--radius` | `02-semantic/dimension.md` | Each step and the number it aliases |
+| Foundations/Semantic/Dimension | `--spacing` · `--border-radius` · `--border-width` · `--icon-size` · `--focus` | `02-semantic/dimension.md` | Each step and the number it aliases |
 | Foundations/Semantic/Responsive | `--responsive` | `02-semantic/responsive.md` | Real `Button`/`Input` in both modes, value table |
 | Foundations/Semantic/Typography | `--role` · `--family` · `--weight` | `02-semantic/typography.md` | The group, then its value per script |
 | Foundations/Components | `--map-marker` · `--plate` | `03-components/<name>.md` | Component tokens, Light and Dark |
