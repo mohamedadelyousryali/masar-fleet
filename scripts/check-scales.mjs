@@ -17,7 +17,7 @@ const rules = [
   { name: "hand-typed font size", re: /(?<![\w-])text-\[\d+(?:\.\d+)?(?:px|rem)\]/g, fix: "use a step from --text-* (text-2xs … text-6xl)" },
   { name: "hand-typed line height", re: /(?<![\w-])leading-\[[^\]]+\]/g, fix: "use leading-none / tight / relaxed / loose" },
   { name: "hand-typed letter spacing", re: /(?<![\w-])tracking-\[[^\]]+\]/g, fix: "use tracking-tight / normal / wide" },
-  { name: "hand-typed radius", re: /(?<![\w-])rounded(?:-[a-z]{1,2})?-\[(?!inherit\])[^\]]+\]/g, fix: "use a step from --radius-* (rounded-2xs … rounded-full)" },
+  { name: "hand-typed radius", re: /(?<![\w-])rounded(?:-[a-z]{1,2})?-\[(?!inherit\])[^\]]+\]/g, fix: "use a step from --border-radius-* (rounded-2xs … rounded-full)" },
   { name: "hand-typed spacing", re: /(?<![\w-])-?(?:p[xytbse]?|m[xytbse]?|gap(?:-[xy])?|space-[xy])-\[\d[^\]]*\]/g, fix: "use a step from --spacing-* (p-4, gap-2 …)" },
   {
     name: "opacity off the list",

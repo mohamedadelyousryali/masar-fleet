@@ -167,10 +167,10 @@ function OpacityPage() {
   );
 }
 
-// Which spacing, radius and border-width steps alias each number (the "Used for" column).
+// Which spacing, border-radius and border-width steps alias each number (the "Used for" column).
 const NUMBER_USE: Record<string, string[]> = {};
-for (const s of tokens.dimension.spacing.steps) if (s.alias) (NUMBER_USE[s.alias] ??= []).push(s.utility);
-for (const r of tokens.dimension.radius.steps) if (r.alias) (NUMBER_USE[r.alias] ??= []).push(r.utility);
+for (const s of tokens.dimension.spacing.steps) if (s.alias) (NUMBER_USE[s.alias] ??= []).push(s.token);
+for (const r of tokens.dimension.borderRadius.steps) if (r.alias) (NUMBER_USE[r.alias] ??= []).push(r.token);
 for (const b of tokens.dimension.borderWidth.steps) if (b.alias) (NUMBER_USE[b.alias] ??= []).push(b.token);
 const maxNumber = Math.max(...tokens.dimension.number.filter((n) => (n.px ?? 0) < 9999).map((n) => n.px ?? 0));
 

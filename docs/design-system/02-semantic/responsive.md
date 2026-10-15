@@ -16,17 +16,17 @@ Sizes that change with the screen width: Desktop from 1024px up, Mobile below it
 |---|---|---|---|
 | `--control-height` | → `spacing-8` | → `spacing-11` | Default button, input and select height |
 | `--control-icon-size` | → `spacing-4` | → `spacing-5` | Icon inside a control |
-| `--control-radius` | → `radius-lg` | → `radius-xl` | Corners of controls |
+| `--control-radius` | → `border-radius-lg` | → `border-radius-xl` | Corners of controls |
 | `--control-padding-x` | → `spacing-2_5` | → `spacing-3` | Side padding inside a control |
 | `--control-gap` | → `spacing-1_5` | → `spacing-2` | Gap between a control's icon and label, and between controls |
 | `--touch-target` | → `spacing-8` | → `spacing-11` | Smallest tappable area |
-| `--surface-radius` | → `radius-xl` | → `radius-2xl` | Corners of cards and panels |
+| `--surface-radius` | → `border-radius-xl` | → `border-radius-2xl` | Corners of cards and panels |
 | `--page-padding` | → `spacing-6` | → `spacing-4` | Padding around the page content |
 | `--page-gap` | → `spacing-6` | → `spacing-4` | Gap between page sections |
 
 ## Rules
 
 1. Desktop is the default. Mobile switches on by itself below the `lg` breakpoint (`@media (width < 64rem)`), the same width where the sidebar collapses.
-2. Every value aliases [dimension](dimension.md) (spacing or radius).
+2. Every value aliases [dimension](dimension.md) (spacing or border-radius).
 3. Components read `--control-*` and never pick a mode themselves. There are no mobile variants.
 4. In Figma, set the Mobile mode on phone and tablet frames.

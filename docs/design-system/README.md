@@ -26,7 +26,7 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 | | opacity | — | Primitives › `opacity/*` | `primitives/opacity.css` | Foundations › Primitives › opacity | [01-primitives/opacity.md](01-primitives/opacity.md) |
 | | typography | `size` · `weight` · `line-height` · `letter-spacing` · `family` | Primitives › `typography/*` | `primitives/typography.css` | Foundations › Primitives › typography | [01-primitives/typography.md](01-primitives/typography.md) |
 | **Semantic** | Color | `bg` · `text` · `icon` · `border` · `chart` | Color *(Light · Dark)* | `semantic/color.css` | Foundations › Semantic › Color | [02-semantic/color.md](02-semantic/color.md) |
-| | Dimension | `spacing` · `radius` · `border-width` · `icon-size` · `focus` | Dimension | `semantic/dimension.css` | Foundations › Semantic › Dimension | [02-semantic/dimension.md](02-semantic/dimension.md) |
+| | Dimension | `spacing` · `border-radius` · `border-width` · `icon-size` · `focus` | Dimension | `semantic/dimension.css` | Foundations › Semantic › Dimension | [02-semantic/dimension.md](02-semantic/dimension.md) |
 | | Responsive | — | Responsive *(Desktop · Mobile)* | `semantic/responsive.css` | Foundations › Semantic › Responsive | [02-semantic/responsive.md](02-semantic/responsive.md) |
 | | Typography | `role` · `family` · `weight` | Typography *(one mode per script)* | `semantic/typography.css` | Foundations › Semantic › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
 | | Elevation | — | Effect styles | *planned* | — | — |
@@ -77,7 +77,7 @@ In code, each collection is one CSS file, and each mode is one CSS selector or m
  colors/brand/700 ──►  color/bg/brand/solid (Light) ──►  <Button>  bg-brand-solid
  colors/brand/400 ──►  color/bg/brand/solid (Dark)
  number/16        ──►  spacing/4                  ──►  <Card>    p-4
- number/14        ──►  radius/xl                ──►  <Card>    rounded-xl
+ number/14        ──►  border-radius/xl         ──►  <Card>    rounded-xl
 ```
 
 | Tier | What it holds | Has modes? | Who uses it |
@@ -104,7 +104,7 @@ src/
 │   │   └── typography.css
 │   ├── semantic/          Tier 2
 │   │   ├── color.css      Light · Dark: bg · text · icon · border · chart
-│   │   ├── dimension.css  spacing, radius, border-width, icon-size, focus
+│   │   ├── dimension.css  spacing, border-radius, border-width, icon-size, focus
 │   │   ├── responsive.css Desktop · Mobile
 │   │   └── typography.css script modes
 │   └── components/        Tier 3 · component tokens
