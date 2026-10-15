@@ -136,7 +136,7 @@ export default async function WorkOrderPage({
               className="ms-auto inline-flex items-center gap-1 font-medium underline-offset-4 hover:underline"
             >
               {tm.openDispatch}
-              <ArrowLeft className="size-4 ltr:rotate-180" />
+              <ArrowLeft className="icon-size-md ltr:rotate-180" />
             </Link>
           </div>
         ) : (

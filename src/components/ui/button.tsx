@@ -6,7 +6,7 @@ import { cn } from "cn"
 // padding and the button reads even. A trailing icon opts in with
 // data-icon="inline-end" (CSS can't see the text before it).
 const variants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] outline-none select-none focus-visible:ring-3 focus-visible:ring-focus/40 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-danger aria-invalid:ring-3 aria-invalid:ring-danger/20 dark:aria-invalid:border-danger/50 dark:aria-invalid:ring-danger/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+ "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] outline-none select-none focus-visible:focus-ring active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-danger aria-invalid:ring-3 aria-invalid:ring-danger/20 dark:aria-invalid:border-danger/50 dark:aria-invalid:ring-danger/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -19,7 +19,7 @@ const variants = cva(
         ghost:
           "text-default hover:bg-surface-hover active:bg-surface-hover aria-expanded:bg-surface-hover data-popup-open:bg-surface-hover",
         destructive:
-          "bg-danger-subtle text-danger hover:bg-[color-mix(in_oklch,var(--color-bg-danger-subtle),var(--color-bg-danger-solid)_14%)] active:bg-[color-mix(in_oklch,var(--color-bg-danger-subtle),var(--color-bg-danger-solid)_20%)] focus-visible:ring-danger",
+ "bg-danger-subtle text-danger hover:bg-[color-mix(in_oklch,var(--color-bg-danger-subtle),var(--color-bg-danger-solid)_14%)] active:bg-[color-mix(in_oklch,var(--color-bg-danger-subtle),var(--color-bg-danger-solid)_20%)]",
         link: "text-brand underline-offset-4 hover:underline",
       },
       size: {

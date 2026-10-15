@@ -58,7 +58,7 @@ export function ReportChart({
   if (empty) {
     return (
       <div className="grid place-items-center rounded-lg border border-dashed py-10 text-center" style={{ minHeight: chart === "table" ? undefined : height }}>
-        <BarChart3 className="size-5 icon-tertiary" />
+        <BarChart3 className="icon-size-lg icon-tertiary" />
         <p className="mt-2 text-sm font-medium">{labels.noData}</p>
         <p className="mt-0.5 max-w-xs text-xs text-tertiary">{labels.noDataHint}</p>
       </div>
@@ -87,7 +87,7 @@ export function ReportChart({
         aria-expanded={showTable}
         className="mt-3 inline-flex items-center gap-1 text-xs text-tertiary hover:text-default print:hidden"
       >
-        <ChevronDown className={cn("size-3.5 transition-transform", showTable && "rotate-180")} />
+        <ChevronDown className={cn("icon-size-sm transition-transform", showTable && "rotate-180")} />
         {showTable ? labels.hideData : labels.showData}
       </button>
       {/* Print always carries the numbers, not only the picture. */}

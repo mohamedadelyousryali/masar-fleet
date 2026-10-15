@@ -40,7 +40,7 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
           href={`/${otherLocale}/demo`}
           className="flex items-center gap-1.5 text-sm text-tertiary hover:text-default"
         >
-          <Languages className="size-4" />
+          <Languages className="icon-size-md" />
           {t.nav.language}
         </Link>
       </header>
@@ -74,7 +74,7 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
                     {locale === "ar" ? u.nameAr : u.nameEn}
                   </span>
                 </span>
-                <ArrowUpRight className="size-4 shrink-0 icon-tertiary transition group-hover:icon-brand rtl:-scale-x-100" />
+                <ArrowUpRight className="icon-size-md shrink-0 icon-tertiary transition group-hover:icon-brand rtl:-scale-x-100" />
               </button>
             </form>
           ))}
@@ -88,7 +88,7 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
                 {locale === "ar" ? "الرحلات والرسائل والبلاغات، بخمس لغات" : "Trips, messages and reports, in five languages"}
               </span>
             </span>
-            <ArrowUpRight className="size-4 shrink-0 icon-tertiary transition group-hover:icon-brand rtl:-scale-x-100" />
+            <ArrowUpRight className="icon-size-md shrink-0 icon-tertiary transition group-hover:icon-brand rtl:-scale-x-100" />
           </Link>
         </div>
       </section>

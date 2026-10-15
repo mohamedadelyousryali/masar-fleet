@@ -49,7 +49,7 @@ function Row({ locale, meId, item, labels }: { locale: "ar" | "en"; meId: string
   const mmss = `${Math.floor(Math.max(left, 0) / 60)}:${String(Math.max(left, 0) % 60).padStart(2, "0")}`;
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 text-sm">
-      <Siren className="size-5 shrink-0 animate-pulse" />
+      <Siren className="icon-size-lg shrink-0 animate-pulse" />
       <span className="font-semibold">{item.title}</span>
       <span className="opacity-90">{item.detail}</span>
       <span className="font-medium tabular-nums">{left > 0 ? fill(labels.takeWithin, { time: mmss }) : labels.overdue}</span>

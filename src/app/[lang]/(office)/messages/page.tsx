@@ -18,7 +18,7 @@ export default async function MessagesPage() {
         <div className="grid flex-1 place-items-center p-6 text-center">
           <div className="flex flex-col items-center gap-3 text-sm text-tertiary">
             <span className="grid size-12 place-items-center rounded-full bg-neutral-subtle">
-              <MessagesSquare className="size-5" />
+              <MessagesSquare className="icon-size-lg" />
             </span>
             <p className="max-w-56">{t.messages.pickHint}</p>
           </div>

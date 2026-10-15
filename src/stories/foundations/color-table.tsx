@@ -28,7 +28,7 @@ function Swatch({ group, token, mode }: { group: Sample; token: SemanticToken; m
         </span>
       ) : group === "icon" ? (
         <span className="grid size-9 shrink-0 place-items-center" style={{ color }}>
-          <Truck className="size-5" />
+          <Truck className="icon-size-lg" />
         </span>
       ) : group === "border" ? (
         <span className="size-9 shrink-0 rounded-md" style={{ boxShadow: `inset 0 0 0 2px ${color}` }} />

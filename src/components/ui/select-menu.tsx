@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 // The shared look for every toolbar control: white, a thin gray border, 32px.
 export const control =
-  "h-7 rounded-lg border border-default bg-surface text-xs transition-[color,background-color,border-color,box-shadow] outline-none hover:border-strong focus-visible:border-focus focus-visible:ring-3 focus-visible:ring-focus/40 disabled:pointer-events-none disabled:opacity-50 dark:bg-transparent";
+ "h-7 rounded-lg border border-default bg-surface text-xs transition-[color,background-color,border-color,box-shadow] outline-none hover:border-strong focus-visible:border-focus focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50 dark:bg-transparent";
 
 // The same select sized to sit with a form's 36px inputs.
 export const fieldSelect = "h-9 w-full justify-between text-sm";
@@ -60,7 +60,7 @@ export function SelectMenu({
           <span className={cn("text-tertiary", active && "text-brand/80")}>{label}:</span>
         )}
         <span className="truncate">{current}</span>
-        <ChevronDown className="size-3 shrink-0 icon-tertiary transition-transform group-data-popup-open:rotate-180" />
+        <ChevronDown className="icon-size-xs shrink-0 icon-tertiary transition-transform group-data-popup-open:rotate-180" />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-auto min-w-(--anchor-width) rounded-xl p-1.5 shadow-lg">
         <DropdownMenuRadioGroup value={value} onValueChange={(v) => onChange(String(v))}>

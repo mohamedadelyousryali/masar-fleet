@@ -13,7 +13,7 @@ export default async function ForgotPin() {
     <main className="flex flex-1 flex-col gap-6 p-5">
       <div className="flex items-center gap-2 pt-4 text-lg font-semibold">
         <span className="grid size-9 place-items-center rounded-xl bg-brand-solid text-on-brand">
-          <Truck className="size-5" />
+          <Truck className="icon-size-lg" />
         </span>
         {t.appName}
       </div>
@@ -36,7 +36,7 @@ export default async function ForgotPin() {
         }}
       />
       <Link prefetch={false} href={`/${lang}/driver/login`} className="flex items-center gap-2 self-start text-brand hover:underline">
-        <ArrowLeft className="size-4 rtl:rotate-180" />
+        <ArrowLeft className="icon-size-md rtl:rotate-180" />
         {t.backToSignIn}
       </Link>
     </main>

@@ -1,0 +1,16 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Tier 1 · Primitives · border-width (Figma group `border-width/*`)
+   The only line widths the system uses: borders, dividers, rings and
+   outlines. In px, so a hairline stays a hairline at any font size.
+   Tailwind reads them: border-2 → var(--border-width-2). It still accepts
+   any number (border-5, ring-7), so `npm run check:scales` keeps classes
+   on this list. semantic/dimension.css aliases them for the focus ring.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@theme static {
+  --border-width-0: 0px; /* no border */
+  --border-width-1: 1px; /* every default border and divider (border) */
+  --border-width-2: 2px; /* selected tab underline, strong outline, focus ring */
+  --border-width-3: 3px; /* invalid input ring */
+  --border-width-4: 4px; /* colored edge stripe on alerts and cards */
+}

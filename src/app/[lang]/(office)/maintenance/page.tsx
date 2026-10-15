@@ -70,7 +70,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
       <PageHeader title={tm.title}>
         {gate.canAct && (
           <Link prefetch={false} href={`/${locale}/maintenance/new`} className={buttonVariants({ size: "sm" })} data-testid="new-wo">
-            <Plus className="size-4" />
+            <Plus className="icon-size-md" />
             {mt.newWorkOrder}
           </Link>
         )}
@@ -213,7 +213,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
           <Column title={mt.reports.title} count={reports.length} accent="bg-warning-solid" testid="col-reports" locale={locale}>
             {reports.length === 0 ? (
               <p className="flex items-center gap-2 p-2 text-xs text-tertiary">
-                <CheckCircle2 className="size-4 icon-success" />
+                <CheckCircle2 className="icon-size-md icon-success" />
                 {mb.reportsEmpty}
               </p>
             ) : (
@@ -234,7 +234,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                   <p className="mt-1 line-clamp-2 font-medium">{shortTitle(reportTitle(i, t, locale))}</p>
                   {i.source !== "inspection" && !i.canContinue && <p className="text-xs text-danger">{tm.cannotContinue}</p>}
                   <p className="mt-2 flex items-center gap-1.5 text-xs text-tertiary">
-                    {i.source === "inspection" ? <CalendarClock className="size-3.5" /> : i.source === "alert" ? <Bell className="size-3.5" /> : i.source === "fuel" ? <Fuel className="size-3.5" /> : <User className="size-3.5" />}
+                    {i.source === "inspection" ? <CalendarClock className="icon-size-sm" /> : i.source === "alert" ? <Bell className="icon-size-sm" /> : i.source === "fuel" ? <Fuel className="icon-size-sm" /> : <User className="icon-size-sm" />}
                     <span className="min-w-0 truncate">{source(i)}</span>
                     <span className="ms-auto shrink-0">{formatAgo(i.createdAt, locale, now)}</span>
                   </p>
@@ -357,7 +357,7 @@ function WoCard({
           </span>
         )}
         <span className="ms-auto flex shrink-0 items-center gap-1">
-          <Clock className="size-3" />
+          <Clock className="icon-size-xs" />
           {formatAgo(since(w), locale, now)}
         </span>
       </p>

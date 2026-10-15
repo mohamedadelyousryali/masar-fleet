@@ -186,6 +186,76 @@ md += rules([
 ]);
 writeFileSync(out + "02-semantic/responsive.md", md);
 
+// Primitives · border-width (aliased by semantic/dimension.css as focus/*)
+{
+  const css = readFileSync(dir + "primitives/border-width.css", "utf8");
+  const rows = [...css.matchAll(/(--border-width-\d+):\s*([^;]+);\s*\/\*\s*(.*?)\s*\*\//g)].map((m) => ({ css: m[1], value: "`" + m[2].trim() + "`", usedFor: [cap(m[3])] }));
+  let doc = header({
+    title: "border-width",
+    tier: "Primitives · Figma: Primitives › `border-width/*` · Modes: Value",
+    what: "Line widths: borders, dividers, rings and outlines. In px, so a hairline stays a hairline at any font size.",
+    code: "src/styles/tokens/primitives/border-width.css",
+    story: "Foundations › Primitives › border-width",
+  });
+  doc += primTable(rows);
+  doc += rules([
+    "Only these 5 widths. `border` is 1, `border-2` is 2 and so on; the same numbers work for `ring-*`, `outline-*` and `divide-*`.",
+    "Tailwind reads these tokens (`border-2` → `var(--border-width-2)`) but still accepts any number, so `npm run check:scales` enforces the list.",
+    "The focus ring aliases `border-width/2` through [dimension](../02-semantic/dimension.md) `focus/*`.",
+  ]);
+  writeFileSync(out + "01-primitives/border-width.md", doc);
+}
+
+// Semantic · Dimension: one table per group, Token | Value | Used for.
+// "Used for" is the comment after each token; spacing steps use their section's comment.
+{
+  const css = readFileSync(dir + "semantic/dimension.css", "utf8");
+  const body = css.slice(css.indexOf("@theme static {"), css.indexOf("\n}", css.indexOf("@theme static {")));
+  const groups = { spacing: [], radius: [], "icon-size": [], focus: [] };
+  let section = "";
+  for (const line of body.split("\n")) {
+    const c = line.match(/^\s*\/\*\s*([A-Za-z][\w -]*)/);
+    if (c && !line.includes("--")) section = c[1];
+    const d = line.match(/^\s*(--[\w-]+):\s*([^;]+);\s*(?:\/\*\s*(.*?)\s*\*\/)?/);
+    if (!d || d[1].endsWith("*") || d[1] === "--spacing") continue;
+    const g = Object.keys(groups).find((k) => d[1].startsWith(`--${k}-`));
+    if (!g) continue;
+    const use = d[3] ?? (g === "spacing" ? (section.startsWith("Layout") ? "sizes only: sidebar, panels, empty states" : "padding, margin, gap and sizes") : null);
+    const px = d[2].match(/var\(--number-(\d+)\)/)?.[1] ?? null;
+    const alias = d[2].replace(/var\(--([\w-]+)\)/, "$1");
+    groups[g].push({ css: d[1], value: "`" + alias + "`" + (px != null && px !== "9999" ? ` · ${px}px` : ""), use });
+  }
+  // icon-size and focus alias other dimension tokens: show their px too.
+  const PX = { "spacing-3": 12, "spacing-3_5": 14, "spacing-4": 16, "spacing-5": 20, "spacing-6": 24, "border-width-2": 2 };
+  for (const g of ["icon-size", "focus"]) for (const r of groups[g]) r.value = r.value.replace(/`([\w-]+)`$/, (m, a) => (PX[a] != null ? `${m} · ${PX[a]}px` : m));
+  const WHAT = {
+    spacing: "Padding, margin, gap and sizes. The class is the step: `--spacing-4` = `p-4`, `gap-4`, `w-4`. Step × 4 = px.",
+    radius: "Corners. The class is the step: `--radius-lg` = `rounded-lg`.",
+    "icon-size": "Width and height of an icon: `icon-size-md`. Controls use `--control-icon-size` from [responsive](responsive.md) instead.",
+    focus: "The keyboard focus ring. One utility draws it: `focus-visible:focus-ring` (or `focus-ring-inset` for rows). Its color is `--color-border-focus`.",
+  };
+  let doc = header({
+    title: "Dimension",
+    tier: "Semantic · Figma: Dimension · Modes: Value",
+    what: "Sizes that don't change with the screen. Every step aliases a [number](../01-primitives/number.md), a [border width](../01-primitives/border-width.md) or a spacing step. Sizes that do change are in [responsive](responsive.md).",
+    code: "src/styles/tokens/semantic/dimension.css",
+    story: "Foundations › Semantic › Dimension",
+  });
+  for (const [g, rows] of Object.entries(groups)) {
+    doc += `### ${g} · ${rows.length}\n\n${WHAT[g]}\n\n| Token | Value | Used for |\n|---|---|---|\n`;
+    for (const r of rows) doc += `| \`${r.css}\` | ${r.value} | ${cap(r.use)} |\n`;
+    doc += "\n";
+  }
+  doc += rules([
+    "The scales are closed: `p-13` or `rounded-3xl` produce nothing.",
+    "A half step is `_` in CSS, `-` in Figma and `.` in the class: `--spacing-1_5` = `spacing/1-5` = `p-1.5`.",
+    "Every icon uses `icon-size-*`. Large illustration icons (28px and up, in the driver app's result screens) are sized with spacing instead.",
+    "Every focusable element uses `focus-visible:focus-ring`. Don't draw focus with `ring-*`.",
+    "Control height, padding and corners change with the screen width. See [responsive](responsive.md).",
+  ]);
+  writeFileSync(out + "02-semantic/dimension.md", doc);
+}
+
 // Components: one doc per file in components/, Token | Light | Dark | Used for.
 const COMPONENTS = {
   "map-marker": {

@@ -82,7 +82,7 @@ export function MaintenanceTask({
   return (
     <section className="rounded-2xl border-2 border-brand bg-brand-subtle p-4">
       <p className="flex items-center gap-1.5 text-xs font-semibold text-brand uppercase">
-        <Wrench className="size-4" />
+        <Wrench className="icon-size-md" />
         {labels.title}
       </p>
       <p className="mt-1 text-xl font-semibold">{task.kind === "dropoff" ? labels.dropoff : labels.pickup}</p>
@@ -93,7 +93,7 @@ export function MaintenanceTask({
       {w ? (
         <>
           <p className="mt-2 flex items-center gap-1.5 font-medium">
-            <MapPin className="size-4 shrink-0" />
+            <MapPin className="icon-size-md shrink-0" />
             {workshopName}
           </p>
           {w.address && <p className="mt-1 text-sm text-tertiary">{w.address}</p>}
@@ -103,7 +103,7 @@ export function MaintenanceTask({
       )}
       {day && (
         <p className="mt-1 flex items-center gap-1.5 text-tertiary">
-          <CalendarDays className="size-4 shrink-0" />
+          <CalendarDays className="icon-size-md shrink-0" />
           {day}
         </p>
       )}
@@ -112,7 +112,7 @@ export function MaintenanceTask({
         <div className="mt-3 grid grid-cols-2 gap-2">
           {w?.phone && (
             <a href={`tel:${w.phone}`} className="flex h-11 items-center justify-center gap-2 rounded-xl border bg-surface text-base font-medium">
-              <Phone className="size-5" />
+              <Phone className="icon-size-lg" />
               {labels.call}
             </a>
           )}
@@ -123,7 +123,7 @@ export function MaintenanceTask({
               rel="noopener noreferrer"
               className="flex h-11 items-center justify-center gap-2 rounded-xl border bg-surface text-base font-medium"
             >
-              <MapPinned className="size-5" />
+              <MapPinned className="icon-size-lg" />
               {labels.map}
             </a>
           )}
@@ -138,7 +138,7 @@ export function MaintenanceTask({
               onClick={() => act(() => driverArrivedAction(task.woId))}
               className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-solid text-lg font-semibold text-on-brand disabled:opacity-60"
             >
-              <CircleCheck className="size-5" />
+              <CircleCheck className="icon-size-lg" />
               {labels.arrived}
             </button>
             {declining ? (
@@ -167,7 +167,7 @@ export function MaintenanceTask({
                     }}
                     className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-neutral-subtle px-2 font-medium"
                   >
-                    <X className="size-4" />
+                    <X className="icon-size-md" />
                     {labels.cancel}
                   </button>
                 </div>
@@ -242,7 +242,7 @@ export function MaintenanceTask({
               disabled={pending || ok === null}
               className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-success-solid text-lg font-semibold text-on-success disabled:opacity-60"
             >
-              <CircleCheck className="size-5" />
+              <CircleCheck className="icon-size-lg" />
               {labels.collected}
             </button>
           </form>

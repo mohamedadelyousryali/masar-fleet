@@ -24,7 +24,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/[lang]/lo
       <p className="mt-1 mb-6 text-sm text-tertiary">{ta.subtitle}</p>
       {sp.reset === "1" && (
         <p role="status" className="mb-4 flex items-center gap-2 rounded-lg bg-success-solid/10 px-3 py-2 text-sm text-success">
-          <CircleCheck className="size-4 shrink-0" />
+          <CircleCheck className="icon-size-md shrink-0" />
           {ta.resetDone}
         </p>
       )}
@@ -57,7 +57,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/[lang]/lo
             href={`/${locale}/demo${keepNext}`}
             className="mt-6 flex items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm font-medium hover:bg-neutral-subtle"
           >
-            <FlaskConical className="size-4" />
+            <FlaskConical className="icon-size-md" />
             {ta.orDemo}
           </Link>
           {/* Portfolio demo: the test accounts are listed so a reviewer can try the real sign-in. */}

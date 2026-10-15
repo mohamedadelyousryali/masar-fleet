@@ -30,7 +30,7 @@ export function PageHeader({
         {parent ? (
           <nav aria-label="breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
             <ParentLink href={parent.href} label={parent.label} />
-            <ChevronRight className="size-3.5 shrink-0 icon-tertiary rtl:rotate-180" aria-hidden />
+            <ChevronRight className="icon-size-sm shrink-0 icon-tertiary rtl:rotate-180" aria-hidden />
             {h1}
           </nav>
         ) : (

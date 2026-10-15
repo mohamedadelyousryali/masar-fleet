@@ -18,7 +18,7 @@ const check = process.argv.includes("--check");
 const raw = (f) => readFileSync(join(ROOT, f), "utf8");
 // Same tree as docs/design-system: one folder per tier, one file per group.
 const FILES = {
-  primitives: ["colors", "number", "opacity", "typography"].map((f) => `${TOKENS}primitives/${f}.css`),
+  primitives: ["border-width", "colors", "number", "opacity", "typography"].map((f) => `${TOKENS}primitives/${f}.css`),
   semantic: ["color", "dimension", "responsive", "typography"].map((f) => `${TOKENS}semantic/${f}.css`),
   components: ["map-marker", "plate"].map((f) => `${TOKENS}components/${f}.css`),
 };
@@ -277,7 +277,8 @@ for (const s of ["ok", "warn", "neutral", "danger", "brand"]) addPair("--map-mar
 // Responsive values alias these, so they're parsed first to resolve px.
 const numberDecls = Object.fromEntries([...strip(primCss).matchAll(/(--number-\d+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 const dimDecls = Object.fromEntries(decls(block(strip(raw(TOKENS + "semantic/dimension.css")), "@theme static")).map(([k, v]) => [k, v]));
-const dimScope = { ...numberDecls, ...dimDecls };
+const bwDecls = Object.fromEntries(decls(block(strip(raw(TOKENS + "primitives/border-width.css")), "@theme static")).map(([k, v]) => [k, v]));
+const dimScope = { ...numberDecls, ...bwDecls, ...dimDecls };
 // Tier 1 · opacity: the closed list (Figma `opacity/*`).
 const opacity = [...strip(primCss).matchAll(/(--opacity-(\d+))\s*:\s*([^;]+);/g)].map((m) => ({ token: m[1], figma: "opacity/" + m[2], value: m[3].trim(), percent: +m[2] }));
 
@@ -380,8 +381,26 @@ const typography = {
   weights: weightNames.map((w) => ({ name: w, token: `--font-weight-${w}`, utility: `font-${w}`, value: Number(typeDecls[`--font-weight-${w}`]) })),
 };
 
-// ── Dimension (spacing, radius, elevation) ───────────────────────────────
-const aliasOf = (v) => v.match(/^var\((--number-\d+)\)$/)?.[1] ?? null;
+// ── Dimension (spacing, radius, icon-size, focus) + border-width ──────────
+const aliasOf = (v) => v.match(/^var\((--[\w-]+)\)$/)?.[1] ?? null;
+// Figma name of a token: --spacing-1_5 → spacing/1-5, --icon-size-md → icon-size/md.
+const FIGMA_GROUPS = ["border-width", "icon-size", "spacing", "radius", "focus", "number"];
+const figmaOf = (name) => {
+  const g = FIGMA_GROUPS.find((x) => name.startsWith(`--${x}-`));
+  return g ? `${g}/${name.slice(g.length + 3).replace("_", "-")}` : name.slice(2);
+};
+// "Used for" is the comment after each token; spacing steps without one use their section.
+const dimGroups = grouped(block(raw(TOKENS + "semantic/dimension.css"), "@theme static"));
+const usedFor = (name) => {
+  const g = dimGroups.find((x) => x.tokens.some((t) => t.name === name));
+  const t = g?.tokens.find((x) => x.name === name);
+  if (t?.comment) return t.comment;
+  if (name.startsWith("--spacing-")) return g?.title.startsWith("Layout") ? "sizes only: sidebar, panels, empty states" : "padding, margin, gap and sizes";
+  return null;
+};
+const step = (k, v, utility) => ({ token: k, figma: figmaOf(k), utility, alias: aliasOf(v), value: v, px: toPx(v, dimScope), usedFor: usedFor(k) });
+const bwCss = raw(TOKENS + "primitives/border-width.css");
+const borderWidth = decls(block(bwCss, "@theme static")).map(([k, v, c]) => ({ token: k, figma: figmaOf(k), value: v, px: toPx(v, {}), usedFor: c ?? null }));
 const dimension = {
   // Tier 1: the closed number scale every spacing and radius step aliases.
   number: Object.entries(numberDecls).map(([k, v]) => ({ token: k, figma: "number/" + k.slice("--number-".length), value: v, px: toPx(v, {}) })),
@@ -390,15 +409,26 @@ const dimension = {
     steps: Object.entries(dimDecls)
       .filter(([k]) => /^--spacing-\d/.test(k))
       .map(([k, v]) => {
-        const step = k.slice("--spacing-".length).replace("_", ".");
-        return { step, token: k, utility: `p-${step}`, alias: aliasOf(v), px: toPx(v, dimScope) };
+        const s = k.slice("--spacing-".length).replace("_", ".");
+        return { ...step(k, v, `p-${s}`), step: s };
       }),
   },
   radius: {
     steps: Object.entries(dimDecls)
       .filter(([k]) => k.startsWith("--radius-"))
-      .map(([k, v]) => ({ token: k, utility: "rounded-" + k.slice("--radius-".length), alias: aliasOf(v), value: v, px: toPx(v, dimScope) })),
+      .map(([k, v]) => step(k, v, "rounded-" + k.slice("--radius-".length))),
   },
+  iconSize: {
+    steps: Object.entries(dimDecls)
+      .filter(([k]) => k.startsWith("--icon-size-"))
+      .map(([k, v]) => step(k, v, k.slice(2))),
+  },
+  focus: {
+    steps: Object.entries(dimDecls)
+      .filter(([k]) => k.startsWith("--focus-"))
+      .map(([k, v]) => step(k, v, "focus-ring")),
+  },
+  borderWidth,
   // No Masar elevation tokens yet (planned: tokens/elevation.css). These
   // are the Tailwind defaults the app's shadow-* utilities resolve to today.
   shadow: {
@@ -420,9 +450,6 @@ if (unresolved.length) drift.push({ level: "error", where: "semantic/color.css",
 const failing = (adv) => pairs.filter((p) => p.advisory === adv).flatMap((p) => ["light", "dark"].filter((m) => p[m] && !p[m].pass).map((m) => `${p.fg} on ${p.bg} (${m} ${p[m].ratio}:1 < ${p.min})`));
 if (failing(false).length) drift.push({ level: "warn", where: "semantic/color.css", message: `Contrast below AA: ${failing(false).join("; ")}` });
 if (failing(true).length) drift.push({ level: "info", where: "semantic/color.css", message: `Advisory (edges): ${failing(true).join("; ")}` });
-const dimDoc = existsSync(join(ROOT, "docs/design-system/02-semantic/dimension.md")) ? raw("docs/design-system/02-semantic/dimension.md") : "";
-const undocRadius = dimension.radius.steps.filter((r) => !dimDoc.includes("radius/" + r.utility.slice("rounded-".length) + "`")).map((r) => r.token);
-if (undocRadius.length) drift.push({ level: "info", where: "docs/design-system/02-semantic/dimension.md", message: `Radius steps in globals.css missing from the doc: ${undocRadius.join(", ")}` });
 // Each `--*` token in tokens/*.css must appear on a page: list any the JSON above didn't pick up.
 const covered = new Set([...Object.keys(primitive), ...Object.keys(tokenByName), ...exposed, ...responsive.map((d) => d.name), ...Object.keys(dimScope), ...opacity.map((o) => o.token), ...Object.keys(typeDecls), "--color-*", "--spacing", "--radius-*", "--text-*", "--font-weight-*", "--leading-*", "--tracking-*"]);
 for (const s of Object.values(langBlocks)) for (const k of Object.keys(s)) covered.add(k);

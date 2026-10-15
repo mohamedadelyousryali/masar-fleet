@@ -36,14 +36,14 @@ export function FormStatus({ ok, error }: { ok?: string | null; error?: string |
   if (error)
     return (
       <p role="alert" className="flex items-center gap-1.5 text-sm text-danger">
-        <AlertTriangle className="size-4 shrink-0" />
+        <AlertTriangle className="icon-size-md shrink-0" />
         {error}
       </p>
     );
   if (ok)
     return (
       <p role="status" className="flex items-center gap-1.5 text-sm text-success">
-        <CheckCircle2 className="size-4 shrink-0" />
+        <CheckCircle2 className="icon-size-md shrink-0" />
         {ok}
       </p>
     );

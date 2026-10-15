@@ -58,13 +58,13 @@ export function WoFiles({
             const Icon = f.type.startsWith("audio/") ? FileAudio : FileText;
             return (
               <li key={f.id} className="group relative" title={f.name} data-testid="wo-file">
-                <a href={href} target="_blank" rel="noreferrer" className="block rounded-md outline-none focus-visible:ring-3 focus-visible:ring-focus/40">
+ <a href={href} target="_blank" rel="noreferrer" className="block rounded-md outline-none focus-visible:focus-ring">
                   {f.type.startsWith("image/") ? (
                     // eslint-disable-next-line @next/next/no-img-element -- served from our own route, sized by CSS
                     <img src={href} alt={f.name} loading="lazy" className="size-16 rounded-md border object-cover" />
                   ) : (
                     <span className="flex h-16 w-40 items-center gap-2 rounded-md border bg-neutral-subtle/50 px-2">
-                      <Icon className="size-5 shrink-0 icon-tertiary" />
+                      <Icon className="icon-size-lg shrink-0 icon-tertiary" />
                       <span className="min-w-0 text-xs leading-tight">
                         <span className="block truncate font-medium" dir="auto">{f.name}</span>
                         <span className="block text-tertiary" dir="ltr">{fileSize(f.size)}</span>
@@ -80,7 +80,7 @@ export function WoFiles({
                     onClick={() => remove(f.id)}
                     className="absolute -end-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full border bg-surface text-tertiary opacity-0 shadow-sm transition-opacity group-hover:opacity-100 hover:text-default focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
                   >
-                    <X className="size-3" />
+                    <X className="icon-size-xs" />
                   </button>
                 )}
               </li>
@@ -106,7 +106,7 @@ export function WoFiles({
             data-testid="wo-file-input"
           />
           <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => input.current?.click()} data-testid="wo-file-add">
-            {busy ? <Loader2 className="size-4 animate-spin" /> : <Paperclip className="size-4" />}
+            {busy ? <Loader2 className="icon-size-md animate-spin" /> : <Paperclip className="icon-size-md" />}
             {busy ? tw.uploading : tw.addFile}
           </Button>
           <span className="text-xs text-tertiary">{tw.filesLimit}</span>

@@ -1,65 +1,109 @@
+import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Mono, Page, Panel, Section } from "@/stories/kit/docs";
+import { Truck } from "lucide-react";
+import { Mono, Page, Section } from "@/stories/kit/docs";
+import { useT } from "@/stories/kit/env";
 import { tokens } from "../tokens";
 
-const { spacing, radius } = tokens.dimension;
-const figma = (alias: string | null) => (alias ? alias.replace("--number-", "number/") : "—");
-const maxSpace = Math.max(...spacing.steps.map((s) => s.px));
+const { spacing, radius, iconSize, focus } = tokens.dimension;
+const maxSpace = Math.max(...spacing.steps.map((s) => s.px ?? 0));
 
-type Group = "spacing" | "radius";
+type Group = "spacing" | "radius" | "icon-size" | "focus";
+type Row = { token: string; alias: string | null; px: number | null; usedFor: string | null };
 
 const ABOUT: Record<Group, { ar: string; en: string }> = {
   spacing: {
-    ar: "المسافات والأحجام (p وgap وw وh). كل خطوة alias لرقم: spacing/4 ← number/16. الخطوة × 4 = px.",
-    en: "Padding, gap and sizes (p, gap, w, h). Each step aliases a number: spacing/4 → number/16. Step × 4 = px.",
+    ar: "المسافات والأحجام. الـ class هو رقم الخطوة: ‎--spacing-4‎ = ‎p-4‎ و‎gap-4‎ و‎w-4‎. الخطوة × 4 = px.",
+    en: "Padding, gap and sizes. The class is the step: --spacing-4 = p-4, gap-4, w-4. Step × 4 = px.",
   },
   radius: {
-    ar: "الزوايا. كل خطوة alias لرقم من السلّم، من غير ضرب.",
-    en: "Corners. Each step aliases a number from the scale. No multiplication.",
+    ar: "الزوايا. الـ class هو رقم الخطوة: ‎--radius-lg‎ = ‎rounded-lg‎.",
+    en: "Corners. The class is the step: --radius-lg = rounded-lg.",
+  },
+  "icon-size": {
+    ar: "عرض وارتفاع الأيقونة: ‎icon-size-md‎. الـ controls بتستخدم ‎--control-icon-size‎ من Responsive بدلها.",
+    en: "Width and height of an icon: icon-size-md. Controls use --control-icon-size from Responsive instead.",
+  },
+  focus: {
+    ar: "حلقة الـ focus بالكيبورد. utility واحدة بترسمها: ‎focus-visible:focus-ring‎، ولونها ‎--color-border-focus‎.",
+    en: "The keyboard focus ring. One utility draws it: focus-visible:focus-ring, in --color-border-focus.",
   },
 };
 
+const cap = (s: string | null) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : null);
+
+/** Token | Preview | Value | Used for — the same columns as the doc. */
+function TokenTable({ rows, preview }: { rows: Row[]; preview: (r: Row) => ReactNode }) {
+  const t = useT();
+  return (
+    <div className="overflow-x-auto rounded-xl border">
+      <table className="w-full min-w-[40rem] text-start text-xs">
+        <thead className="bg-neutral-subtle text-tertiary">
+          <tr>
+            {["Token", t({ ar: "معاينة", en: "Preview" }), "Value", t({ ar: "بيُستخدم في", en: "Used for" })].map((c) => (
+              <th key={c} className="px-3 py-2 text-start font-medium">
+                {c}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.token} className="border-t">
+              <td className="w-px px-3 py-2.5 whitespace-nowrap">
+                <Mono className="font-medium">{r.token}</Mono>
+              </td>
+              <td className="px-3 py-2.5">{preview(r)}</td>
+              <td className="w-px px-3 py-2.5 whitespace-nowrap">
+                <Mono className="text-tertiary">
+                  {r.alias?.slice(2) ?? "—"}
+                  {r.px != null && r.px < 9999 ? ` · ${r.px}px` : ""}
+                </Mono>
+              </td>
+              <td className="px-3 py-2.5 text-tertiary">{cap(r.usedFor) ?? t({ ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function DimensionPage({ group }: { group: Group }) {
+  const list = { spacing: spacing.steps, radius: radius.steps, "icon-size": iconSize.steps, focus: focus.steps }[group] as Row[];
   return (
     <Page
       kicker={{ ar: "الأسس · المستوى ٢ · Dimension", en: "Foundations · Tier 2 · Dimension" }}
       title={{ ar: group, en: group }}
       description={ABOUT[group]}
       collection={{ name: "Dimension", modes: ["Value"] }}
-      sources={["src/styles/tokens/primitives/number.css", "src/styles/tokens/semantic/dimension.css"]}
+      sources={["src/styles/tokens/semantic/dimension.css", "docs/design-system/02-semantic/dimension.md"]}
     >
-      {group === "spacing" && (
-        <Section n="01" title={{ ar: `${spacing.steps.length} tokens`, en: `${spacing.steps.length} tokens` }}>
-          <Panel className="p-4">
-            <ul className="space-y-1.5">
-              {spacing.steps.map((s) => (
-                <li key={s.step} className="grid grid-cols-[4rem_6rem_3.5rem_1fr] items-center gap-3 text-xs">
-                  <Mono className="font-medium">{s.utility}</Mono>
-                  <Mono className="text-tertiary">→ {figma(s.alias)}</Mono>
-                  <Mono className="text-tertiary">{s.px}px</Mono>
-                  <span className="h-3 rounded-sm bg-brand-subtle ring-1 ring-brand/40 ring-inset" style={{ width: `${(s.px / maxSpace) * 100}%` }} />
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        </Section>
-      )}
-
-      {group === "radius" && (
-        <Section n="01" title={{ ar: `${radius.steps.length} tokens`, en: `${radius.steps.length} tokens` }}>
-          <div className="grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-9">
-            {radius.steps.map((r) => (
-              <div key={r.token} className="text-center">
-                <div className="mx-auto size-20 border-2 border-brand bg-brand-subtle" style={{ borderRadius: `var(${r.token})` }} />
-                <Mono className="mt-2 block text-xs font-medium">{r.utility}</Mono>
-                <Mono className="block text-2xs text-tertiary">
-                  {r.px === 9999 ? "full" : `${r.px}px`} · {figma(r.alias)}
-                </Mono>
-              </div>
-            ))}
-          </div>
-        </Section>
-      )}
+      <Section n="01" title={{ ar: `${list.length} tokens`, en: `${list.length} tokens` }}>
+        {group === "spacing" && (
+          <TokenTable rows={list} preview={(r) => <span className="block h-3 rounded-sm bg-brand-subtle ring-1 ring-brand/40 ring-inset" style={{ width: `${((r.px ?? 0) / maxSpace) * 100}%`, minWidth: r.px ? 2 : 0 }} />} />
+        )}
+        {group === "radius" && <TokenTable rows={list} preview={(r) => <span className="block size-10 border-2 border-brand bg-brand-subtle" style={{ borderRadius: `var(${r.token})` }} />} />}
+        {group === "icon-size" && (
+          <TokenTable
+            rows={list}
+            preview={(r) => (
+              <span className="inline-flex items-center gap-2">
+                <Truck style={{ width: `var(${r.token})`, height: `var(${r.token})` }} className="icon-default" />
+                <Mono className="text-tertiary">{r.token.slice(2)}</Mono>
+              </span>
+            )}
+          />
+        )}
+        {group === "focus" && (
+          <>
+            <TokenTable rows={list} preview={() => <span className="inline-flex h-8 items-center rounded-lg border border-default bg-surface px-3 text-sm focus-ring">Button</span>} />
+            <p className="mt-3 text-xs text-tertiary">
+              <Mono>focus-visible:focus-ring</Mono> · <Mono>focus-visible:focus-ring-inset</Mono>
+            </p>
+          </>
+        )}
+      </Section>
     </Page>
   );
 }
@@ -73,3 +117,5 @@ export default meta;
 // Story names = the Figma groups = the ### sections in 02-semantic/dimension.md.
 export const Spacing: StoryObj = { name: "spacing", render: () => <DimensionPage group="spacing" /> };
 export const Radius: StoryObj = { name: "radius", render: () => <DimensionPage group="radius" /> };
+export const IconSize: StoryObj = { name: "icon-size", render: () => <DimensionPage group="icon-size" /> };
+export const Focus: StoryObj = { name: "focus", render: () => <DimensionPage group="focus" /> };

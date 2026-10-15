@@ -63,7 +63,7 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
             aria-label={show ? labels.hidePassword : labels.showPassword}
             className="absolute inset-y-0 end-0 grid w-11 place-items-center text-tertiary hover:text-default"
           >
-            {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            {show ? <EyeOff className="icon-size-md" /> : <Eye className="icon-size-md" />}
           </button>
         </span>
       </label>
@@ -73,7 +73,7 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
         </p>
       )}
       <Button type="submit" size="lg" className="h-11" disabled={pending}>
-        {pending && <Loader2 className="size-4 animate-spin" />}
+        {pending && <Loader2 className="icon-size-md animate-spin" />}
         {labels.submit}
       </Button>
     </form>

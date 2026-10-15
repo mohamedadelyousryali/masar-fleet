@@ -51,7 +51,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
           href={`/${locale}/messages/${driver.id}`}
           className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium hover:bg-neutral-subtle"
         >
-          <MessageSquare className="size-4" />
+          <MessageSquare className="icon-size-md" />
           {ts.message}
         </Link>
       </PageHeader>
@@ -117,7 +117,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
             <CardContent className="p-0">
               {incidents.length === 0 ? (
                 <p className="flex items-center gap-2 px-4 pb-4 text-sm text-tertiary">
-                  <CheckCircle2 className="size-4 icon-success" />
+                  <CheckCircle2 className="icon-size-md icon-success" />
                   {ts.noIncidents}
                 </p>
               ) : (
@@ -147,7 +147,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
             <CardContent className="p-0">
               {evidence.lateTrips.length === 0 ? (
                 <p className="flex items-center gap-2 px-4 pb-4 text-sm text-tertiary">
-                  <CheckCircle2 className="size-4 icon-success" />
+                  <CheckCircle2 className="icon-size-md icon-success" />
                   {ts.noLate}
                 </p>
               ) : (

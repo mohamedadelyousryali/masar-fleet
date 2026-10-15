@@ -57,7 +57,7 @@ export function FillRow({
         if (e.key === "Enter") open();
       }}
       className={cn(
-        "cursor-pointer outline-none hover:bg-neutral-subtle/50 focus-visible:bg-neutral-subtle/50 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset",
+ "cursor-pointer outline-none hover:bg-neutral-subtle/50 focus-visible:bg-neutral-subtle/50 focus-visible:focus-ring-inset",
         className,
         active && "bg-neutral-subtle hover:bg-neutral-subtle",
       )}
@@ -89,7 +89,7 @@ export function ExportButton({
         )
       }
     >
-      <Download className="size-4" />
+      <Download className="icon-size-md" />
       {label}
     </Button>
   );
@@ -144,12 +144,12 @@ export function FillActions({
             scroll={false}
             className={buttonVariants({ size: "sm" })}
           >
-            <MessageCircle className="size-4" />
+            <MessageCircle className="icon-size-md" />
             {labels.contact}
           </Link>
         ) : (
           <Button size="sm" disabled>
-            <MessageCircle className="size-4" />
+            <MessageCircle className="icon-size-md" />
             {labels.contact}
           </Button>
         )}
@@ -159,7 +159,7 @@ export function FillActions({
           disabled={!canClose}
           onClick={() => toggle("workOrder")}
         >
-          <Wrench className="size-4" />
+          <Wrench className="icon-size-md" />
           {labels.workOrder}
         </Button>
         <Button
@@ -168,7 +168,7 @@ export function FillActions({
           disabled={!canClose}
           onClick={() => toggle("notProblem")}
         >
-          <CircleCheck className="size-4" />
+          <CircleCheck className="icon-size-md" />
           {labels.notProblem}
         </Button>
         <Button
@@ -176,7 +176,7 @@ export function FillActions({
           variant={form === "note" ? "secondary" : "outline"}
           onClick={() => toggle("note")}
         >
-          <StickyNote className="size-4" />
+          <StickyNote className="icon-size-md" />
           {labels.note}
         </Button>
       </div>

@@ -30,7 +30,7 @@ export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/d
     <main className="flex flex-1 flex-col gap-6 p-5">
       <div className="flex items-center gap-2 pt-4 text-lg font-semibold">
         <span className="grid size-9 place-items-center rounded-xl bg-brand-solid text-on-brand">
-          <Truck className="size-5" />
+          <Truck className="icon-size-lg" />
         </span>
         {t.appName}
       </div>
@@ -53,7 +53,7 @@ export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/d
       <h1 className="text-2xl font-semibold">{t.signIn}</h1>
       {sp.reset === "1" && (
         <p role="status" className="flex items-center gap-2 rounded-2xl bg-success-solid/10 px-4 py-3 text-success">
-          <CircleCheck className="size-5 shrink-0" />
+          <CircleCheck className="icon-size-lg shrink-0" />
           {t.pinSaved}
         </p>
       )}

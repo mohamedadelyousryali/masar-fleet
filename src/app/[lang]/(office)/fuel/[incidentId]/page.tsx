@@ -78,7 +78,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
           {flags.map((f) => (
             <div key={f.kind}>
               <p className="flex items-center gap-1.5 text-xs font-medium text-warning">
-                <TriangleAlert className="size-3.5" />
+                <TriangleAlert className="icon-size-sm" />
                 {tf.rules[f.kind]}
               </p>
               <p className="text-xl font-semibold tabular-nums">{describeFlag(f, t, locale)}</p>
@@ -102,7 +102,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                 />
               </div>
               <p className={cn("flex items-center gap-2 px-4 py-3 text-sm", gps ? !locationOk && "text-danger" : "text-tertiary")}>
-                <MapPin className="size-4 shrink-0" />
+                <MapPin className="icon-size-md shrink-0" />
                 {!gps
                   ? tf.state.noGpsHint
                   : locationOk
@@ -114,7 +114,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Gauge className="size-4 icon-tertiary" />
+                  <Gauge className="icon-size-md icon-tertiary" />
                   {tc.fill}
                 </CardTitle>
               </CardHeader>
@@ -198,7 +198,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <User className="size-4 icon-tertiary" />
+                <User className="icon-size-md icon-tertiary" />
                 {tc.driver}
               </CardTitle>
             </CardHeader>
@@ -244,7 +244,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Wrench className="size-4 icon-tertiary" />
+                  <Wrench className="icon-size-md icon-tertiary" />
                   {tf.faultCodes}
                 </CardTitle>
               </CardHeader>
@@ -270,7 +270,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <MessageSquare className="size-4 icon-tertiary" />
+                <MessageSquare className="icon-size-md icon-tertiary" />
                 {tc.answer}
               </CardTitle>
             </CardHeader>

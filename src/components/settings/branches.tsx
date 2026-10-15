@@ -40,7 +40,7 @@ export function AddBranchForm({ locale, t }: { locale: Locale; t: T }) {
     return (
       <div className="flex flex-wrap items-center gap-3">
         <Button onClick={() => setOpen(true)}>
-          <Plus className="size-4" />
+          <Plus className="icon-size-md" />
           {tb.add}
         </Button>
         <FormStatus ok={added ? fill(tb.added, { name: added }) : null} />
@@ -126,7 +126,7 @@ export function DeleteBranchButton({ branchId, name, t }: { branchId: string; na
   if (!confirming)
     return (
       <Button size="sm" variant="ghost" onClick={() => setConfirming(true)} aria-label={`${t.branches.delete} ${name}`}>
-        <Trash2 className="size-4" />
+        <Trash2 className="icon-size-md" />
         {t.branches.delete}
       </Button>
     );

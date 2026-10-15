@@ -17,7 +17,7 @@ How see-through something is. 0 = invisible, 100 = solid.
 | `--opacity-10` | `10%` | Light tint behind a badge or icon |
 | `--opacity-20` | `20%` | Stronger status tint, soft borders |
 | `--opacity-30` | `30%` | Colored borders |
-| `--opacity-40` | `40%` | Focus ring |
+| `--opacity-40` | `40%` | Soft colored borders, hover on a neutral surface |
 | `--opacity-50` | `50%` | Disabled controls, overlays |
 | `--opacity-60` | `60%` | Done rows, faded text |
 | `--opacity-80` | `80%` | Secondary text on color |

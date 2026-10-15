@@ -66,7 +66,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
 
       {visible.length === 0 ? (
         <div className="grid place-items-center rounded-xl border border-dashed py-16 text-center">
-          <CheckCircle2 className="size-6 icon-success" />
+          <CheckCircle2 className="icon-size-xl icon-success" />
           <p className="mt-3 text-sm text-tertiary">{ti.empty}</p>
         </div>
       ) : (

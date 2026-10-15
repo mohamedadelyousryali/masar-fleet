@@ -41,7 +41,7 @@ function IconGrid() {
         aside={
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative w-56">
-              <Search className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 icon-tertiary" />
+              <Search className="pointer-events-none absolute start-2.5 top-1/2 icon-size-md -translate-y-1/2 icon-tertiary" />
               <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t({ ar: "ابحث", en: "Search" })} className="ps-8" aria-label={t({ ar: "ابحث عن أيقونة", en: "Search icons" })} />
             </div>
             <div className={segmentedClass} role="group" aria-label={t({ ar: "المقاس", en: "Size" })}>
@@ -79,13 +79,13 @@ function IconGrid() {
                       setCopied(i.name);
                       setTimeout(() => setCopied((c) => (c === i.name ? null : c)), 1200);
                     }}
-                    className="group relative flex h-full w-full flex-col items-center gap-2 rounded-xl border border-default bg-surface px-2 pt-5 pb-3 text-center outline-none hover:border-strong hover:bg-surface-hover focus-visible:ring-3 focus-visible:ring-focus/40"
+ className="group relative flex h-full w-full flex-col items-center gap-2 rounded-xl border border-default bg-surface px-2 pt-5 pb-3 text-center outline-none hover:border-strong hover:bg-surface-hover focus-visible:focus-ring"
                   >
                     {dirl && <span aria-label="directional" className="absolute top-2 start-2 size-1.5 rounded-full bg-brand-solid" />}
                     <span className="flex h-12 items-center justify-center">
                       <Icon style={{ width: size, height: size }} className={cn("icon-default", dirl && dir === "rtl" && "-scale-x-100")} strokeWidth={size <= 14 ? 2.25 : 2} />
                     </span>
-                    <Mono className="w-full truncate text-2xs font-medium">{copied === i.name ? <Check className="mx-auto size-3.5 icon-success" /> : i.name}</Mono>
+                    <Mono className="w-full truncate text-2xs font-medium">{copied === i.name ? <Check className="mx-auto icon-size-sm icon-success" /> : i.name}</Mono>
                     <span className="text-2xs text-tertiary">
                       {t({ ar: `${i.files.length} ملف`, en: `${i.files.length} file${i.files.length === 1 ? "" : "s"}` })}
                     </span>

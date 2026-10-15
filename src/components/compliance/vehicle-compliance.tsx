@@ -36,7 +36,7 @@ export async function VehicleCompliance({ vehicleId, t, locale }: { vehicleId: s
     >
       <Icon
         className={cn(
-          "mt-0.5 size-4 shrink-0",
+          "mt-0.5 icon-size-md shrink-0",
           tone === "danger" ? "icon-danger" : tone === "warn" ? "icon-warning" : "icon-success"
         )}
       />
@@ -65,7 +65,7 @@ export async function VehicleCompliance({ vehicleId, t, locale }: { vehicleId: s
           <p className="font-medium">{tc.categories.vehicle_docs}: {t.vehicles.allValid}</p>
         )}
         <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-tertiary">
-          <RadioTower className="size-3.5" />
+          <RadioTower className="icon-size-sm" />
           {tc.wasl}
           <StatusBadge tone={WASL_TONE[row.wasl.status]}>{tc.waslStatus[row.wasl.status]}</StatusBadge>
           {row.wasl.silentMinutes > 0 && fill(tc.waslSilent, { min: n(row.wasl.silentMinutes) })}

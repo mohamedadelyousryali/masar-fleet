@@ -31,7 +31,7 @@ export function SosButton({ label }: { label: string }) {
       onClick={openSafetyCheck}
       className="flex min-h-12 items-center gap-2 rounded-full bg-danger-solid px-5 text-base font-bold text-on-danger shadow-sm"
     >
-      <Siren className="size-5" />
+      <Siren className="icon-size-lg" />
       {label}
     </button>
   );
@@ -105,7 +105,7 @@ export function SafetyCheck({
     if (!state || !state.answer || state.answer === "ok" || !state.incidentOpen) return null;
     return (
       <div dir={rtl ? "rtl" : "ltr"} className="flex items-center gap-2 bg-danger-solid px-4 py-2 text-sm font-medium text-on-danger">
-        <Siren className="size-4 shrink-0" />
+        <Siren className="icon-size-md shrink-0" />
         {state.takenBy ? fill(t.safety.officeGotIt, { name: state.takenBy }) : t.safety.waiting}
       </div>
     );
@@ -150,7 +150,7 @@ export function SafetyCheck({
           big ? "h-20 bg-(--color-text-on-danger) text-2xl text-danger" : "h-14 border-2 border-(--color-text-on-danger)/60 text-lg"
         )}
       >
-        <Phone className={big ? "size-7" : "size-5"} />
+        <Phone className={big ? "size-7" : "icon-size-lg"} />
         {t.call911}
       </a>
       <a
@@ -160,7 +160,7 @@ export function SafetyCheck({
           big ? "h-20 bg-(--color-text-on-danger) text-2xl text-danger" : "h-14 border-2 border-(--color-text-on-danger)/60 text-lg"
         )}
       >
-        <HeartPulse className={big ? "size-7" : "size-5"} />
+        <HeartPulse className={big ? "size-7" : "icon-size-lg"} />
         {t.safety.call997}
       </a>
     </div>
@@ -213,7 +213,7 @@ export function SafetyCheck({
             </p>
           ) : (
             <p role="status" className="flex items-center justify-center gap-2 rounded-2xl bg-(--color-text-on-danger)/20 p-4 text-center text-lg">
-              <Loader2 className="size-5 shrink-0 animate-spin" />
+              <Loader2 className="icon-size-lg shrink-0 animate-spin" />
               {t.safety.waiting}
             </p>
           ))}
@@ -235,7 +235,7 @@ export function SafetyCheck({
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 p-5">
         {current && (
           <button onClick={close} className="flex items-center gap-1 self-end rounded-full border border-(--color-text-on-danger)/50 px-3 py-1.5 text-sm" aria-label={t.safety.close}>
-            <X className="size-4" />
+            <X className="icon-size-md" />
             {t.safety.close}
           </button>
         )}
@@ -323,7 +323,7 @@ function AskScreen({
   return (
     <div className="flex flex-1 flex-col gap-5">
       <p className="flex items-center justify-center gap-2 text-sm font-semibold tracking-wide uppercase opacity-90">
-        <Siren className="size-4" />
+        <Siren className="icon-size-md" />
         {trigger === "hard_impact" ? t.safety.impact : t.sos}
       </p>
       <h1 className="text-center text-4xl leading-tight font-bold">{t.safety.areYouOk}</h1>
@@ -347,7 +347,7 @@ function AskScreen({
           {t.safety.ok}
         </button>
         <button onClick={speak} className="flex items-center justify-center gap-2 self-center rounded-full border border-(--color-text-on-danger)/50 px-4 py-2 text-sm">
-          <Volume2 className="size-4" />
+          <Volume2 className="icon-size-md" />
           {t.listen}
         </button>
       </div>

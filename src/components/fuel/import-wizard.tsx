@@ -69,7 +69,7 @@ export function FuelTemplateLink({ today, label }: { today: string; label: strin
       onClick={() => saveFile("fill-ups-template.csv", fuelTemplateCsv(today))}
       className="inline-flex items-center gap-1.5 text-sm text-tertiary underline-offset-4 hover:text-default hover:underline"
     >
-      <Download className="size-4" />
+      <Download className="icon-size-md" />
       {label}
     </button>
   );
@@ -146,12 +146,12 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
     return (
       <div className="flex flex-col items-start gap-3 rounded-xl border bg-surface p-6">
         <p className="flex items-center gap-2 text-lg font-semibold" data-import-result>
-          <CheckCircle2 className="size-5 icon-success" />
+          <CheckCircle2 className="icon-size-lg icon-success" />
           {fill(t.done, { imported: String(result.imported), skipped: String(result.skipped), failed: String(result.failed) })}
         </p>
         {result.flagged > 0 && (
           <p className="flex items-center gap-2 text-sm text-warning">
-            <TriangleAlert className="size-4" />
+            <TriangleAlert className="icon-size-md" />
             {fill(t.flagged, { n: String(result.flagged) })}
           </p>
         )}
@@ -169,7 +169,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
                 {t.fixNow}
               </Button>
               <Button variant="outline" onClick={() => downloadProblems(result.rows)}>
-                <Download className="size-4" />
+                <Download className="icon-size-md" />
                 {t.downloadCsv}
               </Button>
             </>
@@ -190,7 +190,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
     <div className="flex flex-col gap-4">
       {file ? (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-surface px-4 py-3 text-sm">
-          <FileText className="size-4 icon-tertiary" />
+          <FileText className="icon-size-md icon-tertiary" />
           <span className="font-medium">{file.name}</span>
           <span className="text-tertiary">{file.table.length < 2 ? t.empty : fill(t.rows, { n: String(file.table.length - 1) })}</span>
           <label className="ms-auto cursor-pointer text-sm underline-offset-4 hover:underline">
@@ -230,7 +230,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
         <section className="rounded-xl border bg-surface px-4 py-3 text-sm">
           {!(match.ambiguous.length || match.missing.length) ? (
             <p className="flex items-center gap-2">
-              <CheckCircle2 className="size-4 icon-success" />
+              <CheckCircle2 className="icon-size-md icon-success" />
               {remembered ? t.remembered : fill(t.allMatched, { n: String(match.matched) })} ·
               <button type="button" className="underline-offset-4 hover:underline" onClick={() => setShowMapping((x) => !x)}>
                 {showMapping ? t.hide : t.show}
@@ -266,7 +266,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
         <section className="rounded-xl border bg-surface p-4">
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-medium">
             <span className="flex items-center gap-2" data-ready>
-              <CheckCircle2 className="size-4 icon-success" />
+              <CheckCircle2 className="icon-size-md icon-success" />
               {fill(t.ready, { n: String(ready) })}
             </span>
             {duplicates > 0 && <span className="text-sm font-normal text-tertiary">{fill(t.duplicates, { n: String(duplicates) })}</span>}
@@ -304,7 +304,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
                           <ul className="text-danger">
                             {r.errors.map((e, k) => (
                               <li key={k} className="flex gap-1">
-                                <TriangleAlert className="mt-0.5 size-3 shrink-0" />
+                                <TriangleAlert className="mt-0.5 icon-size-xs shrink-0" />
                                 {message(e)}
                               </li>
                             ))}

@@ -203,7 +203,7 @@ export async function moduleTab(
                   href={ctx.builderHref(c.config)}
                   className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "text-tertiary print:hidden")}
                 >
-                  <SlidersHorizontal className="size-3.5" />
+                  <SlidersHorizontal className="icon-size-sm" />
                   {rb.customize}
                 </Link>
               </CardAction>

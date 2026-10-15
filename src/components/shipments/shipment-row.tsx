@@ -234,7 +234,7 @@ export function ShipmentRow({
           aria-label={shipmentNo(row.number)}
           className="inline-flex rounded-xs p-1 text-tertiary hover:bg-neutral-subtle hover:text-default"
         >
-          <ChevronRight className="size-4 rtl:rotate-180" />
+          <ChevronRight className="icon-size-md rtl:rotate-180" />
         </Link>
       </td>
     </tr>

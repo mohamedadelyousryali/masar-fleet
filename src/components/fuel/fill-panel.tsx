@@ -76,7 +76,7 @@ export function FillPanel(props: Props) {
             "absolute end-3 top-3 lg:hidden",
           )}
         >
-          <X className="size-4" />
+          <X className="icon-size-md" />
         </PanelClose>
       </aside>
     </PanelShell>
@@ -117,7 +117,7 @@ function Header({
           "hidden shrink-0 lg:inline-flex",
         )}
       >
-        <X className="size-4" />
+        <X className="icon-size-md" />
       </PanelClose>
     </header>
   );
@@ -243,7 +243,7 @@ function Details(props: Props & { name: string | null }) {
             className="mt-3 inline-flex items-center gap-1 text-sm text-brand hover:underline"
           >
             {tp.openCheck}
-            <ExternalLink className="size-3.5" />
+            <ExternalLink className="icon-size-sm" />
           </Link>
         )}
       </section>
@@ -375,7 +375,7 @@ function Chat(props: Props & { name: string }) {
           aria-label={tp.back}
           className={buttonVariants({ size: "icon-sm", variant: "ghost" })}
         >
-          <ArrowLeft className="size-4 rtl:-scale-x-100" />
+          <ArrowLeft className="icon-size-md rtl:-scale-x-100" />
         </Link>
         <p className="min-w-0 flex-1 truncate font-medium">
           {fill(tp.chatTitle, { name })}
@@ -386,7 +386,7 @@ function Chat(props: Props & { name: string }) {
             className="me-8 inline-flex shrink-0 items-center gap-1 text-xs text-brand hover:underline lg:me-0"
           >
             {tp.openInMessages}
-            <ExternalLink className="size-3.5" />
+            <ExternalLink className="icon-size-sm" />
           </Link>
         )}
       </header>

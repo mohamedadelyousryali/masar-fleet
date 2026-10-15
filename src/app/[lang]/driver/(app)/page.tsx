@@ -47,7 +47,7 @@ export default async function DriverToday() {
               aria-label={t.fuelLog.title}
               className="flex h-11 items-center gap-1.5 rounded-xl border-2 px-3 text-sm font-medium hover:border-brand"
             >
-              <Fuel className="size-5" />
+              <Fuel className="icon-size-lg" />
               {t.fuelLog.button}
             </Link>
           </div>
@@ -56,7 +56,7 @@ export default async function DriverToday() {
 
       {home.vehicle?.status === "in_maintenance" && !task && (
         <p className="flex items-center gap-2 rounded-xl bg-info-solid/10 p-3 text-info">
-          <Wrench className="size-5 shrink-0" />
+          <Wrench className="icon-size-lg shrink-0" />
           {t.inWorkshop}
         </p>
       )}
@@ -86,7 +86,7 @@ export default async function DriverToday() {
             </p>
           )}
           <p className="mt-1 flex items-center gap-1.5 text-tertiary">
-            <MapPin className="size-4" />
+            <MapPin className="icon-size-md" />
             {current.place && name(current.place)}
           </p>
           {current.addressNote && <p className="mt-1 text-sm text-tertiary">{current.addressNote}</p>}
@@ -113,7 +113,7 @@ export default async function DriverToday() {
                   key={tr.id}
                   className={cn("flex items-center gap-3 rounded-xl border p-3", done && "opacity-60", tr.id === current?.id && "border-brand")}
                 >
-                  {done ? <CircleCheck className="size-5 shrink-0 icon-success" /> : <span className="size-5 shrink-0 rounded-full border-2" />}
+                  {done ? <CircleCheck className="icon-size-lg shrink-0 icon-success" /> : <span className="size-5 shrink-0 rounded-full border-2" />}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{name({ nameAr: tr.customerAr, nameEn: tr.customerEn })}</span>
                     <span className="text-sm text-tertiary">

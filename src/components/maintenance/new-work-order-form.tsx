@@ -29,7 +29,7 @@ export type FormVehicle = {
 // One look for every pick on the form: a chip that reads as chosen.
 const chip = (on: boolean) =>
   cn(
-    "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-focus/40",
+ "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors outline-none focus-visible:focus-ring",
     on
       ? "border-brand/40 bg-brand-solid/10 font-medium text-brand"
       : "hover:bg-neutral-subtle",
@@ -145,7 +145,7 @@ export function NewWorkOrderForm({
             className="flex items-start gap-2 rounded-lg bg-warning-solid/10 px-3 py-2 text-sm"
             data-testid="already-open"
           >
-            <AlertTriangle className="mt-0.5 size-4 shrink-0 icon-warning" />
+            <AlertTriangle className="mt-0.5 icon-size-md shrink-0 icon-warning" />
             <span>
               <span className="font-medium">
                 {fill(mt.alreadyOpen, { n: String(vehicle.openWo) })}
@@ -340,7 +340,7 @@ function VehiclePicker({
         {!locked && (
           <ChevronDown
             className={cn(
-              "size-4 shrink-0 icon-tertiary transition-transform",
+              "icon-size-md shrink-0 icon-tertiary transition-transform",
               open && "rotate-180",
             )}
           />
@@ -349,7 +349,7 @@ function VehiclePicker({
       {open && (
         <div className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-xl border bg-raised shadow-lg">
           <div className="flex items-center gap-2 border-b px-3">
-            <Search className="size-4 shrink-0 icon-tertiary" />
+            <Search className="icon-size-md shrink-0 icon-tertiary" />
             <input
               autoFocus
               value={q}
@@ -388,7 +388,7 @@ function VehiclePicker({
                   />
                   <span className="min-w-0 flex-1 truncate">{v.model}</span>
                   {v.id === value && (
-                    <Check className="size-4 shrink-0 icon-brand" />
+                    <Check className="icon-size-md shrink-0 icon-brand" />
                   )}
                 </button>
               </li>

@@ -58,7 +58,7 @@ export function SavedList({ mine, shared, newHref, labels }: { mine: SavedItem[]
 function Empty({ text, action }: { text: string; action?: React.ReactNode }) {
   return (
     <div className="grid place-items-center gap-3 border-t px-4 py-10 text-center">
-      <FileBarChart className="size-6 icon-tertiary" />
+      <FileBarChart className="icon-size-xl icon-tertiary" />
       <p className="max-w-md text-sm text-tertiary">{text}</p>
       {action}
     </div>
@@ -113,10 +113,10 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
           >
             <input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={120} className={cn(inputClass, "h-8")} aria-label={labels.cols.name} />
             <Button type="submit" size="icon-sm" variant="ghost" disabled={pending || !name.trim()} aria-label={labels.rename}>
-              <Check className="size-4" />
+              <Check className="icon-size-md" />
             </Button>
             <Button type="button" size="icon-sm" variant="ghost" onClick={() => (setName(r.name), setMode("view"))} aria-label={labels.cancel}>
-              <X className="size-4" />
+              <X className="icon-size-md" />
             </Button>
           </form>
         ) : (
@@ -130,7 +130,7 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
       {owned && (
         <td className="whitespace-nowrap">
           <span className="inline-flex items-center gap-1 text-xs text-tertiary">
-            {r.shared ? <Users className="size-3.5" /> : <Lock className="size-3.5" />}
+            {r.shared ? <Users className="icon-size-sm" /> : <Lock className="icon-size-sm" />}
             {r.shared ? labels.sharedBadge : labels.private}
           </span>
         </td>
@@ -160,7 +160,7 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
             {(owned || r.canDelete) && (
               <DropdownMenu>
                 <DropdownMenuTrigger className={buttonVariants({ size: "icon-sm", variant: "ghost" })} aria-label={`${labels.more} ${r.name}`}>
-                  <MoreHorizontal className="size-4" />
+                  <MoreHorizontal className="icon-size-md" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   {owned && (
