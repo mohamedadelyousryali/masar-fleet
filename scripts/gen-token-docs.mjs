@@ -78,11 +78,11 @@ md += rules([
 ]);
 writeFileSync(out + "01-primitives/colors.md", md);
 
-// Primitives · number (aliased by semantic/dimension.css as spacing/* and radius/*)
+// Primitives · number (aliased by semantic/dimension.css as spacing/*, radius/* and border-width/*)
 const primAll = read("primitives/number.css");
 const dimCss = read("semantic/dimension.css");
 const numUsed = {};
-for (const m of dimCss.matchAll(/--(spacing|radius)-([\w]+):\s*var\(--(number-\d+)\)/g)) {
+for (const m of dimCss.matchAll(/--(spacing|radius|border-width)-([\w]+):\s*var\(--(number-\d+)\)/g)) {
   (numUsed[m[3]] ??= []).push("`--" + m[1] + "-" + m[2] + "`");
 }
 const numbers = [...primAll.matchAll(/(--number-(\d+)):\s*([^;]+);/g)].map((m) => ({
@@ -94,11 +94,11 @@ const numbers = [...primAll.matchAll(/(--number-(\d+)):\s*([^;]+);/g)].map((m) =
 md = header({
   title: "number",
   tier: "Primitives · Figma: Primitives › `number/*` · Modes: Value",
-  what: "The raw sizes. Spacing and radius alias them; nothing else uses them directly.",
+  what: "The raw sizes. Spacing, radius and border width alias them; nothing else uses them directly.",
   code: "src/styles/tokens/primitives/number.css",
   story: "Foundations › Primitives › number",
 });
-md += "The name is the px value; the value is in rem. *Used for* lists the spacing and radius steps that alias it.\n\n";
+md += "The name is the px value; the value is in rem. *Used for* lists the spacing, radius and border-width steps that alias it.\n\n";
 md += primTable(numbers);
 md += rules([
   "Closed: a size that isn't here doesn't exist. Add it here first, then alias it in [dimension](../02-semantic/dimension.md).",
@@ -186,32 +186,12 @@ md += rules([
 ]);
 writeFileSync(out + "02-semantic/responsive.md", md);
 
-// Primitives · border-width (aliased by semantic/dimension.css as focus/*)
-{
-  const css = readFileSync(dir + "primitives/border-width.css", "utf8");
-  const rows = [...css.matchAll(/(--border-width-\d+):\s*([^;]+);\s*\/\*\s*(.*?)\s*\*\//g)].map((m) => ({ css: m[1], value: "`" + m[2].trim() + "`", usedFor: [cap(m[3])] }));
-  let doc = header({
-    title: "border-width",
-    tier: "Primitives · Figma: Primitives › `border-width/*` · Modes: Value",
-    what: "Line widths: borders, dividers, rings and outlines. In px, so a hairline stays a hairline at any font size.",
-    code: "src/styles/tokens/primitives/border-width.css",
-    story: "Foundations › Primitives › border-width",
-  });
-  doc += primTable(rows);
-  doc += rules([
-    "Only these 5 widths. `border` is 1, `border-2` is 2 and so on; the same numbers work for `ring-*`, `outline-*` and `divide-*`.",
-    "Tailwind reads these tokens (`border-2` → `var(--border-width-2)`) but still accepts any number, so `npm run check:scales` enforces the list.",
-    "The focus ring aliases `border-width/2` through [dimension](../02-semantic/dimension.md) `focus/*`.",
-  ]);
-  writeFileSync(out + "01-primitives/border-width.md", doc);
-}
-
 // Semantic · Dimension: one table per group, Token | Value | Used for.
 // "Used for" is the comment after each token; spacing steps use their section's comment.
 {
   const css = readFileSync(dir + "semantic/dimension.css", "utf8");
   const body = css.slice(css.indexOf("@theme static {"), css.indexOf("\n}", css.indexOf("@theme static {")));
-  const groups = { spacing: [], radius: [], "icon-size": [], focus: [] };
+  const groups = { spacing: [], radius: [], "border-width": [], "icon-size": [], focus: [] };
   let section = "";
   for (const line of body.split("\n")) {
     const c = line.match(/^\s*\/\*\s*([A-Za-z][\w -]*)/);
@@ -231,13 +211,14 @@ writeFileSync(out + "02-semantic/responsive.md", md);
   const WHAT = {
     spacing: "Padding, margin, gap and sizes. The class is the step: `--spacing-4` = `p-4`, `gap-4`, `w-4`. Step × 4 = px.",
     radius: "Corners. The class is the step: `--radius-lg` = `rounded-lg`.",
+    "border-width": "Line widths: borders, dividers, rings and outlines. The class is the step: `--border-width-2` = `border-2`, `ring-2`, `outline-2`. `border` alone is 1.",
     "icon-size": "Width and height of an icon: `icon-size-md`. Controls use `--control-icon-size` from [responsive](responsive.md) instead.",
     focus: "The keyboard focus ring. One utility draws it: `focus-visible:focus-ring` (or `focus-ring-inset` for rows). Its color is `--color-border-focus`.",
   };
   let doc = header({
     title: "Dimension",
     tier: "Semantic · Figma: Dimension · Modes: Value",
-    what: "Sizes that don't change with the screen. Every step aliases a [number](../01-primitives/number.md), a [border width](../01-primitives/border-width.md) or a spacing step. Sizes that do change are in [responsive](responsive.md).",
+    what: "Sizes that don't change with the screen. Every step aliases a [number](../01-primitives/number.md) or another step on this page. Sizes that do change are in [responsive](responsive.md).",
     code: "src/styles/tokens/semantic/dimension.css",
     story: "Foundations › Semantic › Dimension",
   });
@@ -247,7 +228,7 @@ writeFileSync(out + "02-semantic/responsive.md", md);
     doc += "\n";
   }
   doc += rules([
-    "The scales are closed: `p-13` or `rounded-3xl` produce nothing.",
+    "The scales are closed: `p-13` or `rounded-3xl` produce nothing. Tailwind still accepts any border width (`border-5`), so `npm run check:scales` keeps those on the list.",
     "A half step is `_` in CSS, `-` in Figma and `.` in the class: `--spacing-1_5` = `spacing/1-5` = `p-1.5`.",
     "Every icon uses `icon-size-*`. Large illustration icons (28px and up, in the driver app's result screens) are sized with spacing instead.",
     "Every focusable element uses `focus-visible:focus-ring`. Don't draw focus with `ring-*`.",
