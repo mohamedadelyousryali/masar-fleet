@@ -52,8 +52,8 @@
   --radius-xs: var(--number-4);
   --radius-sm: var(--number-6);
   --radius-md: var(--number-8);
-  --radius-lg: var(--number-10); /* controls (compact) */
+  --radius-lg: var(--number-10); /* controls on desktop */
   --radius-xl: var(--number-14); /* cards and panels */
-  --radius-2xl: var(--number-18); /* touch controls, driver cards */
+  --radius-2xl: var(--number-18); /* cards on mobile */
   --radius-full: var(--number-9999);
 }

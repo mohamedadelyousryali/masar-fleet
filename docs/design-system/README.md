@@ -24,7 +24,7 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 | | Primitives › Typography | Primitives › `font/*` | `primitives.css` | Foundations › Primitives › Typography | [01-primitives/typography.md](01-primitives/typography.md) |
 | **Semantic** | Color | Color *(Light · Dark)* | `color.css` | Foundations › Semantic › Color | [02-semantic/color.md](02-semantic/color.md) |
 | | Dimension | Dimension | `dimension.css` | Foundations › Semantic › Dimension | [02-semantic/dimension.md](02-semantic/dimension.md) |
-| | Density | Density *(Compact · Touch)* | `density.css` | Foundations › Semantic › Density | [02-semantic/density.md](02-semantic/density.md) |
+| | Responsive | Responsive *(Desktop · Mobile)* | `responsive.css` | Foundations › Semantic › Responsive | [02-semantic/responsive.md](02-semantic/responsive.md) |
 | | Typography | Typography *(one mode per script)* | `typography.css` | Foundations › Semantic › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
 | | Elevation | Effect styles | *planned* | — | — |
 | **Components** | Atoms · Molecules · Organisms | Pages 10–59 | `src/components/` | *planned* | — |
@@ -57,11 +57,11 @@ Tier 1 · Primitives   1 collection, no modes
 Tier 2 · Semantic     4 collections, each with its own modes
                       Color        Light · Dark
                       Typography   Arabic · Latin · Urdu · Hindi · Bengali
-                      Density      Compact · Touch
+                      Responsive   Desktop · Mobile
                       Dimension    one mode (Value)
 ```
 
-In code, each collection is one CSS file, and each mode is one CSS selector (`.dark`, `[data-density="touch"]`, `:lang(ur)`).
+In code, each collection is one CSS file, and each mode is one CSS selector or media query (`.dark`, `@media (width < 64rem)`, `:lang(ur)`).
 
 ### How a value flows
 
@@ -78,10 +78,10 @@ In code, each collection is one CSS file, and each mode is one CSS selector (`.d
 | Tier | What it holds | Has modes? | Who uses it |
 |---|---|---|---|
 | **Primitives** | Raw values with no meaning: a color step, a number, a font size | No | Only the semantic tier |
-| **Semantic** | Meaning: `primary`, `danger`, `space/4`, `Body/Default`. Each value aliases a primitive | Yes: Light/Dark, Compact/Touch, one per script | Components |
+| **Semantic** | Meaning: `primary`, `danger`, `space/4`, `Body/Default`. Each value aliases a primitive | Yes: Light/Dark, Desktop/Mobile, one per script | Components |
 | **Components** | Buttons, cards, tables, built from semantic tokens | Inherited from the semantic tier | Screens |
 
-A few **component tokens** exist where no semantic token fits: `--control-*` (density.css) and `--map-marker-*` (color.css). See rule 6.
+A few **component tokens** exist where no semantic token fits: `--control-*` (responsive.css) and `--map-marker-*` (color.css). See rule 6.
 
 ---
 
@@ -95,7 +95,7 @@ src/
 │   ├── primitives.css     Tier 1 · color, number, opacity, typography
 │   ├── color.css          Tier 2 · Color (Light · Dark)
 │   ├── dimension.css      Tier 2 · Dimension (spacing, radius)
-│   ├── density.css        Tier 2 · Density (Compact · Touch)
+│   ├── responsive.css     Tier 2 · Responsive (Desktop · Mobile)
 │   └── typography.css     Tier 2 · Typography (script modes)
 ├── app/globals.css        imports the token files, maps them to Tailwind utilities
 ├── components/            Tier 3 · components
@@ -117,7 +117,7 @@ docs/design-system/
 ├── 02-semantic/           Tier 2
 │   ├── color.md           generated from code
 │   ├── dimension.md
-│   ├── density.md         generated from code
+│   ├── responsive.md      generated from code
 │   └── typography.md
 ├── guides/                how to work with the system
 │   ├── storybook.md       running and writing stories
@@ -154,8 +154,8 @@ Brand rationale, contrast and do/don'ts: [../ux/identity.md](../ux/identity.md).
 | 2 | **Semantic aliases primitives.** No raw value outside the primitives. Need a new shade or size? Add it to the primitives first, then alias it. | `--primary: var(--color-brand-700)`, never `--primary: #10687f` |
 | 3 | **Components use semantic tokens only.** Primitive classes (`bg-brand-700`) are only for brand art (logo, landing page). | `bg-primary`, not `bg-brand-700` |
 | 4 | **Scales are closed.** A value that isn't in the scale has no class, and `npm run check:scales` (in CI) fails on hand-typed values. | `p-4` works; `p-13`, `rounded-3xl` and `text-[13px]` don't |
-| 5 | **Modes switch values, never components.** Components don't check the theme, density or language. | Dark = `.dark`, Touch = `[data-density="touch"]`, Urdu = `:lang(ur)` |
-| 6 | **Component tokens are the exception.** Add one only if several components share the value, or it changes per mode, or it must stay fixed across themes. Never copy a semantic token 1:1 (`--button-bg`). | `--control-height` (changes per density) |
+| 5 | **Modes switch values, never components.** Components don't check the theme, screen width or language. | Dark = `.dark`, Mobile = `@media (width < 64rem)`, Urdu = `:lang(ur)` |
+| 6 | **Component tokens are the exception.** Add one only if several components share the value, or it changes per mode, or it must stay fixed across themes. Never copy a semantic token 1:1 (`--button-bg`). | `--control-height` (changes per screen width) |
 | 7 | **Status colors come in four parts** for `success`, `warning`, `danger`, `info` and `neutral`. | `danger` fill · `danger-foreground` text on the fill · `danger-subtle` tint · `danger-subtle-foreground` text on the tint |
 | 8 | **Every text and UI pair passes WCAG AA**, in Light and Dark: 4.5:1 for text, 3:1 for icons and UI. `npm run tokens:json` measures every pair. | `muted-foreground` on `muted`: 6.67:1 |
 
@@ -195,4 +195,4 @@ Statuses here stay coarse (Planned · In progress · Done). Day-to-day progress 
 | **State** | v1.5 (2026-09). Older than the code: still has the "Responsive" collection, multiplied radius and the old color names |
 | **Direction** | Code → Figma. Figma never leads |
 | **When** | One sync after the primitives and semantic tiers are merged, instead of syncing every small change |
-| **Tool** | [`guides/figma-sync-colors.js`](guides/figma-sync-colors.js). Outdated, so it must be updated to the current names before it runs (`Responsive` → `Density`, `status/ok` → `status/success`, `color/teal` → `color/brand`, plus the new hues) |
+| **Tool** | [`guides/figma-sync-colors.js`](guides/figma-sync-colors.js). Outdated, so it must be updated to the current names before it runs (`status/ok` → `status/success`, `color/teal` → `color/brand`, plus the new hues) |

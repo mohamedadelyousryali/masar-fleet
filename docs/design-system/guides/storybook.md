@@ -19,10 +19,9 @@ Every story is wrapped by the `withMasar` decorator (`.storybook/preview.tsx`). 
 |---|---|---|
 | Theme | Light · Dark | `.dark` + `data-theme` on `<html>` |
 | Locale | ar (RTL, default) · en (LTR) | `<html lang dir>` + base-ui `DirectionProvider` |
-| Density | Compact · Touch | `data-density="touch"` on `<html>` |
-| Viewport | 360 · 768 · 1280 · 1440 | `parameters.viewport.options` |
+| Viewport | 360 · 768 · 1280 · 1440 | `parameters.viewport.options`. Below 1024px the Responsive tokens switch to Mobile |
 
-Stories read the active values with `useStoryEnv()`, and pick ar/en copy with `useT()` (both in `src/stories/kit/env.ts`). Iframe URLs accept `&globals=theme:dark;locale:en;density:touch`.
+Stories read the active values with `useStoryEnv()`, and pick ar/en copy with `useT()` (both in `src/stories/kit/env.ts`). Iframe URLs accept `&globals=theme:dark;locale:en`.
 
 ## Sidebar
 
@@ -36,7 +35,7 @@ The groups match the Figma variable collections:
 | Foundations/Semantic/Color | `foundations-semantic-color--contrast-pairs` | WCAG ratios for 49 fg/bg pairs, with a failures filter |
 | Foundations/Semantic/Typography | `foundations-semantic-typography--type-scale` | Arabic and Latin scale, weights, per-language overrides |
 | Foundations/Semantic/Dimension | `foundations-semantic-dimension--spacing-radius-shadow` | Spacing, radius, shadows |
-| Foundations/Semantic/Density | `foundations-semantic-density--compact-vs-touch` | Real `Button`/`Input` in both modes, value table |
+| Foundations/Semantic/Responsive | `foundations-semantic-responsive--desktop-vs-mobile` | Real `Button`/`Input` in both modes, value table |
 | Foundations/Iconography | `foundations-iconography--used-icons` | The lucide icons imported in `src/`, RTL mirroring |
 
 ## How tokens reach the stories
@@ -50,7 +49,7 @@ src/stories/foundations/generated/icons.ts      named imports of the used icons
 ```
 
 - Stories never hard-code token values. They read `tokens.json` (typed by `src/stories/foundations/tokens.ts`), or use the live CSS variables.
-- Light and Dark render side by side from the generated hex values, because the app has no light-reset selector. Density panels set their variables inline for the same reason.
+- Light and Dark render side by side from the generated hex values, because the app has no light-reset selector. Responsive panels set their variables inline, so both modes show at any viewport.
 - `npm run tokens:json -- --check` exits 1 when the committed output is stale. Use it in CI.
 - The generator writes **drift notes** (unaliased primitives, out-of-gamut colours, docs that disagree with the code) into `tokens.json`. The Introduction page lists them. Storybook reports drift; it never changes token values.
 

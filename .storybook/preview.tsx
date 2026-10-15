@@ -15,12 +15,12 @@ import "./storybook.css";
 
 // Same switches the app uses: theme = `.dark` + data-theme on <html>
 // (lib/theme.ts), locale = <html lang dir> + DirectionProvider
-// (app/[lang]/layout.tsx), density = data-density="touch" (tokens/density.css).
+// (app/[lang]/layout.tsx). Responsive (tokens/responsive.css) follows the
+// width, so pick a viewport to see Mobile.
 const withMasar: Decorator = (Story, ctx) => {
   const env: StoryEnv = {
     theme: ctx.globals.theme === "dark" ? "dark" : "light",
     locale: ctx.globals.locale === "en" ? "en" : "ar",
-    density: ctx.globals.density === "touch" ? "touch" : "compact",
     dir: ctx.globals.locale === "en" ? "ltr" : "rtl",
   };
   const root = document.documentElement;
@@ -28,8 +28,6 @@ const withMasar: Decorator = (Story, ctx) => {
   root.dataset.theme = env.theme;
   root.lang = env.locale;
   root.dir = env.dir;
-  if (env.density === "touch") root.dataset.density = "touch";
-  else delete root.dataset.density;
   return (
     <StoryEnvContext.Provider value={env}>
       <DirectionProvider direction={env.dir}>
@@ -68,20 +66,8 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
-    density: {
-      description: "Density (Figma collection Density)",
-      toolbar: {
-        title: "Density",
-        icon: "component",
-        items: [
-          { value: "compact", title: "Compact" },
-          { value: "touch", title: "Touch" },
-        ],
-        dynamicTitle: true,
-      },
-    },
   },
-  initialGlobals: { theme: "light", locale: "ar", density: "compact" },
+  initialGlobals: { theme: "light", locale: "ar" },
   parameters: {
     layout: "fullscreen",
     design: { type: "figma", url: FIGMA_FILE },
@@ -98,7 +84,7 @@ const preview: Preview = {
     },
     options: {
       storySort: {
-        order: ["Introduction", "Foundations", ["Primitives", "Semantic", ["Color", "Dimension", "Density", "Typography"], "Iconography"], "*"],
+        order: ["Introduction", "Foundations", ["Primitives", "Semantic", ["Color", "Dimension", "Responsive", "Typography"], "Iconography"], "*"],
       },
     },
   },

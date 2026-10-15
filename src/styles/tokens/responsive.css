@@ -1,8 +1,10 @@
 /* ─────────────────────────────────────────────────────────────────────────
-   Tier 2 · Density (Figma collection "Density", modes Compact · Touch)
-   Density follows the surface, not the viewport: the office app is
-   compact (Linear/ClickUp), the driver app is touch (gloved hands).
-   Opt in with data-density="touch" on a subtree.
+   Tier 2 · Responsive (Figma collection "Responsive", modes Desktop · Mobile)
+   Sizes that change with the screen width. Desktop is the default; below
+   the lg breakpoint (64rem = 1024px, where the sidebar collapses) the
+   Mobile mode takes over: controls grow to a 44px touch target and the
+   page tightens. Components read --control-*, so there are no separate
+   mobile variants.
    ───────────────────────────────────────────────────────────────────────── */
 
 :root {
@@ -17,14 +19,16 @@
   --page-gap: var(--spacing-6); /* 24 */
 }
 
-[data-density="touch"] {
-  --control-height: var(--spacing-14); /* 56 */
-  --control-icon-size: var(--spacing-5); /* 20 */
-  --control-radius: var(--radius-2xl); /* 18 */
-  --control-padding-x: var(--spacing-4); /* 16 */
-  --control-gap: var(--spacing-2); /* 8 */
-  --touch-target: var(--spacing-12); /* 48 */
-  --surface-radius: var(--radius-2xl); /* 18 */
-  --page-padding: var(--spacing-4); /* 16 */
-  --page-gap: var(--spacing-5); /* 20 */
+@media (width < 64rem) {
+  :root {
+    --control-height: var(--spacing-11); /* 44 */
+    --control-icon-size: var(--spacing-5); /* 20 */
+    --control-radius: var(--radius-xl); /* 14 */
+    --control-padding-x: var(--spacing-3); /* 12 */
+    --control-gap: var(--spacing-2); /* 8 */
+    --touch-target: var(--spacing-11); /* 44 */
+    --surface-radius: var(--radius-2xl); /* 18 */
+    --page-padding: var(--spacing-4); /* 16 */
+    --page-gap: var(--spacing-4); /* 16 */
+  }
 }
