@@ -2,13 +2,13 @@
 
 # Color
 
-Primitives · Figma: Primitives › `color/*` · Modes: Value
+Primitives · Figma: Primitives › `colors/*` · Modes: Value
 
 The color ramps, one per hue. Semantic color aliases them.
 
 | Code | Storybook |
 |---|---|
-| [`src/styles/tokens/primitives.css`](../../../src/styles/tokens/primitives.css) | Foundations › Primitives › Colors |
+| [`src/styles/tokens/primitives.css`](../../../src/styles/tokens/primitives.css) | Foundations › Primitives › colors |
 
 ## Tokens
 
@@ -18,181 +18,181 @@ Value is OKLCH, then the sRGB hex to use in Figma. *Used for* lists the semantic
 
 | Token | Value | Used for |
 |---|---|---|
-| `--color-white` | `oklch(1 0 0)` · `#ffffff` | `--bg-surface`, `--bg-raised`, `--text-on-inverse`, `--text-on-neutral` |
-| `--color-black` | `oklch(0 0 0)` · `#000000` | Not used yet |
+| `--colors-white` | `oklch(1 0 0)` · `#ffffff` | `--color-bg-surface`, `--color-bg-raised`, `--color-text-on-inverse`, `--color-text-on-neutral` |
+| `--colors-black` | `oklch(0 0 0)` · `#000000` | Not used yet |
 
 ### brand · 12 steps
 
 | Token | Value | Used for |
 |---|---|---|
-| `--color-brand-25` | `oklch(0.990 0.004 212)` · `#f9fcfd` | `--text-on-brand` |
-| `--color-brand-50` | `oklch(0.975 0.012 212)` · `#eef9fb` | Not used yet |
-| `--color-brand-100` | `oklch(0.948 0.025 213)` · `#dcf3f8` | `--bg-brand-subtle` |
-| `--color-brand-200` | `oklch(0.900 0.045 214)` · `#bde6f0` | Not used yet |
-| `--color-brand-300` | `oklch(0.830 0.068 215)` · `#94d3e3` | `--bg-brand-solid-hover` (Dark), `--text-brand` (Dark), `--icon-brand` (Dark) |
-| `--color-brand-400` | `oklch(0.745 0.088 216)` · `#65bbd0` | `--bg-brand-solid` (Dark), `--border-focus` (Dark), `--border-brand` (Dark) |
-| `--color-brand-500` | `oklch(0.650 0.100 218)` · `#369eb8` | `--chart-1` (Dark) |
-| `--color-brand-600` | `oklch(0.560 0.095 220)` · `#1b819b` | `--border-focus`, `--chart-1` |
-| `--color-brand-700` | `oklch(0.480 0.084 222)` · `#10687f` | `--bg-brand-solid`, `--text-brand`, `--icon-brand`, `--border-brand` |
-| `--color-brand-800` | `oklch(0.410 0.070 224)` · `#115266` | `--bg-brand-solid-hover` |
-| `--color-brand-900` | `oklch(0.340 0.057 226)` · `#0e3e4e` | Not used yet |
-| `--color-brand-950` | `oklch(0.260 0.042 228)` · `#092834` | `--bg-brand-subtle` (Dark), `--text-on-brand` (Dark) |
+| `--colors-brand-25` | `oklch(0.990 0.004 212)` · `#f9fcfd` | `--color-text-on-brand` |
+| `--colors-brand-50` | `oklch(0.975 0.012 212)` · `#eef9fb` | Not used yet |
+| `--colors-brand-100` | `oklch(0.948 0.025 213)` · `#dcf3f8` | `--color-bg-brand-subtle` |
+| `--colors-brand-200` | `oklch(0.900 0.045 214)` · `#bde6f0` | Not used yet |
+| `--colors-brand-300` | `oklch(0.830 0.068 215)` · `#94d3e3` | `--color-bg-brand-solid-hover` (Dark), `--color-text-brand` (Dark), `--color-icon-brand` (Dark) |
+| `--colors-brand-400` | `oklch(0.745 0.088 216)` · `#65bbd0` | `--color-bg-brand-solid` (Dark), `--color-border-focus` (Dark), `--color-border-brand` (Dark) |
+| `--colors-brand-500` | `oklch(0.650 0.100 218)` · `#369eb8` | `--color-chart-1` (Dark) |
+| `--colors-brand-600` | `oklch(0.560 0.095 220)` · `#1b819b` | `--color-border-focus`, `--color-chart-1` |
+| `--colors-brand-700` | `oklch(0.480 0.084 222)` · `#10687f` | `--color-bg-brand-solid`, `--color-text-brand`, `--color-icon-brand`, `--color-border-brand` |
+| `--colors-brand-800` | `oklch(0.410 0.070 224)` · `#115266` | `--color-bg-brand-solid-hover` |
+| `--colors-brand-900` | `oklch(0.340 0.057 226)` · `#0e3e4e` | Not used yet |
+| `--colors-brand-950` | `oklch(0.260 0.042 228)` · `#092834` | `--color-bg-brand-subtle` (Dark), `--color-text-on-brand` (Dark) |
 
 ### neutral · 15 steps
 
 | Token | Value | Used for |
 |---|---|---|
-| `--color-neutral-25` | `oklch(0.987 0.002 255)` · `#fafbfc` | `--bg-page` |
-| `--color-neutral-50` | `oklch(0.975 0.003 255)` · `#f5f7f9` | `--bg-neutral-subtle` |
-| `--color-neutral-100` | `oklch(0.952 0.005 255)` · `#edeff2` | `--bg-sunken`, `--bg-surface-hover`, `--border-subtle`, `--bg-inverse` (Dark), `--text-default` (Dark), `--icon-default` (Dark) |
-| `--color-neutral-200` | `oklch(0.905 0.006 255)` · `#dde0e4` | `--bg-sunken-hover`, `--border-default` |
-| `--color-neutral-300` | `oklch(0.850 0.009 255)` · `#caced4` | `--border-strong`, `--text-secondary` (Dark), `--icon-secondary` (Dark) |
-| `--color-neutral-400` | `oklch(0.700 0.012 257)` · `#9a9fa6` | `--bg-neutral-solid` (Dark), `--text-tertiary` (Dark), `--text-placeholder` (Dark), `--text-disabled` (Dark), `--text-neutral` (Dark), `--icon-tertiary` (Dark), `--icon-disabled` (Dark), `--icon-neutral` (Dark) |
-| `--color-neutral-500` | `oklch(0.560 0.014 258)` · `#6f757d` | `--bg-neutral-solid`, `--text-placeholder`, `--text-disabled`, `--icon-disabled`, `--icon-neutral`, `--chart-6` |
-| `--color-neutral-600` | `oklch(0.460 0.014 258)` · `#535860` | `--text-tertiary`, `--text-neutral`, `--icon-tertiary` |
-| `--color-neutral-700` | `oklch(0.370 0.014 258)` · `#3b4047` | `--text-secondary`, `--icon-secondary`, `--border-strong` (Dark) |
-| `--color-neutral-800` | `oklch(0.300 0.013 260)` · `#2a2e34` | `--border-default` (Dark) |
-| `--color-neutral-850` | `oklch(0.270 0.013 260)` · `#23272d` | `--bg-surface-hover` (Dark), `--border-subtle` (Dark) |
-| `--color-neutral-875` | `oklch(0.255 0.012 260)` · `#1f2329` | `--bg-raised` (Dark), `--bg-neutral-subtle` (Dark) |
-| `--color-neutral-900` | `oklch(0.235 0.012 260)` · `#1b1e24` | `--bg-sunken-hover` (Dark), `--bg-surface` (Dark), `--text-on-inverse` (Dark) |
-| `--color-neutral-925` | `oklch(0.200 0.011 260)` · `#13161b` | `--bg-inverse`, `--text-default`, `--icon-default`, `--bg-page` (Dark), `--text-on-neutral` (Dark) |
-| `--color-neutral-950` | `oklch(0.168 0.010 260)` · `#0c0f13` | `--bg-overlay`, `--bg-sunken` (Dark), `--bg-overlay` (Dark) |
+| `--colors-neutral-25` | `oklch(0.987 0.002 255)` · `#fafbfc` | `--color-bg-page` |
+| `--colors-neutral-50` | `oklch(0.975 0.003 255)` · `#f5f7f9` | `--color-bg-neutral-subtle` |
+| `--colors-neutral-100` | `oklch(0.952 0.005 255)` · `#edeff2` | `--color-bg-sunken`, `--color-bg-surface-hover`, `--color-border-subtle`, `--color-bg-inverse` (Dark), `--color-text-default` (Dark), `--color-icon-default` (Dark) |
+| `--colors-neutral-200` | `oklch(0.905 0.006 255)` · `#dde0e4` | `--color-bg-sunken-hover`, `--color-border-default` |
+| `--colors-neutral-300` | `oklch(0.850 0.009 255)` · `#caced4` | `--color-border-strong`, `--color-text-secondary` (Dark), `--color-icon-secondary` (Dark) |
+| `--colors-neutral-400` | `oklch(0.700 0.012 257)` · `#9a9fa6` | `--color-bg-neutral-solid` (Dark), `--color-text-tertiary` (Dark), `--color-text-placeholder` (Dark), `--color-text-disabled` (Dark), `--color-text-neutral` (Dark), `--color-icon-tertiary` (Dark), `--color-icon-disabled` (Dark), `--color-icon-neutral` (Dark) |
+| `--colors-neutral-500` | `oklch(0.560 0.014 258)` · `#6f757d` | `--color-bg-neutral-solid`, `--color-text-placeholder`, `--color-text-disabled`, `--color-icon-disabled`, `--color-icon-neutral`, `--color-chart-6` |
+| `--colors-neutral-600` | `oklch(0.460 0.014 258)` · `#535860` | `--color-text-tertiary`, `--color-text-neutral`, `--color-icon-tertiary` |
+| `--colors-neutral-700` | `oklch(0.370 0.014 258)` · `#3b4047` | `--color-text-secondary`, `--color-icon-secondary`, `--color-border-strong` (Dark) |
+| `--colors-neutral-800` | `oklch(0.300 0.013 260)` · `#2a2e34` | `--color-border-default` (Dark) |
+| `--colors-neutral-850` | `oklch(0.270 0.013 260)` · `#23272d` | `--color-bg-surface-hover` (Dark), `--color-border-subtle` (Dark) |
+| `--colors-neutral-875` | `oklch(0.255 0.012 260)` · `#1f2329` | `--color-bg-raised` (Dark), `--color-bg-neutral-subtle` (Dark) |
+| `--colors-neutral-900` | `oklch(0.235 0.012 260)` · `#1b1e24` | `--color-bg-sunken-hover` (Dark), `--color-bg-surface` (Dark), `--color-text-on-inverse` (Dark) |
+| `--colors-neutral-925` | `oklch(0.200 0.011 260)` · `#13161b` | `--color-bg-inverse`, `--color-text-default`, `--color-icon-default`, `--color-bg-page` (Dark), `--color-text-on-neutral` (Dark) |
+| `--colors-neutral-950` | `oklch(0.168 0.010 260)` · `#0c0f13` | `--color-bg-overlay`, `--color-bg-sunken` (Dark), `--color-bg-overlay` (Dark) |
 
 ### green · 12 steps
 
 | Token | Value | Used for |
 |---|---|---|
-| `--color-green-25` | `oklch(0.990 0.004 150)` · `#fafdfa` | `--text-on-success` |
-| `--color-green-50` | `oklch(0.975 0.017 151)` · `#effaf1` | Not used yet |
-| `--color-green-100` | `oklch(0.948 0.039 152)` · `#dbf6e1` | `--bg-success-subtle` |
-| `--color-green-200` | `oklch(0.900 0.078 152)` · `#b8eec5` | Not used yet |
-| `--color-green-300` | `oklch(0.830 0.122 152)` · `#87dea0` | `--text-success` (Dark) |
-| `--color-green-400` | `oklch(0.745 0.148 152)` · `#58c77c` | `--bg-success-solid` (Dark), `--icon-success` (Dark), `--border-success` (Dark) |
-| `--color-green-500` | `oklch(0.650 0.141 151)` · `#40a761` | Not used yet |
-| `--color-green-600` | `oklch(0.560 0.134 150)` · `#298a48` | Not used yet |
-| `--color-green-700` | `oklch(0.480 0.124 150)` · `#137035` | `--bg-success-solid`, `--icon-success`, `--border-success` |
-| `--color-green-800` | `oklch(0.410 0.105 150)` · `#0e5929` | `--text-success` |
-| `--color-green-900` | `oklch(0.340 0.073 153)` · `#124325` | Not used yet |
-| `--color-green-950` | `oklch(0.260 0.050 154)` · `#0d2b19` | `--bg-success-subtle` (Dark), `--text-on-success` (Dark) |
+| `--colors-green-25` | `oklch(0.990 0.004 150)` · `#fafdfa` | `--color-text-on-success` |
+| `--colors-green-50` | `oklch(0.975 0.017 151)` · `#effaf1` | Not used yet |
+| `--colors-green-100` | `oklch(0.948 0.039 152)` · `#dbf6e1` | `--color-bg-success-subtle` |
+| `--colors-green-200` | `oklch(0.900 0.078 152)` · `#b8eec5` | Not used yet |
+| `--colors-green-300` | `oklch(0.830 0.122 152)` · `#87dea0` | `--color-text-success` (Dark) |
+| `--colors-green-400` | `oklch(0.745 0.148 152)` · `#58c77c` | `--color-bg-success-solid` (Dark), `--color-icon-success` (Dark), `--color-border-success` (Dark) |
+| `--colors-green-500` | `oklch(0.650 0.141 151)` · `#40a761` | Not used yet |
+| `--colors-green-600` | `oklch(0.560 0.134 150)` · `#298a48` | Not used yet |
+| `--colors-green-700` | `oklch(0.480 0.124 150)` · `#137035` | `--color-bg-success-solid`, `--color-icon-success`, `--color-border-success` |
+| `--colors-green-800` | `oklch(0.410 0.105 150)` · `#0e5929` | `--color-text-success` |
+| `--colors-green-900` | `oklch(0.340 0.073 153)` · `#124325` | Not used yet |
+| `--colors-green-950` | `oklch(0.260 0.050 154)` · `#0d2b19` | `--color-bg-success-subtle` (Dark), `--color-text-on-success` (Dark) |
 
 ### blue · 12 steps
 
 | Token | Value | Used for |
 |---|---|---|
-| `--color-blue-25` | `oklch(0.990 0.004 265)` · `#fafcff` | `--text-on-info` |
-| `--color-blue-50` | `oklch(0.975 0.011 265)` · `#f3f7ff` | Not used yet |
-| `--color-blue-100` | `oklch(0.948 0.024 265)` · `#e6eeff` | `--bg-info-subtle` |
-| `--color-blue-200` | `oklch(0.900 0.048 265)` · `#cfdeff` | Not used yet |
-| `--color-blue-300` | `oklch(0.830 0.084 265)` · `#adc7ff` | `--text-info` (Dark) |
-| `--color-blue-400` | `oklch(0.745 0.125 265)` · `#86aafc` | `--bg-info-solid` (Dark), `--icon-info` (Dark) |
-| `--color-blue-500` | `oklch(0.650 0.141 265)` · `#648be5` | Not used yet |
-| `--color-blue-600` | `oklch(0.560 0.157 265)` · `#466ecf` | `--bg-info-solid`, `--icon-info` |
-| `--color-blue-700` | `oklch(0.480 0.156 265)` · `#3156b4` | `--text-info` |
-| `--color-blue-800` | `oklch(0.410 0.126 265)` · `#28458e` | Not used yet |
-| `--color-blue-900` | `oklch(0.340 0.084 265)` · `#223563` | Not used yet |
-| `--color-blue-950` | `oklch(0.260 0.060 265)` · `#152341` | `--bg-info-subtle` (Dark), `--text-on-info` (Dark) |
+| `--colors-blue-25` | `oklch(0.990 0.004 265)` · `#fafcff` | `--color-text-on-info` |
+| `--colors-blue-50` | `oklch(0.975 0.011 265)` · `#f3f7ff` | Not used yet |
+| `--colors-blue-100` | `oklch(0.948 0.024 265)` · `#e6eeff` | `--color-bg-info-subtle` |
+| `--colors-blue-200` | `oklch(0.900 0.048 265)` · `#cfdeff` | Not used yet |
+| `--colors-blue-300` | `oklch(0.830 0.084 265)` · `#adc7ff` | `--color-text-info` (Dark) |
+| `--colors-blue-400` | `oklch(0.745 0.125 265)` · `#86aafc` | `--color-bg-info-solid` (Dark), `--color-icon-info` (Dark) |
+| `--colors-blue-500` | `oklch(0.650 0.141 265)` · `#648be5` | Not used yet |
+| `--colors-blue-600` | `oklch(0.560 0.157 265)` · `#466ecf` | `--color-bg-info-solid`, `--color-icon-info` |
+| `--colors-blue-700` | `oklch(0.480 0.156 265)` · `#3156b4` | `--color-text-info` |
+| `--colors-blue-800` | `oklch(0.410 0.126 265)` · `#28458e` | Not used yet |
+| `--colors-blue-900` | `oklch(0.340 0.084 265)` · `#223563` | Not used yet |
+| `--colors-blue-950` | `oklch(0.260 0.060 265)` · `#152341` | `--color-bg-info-subtle` (Dark), `--color-text-on-info` (Dark) |
 
 ### amber · 12 steps
 
 | Token | Value | Used for |
 |---|---|---|
-| `--color-amber-25` | `oklch(0.990 0.010 85)` · `#fffbf4` | Not used yet |
-| `--color-amber-50` | `oklch(0.975 0.026 85)` · `#fff6e4` | `--bg-warning-subtle` |
-| `--color-amber-100` | `oklch(0.948 0.053 84)` · `#ffecc6` | Not used yet |
-| `--color-amber-200` | `oklch(0.900 0.092 82)` · `#fdd997` | Not used yet |
-| `--color-amber-300` | `oklch(0.830 0.138 79)` · `#f7bc53` | `--bg-warning-solid`, `--border-warning`, `--bg-warning-solid` (Dark), `--text-warning` (Dark), `--icon-warning` (Dark), `--border-warning` (Dark) |
-| `--color-amber-400` | `oklch(0.745 0.143 72)` · `#e39c31` | Not used yet |
-| `--color-amber-500` | `oklch(0.650 0.131 68)` · `#c37e22` | Not used yet |
-| `--color-amber-600` | `oklch(0.560 0.120 64)` · `#a46313` | `--icon-warning` |
-| `--color-amber-700` | `oklch(0.480 0.103 64)` · `#854f0d` | `--text-warning` |
-| `--color-amber-800` | `oklch(0.410 0.082 68)` · `#67410e` | Not used yet |
-| `--color-amber-900` | `oklch(0.340 0.061 73)` · `#4b320f` | Not used yet |
-| `--color-amber-950` | `oklch(0.260 0.059 60)` · `#381c01` | `--text-on-warning`, `--bg-warning-subtle` (Dark), `--text-on-warning` (Dark) |
+| `--colors-amber-25` | `oklch(0.990 0.010 85)` · `#fffbf4` | Not used yet |
+| `--colors-amber-50` | `oklch(0.975 0.026 85)` · `#fff6e4` | `--color-bg-warning-subtle` |
+| `--colors-amber-100` | `oklch(0.948 0.053 84)` · `#ffecc6` | Not used yet |
+| `--colors-amber-200` | `oklch(0.900 0.092 82)` · `#fdd997` | Not used yet |
+| `--colors-amber-300` | `oklch(0.830 0.138 79)` · `#f7bc53` | `--color-bg-warning-solid`, `--color-border-warning`, `--color-bg-warning-solid` (Dark), `--color-text-warning` (Dark), `--color-icon-warning` (Dark), `--color-border-warning` (Dark) |
+| `--colors-amber-400` | `oklch(0.745 0.143 72)` · `#e39c31` | Not used yet |
+| `--colors-amber-500` | `oklch(0.650 0.131 68)` · `#c37e22` | Not used yet |
+| `--colors-amber-600` | `oklch(0.560 0.120 64)` · `#a46313` | `--color-icon-warning` |
+| `--colors-amber-700` | `oklch(0.480 0.103 64)` · `#854f0d` | `--color-text-warning` |
+| `--colors-amber-800` | `oklch(0.410 0.082 68)` · `#67410e` | Not used yet |
+| `--colors-amber-900` | `oklch(0.340 0.061 73)` · `#4b320f` | Not used yet |
+| `--colors-amber-950` | `oklch(0.260 0.059 60)` · `#381c01` | `--color-text-on-warning`, `--color-bg-warning-subtle` (Dark), `--color-text-on-warning` (Dark) |
 
 ### red · 12 steps
 
 | Token | Value | Used for |
 |---|---|---|
-| `--color-red-25` | `oklch(0.990 0.004 27)` · `#fefbfa` | `--text-on-danger` |
-| `--color-red-50` | `oklch(0.975 0.012 26)` · `#fff4f3` | Not used yet |
-| `--color-red-100` | `oklch(0.948 0.025 25)` · `#fee8e5` | `--bg-danger-subtle` |
-| `--color-red-200` | `oklch(0.900 0.051 24)` · `#fed2ce` | Not used yet |
-| `--color-red-300` | `oklch(0.830 0.094 24)` · `#ffb0aa` | `--text-danger` (Dark) |
-| `--color-red-400` | `oklch(0.745 0.150 24)` · `#fd837d` | `--bg-danger-solid` (Dark), `--icon-danger` (Dark), `--border-danger` (Dark) |
-| `--color-red-500` | `oklch(0.650 0.178 25)` · `#e85955` | Not used yet |
-| `--color-red-600` | `oklch(0.560 0.190 26)` · `#cc3333` | `--bg-danger-solid`, `--icon-danger`, `--border-danger` |
-| `--color-red-700` | `oklch(0.480 0.174 27)` · `#aa201f` | `--text-danger` |
-| `--color-red-800` | `oklch(0.410 0.132 26)` · `#832221` | Not used yet |
-| `--color-red-900` | `oklch(0.340 0.089 25)` · `#5e211f` | Not used yet |
-| `--color-red-950` | `oklch(0.260 0.062 25)` · `#3d1614` | `--bg-danger-subtle` (Dark), `--text-on-danger` (Dark) |
+| `--colors-red-25` | `oklch(0.990 0.004 27)` · `#fefbfa` | `--color-text-on-danger` |
+| `--colors-red-50` | `oklch(0.975 0.012 26)` · `#fff4f3` | Not used yet |
+| `--colors-red-100` | `oklch(0.948 0.025 25)` · `#fee8e5` | `--color-bg-danger-subtle` |
+| `--colors-red-200` | `oklch(0.900 0.051 24)` · `#fed2ce` | Not used yet |
+| `--colors-red-300` | `oklch(0.830 0.094 24)` · `#ffb0aa` | `--color-text-danger` (Dark) |
+| `--colors-red-400` | `oklch(0.745 0.150 24)` · `#fd837d` | `--color-bg-danger-solid` (Dark), `--color-icon-danger` (Dark), `--color-border-danger` (Dark) |
+| `--colors-red-500` | `oklch(0.650 0.178 25)` · `#e85955` | Not used yet |
+| `--colors-red-600` | `oklch(0.560 0.190 26)` · `#cc3333` | `--color-bg-danger-solid`, `--color-icon-danger`, `--color-border-danger` |
+| `--colors-red-700` | `oklch(0.480 0.174 27)` · `#aa201f` | `--color-text-danger` |
+| `--colors-red-800` | `oklch(0.410 0.132 26)` · `#832221` | Not used yet |
+| `--colors-red-900` | `oklch(0.340 0.089 25)` · `#5e211f` | Not used yet |
+| `--colors-red-950` | `oklch(0.260 0.062 25)` · `#3d1614` | `--color-bg-danger-subtle` (Dark), `--color-text-on-danger` (Dark) |
 
 ### orange · 12 steps
 
 | Token | Value | Used for |
 |---|---|---|
-| `--color-orange-25` | `oklch(0.990 0.005 42)` · `#fffbf9` | Not used yet |
-| `--color-orange-50` | `oklch(0.975 0.012 42)` · `#fef4f1` | Not used yet |
-| `--color-orange-100` | `oklch(0.948 0.027 42)` · `#ffe8e0` | Not used yet |
-| `--color-orange-200` | `oklch(0.900 0.054 42)` · `#ffd3c3` | Not used yet |
-| `--color-orange-300` | `oklch(0.830 0.099 42)` · `#ffb294` | Not used yet |
-| `--color-orange-400` | `oklch(0.745 0.151 42)` · `#fa895b` | Not used yet |
-| `--color-orange-500` | `oklch(0.650 0.172 42)` · `#e2632b` | `--chart-2` |
-| `--color-orange-600` | `oklch(0.560 0.163 42)` · `#bf4a0e` | Not used yet |
-| `--color-orange-700` | `oklch(0.480 0.144 42)` · `#9d3901` | Not used yet |
-| `--color-orange-800` | `oklch(0.410 0.120 42)` · `#7d2d05` | Not used yet |
-| `--color-orange-900` | `oklch(0.340 0.098 42)` · `#602204` | Not used yet |
-| `--color-orange-950` | `oklch(0.260 0.072 42)` · `#3f1503` | Not used yet |
+| `--colors-orange-25` | `oklch(0.990 0.005 42)` · `#fffbf9` | Not used yet |
+| `--colors-orange-50` | `oklch(0.975 0.012 42)` · `#fef4f1` | Not used yet |
+| `--colors-orange-100` | `oklch(0.948 0.027 42)` · `#ffe8e0` | Not used yet |
+| `--colors-orange-200` | `oklch(0.900 0.054 42)` · `#ffd3c3` | Not used yet |
+| `--colors-orange-300` | `oklch(0.830 0.099 42)` · `#ffb294` | Not used yet |
+| `--colors-orange-400` | `oklch(0.745 0.151 42)` · `#fa895b` | Not used yet |
+| `--colors-orange-500` | `oklch(0.650 0.172 42)` · `#e2632b` | `--color-chart-2` |
+| `--colors-orange-600` | `oklch(0.560 0.163 42)` · `#bf4a0e` | Not used yet |
+| `--colors-orange-700` | `oklch(0.480 0.144 42)` · `#9d3901` | Not used yet |
+| `--colors-orange-800` | `oklch(0.410 0.120 42)` · `#7d2d05` | Not used yet |
+| `--colors-orange-900` | `oklch(0.340 0.098 42)` · `#602204` | Not used yet |
+| `--colors-orange-950` | `oklch(0.260 0.072 42)` · `#3f1503` | Not used yet |
 
 ### violet · 12 steps
 
 | Token | Value | Used for |
 |---|---|---|
-| `--color-violet-25` | `oklch(0.990 0.004 288)` · `#fbfbfe` | Not used yet |
-| `--color-violet-50` | `oklch(0.975 0.012 288)` · `#f6f6ff` | Not used yet |
-| `--color-violet-100` | `oklch(0.948 0.026 288)` · `#ecebff` | Not used yet |
-| `--color-violet-200` | `oklch(0.900 0.051 288)` · `#dcd9ff` | Not used yet |
-| `--color-violet-300` | `oklch(0.830 0.089 288)` · `#c4bfff` | Not used yet |
-| `--color-violet-400` | `oklch(0.745 0.139 288)` · `#a99dff` | Not used yet |
-| `--color-violet-500` | `oklch(0.650 0.176 288)` · `#8c79f3` | Not used yet |
-| `--color-violet-600` | `oklch(0.560 0.167 288)` · `#735ecf` | `--chart-3` |
-| `--color-violet-700` | `oklch(0.480 0.148 288)` · `#5c4aab` | Not used yet |
-| `--color-violet-800` | `oklch(0.410 0.123 288)` · `#493b88` | Not used yet |
-| `--color-violet-900` | `oklch(0.340 0.100 288)` · `#372c68` | Not used yet |
-| `--color-violet-950` | `oklch(0.260 0.074 288)` · `#231c45` | Not used yet |
+| `--colors-violet-25` | `oklch(0.990 0.004 288)` · `#fbfbfe` | Not used yet |
+| `--colors-violet-50` | `oklch(0.975 0.012 288)` · `#f6f6ff` | Not used yet |
+| `--colors-violet-100` | `oklch(0.948 0.026 288)` · `#ecebff` | Not used yet |
+| `--colors-violet-200` | `oklch(0.900 0.051 288)` · `#dcd9ff` | Not used yet |
+| `--colors-violet-300` | `oklch(0.830 0.089 288)` · `#c4bfff` | Not used yet |
+| `--colors-violet-400` | `oklch(0.745 0.139 288)` · `#a99dff` | Not used yet |
+| `--colors-violet-500` | `oklch(0.650 0.176 288)` · `#8c79f3` | Not used yet |
+| `--colors-violet-600` | `oklch(0.560 0.167 288)` · `#735ecf` | `--color-chart-3` |
+| `--colors-violet-700` | `oklch(0.480 0.148 288)` · `#5c4aab` | Not used yet |
+| `--colors-violet-800` | `oklch(0.410 0.123 288)` · `#493b88` | Not used yet |
+| `--colors-violet-900` | `oklch(0.340 0.100 288)` · `#372c68` | Not used yet |
+| `--colors-violet-950` | `oklch(0.260 0.074 288)` · `#231c45` | Not used yet |
 
 ### gold · 12 steps
 
 | Token | Value | Used for |
 |---|---|---|
-| `--color-gold-25` | `oklch(0.990 0.006 76)` · `#fefbf7` | Not used yet |
-| `--color-gold-50` | `oklch(0.975 0.019 76)` · `#fef5e9` | Not used yet |
-| `--color-gold-100` | `oklch(0.948 0.039 76)` · `#fdebd2` | Not used yet |
-| `--color-gold-200` | `oklch(0.900 0.071 76)` · `#fad8aa` | Not used yet |
-| `--color-gold-300` | `oklch(0.830 0.108 76)` · `#f0be74` | Not used yet |
-| `--color-gold-400` | `oklch(0.745 0.140 76)` · `#de9f32` | Not used yet |
-| `--color-gold-500` | `oklch(0.650 0.136 76)` · `#be8202` | `--chart-4` |
-| `--color-gold-600` | `oklch(0.560 0.117 76)` · `#9b6902` | Not used yet |
-| `--color-gold-700` | `oklch(0.480 0.100 76)` · `#7d5402` | Not used yet |
-| `--color-gold-800` | `oklch(0.410 0.085 76)` · `#644302` | Not used yet |
-| `--color-gold-900` | `oklch(0.340 0.070 76)` · `#4c3202` | Not used yet |
-| `--color-gold-950` | `oklch(0.260 0.053 76)` · `#322001` | Not used yet |
+| `--colors-gold-25` | `oklch(0.990 0.006 76)` · `#fefbf7` | Not used yet |
+| `--colors-gold-50` | `oklch(0.975 0.019 76)` · `#fef5e9` | Not used yet |
+| `--colors-gold-100` | `oklch(0.948 0.039 76)` · `#fdebd2` | Not used yet |
+| `--colors-gold-200` | `oklch(0.900 0.071 76)` · `#fad8aa` | Not used yet |
+| `--colors-gold-300` | `oklch(0.830 0.108 76)` · `#f0be74` | Not used yet |
+| `--colors-gold-400` | `oklch(0.745 0.140 76)` · `#de9f32` | Not used yet |
+| `--colors-gold-500` | `oklch(0.650 0.136 76)` · `#be8202` | `--color-chart-4` |
+| `--colors-gold-600` | `oklch(0.560 0.117 76)` · `#9b6902` | Not used yet |
+| `--colors-gold-700` | `oklch(0.480 0.100 76)` · `#7d5402` | Not used yet |
+| `--colors-gold-800` | `oklch(0.410 0.085 76)` · `#644302` | Not used yet |
+| `--colors-gold-900` | `oklch(0.340 0.070 76)` · `#4c3202` | Not used yet |
+| `--colors-gold-950` | `oklch(0.260 0.053 76)` · `#322001` | Not used yet |
 
 ### magenta · 12 steps
 
 | Token | Value | Used for |
 |---|---|---|
-| `--color-magenta-25` | `oklch(0.990 0.005 351)` · `#fffafc` | Not used yet |
-| `--color-magenta-50` | `oklch(0.975 0.014 351)` · `#fff3f8` | Not used yet |
-| `--color-magenta-100` | `oklch(0.948 0.030 351)` · `#ffe6f0` | Not used yet |
-| `--color-magenta-200` | `oklch(0.900 0.060 351)` · `#ffcee3` | Not used yet |
-| `--color-magenta-300` | `oklch(0.830 0.107 351)` · `#fdaad0` | Not used yet |
-| `--color-magenta-400` | `oklch(0.745 0.138 351)` · `#ed86b7` | Not used yet |
-| `--color-magenta-500` | `oklch(0.650 0.157 351)` · `#d4619b` | `--chart-5` |
-| `--color-magenta-600` | `oklch(0.560 0.149 351)` · `#b2497f` | Not used yet |
-| `--color-magenta-700` | `oklch(0.480 0.132 351)` · `#923867` | Not used yet |
-| `--color-magenta-800` | `oklch(0.410 0.110 351)` · `#742d52` | Not used yet |
-| `--color-magenta-900` | `oklch(0.340 0.089 351)` · `#59213e` | Not used yet |
-| `--color-magenta-950` | `oklch(0.260 0.066 351)` · `#3b1428` | Not used yet |
+| `--colors-magenta-25` | `oklch(0.990 0.005 351)` · `#fffafc` | Not used yet |
+| `--colors-magenta-50` | `oklch(0.975 0.014 351)` · `#fff3f8` | Not used yet |
+| `--colors-magenta-100` | `oklch(0.948 0.030 351)` · `#ffe6f0` | Not used yet |
+| `--colors-magenta-200` | `oklch(0.900 0.060 351)` · `#ffcee3` | Not used yet |
+| `--colors-magenta-300` | `oklch(0.830 0.107 351)` · `#fdaad0` | Not used yet |
+| `--colors-magenta-400` | `oklch(0.745 0.138 351)` · `#ed86b7` | Not used yet |
+| `--colors-magenta-500` | `oklch(0.650 0.157 351)` · `#d4619b` | `--color-chart-5` |
+| `--colors-magenta-600` | `oklch(0.560 0.149 351)` · `#b2497f` | Not used yet |
+| `--colors-magenta-700` | `oklch(0.480 0.132 351)` · `#923867` | Not used yet |
+| `--colors-magenta-800` | `oklch(0.410 0.110 351)` · `#742d52` | Not used yet |
+| `--colors-magenta-900` | `oklch(0.340 0.089 351)` · `#59213e` | Not used yet |
+| `--colors-magenta-950` | `oklch(0.260 0.066 351)` · `#3b1428` | Not used yet |
 
 ## Rules
 

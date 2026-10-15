@@ -16,7 +16,7 @@ const all = tokens.color.groups.flatMap((g) => g.tokens as SemanticToken[]);
 const find = (name: string) => all.find((t) => t.name === name);
 const SURFACE = { light: find("--bg-surface")?.light.hex ?? "#ffffff", dark: find("--bg-surface")?.dark.hex ?? "#000000" };
 const INK = { light: find("--text-default")?.light.hex ?? "#000000", dark: find("--text-default")?.dark.hex ?? "#ffffff" };
-const step = (v: SemanticToken["light"]) => (v.primitive?.replace("--color-", "") ?? v.value) + (v.alpha != null ? ` · ${Math.round(v.alpha * 100)}%` : "");
+const step = (v: SemanticToken["light"]) => (v.primitive?.replace("--colors-", "") ?? v.value) + (v.alpha != null ? ` · ${Math.round(v.alpha * 100)}%` : "");
 
 const GROUPS: Record<Group, { title: { ar: string; en: string }; what: { ar: string; en: string } }> = {
   bg: {

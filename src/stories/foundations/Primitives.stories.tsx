@@ -45,7 +45,7 @@ function Ramps() {
                 <div key={hue}>
                   <div className="mb-2 flex items-baseline justify-between gap-4">
                     <h3 className="text-sm font-semibold">{t(HUE_LABEL[hue] ?? { ar: hue, en: hue })}</h3>
-                    <Mono className="text-xs text-tertiary">{hue === "base" ? "--color-white · --color-black" : `--color-${hue}-*`}</Mono>
+                    <Mono className="text-xs text-tertiary">{hue === "base" ? "--colors-white · --colors-black" : `--colors-${hue}-*`}</Mono>
                   </div>
                   <ol className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] overflow-hidden rounded-xl border border-default">
                     {ramp.steps.map((s) => (
@@ -148,7 +148,7 @@ function OpacityPage() {
             </thead>
             <tbody>
               {tokens.opacity.map((o) => {
-                const fill = { backgroundColor: `color-mix(in oklch, var(--bg-brand-solid) ${o.value}, transparent)` };
+                const fill = { backgroundColor: `color-mix(in oklch, var(--color-bg-brand-solid) ${o.value}, transparent)` };
                 return (
                   <tr key={o.token} className="border-t">
                     <td className="px-3 py-3 whitespace-nowrap"><Mono className="font-medium">{o.token}</Mono></td>

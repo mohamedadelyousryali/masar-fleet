@@ -6,7 +6,7 @@ The raw type values: size, weight, line height, letter spacing and family.
 
 | Code | Storybook |
 |---|---|
-| [`src/styles/tokens/primitives.css`](../../../src/styles/tokens/primitives.css) | Foundations › Primitives › Typography |
+| [`src/styles/tokens/primitives.css`](../../../src/styles/tokens/primitives.css) | Foundations › Primitives › typography |
 
 ## Tokens
 

@@ -72,7 +72,7 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
                     <p className="leading-relaxed">{office}</p>
                     {/* Show the office exactly what the driver sees */}
                     {theirs && d.language !== locale && (
-                      <p dir={isRtl(d.language) ? "rtl" : "ltr"} className="mt-1 border-t border-(--text-default)/10 pt-1 text-tertiary">
+                      <p dir={isRtl(d.language) ? "rtl" : "ltr"} className="mt-1 border-t border-(--color-text-default)/10 pt-1 text-tertiary">
                         {theirs}
                       </p>
                     )}

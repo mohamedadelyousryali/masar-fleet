@@ -16,12 +16,12 @@ import { formatTick, formatUnit, resultTable, type MeasureInfo } from "@/lib/rep
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
 
-// The categorical palette in its fixed order (--chart-1…5 in globals.css,
+// The categorical palette in its fixed order (--color-chart-1…5 in color.css,
 // which carry their own light/dark steps and exclude the status hues).
 // Series take slots by position, so a fixed list (status, severity…) always
-// paints the same; "Other" is always gray (--chart-6).
-const PALETTE = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
-const GRAY = "var(--chart-6)";
+// paints the same; "Other" is always gray (--color-chart-6).
+const PALETTE = ["var(--color-chart-1)", "var(--color-chart-2)", "var(--color-chart-3)", "var(--color-chart-4)", "var(--color-chart-5)"];
+const GRAY = "var(--color-chart-6)";
 const DONUT_SLICES = PALETTE.length;
 
 export type ReportChartLabels = { showData: string; hideData: string; total: string; other: string; noData: string; noDataHint: string };
@@ -162,7 +162,7 @@ function Frame({
               fill={`var(--color-${s.key})`}
               stackId={stacked ? "a" : undefined}
               maxBarSize={24}
-              stroke="var(--bg-surface)"
+              stroke="var(--color-bg-surface)"
               strokeWidth={stacked ? 2 : 0}
               radius={!stacked || i === last ? (rtl ? [4, 0, 0, 4] : [0, 4, 4, 0]) : 0}
             />
@@ -201,8 +201,8 @@ function Frame({
               type="monotone"
               stroke={`var(--color-${s.key})`}
               strokeWidth={2}
-              dot={{ r: 3, strokeWidth: 2, stroke: "var(--bg-surface)", fill: `var(--color-${s.key})` }}
-              activeDot={{ r: 5, strokeWidth: 2, stroke: "var(--bg-surface)" }}
+              dot={{ r: 3, strokeWidth: 2, stroke: "var(--color-bg-surface)", fill: `var(--color-${s.key})` }}
+              activeDot={{ r: 5, strokeWidth: 2, stroke: "var(--color-bg-surface)" }}
               connectNulls={false}
             />
           ))}
@@ -226,7 +226,7 @@ function Frame({
             fill={`var(--color-${s.key})`}
             stackId={stacked ? "a" : undefined}
             maxBarSize={stacked || series.length === 1 ? 36 : 20}
-            stroke="var(--bg-surface)"
+            stroke="var(--color-bg-surface)"
             strokeWidth={stacked ? 2 : 0}
             radius={!stacked || i === last ? [4, 4, 0, 0] : 0}
           />
@@ -309,7 +309,7 @@ function DonutChart({
           <ChartTooltip
             content={<ChartTooltipContent nameKey="key" hideLabel valueFormatter={(v) => `${formatUnit(v, measure.unit, locale)} · ${Math.round((v / total) * 100)}%`} />}
           />
-          <Pie data={slices} dataKey="value" nameKey="key" innerRadius="58%" outerRadius="88%" stroke="var(--bg-surface)" strokeWidth={2} isAnimationActive={false}>
+          <Pie data={slices} dataKey="value" nameKey="key" innerRadius="58%" outerRadius="88%" stroke="var(--color-bg-surface)" strokeWidth={2} isAnimationActive={false}>
             {slices.map((s) => (
               <Cell key={s.key} fill={`var(--color-${s.key})`} />
             ))}

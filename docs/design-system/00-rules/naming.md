@@ -11,29 +11,34 @@ How every token is named, in Figma and in code. A name tells you **where the tok
 ## The shape
 
 ```
-property / role / emphasis / state
-   bg    / brand /  solid   / hover
+category / property / role / emphasis / state
+  color  /    bg    / brand /  solid   / hover
 ```
 
 | Level | Required | What it answers |
 |---|---|---|
-| **property** | Always | Where does it go? Background, text, border |
+| **category** | Always | What kind of token? It's the Figma collection: `color` |
+| **property** | Always | Where does it go? Background, text, icon, border |
 | **role** | Always | What does it mean? Surface, brand, danger |
 | **emphasis** | Only when the role has more than one strength | How loud? |
 | **state** | Only when it's needed | Which interaction? |
 
-| Figma | CSS variable | Tailwind class |
+| Figma (collection › name) | CSS variable | Tailwind class |
 |---|---|---|
-| `bg/brand/solid/hover` | `--bg-brand-solid-hover` | `bg-brand-solid-hover` |
-| `text/secondary` | `--text-secondary` | `text-secondary` |
-| `icon/brand` | `--icon-brand` | `icon-brand` |
-| `border/focus` | `--border-focus` | `border-focus` |
+| Color › `bg/brand/solid/hover` | `--color-bg-brand-solid-hover` | `bg-brand-solid-hover` |
+| Color › `text/secondary` | `--color-text-secondary` | `text-secondary` |
+| Color › `icon/brand` | `--color-icon-brand` | `icon-brand` |
+| Color › `border/focus` | `--color-border-focus` | `border-focus` |
 
-The CSS variable is the Figma path with `/` written as `-`, the same name Figma Dev Mode shows. The collection (Color) isn't part of the name: it's the folder the token sits in.
+In Figma the category is the collection, so the variable's name starts at the property. The code has no collections, so the category is written into the CSS variable. Each Figma variable's code syntax is set to its CSS variable, so Dev Mode shows the same name.
+
+The category also keeps tokens apart where the property word repeats: `--color-text-secondary` is a color, `--text-sm` is a font size.
+
+Primitive colors use the plural, `--colors-<hue>-<step>` (`--colors-brand-700`; Figma Primitives › `colors/brand/700`), so a primitive and a semantic color never share a prefix.
 
 Behind the scenes, `color.css` connects each token to Tailwind's namespace for its property (`--background-color-*`, `--text-color-*`, `--border-color-*`) and to Masar's `icon-*` utility. That connection makes each token work **only** on its own property: `bg-surface` exists, `text-surface` doesn't.
 
-Scale tokens have a shorter shape, `property / step`: `space/4`, `radius/md`, `opacity/50`.
+Scale tokens have a shorter shape, `category / step`: `space/4`, `radius/md`, `opacity/50`.
 
 ## Words
 
@@ -90,7 +95,7 @@ Disabled is not a color state: disabled controls use `opacity/50`. Focus is not 
 | 4 | **One word, one meaning** | `brand` is the brand, `default` is the normal one | `primary` meaning both |
 | 5 | **Text on a solid fill starts with `on-`** | `text/on-brand` · `text/on-warning` | `primary-foreground` |
 | 6 | **No abbreviations**, except `bg` | `border` · `secondary` | `brdr` · `sec` · `fg` |
-| 7 | **Code = Figma**, with `/` written as `-` | `bg/brand/solid` = `bg-brand-solid` | A different name in each place |
+| 7 | **Code = Figma**: the collection, then the path, with `/` written as `-` | Color › `bg/brand/solid` = `--color-bg-brand-solid` | A different name in each place |
 | 8 | **A new word goes into this file first**, with what it means | — | A word that appears in one token only |
 | 9 | **The resting state has no word** | `bg/brand/solid` + `bg/brand/solid/hover` | `bg/brand/solid/default` |
 | 10 | **Component tokens are the exception.** Only when 3 or more components share a value that no semantic token covers. They live in the component tier and start with the component name | `plate/bg` in the component tier | `--plate-bg` in `color.css` |

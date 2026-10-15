@@ -94,7 +94,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
   // Categorical tokens in fixed order. A branch keeps the color of its place
   // in the full list, filtered or not. (Kept here: a constant exported from a
   // client module reaches server code as a reference, not a value.)
-  const SERIES = ["var(--chart-1)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
+  const SERIES = ["var(--color-chart-1)", "var(--color-chart-3)", "var(--color-chart-4)", "var(--color-chart-5)"];
   const branchSeries = current.branches.slice(0, SERIES.length).map((b, i) => ({ key: b.id, label: branchName(b, locale), color: SERIES[i] }));
   const shownSeries = branch ? branchSeries.filter((s) => s.key === branch) : branchSeries;
   const byBranch = (key: string) => current.byBranch.find((x) => x.branch.id === key)?.report.weeks;
@@ -175,14 +175,14 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
                   { value: fleet.active, className: "bg-success-solid" },
                   { value: fleet.maintenance, className: "bg-warning-solid" },
                   { value: fleet.blocked, className: "bg-danger-solid" },
-                  { value: other, className: "bg-(--text-tertiary)/40" },
+                  { value: other, className: "bg-(--color-text-tertiary)/40" },
                 ]}
               />
               <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
                 <StatusKey href={`/${locale}/vehicles`} dot="bg-success-solid" label={o.fleet.active} value={n(fleet.active)} />
                 <StatusKey href={`/${locale}/maintenance`} dot="bg-warning-solid" label={o.fleet.maintenance} value={n(fleet.maintenance)} />
                 <StatusKey href={`/${locale}/compliance`} dot="bg-danger-solid" label={o.fleet.blocked} value={n(fleet.blocked)} />
-                {other > 0 && <StatusKey href={`/${locale}/vehicles`} dot="bg-(--text-tertiary)/40" label={o.fleet.other} value={n(other)} />}
+                {other > 0 && <StatusKey href={`/${locale}/vehicles`} dot="bg-(--color-text-tertiary)/40" label={o.fleet.other} value={n(other)} />}
               </ul>
             </div>
           </Card>
