@@ -1,33 +1,46 @@
-# Typography — collection `Typography` (modes: Arabic · Latin · Urdu · Hindi · Bengali)
+# Typography
 
-Values in px; aliases `Primitives/font/*`. Code: `--text-*`, `--font-*`.
+Semantic · Figma: Typography · Modes: Arabic · Latin · Urdu · Hindi · Bengali
 
-## Families
-| Variable | Code syntax | Arabic | Latin | Urdu | Hindi | Bengali |
-|---|---|---|---|---|---|---|
-| `font/family/sans` | `var(--font-sans)` | IBM Plex Sans Arabic | IBM Plex Sans Arabic | Noto Nastaliq Urdu | Noto Sans Devanagari | Noto Sans Bengali |
-| `font/family/mono` | `var(--font-mono)` | Geist Mono | Geist Mono | Geist Mono | Geist Mono | Geist Mono |
-| `font/family/plate` | `var(--font-sans)` | IBM Plex Sans Arabic (all modes) | | | | |
+Text roles and the values that change per script. Each mode is one language; the page's `lang` picks it.
 
-## Weights (per script)
-| Variable | Code syntax | Arabic | Latin | Urdu | Hindi | Bengali |
-|---|---|---|---|---|---|---|
-| `font/weight/regular` | `var(--font-weight-normal)` | 400 | 400 | 400 | 400 | 400 |
-| `font/weight/medium` | `var(--font-weight-medium)` | 500 | 500 | 400 | 400 | 400 |
-| `font/weight/semibold` | `var(--font-weight-semibold)` | 600 | 600 | 700 | 600 | 600 |
-| `font/weight/bold` | `var(--font-weight-bold)` | 700 | 700 | 700 | 600 | 600 |
+| Code | Storybook |
+|---|---|
+| [`src/styles/tokens/typography.css`](../../../src/styles/tokens/typography.css) | Foundations › Typography |
 
-## Type scale (size / line-height)
-Same in all modes except Urdu (Nastaliq needs taller lines).
+## Tokens
 
-| Role | Code syntax | Size | Line-height | Urdu line-height | Tracking |
-|---|---|---|---|---|---|
-| `type/display` | — | 56 | 64 | 64 | |
-| `type/heading` | `var(--text-2xl)` | 24 | 32 | 48 | Latin `tight` (-0.6), others 0 |
-| `type/title` | `var(--text-xl)` | 20 | 28 | 40 | |
-| `type/lead` | `var(--text-lg)` | 18 | 28 | 36 | |
-| `type/body-lg` | `var(--text-base)` | 16 | 24 | 32 | |
-| `type/body` | `var(--text-sm)` | 14 | 20 | 28 | |
-| `type/caption` | `var(--text-xs)` | 12 | 16 | 24 | |
-| `type/plate-lg` | `var(--text-sm)` | 14 | 14 | 14 | |
-| `type/plate` | — | 11 | 11 | 11 | |
+### Roles
+
+| Figma | Code | Size / line height (px) | Urdu line height |
+|---|---|---|---|
+| `type/heading` | `text-2xl` | 24 / 32 | 48 |
+| `type/title` | `text-xl` | 20 / 28 | 40 |
+| `type/lead` | `text-lg` | 18 / 28 | 36 |
+| `type/body-lg` | `text-base` | 16 / 24 | 32 |
+| `type/body` | `text-sm` | 14 / 20 | 28 |
+| `type/caption` | `text-xs` | 12 / 16 | 24 |
+
+### Family per script
+
+| Figma | Arabic · Latin | Urdu | Hindi | Bengali |
+|---|---|---|---|---|
+| `font/family/sans` | IBM Plex Sans Arabic | Noto Nastaliq Urdu | Noto Sans Devanagari | Noto Sans Bengali |
+| `font/family/mono` | Geist Mono | Geist Mono | Geist Mono | Geist Mono |
+
+### Weight per script
+
+A script without a weight falls back to the nearest one it has.
+
+| Figma | Arabic · Latin | Urdu | Hindi · Bengali |
+|---|---|---|---|
+| `font/weight/regular` | 400 | 400 | 400 |
+| `font/weight/medium` | 500 | 400 | 400 |
+| `font/weight/semibold` | 600 | 700 | 600 |
+| `font/weight/bold` | 700 | 700 | 600 |
+
+## Rules
+
+1. Modes switch by `lang` (`:lang(ur)`), never inside a component.
+2. Urdu (Nastaliq) needs taller lines; the Urdu mode sets them.
+3. Letter spacing is Latin only.

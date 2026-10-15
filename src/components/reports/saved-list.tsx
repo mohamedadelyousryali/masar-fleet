@@ -70,7 +70,7 @@ function Rows({ items, owned, labels }: { items: SavedItem[]; owned?: boolean; l
     <div className="overflow-x-auto">
       <table className="w-full text-sm" data-testid={owned ? "saved-mine" : "saved-shared"}>
         <thead className="bg-muted text-muted-foreground">
-          <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap">
+          <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap">
             <th>{labels.cols.name}</th>
             <th>{labels.cols.source}</th>
             {!owned && <th>{labels.cols.owner}</th>}

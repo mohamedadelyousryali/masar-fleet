@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils";
 export type StatTone = "ok" | "warn" | "danger" | "info" | "muted";
 
 const ICON_TONE: Record<StatTone, string> = {
-  ok: "bg-success/12 text-success",
-  warn: "bg-warning/15 text-warning-text",
-  danger: "bg-danger/12 text-danger",
+  ok: "bg-success/10 text-success",
+  warn: "bg-warning/20 text-warning-text",
+  danger: "bg-danger/10 text-danger",
   info: "bg-primary/10 text-primary",
   muted: "bg-muted text-muted-foreground",
 };

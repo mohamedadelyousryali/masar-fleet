@@ -17,7 +17,7 @@ Primitives are the raw values of the system, like the **Primitives** collection 
 |---|---|---|---|
 | **Color** | `color/<hue>/<step>` | Ours, but every hue has a different number of steps (2 to 24) | Ours, **12 steps for every hue** |
 | **Number** | `number/<px>` | Taken from Tailwind's default library; radius is calculated with multiplication | Ours, a **closed list**; radius points at numbers |
-| **Opacity** | `opacity/<n>` | Any number works (`/15`, `/70` …) | Ours, a **closed list** of 10 values |
+| **Opacity** | `opacity/<n>` | Any number works (`/15`, `/70` …) | Ours, a **closed list** of 11 values |
 | **Typography** | `font/size`, `font/line-height`, `font/weight`, `font/letter-spacing`, `font/family` | Taken from Tailwind's default library, plus 59 sizes typed by hand | Ours, a **closed list**, matching Figma |
 
 "Closed" means a value that isn't in the list can't be used, so nobody can type `13px` or `22px` by hand.
@@ -41,35 +41,63 @@ Primitives are the raw values of the system, like the **Primitives** collection 
 
 ## 1. Color
 
-### Today
+**Built.** Reference: [01-primitives/color.md](../01-primitives/color.md).
 
-Every hue has a different set of steps, because steps were added one at a time while contrast was being tuned:
+- Every hue has the same 12 steps: `25 · 50 · 100 · 200 · 300 · 400 · 500 · 600 · 700 · 800 · 900 · 950`.
+- Every hue uses brand's lightness at each step, so `700` is L 0.48 in every hue.
+- **Brand and neutral:** their values at the 12 steps didn't change; only the half steps went.
+- **Neutral keeps 850, 875 and 925.** Dark mode layers 7 surfaces in a narrow lightness range (sidebar, canvas, card, popover, hover, border), and 12 steps would merge some of them. This was the planned exception.
+- **Status and data hues** were generated: chroma and hue follow each hue's old values, then they're clipped into sRGB so every hex is exact in Figma.
 
-| Hue | Steps today |
+Every reference moved to the step with the nearest lightness:
+
+| Was | Now |
 |---|---|
-| brand | 18 (25, 50, 75, 100, 200, 250 … 925, 950) |
-| neutral | 24 (0, 25, 50, 75 … 875, 900, 925, 950) |
-| green · blue · red | 8 each, picked by hand |
-| amber | 6 |
-| orange · violet · gold · magenta | 2 each |
+| `brand-75` | `brand-100` |
+| `brand-250` | `brand-200` |
+| `brand-350` | `brand-300` |
+| `brand-450` | `brand-400` |
+| `brand-550` | `brand-600` |
+| `brand-925` | `brand-950` |
+| `neutral-0` | `white` |
+| `neutral-75` | `neutral-100` |
+| `neutral-150` | `neutral-200` |
+| `neutral-250` | `neutral-300` |
+| `neutral-350` | `neutral-300` |
+| `neutral-450` | `neutral-500` |
+| `neutral-550` | `neutral-500` |
+| `neutral-650` | `neutral-700` |
+| `neutral-750` | `neutral-700` |
+| `green-75` | `green-100` |
+| `green-250` | `green-300` |
+| `green-350` | `green-400` |
+| `green-650` | `green-700` |
+| `green-925` | `green-950` |
+| `blue-75` | `blue-100` |
+| `blue-250` | `blue-300` |
+| `blue-650` | `blue-600` |
+| `blue-750` | `blue-700` |
+| `blue-925` | `blue-950` |
+| `amber-350` | `amber-300` |
+| `amber-650` | `amber-600` |
+| `amber-925` | `amber-950` |
+| `red-75` | `red-100` |
+| `red-250` | `red-300` |
+| `red-450` | `red-400` |
+| `red-650` | `red-600` |
+| `red-925` | `red-950` |
+| `orange-550` | `orange-500` |
+| `violet-650` | `violet-600` |
+| `magenta-450` | `magenta-500` |
 
-### Proposed
+Then contrast was re-checked on all 49 pairs, and 4 that fell below AA were moved one step darker:
 
-**One ramp for every hue, 12 steps:**
-
-`25 · 50 · 100 · 200 · 300 · 400 · 500 · 600 · 700 · 800 · 900 · 950`
-
-- `700` is about the same darkness in every hue, so you can swap a hue and keep the step.
-- Missing steps are calculated in OKLCH between the existing steps. Existing anchor values don't move.
-- **Groups are by hue only**, in Figma and in code: `color/brand`, `color/neutral`, `color/green`, `color/red`, `color/orange` … There are no `status` or `data` folders in primitives. "Status" and "chart" are meanings, so they belong to the semantic tier (`status/success → green/700`, `chart/1 → orange/500`). Storybook keeps showing them in groups only as documentation.
-
-### What you'll see change
-
-Semantic tokens that point at a half step (75, 250, 350, 450, 550, 650, 750, 850, 875, 925) move to the nearest of the 12 steps. The color moves slightly.
-
-- `brand/700` (primary) and `brand/25` keep their exact values.
-- Every moved pair (text on its surface) gets its contrast re-checked.
-- If Dark surfaces need more than 800/900/950, we add an exception for neutral only.
+| Token | Mode | Now | Contrast |
+|---|---|---|---|
+| `--muted` | Light | `neutral-50` (not 100, so it stays distinct from `--accent`) | — |
+| `--muted-foreground` | Light | `neutral-600` | 6.67 on muted, 7.16 on background |
+| `--warning-subtle-foreground` | Light | `amber-700` | 6.26 |
+| `--foreground-faint` | Dark | `neutral-400` | 6.27 |
 
 ---
 
@@ -114,77 +142,50 @@ Plus large steps for layout sizes only (sidebar, panels): `112 · 128 · 144 · 
 
 ## 3. Opacity
 
-### Today
+**Built** (step 2b). The final list and every decision are in [01-primitives/opacity.md](../01-primitives/opacity.md).
 
-Any opacity works (`bg-primary/15`, `opacity-70`). Twelve different values are in use.
+`0 · 5 · 10 · 20 · 30 · 40 · 50 · 60 · 80 · 90 · 100`
 
-### Proposed
+Changed from this proposal after counting every use in the code:
 
-`opacity/*`, a closed list of 10 values, the same idea as Figma's `opacity/*` group:
+- **90 added.** It's used 9 times (hover on solid buttons, banners) and has no close neighbor on the list.
+- **35 → 40.** The focus ring (`ring-ring/35`, 18 uses) wasn't counted before. 40 makes it a little stronger.
+- **15 → 20**, not "10 or 20": light status tints stay visible.
 
-`0 · 5 · 10 · 20 · 30 · 40 · 50 · 60 · 80 · 100`
+Every value off the list moved to a step on it:
 
-| Today | Uses | Moves to |
-|---|---|---|
-| `15` | 11 | 10 or 20 (picked per place, checked in Storybook) |
-| `70` | 6 | 60 or 80 |
+| Was | Now | Uses | Why |
+|---|---|---|---|
+| 8, 12 | 10 | 9 | Nearest |
+| 15 | 20 | 11 | Light status tints stay visible |
+| 35 | 40 | 18 | Focus ring: a little stronger is better for accessibility |
+| 45 · 55 · 65 | 50 · 60 · 60 | 3 | Nearest |
+| 70, 75 | 80 | 9 | Mostly muted text: a bit more contrast |
+| 95 | 90 | 1 | The frosted header stays see-through |
 
-Opacity is used for disabled controls (50), tinted fills (`bg-primary/10`) and overlays. Tailwind accepts any number after `/`, so the list is enforced by the hand-typed value check (Decision C), not by the theme.
+Left as they are: the landing page's own CSS (`landing.css`) and the map layer paint (`opacity: 0.35`). They're brand art and map settings, not UI.
 
 ---
 
 ## 4. Typography
 
-### Two tiers, like Figma
+**Built.** Reference: [01-primitives/typography.md](../01-primitives/typography.md).
 
-| Tier | What | Example |
+The scale is ours and closed in `primitives.css`: sizes `2xs` (11) to `2xl` (24), plus display `4xl`, `5xl` and `6xl`; weights 400–700; line heights `none`, `tight`, `relaxed` and `loose`; letter spacing `tight`, `normal` and `wide`.
+
+| Was | Now | Uses |
 |---|---|---|
-| **Primitives** (this proposal) | Raw values: size, line height, weight, letter spacing, family | `font/size/14`, `font/line-height/20` |
-| **Semantic** (next proposal) | Text styles that combine primitives, with one mode per script (Arabic, Urdu …) | `Body/Default` = 14 / 20 / Regular |
+| `text-[13px]` | `text-sm` (14) · Decision A | 33 |
+| `text-[11px]`, `text-[10px]` | `text-2xs` (11) | 26 |
+| `text-[12px]` | `text-xs` | 1 |
+| `text-3xl` | `text-2xl` · Decision B | 2 |
+| `leading-snug` | `leading-tight` | 5 |
+| `font-extrabold` | `font-bold` | 1 |
+| `tracking-widest` | `tracking-wide` | 1 |
 
-Components will use text styles (`text-body`), not raw sizes (`text-sm`). That change comes with the semantic proposal.
-
-### Size and line height
-
-Each size comes with its line height, like a Figma text style:
-
-| Size / line height | Figma today | Code today | Uses | Proposed |
-|---|---|---|---|---|
-| **11 / 16** | `type/plate` 11 | `text-[11px]` and `text-[10px]` typed by hand | 26 | **New step.** Sidebar group labels, counts, plate. 10px is too small for Arabic, so it moves to 11 |
-| 12 / 16 | caption | `text-xs` | 284 | Keep |
-| 14 / 20 | body | `text-sm` | 395 | Keep. **Decision A** (13px) |
-| 16 / 24 | body-lg | `text-base` | 22 | Keep |
-| 18 / 28 | lead | `text-lg` | 49 | Keep |
-| 20 / 28 | title | `text-xl` | 20 | Keep |
-| 24 / 32 | heading | `text-2xl` | 36 | Keep |
-| 30 / 36 | — | `text-3xl` | 3 | **Remove** (driver safety screen → 24 or 36). **Decision B** |
-| 36 / 40 | — | `text-4xl` | 16 | Keep, display only (landing, driver hero) |
-| 48 / 48 | — | `text-5xl` | 10 | Keep, display only (landing) |
-| 60 / 60 | display 56 | `text-6xl` | 3 | Keep, display only (landing hero) |
-
-### Weight
-
-`400 Regular · 500 Medium · 600 SemiBold · 700 Bold`, the same as Figma. `800 ExtraBold` (1 use) moves to Bold.
-
-Urdu, Hindi and Bengali don't have every weight. Their remap stays in the semantic tier, as script modes.
-
-### Line height (named)
-
-`none 1` (plates, badges) · `tight 1.25` (headings) · `relaxed 1.625` (long text). Every size also has its own paired line height (the table above). `snug`, `loose` and number line heights go to the nearest of these.
-
-### Letter spacing
-
-| Name | Value | Rule |
-|---|---|---|
-| `tight` | −0.025em | **Latin only** |
-| `normal` | 0 | Everywhere |
-| `wide` | 0.025em | Latin only |
-
-**Fix:** Arabic letters are joined, so letter spacing breaks the words apart. Today `tight` applies to Arabic too. After this change it's 0 in every non-Latin script, the same as Figma.
-
-### Family
-
-No change: IBM Plex Sans Arabic for Arabic and Latin, script fonts for Urdu, Hindi and Bengali, and Geist Mono for IDs and the Latin plate row.
+- **`leading-loose` stays** (planned for removal). Urdu (Nastaliq) text uses it in the driver layout and on the landing page.
+- **Letter spacing is Latin only.** `typography.css` sets `tight` and `wide` to 0 for Arabic, Urdu, Hindi and Bengali.
+- **Left as they are:** the landing hero's own sizes (`text-[2.6rem]`, `leading-[1.1]` …). They're brand art.
 
 ---
 
@@ -192,9 +193,9 @@ No change: IBM Plex Sans Arabic for Arabic and Latin, script fonts for Urdu, Hin
 
 | | Question | Recommendation | Why |
 |---|---|---|---|
-| **A** | 13px is typed by hand 33 times (tables, sidebar, menus). Make it 14, or add a 13 step? | **Make it 14** | Figma's body is 14, Arabic reads better at 14, and it keeps one body size. Tables get 1px larger. You'll see it in Storybook first |
-| **B** | Remove `rounded-3xl` (22) and `text-3xl` (30)? | **Remove** | 3 uses each, and both are off the scale |
-| **C** | Add a check that fails the build when someone types a value by hand (`text-[13px]`)? | **Add it** | Without it, the closed scales open again within weeks |
+| **A** ✅ | 13px is typed by hand 33 times (tables, sidebar, menus). Make it 14, or add a 13 step? | **Made it 14** | Figma's body is 14, Arabic reads better at 14, and it keeps one body size. Tables get 1px larger. You'll see it in Storybook first |
+| **B** ✅ | Remove `rounded-3xl` (22) and `text-3xl` (30)? | **Removed** | 3 uses each, and both are off the scale |
+| **C** ✅ | Add a check that fails the build when someone types a value by hand (`text-[13px]`)? | **Added**: `npm run check:scales`, in CI | Without it, the closed scales open again within weeks |
 
 ---
 

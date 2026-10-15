@@ -83,7 +83,7 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, role, limits, t, m
             </Link>
           )}
         </p>
-        <h2 className="mt-1 text-lg font-semibold leading-snug">{locale === "ar" ? wo.titleAr : wo.titleEn}</h2>
+        <h2 className="mt-1 text-lg font-semibold leading-tight">{locale === "ar" ? wo.titleAr : wo.titleEn}</h2>
         <div className="mt-2 flex items-center gap-2">
           <Link href={`/${locale}/vehicles/${wo.vehicle.id}`} prefetch={false}>
             <PlateNumber letters={wo.vehicle.plateLetters} number={wo.vehicle.plateNumber} />
@@ -239,7 +239,7 @@ export function ReportPanel({ report: i, source, closeHref, canAct, t, mt, local
           {source && `${source} · `}
           {formatAgo(i.createdAt, locale, now)}
         </p>
-        <h2 className="mt-1 text-lg font-semibold leading-snug">{reportTitle(i, t, locale)}</h2>
+        <h2 className="mt-1 text-lg font-semibold leading-tight">{reportTitle(i, t, locale)}</h2>
         <div className="mt-2 flex items-center gap-2">
           <Link href={`/${locale}/vehicles/${i.vehicle.id}`} prefetch={false}>
             <PlateNumber letters={i.vehicle.plateLetters} number={i.vehicle.plateNumber} />
@@ -290,5 +290,5 @@ const typeTone: Record<WoType, string> = {
 };
 
 export function TypeBadge({ type, mt }: { type: WoType; mt: MaintenanceDictionary }) {
-  return <span className={cn("rounded-xs px-1.5 py-px text-[11px] font-medium", typeTone[type])}>{mt.board.types[type]}</span>;
+  return <span className={cn("rounded-xs px-1.5 py-px text-2xs font-medium", typeTone[type])}>{mt.board.types[type]}</span>;
 }

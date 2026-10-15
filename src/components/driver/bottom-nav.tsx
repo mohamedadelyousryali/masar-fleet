@@ -33,7 +33,7 @@ export function BottomNav({ lang, labels }: { lang: string; labels: { today: str
             )}
           >
             <span className={cn("grid h-8 w-14 place-items-center rounded-full", active && (danger ? "bg-danger-subtle" : "bg-brand-subtle"))}>
-              <Icon className={cn("size-6", danger && "fill-danger/15")} />
+              <Icon className={cn("size-6", danger && "fill-danger/20")} />
             </span>
             <span className="flex items-center gap-1">
               {label}

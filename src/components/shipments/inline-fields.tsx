@@ -163,7 +163,7 @@ export function InlineCell({
       {error && (
         <span
           role="alert"
-          className="text-[11px] whitespace-normal text-danger"
+          className="text-2xs whitespace-normal text-danger"
         >
           {t.errors[error]}
         </span>

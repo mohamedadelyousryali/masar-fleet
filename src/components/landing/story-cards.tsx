@@ -23,13 +23,13 @@ export function FuelCard({ c }: { c: Cards["fuel"] }) {
           return (
             <div key={i} className="relative flex-1">
               {last && (
-                <span className="absolute -top-8 left-1/2 -translate-x-1/2 rounded-full lp-grad-bg px-2 py-0.5 text-xs font-semibold text-neutral-0">
+                <span className="absolute -top-8 left-1/2 -translate-x-1/2 rounded-full lp-grad-bg px-2 py-0.5 text-xs font-semibold text-white">
                   +42%
                 </span>
               )}
               <div
                 data-bar
-                className={`w-full origin-bottom rounded-md ${last ? "lp-grad-bg" : "bg-[var(--fg)]/15"}`}
+                className={`w-full origin-bottom rounded-md ${last ? "lp-grad-bg" : "bg-[var(--fg)]/20"}`}
                 style={{ height: `${(v / 46) * 150}px` }}
               />
             </div>
@@ -49,7 +49,7 @@ export function GroupedCard({ c, incidentId }: { c: Cards["grouped"]; incidentId
     <div className={card}>
       <div className="flex items-center justify-between">
         <span className="font-mono text-sm font-semibold" dir="ltr">{incidentId}</span>
-        <span className="rounded-full bg-[var(--route)]/15 px-2.5 py-1 text-xs font-medium text-[var(--route)]">{c.owner}</span>
+        <span className="rounded-full bg-[var(--route)]/20 px-2.5 py-1 text-xs font-medium text-[var(--route)]">{c.owner}</span>
       </div>
       <div className="mt-5 space-y-2.5">
         {[c.a, c.b].map((t, i) => (
@@ -85,8 +85,8 @@ export function EvidenceCard({ c }: { c: Cards["evidence"] }) {
         <MapPin className="size-4 text-[var(--muted)]" /> {c.noStop}
       </div>
       <div className="mt-4 flex items-center justify-between gap-3">
-        <span className="rounded-full bg-[var(--fg)]/8 px-3 py-1.5 text-sm font-semibold">{c.verdict}</span>
-        <span className="flex items-center gap-1.5 rounded-lg lp-grad-bg px-3 py-2 text-sm font-semibold text-neutral-0">
+        <span className="rounded-full bg-[var(--fg)]/10 px-3 py-1.5 text-sm font-semibold">{c.verdict}</span>
+        <span className="flex items-center gap-1.5 rounded-lg lp-grad-bg px-3 py-2 text-sm font-semibold text-white">
           <Wrench className="size-4" /> {c.action}
         </span>
       </div>
@@ -130,8 +130,8 @@ export function MessageCard({ c }: { c: Cards["message"] }) {
         <p lang="ur" className="text-lg leading-loose font-semibold">{text}</p>
       </div>
       <div className="mt-5 flex gap-2">
-        <span className="grid size-11 place-items-center rounded-xl bg-[var(--fg)]/8"><Volume2 className="size-5" /></span>
-        <span data-ack className="flex flex-1 items-center justify-center gap-2 rounded-xl lp-grad-bg text-sm font-semibold text-neutral-0">
+        <span className="grid size-11 place-items-center rounded-xl bg-[var(--fg)]/10"><Volume2 className="size-5" /></span>
+        <span data-ack className="flex flex-1 items-center justify-center gap-2 rounded-xl lp-grad-bg text-sm font-semibold text-white">
           <Check className="size-4" /> {c.ack}
         </span>
       </div>
