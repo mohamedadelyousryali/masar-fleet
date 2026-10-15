@@ -56,7 +56,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
           ]}
         >
           <table className="w-full text-sm">
-            <thead className="bg-muted text-muted-foreground">
+            <thead className="bg-neutral-subtle text-tertiary">
               <tr className={th}>
                 <th>{tv.plate}</th>
                 <th>{tv.vehicle}</th>
@@ -66,10 +66,10 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
                 <th>{tv.odometer}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-subtle">
+            <tbody className="divide-y divide-subtle">
               {vehicles.map((v) => (
                 // The whole row opens the vehicle: one link stretched over the row.
-                <tr key={v.id} className={cn(tdc, "relative cursor-pointer transition-colors hover:bg-muted/50 has-[a:focus-visible]:bg-muted/50")}>
+                <tr key={v.id} className={cn(tdc, "relative cursor-pointer transition-colors hover:bg-neutral-subtle/50 has-[a:focus-visible]:bg-neutral-subtle/50")}>
                   <td>
                     <PlateNumber letters={v.plateLetters} number={v.plateNumber} row={locale} />
                   </td>
@@ -77,7 +77,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
                     <Link href={`/${locale}/vehicles/${v.id}`} prefetch={false} className="font-medium outline-none after:absolute after:inset-0">
                       {v.make} {v.model}
                     </Link>
-                    <span className="ms-2 text-muted-foreground">
+                    <span className="ms-2 text-tertiary">
                       {t.vehicleType[v.type]} · {formatNumber(v.year, locale).replace(/[٬,]/g, "")}
                     </span>
                   </td>
@@ -88,7 +88,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
                     {v.driver ? (
                       locale === "ar" ? v.driver.nameAr : v.driver.nameEn
                     ) : (
-                      <span className="text-muted-foreground">{tv.unassigned}</span>
+                      <span className="text-tertiary">{tv.unassigned}</span>
                     )}
                   </td>
                   <td>{locale === "ar" ? v.branch.nameAr : v.branch.nameEn}</td>

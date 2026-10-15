@@ -15,7 +15,7 @@ export function InfoTip({ text, label, className }: { text: string; label: strin
             type="button"
             aria-label={label}
             className={cn(
-              "inline-flex shrink-0 cursor-help rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring print:hidden",
+              "inline-flex shrink-0 cursor-help rounded-full text-tertiary outline-none hover:text-default focus-visible:ring-2 focus-visible:ring-focus print:hidden",
               className
             )}
           />

@@ -77,7 +77,7 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
           ]}
         >
           <table className="w-full text-sm">
-            <thead className="bg-muted text-muted-foreground">
+            <thead className="bg-neutral-subtle text-tertiary">
               <tr className={th}>
                 <th>{td.name}</th>
                 <th>{ts.phone}</th>
@@ -89,7 +89,7 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
                 <th>{td.status}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-subtle">
+            <tbody className="divide-y divide-subtle">
               {drivers.map((d) => {
                 const r = mainReason(d.card.current);
                 return (
@@ -99,7 +99,7 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
                         {locale === "ar" ? d.nameAr : d.nameEn}
                       </Link>
                     </td>
-                    <td dir="ltr" className="text-start text-muted-foreground tabular-nums">
+                    <td dir="ltr" className="text-start text-tertiary tabular-nums">
                       {d.phone}
                     </td>
                     <td>{country.of(d.nationality)}</td>
@@ -107,7 +107,7 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
                       {d.vehicle ? (
                         <PlateNumber letters={d.vehicle.plateLetters} number={d.vehicle.plateNumber} />
                       ) : (
-                        <span className="text-muted-foreground">—</span>
+                        <span className="text-tertiary">—</span>
                       )}
                     </td>
                     <td>
@@ -116,14 +116,14 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
                         <ScoreTrend current={d.card.current.score} previous={d.card.previous.score} ts={ts} locale={locale} />
                       </Link>
                     </td>
-                    <td className="max-w-72 truncate text-muted-foreground" title={r ? `${ts.parts[r.key]}: ${reasonText(r, ts, locale)}` : undefined}>
+                    <td className="max-w-72 truncate text-tertiary" title={r ? `${ts.parts[r.key]}: ${reasonText(r, ts, locale)}` : undefined}>
                       {r ? `${ts.parts[r.key]}: ${reasonText(r, ts, locale)}` : ts.fullMarks}
                     </td>
                     <td>
                       {d.worstDoc ? (
                         <StatusBadge tone={expiryTone[d.worstDoc.status]}>{t.documentType[d.worstDoc.type]}</StatusBadge>
                       ) : (
-                        <span className="text-muted-foreground">{t.vehicles.allValid}</span>
+                        <span className="text-tertiary">{t.vehicles.allValid}</span>
                       )}
                     </td>
                     <td>

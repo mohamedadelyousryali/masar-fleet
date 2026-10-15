@@ -58,7 +58,7 @@ export function ManualAssign({
 
   return (
     <div className="mt-3 border-t pt-3">
-      <p className="mb-2 text-xs font-medium text-muted-foreground">
+      <p className="mb-2 text-xs font-medium text-tertiary">
         {labels.otherVehicle}
       </p>
       <div className="flex flex-wrap items-center gap-2">
@@ -84,7 +84,7 @@ export function ManualAssign({
       {refusal && (
         <div
           role="alert"
-          className="mt-2 rounded-lg border border-danger/40 bg-danger/5 p-2 text-xs text-danger"
+          className="mt-2 rounded-lg border border-danger/40 bg-danger-solid/5 p-2 text-xs text-danger"
         >
           <p className="font-medium">{labels.refused}</p>
           <ul className="mt-0.5 list-inside list-disc">

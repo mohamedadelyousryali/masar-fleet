@@ -22,14 +22,14 @@ export function Field({
           {error}
         </span>
       ) : (
-        hint && <span className="text-xs text-muted-foreground">{hint}</span>
+        hint && <span className="text-xs text-tertiary">{hint}</span>
       )}
     </label>
   );
 }
 
 export const inputClass =
-  "h-9 rounded-lg border bg-background px-3 text-sm disabled:opacity-60 aria-invalid:border-danger aria-invalid:ring-2 aria-invalid:ring-danger/20";
+  "h-9 rounded-lg border bg-surface px-3 text-sm disabled:opacity-60 aria-invalid:border-danger aria-invalid:ring-2 aria-invalid:ring-danger/20";
 
 // One line under a form: saved (green) or what went wrong (red).
 export function FormStatus({ ok, error }: { ok?: string | null; error?: string | null }) {

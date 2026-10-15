@@ -18,113 +18,113 @@ Value is OKLCH, then the sRGB hex to use in Figma. *Used for* lists the semantic
 
 | Token | Value | Used for |
 |---|---|---|
-| `--color-white` | `oklch(1 0 0)` · `#ffffff` | Background, Card, Popover, Neutral foreground, Map marker glyph, Map marker ring, Plate bg |
+| `--color-white` | `oklch(1 0 0)` · `#ffffff` | `bg/surface`, `bg/raised`, `text/on-inverse`, `text/on-neutral` |
 | `--color-black` | `oklch(0 0 0)` · `#000000` | Not used yet |
 
 ### brand · 12 steps
 
 | Token | Value | Used for |
 |---|---|---|
-| `--color-brand-25` | `oklch(0.990 0.004 212)` · `#f9fcfd` | Primary foreground |
+| `--color-brand-25` | `oklch(0.990 0.004 212)` · `#f9fcfd` | `text/on-brand` |
 | `--color-brand-50` | `oklch(0.975 0.012 212)` · `#eef9fb` | Not used yet |
-| `--color-brand-100` | `oklch(0.948 0.025 213)` · `#dcf3f8` | Brand subtle |
-| `--color-brand-200` | `oklch(0.900 0.045 214)` · `#bde6f0` | Brand subtle foreground (Dark) |
-| `--color-brand-300` | `oklch(0.830 0.068 215)` · `#94d3e3` | Primary hover (Dark), Brand text (Dark) |
-| `--color-brand-400` | `oklch(0.745 0.088 216)` · `#65bbd0` | Primary (Dark), Ring (Dark) |
-| `--color-brand-500` | `oklch(0.650 0.100 218)` · `#369eb8` | Chart 1 (Dark) |
-| `--color-brand-600` | `oklch(0.560 0.095 220)` · `#1b819b` | Ring, Chart 1 |
-| `--color-brand-700` | `oklch(0.480 0.084 222)` · `#10687f` | Primary, Brand text, Map marker brand |
-| `--color-brand-800` | `oklch(0.410 0.070 224)` · `#115266` | Primary hover, Brand subtle foreground |
+| `--color-brand-100` | `oklch(0.948 0.025 213)` · `#dcf3f8` | `bg/brand/subtle` |
+| `--color-brand-200` | `oklch(0.900 0.045 214)` · `#bde6f0` | Not used yet |
+| `--color-brand-300` | `oklch(0.830 0.068 215)` · `#94d3e3` | `bg/brand/solid/hover` (Dark), `text/brand` (Dark), `icon/brand` (Dark) |
+| `--color-brand-400` | `oklch(0.745 0.088 216)` · `#65bbd0` | `bg/brand/solid` (Dark), `border/focus` (Dark), `border/brand` (Dark) |
+| `--color-brand-500` | `oklch(0.650 0.100 218)` · `#369eb8` | `chart/1` (Dark) |
+| `--color-brand-600` | `oklch(0.560 0.095 220)` · `#1b819b` | `border/focus`, `chart/1` |
+| `--color-brand-700` | `oklch(0.480 0.084 222)` · `#10687f` | `bg/brand/solid`, `text/brand`, `icon/brand`, `border/brand` |
+| `--color-brand-800` | `oklch(0.410 0.070 224)` · `#115266` | `bg/brand/solid/hover` |
 | `--color-brand-900` | `oklch(0.340 0.057 226)` · `#0e3e4e` | Not used yet |
-| `--color-brand-950` | `oklch(0.260 0.042 228)` · `#092834` | Primary foreground (Dark), Brand subtle (Dark) |
+| `--color-brand-950` | `oklch(0.260 0.042 228)` · `#092834` | `bg/brand/subtle` (Dark), `text/on-brand` (Dark) |
 
 ### neutral · 15 steps
 
 | Token | Value | Used for |
 |---|---|---|
-| `--color-neutral-25` | `oklch(0.987 0.002 255)` · `#fafbfc` | Canvas |
-| `--color-neutral-50` | `oklch(0.975 0.003 255)` · `#f5f7f9` | Muted |
-| `--color-neutral-100` | `oklch(0.952 0.005 255)` · `#edeff2` | Sidebar, Accent, Secondary, Border subtle, Foreground (Dark), Plate fg (Dark) |
-| `--color-neutral-200` | `oklch(0.905 0.006 255)` · `#dde0e4` | Border, Sidebar accent, Plate divider |
-| `--color-neutral-300` | `oklch(0.850 0.009 255)` · `#caced4` | Border strong, Plate border, Foreground secondary (Dark) |
-| `--color-neutral-400` | `oklch(0.700 0.012 257)` · `#9a9fa6` | Muted foreground (Dark), Foreground faint (Dark), Neutral (Dark) |
-| `--color-neutral-500` | `oklch(0.560 0.014 258)` · `#6f757d` | Foreground faint, Neutral, Chart 6, Map marker neutral, Chart 6 (Dark) |
-| `--color-neutral-600` | `oklch(0.460 0.014 258)` · `#535860` | Muted foreground, Plate border (Dark) |
-| `--color-neutral-700` | `oklch(0.370 0.014 258)` · `#3b4047` | Foreground secondary, Border strong (Dark), Plate divider (Dark) |
-| `--color-neutral-800` | `oklch(0.300 0.013 260)` · `#2a2e34` | Border (Dark) |
-| `--color-neutral-850` | `oklch(0.270 0.013 260)` · `#23272d` | Accent (Dark), Secondary (Dark), Border subtle (Dark) |
-| `--color-neutral-875` | `oklch(0.255 0.012 260)` · `#1f2329` | Popover (Dark), Muted (Dark), Plate bg (Dark) |
-| `--color-neutral-900` | `oklch(0.235 0.012 260)` · `#1b1e24` | Background (Dark), Card (Dark), Sidebar accent (Dark) |
-| `--color-neutral-925` | `oklch(0.200 0.011 260)` · `#13161b` | Foreground, Map marker ring selected, Map marker ink, Plate fg, Canvas (Dark), Neutral foreground (Dark) |
-| `--color-neutral-950` | `oklch(0.168 0.010 260)` · `#0c0f13` | Sidebar (Dark) |
+| `--color-neutral-25` | `oklch(0.987 0.002 255)` · `#fafbfc` | `bg/page` |
+| `--color-neutral-50` | `oklch(0.975 0.003 255)` · `#f5f7f9` | `bg/neutral/subtle` |
+| `--color-neutral-100` | `oklch(0.952 0.005 255)` · `#edeff2` | `bg/sunken`, `bg/surface/hover`, `border/subtle`, `bg/inverse` (Dark), `text/default` (Dark), `icon/default` (Dark) |
+| `--color-neutral-200` | `oklch(0.905 0.006 255)` · `#dde0e4` | `bg/sunken/hover`, `border/default` |
+| `--color-neutral-300` | `oklch(0.850 0.009 255)` · `#caced4` | `border/strong`, `text/secondary` (Dark), `icon/secondary` (Dark) |
+| `--color-neutral-400` | `oklch(0.700 0.012 257)` · `#9a9fa6` | `bg/neutral/solid` (Dark), `text/tertiary` (Dark), `text/placeholder` (Dark), `text/disabled` (Dark), `text/neutral` (Dark), `icon/tertiary` (Dark), `icon/disabled` (Dark), `icon/neutral` (Dark) |
+| `--color-neutral-500` | `oklch(0.560 0.014 258)` · `#6f757d` | `bg/neutral/solid`, `text/placeholder`, `text/disabled`, `icon/disabled`, `icon/neutral`, `chart/6` |
+| `--color-neutral-600` | `oklch(0.460 0.014 258)` · `#535860` | `text/tertiary`, `text/neutral`, `icon/tertiary` |
+| `--color-neutral-700` | `oklch(0.370 0.014 258)` · `#3b4047` | `text/secondary`, `icon/secondary`, `border/strong` (Dark) |
+| `--color-neutral-800` | `oklch(0.300 0.013 260)` · `#2a2e34` | `border/default` (Dark) |
+| `--color-neutral-850` | `oklch(0.270 0.013 260)` · `#23272d` | `bg/surface/hover` (Dark), `border/subtle` (Dark) |
+| `--color-neutral-875` | `oklch(0.255 0.012 260)` · `#1f2329` | `bg/raised` (Dark), `bg/neutral/subtle` (Dark) |
+| `--color-neutral-900` | `oklch(0.235 0.012 260)` · `#1b1e24` | `bg/sunken/hover` (Dark), `bg/surface` (Dark), `text/on-inverse` (Dark) |
+| `--color-neutral-925` | `oklch(0.200 0.011 260)` · `#13161b` | `bg/inverse`, `text/default`, `icon/default`, `bg/page` (Dark), `text/on-neutral` (Dark) |
+| `--color-neutral-950` | `oklch(0.168 0.010 260)` · `#0c0f13` | `bg/overlay`, `bg/sunken` (Dark), `bg/overlay` (Dark) |
 
 ### green · 12 steps
 
 | Token | Value | Used for |
 |---|---|---|
-| `--color-green-25` | `oklch(0.990 0.004 150)` · `#fafdfa` | Success foreground |
+| `--color-green-25` | `oklch(0.990 0.004 150)` · `#fafdfa` | `text/on-success` |
 | `--color-green-50` | `oklch(0.975 0.017 151)` · `#effaf1` | Not used yet |
-| `--color-green-100` | `oklch(0.948 0.039 152)` · `#dbf6e1` | Success subtle |
+| `--color-green-100` | `oklch(0.948 0.039 152)` · `#dbf6e1` | `bg/success/subtle` |
 | `--color-green-200` | `oklch(0.900 0.078 152)` · `#b8eec5` | Not used yet |
-| `--color-green-300` | `oklch(0.830 0.122 152)` · `#87dea0` | Success subtle foreground (Dark) |
-| `--color-green-400` | `oklch(0.745 0.148 152)` · `#58c77c` | Success (Dark) |
+| `--color-green-300` | `oklch(0.830 0.122 152)` · `#87dea0` | `text/success` (Dark) |
+| `--color-green-400` | `oklch(0.745 0.148 152)` · `#58c77c` | `bg/success/solid` (Dark), `icon/success` (Dark), `border/success` (Dark) |
 | `--color-green-500` | `oklch(0.650 0.141 151)` · `#40a761` | Not used yet |
 | `--color-green-600` | `oklch(0.560 0.134 150)` · `#298a48` | Not used yet |
-| `--color-green-700` | `oklch(0.480 0.124 150)` · `#137035` | Success, Map marker ok |
-| `--color-green-800` | `oklch(0.410 0.105 150)` · `#0e5929` | Success subtle foreground |
+| `--color-green-700` | `oklch(0.480 0.124 150)` · `#137035` | `bg/success/solid`, `icon/success`, `border/success` |
+| `--color-green-800` | `oklch(0.410 0.105 150)` · `#0e5929` | `text/success` |
 | `--color-green-900` | `oklch(0.340 0.073 153)` · `#124325` | Not used yet |
-| `--color-green-950` | `oklch(0.260 0.050 154)` · `#0d2b19` | Success foreground (Dark), Success subtle (Dark) |
+| `--color-green-950` | `oklch(0.260 0.050 154)` · `#0d2b19` | `bg/success/subtle` (Dark), `text/on-success` (Dark) |
 
 ### blue · 12 steps
 
 | Token | Value | Used for |
 |---|---|---|
-| `--color-blue-25` | `oklch(0.990 0.004 265)` · `#fafcff` | Info foreground |
+| `--color-blue-25` | `oklch(0.990 0.004 265)` · `#fafcff` | `text/on-info` |
 | `--color-blue-50` | `oklch(0.975 0.011 265)` · `#f3f7ff` | Not used yet |
-| `--color-blue-100` | `oklch(0.948 0.024 265)` · `#e6eeff` | Info subtle |
+| `--color-blue-100` | `oklch(0.948 0.024 265)` · `#e6eeff` | `bg/info/subtle` |
 | `--color-blue-200` | `oklch(0.900 0.048 265)` · `#cfdeff` | Not used yet |
-| `--color-blue-300` | `oklch(0.830 0.084 265)` · `#adc7ff` | Info subtle foreground (Dark) |
-| `--color-blue-400` | `oklch(0.745 0.125 265)` · `#86aafc` | Info (Dark) |
+| `--color-blue-300` | `oklch(0.830 0.084 265)` · `#adc7ff` | `text/info` (Dark) |
+| `--color-blue-400` | `oklch(0.745 0.125 265)` · `#86aafc` | `bg/info/solid` (Dark), `icon/info` (Dark) |
 | `--color-blue-500` | `oklch(0.650 0.141 265)` · `#648be5` | Not used yet |
-| `--color-blue-600` | `oklch(0.560 0.157 265)` · `#466ecf` | Info |
-| `--color-blue-700` | `oklch(0.480 0.156 265)` · `#3156b4` | Info subtle foreground |
+| `--color-blue-600` | `oklch(0.560 0.157 265)` · `#466ecf` | `bg/info/solid`, `icon/info` |
+| `--color-blue-700` | `oklch(0.480 0.156 265)` · `#3156b4` | `text/info` |
 | `--color-blue-800` | `oklch(0.410 0.126 265)` · `#28458e` | Not used yet |
 | `--color-blue-900` | `oklch(0.340 0.084 265)` · `#223563` | Not used yet |
-| `--color-blue-950` | `oklch(0.260 0.060 265)` · `#152341` | Info foreground (Dark), Info subtle (Dark) |
+| `--color-blue-950` | `oklch(0.260 0.060 265)` · `#152341` | `bg/info/subtle` (Dark), `text/on-info` (Dark) |
 
 ### amber · 12 steps
 
 | Token | Value | Used for |
 |---|---|---|
 | `--color-amber-25` | `oklch(0.990 0.010 85)` · `#fffbf4` | Not used yet |
-| `--color-amber-50` | `oklch(0.975 0.026 85)` · `#fff6e4` | Warning subtle |
+| `--color-amber-50` | `oklch(0.975 0.026 85)` · `#fff6e4` | `bg/warning/subtle` |
 | `--color-amber-100` | `oklch(0.948 0.053 84)` · `#ffecc6` | Not used yet |
 | `--color-amber-200` | `oklch(0.900 0.092 82)` · `#fdd997` | Not used yet |
-| `--color-amber-300` | `oklch(0.830 0.138 79)` · `#f7bc53` | Warning, Warning (Dark), Warning subtle foreground (Dark), Warning text (Dark) |
+| `--color-amber-300` | `oklch(0.830 0.138 79)` · `#f7bc53` | `bg/warning/solid`, `border/warning`, `bg/warning/solid` (Dark), `text/warning` (Dark), `icon/warning` (Dark), `border/warning` (Dark) |
 | `--color-amber-400` | `oklch(0.745 0.143 72)` · `#e39c31` | Not used yet |
 | `--color-amber-500` | `oklch(0.650 0.131 68)` · `#c37e22` | Not used yet |
-| `--color-amber-600` | `oklch(0.560 0.120 64)` · `#a46313` | Warning text, Map marker warn |
-| `--color-amber-700` | `oklch(0.480 0.103 64)` · `#854f0d` | Warning subtle foreground |
+| `--color-amber-600` | `oklch(0.560 0.120 64)` · `#a46313` | `icon/warning` |
+| `--color-amber-700` | `oklch(0.480 0.103 64)` · `#854f0d` | `text/warning` |
 | `--color-amber-800` | `oklch(0.410 0.082 68)` · `#67410e` | Not used yet |
 | `--color-amber-900` | `oklch(0.340 0.061 73)` · `#4b320f` | Not used yet |
-| `--color-amber-950` | `oklch(0.260 0.059 60)` · `#381c01` | Warning foreground, Warning foreground (Dark), Warning subtle (Dark) |
+| `--color-amber-950` | `oklch(0.260 0.059 60)` · `#381c01` | `text/on-warning`, `bg/warning/subtle` (Dark), `text/on-warning` (Dark) |
 
 ### red · 12 steps
 
 | Token | Value | Used for |
 |---|---|---|
-| `--color-red-25` | `oklch(0.990 0.004 27)` · `#fefbfa` | Danger foreground |
+| `--color-red-25` | `oklch(0.990 0.004 27)` · `#fefbfa` | `text/on-danger` |
 | `--color-red-50` | `oklch(0.975 0.012 26)` · `#fff4f3` | Not used yet |
-| `--color-red-100` | `oklch(0.948 0.025 25)` · `#fee8e5` | Danger subtle |
+| `--color-red-100` | `oklch(0.948 0.025 25)` · `#fee8e5` | `bg/danger/subtle` |
 | `--color-red-200` | `oklch(0.900 0.051 24)` · `#fed2ce` | Not used yet |
-| `--color-red-300` | `oklch(0.830 0.094 24)` · `#ffb0aa` | Danger subtle foreground (Dark) |
-| `--color-red-400` | `oklch(0.745 0.150 24)` · `#fd837d` | Danger (Dark) |
+| `--color-red-300` | `oklch(0.830 0.094 24)` · `#ffb0aa` | `text/danger` (Dark) |
+| `--color-red-400` | `oklch(0.745 0.150 24)` · `#fd837d` | `bg/danger/solid` (Dark), `icon/danger` (Dark), `border/danger` (Dark) |
 | `--color-red-500` | `oklch(0.650 0.178 25)` · `#e85955` | Not used yet |
-| `--color-red-600` | `oklch(0.560 0.190 26)` · `#cc3333` | Danger, Map marker danger |
-| `--color-red-700` | `oklch(0.480 0.174 27)` · `#aa201f` | Danger subtle foreground |
+| `--color-red-600` | `oklch(0.560 0.190 26)` · `#cc3333` | `bg/danger/solid`, `icon/danger`, `border/danger` |
+| `--color-red-700` | `oklch(0.480 0.174 27)` · `#aa201f` | `text/danger` |
 | `--color-red-800` | `oklch(0.410 0.132 26)` · `#832221` | Not used yet |
 | `--color-red-900` | `oklch(0.340 0.089 25)` · `#5e211f` | Not used yet |
-| `--color-red-950` | `oklch(0.260 0.062 25)` · `#3d1614` | Danger foreground (Dark), Danger subtle (Dark) |
+| `--color-red-950` | `oklch(0.260 0.062 25)` · `#3d1614` | `bg/danger/subtle` (Dark), `text/on-danger` (Dark) |
 
 ### orange · 12 steps
 
@@ -136,7 +136,7 @@ Value is OKLCH, then the sRGB hex to use in Figma. *Used for* lists the semantic
 | `--color-orange-200` | `oklch(0.900 0.054 42)` · `#ffd3c3` | Not used yet |
 | `--color-orange-300` | `oklch(0.830 0.099 42)` · `#ffb294` | Not used yet |
 | `--color-orange-400` | `oklch(0.745 0.151 42)` · `#fa895b` | Not used yet |
-| `--color-orange-500` | `oklch(0.650 0.172 42)` · `#e2632b` | Chart 2, Chart 2 (Dark) |
+| `--color-orange-500` | `oklch(0.650 0.172 42)` · `#e2632b` | `chart/2` |
 | `--color-orange-600` | `oklch(0.560 0.163 42)` · `#bf4a0e` | Not used yet |
 | `--color-orange-700` | `oklch(0.480 0.144 42)` · `#9d3901` | Not used yet |
 | `--color-orange-800` | `oklch(0.410 0.120 42)` · `#7d2d05` | Not used yet |
@@ -154,7 +154,7 @@ Value is OKLCH, then the sRGB hex to use in Figma. *Used for* lists the semantic
 | `--color-violet-300` | `oklch(0.830 0.089 288)` · `#c4bfff` | Not used yet |
 | `--color-violet-400` | `oklch(0.745 0.139 288)` · `#a99dff` | Not used yet |
 | `--color-violet-500` | `oklch(0.650 0.176 288)` · `#8c79f3` | Not used yet |
-| `--color-violet-600` | `oklch(0.560 0.167 288)` · `#735ecf` | Chart 3, Chart 3 (Dark) |
+| `--color-violet-600` | `oklch(0.560 0.167 288)` · `#735ecf` | `chart/3` |
 | `--color-violet-700` | `oklch(0.480 0.148 288)` · `#5c4aab` | Not used yet |
 | `--color-violet-800` | `oklch(0.410 0.123 288)` · `#493b88` | Not used yet |
 | `--color-violet-900` | `oklch(0.340 0.100 288)` · `#372c68` | Not used yet |
@@ -170,7 +170,7 @@ Value is OKLCH, then the sRGB hex to use in Figma. *Used for* lists the semantic
 | `--color-gold-200` | `oklch(0.900 0.071 76)` · `#fad8aa` | Not used yet |
 | `--color-gold-300` | `oklch(0.830 0.108 76)` · `#f0be74` | Not used yet |
 | `--color-gold-400` | `oklch(0.745 0.140 76)` · `#de9f32` | Not used yet |
-| `--color-gold-500` | `oklch(0.650 0.136 76)` · `#be8202` | Chart 4, Chart 4 (Dark) |
+| `--color-gold-500` | `oklch(0.650 0.136 76)` · `#be8202` | `chart/4` |
 | `--color-gold-600` | `oklch(0.560 0.117 76)` · `#9b6902` | Not used yet |
 | `--color-gold-700` | `oklch(0.480 0.100 76)` · `#7d5402` | Not used yet |
 | `--color-gold-800` | `oklch(0.410 0.085 76)` · `#644302` | Not used yet |
@@ -187,7 +187,7 @@ Value is OKLCH, then the sRGB hex to use in Figma. *Used for* lists the semantic
 | `--color-magenta-200` | `oklch(0.900 0.060 351)` · `#ffcee3` | Not used yet |
 | `--color-magenta-300` | `oklch(0.830 0.107 351)` · `#fdaad0` | Not used yet |
 | `--color-magenta-400` | `oklch(0.745 0.138 351)` · `#ed86b7` | Not used yet |
-| `--color-magenta-500` | `oklch(0.650 0.157 351)` · `#d4619b` | Chart 5, Chart 5 (Dark) |
+| `--color-magenta-500` | `oklch(0.650 0.157 351)` · `#d4619b` | `chart/5` |
 | `--color-magenta-600` | `oklch(0.560 0.149 351)` · `#b2497f` | Not used yet |
 | `--color-magenta-700` | `oklch(0.480 0.132 351)` · `#923867` | Not used yet |
 | `--color-magenta-800` | `oklch(0.410 0.110 351)` · `#742d52` | Not used yet |

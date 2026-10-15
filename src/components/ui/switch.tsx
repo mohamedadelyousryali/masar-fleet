@@ -5,14 +5,14 @@ import { cn } from "@/lib/utils";
 // carries role="switch" + aria-checked; everything here styles off that, so
 // the same pieces work whatever the element is.
 export const switchClass =
-  "group/switch inline-flex h-8 cursor-pointer select-none items-center gap-2 rounded-md px-1 text-xs font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/30 aria-checked:text-foreground";
+  "group/switch inline-flex h-8 cursor-pointer select-none items-center gap-2 rounded-md px-1 text-xs font-medium text-tertiary outline-none transition-colors hover:text-default focus-visible:ring-3 focus-visible:ring-focus/30 aria-checked:text-default";
 
 export function SwitchTrack({ className }: { className?: string }) {
   return (
     <span
       aria-hidden
       className={cn(
-        "relative h-[18px] w-8 shrink-0 rounded-full bg-muted-foreground/30 transition-colors duration-200 group-hover/switch:bg-muted-foreground/50 group-aria-checked/switch:bg-primary group-hover/switch:group-aria-checked/switch:bg-primary/90",
+        "relative h-[18px] w-8 shrink-0 rounded-full bg-(--text-color-tertiary)/30 transition-colors duration-200 group-hover/switch:bg-(--text-color-tertiary)/50 group-aria-checked/switch:bg-brand-solid group-hover/switch:group-aria-checked/switch:bg-brand-solid/90",
         className,
       )}
     >
@@ -27,7 +27,7 @@ export function SwitchLabel({ label, count }: { label: string; count?: string })
       <SwitchTrack />
       <span>{label}</span>
       {count != null && (
-        <span className="-ms-1 rounded-full bg-muted px-1.5 text-2xs leading-5 tabular-nums text-muted-foreground group-aria-checked/switch:bg-primary/10 group-aria-checked/switch:text-brand-text">
+        <span className="-ms-1 rounded-full bg-neutral-subtle px-1.5 text-2xs leading-5 tabular-nums text-tertiary group-aria-checked/switch:bg-brand-solid/10 group-aria-checked/switch:text-brand">
           {count}
         </span>
       )}

@@ -26,6 +26,7 @@ property / role / emphasis / state
 |---|---|---|
 | `bg/brand/solid/hover` | `--background-color-brand-solid-hover` | `bg-brand-solid-hover` |
 | `text/secondary` | `--text-color-secondary` | `text-secondary` |
+| `icon/brand` | `--text-color-icon-brand` | `text-icon-brand` |
 | `border/focus` | `--border-color-focus` | `border-focus` |
 
 The CSS prefix is Tailwind's property namespace (`--background-color-*`, `--text-color-*`, `--border-color-*`). It makes each token work **only** on its own property: `bg-surface` exists, `text-surface` doesn't.
@@ -41,24 +42,25 @@ Each level has a closed list. A word that isn't here isn't used.
 | Word | Means | Tailwind namespace |
 |---|---|---|
 | `bg` | Background fill | `--background-color-*` |
-| `text` | Text color. Icons use it too, through `currentColor` | `--text-color-*` |
+| `text` | Text color | `--text-color-*` |
+| `icon` | Icon color. Icons are colored through `currentColor`, so the class is `text-icon-*` | `--text-color-icon-*` |
 | `border` | Borders, dividers and the focus ring | `--border-color-*` (+ `--divide-color-*`, `--ring-color-*` where needed) |
 | `chart` | Data marks: fill, stroke and legend dots | `--color-*` (not scoped, used on every property) |
 
-There is no `icon` property: icons take the color of the text next to them. Icon contrast (3:1) is lower than text contrast (4.5:1), so a `text/*` token always passes for icons.
+Icons need 3:1, not 4.5:1, so `icon/*` can use a lighter step than `text/*` for the same role.
 
 ### role
 
 | Group | Words | Used with |
 |---|---|---|
-| **Surfaces** | `page` · `sunken` · `surface` · `raised` | `bg` |
-| **Text hierarchy** | `default` · `secondary` · `tertiary` · `placeholder` · `disabled` | `text` |
+| **Surfaces** | `sunken` · `page` · `surface` · `raised` · `inverse` · `overlay` | `bg` |
+| **Hierarchy** | `default` · `secondary` · `tertiary` · `placeholder` · `disabled` | `text` · `icon` (no `placeholder`) |
 | **Lines** | `default` · `subtle` · `strong` · `focus` | `border` |
-| **Brand** | `brand` | `bg` · `text` · `border` |
-| **Status** | `success` · `warning` · `danger` · `info` · `neutral` | `bg` · `text` · `border` |
-| **On a solid fill** | `on-<role>`: `on-brand` · `on-success` · `on-warning` · `on-danger` · `on-info` · `on-neutral` | `text` |
+| **Brand** | `brand` | `bg` · `text` · `icon` · `border` |
+| **Status** | `success` · `warning` · `danger` · `info` · `neutral` | `bg` · `text` · `icon` · `border` |
+| **On a fill** | `on-<role>`: `on-brand` · `on-success` · `on-warning` · `on-danger` · `on-info` · `on-neutral` · `on-inverse` | `text` |
 
-Surfaces go from lowest to highest: `sunken` (below the page) → `page` → `surface` (cards, panels) → `raised` (menus, popovers, dialogs).
+Surfaces go from lowest to highest: `sunken` (below the page) → `page` → `surface` (cards, panels) → `raised` (menus, popovers, dialogs). `inverse` is the dark-on-light flip (tooltips). `overlay` is the see-through layer behind dialogs.
 
 ### emphasis
 

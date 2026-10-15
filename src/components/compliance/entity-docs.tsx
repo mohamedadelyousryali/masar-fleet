@@ -68,9 +68,9 @@ export function EntityDocs({
     <div className="flex flex-col gap-4">
       {allOk && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-success/30 bg-success-subtle px-4 py-3" data-testid="all-done">
-          <CheckCircle2 className="size-5 text-success" />
+          <CheckCircle2 className="size-5 text-icon-success" />
           <span className="flex-1 text-sm font-medium">{te.allDone}</span>
-          <Link prefetch={false} href={next.href} className="text-sm font-medium text-primary hover:underline" data-testid="next-entity">
+          <Link prefetch={false} href={next.href} className="text-sm font-medium text-brand hover:underline" data-testid="next-entity">
             {next.label} {locale === "ar" ? "←" : "→"}
           </Link>
         </div>
@@ -88,10 +88,10 @@ export function EntityDocs({
             data-ok={s.ok}
             className={cn(
               "-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm whitespace-nowrap transition-colors",
-              s.type === active ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+              s.type === active ? "border-brand font-medium text-default" : "border-transparent text-tertiary hover:text-default",
             )}
           >
-            {s.ok ? <CheckCircle2 className="size-4 text-success" /> : <CircleAlert className="size-4 text-danger" />}
+            {s.ok ? <CheckCircle2 className="size-4 text-icon-success" /> : <CircleAlert className="size-4 text-icon-danger" />}
             {s.label}
           </button>
         ))}
@@ -201,7 +201,7 @@ function DocForm({
 
   const readTag = (on?: boolean) =>
     on ? (
-      <span className="ms-2 inline-flex items-center gap-1 rounded-full bg-info-subtle px-2 py-0.5 text-2xs font-normal text-info-subtle-foreground" data-testid="read-tag">
+      <span className="ms-2 inline-flex items-center gap-1 rounded-full bg-info-subtle px-2 py-0.5 text-2xs font-normal text-info" data-testid="read-tag">
         <Sparkles className="size-3" />
         {te.read}
       </span>
@@ -210,7 +210,7 @@ function DocForm({
 
   return (
     <form
-      className="flex flex-col gap-5 rounded-xl border bg-card p-4"
+      className="flex flex-col gap-5 rounded-xl border bg-surface p-4"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
@@ -220,22 +220,22 @@ function DocForm({
     >
       <input ref={fileRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => (pick(e.target.files?.[0]), (e.target.value = ""))} data-testid="doc-file" />
       {file ? (
-        <div className={cn("flex items-center gap-3 rounded-lg border bg-muted/50 px-3 py-2.5", fileErr && "border-danger/50")} data-testid="doc-file-chip">
-          <FileText className="size-5 shrink-0 text-muted-foreground" />
+        <div className={cn("flex items-center gap-3 rounded-lg border bg-neutral-subtle/50 px-3 py-2.5", fileErr && "border-danger/50")} data-testid="doc-file-chip">
+          <FileText className="size-5 shrink-0 text-icon-tertiary" />
           <span className="min-w-0 flex-1 text-xs leading-tight">
             <span className="block truncate font-medium" dir="auto" title={file.name}>
               {file.name.replace(/\.pdf$/i, "")}
             </span>
-            <span className="block text-muted-foreground" dir="ltr">
+            <span className="block text-tertiary" dir="ltr">
               PDF · {fileSize(file.size)}
             </span>
           </span>
-          {reading && <Loader2 className="size-4 animate-spin text-muted-foreground" aria-label={te.reading} />}
+          {reading && <Loader2 className="size-4 animate-spin text-icon-tertiary" aria-label={te.reading} />}
           <button
             type="button"
             aria-label={`${t.remove} ${file.name}`}
             onClick={() => (setFile(null), setRead(null), setError(null))}
-            className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="flex size-7 shrink-0 items-center justify-center rounded-md text-tertiary hover:bg-neutral-subtle hover:text-default"
           >
             <X className="size-4" />
           </button>
@@ -253,8 +253,8 @@ function DocForm({
           }}
           data-invalid={!!fileErr || undefined}
           className={cn(
-            "flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-8 text-sm text-muted-foreground transition-colors hover:bg-muted/50 data-invalid:border-danger/60",
-            drag && "border-primary bg-primary/5 text-primary",
+            "flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-8 text-sm text-tertiary transition-colors hover:bg-neutral-subtle/50 data-invalid:border-danger/60",
+            drag && "border-brand bg-brand-solid/5 text-brand",
           )}
           data-testid="doc-drop"
         >
@@ -269,10 +269,10 @@ function DocForm({
         </p>
       )}
       {reading ? (
-        <p className="-mt-2 text-xs text-muted-foreground">{te.reading}</p>
+        <p className="-mt-2 text-xs text-tertiary">{te.reading}</p>
       ) : (
         read && (
-          <p className="-mt-2 text-xs text-muted-foreground" data-testid="read-result">
+          <p className="-mt-2 text-xs text-tertiary" data-testid="read-result">
             {read.number || read.expiresAt ? te.readSome : te.readNone}
           </p>
         )
@@ -292,7 +292,7 @@ function DocForm({
         </Field>
       </div>
       {(read?.number || read?.expiresAt) && (
-        <p className="-mt-2 flex flex-wrap gap-2 text-xs text-muted-foreground">
+        <p className="-mt-2 flex flex-wrap gap-2 text-xs text-tertiary">
           {read.number && (
             <span>
               {t.number}
@@ -317,7 +317,7 @@ function DocForm({
         <Button type="submit" disabled={pending || reading} data-testid="doc-save">
           {pending ? t.saving : slot.doc ? t.save : t.addSave}
         </Button>
-        <a href={`/api/documents/sample?type=${slot.type}`} className="ms-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground hover:underline" data-testid="doc-sample">
+        <a href={`/api/documents/sample?type=${slot.type}`} className="ms-auto inline-flex items-center gap-1.5 text-xs text-tertiary hover:text-default hover:underline" data-testid="doc-sample">
           <Download className="size-3.5" />
           {te.sample}
         </a>
@@ -346,12 +346,12 @@ function Current({ slot, labels, locale }: { slot: Slot; labels: Labels; locale:
       <CardContent className="flex flex-col gap-4 text-sm">
         {d ? (
           tone !== "ok" && (
-            <p className={cn("text-base font-semibold", tone === "danger" ? "text-danger" : "text-warning-text")} data-testid="doc-state">
+            <p className={cn("text-base font-semibold", tone === "danger" ? "text-danger" : "text-warning")} data-testid="doc-state">
               {d.days < 0 ? fill(te.expired, { days: days(-d.days) }) : fill(te.left, { days: days(d.days) })}
             </p>
           )
         ) : (
-          <p className="text-muted-foreground" data-testid="doc-state">
+          <p className="text-tertiary" data-testid="doc-state">
             {te.missingBody}
           </p>
         )}
@@ -368,7 +368,7 @@ function Current({ slot, labels, locale }: { slot: Slot; labels: Labels; locale:
           )}
           <Row label={labels.renewAt}>
             {slot.renewAt.url ? (
-              <a href={slot.renewAt.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary hover:underline" data-testid="doc-renew-at">
+              <a href={slot.renewAt.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-brand hover:underline" data-testid="doc-renew-at">
                 {slot.renewAt.site}
                 <ExternalLink className="size-3.5" />
               </a>
@@ -379,7 +379,7 @@ function Current({ slot, labels, locale }: { slot: Slot; labels: Labels; locale:
             )}
           </Row>
         </dl>
-        {slot.holdsUp && <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">{slot.holdsUp}</p>}
+        {slot.holdsUp && <p className="rounded-lg bg-neutral-subtle/60 px-3 py-2 text-xs text-tertiary">{slot.holdsUp}</p>}
         {d &&
           (d.fileId ? (
             <a href={`/api/doc-files/${d.fileId}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "self-start")} data-testid="doc-current-file">
@@ -387,7 +387,7 @@ function Current({ slot, labels, locale }: { slot: Slot; labels: Labels; locale:
               {te.download}
             </a>
           ) : (
-            <p className="text-xs text-muted-foreground">{te.fileNone}</p>
+            <p className="text-xs text-tertiary">{te.fileNone}</p>
           ))}
       </CardContent>
     </Card>
@@ -397,7 +397,7 @@ function Current({ slot, labels, locale }: { slot: Slot; labels: Labels; locale:
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-4 py-2.5">
-      <dt className="text-muted-foreground">{label}</dt>
+      <dt className="text-tertiary">{label}</dt>
       <dd className="text-end">{children}</dd>
     </div>
   );
@@ -419,14 +419,14 @@ function History({ rows, labels: t, inForce }: { rows: Slot["history"]; labels: 
             <ol className="relative ms-1.5 border-s">
               {rows.map((r, i) => (
                 <li key={i} className="relative ps-5 pb-5 last:pb-0" data-testid="history-row">
-                  <span className={cn("absolute -start-[5px] top-1.5 size-2.5 rounded-full ring-4 ring-card", i === 0 && inForce ? "bg-primary" : "bg-muted-foreground/40")} />
+                  <span className={cn("absolute -start-[5px] top-1.5 size-2.5 rounded-full ring-4 ring-(--background-color-surface)", i === 0 && inForce ? "bg-brand-solid" : "bg-(--text-color-tertiary)/40")} />
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                     <span className="font-medium">{r.at}</span>
                     {i === 0 && inForce && <StatusBadge tone="info">{t.current}</StatusBadge>}
                     {r.kind === "added" && <StatusBadge tone="neutral">{t.added}</StatusBadge>}
                   </div>
-                  <p className="mt-0.5 text-xs text-muted-foreground">{fill(t.by, { name: r.by })}</p>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                  <p className="mt-0.5 text-xs text-tertiary">{fill(t.by, { name: r.by })}</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-tertiary">
                     {r.to && <span>{fill(t.until, { date: r.to })}</span>}
                     {r.number && (
                       <span dir="auto">
@@ -435,7 +435,7 @@ function History({ rows, labels: t, inForce }: { rows: Slot["history"]; labels: 
                     )}
                     {r.cost && <span>{fill(t.cost, { amount: r.cost })}</span>}
                     {r.fileId && (
-                      <a href={`/api/doc-files/${r.fileId}`} className="inline-flex items-center gap-1 font-medium text-primary hover:underline" data-testid="history-pdf">
+                      <a href={`/api/doc-files/${r.fileId}`} className="inline-flex items-center gap-1 font-medium text-brand hover:underline" data-testid="history-pdf">
                         <Download className="size-3.5" />
                         {t.pdf}
                       </a>
@@ -445,7 +445,7 @@ function History({ rows, labels: t, inForce }: { rows: Slot["history"]; labels: 
               ))}
             </ol>
           ) : (
-            <p className="text-sm text-muted-foreground">{t.empty}</p>
+            <p className="text-sm text-tertiary">{t.empty}</p>
           )}
         </CardContent>
       </Card>

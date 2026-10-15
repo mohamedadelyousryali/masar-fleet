@@ -75,11 +75,11 @@ export function NotificationsForm({ initial, t }: { initial: { push: boolean; in
         setSaved(false);
         setV((x) => ({ ...x, [k]: !x[k] }));
       }}
-      className="group/switch flex items-start justify-between gap-4 rounded-lg border p-3 text-start text-sm outline-none transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/30 aria-checked:border-primary/40"
+      className="group/switch flex items-start justify-between gap-4 rounded-lg border p-3 text-start text-sm outline-none transition-colors hover:bg-neutral-subtle/50 focus-visible:ring-3 focus-visible:ring-focus/30 aria-checked:border-brand/40"
     >
       <span>
         <span className="font-medium">{label}</span>
-        <span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span>
+        <span className="mt-0.5 block text-xs text-tertiary">{hint}</span>
       </span>
       <SwitchTrack className="mt-0.5" />
     </button>

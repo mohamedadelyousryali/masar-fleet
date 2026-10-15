@@ -15,10 +15,10 @@ export function ForgotForm({
   const [state, action, pending] = useActionState(requestResetAction, undefined);
   if (state?.done) {
     return (
-      <div role="status" className="rounded-lg bg-success/10 p-4 text-sm">
-        <MailCheck className="mb-2 size-5 text-success" />
+      <div role="status" className="rounded-lg bg-success-solid/10 p-4 text-sm">
+        <MailCheck className="mb-2 size-5 text-icon-success" />
         <p>{labels.linkSent}</p>
-        <p className="mt-2 text-xs text-muted-foreground">{labels.demoNoEmail}</p>
+        <p className="mt-2 text-xs text-tertiary">{labels.demoNoEmail}</p>
       </div>
     );
   }
@@ -28,10 +28,10 @@ export function ForgotForm({
       <input type="hidden" name="locale" value={locale} />
       <label className="flex flex-col gap-1.5 text-sm">
         <span className="font-medium">{labels.email}</span>
-        <input name="email" type="email" autoComplete="email" dir="ltr" required aria-invalid={!!error} className="h-11 rounded-lg border bg-background px-3 text-start" />
+        <input name="email" type="email" autoComplete="email" dir="ltr" required aria-invalid={!!error} className="h-11 rounded-lg border bg-surface px-3 text-start" />
       </label>
       {error && (
-        <p role="alert" className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="rounded-lg bg-danger-solid/10 px-3 py-2 text-sm text-danger">
           {error}
         </p>
       )}

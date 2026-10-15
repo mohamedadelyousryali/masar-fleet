@@ -1,113 +1,154 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { segmentClass, segmentedClass } from "@/components/ui/segmented";
-import { Callout, ContrastBadge, Mono, Page, Panel, Section, TokenName } from "@/stories/kit/docs";
-import { useStoryEnv, useT } from "@/stories/kit/env";
+import { Callout, ContrastBadge, Mono, Page, Section, TokenName } from "@/stories/kit/docs";
+import { useT } from "@/stories/kit/env";
 import { tokens, type ContrastPair, type SemanticToken } from "./tokens";
 
 // Light and Dark are shown from the generated hex values rather than by
 // nesting `.dark`: color.css has no light reset selector, so a light panel
 // inside a dark page can't be done with classes alone.
 
-const all = tokens.color.groups.flatMap((g) => g.tokens);
+type Group = "bg" | "text" | "icon" | "border" | "chart";
+const all = tokens.color.groups.flatMap((g) => g.tokens as SemanticToken[]);
 const find = (name: string) => all.find((t) => t.name === name);
-const BG = { light: find("--background")?.light.hex ?? "#ffffff", dark: find("--background")?.dark.hex ?? "#000000" };
-const FG = { light: find("--foreground")?.light.hex ?? "#000000", dark: find("--foreground")?.dark.hex ?? "#ffffff" };
+const SURFACE = { light: find("--background-color-surface")?.light.hex ?? "#ffffff", dark: find("--background-color-surface")?.dark.hex ?? "#000000" };
+const INK = { light: find("--text-color-default")?.light.hex ?? "#000000", dark: find("--text-color-default")?.dark.hex ?? "#ffffff" };
+const step = (v: SemanticToken["light"]) => (v.primitive?.replace("--color-", "") ?? v.value) + (v.alpha != null ? ` · ${Math.round(v.alpha * 100)}%` : "");
 
-const GROUP_LABEL: Record<string, { ar: string; en: string }> = {
-  Surfaces: { ar: "الأسطح", en: "Surfaces" },
-  Text: { ar: "النص", en: "Text" },
-  "Interaction fills & lines": { ar: "التعبئة والخطوط التفاعلية", en: "Interaction fills & lines" },
-  Brand: { ar: "العلامة", en: "Brand" },
-  Sidebar: { ar: "الشريط الجانبي", en: "Sidebar" },
-  Status: { ar: "الحالة", en: "Status" },
-  Charts: { ar: "الرسوم البيانية", en: "Charts" },
-  "Map markers": { ar: "علامات الخريطة", en: "Map markers" },
-  "Number plate": { ar: "لوحة الأرقام", en: "Number plate" },
+const GROUPS: Record<Group, { title: { ar: string; en: string }; what: { ar: string; en: string } }> = {
+  bg: {
+    title: { ar: "الخلفيات", en: "Background" },
+    what: {
+      ar: "الأسطح من الأوطى للأعلى: sunken ← page ← surface ← raised. الحالات والبراند ليها solid (اللون كامل) وsubtle (لون خفيف).",
+      en: "Surfaces from lowest to highest: sunken → page → surface → raised. Brand and status come as solid (the full color) and subtle (a light tint).",
+    },
+  },
+  text: {
+    title: { ar: "النص", en: "Text" },
+    what: {
+      ar: "ألوان النص. on-<role> هو النص فوق اللون الـ solid بتاع الـ role ده. كل زوج لازم يعدّي 4.5:1.",
+      en: "Text colors. on-<role> is text on that role's solid fill. Every pair must pass 4.5:1.",
+    },
+  },
+  icon: {
+    title: { ar: "الأيقونات", en: "Icon" },
+    what: {
+      ar: "الأيقونات بتاخد لونها من currentColor، فالـ class بيبقى text-icon-*. محتاجة 3:1 بس.",
+      en: "Icons take their color through currentColor, so the class is text-icon-*. They need 3:1, not 4.5:1.",
+    },
+  },
+  border: {
+    title: { ar: "الحدود", en: "Border" },
+    what: {
+      ar: "الحدود والفواصل وحلقة الـ focus. ring-* وoutline-* وdivide-* بيقروا نفس الـ tokens.",
+      en: "Borders, dividers and the focus ring. ring-*, outline-* and divide-* read the same tokens.",
+    },
+  },
+  chart: {
+    title: { ar: "الرسوم البيانية", en: "Chart" },
+    what: {
+      ar: "علامات البيانات بترتيب ثابت. ألوان الحالات مش منها. مش مربوطة بخاصية واحدة: bg-chart-1 وfill-chart-1.",
+      en: "Data marks in a fixed order, without the status hues. Not scoped to one property: bg-chart-1, fill-chart-1.",
+    },
+  },
 };
 
-function ModeChip({ mode, token }: { mode: "light" | "dark"; token: SemanticToken }) {
+/** One mode's sample: the token used the way its group is used. */
+function Sample({ group, token, mode }: { group: Group; token: SemanticToken; mode: "light" | "dark" }) {
   const v = token[mode];
+  const color = v.hex ?? "transparent";
+  const fill = v.alpha != null ? `color-mix(in oklab, ${color} ${v.alpha * 100}%, transparent)` : color;
   return (
-    <div className="flex items-center gap-2.5 rounded-lg p-1.5 pe-3" style={{ background: BG[mode], color: FG[mode] }}>
-      <span
-        aria-hidden
-        className="size-9 shrink-0 rounded-md"
-        style={{ background: v.hex ?? "transparent", boxShadow: `inset 0 0 0 1px ${mode === "light" ? "rgb(0 0 0 / 0.08)" : "rgb(255 255 255 / 0.1)"}` }}
-      />
+    <div className="flex items-center gap-3 rounded-lg p-1.5 pe-3" style={{ background: SURFACE[mode], color: INK[mode] }}>
+      {group === "text" ? (
+        <span className="grid size-9 shrink-0 place-items-center text-lg font-semibold" style={{ color }}>
+          Aa
+        </span>
+      ) : group === "icon" ? (
+        <span className="grid size-9 shrink-0 place-items-center" style={{ color }}>
+          <Truck className="size-5" />
+        </span>
+      ) : group === "border" ? (
+        <span className="size-9 shrink-0 rounded-md" style={{ boxShadow: `inset 0 0 0 2px ${color}` }} />
+      ) : (
+        <span className="size-9 shrink-0 rounded-md" style={{ background: fill, boxShadow: `inset 0 0 0 1px ${mode === "light" ? "rgb(0 0 0 / 0.08)" : "rgb(255 255 255 / 0.1)"}` }} />
+      )}
       <span className="min-w-0 leading-tight">
         <Mono className="block text-xs font-medium uppercase">{v.hex ?? "—"}</Mono>
-        <Mono className="block truncate text-2xs opacity-60">{v.primitive?.replace("--color-", "") ?? v.value}</Mono>
+        <Mono className="block truncate text-2xs opacity-60">{step(v)}</Mono>
       </span>
     </div>
   );
 }
 
-function SemanticColors() {
+function GroupTable({ group, list }: { group: Group; list: SemanticToken[] }) {
   const t = useT();
-  const { theme } = useStoryEnv();
+  return (
+    <div className="overflow-x-auto rounded-xl border">
+      <table className="w-full min-w-[44rem] text-start text-xs">
+        <thead className="bg-neutral-subtle text-tertiary">
+          <tr>
+            {["Token", t({ ar: "فاتح", en: "Light" }), t({ ar: "داكن", en: "Dark" }), t({ ar: "بيُستخدم في", en: "Used for" })].map((c) => (
+              <th key={c} className="px-3 py-2 text-start font-medium">
+                {c}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((tok) => (
+            <tr key={tok.name} className="border-t">
+              <td className="w-px px-3 py-3 whitespace-nowrap">
+                <Mono className="block text-sm font-medium">{tok.figma}</Mono>
+                <span className="mt-0.5 block">
+                  <TokenName name={tok.utility[0] ?? tok.name} className="text-2xs text-tertiary" />
+                </span>
+              </td>
+              <td className="w-px px-3 py-3">
+                <Sample group={group} token={tok} mode="light" />
+              </td>
+              <td className="w-px px-3 py-3">
+                <Sample group={group} token={tok} mode="dark" />
+              </td>
+              <td className="px-3 py-3 text-tertiary">{tok.comment ? tok.comment.charAt(0).toUpperCase() + tok.comment.slice(1) : t({ ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function GroupPage({ group }: { group: Group }) {
+  const g = tokens.color.groups.find((x) => x.title === group);
+  const meta = GROUPS[group];
   return (
     <Page
-      kicker={{ ar: "الأسس · المستوى ٢", en: "Foundations · Tier 2" }}
-      title={{ ar: "الألوان الدلالية", en: "Color" }}
-      description={{
-        ar: "الرموز التي تستخدمها المكونات. كل رمز يشير إلى درجة أولية في الوضعين الفاتح والداكن، ويظهر هنا الوضعان جنباً إلى جنب مع العيّنة الحية للوضع الحالي.",
-        en: "The tokens components use. Each one points at a primitive step in Light and in Dark; both modes sit side by side, next to a live chip for the current mode.",
-      }}
+      kicker={{ ar: "الأسس · المستوى ٢ · Color", en: "Foundations · Tier 2 · Color" }}
+      title={meta.title}
+      description={meta.what}
       collection={{ name: "Color", modes: ["Light", "Dark"] }}
-      sources={["src/styles/tokens/color.css", "src/app/globals.css"]}
+      sources={["src/styles/tokens/color.css", "docs/design-system/02-semantic/color.md"]}
     >
-      {tokens.color.groups.map((g, i) => (
-        <Section key={g.title} n={String(i + 1).padStart(2, "0")} title={GROUP_LABEL[g.title] ?? { ar: g.title, en: g.title }} description={g.note && g.note !== g.title ? { ar: g.note, en: g.note } : undefined}>
-          <Panel>
-            <div className="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_3.5rem] gap-4 border-b border-border bg-muted px-4 py-2 text-xs font-medium text-muted-foreground md:grid">
-              <span>{t({ ar: "الرمز والأداة", en: "Token · utility" })}</span>
-              <span>{t({ ar: "فاتح", en: "Light" })}</span>
-              <span>{t({ ar: "داكن", en: "Dark" })}</span>
-              <span className="text-center">{t({ ar: "حي", en: "Live" })}</span>
-            </div>
-            <ul>
-              {g.tokens.map((tok) => (
-                <li key={tok.name} className="grid grid-cols-2 items-center gap-x-4 gap-y-2 border-b border-border-subtle px-4 py-2.5 last:border-b-0 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_3.5rem]">
-                  <div className="col-span-2 min-w-0 md:col-span-1">
-                    <TokenName name={tok.name} className="text-sm" />
-                    <div className="mt-0.5 flex flex-wrap gap-1">
-                      {tok.utility.length ? (
-                        tok.utility.map((u) => (
-                          <Mono key={u} className="rounded-sm bg-muted px-1 py-px text-2xs text-muted-foreground">
-                            {u}
-                          </Mono>
-                        ))
-                      ) : (
-                        <span className="text-2xs text-muted-foreground">{t({ ar: "بدون أداة Tailwind", en: "no Tailwind utility" })}</span>
-                      )}
-                      {!tok.overridesInDark && <span className="text-2xs text-muted-foreground">· {t({ ar: "يتبع رمزاً آخر في الداكن", en: "follows its alias in Dark" })}</span>}
-                    </div>
-                  </div>
-                  <ModeChip mode="light" token={tok} />
-                  <ModeChip mode="dark" token={tok} />
-                  <span className="hidden justify-center md:flex" title={`var(${tok.name}) · ${theme}`}>
-                    <span className="size-8 rounded-full ring-1 ring-border" style={{ background: `var(${tok.name})` }} />
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        </Section>
-      ))}
+      <Section n="01" title={{ ar: `${g?.tokens.length ?? 0} tokens`, en: `${g?.tokens.length ?? 0} tokens` }}>
+        <GroupTable group={group} list={(g?.tokens ?? []) as SemanticToken[]} />
+      </Section>
     </Page>
   );
 }
 
 function PairPreview({ pair, mode }: { pair: ContrastPair; mode: "light" | "dark" }) {
   const p = pair[mode];
+  if (!p) return <span className="text-xs text-tertiary">—</span>;
   const ui = pair.kind !== "text";
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg px-3 py-2" style={{ background: p.bgHex ?? undefined }}>
       {ui ? (
-        <span className="flex items-center gap-2">
-          <span className="size-5 rounded-full" style={{ background: p.fgHex ?? undefined }} />
+        <span className="flex items-center gap-2" style={{ color: p.fgHex ?? undefined }}>
+          <Truck className="size-5" />
           <span className="h-0.5 w-10 rounded-full" style={{ background: p.fgHex ?? undefined }} />
         </span>
       ) : (
@@ -123,16 +164,16 @@ function PairPreview({ pair, mode }: { pair: ContrastPair; mode: "light" | "dark
 function Contrast() {
   const t = useT();
   const [filter, setFilter] = useState<"all" | "fail">("all");
-  const failing = (p: ContrastPair) => !p.light.pass || !p.dark.pass;
+  const failing = (p: ContrastPair) => !p.light?.pass || !p.dark?.pass;
   const pairs = tokens.color.pairs.filter((p) => filter === "all" || failing(p));
   const hard = tokens.color.pairs.filter((p) => failing(p) && !p.advisory);
   return (
     <Page
-      kicker={{ ar: "الأسس · التباين", en: "Foundations · Contrast" }}
-      title={{ ar: "تباين الألوان", en: "Contrast" }}
+      kicker={{ ar: "الأسس · المستوى ٢ · Color", en: "Foundations · Tier 2 · Color" }}
+      title={{ ar: "التباين", en: "Contrast" }}
       description={{
-        ar: "كل زوج نص/خلفية وعنصر واجهة/خلفية محسوب من قيم الرموز وفق WCAG 2.2: ‎4.5:1‎ للنص و‎3:1‎ لعناصر الواجهة.",
-        en: "Every text/background and UI/background pair, computed from the token values with WCAG 2.2: 4.5:1 for text, 3:1 for UI parts.",
+        ar: "الـ contrast صفة لزوج ألوان، مش للون لوحده، عشان كده بيتقاس هنا في الـ semantic. كل زوج محسوب في الوضعين وفق WCAG 2.2: ‎4.5:1‎ للنص و‎3:1‎ للأيقونات وعناصر الواجهة.",
+        en: "Contrast belongs to a pair of colors, not to one color, so it's measured here in the semantic tier. Every pair is computed in both modes with WCAG 2.2: 4.5:1 for text, 3:1 for icons and UI parts.",
       }}
       collection={{ name: "Color", modes: ["Light", "Dark"] }}
       sources={["src/styles/tokens/color.css", "scripts/tokens-to-json.mjs"]}
@@ -159,31 +200,41 @@ function Contrast() {
           </div>
         }
       >
-        <Panel>
-          <div className="hidden grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-4 border-b border-border bg-muted px-4 py-2 text-xs font-medium text-muted-foreground md:grid">
-            <span>{t({ ar: "الزوج", en: "Pair" })}</span>
-            <span>{t({ ar: "فاتح", en: "Light" })}</span>
-            <span>{t({ ar: "داكن", en: "Dark" })}</span>
-          </div>
-          <ul>
-            {pairs.map((p) => (
-              <li key={`${p.fg}|${p.bg}`} className={cn("grid gap-x-4 gap-y-2 border-b border-border-subtle px-4 py-2.5 last:border-b-0 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)]")}>
-                <div className="min-w-0 text-sm">
-                  <div className="flex flex-wrap items-center gap-x-1.5">
-                    <TokenName name={p.fg} />
-                    <span className="text-muted-foreground">{t({ ar: "على", en: "on" })}</span>
-                    <TokenName name={p.bg} />
-                  </div>
-                  <div className="mt-0.5 text-xs text-muted-foreground">
-                    {p.kind === "text" ? t({ ar: "نص", en: "Text" }) : t({ ar: "عنصر واجهة", en: "UI part" })} · <Mono>{p.min}:1</Mono> · {p.why}
-                  </div>
-                </div>
-                <PairPreview pair={p} mode="light" />
-                <PairPreview pair={p} mode="dark" />
-              </li>
-            ))}
-          </ul>
-        </Panel>
+        <div className="overflow-x-auto rounded-xl border">
+          <table className="w-full min-w-[44rem] text-start text-xs">
+            <thead className="bg-neutral-subtle text-tertiary">
+              <tr>
+                {[t({ ar: "الزوج", en: "Pair" }), t({ ar: "فاتح", en: "Light" }), t({ ar: "داكن", en: "Dark" })].map((c) => (
+                  <th key={c} className="px-3 py-2 text-start font-medium">
+                    {c}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {pairs.map((p) => (
+                <tr key={`${p.fg}|${p.bg}`} className={cn("border-t")}>
+                  <td className="px-3 py-3">
+                    <div className="flex flex-wrap items-center gap-x-1.5 text-sm">
+                      <Mono className="font-medium">{p.fgFigma}</Mono>
+                      <span className="text-tertiary">{t({ ar: "على", en: "on" })}</span>
+                      <Mono className="font-medium">{p.bgFigma}</Mono>
+                    </div>
+                    <div className="mt-0.5 text-tertiary">
+                      {p.kind === "text" ? t({ ar: "نص", en: "Text" }) : t({ ar: "أيقونة أو عنصر واجهة", en: "Icon or UI part" })} · <Mono>{p.min}:1</Mono> · {p.why}
+                    </div>
+                  </td>
+                  <td className="w-1/3 px-3 py-3">
+                    <PairPreview pair={p} mode="light" />
+                  </td>
+                  <td className="w-1/3 px-3 py-3">
+                    <PairPreview pair={p} mode="dark" />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </Section>
     </Page>
   );
@@ -195,5 +246,9 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-export const SemanticTokens: StoryObj = { name: "Semantic tokens", render: () => <SemanticColors /> };
+export const Background: StoryObj = { render: () => <GroupPage group="bg" /> };
+export const Text: StoryObj = { render: () => <GroupPage group="text" /> };
+export const Icon: StoryObj = { render: () => <GroupPage group="icon" /> };
+export const Border: StoryObj = { render: () => <GroupPage group="border" /> };
+export const Chart: StoryObj = { render: () => <GroupPage group="chart" /> };
 export const ContrastPairs: StoryObj = { name: "Contrast", render: () => <Contrast /> };

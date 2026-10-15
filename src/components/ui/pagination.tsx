@@ -55,7 +55,7 @@ export function Pagination({
       aria-label={labels.pagination}
       className={cn("flex items-center justify-between gap-3 text-sm", className)}
     >
-      <div className="flex shrink-0 items-center gap-2 text-muted-foreground">
+      <div className="flex shrink-0 items-center gap-2 text-tertiary">
         <span className="hidden sm:inline" aria-hidden>{labels.rows}</span>
         <SelectMenu
           ariaLabel={labels.rows}
@@ -68,7 +68,7 @@ export function Pagination({
       </div>
 
       <div className="flex min-w-0 items-center gap-1">
-        <span className="me-2 truncate text-muted-foreground tabular-nums" aria-live="polite">
+        <span className="me-2 truncate text-tertiary tabular-nums" aria-live="polite">
           {summary}
         </span>
         {pages > 1 && (
@@ -79,14 +79,14 @@ export function Pagination({
               aria-label={labels.prev}
               disabled={page <= 1 || disabled}
               onClick={() => onPage(page - 1)}
-              className="text-muted-foreground hover:text-foreground"
+              className="text-tertiary hover:text-default"
             >
               <ChevronLeft className="size-3.5 rtl:rotate-180" />
             </Button>
             <span className="hidden items-center gap-1 sm:flex">
               {pageList(page, pages).map((p, i) =>
                 p === null ? (
-                  <span key={`gap${i}`} aria-hidden className="w-6 text-center text-muted-foreground">
+                  <span key={`gap${i}`} aria-hidden className="w-6 text-center text-tertiary">
                     …
                   </span>
                 ) : (
@@ -98,10 +98,10 @@ export function Pagination({
                     disabled={disabled}
                     onClick={() => p !== page && onPage(p)}
                     className={cn(
-                      "h-7 min-w-7 rounded-lg px-1.5 text-xs tabular-nums transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50",
+                      "h-7 min-w-7 rounded-lg px-1.5 text-xs tabular-nums transition-colors outline-none focus-visible:ring-3 focus-visible:ring-focus/40 disabled:pointer-events-none disabled:opacity-50",
                       p === page
-                        ? "bg-primary font-semibold text-primary-foreground"
-                        : "text-muted-foreground hover:bg-accent hover:text-foreground active:bg-accent",
+                        ? "bg-brand-solid font-semibold text-on-brand"
+                        : "text-tertiary hover:bg-surface-hover hover:text-default active:bg-surface-hover",
                     )}
                   >
                     {n(p)}
@@ -115,7 +115,7 @@ export function Pagination({
               aria-label={labels.next}
               disabled={page >= pages || disabled}
               onClick={() => onPage(page + 1)}
-              className="text-muted-foreground hover:text-foreground"
+              className="text-tertiary hover:text-default"
             >
               <ChevronRight className="size-3.5 rtl:rotate-180" />
             </Button>

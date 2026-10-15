@@ -65,7 +65,7 @@ export function ReportFilters({
 
   // Same controls as the DataTable toolbar, with a brand border once a
   // filter narrows the data.
-  const dateLabel = "flex items-center gap-1.5 text-xs text-muted-foreground";
+  const dateLabel = "flex items-center gap-1.5 text-xs text-tertiary";
   return (
     <div className="flex flex-wrap items-center gap-3" aria-busy={pending}>
       {only !== "branch" && (
@@ -101,7 +101,7 @@ export function ReportFilters({
               max={custom.to || max}
               value={custom.from}
               onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))}
-              className={cn(control, "px-2 text-foreground")}
+              className={cn(control, "px-2 text-default")}
             />
           </label>
           <label className={dateLabel}>
@@ -113,7 +113,7 @@ export function ReportFilters({
               max={max}
               value={custom.to}
               onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))}
-              className={cn(control, "px-2 text-foreground")}
+              className={cn(control, "px-2 text-default")}
             />
           </label>
           <Button type="submit" variant="outline" size="sm" disabled={pending}>
@@ -130,7 +130,7 @@ export function ReportFilters({
           onChange={(v) => go({ branch: v })}
         />
       )}
-      {pending && <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden />}
+      {pending && <Loader2 className="size-4 animate-spin text-icon-tertiary" aria-hidden />}
     </div>
   );
 }

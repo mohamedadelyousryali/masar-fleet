@@ -28,14 +28,14 @@ export default async function DriverLayout({ children }: LayoutProps<"/[lang]/dr
         urdu.variable,
         hindi.variable,
         bengali.variable,
-        "min-h-svh bg-muted/40",
+        "min-h-svh bg-neutral-subtle/40",
         lang === "ur" && "font-[family-name:var(--font-urdu)] leading-loose",
         lang === "hi" && "font-[family-name:var(--font-hindi),var(--font-sans)]",
         lang === "bn" && "font-[family-name:var(--font-bengali),var(--font-sans)]"
       )}
     >
       {/* Phone-sized column: on a desktop screen it looks like the phone app it is. */}
-      <div className="mx-auto flex min-h-svh max-w-md flex-col bg-background shadow-sm">{children}</div>
+      <div className="mx-auto flex min-h-svh max-w-md flex-col bg-surface shadow-sm">{children}</div>
     </div>
   );
 }

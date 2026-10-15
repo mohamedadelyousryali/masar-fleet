@@ -93,7 +93,7 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
   if (step === "sent") {
     return (
       <div className="flex flex-col items-center gap-4 py-16 text-center">
-        <CircleCheck className="size-16 text-success" />
+        <CircleCheck className="size-16 text-icon-success" />
         <p className="text-xl font-semibold">{t.sent}</p>
       </div>
     );
@@ -110,7 +110,7 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
               onClick={() => pick(key)}
               className={cn(
                 "flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-2 text-lg font-medium",
-                URGENT.includes(key) ? "border-danger/40 text-danger" : "hover:border-primary"
+                URGENT.includes(key) ? "border-danger/40 text-danger" : "hover:border-brand"
               )}
             >
               <Icon className="size-12" />
@@ -140,14 +140,14 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
           onPointerLeave={() => recording && stopRec()}
           className={cn(
             "flex h-24 touch-none items-center justify-center gap-3 rounded-2xl border-2 text-lg select-none",
-            recording && "animate-pulse border-danger bg-danger/10 text-danger",
+            recording && "animate-pulse border-danger bg-danger-solid/10 text-danger",
             voice && !recording && "border-success text-success"
           )}
         >
           {voice && !recording ? <CircleCheck className="size-7" /> : <Mic className="size-7" />}
           {recording ? t.recording : voice ? t.voiceSaved : t.voice}
         </button>
-        <button onClick={() => setStep("continue")} className="h-14 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground">
+        <button onClick={() => setStep("continue")} className="h-14 rounded-2xl bg-brand-solid text-lg font-semibold text-on-brand">
           {photo || voice ? t.send : t.skip}
         </button>
       </div>

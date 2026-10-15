@@ -28,7 +28,7 @@ export function CantDeliver({ tripId, labels }: { tripId: string; labels: { cant
             key={r}
             disabled={pending}
             onClick={() => act(() => driverFailAction(tripId, r), { success: "sent" })}
-            className="min-h-11 rounded-lg bg-muted px-2 text-sm font-medium disabled:opacity-60"
+            className="min-h-11 rounded-lg bg-neutral-subtle px-2 text-sm font-medium disabled:opacity-60"
           >
             {labels.failReasons[r]}
           </button>

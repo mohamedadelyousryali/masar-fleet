@@ -77,7 +77,7 @@ export default async function WorkOrderPage({
         ownHeading
       />
       <header className="mb-6 min-w-0">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-tertiary">
           <span dir="ltr">WO-{wo.number}</span>
           {wo.incident && (
             <>
@@ -119,7 +119,7 @@ export default async function WorkOrderPage({
           there so the maintenance → dispatch handoff doesn't get lost. */}
       {offRoad &&
         (wo.releasedTrips.total > 0 ? (
-          <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-info/10 px-3 py-2 text-sm text-info">
+          <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-info-solid/10 px-3 py-2 text-sm text-info">
             <p>
               {fill(tm.released, {
                 n: formatNumber(wo.releasedTrips.total, locale),
@@ -140,7 +140,7 @@ export default async function WorkOrderPage({
             </Link>
           </div>
         ) : (
-          <p className="mb-6 rounded-lg bg-info/10 px-3 py-2 text-sm text-info">
+          <p className="mb-6 rounded-lg bg-info-solid/10 px-3 py-2 text-sm text-info">
             {tm.vehicleDown}
           </p>
         ))}
@@ -232,7 +232,7 @@ export default async function WorkOrderPage({
                                 t.issueCategory[i.category])
                               : t.issueCategory[i.category]}
                           </span>
-                          <span className="block text-xs text-muted-foreground">
+                          <span className="block text-xs text-tertiary">
                             {i.source !== "inspection" &&
                               (locale === "ar"
                                 ? i.descriptionAr
@@ -255,7 +255,7 @@ export default async function WorkOrderPage({
               <Card>
                 <CardHeader>
                   <CardTitle>{tm.workshopAlerts}</CardTitle>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-tertiary">
                     {tm.workshopAlertsHint}
                   </p>
                 </CardHeader>
@@ -270,7 +270,7 @@ export default async function WorkOrderPage({
                           <span className="block font-medium">
                             {t.alertType[a.type]}
                           </span>
-                          <span className="block text-xs text-muted-foreground">
+                          <span className="block text-xs text-tertiary">
                             {describeAlert(a, t, locale).join(" · ")} ·{" "}
                             {formatDate(a.firedAt, locale)}{" "}
                             {formatTime(a.firedAt, locale)}
@@ -294,7 +294,7 @@ export default async function WorkOrderPage({
                   {wo.history.map((h, idx) => (
                     <li key={idx} className="relative text-sm">
                       <span
-                        className="absolute -start-[1.6rem] top-1.5 size-2.5 rounded-full border-2 border-background bg-primary"
+                        className="absolute -start-[1.6rem] top-1.5 size-2.5 rounded-full border-2 border-(--background-color-surface) bg-brand-solid"
                         aria-hidden
                       />
                       <span className="block font-medium">
@@ -312,7 +312,7 @@ export default async function WorkOrderPage({
                           {fill(mt.wo.reasonLine, { reason: h.reason })}
                         </span>
                       )}
-                      <span className="block text-xs text-muted-foreground">
+                      <span className="block text-xs text-tertiary">
                         {formatDate(h.at, locale)} {formatTime(h.at, locale)} ·{" "}
                         {fill(mt.wo.by, {
                           name: h.actor
@@ -391,7 +391,7 @@ function Row({
 }) {
   return (
     <div className="flex justify-between gap-4 py-2">
-      <dt className="text-muted-foreground">{label}</dt>
+      <dt className="text-tertiary">{label}</dt>
       <dd className="text-end">{children}</dd>
     </div>
   );

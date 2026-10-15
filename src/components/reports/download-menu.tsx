@@ -32,7 +32,7 @@ export function DownloadMenu({
       <DropdownMenuTrigger className={cn(buttonVariants({ size: "sm", variant: "outline" }), "print:hidden")} data-testid="report-download">
         <Download className="size-4" />
         {labels.download}
-        <ChevronDown data-icon="inline-end" className="size-3.5 text-muted-foreground" />
+        <ChevronDown data-icon="inline-end" className="size-3.5 text-icon-tertiary" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-64">
         {sheets.length > 0 && (
@@ -40,7 +40,7 @@ export function DownloadMenu({
             <FileSpreadsheet className="mt-0.5 size-4" />
             <span>
               <span className="block">{labels.excel}</span>
-              <span className="block text-xs text-muted-foreground">{labels.excelHint}</span>
+              <span className="block text-xs text-tertiary">{labels.excelHint}</span>
             </span>
           </DropdownMenuItem>
         )}
@@ -49,7 +49,7 @@ export function DownloadMenu({
           <Printer className="mt-0.5 size-4" />
           <span>
             <span className="block">{labels.pdf}</span>
-            <span className="block text-xs text-muted-foreground">{labels.pdfHint}</span>
+            <span className="block text-xs text-tertiary">{labels.pdfHint}</span>
           </span>
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -61,9 +61,9 @@ export function DownloadMenu({
 export function PrintHeader({ appName, title, lines }: { appName: string; title: string; lines: string[] }) {
   return (
     <div className="mb-6 hidden border-b pb-3 print:block">
-      <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{appName}</p>
+      <p className="text-xs font-semibold tracking-wide text-tertiary uppercase">{appName}</p>
       <p className="mt-1 text-xl font-semibold">{title}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{lines.filter(Boolean).join(" · ")}</p>
+      <p className="mt-1 text-xs text-tertiary">{lines.filter(Boolean).join(" · ")}</p>
     </div>
   );
 }

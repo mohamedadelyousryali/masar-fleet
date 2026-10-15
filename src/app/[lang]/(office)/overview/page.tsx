@@ -94,7 +94,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
   // Categorical tokens in fixed order. A branch keeps the color of its place
   // in the full list, filtered or not. (Kept here: a constant exported from a
   // client module reaches server code as a reference, not a value.)
-  const SERIES = ["var(--chart-1)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
+  const SERIES = ["var(--color-chart-1)", "var(--color-chart-3)", "var(--color-chart-4)", "var(--color-chart-5)"];
   const branchSeries = current.branches.slice(0, SERIES.length).map((b, i) => ({ key: b.id, label: branchName(b, locale), color: SERIES[i] }));
   const shownSeries = branch ? branchSeries.filter((s) => s.key === branch) : branchSeries;
   const byBranch = (key: string) => current.byBranch.find((x) => x.branch.id === key)?.report.weeks;
@@ -135,8 +135,8 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
           <h2 id="now-title" className="text-sm font-semibold">
             {o.now}
           </h2>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
-            <span className="size-1.5 animate-pulse rounded-full bg-success motion-reduce:animate-none" aria-hidden />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-success-solid/10 px-2 py-0.5 text-xs font-medium text-success">
+            <span className="size-1.5 animate-pulse rounded-full bg-success-solid motion-reduce:animate-none" aria-hidden />
             {o.nowBadge}
           </span>
         </div>
@@ -154,7 +154,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
                 className="absolute inset-0 flex items-start justify-end p-2"
                 aria-label={o.mapOpen}
               >
-                <span className="inline-flex items-center gap-1 rounded-md bg-card/90 px-2 py-1 text-xs shadow-sm hover:underline">
+                <span className="inline-flex items-center gap-1 rounded-md bg-surface/90 px-2 py-1 text-xs shadow-sm hover:underline">
                   {o.mapOpen}
                   <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
                 </span>
@@ -162,27 +162,27 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
             </div>
             <div
               data-testid="vehicles-now"
-              className="border-t p-4 lg:absolute lg:start-3 lg:bottom-3 lg:w-72 lg:rounded-lg lg:border lg:bg-card/90 lg:shadow-md lg:backdrop-blur-sm"
+              className="border-t p-4 lg:absolute lg:start-3 lg:bottom-3 lg:w-72 lg:rounded-lg lg:border lg:bg-surface/90 lg:shadow-md lg:backdrop-blur-sm"
             >
-              <p className="text-xs text-muted-foreground">{o.available}</p>
+              <p className="text-xs text-tertiary">{o.available}</p>
               <p className="text-2xl leading-tight font-medium tabular-nums">
                 <Figure value={n(fleet.active)} />
-                <span className="ms-1.5 text-sm text-muted-foreground">{fill(o.ofTotal, { n: n(fleet.total) })}</span>
+                <span className="ms-1.5 text-sm text-tertiary">{fill(o.ofTotal, { n: n(fleet.total) })}</span>
               </p>
               <StatusBar
                 total={fleet.total}
                 parts={[
-                  { value: fleet.active, className: "bg-success" },
-                  { value: fleet.maintenance, className: "bg-warning" },
-                  { value: fleet.blocked, className: "bg-danger" },
-                  { value: other, className: "bg-muted-foreground/40" },
+                  { value: fleet.active, className: "bg-success-solid" },
+                  { value: fleet.maintenance, className: "bg-warning-solid" },
+                  { value: fleet.blocked, className: "bg-danger-solid" },
+                  { value: other, className: "bg-(--text-color-tertiary)/40" },
                 ]}
               />
               <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-                <StatusKey href={`/${locale}/vehicles`} dot="bg-success" label={o.fleet.active} value={n(fleet.active)} />
-                <StatusKey href={`/${locale}/maintenance`} dot="bg-warning" label={o.fleet.maintenance} value={n(fleet.maintenance)} />
-                <StatusKey href={`/${locale}/compliance`} dot="bg-danger" label={o.fleet.blocked} value={n(fleet.blocked)} />
-                {other > 0 && <StatusKey href={`/${locale}/vehicles`} dot="bg-muted-foreground/40" label={o.fleet.other} value={n(other)} />}
+                <StatusKey href={`/${locale}/vehicles`} dot="bg-success-solid" label={o.fleet.active} value={n(fleet.active)} />
+                <StatusKey href={`/${locale}/maintenance`} dot="bg-warning-solid" label={o.fleet.maintenance} value={n(fleet.maintenance)} />
+                <StatusKey href={`/${locale}/compliance`} dot="bg-danger-solid" label={o.fleet.blocked} value={n(fleet.blocked)} />
+                {other > 0 && <StatusKey href={`/${locale}/vehicles`} dot="bg-(--text-color-tertiary)/40" label={o.fleet.other} value={n(other)} />}
               </ul>
             </div>
           </Card>
@@ -271,7 +271,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
             labels={{ sar: o.sar, all: c.all, current: c.current, previous: c.previous, fuel: c.fuel, maintenance: c.maintenance, renewals: c.renewals }}
           />
           {!comparable && earliest && (
-            <p className="mt-2 text-xs text-muted-foreground">{fill(c.noPrevious, { date: formatDate(earliest, locale) })}</p>
+            <p className="mt-2 text-xs text-tertiary">{fill(c.noPrevious, { date: formatDate(earliest, locale) })}</p>
           )}
         </ChartCard>
         <div className="mt-3 grid gap-3 lg:grid-cols-2">
@@ -307,7 +307,7 @@ function ChartCard({
       <CardContent>
         <div className="mb-2 flex items-baseline justify-between gap-3">
           <h3 className="text-sm font-medium">{title}</h3>
-          <Link prefetch={false} href={href} className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-primary hover:underline">
+          <Link prefetch={false} href={href} className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-brand hover:underline">
             {more}
             <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
           </Link>
@@ -335,7 +335,7 @@ function StatusKey({ href, dot, label, value }: { href: string; dot: string; lab
     <li>
       <Link prefetch={false} href={href} className="flex items-center gap-2 rounded-md py-0.5 hover:underline">
         <span className={cn("size-2 shrink-0 rounded-full", dot)} aria-hidden />
-        <span className="min-w-0 flex-1 truncate text-muted-foreground">{label}</span>
+        <span className="min-w-0 flex-1 truncate text-tertiary">{label}</span>
         <span className="font-medium tabular-nums">
           <Figure value={value} />
         </span>

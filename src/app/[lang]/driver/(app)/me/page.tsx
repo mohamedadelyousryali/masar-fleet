@@ -17,7 +17,7 @@ export default async function DriverMe() {
     <div className="flex flex-col gap-6">
       <div>
         <p className="text-xl font-semibold">{arabicScript ? driver.nameAr : driver.nameEn}</p>
-        <p className="text-muted-foreground" dir="ltr">
+        <p className="text-tertiary" dir="ltr">
           {driver.phone}
         </p>
       </div>
@@ -30,7 +30,7 @@ export default async function DriverMe() {
             return (
               <li key={d.id} className="flex items-center justify-between rounded-xl border p-3">
                 <span>{t.documentType[d.type as keyof typeof t.documentType] ?? d.type}</span>
-                <span className={cn("text-sm", days < 0 ? "text-danger" : days <= 30 ? "text-warning-text" : "text-muted-foreground")}>
+                <span className={cn("text-sm", days < 0 ? "text-danger" : days <= 30 ? "text-warning" : "text-tertiary")}>
                   {days < 0 ? t.expired : fill(t.expiresIn, { days })}
                 </span>
               </li>
@@ -45,7 +45,7 @@ export default async function DriverMe() {
       </section>
 
       <form action={driverSignOutAction.bind(null, lang)}>
-        <button type="submit" className="h-12 w-full rounded-xl border text-muted-foreground">
+        <button type="submit" className="h-12 w-full rounded-xl border text-tertiary">
           {t.logout}
         </button>
       </form>

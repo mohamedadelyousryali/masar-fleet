@@ -101,7 +101,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/use
     <div className="flex h-full min-h-0 flex-col">
       <PageHeader title={tu.title} />
       {/* Spacing: 24 under the tabs, 16 within a group. */}
-      <nav className="mb-6 flex gap-2 border-b border-border text-sm" aria-label={tu.title}>
+      <nav className="mb-6 flex gap-2 border-b border-default text-sm" aria-label={tu.title}>
         {(["users", "roles"] as const).map((k) => (
           <Link prefetch={false}
             key={k}
@@ -109,7 +109,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/use
             aria-current={tab === k ? "page" : undefined}
             className={cn(
               "-mb-px border-b-2 px-3 py-2",
-              tab === k ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+              tab === k ? "border-brand font-medium text-default" : "border-transparent text-tertiary hover:text-default",
             )}
           >
             {tu.tabs[k]}
@@ -158,20 +158,20 @@ function RolesMatrix({ t }: { t: Dict }) {
   const tr = t.users.roles;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <p className="mb-4 text-sm text-foreground/60">{tr.intro}</p>
-      <div className="min-h-0 shrink overflow-auto rounded-xl border border-border bg-card shadow-xs dark:shadow-none">
+      <p className="mb-4 text-sm text-default/60">{tr.intro}</p>
+      <div className="min-h-0 shrink overflow-auto rounded-xl border border-default bg-surface shadow-xs dark:shadow-none">
         <table className="w-full text-sm">
-          <thead className="sticky top-0 z-10 bg-muted text-foreground/60 shadow-[inset_0_-1px_0_var(--border)]">
+          <thead className="sticky top-0 z-10 bg-neutral-subtle text-default/60 shadow-[inset_0_-1px_0_var(--border-color-default)]">
             <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-center [&>th]:text-sm [&>th]:font-medium">
               <th className="text-start!">{tr.module}</th>
               {ROLES.map((r) => (
-                <th key={r} className="whitespace-nowrap text-foreground">
+                <th key={r} className="whitespace-nowrap text-default">
                   {t.roles[r]}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-border-subtle">
+          <tbody className="divide-y divide-subtle">
             {MODULES.map((m) => (
               <tr key={m} className="[&>td]:px-4 [&>td]:py-3 [&>td]:text-center">
                 <td className="font-medium whitespace-nowrap text-start!">{t.nav[m]}</td>
@@ -187,9 +187,9 @@ function RolesMatrix({ t }: { t: Dict }) {
                           {scoped && <span aria-hidden>*</span>}
                         </span>
                       ) : access === "view" ? (
-                        <span className="text-foreground/60">{tr.view}</span>
+                        <span className="text-default/60">{tr.view}</span>
                       ) : (
-                        <span className="text-muted-foreground/60">
+                        <span className="text-tertiary/60">
                           <span aria-hidden>—</span>
                           <span className="sr-only">{tr.none}</span>
                         </span>
@@ -202,7 +202,7 @@ function RolesMatrix({ t }: { t: Dict }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-4 text-sm text-foreground/60">* {tr.scope}</p>
+      <p className="mt-4 text-sm text-default/60">* {tr.scope}</p>
     </div>
   );
 }

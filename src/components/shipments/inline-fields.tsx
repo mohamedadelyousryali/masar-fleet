@@ -88,7 +88,7 @@ export function InlineCell({
     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) save();
   };
   const input = cn(
-    "h-7 rounded-xs border bg-background px-1 text-xs text-foreground",
+    "h-7 rounded-xs border bg-surface px-1 text-xs text-default",
     error && "border-danger",
   );
 
@@ -99,7 +99,7 @@ export function InlineCell({
         title={t.edit}
         data-inline={field}
         onClick={() => setEditing(true)}
-        className="rounded-xs px-0.5 text-start underline decoration-dotted decoration-muted-foreground/60 underline-offset-4 hover:bg-muted"
+        className="rounded-xs px-0.5 text-start underline decoration-dotted decoration-(--text-color-tertiary)/60 underline-offset-4 hover:bg-neutral-subtle"
       >
         {label}
       </button>

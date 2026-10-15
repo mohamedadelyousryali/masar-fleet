@@ -64,16 +64,16 @@ function Scale() {
         <div className="grid gap-6 lg:grid-cols-2">
           {main.map((s) => (
             <Panel key={s.lang}>
-              <div className="flex items-center justify-between border-b border-border bg-muted px-4 py-2 text-xs">
+              <div className="flex items-center justify-between border-b border-default bg-neutral-subtle px-4 py-2 text-xs">
                 <span className="font-semibold">{s.mode}</span>
-                <Mono className="text-muted-foreground">
+                <Mono className="text-tertiary">
                   lang=&quot;{s.lang}&quot; · dir=&quot;{s.dir}&quot;
                 </Mono>
               </div>
               <ul lang={s.lang} dir={s.dir}>
                 {s.sizes.map((z) => (
-                  <li key={z.step} className="border-b border-border-subtle px-4 py-3 last:border-b-0">
-                    <div lang="en" dir="ltr" className="mb-1 flex items-center justify-between gap-3 text-2xs text-muted-foreground">
+                  <li key={z.step} className="border-b border-subtle px-4 py-3 last:border-b-0">
+                    <div lang="en" dir="ltr" className="mb-1 flex items-center justify-between gap-3 text-2xs text-tertiary">
                       <Mono>
                         {z.token} · {z.sizePx}/{Math.round(z.lineHeightPx)}
                       </Mono>
@@ -92,7 +92,7 @@ function Scale() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {main[0].weights.map((w) => (
             <Panel key={w.name} className="p-4">
-              <div className="flex items-baseline justify-between text-xs text-muted-foreground">
+              <div className="flex items-baseline justify-between text-xs text-tertiary">
                 <Mono>{w.token}</Mono>
                 <Mono>{w.value}</Mono>
               </div>
@@ -114,10 +114,10 @@ function Scale() {
               <p lang={s.lang} dir={s.dir} className="text-base font-semibold">
                 {SAMPLE[s.lang as "ar" | "en"]}
               </p>
-              <p lang={s.lang} dir={s.dir} className="mt-2 text-sm text-foreground-secondary">
+              <p lang={s.lang} dir={s.dir} className="mt-2 text-sm text-secondary">
                 {PARAGRAPH[s.lang as "ar" | "en"]}
               </p>
-              <p dir="ltr" className="mt-3 font-mono text-sm text-muted-foreground tabular-nums">
+              <p dir="ltr" className="mt-3 font-mono text-sm text-tertiary tabular-nums">
                 ABC-1234 · 0123456789 · 12:45
               </p>
             </Panel>
@@ -129,7 +129,7 @@ function Scale() {
         <Panel>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-muted text-xs text-muted-foreground">
+              <thead className="bg-neutral-subtle text-xs text-tertiary">
                 <tr>
                   <th className="px-3 py-2 text-start font-medium">{t({ ar: "الوضع", en: "Mode" })}</th>
                   <th className="px-3 py-2 text-start font-medium">--font-script</th>
@@ -141,18 +141,18 @@ function Scale() {
                 {scripts.map((s) => {
                   const lh = s.sizes.filter((z) => z.overridden);
                   return (
-                    <tr key={s.lang} className="border-t border-border-subtle align-top">
+                    <tr key={s.lang} className="border-t border-subtle align-top">
                       <td className="px-3 py-2">
-                        <span className="font-medium">{s.mode}</span> <Mono className="text-muted-foreground">{s.lang}</Mono>
+                        <span className="font-medium">{s.mode}</span> <Mono className="text-tertiary">{s.lang}</Mono>
                       </td>
-                      <td className="px-3 py-2 text-foreground-secondary">
+                      <td className="px-3 py-2 text-secondary">
                         <Mono>{s.fontScript}</Mono>
                       </td>
                       <td className="px-3 py-2">
-                        <Mono className="text-foreground-secondary">{s.weights.map((w) => `${w.name} ${w.value}${w.overridden ? "*" : ""}`).join(" · ")}</Mono>
+                        <Mono className="text-secondary">{s.weights.map((w) => `${w.name} ${w.value}${w.overridden ? "*" : ""}`).join(" · ")}</Mono>
                       </td>
-                      <td className="px-3 py-2 text-foreground-secondary">
-                        {lh.length ? <Mono>{lh.map((z) => `${z.step} ${z.lineHeightPx}px`).join(" · ")}</Mono> : <span className="text-muted-foreground">{t({ ar: "الافتراضي", en: "default" })}</span>}
+                      <td className="px-3 py-2 text-secondary">
+                        {lh.length ? <Mono>{lh.map((z) => `${z.step} ${z.lineHeightPx}px`).join(" · ")}</Mono> : <span className="text-tertiary">{t({ ar: "الافتراضي", en: "default" })}</span>}
                       </td>
                     </tr>
                   );
@@ -161,7 +161,7 @@ function Scale() {
             </table>
           </div>
         </Panel>
-        <p className="mt-2 text-xs text-muted-foreground">{t({ ar: "* قيمة معدّلة لهذه اللغة.", en: "* overridden for this language." })}</p>
+        <p className="mt-2 text-xs text-tertiary">{t({ ar: "* قيمة معدّلة لهذه اللغة.", en: "* overridden for this language." })}</p>
       </Section>
 
       <Section n="05" title={{ ar: "العائلات والتتبع والسطر", en: "Families, tracking, leading" }}>
@@ -174,7 +174,7 @@ function Scale() {
                   <dt>
                     <Mono className="font-medium">{f.token}</Mono>
                   </dt>
-                  <dd className="text-muted-foreground">
+                  <dd className="text-tertiary">
                     <Mono>{f.value}</Mono>
                   </dd>
                 </div>
@@ -187,7 +187,7 @@ function Scale() {
               {tokens.typography.tracking.map((x) => (
                 <li key={x.token} className="flex justify-between gap-3">
                   <Mono>{x.token}</Mono>
-                  <Mono className="text-muted-foreground">{x.value}</Mono>
+                  <Mono className="text-tertiary">{x.value}</Mono>
                 </li>
               ))}
             </ul>
@@ -198,7 +198,7 @@ function Scale() {
               {tokens.typography.leading.map((x) => (
                 <li key={x.token} className="flex justify-between gap-3">
                   <Mono>{x.token}</Mono>
-                  <Mono className="text-muted-foreground">{x.value}</Mono>
+                  <Mono className="text-tertiary">{x.value}</Mono>
                 </li>
               ))}
             </ul>

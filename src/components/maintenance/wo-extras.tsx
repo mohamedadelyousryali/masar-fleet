@@ -34,7 +34,7 @@ export function QuoteForm({ id, parts, labor, limits, mt, locale }: { id: string
         <Money label={mt.phase2.parts} value={p} onChange={setP} testId="quote-parts" />
         <Money label={mt.phase2.labor} value={l} onChange={setL} testId="quote-labor" />
       </div>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-tertiary">
         {mt.phase2.total}: <span className="tabular-nums">{total.toLocaleString(locale === "ar" ? "ar-SA" : "en-US")}</span> {mt.phase2.sar} ·{" "}
         {fill(mt.phase2.quoteHint, { limit: limits.approvalSar.toLocaleString(locale === "ar" ? "ar-SA" : "en-US"), finance: limits.financeApprovalSar.toLocaleString(locale === "ar" ? "ar-SA" : "en-US") })}
       </p>
@@ -105,7 +105,7 @@ export function EtaForm({ id, eta, mt }: { id: string; eta: string; mt: Mt }) {
       }}
     >
       <span className="block text-sm font-medium">{mt.phase2.eta}</span>
-      <span className="block text-xs text-muted-foreground">{mt.phase2.etaHint}</span>
+      <span className="block text-xs text-tertiary">{mt.phase2.etaHint}</span>
       <div className="flex gap-2">
         <input type="date" value={v} onChange={(e) => setV(e.target.value)} className={inputClass + " min-w-0 flex-1"} aria-label={mt.phase2.eta} data-testid="wo-eta" />
         <Button type="submit" variant="outline" disabled={pending || v === eta} data-testid="wo-eta-save">
@@ -123,7 +123,7 @@ export function InsuranceForm({ id, najm, insurer, claim, mt }: { id: string; na
   const changed = v.najm !== najm || v.insurer !== insurer || v.claim !== claim;
   const field = (key: keyof typeof v, label: string) => (
     <label className="block space-y-1">
-      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="text-xs text-tertiary">{label}</span>
       <input value={v[key]} maxLength={60} onChange={(e) => setV({ ...v, [key]: e.target.value })} className={inputClass} dir="auto" data-testid={`ins-${key}`} />
     </label>
   );
@@ -150,7 +150,7 @@ export function InsuranceForm({ id, najm, insurer, claim, mt }: { id: string; na
 export function Money({ label, value, onChange, testId }: { label: string; value: string; onChange: (v: string) => void; testId?: string }) {
   return (
     <label className="block space-y-1">
-      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="text-xs text-tertiary">{label}</span>
       <input type="number" min={0} step="any" inputMode="decimal" dir="ltr" value={value} onChange={(e) => onChange(e.target.value)} className={inputClass + " w-full min-w-0 tabular-nums"} data-testid={testId} />
     </label>
   );

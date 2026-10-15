@@ -30,14 +30,14 @@ export async function VehicleCompliance({ vehicleId, t, locale }: { vehicleId: s
     <div
       className={cn(
         "mb-6 flex flex-wrap items-start gap-3 rounded-xl border p-3 text-sm",
-        tone === "danger" && "border-danger/40 bg-danger/5",
-        tone === "warn" && "border-warning/40 bg-warning/5"
+        tone === "danger" && "border-danger/40 bg-danger-solid/5",
+        tone === "warn" && "border-warning/40 bg-warning-solid/5"
       )}
     >
       <Icon
         className={cn(
           "mt-0.5 size-4 shrink-0",
-          tone === "danger" ? "text-danger" : tone === "warn" ? "text-warning-text" : "text-success"
+          tone === "danger" ? "text-icon-danger" : tone === "warn" ? "text-icon-warning" : "text-icon-success"
         )}
       />
       <div className="min-w-0 flex-1">
@@ -53,7 +53,7 @@ export async function VehicleCompliance({ vehicleId, t, locale }: { vehicleId: s
         ) : soon.length > 0 ? (
           <>
             <p className="font-medium">{tc.vehicleWarn}</p>
-            <ul className="mt-1 space-y-0.5 text-muted-foreground">
+            <ul className="mt-1 space-y-0.5 text-tertiary">
               {soon.map((d) => (
                 <li key={d.id}>
                   {t.documentType[d.type]} · {fill(t.profile.daysLeft, { days: n(d.days) })}
@@ -64,7 +64,7 @@ export async function VehicleCompliance({ vehicleId, t, locale }: { vehicleId: s
         ) : (
           <p className="font-medium">{tc.categories.vehicle_docs}: {t.vehicles.allValid}</p>
         )}
-        <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-tertiary">
           <RadioTower className="size-3.5" />
           {tc.wasl}
           <StatusBadge tone={WASL_TONE[row.wasl.status]}>{tc.waslStatus[row.wasl.status]}</StatusBadge>
@@ -74,7 +74,7 @@ export async function VehicleCompliance({ vehicleId, t, locale }: { vehicleId: s
       </div>
       <div className="flex gap-2">
         {incident && (
-          <Link prefetch={false} href={`/${locale}/incidents/${incident.id}`} className="rounded-lg border px-2.5 py-1 text-xs font-medium hover:bg-muted">
+          <Link prefetch={false} href={`/${locale}/incidents/${incident.id}`} className="rounded-lg border px-2.5 py-1 text-xs font-medium hover:bg-neutral-subtle">
             {tc.incident}
           </Link>
         )}
@@ -83,7 +83,7 @@ export async function VehicleCompliance({ vehicleId, t, locale }: { vehicleId: s
             href={`/${locale}/compliance`}
             className={cn(
               "rounded-lg px-2.5 py-1 text-xs font-medium",
-              tone === "danger" ? "bg-primary text-primary-foreground hover:bg-primary-hover" : "border hover:bg-muted"
+              tone === "danger" ? "bg-brand-solid text-on-brand hover:bg-brand-solid-hover" : "border hover:bg-neutral-subtle"
             )}
           >
             {tc.fixIt}

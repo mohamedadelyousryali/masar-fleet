@@ -31,8 +31,8 @@ The groups match the Figma variable collections:
 |---|---|---|
 | Introduction | `introduction--welcome` | Toolbar, page links, token sources, drift notes |
 | Foundations/Primitives | `foundations-primitives--colors` | oklch ramps with their hex values |
-| Foundations/Semantic/Color | `foundations-semantic-color--semantic-tokens` | Every semantic token, Light and Dark side by side |
-| Foundations/Semantic/Color | `foundations-semantic-color--contrast-pairs` | WCAG ratios for 49 fg/bg pairs, with a failures filter |
+| Foundations/Semantic/Color | `foundations-semantic-color--background` · `--text` · `--icon` · `--border` · `--chart` | One page per Figma group, Light and Dark side by side |
+| Foundations/Semantic/Color | `foundations-semantic-color--contrast-pairs` | WCAG ratios for every fg/bg pair, with a failures filter |
 | Foundations/Semantic/Typography | `foundations-semantic-typography--type-scale` | Arabic and Latin scale, weights, per-language overrides |
 | Foundations/Semantic/Dimension | `foundations-semantic-dimension--spacing-radius-shadow` | Spacing, radius, shadows |
 | Foundations/Semantic/Responsive | `foundations-semantic-responsive--desktop-vs-mobile` | Real `Button`/`Input` in both modes, value table |

@@ -76,13 +76,13 @@ export function IncidentActions(p: HandleProps) {
   const withNajm = (note: string) => (L.najm && najm.trim() ? `${L.najm}: ${najm.trim()}\n${note}` : note);
   const najmField = L.najm ? (
     <label className="flex flex-col gap-1 text-sm">
-      <span className="text-muted-foreground">{L.najm}</span>
+      <span className="text-tertiary">{L.najm}</span>
       <input
         value={najm}
         onChange={(e) => setNajm(e.target.value)}
         placeholder={L.najmPlaceholder}
         dir="ltr"
-        className="h-8 rounded-lg border bg-background px-3 text-sm"
+        className="h-8 rounded-lg border bg-surface px-3 text-sm"
       />
     </label>
   ) : null;
@@ -103,8 +103,8 @@ export function IncidentActions(p: HandleProps) {
   return (
     <div className="flex flex-col gap-4">
       {p.suggestion && (
-        <div className="rounded-lg border border-primary/30 bg-brand-subtle p-3">
-          <p className="flex items-center gap-1.5 text-xs font-medium text-brand-text">
+        <div className="rounded-lg border border-brand/30 bg-brand-subtle p-3">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-brand">
             <Sparkles className="size-3.5" />
             {L.suggestedTitle}
           </p>
@@ -125,7 +125,7 @@ export function IncidentActions(p: HandleProps) {
                 {p.suggestion.action}
               </Button>
               {p.suggestion.kind === "hand_off" && p.suggestion.editHref && (
-                <Link prefetch={false} href={p.suggestion.editHref} className="text-xs text-muted-foreground underline-offset-2 hover:underline">
+                <Link prefetch={false} href={p.suggestion.editHref} className="text-xs text-tertiary underline-offset-2 hover:underline">
                   {L.editFirst}
                 </Link>
               )}
@@ -135,12 +135,12 @@ export function IncidentActions(p: HandleProps) {
       )}
 
       {p.closeBlocked ? (
-        <p className="rounded-md bg-muted px-2 py-1.5 text-xs text-muted-foreground">{p.closeBlocked}</p>
+        <p className="rounded-md bg-neutral-subtle px-2 py-1.5 text-xs text-tertiary">{p.closeBlocked}</p>
       ) : (
         p.canClose && (
           <div className="flex flex-col gap-2">
             <p className="text-sm font-medium">{L.needTitle}</p>
-            <div role="radiogroup" className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1 text-xs">
+            <div role="radiogroup" className="grid grid-cols-3 gap-1 rounded-lg bg-neutral-subtle p-1 text-xs">
               {(["nothing", "quick_fix", "hand_off"] as const).map((n) => (
                 <button
                   key={n}
@@ -148,7 +148,7 @@ export function IncidentActions(p: HandleProps) {
                   role="radio"
                   aria-checked={need === n}
                   onClick={() => setNeed(need === n ? null : n)}
-                  className={cn("rounded-md px-2 py-1.5 font-medium", need === n ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground")}
+                  className={cn("rounded-md px-2 py-1.5 font-medium", need === n ? "bg-surface shadow-sm" : "text-tertiary hover:text-default")}
                 >
                   {n === "nothing" ? L.nothing : n === "quick_fix" ? L.quickFix : L.handOff}
                 </button>
@@ -164,10 +164,10 @@ export function IncidentActions(p: HandleProps) {
                 }}
               >
                 <fieldset className="flex flex-col gap-1 text-sm">
-                  <legend className="mb-1 text-xs text-muted-foreground">{L.reasonLabel}</legend>
+                  <legend className="mb-1 text-xs text-tertiary">{L.reasonLabel}</legend>
                   {CLOSE_REASONS.map((r) => (
-                    <label key={r} className={cn("flex cursor-pointer items-center gap-2 rounded-md border px-2 py-1.5", reason === r && "border-primary bg-brand-subtle")}>
-                      <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} className="accent-primary" />
+                    <label key={r} className={cn("flex cursor-pointer items-center gap-2 rounded-md border px-2 py-1.5", reason === r && "border-brand bg-brand-subtle")}>
+                      <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} className="accent-brand" />
                       {L.closeReasons[r]}
                     </label>
                   ))}
@@ -177,7 +177,7 @@ export function IncidentActions(p: HandleProps) {
                   onChange={(e) => setText(e.target.value)}
                   rows={2}
                   placeholder={L.nothingPlaceholder}
-                  className="rounded-lg border bg-background px-3 py-2 text-sm"
+                  className="rounded-lg border bg-surface px-3 py-2 text-sm"
                 />
                 <Button type="submit" size="sm" disabled={pending || !reason} className="self-start">
                   {L.close}
@@ -193,14 +193,14 @@ export function IncidentActions(p: HandleProps) {
                   if (text.trim()) run(() => incidentAction(p.id, { op: "quick_fix", note: withNajm(text) }));
                 }}
               >
-                <p className="text-xs text-muted-foreground">{L.quickFixHint}</p>
+                <p className="text-xs text-tertiary">{L.quickFixHint}</p>
                 {p.driver && (
                   <div className="flex flex-wrap gap-2">
-                    <a href={`tel:${p.driver.phone}`} className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium hover:bg-muted">
+                    <a href={`tel:${p.driver.phone}`} className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium hover:bg-neutral-subtle">
                       <Phone className="size-3.5" />
                       {p.driver.call}
                     </a>
-                    <Link prefetch={false} href={p.driver.messageHref} className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium hover:bg-muted">
+                    <Link prefetch={false} href={p.driver.messageHref} className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium hover:bg-neutral-subtle">
                       <MessageSquare className="size-3.5" />
                       {p.driver.message}
                     </Link>
@@ -213,7 +213,7 @@ export function IncidentActions(p: HandleProps) {
                   required
                   rows={2}
                   placeholder={L.quickFixPlaceholder}
-                  className="rounded-lg border bg-background px-3 py-2 text-sm"
+                  className="rounded-lg border bg-surface px-3 py-2 text-sm"
                 />
                 <Button type="submit" size="sm" disabled={pending || !text.trim()} className="self-start">
                   {L.close}
@@ -223,7 +223,7 @@ export function IncidentActions(p: HandleProps) {
 
             {need === "hand_off" && (
               <div className="flex flex-col gap-2">
-                <p className="text-xs text-muted-foreground">{p.handOffs.length ? L.handOffHint : L.noHandOff}</p>
+                <p className="text-xs text-tertiary">{p.handOffs.length ? L.handOffHint : L.noHandOff}</p>
                 {p.handOffs.map((target) => {
                   const Icon = ICON[target];
                   return (
@@ -265,7 +265,7 @@ function NoteForm({ id, labels }: { id: string; labels: Pick<HandleLabels, "note
         value={note}
         onChange={(e) => setNote(e.target.value)}
         placeholder={labels.notePlaceholder}
-        className="h-8 min-w-0 flex-1 rounded-lg border bg-background px-3 text-sm"
+        className="h-8 min-w-0 flex-1 rounded-lg border bg-surface px-3 text-sm"
       />
       <Button type="submit" size="sm" variant="outline" disabled={pending || !note.trim()}>
         {labels.note}

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft, waiting for review |
+| **Status** | Done. Built on `ds/semantic`; [02-semantic/color.md](../02-semantic/color.md) describes the result |
 | **Branch** | `ds/semantic` |
 | **Tier** | 02 · Semantic › Color *(Light · Dark)* |
 | **Rules** | [00-rules/naming.md](../00-rules/naming.md) |
@@ -116,7 +116,6 @@ Only text that used a **fill** token as text color changes. It moves to the matc
 | `text-danger` / `text-destructive` → `text-danger` | red-600 → red-700 | red-400 → red-300 |
 | `text-info` → `text-info` | blue-600 → blue-700 | blue-400 → blue-300 |
 | `text-warning-text` → `text-warning` | amber-600 → amber-700 | same (amber-300) |
-| `text-warning` (the fill, used as text) → `text-warning` | amber-300 → amber-700 | same (amber-300) |
 | `text-brand-subtle-foreground` (1 use) → `text-brand` | brand-800 → brand-700 | brand-200 → brand-300 |
 
 ---
@@ -150,6 +149,18 @@ One commit on `ds/semantic`, after this file is reviewed:
 6. **`02-semantic/color.md`** is regenerated with one section per group.
 
 **What this costs:** components added later from shadcn come with shadcn names (`bg-primary`). Each one is renamed with the same codemod when it's added.
+
+## Decided while building
+
+| Topic | Decision |
+|---|---|
+| **Icons** | An `icon` group is kept (10 tokens, `text-icon-*`). Icons need 3:1, so each icon token keeps the value the icon had before: icons didn't change color |
+| **#2 Page** | `canvas` is the page: the office layout paints the main area with it. So `canvas` → `bg/page` and `background`/`card` → `bg/surface`, as proposed |
+| **#4 Overlay** | `bg/overlay` = `neutral-950` at `opacity/20` (Light) and `opacity/40` (Dark), built with `color-mix()` from two primitives, so no new primitive was needed. Dialogs and sheets use it instead of `bg-black/20` and `bg-black/10` |
+| **Tooltip** | `bg/inverse` + `text/on-inverse` replace `bg-foreground` + `text-background` |
+| **Cross uses** | A token used on another property is written out, e.g. `border-(--background-color-surface)` for a ring that matches the card |
+| **Totals** | bg 21 · text 18 · icon 10 · border 8 · chart 6 = **63**, plus 13 component tokens |
+| **Check** | Every element's colors on 14 app pages, Light and Dark, were compared before and after. Only text colors moved, one step, as listed in [Visible changes](#visible-changes). No background or border changed |
 
 ## What happens to this file
 
