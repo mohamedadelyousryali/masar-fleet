@@ -99,7 +99,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
     // WO and vehicle stay put when the table scrolls sideways. Solid
     // backgrounds so the cells sliding under them don't show through; the
     // hover colour is the row's muted/50 tint mixed onto the card.
-    const pin = "sticky z-[1] bg-surface group-hover:bg-[color-mix(in_oklab,var(--background-color-neutral-subtle)_50%,var(--background-color-surface))]";
+    const pin = "sticky z-[1] bg-surface group-hover:bg-[color-mix(in_oklab,var(--bg-neutral-subtle)_50%,var(--bg-surface))]";
     const pinHead = "sticky z-[11] bg-neutral-subtle";
     // Shadow past the pinned edge, only while rows are scrolled under it.
     const pinEdge =

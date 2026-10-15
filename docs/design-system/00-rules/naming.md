@@ -24,12 +24,14 @@ property / role / emphasis / state
 
 | Figma | CSS variable | Tailwind class |
 |---|---|---|
-| `bg/brand/solid/hover` | `--background-color-brand-solid-hover` | `bg-brand-solid-hover` |
-| `text/secondary` | `--text-color-secondary` | `text-secondary` |
-| `icon/brand` | `--icon-color-brand` | `icon-brand` |
-| `border/focus` | `--border-color-focus` | `border-focus` |
+| `bg/brand/solid/hover` | `--bg-brand-solid-hover` | `bg-brand-solid-hover` |
+| `text/secondary` | `--text-secondary` | `text-secondary` |
+| `icon/brand` | `--icon-brand` | `icon-brand` |
+| `border/focus` | `--border-focus` | `border-focus` |
 
-The CSS prefix is the property's namespace (`--background-color-*`, `--text-color-*`, `--icon-color-*`, `--border-color-*`). It makes each token work **only** on its own property: `bg-surface` exists, `text-surface` doesn't.
+The CSS variable is the Figma path with `/` written as `-`, the same name Figma Dev Mode shows. The collection (Color) isn't part of the name: it's the folder the token sits in.
+
+Behind the scenes, `color.css` connects each token to Tailwind's namespace for its property (`--background-color-*`, `--text-color-*`, `--border-color-*`) and to Masar's `icon-*` utility. That connection makes each token work **only** on its own property: `bg-surface` exists, `text-surface` doesn't.
 
 Scale tokens have a shorter shape, `property / step`: `space/4`, `radius/md`, `opacity/50`.
 
@@ -39,7 +41,7 @@ Each level has a closed list. A word that isn't here isn't used.
 
 ### property
 
-| Word | Means | Tailwind namespace |
+| Word | Means | Connected to |
 |---|---|---|
 | `bg` | Background fill | `--background-color-*` |
 | `text` | Text color | `--text-color-*` |

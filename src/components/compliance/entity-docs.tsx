@@ -419,7 +419,7 @@ function History({ rows, labels: t, inForce }: { rows: Slot["history"]; labels: 
             <ol className="relative ms-1.5 border-s">
               {rows.map((r, i) => (
                 <li key={i} className="relative ps-5 pb-5 last:pb-0" data-testid="history-row">
-                  <span className={cn("absolute -start-[5px] top-1.5 size-2.5 rounded-full ring-4 ring-(--background-color-surface)", i === 0 && inForce ? "bg-brand-solid" : "bg-(--text-color-tertiary)/40")} />
+                  <span className={cn("absolute -start-[5px] top-1.5 size-2.5 rounded-full ring-4 ring-(--bg-surface)", i === 0 && inForce ? "bg-brand-solid" : "bg-(--text-tertiary)/40")} />
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                     <span className="font-medium">{r.at}</span>
                     {i === 0 && inForce && <StatusBadge tone="info">{t.current}</StatusBadge>}

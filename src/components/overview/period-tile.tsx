@@ -77,7 +77,7 @@ function Sparkline({ values }: { values: (number | null)[] }) {
       </defs>
       <path d={area} fill={`url(#${id})`} />
       <path d={line} fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={x(last.i)} cy={y(last.v)} r={2.5} fill="currentColor" stroke="var(--background-color-surface)" strokeWidth={1.5} />
+      <circle cx={x(last.i)} cy={y(last.v)} r={2.5} fill="currentColor" stroke="var(--bg-surface)" strokeWidth={1.5} />
     </svg>
   );
 }

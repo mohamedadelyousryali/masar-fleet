@@ -161,7 +161,7 @@ function RolesMatrix({ t }: { t: Dict }) {
       <p className="mb-4 text-sm text-default/60">{tr.intro}</p>
       <div className="min-h-0 shrink overflow-auto rounded-xl border border-default bg-surface shadow-xs dark:shadow-none">
         <table className="w-full text-sm">
-          <thead className="sticky top-0 z-10 bg-neutral-subtle text-default/60 shadow-[inset_0_-1px_0_var(--border-color-default)]">
+          <thead className="sticky top-0 z-10 bg-neutral-subtle text-default/60 shadow-[inset_0_-1px_0_var(--border-default)]">
             <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-center [&>th]:text-sm [&>th]:font-medium">
               <th className="text-start!">{tr.module}</th>
               {ROLES.map((r) => (

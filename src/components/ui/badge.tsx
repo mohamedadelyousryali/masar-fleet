@@ -12,7 +12,7 @@ const badgeVariants = cva(
         secondary:
           "bg-surface-hover text-default [a]:hover:bg-surface-hover",
         destructive:
-          "bg-danger-subtle text-danger focus-visible:ring-danger/30 [a]:hover:bg-[color-mix(in_oklch,var(--background-color-danger-subtle),var(--background-color-danger-solid)_14%)]",
+          "bg-danger-subtle text-danger focus-visible:ring-danger/30 [a]:hover:bg-[color-mix(in_oklch,var(--bg-danger-subtle),var(--bg-danger-solid)_14%)]",
         outline:
           "border-default text-default [a]:hover:bg-surface-hover",
         ghost:

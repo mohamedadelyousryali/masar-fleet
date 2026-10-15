@@ -250,7 +250,7 @@ export default async function ServiceSchedulePage({
                     {/* The action stays in view when a narrow screen scrolls the table. */}
                     <td
                       className={cn(
-                        "sticky end-0 z-[1] bg-surface text-end whitespace-nowrap group-hover:bg-[color-mix(in_oklab,var(--background-color-neutral-subtle)_50%,var(--background-color-surface))]",
+                        "sticky end-0 z-[1] bg-surface text-end whitespace-nowrap group-hover:bg-[color-mix(in_oklab,var(--bg-neutral-subtle)_50%,var(--bg-surface))]",
                         pinEdge,
                       )}
                     >
