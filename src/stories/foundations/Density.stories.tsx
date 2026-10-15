@@ -125,7 +125,7 @@ function DensityPage() {
 }
 
 const meta = {
-  title: "Foundations/Density",
+  title: "Foundations/Semantic/Density",
   tags: ["!autodocs"],
 } satisfies Meta;
 export default meta;

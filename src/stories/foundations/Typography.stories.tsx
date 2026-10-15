@@ -218,7 +218,7 @@ function Scale() {
 }
 
 const meta = {
-  title: "Foundations/Typography",
+  title: "Foundations/Semantic/Typography",
   tags: ["!autodocs"],
 } satisfies Meta;
 export default meta;

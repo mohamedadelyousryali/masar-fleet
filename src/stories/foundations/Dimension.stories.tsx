@@ -72,7 +72,7 @@ function DimensionPage() {
 }
 
 const meta = {
-  title: "Foundations/Dimension",
+  title: "Foundations/Semantic/Dimension",
   tags: ["!autodocs"],
 } satisfies Meta;
 export default meta;

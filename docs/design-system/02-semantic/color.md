@@ -8,7 +8,7 @@ Colors with a meaning. Each one aliases a [color primitive](../01-primitives/col
 
 | Code | Storybook |
 |---|---|
-| [`src/styles/tokens/color.css`](../../../src/styles/tokens/color.css) | Foundations › Color |
+| [`src/styles/tokens/color.css`](../../../src/styles/tokens/color.css) | Foundations › Semantic › Color |
 
 ## Tokens
 

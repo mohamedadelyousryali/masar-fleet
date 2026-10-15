@@ -22,10 +22,10 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 | | Primitives › Number | Primitives › `number/*` | `primitives.css` | Foundations › Primitives › Number | [01-primitives/number.md](01-primitives/number.md) |
 | | Primitives › Opacity | Primitives › `opacity/*` | `primitives.css` | Foundations › Primitives › Opacity | [01-primitives/opacity.md](01-primitives/opacity.md) |
 | | Primitives › Typography | Primitives › `font/*` | `primitives.css` | Foundations › Primitives › Typography | [01-primitives/typography.md](01-primitives/typography.md) |
-| **Semantic** | Color | Color *(Light · Dark)* | `color.css` | Foundations › Color | [02-semantic/color.md](02-semantic/color.md) |
-| | Dimension | Dimension | `dimension.css` | Foundations › Dimension | [02-semantic/dimension.md](02-semantic/dimension.md) |
-| | Density | Density *(Compact · Touch)* | `density.css` | Foundations › Density | [02-semantic/density.md](02-semantic/density.md) |
-| | Typography | Typography *(one mode per script)* | `typography.css` | Foundations › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
+| **Semantic** | Color | Color *(Light · Dark)* | `color.css` | Foundations › Semantic › Color | [02-semantic/color.md](02-semantic/color.md) |
+| | Dimension | Dimension | `dimension.css` | Foundations › Semantic › Dimension | [02-semantic/dimension.md](02-semantic/dimension.md) |
+| | Density | Density *(Compact · Touch)* | `density.css` | Foundations › Semantic › Density | [02-semantic/density.md](02-semantic/density.md) |
+| | Typography | Typography *(one mode per script)* | `typography.css` | Foundations › Semantic › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
 | | Elevation | Effect styles | *planned* | — | — |
 | **Components** | Atoms · Molecules · Organisms | Pages 10–59 | `src/components/` | *planned* | — |
 | *(foundation page)* | Iconography | Page 07 | `lucide-react` | Foundations › Iconography | — |

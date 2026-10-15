@@ -98,7 +98,7 @@ const preview: Preview = {
     },
     options: {
       storySort: {
-        order: ["Introduction", "Foundations", ["Primitives", "Color", "Typography", "Dimension", "Density", "Iconography"], "*"],
+        order: ["Introduction", "Foundations", ["Primitives", "Semantic", ["Color", "Dimension", "Density", "Typography"], "Iconography"], "*"],
       },
     },
   },

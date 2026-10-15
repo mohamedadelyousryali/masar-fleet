@@ -190,7 +190,7 @@ function Contrast() {
 }
 
 const meta = {
-  title: "Foundations/Color",
+  title: "Foundations/Semantic/Color",
   tags: ["!autodocs"],
 } satisfies Meta;
 export default meta;
