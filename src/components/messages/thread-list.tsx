@@ -16,7 +16,7 @@ export function DriverAvatar({ name, className }: { name: string; className?: st
     .join("");
   return (
     <span
-      className={cn("grid size-9 shrink-0 place-items-center rounded-full bg-brand-subtle text-sm font-medium text-brand-text", className)}
+      className={cn("grid size-9 shrink-0 place-items-center rounded-full bg-brand-subtle text-sm font-medium text-brand", className)}
       aria-hidden
     >
       {initials}
@@ -54,8 +54,8 @@ export function ThreadList({
               href={`/${locale}/messages/${d.id}`}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 border-b border-border/60 px-3 py-3 text-sm transition-colors hover:bg-muted/50",
-                active && "bg-muted hover:bg-muted",
+                "flex items-center gap-3 border-b border-default/60 px-3 py-3 text-sm transition-colors hover:bg-neutral-subtle/50",
+                active && "bg-neutral-subtle hover:bg-neutral-subtle",
               )}
             >
               <DriverAvatar name={name} />
@@ -63,16 +63,16 @@ export function ThreadList({
                 <span className="flex items-baseline gap-2">
                   <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
                   {last && (
-                    <span className="shrink-0 text-2xs text-muted-foreground">{formatAgo(last.createdAt, locale)}</span>
+                    <span className="shrink-0 text-2xs text-tertiary">{formatAgo(last.createdAt, locale)}</span>
                   )}
                 </span>
                 <span className="flex items-center gap-2">
-                  <span className={cn("min-w-0 flex-1 truncate text-xs", last ? "text-muted-foreground" : "text-foreground-faint")}>
+                  <span className={cn("min-w-0 flex-1 truncate text-xs", last ? "text-tertiary" : "text-disabled")}>
                     {last?.fromDriver === false && `${t.messages.you}: `}
                     {preview}
                   </span>
                   {pendingAck > 0 && (
-                    <span className="size-2 shrink-0 rounded-full bg-warning" title={t.messages.awaitingAck} aria-label={t.messages.awaitingAck} />
+                    <span className="size-2 shrink-0 rounded-full bg-warning-solid" title={t.messages.awaitingAck} aria-label={t.messages.awaitingAck} />
                   )}
                 </span>
               </span>

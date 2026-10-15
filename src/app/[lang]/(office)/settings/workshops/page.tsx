@@ -35,7 +35,7 @@ export default async function WorkshopsPage() {
       <CardContent className="space-y-4 p-0">
         <div className="overflow-x-auto">
           <table className="w-full text-sm" data-testid="workshops-table">
-            <thead className="bg-muted text-muted-foreground">
+            <thead className="bg-neutral-subtle text-tertiary">
               <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium">
                 <th>{tw.name}</th>
                 <th>{tw.branch}</th>
@@ -46,10 +46,10 @@ export default async function WorkshopsPage() {
                 <th />
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-subtle">
+            <tbody className="divide-y divide-subtle">
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-6 text-center text-muted-foreground">
+                  <td colSpan={7} className="px-4 py-6 text-center text-tertiary">
                     {tw.empty}
                   </td>
                 </tr>
@@ -60,7 +60,7 @@ export default async function WorkshopsPage() {
                   <td>{w.branch}</td>
                   <td>
                     {w.internal ? tw.internal : tw.external}
-                    {w.dealer && <span className="ms-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{tw.dealer}</span>}
+                    {w.dealer && <span className="ms-2 rounded-full bg-brand-solid/10 px-2 py-0.5 text-xs text-brand">{tw.dealer}</span>}
                   </td>
                   <td>{w.brands?.length ? w.brands.join(ar ? "، " : ", ") : "—"}</td>
                   <td dir="ltr" className="text-start tabular-nums">
@@ -72,7 +72,7 @@ export default async function WorkshopsPage() {
                         href={`https://maps.google.com/?q=${w.lat},${w.lng}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-primary hover:underline"
+                        className="text-brand hover:underline"
                       >
                         {w.address ?? `${w.lat}, ${w.lng}`}
                       </a>

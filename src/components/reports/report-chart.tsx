@@ -19,9 +19,9 @@ import type { Locale } from "@/i18n/config";
 // The categorical palette in its fixed order (--chart-1…5 in globals.css,
 // which carry their own light/dark steps and exclude the status hues).
 // Series take slots by position, so a fixed list (status, severity…) always
-// paints the same; "Other" is always gray (--chart-6).
-const PALETTE = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
-const GRAY = "var(--chart-6)";
+// paints the same; "Other" is always gray (--color-chart-6).
+const PALETTE = ["var(--color-chart-1)", "var(--color-chart-2)", "var(--color-chart-3)", "var(--color-chart-4)", "var(--color-chart-5)"];
+const GRAY = "var(--color-chart-6)";
 const DONUT_SLICES = PALETTE.length;
 
 export type ReportChartLabels = { showData: string; hideData: string; total: string; other: string; noData: string; noDataHint: string };
@@ -58,9 +58,9 @@ export function ReportChart({
   if (empty) {
     return (
       <div className="grid place-items-center rounded-lg border border-dashed py-10 text-center" style={{ minHeight: chart === "table" ? undefined : height }}>
-        <BarChart3 className="size-5 text-muted-foreground" />
+        <BarChart3 className="size-5 text-icon-tertiary" />
         <p className="mt-2 text-sm font-medium">{labels.noData}</p>
-        <p className="mt-0.5 max-w-xs text-xs text-muted-foreground">{labels.noDataHint}</p>
+        <p className="mt-0.5 max-w-xs text-xs text-tertiary">{labels.noDataHint}</p>
       </div>
     );
   }
@@ -85,7 +85,7 @@ export function ReportChart({
         type="button"
         onClick={() => setShowTable((x) => !x)}
         aria-expanded={showTable}
-        className="mt-3 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground print:hidden"
+        className="mt-3 inline-flex items-center gap-1 text-xs text-tertiary hover:text-default print:hidden"
       >
         <ChevronDown className={cn("size-3.5 transition-transform", showTable && "rotate-180")} />
         {showTable ? labels.hideData : labels.showData}
@@ -162,7 +162,7 @@ function Frame({
               fill={`var(--color-${s.key})`}
               stackId={stacked ? "a" : undefined}
               maxBarSize={24}
-              stroke="var(--card)"
+              stroke="var(--background-color-surface)"
               strokeWidth={stacked ? 2 : 0}
               radius={!stacked || i === last ? (rtl ? [4, 0, 0, 4] : [0, 4, 4, 0]) : 0}
             />
@@ -201,8 +201,8 @@ function Frame({
               type="monotone"
               stroke={`var(--color-${s.key})`}
               strokeWidth={2}
-              dot={{ r: 3, strokeWidth: 2, stroke: "var(--card)", fill: `var(--color-${s.key})` }}
-              activeDot={{ r: 5, strokeWidth: 2, stroke: "var(--card)" }}
+              dot={{ r: 3, strokeWidth: 2, stroke: "var(--background-color-surface)", fill: `var(--color-${s.key})` }}
+              activeDot={{ r: 5, strokeWidth: 2, stroke: "var(--background-color-surface)" }}
               connectNulls={false}
             />
           ))}
@@ -226,7 +226,7 @@ function Frame({
             fill={`var(--color-${s.key})`}
             stackId={stacked ? "a" : undefined}
             maxBarSize={stacked || series.length === 1 ? 36 : 20}
-            stroke="var(--card)"
+            stroke="var(--background-color-surface)"
             strokeWidth={stacked ? 2 : 0}
             radius={!stacked || i === last ? [4, 4, 0, 0] : 0}
           />
@@ -309,7 +309,7 @@ function DonutChart({
           <ChartTooltip
             content={<ChartTooltipContent nameKey="key" hideLabel valueFormatter={(v) => `${formatUnit(v, measure.unit, locale)} · ${Math.round((v / total) * 100)}%`} />}
           />
-          <Pie data={slices} dataKey="value" nameKey="key" innerRadius="58%" outerRadius="88%" stroke="var(--card)" strokeWidth={2} isAnimationActive={false}>
+          <Pie data={slices} dataKey="value" nameKey="key" innerRadius="58%" outerRadius="88%" stroke="var(--background-color-surface)" strokeWidth={2} isAnimationActive={false}>
             {slices.map((s) => (
               <Cell key={s.key} fill={`var(--color-${s.key})`} />
             ))}
@@ -320,7 +320,7 @@ function DonutChart({
       <div className="pointer-events-none absolute inset-x-0 top-0 grid place-items-center text-center" style={{ height: height - 36 }}>
         <div>
           <p className="text-lg font-semibold tabular-nums">{formatUnit(total, measure.unit, locale)}</p>
-          <p className="text-xs text-muted-foreground">{totalLabel}</p>
+          <p className="text-xs text-tertiary">{totalLabel}</p>
         </div>
       </div>
     </div>
@@ -345,7 +345,7 @@ function DataTable({
   return (
     <div className="max-h-96 overflow-auto rounded-lg border print:max-h-none print:overflow-visible">
       <table className="w-full text-sm">
-        <thead className="sticky top-0 bg-muted text-muted-foreground">
+        <thead className="sticky top-0 bg-neutral-subtle text-tertiary">
           <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap">
             {t.head.map((h, i) => (
               <th key={i} className={i === 0 ? "text-start" : "text-end"}>
@@ -354,9 +354,9 @@ function DataTable({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-border-subtle">
+        <tbody className="divide-y divide-subtle">
           {t.rows.map((r, ri) => (
-            <tr key={ri} className="hover:bg-muted/50 [&>td]:px-4 [&>td]:py-3">
+            <tr key={ri} className="hover:bg-neutral-subtle/50 [&>td]:px-4 [&>td]:py-3">
               <td className="max-w-64 truncate">{r.label}</td>
               {r.cells.map((v, i) => (
                 <td key={i} className="text-end whitespace-nowrap tabular-nums">
@@ -367,7 +367,7 @@ function DataTable({
           ))}
         </tbody>
         {t.total && (
-          <tfoot className="border-t bg-muted/50 font-medium">
+          <tfoot className="border-t bg-neutral-subtle/50 font-medium">
             <tr className="[&>td]:px-4 [&>td]:py-3">
               <td>{totalLabel}</td>
               {t.total.map((v, i) => (

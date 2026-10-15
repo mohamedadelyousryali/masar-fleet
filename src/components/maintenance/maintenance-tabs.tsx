@@ -25,13 +25,13 @@ export function MaintenanceTabs({ current, locale, mt, due }: { current: Mainten
           aria-current={current === tab.key ? "page" : undefined}
           className={cn(
             "-mb-px border-b-2 px-3 py-2 text-sm transition-colors",
-            current === tab.key ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+            current === tab.key ? "border-brand font-medium text-default" : "border-transparent text-tertiary hover:text-default"
           )}
           data-testid={`tab-${tab.key}`}
         >
           {mt.board.tabs[tab.key]}
           {tab.key === "schedule" && due > 0 && (
-            <span className="ms-1.5 rounded-full bg-warning/20 px-1.5 text-xs font-medium text-warning-text tabular-nums">{formatNumber(due, locale)}</span>
+            <span className="ms-1.5 rounded-full bg-warning-solid/20 px-1.5 text-xs font-medium text-warning tabular-nums">{formatNumber(due, locale)}</span>
           )}
         </Link>
       ))}

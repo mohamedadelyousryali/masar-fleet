@@ -45,9 +45,9 @@ function Ramps() {
                 <div key={hue}>
                   <div className="mb-2 flex items-baseline justify-between gap-4">
                     <h3 className="text-sm font-semibold">{t(HUE_LABEL[hue] ?? { ar: hue, en: hue })}</h3>
-                    <Mono className="text-xs text-muted-foreground">{hue === "base" ? "--color-white · --color-black" : `--color-${hue}-*`}</Mono>
+                    <Mono className="text-xs text-tertiary">{hue === "base" ? "--color-white · --color-black" : `--color-${hue}-*`}</Mono>
                   </div>
-                  <ol className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] overflow-hidden rounded-xl border border-border">
+                  <ol className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] overflow-hidden rounded-xl border border-default">
                     {ramp.steps.map((s) => (
                       <li key={s.name} title={`${s.name}: ${s.value}`} className="flex min-h-24 flex-col justify-between p-2.5" style={{ background: s.hex, color: inkFor(s.luminance) }}>
                         <Mono className="text-sm font-semibold">{s.step}</Mono>
@@ -65,9 +65,9 @@ function Ramps() {
         </Section>
       ))}
       <Section n="04" title={{ ar: "كل الدرجات", en: "Every step" }} description={{ ar: "كل درجة بقيمتها، وفين بتتستخدم.", en: "Every step with its value and where it's used." }}>
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        <div className="overflow-x-auto rounded-xl border border-default bg-surface">
           <table className="w-full text-sm">
-            <thead className="bg-muted text-xs text-muted-foreground">
+            <thead className="bg-neutral-subtle text-xs text-tertiary">
               <tr>
                 <th className="w-px px-4 py-2.5 text-start font-medium">Token</th>
                 <th className="w-px px-4 py-2.5 text-start font-medium">Value</th>
@@ -76,25 +76,25 @@ function Ramps() {
             </thead>
             {tokens.primitives.map((r) => (
               <tbody key={r.hue}>
-                <tr className="border-t border-border bg-muted/50">
+                <tr className="border-t border-default bg-neutral-subtle/50">
                   <th colSpan={3} className="px-4 py-2.5 text-start">
                     <span className="text-sm font-semibold">{t(HUE_LABEL[r.hue] ?? { ar: r.hue, en: r.hue })}</span>
-                    <Mono className="ms-2 text-xs font-normal text-muted-foreground">{r.steps.length} {t({ ar: "درجة", en: "steps" })}</Mono>
+                    <Mono className="ms-2 text-xs font-normal text-tertiary">{r.steps.length} {t({ ar: "درجة", en: "steps" })}</Mono>
                   </th>
                 </tr>
                 {r.steps.map((s) => (
-                  <tr key={s.name} className="border-t border-border-subtle">
+                  <tr key={s.name} className="border-t border-subtle">
                     <td className="px-4 py-3">
                       <span className="flex items-center gap-3">
-                        <span aria-hidden className="size-7 shrink-0 rounded-md ring-1 ring-border ring-inset" style={{ background: s.hex }} />
+                        <span aria-hidden className="size-7 shrink-0 rounded-md ring-1 ring-default ring-inset" style={{ background: s.hex }} />
                         <Mono className="whitespace-nowrap">{s.name}</Mono>
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-foreground-secondary">
+                    <td className="px-4 py-3 text-secondary">
                       <Mono className="block whitespace-nowrap">{s.value}</Mono>
-                      <Mono className="block text-xs uppercase text-muted-foreground">{s.hex}</Mono>
+                      <Mono className="block text-xs uppercase text-tertiary">{s.hex}</Mono>
                     </td>
-                    <td className="px-4 py-3 text-foreground-secondary">{s.usedFor?.join(", ") ?? t({ ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
+                    <td className="px-4 py-3 text-secondary">{s.usedFor?.join(", ") ?? t({ ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
                   </tr>
                 ))}
               </tbody>
@@ -137,7 +137,7 @@ function OpacityPage() {
       <Section n="01" title={{ ar: "القائمة", en: "The list" }} description={{ ar: "على الأبيض وعلى سطح غامق، بلون الـ primary.", en: "On white and on a dark surface, in the primary color." }}>
         <div className="overflow-hidden rounded-xl border">
           <table className="w-full text-start text-xs">
-            <thead className="bg-muted text-muted-foreground">
+            <thead className="bg-neutral-subtle text-tertiary">
               <tr>
                 <th className="px-3 py-2 text-start font-medium">Token</th>
                 <th className="px-3 py-2 text-start font-medium">Value</th>
@@ -148,14 +148,14 @@ function OpacityPage() {
             </thead>
             <tbody>
               {tokens.opacity.map((o) => {
-                const fill = { backgroundColor: `color-mix(in oklch, var(--primary) ${o.value}, transparent)` };
+                const fill = { backgroundColor: `color-mix(in oklch, var(--background-color-brand-solid) ${o.value}, transparent)` };
                 return (
                   <tr key={o.token} className="border-t">
                     <td className="px-3 py-3 whitespace-nowrap"><Mono className="font-medium">{o.token}</Mono></td>
-                    <td className="px-3 py-3"><Mono className="text-muted-foreground">{o.value}</Mono></td>
+                    <td className="px-3 py-3"><Mono className="text-tertiary">{o.value}</Mono></td>
                     <td className="px-3 py-3"><div className="h-8 w-16 rounded-md border bg-white"><div className="size-full rounded-md" style={fill} /></div></td>
                     <td className="px-3 py-3"><div className="h-8 w-16 rounded-md bg-neutral-900"><div className="size-full rounded-md" style={fill} /></div></td>
-                    <td className="px-3 py-3 text-muted-foreground">{t(OPACITY_USE[o.percent] ?? { ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
+                    <td className="px-3 py-3 text-tertiary">{t(OPACITY_USE[o.percent] ?? { ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
                   </tr>
                 );
               })}
@@ -189,7 +189,7 @@ function NumberPage() {
       <Section n="01" title={{ ar: "السلّم", en: "The scale" }} description={{ ar: "الاسم هو القيمة بالـ px، والقيمة نفسها بالـ rem.", en: "The name is the px value; the value itself is rem." }}>
         <div className="overflow-hidden rounded-xl border">
           <table className="w-full text-start text-xs">
-            <thead className="bg-muted text-muted-foreground">
+            <thead className="bg-neutral-subtle text-tertiary">
               <tr>
                 <th className="px-3 py-2 text-start font-medium">Token</th>
                 <th className="px-3 py-2 text-start font-medium">Value</th>
@@ -201,11 +201,11 @@ function NumberPage() {
               {tokens.dimension.number.map((n) => (
                 <tr key={n.token} className="border-t">
                   <td className="px-3 py-2.5 whitespace-nowrap"><Mono className="font-medium">{n.token}</Mono></td>
-                  <td className="px-3 py-2.5"><Mono className="text-muted-foreground">{n.px === 9999 ? "9999px" : `${n.value} · ${n.px}px`}</Mono></td>
+                  <td className="px-3 py-2.5"><Mono className="text-tertiary">{n.px === 9999 ? "9999px" : `${n.value} · ${n.px}px`}</Mono></td>
                   <td className="px-3 py-2.5">
-                    {n.px !== 9999 && <span className="block h-2 rounded-full bg-primary/40" style={{ width: `${((n.px ?? 0) / maxNumber) * 100}%` }} />}
+                    {n.px !== 9999 && <span className="block h-2 rounded-full bg-brand-solid/40" style={{ width: `${((n.px ?? 0) / maxNumber) * 100}%` }} />}
                   </td>
-                  <td className="px-3 py-2.5 text-muted-foreground"><Mono>{NUMBER_USE[n.token]?.join(", ") ?? t({ ar: "مش مستخدم لسه", en: "Not used yet" })}</Mono></td>
+                  <td className="px-3 py-2.5 text-tertiary"><Mono>{NUMBER_USE[n.token]?.join(", ") ?? t({ ar: "مش مستخدم لسه", en: "Not used yet" })}</Mono></td>
                 </tr>
               ))}
             </tbody>
@@ -255,7 +255,7 @@ function TypographyPrimitivesPage() {
   const { sizes, weights, leading, tracking, family } = tokens.typography;
   const use = (token: string) => t(TYPE_USE[token] ?? { ar: "مش مستخدم لسه", en: "Not used yet" });
   const head = (cols: string[]) => (
-    <thead className="bg-muted text-muted-foreground">
+    <thead className="bg-neutral-subtle text-tertiary">
       <tr>{cols.map((c, i) => <th key={i} className="px-3 py-2 text-start font-medium">{c}</th>)}</tr>
     </thead>
   );
@@ -278,8 +278,8 @@ function TypographyPrimitivesPage() {
               {sizes.map((s) => (
                 <tr key={s.token} className="border-t align-middle">
                   <td className="px-3 py-3 whitespace-nowrap"><Mono className="font-medium">{s.token}</Mono></td>
-                  <td className="px-3 py-3 whitespace-nowrap"><Mono className="text-muted-foreground">{s.sizePx}px · {t({ ar: "سطر", en: "line" })} {s.lineHeightPx}px</Mono></td>
-                  <td className="px-3 py-3 text-muted-foreground">{use(s.token)}</td>
+                  <td className="px-3 py-3 whitespace-nowrap"><Mono className="text-tertiary">{s.sizePx}px · {t({ ar: "سطر", en: "line" })} {s.lineHeightPx}px</Mono></td>
+                  <td className="px-3 py-3 text-tertiary">{use(s.token)}</td>
                   <td className="px-3 py-3"><span className="block truncate" style={{ fontSize: `var(${s.token})`, lineHeight: `var(${s.token}--line-height)` }}>{t(TYPE_SAMPLE)}</span></td>
                 </tr>
               ))}
@@ -296,8 +296,8 @@ function TypographyPrimitivesPage() {
               {weights.map((w) => (
                 <tr key={w.token} className="border-t">
                   <td className="px-3 py-3 whitespace-nowrap"><Mono className="font-medium">{w.token}</Mono></td>
-                  <td className="px-3 py-3"><Mono className="text-muted-foreground">{w.value}</Mono></td>
-                  <td className="px-3 py-3 text-muted-foreground">{use(w.token)}</td>
+                  <td className="px-3 py-3"><Mono className="text-tertiary">{w.value}</Mono></td>
+                  <td className="px-3 py-3 text-tertiary">{use(w.token)}</td>
                   <td className="px-3 py-3 text-lg" style={{ fontWeight: `var(${w.token})` }}>{t(TYPE_SAMPLE)}</td>
                 </tr>
               ))}
@@ -314,8 +314,8 @@ function TypographyPrimitivesPage() {
               {leading.map((l) => (
                 <tr key={l.token} className="border-t">
                   <td className="px-3 py-3 whitespace-nowrap"><Mono className="font-medium">{l.token}</Mono></td>
-                  <td className="px-3 py-3"><Mono className="text-muted-foreground">{l.value}</Mono></td>
-                  <td className="px-3 py-3 text-muted-foreground">{use(l.token)}</td>
+                  <td className="px-3 py-3"><Mono className="text-tertiary">{l.value}</Mono></td>
+                  <td className="px-3 py-3 text-tertiary">{use(l.token)}</td>
                   <td className="px-3 py-3"><p className="max-w-80 text-sm" style={{ lineHeight: `var(${l.token})` }}>{t(LEADING_SAMPLE)}</p></td>
                 </tr>
               ))}
@@ -332,8 +332,8 @@ function TypographyPrimitivesPage() {
               {tracking.map((x) => (
                 <tr key={x.token} className="border-t">
                   <td className="px-3 py-3 whitespace-nowrap"><Mono className="font-medium">{x.token}</Mono></td>
-                  <td className="px-3 py-3"><Mono className="text-muted-foreground">{x.value}</Mono></td>
-                  <td className="px-3 py-3 text-muted-foreground">{use(x.token)}</td>
+                  <td className="px-3 py-3"><Mono className="text-tertiary">{x.value}</Mono></td>
+                  <td className="px-3 py-3 text-tertiary">{use(x.token)}</td>
                   <td className="px-3 py-3 text-lg" lang="en" dir="ltr" style={{ letterSpacing: `var(${x.token})` }}>Vehicle 1234</td>
                   <td className="px-3 py-3 text-lg" lang="ar" dir="rtl" style={{ letterSpacing: `var(${x.token})` }}>المركبة ١٢٣٤</td>
                 </tr>
@@ -351,8 +351,8 @@ function TypographyPrimitivesPage() {
               {Object.values(family).map((f) => (
                 <tr key={f.token} className="border-t">
                   <td className="px-3 py-3 whitespace-nowrap"><Mono className="font-medium">{f.token}</Mono></td>
-                  <td className="px-3 py-3"><Mono className="text-muted-foreground">{f.value}</Mono></td>
-                  <td className="px-3 py-3 text-muted-foreground">{use(f.token)}</td>
+                  <td className="px-3 py-3"><Mono className="text-tertiary">{f.value}</Mono></td>
+                  <td className="px-3 py-3 text-tertiary">{use(f.token)}</td>
                 </tr>
               ))}
             </tbody>

@@ -79,10 +79,10 @@ function RolePicker({ value, onChange, ctx, disabled }: { value: Role; onChange:
           key={r}
           className={cn(
             "flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors has-disabled:cursor-default has-disabled:opacity-60",
-            value === r ? "border-primary bg-brand-subtle" : "hover:bg-muted/60",
+            value === r ? "border-brand bg-brand-subtle" : "hover:bg-neutral-subtle/60",
           )}
         >
-          <input type="radio" name="role" value={r} checked={value === r} onChange={() => onChange(r)} className="accent-primary" />
+          <input type="radio" name="role" value={r} checked={value === r} onChange={() => onChange(r)} className="accent-brand" />
           <span className="font-medium">{ctx.roleLabels[r]}</span>
         </label>
       ))}
@@ -179,7 +179,7 @@ export function DeactivateDialog({ row, ctx, onClose }: { row: UserRow | null; c
       onConfirm={confirm}
     >
       {row && kinds.length > 0 && (
-        <div className="space-y-3 rounded-lg bg-muted/60 p-3">
+        <div className="space-y-3 rounded-lg bg-neutral-subtle/60 p-3">
           <p>{fill(t.act.handoverBody, { name: row.name })}</p>
           <HandOverField candidates={candidates} picked={picked} onPick={setHandOverTo} ctx={ctx} />
         </div>
@@ -292,14 +292,14 @@ function UserSheetBody({ row, ctx, onClose }: { row: UserRow; ctx: UsersCtx; onC
       <SheetHeader className="border-b pe-12">
         <div className="flex flex-wrap items-center gap-2">
           <SheetTitle className="text-base">{row.name}</SheetTitle>
-          {row.self && <span className="text-xs text-muted-foreground">({t.you})</span>}
+          {row.self && <span className="text-xs text-tertiary">({t.you})</span>}
           <StatusBadge tone={STATUS_TONE[row.status]}>{statusLabel(t, row.status)}</StatusBadge>
         </div>
         <SheetDescription className="sr-only">{row.email}</SheetDescription>
       </SheetHeader>
 
       <div className="flex-1 space-y-5 overflow-y-auto p-4">
-        {!active && <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">{ts.inactiveNote}</p>}
+        {!active && <p className="rounded-lg bg-neutral-subtle px-3 py-2 text-sm text-tertiary">{ts.inactiveNote}</p>}
         <NameFields
           first={v.first}
           last={v.last}

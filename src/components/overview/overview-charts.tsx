@@ -96,8 +96,8 @@ export function SpendChart({
   }, [days]);
   const hasPrevious = days.some((d) => d.previous != null);
   const config = {
-    current: { label: labels.current, color: "var(--chart-1)" },
-    previous: { label: labels.previous, color: "var(--chart-6)" },
+    current: { label: labels.current, color: "var(--color-chart-1)" },
+    previous: { label: labels.previous, color: "var(--color-chart-6)" },
   } satisfies ChartConfig;
   const compact = compactSar(locale);
   return (
@@ -161,7 +161,7 @@ export function BranchLinesChart({
             type="monotone"
             stroke={`var(--color-${s.key})`}
             strokeWidth={2}
-            dot={{ r: 3, fill: `var(--color-${s.key})`, stroke: "var(--card)", strokeWidth: 2 }}
+            dot={{ r: 3, fill: `var(--color-${s.key})`, stroke: "var(--background-color-surface)", strokeWidth: 2 }}
             activeDot={{ r: 5 }}
             connectNulls
           />

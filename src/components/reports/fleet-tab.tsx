@@ -135,9 +135,9 @@ export async function fleetTab(ctx: {
     <>
     {empty ? (
       <div className="grid place-items-center rounded-xl border border-dashed py-20 text-center">
-        <BarChart3 className="size-6 text-muted-foreground" />
+        <BarChart3 className="size-6 text-icon-tertiary" />
         <p className="mt-3 font-medium">{tr.empty}</p>
-        <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+        <p className="mt-1 max-w-sm text-sm text-tertiary">
           {fill(tr.emptyHint, { date: earliest ? formatDate(earliest, locale) : "—" })}
         </p>
       </div>
@@ -205,9 +205,9 @@ export async function fleetTab(ctx: {
                     <div className="flex items-baseline gap-2 text-sm">
                       <span>{label}</span>
                       <span className="ms-auto tabular-nums">{formatSar(value, locale)}</span>
-                      <span className="w-12 text-end text-xs text-muted-foreground tabular-nums">{formatPct(share, locale)}</span>
+                      <span className="w-12 text-end text-xs text-tertiary tabular-nums">{formatPct(share, locale)}</span>
                     </div>
-                    <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
+                    <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-neutral-subtle">
                       <div className={cn("h-full rounded-full", color)} style={{ width: `${share}%` }} />
                     </div>
                   </div>
@@ -247,7 +247,7 @@ export async function fleetTab(ctx: {
             classNames={{ box: "max-h-[32rem]" }}
           >
             <table className="w-full text-sm">
-              <thead className="text-muted-foreground">
+              <thead className="text-tertiary">
                 <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap">
                   <th>{tr.vehicle}</th>
                   <th>{tr.branch}</th>
@@ -260,13 +260,13 @@ export async function fleetTab(ctx: {
                   <th className="text-end!">{tr.utilization}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border-subtle">
+              <tbody className="divide-y divide-subtle">
                 {list.rows.map((r) => (
-                  <tr key={r.vehicleId} className="hover:bg-muted/50 [&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap">
+                  <tr key={r.vehicleId} className="hover:bg-neutral-subtle/50 [&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap">
                     <td>
                       <div className="flex items-center gap-2">
                         <PlateNumber letters={r.vehicle.plateLetters} number={r.vehicle.plateNumber} />
-                        <span className="max-w-32 truncate text-xs text-muted-foreground" title={`${r.vehicle.make} ${r.vehicle.model}`}>
+                        <span className="max-w-32 truncate text-xs text-tertiary" title={`${r.vehicle.make} ${r.vehicle.model}`}>
                           {r.vehicle.make} {r.vehicle.model}
                         </span>
                       </div>
@@ -278,7 +278,7 @@ export async function fleetTab(ctx: {
                     <td className="text-end font-medium tabular-nums">{n(Math.round(r.totalSar))}</td>
                     <td className="text-end tabular-nums">
                       {r.costPerKm === null ? (
-                        <span className="text-xs text-muted-foreground">{tr.noDistance}</span>
+                        <span className="text-xs text-tertiary">{tr.noDistance}</span>
                       ) : (
                         money2(r.costPerKm)
                       )}

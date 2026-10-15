@@ -40,7 +40,7 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
       <label className="flex flex-col gap-2">
         <span className="font-medium">{labels.phone}</span>
         <span className="relative">
-          <Phone className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+          <Phone className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-icon-tertiary" />
           <input
             key={state?.phone ?? ""}
             defaultValue={state?.phone}
@@ -50,7 +50,7 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
             autoComplete="tel"
             dir="ltr"
             placeholder="05x xxx xxxx"
-            className="h-14 w-full rounded-2xl border bg-background ps-11 pe-3 text-start text-lg tracking-wide"
+            className="h-14 w-full rounded-2xl border bg-surface ps-11 pe-3 text-start text-lg tracking-wide"
           />
         </span>
       </label>
@@ -58,31 +58,31 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
       <div>
         <p className="mb-2 flex items-center justify-between font-medium">
           {labels.pin}
-          <Link prefetch={false} href={`/${lang}/driver/forgot-pin`} className="text-sm font-normal text-brand-text hover:underline">
+          <Link prefetch={false} href={`/${lang}/driver/forgot-pin`} className="text-sm font-normal text-brand hover:underline">
             {labels.forgotPin}
           </Link>
         </p>
         <div className="mb-3 flex justify-center gap-3" aria-live="polite" aria-label={`${pin.length}/4`}>
           {[0, 1, 2, 3].map((i) => (
-            <span key={i} className={cn("size-4 rounded-full border-2 border-primary", i < pin.length && "bg-primary")} />
+            <span key={i} className={cn("size-4 rounded-full border-2 border-brand", i < pin.length && "bg-brand-solid")} />
           ))}
         </div>
         {/* Always laid out like a phone keypad, left to right. */}
         <div dir="ltr" className="grid grid-cols-3 gap-2">
           {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
-            <button key={d} type="button" onClick={() => press(d)} className="h-14 rounded-2xl border bg-card text-2xl font-semibold active:bg-muted">
+            <button key={d} type="button" onClick={() => press(d)} className="h-14 rounded-2xl border bg-surface text-2xl font-semibold active:bg-neutral-subtle">
               {d}
             </button>
           ))}
           <span />
-          <button type="button" onClick={() => press("0")} className="h-14 rounded-2xl border bg-card text-2xl font-semibold active:bg-muted">
+          <button type="button" onClick={() => press("0")} className="h-14 rounded-2xl border bg-surface text-2xl font-semibold active:bg-neutral-subtle">
             0
           </button>
           <button
             type="button"
             onClick={() => setPin((p) => p.slice(0, -1))}
             aria-label={labels.deleteDigit}
-            className="grid h-14 place-items-center rounded-2xl text-muted-foreground active:bg-muted"
+            className="grid h-14 place-items-center rounded-2xl text-tertiary active:bg-neutral-subtle"
           >
             <Delete className="size-6" />
           </button>
@@ -90,14 +90,14 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
       </div>
 
       {error && (
-        <p role="alert" className="rounded-2xl bg-danger/10 px-4 py-3 text-danger">
+        <p role="alert" className="rounded-2xl bg-danger-solid/10 px-4 py-3 text-danger">
           {error}
         </p>
       )}
       <button
         type="submit"
         disabled={pending || pin.length !== 4}
-        className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground disabled:opacity-50"
+        className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand-solid text-lg font-semibold text-on-brand disabled:opacity-50"
       >
         {pending && <Loader2 className="size-5 animate-spin" />}
         {labels.signInButton}

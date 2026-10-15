@@ -210,7 +210,7 @@ export function WorkOrderControls({
       </div>
 
       {cancellable && (
-        <Button variant="ghost" size="sm" className="self-center text-muted-foreground hover:text-danger" disabled={pending} onClick={() => openSheet("cancel")} data-testid="wo-cancel">
+        <Button variant="ghost" size="sm" className="self-center text-tertiary hover:text-danger" disabled={pending} onClick={() => openSheet("cancel")} data-testid="wo-cancel">
           {labels.cancel}
         </Button>
       )}
@@ -244,7 +244,7 @@ export function WorkOrderControls({
                     <legend className="mb-1.5 text-sm font-medium">{mt.phase2.resolution}</legend>
                     <div className="flex flex-wrap gap-2">
                       {(Object.keys(mt.phase2.resolutions) as WoResolution[]).map((r) => (
-                        <label key={r} className="cursor-pointer rounded-full border px-3 py-1.5 text-sm has-checked:border-primary has-checked:bg-primary/10 has-checked:text-primary">
+                        <label key={r} className="cursor-pointer rounded-full border px-3 py-1.5 text-sm has-checked:border-brand has-checked:bg-brand-solid/10 has-checked:text-brand">
                           <input type="radio" name="resolution" value={r} checked={resolution === r} onChange={() => setResolution(r)} className="sr-only" data-testid={`res-${r}`} />
                           {mt.phase2.resolutions[r]}
                         </label>
@@ -257,10 +257,10 @@ export function WorkOrderControls({
                       <Money label={mt.phase2.parts} value={parts} onChange={(v) => (setParts(v), setError(null))} testId="close-parts" />
                       <Money label={mt.phase2.labor} value={labor} onChange={(v) => (setLabor(v), setError(null))} testId="close-labor" />
                     </div>
-                    <span className="block text-xs text-muted-foreground">
+                    <span className="block text-xs text-tertiary">
                       {mt.phase2.total}: <span className="tabular-nums">{(Number(parts) || 0) + (Number(labor) || 0)}</span> {mt.phase2.sar}
                     </span>
-                    {error && <span className="block text-xs text-destructive">{error}</span>}
+                    {error && <span className="block text-xs text-danger">{error}</span>}
                   </div>
                   <label className="block space-y-1.5">
                     <span className="text-sm font-medium">{mt.wo.invoiceNo}</span>
@@ -287,7 +287,7 @@ export function WorkOrderControls({
                     <legend className="mb-1.5 text-sm font-medium">{mt.wo.vehicleOk}</legend>
                     <div className="flex gap-2">
                       {([true, false] as const).map((v) => (
-                        <label key={String(v)} className="cursor-pointer rounded-full border px-4 py-1.5 text-sm has-checked:border-primary has-checked:bg-primary/10 has-checked:text-primary">
+                        <label key={String(v)} className="cursor-pointer rounded-full border px-4 py-1.5 text-sm has-checked:border-brand has-checked:bg-brand-solid/10 has-checked:text-brand">
                           <input type="radio" name="vehicle-ok" checked={vehicleOk === v} onChange={() => (setVehicleOk(v), setError(null))} className="sr-only" data-testid={`pickup-ok-${v ? "yes" : "no"}`} />
                           {v ? mt.wo.yes : mt.wo.no}
                         </label>
@@ -308,7 +308,7 @@ export function WorkOrderControls({
                       />
                     </label>
                   )}
-                  {error && <span className="block text-xs text-destructive">{error}</span>}
+                  {error && <span className="block text-xs text-danger">{error}</span>}
                 </>
               ) : (
                 <label className="block space-y-1.5">
@@ -324,7 +324,7 @@ export function WorkOrderControls({
                     aria-invalid={!!error}
                     data-testid="cancel-reason"
                   />
-                  {error && <span className="block text-xs text-destructive">{error}</span>}
+                  {error && <span className="block text-xs text-danger">{error}</span>}
                 </label>
               )}
             </div>

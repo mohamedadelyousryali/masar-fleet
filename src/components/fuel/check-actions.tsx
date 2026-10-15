@@ -31,7 +31,7 @@ export function DriverAnswerForm({
   if (!editing) {
     return (
       <div className="flex flex-col gap-2">
-        <p className="rounded-lg bg-muted px-3 py-2 text-sm whitespace-pre-wrap">{answer}</p>
+        <p className="rounded-lg bg-neutral-subtle px-3 py-2 text-sm whitespace-pre-wrap">{answer}</p>
         <Button variant="ghost" size="sm" className="self-start" onClick={() => setEditing(true)}>
           {labels.edit}
         </Button>
@@ -51,7 +51,7 @@ export function DriverAnswerForm({
         onChange={(e) => setText(e.target.value)}
         rows={2}
         placeholder={labels.placeholder}
-        className="rounded-lg border bg-background px-3 py-2 text-sm"
+        className="rounded-lg border bg-surface px-3 py-2 text-sm"
       />
       <div className="flex gap-2">
         <Button type="submit" size="sm" variant="outline" disabled={pending || !text.trim()}>

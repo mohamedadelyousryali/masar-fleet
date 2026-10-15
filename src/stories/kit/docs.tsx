@@ -30,26 +30,26 @@ export function Page({
 }) {
   const t = useT();
   return (
-    <div className="min-h-screen bg-canvas text-foreground">
+    <div className="min-h-screen bg-page text-default">
       <div className="mx-auto max-w-6xl px-4 pt-10 pb-20 sm:px-8 lg:px-12">
-        <header className="relative border-b border-border pb-8">
-          <div className="flex items-center gap-2 text-xs font-medium text-brand-text">
-            <span aria-hidden className="size-2 rounded-2xs bg-primary" />
+        <header className="relative border-b border-default pb-8">
+          <div className="flex items-center gap-2 text-xs font-medium text-brand">
+            <span aria-hidden className="size-2 rounded-2xs bg-brand-solid" />
             {t(kicker)}
           </div>
           <h1 className="mt-3 text-2xl font-semibold tracking-tight text-balance sm:text-4xl">{t(title)}</h1>
-          <p className="mt-3 max-w-2xl text-base text-pretty text-foreground-secondary">{t(description)}</p>
+          <p className="mt-3 max-w-2xl text-base text-pretty text-secondary">{t(description)}</p>
           <div className="mt-6 flex flex-wrap items-center gap-2 text-xs">
             {collection && (
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1">
-                <span className="text-muted-foreground">{t({ ar: "مجموعة Figma", en: "Figma collection" })}</span>
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-default bg-surface px-2 py-1">
+                <span className="text-tertiary">{t({ ar: "مجموعة Figma", en: "Figma collection" })}</span>
                 <span className="font-medium">{collection.name}</span>
-                <span className="text-muted-foreground">· {collection.modes.join(" · ")}</span>
+                <span className="text-tertiary">· {collection.modes.join(" · ")}</span>
               </span>
             )}
             {sources.map((s) => (
-              <span key={s} className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 text-foreground-secondary">
-                <FileCode2 className="size-3.5 text-muted-foreground" />
+              <span key={s} className="inline-flex items-center gap-1.5 rounded-md border border-default bg-surface px-2 py-1 text-secondary">
+                <FileCode2 className="size-3.5 text-icon-tertiary" />
                 <Mono>{s}</Mono>
               </span>
             ))}
@@ -57,7 +57,7 @@ export function Page({
               href={FIGMA_FILE}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 font-medium text-brand-text outline-none hover:border-border-strong focus-visible:ring-3 focus-visible:ring-ring/40"
+              className="inline-flex items-center gap-1.5 rounded-md border border-default bg-surface px-2 py-1 font-medium text-brand outline-none hover:border-strong focus-visible:ring-3 focus-visible:ring-focus/40"
             >
               {t({ ar: "افتح في Figma", en: "Open in Figma" })}
               <ExternalLink className="size-3.5 rtl:-scale-x-100" />
@@ -77,10 +77,10 @@ export function Section({ n, title, description, aside, children }: { n: string;
       <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="max-w-3xl">
           <h2 className="flex items-baseline gap-3 text-xl font-semibold">
-            <span className="font-mono text-xs font-medium text-muted-foreground tabular-nums">{n}</span>
+            <span className="font-mono text-xs font-medium text-tertiary tabular-nums">{n}</span>
             {t(title)}
           </h2>
-          {description && <p className="mt-1.5 text-sm text-pretty text-muted-foreground">{t(description)}</p>}
+          {description && <p className="mt-1.5 text-sm text-pretty text-tertiary">{t(description)}</p>}
         </div>
         {aside}
       </div>
@@ -111,18 +111,18 @@ export function TokenName({ name, className }: { name: string; className?: strin
         setTimeout(() => setDone(false), 1200);
       }}
       className={cn(
-        "group/token inline-flex max-w-full items-center gap-1 rounded-sm text-start font-medium text-foreground outline-none hover:text-brand-text focus-visible:ring-3 focus-visible:ring-ring/40",
+        "group/token inline-flex max-w-full items-center gap-1 rounded-sm text-start font-medium text-default outline-none hover:text-brand focus-visible:ring-3 focus-visible:ring-focus/40",
         className
       )}
     >
       <Mono className="truncate">{name}</Mono>
-      {done ? <Check className="size-3 shrink-0 text-success" /> : <Copy className="size-3 shrink-0 opacity-0 transition-opacity group-hover/token:opacity-60" />}
+      {done ? <Check className="size-3 shrink-0 text-icon-success" /> : <Copy className="size-3 shrink-0 opacity-0 transition-opacity group-hover/token:opacity-60" />}
     </button>
   );
 }
 
 export function Panel({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn("overflow-hidden rounded-xl border border-border bg-card", className)}>{children}</div>;
+  return <div className={cn("overflow-hidden rounded-xl border border-default bg-surface", className)}>{children}</div>;
 }
 
 /** Readable ink for a swatch label, from the color's relative luminance. */
@@ -135,7 +135,7 @@ export function ContrastBadge({ ratio, min, advisory }: { ratio: number; min: nu
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap tabular-nums",
-        pass ? "bg-success-subtle text-success-subtle-foreground" : advisory ? "bg-neutral-subtle text-neutral-subtle-foreground" : "bg-danger-subtle text-danger-subtle-foreground"
+        pass ? "bg-success-subtle text-success" : advisory ? "bg-neutral-subtle text-neutral" : "bg-danger-subtle text-danger"
       )}
     >
       <Mono>{ratio.toFixed(2)}</Mono>
@@ -149,7 +149,7 @@ export function Callout({ tone = "info", title, children }: { tone?: "info" | "w
     <div
       className={cn(
         "rounded-xl border px-4 py-3 text-sm",
-        tone === "warning" ? "border-transparent bg-warning-subtle text-warning-subtle-foreground" : "border-transparent bg-info-subtle text-info-subtle-foreground"
+        tone === "warning" ? "border-transparent bg-warning-subtle text-warning" : "border-transparent bg-info-subtle text-info"
       )}
     >
       <div className="font-semibold">{title}</div>

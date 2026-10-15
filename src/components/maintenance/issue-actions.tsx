@@ -53,7 +53,7 @@ export function IssueActions({
             aria-invalid={!!error}
             data-testid="dismiss-note"
           />
-          {error && <span className="mt-1 block text-xs text-destructive">{error}</span>}
+          {error && <span className="mt-1 block text-xs text-danger">{error}</span>}
         </label>
         <div className="flex gap-2">
           <Button type="submit" size="sm" disabled={pending} data-testid="dismiss-submit">

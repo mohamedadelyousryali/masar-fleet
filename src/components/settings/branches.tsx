@@ -16,7 +16,7 @@ import { Field, FormStatus, inputClass } from "./field";
 // MapLibre touches `window`, so it only loads in the browser.
 const DepotPicker = dynamic(() => import("./depot-picker").then((m) => m.DepotPicker), {
   ssr: false,
-  loading: () => <div className="size-full animate-pulse bg-muted" />,
+  loading: () => <div className="size-full animate-pulse bg-neutral-subtle" />,
 });
 
 type T = Dictionary["settings"];
@@ -98,7 +98,7 @@ export function AddBranchForm({ locale, t }: { locale: Locale; t: T }) {
             {tb.errors[error]}
           </span>
         ) : (
-          <span className="text-xs text-muted-foreground" aria-live="polite">
+          <span className="text-xs text-tertiary" aria-live="polite">
             {depot ? fill(tb.depotPicked, { lat: num(depot.lat), lng: num(depot.lng) }) : tb.depotHint}
           </span>
         )}

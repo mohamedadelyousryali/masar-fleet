@@ -7,7 +7,7 @@ import { tokens } from "@/stories/foundations/tokens";
 
 const PAGES = [
   { id: "foundations-primitives--colors", icon: Palette, title: { ar: "الألوان الأولية", en: "Primitives" }, body: { ar: "سلالم oklch مع القيمة الست عشرية.", en: "oklch ramps with their hex." } },
-  { id: "foundations-semantic-color--semantic-tokens", icon: SunMoon, title: { ar: "الألوان الدلالية", en: "Color" }, body: { ar: "الفاتح والداكن معاً، مع التباين.", en: "Light and Dark side by side, plus contrast." } },
+  { id: "foundations-semantic-color--background", icon: SunMoon, title: { ar: "الألوان الدلالية", en: "Color" }, body: { ar: "الفاتح والداكن معاً، مع التباين.", en: "Light and Dark side by side, plus contrast." } },
   { id: "foundations-semantic-typography--type-scale", icon: Type, title: { ar: "الطباعة", en: "Typography" }, body: { ar: "السلّم بالعربية واللاتينية وتعديلات اللغات.", en: "The scale in Arabic and Latin, and language overrides." } },
   { id: "foundations-semantic-dimension--spacing-radius-shadow", icon: Ruler, title: { ar: "الأبعاد", en: "Dimension" }, body: { ar: "المسافات والزوايا والظلال.", en: "Spacing, radius and shadows." } },
   { id: "foundations-semantic-responsive--desktop-vs-mobile", icon: Layers, title: { ar: "التجاوب", en: "Responsive" }, body: { ar: "سطح المكتب مقابل الموبايل بمكونات حقيقية.", en: "Desktop vs Mobile with real components." } },
@@ -36,10 +36,10 @@ function Intro() {
         <div className="grid gap-3 sm:grid-cols-3">
           {toolbar.map((x) => (
             <Panel key={x.how} className="p-4">
-              <x.icon className="size-5 text-brand-text" />
+              <x.icon className="size-5 text-icon-brand" />
               <div className="mt-3 text-sm font-semibold">{t(x.name)}</div>
-              <Mono className="mt-0.5 block text-sm text-brand-text">{x.value}</Mono>
-              <Mono className="mt-2 block text-2xs text-muted-foreground">{x.how}</Mono>
+              <Mono className="mt-0.5 block text-sm text-brand">{x.value}</Mono>
+              <Mono className="mt-2 block text-2xs text-tertiary">{x.how}</Mono>
             </Panel>
           ))}
         </div>
@@ -52,11 +52,11 @@ function Intro() {
               key={p.id}
               href={`?path=/story/${p.id}`}
               target="_top"
-              className="group rounded-xl border border-border bg-card p-4 outline-none hover:border-border-strong hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/40"
+              className="group rounded-xl border border-default bg-surface p-4 outline-none hover:border-strong hover:bg-surface-hover focus-visible:ring-3 focus-visible:ring-focus/40"
             >
-              <p.icon className="size-5 text-muted-foreground group-hover:text-brand-text" />
+              <p.icon className="size-5 text-icon-tertiary group-hover:text-icon-brand" />
               <div className="mt-3 text-sm font-semibold">{t(p.title)}</div>
-              <div className="mt-0.5 text-xs text-muted-foreground">{t(p.body)}</div>
+              <div className="mt-0.5 text-xs text-tertiary">{t(p.body)}</div>
             </a>
           ))}
         </div>
@@ -67,19 +67,19 @@ function Intro() {
           <ol className="space-y-2 text-sm">
             {tokens.sources.map((s) => (
               <li key={s}>
-                <Mono className="text-foreground-secondary">{s}</Mono>
+                <Mono className="text-secondary">{s}</Mono>
               </li>
             ))}
           </ol>
-          <div className="mt-4 rounded-lg bg-muted px-3 py-2">
+          <div className="mt-4 rounded-lg bg-neutral-subtle px-3 py-2">
             <Mono className="text-xs">npm run tokens:json</Mono>
-            <span className="ms-2 text-xs text-muted-foreground">
+            <span className="ms-2 text-xs text-tertiary">
               {t({ ar: "يعمل تلقائياً قبل storybook وbuild-storybook", en: "runs automatically before storybook and build-storybook" })}
             </span>
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">
+          <p className="mt-3 text-xs text-tertiary">
             {t({ ar: "Figma:", en: "Figma:" })}{" "}
-            <a className="text-brand-text underline-offset-4 hover:underline" href={FIGMA_FILE} target="_blank" rel="noreferrer">
+            <a className="text-brand underline-offset-4 hover:underline" href={FIGMA_FILE} target="_blank" rel="noreferrer">
               <Mono>{FIGMA_FILE.replace("https://www.", "")}</Mono>
             </a>
           </p>
@@ -89,7 +89,7 @@ function Intro() {
       <Section n="04" title={{ ar: "ملاحظات الانحراف", en: "Drift notes" }} description={{ ar: "يكتبها المولّد عند كل تشغيل. لا يغيّر Storybook القيم.", en: "Written by the generator on every run. Storybook never changes values." }}>
         <ul className="space-y-2">
           {tokens.drift.map((d, i) => (
-            <li key={i} className={cn("rounded-xl border px-4 py-3 text-sm", d.level === "warn" ? "border-transparent bg-warning-subtle text-warning-subtle-foreground" : "border-border bg-card")}>
+            <li key={i} className={cn("rounded-xl border px-4 py-3 text-sm", d.level === "warn" ? "border-transparent bg-warning-subtle text-warning" : "border-default bg-surface")}>
               <Mono className="text-xs font-medium opacity-80">
                 {d.level} · {d.where}
               </Mono>

@@ -146,71 +146,84 @@ for (const g of grouped(primBody)) {
 }
 
 // ── Tier 2 · Semantic color (Light · Dark) ───────────────────────────────
+// color.css: one @theme static block (Light, in Tailwind's property
+// namespaces) + .dark overrides. Section comments are the Figma groups.
 const colorCss = raw(TOKENS + "color.css");
-const lightGroups = grouped(block(colorCss, ":root"));
+const themeGroups = grouped(block(colorCss, "@theme static"));
+// The last block re-exposes border tokens for ring/outline/divide/accent: not tokens.
+const EXPOSE = /^--(ring|outline|divide|accent)-color-/;
+const lightGroups = themeGroups.filter((g) => !g.tokens.every((t) => EXPOSE.test(t.name)));
+const exposed = themeGroups.flatMap((g) => g.tokens).filter((t) => EXPOSE.test(t.name)).map((t) => t.name);
 const darkDecls = Object.fromEntries(decls(block(colorCss, ".dark")).map(([k, v]) => [k, v]));
 const lightDecls = Object.fromEntries(lightGroups.flatMap((g) => g.tokens.map((t) => [t.name, t.value])));
-// "Used for" on each primitive step: the semantic colors that alias it, in plain words.
-const words = (name) => name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, " ");
+// Tier 3 · component tokens (components.css), resolved the same way.
+const compCss = raw(TOKENS + "components.css");
+const compGroups = grouped(block(compCss, ":root"));
+const compDark = Object.fromEntries(decls(block(compCss, ".dark")).map(([k, v]) => [k, v]));
+const compLight = Object.fromEntries(compGroups.flatMap((g) => g.tokens.map((t) => [t.name, t.value])));
+
+/** CSS name → Figma name and Tailwind class (docs/design-system/00-rules/naming.md). */
+function naming(name) {
+  const split = (rest) => rest.replace(/(^|-)on-/g, "$1on~").split("-").map((w) => w.replace("~", "-"));
+  let m;
+  if ((m = name.match(/^--background-color-(.+)$/))) return { figma: ["bg", ...split(m[1])].join("/"), utility: "bg-" + m[1] };
+  if ((m = name.match(/^--text-color-icon-(.+)$/))) return { figma: ["icon", ...split(m[1])].join("/"), utility: "text-icon-" + m[1] };
+  if ((m = name.match(/^--text-color-(.+)$/))) return { figma: ["text", ...split(m[1])].join("/"), utility: (m[1] === "placeholder" ? "placeholder:" : "") + "text-" + m[1] };
+  if ((m = name.match(/^--border-color-(.+)$/))) return { figma: ["border", ...split(m[1])].join("/"), utility: "border-" + m[1] + (m[1] === "focus" ? " · ring-focus · outline-focus" : "") };
+  if ((m = name.match(/^--color-chart-(\d)$/))) return { figma: "chart/" + m[1], utility: "bg-chart-" + m[1] + " · fill-chart-" + m[1] };
+  if ((m = name.match(/^--(plate|map-marker)-(.+)$/))) return { figma: m[1] + "/" + m[2], utility: `var(${name})` };
+  return { figma: name.slice(2), utility: null };
+}
+
+// "Used for" on each primitive step: the semantic colors that alias it, by Figma name.
 for (const [decls, mode] of [[lightDecls, ""], [darkDecls, " (Dark)"]]) {
   for (const [k, v] of Object.entries(decls)) {
-    for (const m of v.matchAll(/var\((--color-[\w-]+)\)/g)) if (primitive[m[1]]) (primitive[m[1]].usedFor ??= []).push(words(k.slice(2)) + mode);
+    for (const m of v.matchAll(/var\((--color-[\w-]+)\)/g)) if (primitive[m[1]]) (primitive[m[1]].usedFor ??= []).push(naming(k).figma + mode);
   }
 }
 
-function resolve(name, mode, chain = []) {
-  const v = (mode === "dark" && darkDecls[name]) || lightDecls[name];
+function resolve(name, mode, L = lightDecls, D = darkDecls, chain = []) {
+  const v = (mode === "dark" && D[name]) || L[name] || lightDecls[name];
   if (!v) return { chain, missing: name };
+  const mix = v.match(/^color-mix\(in \w+, var\((--color-[\w-]+)\) var\(--opacity-(\d+)\), transparent\)$/);
+  if (mix && primitive[mix[1]]) return { chain: [...chain, mix[1]], primitive: primitive[mix[1]], alpha: +mix[2] / 100 };
   const ref = v.match(/^var\((--[\w-]+)\)$/);
   if (!ref) return { chain, missing: v };
   if (primitive[ref[1]]) return { chain: [...chain, ref[1]], primitive: primitive[ref[1]] };
-  return resolve(ref[1], mode, [...chain, ref[1]]);
+  return resolve(ref[1], mode, L, D, [...chain, ref[1]]);
 }
 
-// Utilities: @theme inline in globals.css maps --color-<utility>: var(--token)
-const globals = raw("src/app/globals.css");
-const inline = decls(block(strip(globals), "@theme inline"));
-const utilityOf = {};
-const brokenMaps = [];
-for (const [k, v] of inline) {
-  const m = k.match(/^--color-([\w-]+)$/);
-  const ref = v.match(/^var\((--[\w-]+)\)$/);
-  if (m && ref) {
-    (utilityOf[ref[1]] ??= []).push(m[1]);
-    if (!lightDecls[ref[1]]) brokenMaps.push(`${k} → ${ref[1]} (not defined in color.css)`);
-  }
-}
-
-const semantic = lightGroups.map((g) => ({
-  title: g.title,
-  note: g.note,
-  tokens: g.tokens.map((t) => {
-    const mode = (m) => {
-      const r = resolve(t.name, m);
-      return {
-        value: (m === "dark" && darkDecls[t.name]) || t.value,
-        chain: r.chain,
-        primitive: r.primitive?.name ?? null,
-        hex: r.primitive?.hex ?? null,
-        luminance: r.primitive?.luminance ?? null,
+const toTokens = (groups, L, D) =>
+  groups.map((g) => ({
+    title: g.title,
+    note: g.note,
+    tokens: g.tokens.map((t) => {
+      const mode = (m) => {
+        const r = resolve(t.name, m, L, D);
+        return {
+          value: (m === "dark" && D[t.name]) || t.value,
+          chain: r.chain,
+          primitive: r.primitive?.name ?? null,
+          hex: r.primitive?.hex ?? null,
+          alpha: r.alpha ?? null,
+          luminance: r.alpha == null ? (r.primitive?.luminance ?? null) : null,
+        };
       };
-    };
-    return {
-      name: t.name,
-      comment: t.comment,
-      utility: utilityOf[t.name] ?? [],
-      overridesInDark: t.name in darkDecls,
-      light: mode("light"),
-      dark: mode("dark"),
-    };
-  }),
-}));
-const tokenByName = Object.fromEntries(semantic.flatMap((g) => g.tokens.map((t) => [t.name, t])));
+      const n = naming(t.name);
+      return { name: t.name, figma: n.figma, utility: n.utility ? [n.utility] : [], comment: t.comment ?? null, overridesInDark: t.name in D, light: mode("light"), dark: mode("dark") };
+    }),
+  }));
+const semantic = toTokens(lightGroups, lightDecls, darkDecls);
+const componentTokens = toTokens(compGroups, compLight, compDark);
+const tokenByName = Object.fromEntries([...semantic, ...componentTokens].flatMap((g) => g.tokens.map((t) => [t.name, t])));
+const brokenMaps = [];
+// Font utilities: @theme inline in globals.css
+const inline = decls(block(strip(raw("src/app/globals.css")), "@theme inline"));
 
-// Contrast pairs, derived from the naming rules in color.css / README:
-//   <x> + <x>-foreground, <x>-subtle + <x>-subtle-foreground (text, 4.5:1)
-//   text tokens on the page surfaces (text, 4.5:1)
-//   focus ring, solid status fills and chart hues on the background (non-text, 3:1)
+// Contrast pairs, from the naming rules (00-rules/naming.md):
+//   text/on-<x> on bg/<x>/solid · text/<x> on bg/<x>/subtle (text, 4.5:1)
+//   text tokens on the surfaces (text, 4.5:1)
+//   icons, the focus ring, solid fills and chart hues on bg/surface (UI, 3:1)
 const pairs = [];
 const addPair = (fg, bg, kind, why, advisory = false) => {
   if (!tokenByName[fg] || !tokenByName[bg]) return;
@@ -223,29 +236,30 @@ const addPair = (fg, bg, kind, why, advisory = false) => {
     const ratio = contrast(a, b);
     return { ratio, pass: ratio >= min, fgHex: tokenByName[fg][m].hex, bgHex: tokenByName[bg][m].hex };
   };
-  pairs.push({ fg, bg, kind, min, why, advisory, light: r("light"), dark: r("dark") });
+  pairs.push({ fg, bg, fgFigma: tokenByName[fg].figma, bgFigma: tokenByName[bg].figma, kind, min, why, advisory, light: r("light"), dark: r("dark") });
 };
-for (const name of Object.keys(tokenByName)) {
-  if (name.endsWith("-foreground")) {
-    const base = name.slice(0, -"-foreground".length);
-    addPair(name, base, "text", "fill + its foreground");
-  }
+const BGC = "--background-color-";
+const TXT = "--text-color-";
+for (const x of ["brand", "success", "warning", "danger", "info", "neutral"]) {
+  addPair(`${TXT}on-${x}`, `${BGC}${x}-solid`, "text", "text on a solid fill");
+  addPair(`${TXT}${x}`, `${BGC}${x}-subtle`, "text", "text on a subtle fill");
 }
-for (const fg of ["--foreground", "--foreground-secondary", "--muted-foreground", "--foreground-faint", "--brand-text", "--warning-text", "--success", "--danger", "--info"]) {
-  addPair(fg, "--background", "text", "text on the page surface");
-}
-addPair("--foreground", "--canvas", "text", "text on the canvas");
-addPair("--muted-foreground", "--muted", "text", "caption on a muted fill");
-addPair("--muted-foreground", "--sidebar", "text", "meta text in the sidebar");
-addPair("--plate-fg", "--plate-bg", "text", "number plate");
-for (const s of ["ok", "warn", "neutral", "danger", "brand"]) addPair("--map-marker-glyph", `--map-marker-${s}`, "text", "glyph on a map marker");
-addPair("--ring", "--background", "ui", "focus ring (WCAG 1.4.11)");
+addPair(`${TXT}on-inverse`, `${BGC}inverse`, "text", "tooltip text");
+for (const x of ["default", "secondary", "tertiary", "placeholder", "brand", "success", "warning", "danger", "info", "neutral"]) addPair(`${TXT}${x}`, `${BGC}surface`, "text", "text on a card or panel");
+addPair(`${TXT}default`, `${BGC}page`, "text", "text on the page");
+addPair(`${TXT}default`, `${BGC}raised`, "text", "text in a menu or dialog");
+addPair(`${TXT}tertiary`, `${BGC}neutral-subtle`, "text", "caption on a subtle fill");
+addPair(`${TXT}tertiary`, `${BGC}sunken`, "text", "meta text in the sidebar");
+for (const t of Object.keys(tokenByName).filter((k) => k.startsWith(`${TXT}icon-`) && !k.endsWith("-disabled"))) addPair(t, `${BGC}surface`, "ui", "icon on a card or panel");
+addPair("--border-color-focus", `${BGC}surface`, "ui", "focus ring (WCAG 1.4.11)");
 // Borders: 1.4.11 applies only where the edge is the only cue, so advisory.
-addPair("--border-strong", "--background", "ui", "control edge under the pointer", true);
-addPair("--input", "--background", "ui", "input edge at rest", true);
-addPair("--warning", "--background", "ui", "warning used as an icon fill");
-addPair("--neutral", "--background", "ui", "neutral status dot");
-for (let i = 1; i <= 6; i++) addPair(`--chart-${i}`, "--background", "ui", "chart mark on the background");
+addPair("--border-color-strong", `${BGC}surface`, "ui", "control edge under the pointer", true);
+addPair("--border-color-default", `${BGC}surface`, "ui", "input edge at rest", true);
+addPair(`${BGC}warning-solid`, `${BGC}surface`, "ui", "warning dot");
+addPair(`${BGC}neutral-solid`, `${BGC}surface`, "ui", "neutral status dot");
+for (let i = 1; i <= 6; i++) addPair(`--color-chart-${i}`, `${BGC}surface`, "ui", "chart mark on a card");
+addPair("--plate-text", "--plate-bg", "text", "number plate");
+for (const s of ["ok", "warn", "neutral", "danger", "brand"]) addPair("--map-marker-glyph", `--map-marker-${s}`, "text", "glyph on a map marker");
 
 // ── Tier 1 · Number + Tier 2 · Dimension (spacing, radius) ──────────────
 // Responsive values alias these, so they're parsed first to resolve px.
@@ -389,9 +403,7 @@ const unused = Object.keys(primitive).filter((k) => !referenced.has(k) && !/^--c
 if (unused.length) drift.push({ level: "info", where: "primitives.css", message: `${unused.length} primitive steps are not aliased by any semantic token: ${unused.join(", ")}` });
 const outOfGamut = Object.values(primitive).filter((p) => !p.inGamut).map((p) => p.name);
 if (outOfGamut.length) drift.push({ level: "info", where: "primitives.css", message: `Outside sRGB, the hex shown is clipped: ${outOfGamut.join(", ")}` });
-const unmapped = Object.keys(tokenByName).filter((k) => !utilityOf[k] && !k.startsWith("--map-marker-") && !k.startsWith("--sidebar-") && k !== "--sidebar");
-if (unmapped.length) drift.push({ level: "info", where: "src/app/globals.css", message: `Semantic tokens with no utility in @theme inline: ${unmapped.join(", ")}` });
-const unresolved = semantic.flatMap((g) => g.tokens).filter((t) => !t.light.hex || !t.dark.hex).map((t) => t.name);
+const unresolved = [...semantic, ...componentTokens].flatMap((g) => g.tokens).filter((t) => !t.light.hex || !t.dark.hex).map((t) => t.name);
 if (unresolved.length) drift.push({ level: "error", where: "color.css", message: `Tokens that don't resolve to a primitive: ${unresolved.join(", ")}` });
 const failing = (adv) => pairs.filter((p) => p.advisory === adv).flatMap((p) => ["light", "dark"].filter((m) => p[m] && !p[m].pass).map((m) => `${p.fg} on ${p.bg} (${m} ${p[m].ratio}:1 < ${p.min})`));
 if (failing(false).length) drift.push({ level: "warn", where: "color.css", message: `Contrast below AA: ${failing(false).join("; ")}` });
@@ -400,9 +412,9 @@ const dimDoc = existsSync(join(ROOT, "docs/design-system/02-semantic/dimension.m
 const undocRadius = dimension.radius.steps.filter((r) => !dimDoc.includes("radius/" + r.utility.slice("rounded-".length) + "`")).map((r) => r.token);
 if (undocRadius.length) drift.push({ level: "info", where: "docs/design-system/02-semantic/dimension.md", message: `Radius steps in globals.css missing from the doc: ${undocRadius.join(", ")}` });
 // Each `--*` token in tokens/*.css must appear on a page: list any the JSON above didn't pick up.
-const covered = new Set([...Object.keys(primitive), ...Object.keys(tokenByName), ...responsive.map((d) => d.name), ...Object.keys(dimScope), ...opacity.map((o) => o.token), ...Object.keys(typeDecls), "--color-*", "--spacing", "--radius-*", "--text-*", "--font-weight-*", "--leading-*", "--tracking-*"]);
+const covered = new Set([...Object.keys(primitive), ...Object.keys(tokenByName), ...exposed, ...responsive.map((d) => d.name), ...Object.keys(dimScope), ...opacity.map((o) => o.token), ...Object.keys(typeDecls), "--color-*", "--spacing", "--radius-*", "--text-*", "--font-weight-*", "--leading-*", "--tracking-*"]);
 for (const s of Object.values(langBlocks)) for (const k of Object.keys(s)) covered.add(k);
-for (const f of ["primitives.css", "color.css", "dimension.css", "responsive.css", "typography.css"]) {
+for (const f of ["primitives.css", "color.css", "dimension.css", "responsive.css", "typography.css", "components.css"]) {
   for (const m of strip(raw(TOKENS + f)).matchAll(/(--[\w-*]+)\s*:/g)) {
     if (!covered.has(m[1])) drift.push({ level: "warn", where: f, message: `${m[1]} isn't shown on any Foundations page` });
   }
@@ -438,10 +450,10 @@ const icons = iconNames.map((n) => ({ name: n, files: [...iconUse[n]].sort() }))
 
 const tokens = {
   $schema: "Generated by scripts/tokens-to-json.mjs. Don't edit by hand.",
-  sources: [TOKENS + "primitives.css", TOKENS + "color.css", TOKENS + "dimension.css", TOKENS + "responsive.css", TOKENS + "typography.css", "src/app/globals.css", `${twPath} (tailwindcss ${twVersion})`],
+  sources: [TOKENS + "primitives.css", TOKENS + "color.css", TOKENS + "dimension.css", TOKENS + "responsive.css", TOKENS + "typography.css", TOKENS + "components.css", "src/app/globals.css", `${twPath} (tailwindcss ${twVersion})`],
   primitives: ramps,
   opacity,
-  color: { groups: semantic, pairs },
+  color: { groups: semantic, components: componentTokens, pairs },
   responsive,
   breakpoint: { mobileBelow: "64rem", px: 1024, query: MOBILE_QUERY },
   typography,

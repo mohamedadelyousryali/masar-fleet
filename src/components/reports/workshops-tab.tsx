@@ -142,7 +142,7 @@ export async function workshopsTab(ctx: {
     ) : (
       <>
         {formatPct(v, locale, signed)}
-        <span className="ms-1 text-xs text-muted-foreground">{fill(x.base, { n: n(base) })}</span>
+        <span className="ms-1 text-xs text-tertiary">{fill(x.base, { n: n(base) })}</span>
       </>
     );
 
@@ -196,11 +196,11 @@ export async function workshopsTab(ctx: {
           </CardHeader>
           <CardContent>
             {performance.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">{rb.noData}</p>
+              <p className="py-8 text-center text-sm text-tertiary">{rb.noData}</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="text-muted-foreground">
+                  <thead className="text-tertiary">
                     <tr className={th}>
                       <th>{x.workshop}</th>
                       <th className="text-end!">{x.orders}</th>
@@ -211,7 +211,7 @@ export async function workshopsTab(ctx: {
                       <th className="text-end!">{x.missingInvoice}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border-subtle">
+                  <tbody className="divide-y divide-subtle">
                     {performance.map((p) => (
                       <tr key={p.workshopId} className={td}>
                         <td className="font-medium">{workshopName(p.workshopId)}</td>
@@ -240,10 +240,10 @@ export async function workshopsTab(ctx: {
           </CardHeader>
           <CardContent>
             {costByMonth.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">{rb.noData}</p>
+              <p className="py-8 text-center text-sm text-tertiary">{rb.noData}</p>
             ) : (
-              <div className="divide-y divide-border-subtle text-sm">
-                <div className="flex gap-3 px-3 pb-2.5 text-sm font-medium text-muted-foreground">
+              <div className="divide-y divide-subtle text-sm">
+                <div className="flex gap-3 px-3 pb-2.5 text-sm font-medium text-tertiary">
                   <span className="w-4" />
                   <span className="flex-1">{x.workshop}</span>
                   <span className="w-24">{x.month}</span>
@@ -254,8 +254,8 @@ export async function workshopsTab(ctx: {
                   const flagged = m.orders.filter((o) => o.missingInvoice).length;
                   return (
                     <details key={`${m.workshopId}|${m.month}`} className="group">
-                      <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2.5 hover:bg-muted/50 [&::-webkit-details-marker]:hidden">
-                        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+                      <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2.5 hover:bg-neutral-subtle/50 [&::-webkit-details-marker]:hidden">
+                        <ChevronDown className="size-4 shrink-0 text-icon-tertiary transition-transform group-open:rotate-180" />
                         <span className="flex min-w-0 flex-1 items-center gap-2">
                           <span className="truncate font-medium">{workshopName(m.workshopId)}</span>
                           {flagged > 0 && (
@@ -269,9 +269,9 @@ export async function workshopsTab(ctx: {
                         <span className="w-16 text-end tabular-nums">{n(m.orders.length)}</span>
                         <span className="w-28 text-end font-medium tabular-nums">{formatSar(m.costSar, locale)}</span>
                       </summary>
-                      <div className="overflow-x-auto bg-muted/30 px-3 pb-3">
+                      <div className="overflow-x-auto bg-neutral-subtle/30 px-3 pb-3">
                         <table className="w-full text-sm">
-                          <thead className="text-muted-foreground">
+                          <thead className="text-tertiary">
                             <tr className={th}>
                               <th>{x.order}</th>
                               <th>{x.plate}</th>
@@ -280,7 +280,7 @@ export async function workshopsTab(ctx: {
                               <th>{x.invoice}</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-border-subtle">
+                          <tbody className="divide-y divide-subtle">
                             {m.orders.map((o) => {
                               const v = vehicleById.get(o.vehicleId);
                               return (

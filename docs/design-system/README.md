@@ -28,12 +28,12 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 | | Responsive | Responsive *(Desktop · Mobile)* | `responsive.css` | Foundations › Semantic › Responsive | [02-semantic/responsive.md](02-semantic/responsive.md) |
 | | Typography | Typography *(one mode per script)* | `typography.css` | Foundations › Semantic › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
 | | Elevation | Effect styles | *planned* | — | — |
-| **Components** | Atoms · Molecules · Organisms | Pages 10–59 | `src/components/` | *planned* | — |
+| **Components** | Component tokens | — | `components.css` | — | — |
+| | Atoms · Molecules · Organisms | Pages 10–59 | `src/components/` | *planned* | — |
 | *(foundation page)* | Iconography | Page 07 | `lucide-react` | Foundations › Iconography | — |
 
 **Known gaps** (to close as we go):
 
-- Semantic Color still uses shadcn names (`primary`, `muted`, `card` …), which break the [naming rules](00-rules/naming.md). The rename is in [proposals/2026-10-semantic-color.md](proposals/2026-10-semantic-color.md).
 - Elevation (shadows and the focus ring) isn't in code yet.
 - Figma has `icon/*`, `layout/*`, `border-width/*` and `focus/*` tokens with no CSS variable yet. Components use the matching classes directly (`size-4`, `border-2`, `ring-3`).
 
@@ -71,8 +71,8 @@ In code, each collection is one CSS file, and each mode is one CSS selector or m
  PRIMITIVES            SEMANTIC                      COMPONENTS
  raw values            meaning + modes               use semantic only
 
- color/brand/700  ──►  primary  (Light)         ──►  <Button>  bg-primary
- color/brand/400  ──►  primary  (Dark)
+ color/brand/700  ──►  bg/brand/solid (Light)   ──►  <Button>  bg-brand-solid
+ color/brand/400  ──►  bg/brand/solid (Dark)
  number/16        ──►  space/4                  ──►  <Card>    p-4
  number/14        ──►  radius/xl                ──►  <Card>    rounded-xl
 ```
@@ -80,10 +80,10 @@ In code, each collection is one CSS file, and each mode is one CSS selector or m
 | Tier | What it holds | Has modes? | Who uses it |
 |---|---|---|---|
 | **Primitives** | Raw values with no meaning: a color step, a number, a font size | No | Only the semantic tier |
-| **Semantic** | Meaning: `primary`, `danger`, `space/4`, `Body/Default`. Each value aliases a primitive | Yes: Light/Dark, Desktop/Mobile, one per script | Components |
+| **Semantic** | Meaning: `bg/brand/solid`, `text/danger`, `space/4`, `Body/Default`. Each value aliases a primitive | Yes: Light/Dark, Desktop/Mobile, one per script | Components |
 | **Components** | Buttons, cards, tables, built from semantic tokens | Inherited from the semantic tier | Screens |
 
-A few **component tokens** exist where no semantic token fits: `--control-*` (responsive.css) and `--map-marker-*` (color.css). See [naming](00-rules/naming.md) rule 10.
+A few **component tokens** exist where no semantic token fits: `--control-*` (responsive.css), and the number plate and map markers (components.css). See [naming](00-rules/naming.md) rule 10.
 
 ---
 
@@ -95,10 +95,11 @@ A few **component tokens** exist where no semantic token fits: `--control-*` (re
 src/
 ├── styles/tokens/
 │   ├── primitives.css     Tier 1 · color, number, opacity, typography
-│   ├── color.css          Tier 2 · Color (Light · Dark)
+│   ├── color.css          Tier 2 · Color (Light · Dark): bg · text · icon · border · chart
 │   ├── dimension.css      Tier 2 · Dimension (spacing, radius)
 │   ├── responsive.css     Tier 2 · Responsive (Desktop · Mobile)
-│   └── typography.css     Tier 2 · Typography (script modes)
+│   ├── typography.css     Tier 2 · Typography (script modes)
+│   └── components.css     Tier 3 · component tokens (number plate, map markers)
 ├── app/globals.css        imports the token files, maps them to Tailwind utilities
 ├── components/            Tier 3 · components
 └── stories/foundations/   Storybook pages, one per group
@@ -170,7 +171,7 @@ Statuses here stay coarse (Planned · In progress · Done). Day-to-day progress 
 | Own primitives: number, opacity, typography, color | Primitives | Done | [proposals/2026-10-primitives.md](proposals/2026-10-primitives.md) |
 | Token naming rules | All | Done | [00-rules/naming.md](00-rules/naming.md) |
 | Storybook grouped by tier (Primitives / Semantic) | All | Done | — |
-| Semantic Color, property first | Semantic | In progress | [proposals/2026-10-semantic-color.md](proposals/2026-10-semantic-color.md) |
+| Semantic Color, property first | Semantic | Done | [proposals/2026-10-semantic-color.md](proposals/2026-10-semantic-color.md) |
 | Text styles, **Elevation** (shadows + focus ring) | Semantic | Planned | — |
 | **Motion** (durations, easing), **z-index** | Semantic | Planned | New files `src/styles/tokens/<name>.css` |
 | Component stories | Components | Planned | — |

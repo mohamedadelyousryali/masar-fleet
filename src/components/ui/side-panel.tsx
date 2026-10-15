@@ -81,11 +81,11 @@ export function PanelHost({
           <PanelShell>
             <aside
               aria-busy
-              className="fixed inset-0 z-40 flex flex-col gap-3 bg-background p-4 lg:static lg:z-auto lg:ms-4 lg:h-full lg:w-(--panel-w) lg:rounded-xl lg:border"
+              className="fixed inset-0 z-40 flex flex-col gap-3 bg-surface p-4 lg:static lg:z-auto lg:ms-4 lg:h-full lg:w-(--panel-w) lg:rounded-xl lg:border"
             >
-              <div className="h-5 w-40 animate-pulse rounded-xs bg-muted" />
-              <div className="h-4 w-56 animate-pulse rounded-xs bg-muted" />
-              <div className="mt-4 h-24 animate-pulse rounded-lg bg-muted" />
+              <div className="h-5 w-40 animate-pulse rounded-xs bg-neutral-subtle" />
+              <div className="h-4 w-56 animate-pulse rounded-xs bg-neutral-subtle" />
+              <div className="mt-4 h-24 animate-pulse rounded-lg bg-neutral-subtle" />
             </aside>
           </PanelShell>
         )}
@@ -250,7 +250,7 @@ export function PanelTrigger({
           open(href);
         }
       }}
-      className={cn("cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background", className)}
+      className={cn("cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-(--background-color-surface)", className)}
     >
       {children}
     </div>

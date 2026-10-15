@@ -16,7 +16,7 @@ import { resendInviteAction, updateUserAction } from "@/server/user-actions";
 import { DeactivateDialog, InviteSheet, RevokeDialog, UserSheet, statusLabel, type UserRow, type UsersCtx } from "./user-sheets";
 
 // Status as a colored dot and plain text; color stays for meaning only.
-const DOT = { active: "bg-success", invited: "bg-info", inactive: "bg-muted-foreground/40", expired: "bg-warning" } as const;
+const DOT = { active: "bg-success-solid", invited: "bg-info-solid", inactive: "bg-(--text-color-tertiary)/40", expired: "bg-warning-solid" } as const;
 
 type TableProps = Omit<React.ComponentProps<typeof DataTable>, "children" | "actions" | "filters"> & { filters: DataTableFilter[] };
 
@@ -85,7 +85,7 @@ export function UsersView({
     return (
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={<Button variant="ghost" size="icon-sm" className="text-muted-foreground" aria-label={fill(t.act.menu, { name: r.name })} />}
+          render={<Button variant="ghost" size="icon-sm" className="text-tertiary" aria-label={fill(t.act.menu, { name: r.name })} />}
         >
           <MoreHorizontal className="size-4" />
         </DropdownMenuTrigger>
@@ -148,7 +148,7 @@ export function UsersView({
       </HeaderActions>
       <DataTable {...table}>
         <table className="w-full min-w-[56rem] table-fixed text-sm">
-          <thead className="text-muted-foreground">
+          <thead className="text-tertiary">
             <tr className={th}>
               {/* Fixed shares so no column hogs the row: name and email get the
                   most, the short ones a fair slice; long text truncates. */}
@@ -162,7 +162,7 @@ export function UsersView({
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border-subtle">
+          <tbody className="divide-y divide-subtle">
             {rows.map((r) => {
               const k = keyOf(r);
               return (
@@ -176,26 +176,26 @@ export function UsersView({
                     if (e.key === "Enter") openRow(r);
                   }}
                   className={cn(
-                    "group cursor-pointer outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-                    openKey === k && "bg-muted",
+                    "group cursor-pointer outline-none hover:bg-neutral-subtle/50 focus-visible:bg-neutral-subtle/50 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset",
+                    openKey === k && "bg-neutral-subtle",
                     td,
                   )}
                 >
                   <td className="truncate" title={r.name}>
                     <span className="font-medium">{r.name}</span>
-                    {r.self && <span className="ms-1.5 text-sm text-foreground/60">({t.you})</span>}
+                    {r.self && <span className="ms-1.5 text-sm text-default/60">({t.you})</span>}
                   </td>
-                  <td className="truncate text-foreground/60" title={r.email ?? undefined}>
+                  <td className="truncate text-default/60" title={r.email ?? undefined}>
                     <bdi dir="ltr">{r.email ?? "—"}</bdi>
                   </td>
                   <td className="truncate">{ctx.roleLabels[r.role]}</td>
                   <td className="whitespace-nowrap">
-                    <span className={cn("inline-flex items-center gap-2", r.status === "inactive" && "text-foreground/60")}>
+                    <span className={cn("inline-flex items-center gap-2", r.status === "inactive" && "text-default/60")}>
                       <span className={cn("size-2 rounded-full", DOT[r.status])} aria-hidden />
                       {statusLabel(t, r.status)}
                     </span>
                   </td>
-                  <td className="whitespace-nowrap text-foreground/60">
+                  <td className="whitespace-nowrap text-default/60">
                     {r.exact ? (
                       <Tooltip>
                         <TooltipTrigger render={<span className="cursor-default" />}>{r.ago}</TooltipTrigger>

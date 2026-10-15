@@ -25,7 +25,7 @@ How tokens are used and changed. Names follow [naming](naming.md).
 1. **Propose it** in [`proposals/`](../proposals/) when it changes more than one value: what, why, and what you'll see change.
 2. **Edit the CSS** in `src/styles/tokens/`.
 3. **Fix the components** that used a removed value.
-4. **Regenerate and check**: `npm run tokens:docs`, then `npm run tokens:json` (reports any pair below AA), then `npm run check:scales`.
+4. **Regenerate and check**: `npm run tokens:json` (reports any pair below AA), then `npm run tokens:docs`, then `npm run check:scales`.
 5. **Review in Storybook** before committing.
 6. **Update the group doc** in the same commit.
 7. **Update the README only if the structure changed**: a new collection or group, a new rule, or a finished phase. Values never go in the README.

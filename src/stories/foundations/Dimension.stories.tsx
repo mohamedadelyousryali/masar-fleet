@@ -26,9 +26,9 @@ function DimensionPage() {
             {spacing.steps.map((s) => (
               <li key={s.step} className="grid grid-cols-[4rem_6rem_3.5rem_1fr] items-center gap-3 text-xs">
                 <Mono className="font-medium">{s.utility}</Mono>
-                <Mono className="text-muted-foreground">→ {figma(s.alias)}</Mono>
-                <Mono className="text-muted-foreground">{s.px}px</Mono>
-                <span className="h-3 rounded-sm bg-brand-subtle ring-1 ring-primary/40 ring-inset" style={{ width: `${(s.px / maxSpace) * 100}%` }} />
+                <Mono className="text-tertiary">→ {figma(s.alias)}</Mono>
+                <Mono className="text-tertiary">{s.px}px</Mono>
+                <span className="h-3 rounded-sm bg-brand-subtle ring-1 ring-brand/40 ring-inset" style={{ width: `${(s.px / maxSpace) * 100}%` }} />
               </li>
             ))}
           </ul>
@@ -39,9 +39,9 @@ function DimensionPage() {
         <div className="grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-9">
           {radius.steps.map((r) => (
             <div key={r.token} className="text-center">
-              <div className="mx-auto size-20 border-2 border-primary bg-brand-subtle" style={{ borderRadius: `var(${r.token})` }} />
+              <div className="mx-auto size-20 border-2 border-brand bg-brand-subtle" style={{ borderRadius: `var(${r.token})` }} />
               <Mono className="mt-2 block text-xs font-medium">{r.utility}</Mono>
-              <Mono className="block text-2xs text-muted-foreground">{r.px === 9999 ? "full" : `${r.px}px`} · {figma(r.alias)}</Mono>
+              <Mono className="block text-2xs text-tertiary">{r.px === 9999 ? "full" : `${r.px}px`} · {figma(r.alias)}</Mono>
             </div>
           ))}
         </div>
@@ -58,10 +58,10 @@ function DimensionPage() {
             </Callout>
           </div>
         )}
-        <div className="grid grid-cols-2 gap-6 rounded-xl bg-muted p-6 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-6 rounded-xl bg-neutral-subtle p-6 sm:grid-cols-3 lg:grid-cols-4">
           {shadow.steps.map((s) => (
             <div key={s.token} className="flex flex-col items-center gap-2">
-              <div className="h-20 w-full rounded-xl bg-card" style={{ boxShadow: `var(${s.token})` }} />
+              <div className="h-20 w-full rounded-xl bg-surface" style={{ boxShadow: `var(${s.token})` }} />
               <Mono className="text-xs font-medium">{s.utility}</Mono>
             </div>
           ))}

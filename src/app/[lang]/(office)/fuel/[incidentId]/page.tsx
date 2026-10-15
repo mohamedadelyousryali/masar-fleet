@@ -62,7 +62,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
           FC-{incident.incident.number}
         </h1>
         <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
-        <span className="text-sm text-muted-foreground">
+        <span className="text-sm text-tertiary">
           {v.make} {v.model}
         </span>
         {decided ? (
@@ -77,14 +77,14 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
         <CardContent className="flex flex-wrap gap-x-10 gap-y-4">
           {flags.map((f) => (
             <div key={f.kind}>
-              <p className="flex items-center gap-1.5 text-xs font-medium text-warning-text">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-warning">
                 <TriangleAlert className="size-3.5" />
                 {tf.rules[f.kind]}
               </p>
               <p className="text-xl font-semibold tabular-nums">{describeFlag(f, t, locale)}</p>
             </div>
           ))}
-          {flags.length === 0 && <p className="text-sm text-muted-foreground">{t.verdict.ok}</p>}
+          {flags.length === 0 && <p className="text-sm text-tertiary">{t.verdict.ok}</p>}
         </CardContent>
       </Card>
 
@@ -101,7 +101,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                   labels={{ station: `${tc.mapStation}: ${name({ nameAr: tx.stationNameAr, nameEn: tx.stationNameEn })}`, truck: tc.mapTruck }}
                 />
               </div>
-              <p className={cn("flex items-center gap-2 px-4 py-3 text-sm", gps ? !locationOk && "text-danger" : "text-muted-foreground")}>
+              <p className={cn("flex items-center gap-2 px-4 py-3 text-sm", gps ? !locationOk && "text-danger" : "text-tertiary")}>
                 <MapPin className="size-4 shrink-0" />
                 {!gps
                   ? tf.state.noGpsHint
@@ -114,7 +114,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Gauge className="size-4 text-muted-foreground" />
+                  <Gauge className="size-4 text-icon-tertiary" />
                   {tc.fill}
                 </CardTitle>
               </CardHeader>
@@ -124,34 +124,34 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                     {n(Math.round(tx.liters))}
                   </span>{" "}
                   {tf.liters}
-                  <span className="text-muted-foreground">
+                  <span className="text-tertiary">
                     {" "}
                     / {tf.tank} {n(v.tankLiters)}
                   </span>
                 </p>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-                  <dt className="text-muted-foreground">{tc.amount}</dt>
+                  <dt className="text-tertiary">{tc.amount}</dt>
                   <dd className="tabular-nums">
                     {n(Math.round(tx.amountSar))} {tf.sar}
                   </dd>
                   {tx.vatSar != null && (
                     <>
-                      <dt className="text-muted-foreground">{tc.vat}</dt>
+                      <dt className="text-tertiary">{tc.vat}</dt>
                       <dd className="tabular-nums">
                         {n(tx.vatSar)} {tf.sar}
                       </dd>
                     </>
                   )}
-                  <dt className="text-muted-foreground">{tc.fuelType}</dt>
+                  <dt className="text-tertiary">{tc.fuelType}</dt>
                   <dd className={cn(flags.some((f) => f.kind === "wrong_fuel") && "text-danger")}>
                     {tf.fuelTypes[tx.fuelType ?? v.fuelType]}
-                    {tx.hasReceipt && <span className="text-muted-foreground"> · {tc.receipt}</span>}
+                    {tx.hasReceipt && <span className="text-tertiary"> · {tc.receipt}</span>}
                   </dd>
-                  <dt className="text-muted-foreground">{tf.station}</dt>
+                  <dt className="text-tertiary">{tf.station}</dt>
                   <dd>{name({ nameAr: tx.stationNameAr, nameEn: tx.stationNameEn })}</dd>
-                  <dt className="text-muted-foreground">{tf.when}</dt>
+                  <dt className="text-tertiary">{tf.when}</dt>
                   <dd className="tabular-nums">{when(tx.at)}</dd>
-                  <dt className="text-muted-foreground">{tc.odometer}</dt>
+                  <dt className="text-tertiary">{tc.odometer}</dt>
                   <dd className="tabular-nums">
                     {n(tx.odometerKm)} {t.vehicles.km}
                   </dd>
@@ -164,14 +164,14 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
             <CardHeader>
               <CardTitle className="flex flex-wrap items-baseline justify-between gap-2">
                 {tc.consumption}
-                {normal !== null && <span className="text-sm font-normal text-muted-foreground">{fill(tc.normal, { n: n(normal) })}</span>}
+                {normal !== null && <span className="text-sm font-normal text-tertiary">{fill(tc.normal, { n: n(normal) })}</span>}
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <table className="w-full text-sm">
-                <tbody className="divide-y divide-border-subtle">
+                <tbody className="divide-y divide-subtle">
                   {recent.map((r) => (
-                    <tr key={r.id} className={cn("[&>td]:px-4 [&>td]:py-3", r.id === tx.id && "bg-warning/10 font-medium")}>
+                    <tr key={r.id} className={cn("[&>td]:px-4 [&>td]:py-3", r.id === tx.id && "bg-warning-solid/10 font-medium")}>
                       <td className="whitespace-nowrap tabular-nums">{formatDate(r.at, locale)}</td>
                       <td className="max-w-48 truncate">{name({ nameAr: r.stationNameAr, nameEn: r.stationNameEn })}</td>
                       <td className="text-end tabular-nums">
@@ -185,7 +185,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                       >
                         {r.l100 !== null ? `${n(r.l100)} ${tf.l100}` : "—"}
                       </td>
-                      <td className="text-end whitespace-nowrap text-muted-foreground tabular-nums">
+                      <td className="text-end whitespace-nowrap text-tertiary tabular-nums">
                         {n(r.odometerKm)} {t.vehicles.km}
                       </td>
                     </tr>
@@ -198,7 +198,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <User className="size-4 text-muted-foreground" />
+                <User className="size-4 text-icon-tertiary" />
                 {tc.driver}
               </CardTitle>
             </CardHeader>
@@ -208,20 +208,20 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                   <Link prefetch={false} href={`/${locale}/drivers/${driver.id}`} className="font-medium hover:underline">
                     {name(driver)}
                   </Link>
-                  <span dir="ltr" className="text-muted-foreground">
+                  <span dir="ltr" className="text-tertiary">
                     {driver.phone}
                   </span>
                   {pastFraud.length > 0 ? (
                     <StatusBadge tone="danger">{fill(tc.pastFraud, { n: n(pastFraud.length) })}</StatusBadge>
                   ) : (
-                    <span className="text-muted-foreground">{tc.noPastFraud}</span>
+                    <span className="text-tertiary">{tc.noPastFraud}</span>
                   )}
                 </div>
               ) : (
-                <p className="text-muted-foreground">{tc.noDriver}</p>
+                <p className="text-tertiary">{tc.noDriver}</p>
               )}
               <div>
-                <p className="mb-1 text-xs text-muted-foreground">{tc.onRoute}</p>
+                <p className="mb-1 text-xs text-tertiary">{tc.onRoute}</p>
                 {onRoute.length ? (
                   <ul className="flex flex-col gap-1">
                     {onRoute.map((r) => (
@@ -234,7 +234,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-muted-foreground">{tc.noShipments}</p>
+                  <p className="text-tertiary">{tc.noShipments}</p>
                 )}
               </div>
             </CardContent>
@@ -244,7 +244,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Wrench className="size-4 text-muted-foreground" />
+                  <Wrench className="size-4 text-icon-tertiary" />
                   {tf.faultCodes}
                 </CardTitle>
               </CardHeader>
@@ -270,18 +270,18 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <MessageSquare className="size-4 text-muted-foreground" />
+                <MessageSquare className="size-4 text-icon-tertiary" />
                 {tc.answer}
               </CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3 text-sm">
               {check?.askedAt ? (
-                <p className="text-muted-foreground">
+                <p className="text-tertiary">
                   {fill(tc.asked, { when: when(check.askedAt) })} ·{" "}
                   {question?.acknowledgedAt ? fill(tc.seen, { when: formatTime(question.acknowledgedAt, locale) }) : tc.notSeen}
                 </p>
               ) : (
-                <p className="text-muted-foreground">{driver ? tc.askHint : tc.noDriver}</p>
+                <p className="text-tertiary">{driver ? tc.askHint : tc.noDriver}</p>
               )}
               {gate.canAct && driver && (
                 <>
@@ -311,11 +311,11 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                     {t.verdict[decided]}
                   </StatusBadge>
                   {check.decidedAt && (
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-tertiary">
                       {fill(tc.decidedBy, { actor: decider ? name(decider) : "—", when: when(check.decidedAt) })}
                     </p>
                   )}
-                  {check.note && <p className="rounded-lg bg-muted px-3 py-2 whitespace-pre-wrap">{check.note}</p>}
+                  {check.note && <p className="rounded-lg bg-neutral-subtle px-3 py-2 whitespace-pre-wrap">{check.note}</p>}
                 </div>
               )}
 
@@ -327,12 +327,12 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
               )}
 
               {!gate.canAct ? (
-                !decided && <p className="text-muted-foreground">{t.access.viewOnly}</p>
+                !decided && <p className="text-tertiary">{t.access.viewOnly}</p>
               ) : locked ? (
-                <p className="text-muted-foreground">{tc.locked}</p>
+                <p className="text-tertiary">{tc.locked}</p>
               ) : (
                 <>
-                  {decided && reviseUntil && <p className="text-xs text-muted-foreground">{fill(tc.reviseUntil, { date: formatDate(reviseUntil, locale) })}</p>}
+                  {decided && reviseUntil && <p className="text-xs text-tertiary">{fill(tc.reviseUntil, { date: formatDate(reviseUntil, locale) })}</p>}
                   <VerdictForm
                     key={decided ?? "new"}
                     incidentId={incidentId}
@@ -367,24 +367,24 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
           <Card>
             <CardContent className="flex flex-col gap-2 text-sm">
               <Link prefetch={false} href={`/${locale}/incidents/${incidentId}`} className="flex justify-between gap-2 hover:underline">
-                <span className="text-muted-foreground">{tc.fromIncident}</span>
+                <span className="text-tertiary">{tc.fromIncident}</span>
                 <span dir="ltr">INC-{incident.incident.number}</span>
               </Link>
               {workOrder && (
                 <Link prefetch={false} href={`/${locale}/maintenance?wo=${workOrder.id}`} className="flex justify-between gap-2 hover:underline">
-                  <span className="text-muted-foreground">{tc.workOrder}</span>
+                  <span className="text-tertiary">{tc.workOrder}</span>
                   <span dir="ltr">WO-{workOrder.number}</span>
                 </Link>
               )}
               {report && !workOrder && (
                 <Link prefetch={false} href={`/${locale}/maintenance`} className="flex justify-between gap-2 hover:underline" data-testid="fuel-reported">
-                  <span className="text-muted-foreground">{tc.workOrder}</span>
+                  <span className="text-tertiary">{tc.workOrder}</span>
                   <span>{tc.reported}</span>
                 </Link>
               )}
               {warning && driver && (
                 <Link prefetch={false} href={`/${locale}/messages/${driver.id}`} className="flex justify-between gap-2 hover:underline">
-                  <span className="text-muted-foreground">{tc.warningSent}</span>
+                  <span className="text-tertiary">{tc.warningSent}</span>
                   <span>{formatDate(warning.createdAt, locale)}</span>
                 </Link>
               )}

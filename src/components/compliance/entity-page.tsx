@@ -97,12 +97,12 @@ export async function ComplianceEntityPage({ kind, id, doc: initial }: { kind: C
               </Link>
             )}
           </h1>
-          <p className="text-sm text-muted-foreground">{branch}</p>
+          <p className="text-sm text-tertiary">{branch}</p>
         </div>
         <span
           className={cn(
             "inline-flex h-8 items-center rounded-full px-3 text-sm font-medium",
-            e.ok ? "bg-success-subtle text-success" : "bg-danger/10 text-danger",
+            e.ok ? "bg-success-subtle text-success" : "bg-danger-solid/10 text-danger",
           )}
           data-testid="entity-status"
         >

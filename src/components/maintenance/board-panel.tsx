@@ -36,7 +36,7 @@ function Shell({ label, closeHref, mt, children }: { label: string; closeHref: s
     <PanelShell>
       <aside
         aria-label={label}
-        className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-background lg:static lg:z-auto lg:ms-4 lg:h-full lg:w-(--panel-w) lg:rounded-xl lg:border"
+        className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface lg:static lg:z-auto lg:ms-4 lg:h-full lg:w-(--panel-w) lg:rounded-xl lg:border"
         data-testid="board-panel"
       >
         {children}
@@ -56,7 +56,7 @@ function Shell({ label, closeHref, mt, children }: { label: string; closeHref: s
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex justify-between gap-4 py-1.5">
-      <dt className="text-muted-foreground">{label}</dt>
+      <dt className="text-tertiary">{label}</dt>
       <dd className="text-end">{children}</dd>
     </div>
   );
@@ -72,7 +72,7 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, role, limits, t, m
   return (
     <Shell label={`WO-${wo.number}`} closeHref={closeHref} mt={mt}>
       <header className={cn(section, "pe-12")}>
-        <p className="flex items-center gap-2 text-xs text-muted-foreground">
+        <p className="flex items-center gap-2 text-xs text-tertiary">
           <span dir="ltr" className="tabular-nums">
             WO-{wo.number}
           </span>
@@ -188,7 +188,7 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, role, limits, t, m
               <li key={i.id} className="flex items-start gap-2 text-sm">
                 <span className="min-w-0 flex-1">
                   {i.source === "inspection" ? ((locale === "ar" ? i.descriptionAr : i.descriptionEn) ?? t.issueCategory[i.category]) : t.issueCategory[i.category]}
-                  <span className="block text-xs text-muted-foreground">{formatAgo(i.createdAt, locale, now)}</span>
+                  <span className="block text-xs text-tertiary">{formatAgo(i.createdAt, locale, now)}</span>
                 </span>
                 <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>
               </li>
@@ -202,11 +202,11 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, role, limits, t, m
         <ol className="relative space-y-3 border-s ps-4">
           {wo.history.map((h, idx) => (
             <li key={idx} className="relative text-sm">
-              <span className="absolute -start-[1.3rem] top-1.5 size-2 rounded-full bg-primary" aria-hidden />
+              <span className="absolute -start-[1.3rem] top-1.5 size-2 rounded-full bg-brand-solid" aria-hidden />
               <span className="block">{historyText(h, mt, wo.workshops, locale)}</span>
               {h.cost !== undefined && <span className="block text-xs">{fill(mt.wo.costLine, { cost: formatNumber(h.cost, locale) })}</span>}
               {h.reason && <span className="block text-xs">{fill(mt.wo.reasonLine, { reason: h.reason })}</span>}
-              <span className="block text-xs text-muted-foreground">
+              <span className="block text-xs text-tertiary">
                 {formatDate(h.at, locale)} {formatTime(h.at, locale)} · {fill(mt.wo.by, { name: h.actor ? name(h.actor) : mt.wo.system })}
               </span>
             </li>
@@ -235,7 +235,7 @@ export function ReportPanel({ report: i, source, closeHref, canAct, t, mt, local
   return (
     <Shell label={mt.reports.title} closeHref={closeHref} mt={mt}>
       <header className={cn(section, "pe-12")}>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-tertiary">
           {source && `${source} · `}
           {formatAgo(i.createdAt, locale, now)}
         </p>
@@ -262,14 +262,14 @@ export function ReportPanel({ report: i, source, closeHref, canAct, t, mt, local
           </Row>
         )}
         {i.incidentId && (
-          <Link prefetch={false} href={`/${locale}/incidents/${i.incidentId}`} className="mt-1 inline-block text-brand-text hover:underline">
+          <Link prefetch={false} href={`/${locale}/incidents/${i.incidentId}`} className="mt-1 inline-block text-brand hover:underline">
             {t.incidents.number} →
           </Link>
         )}
       </dl>
       {canAct && (
         <div className="p-4">
-          <p className="mb-3 text-xs text-muted-foreground">{mt.reports.hint}</p>
+          <p className="mb-3 text-xs text-tertiary">{mt.reports.hint}</p>
           <IssueActions issueId={i.id} vehicleId={i.vehicleId} openWorkOrder={i.openWorkOrder} locale={locale} mr={mt.reports} errors={mt.errors} />
         </div>
       )}
@@ -284,9 +284,9 @@ export function reportTitle(i: Report, t: Dictionary, locale: Locale) {
 }
 
 const typeTone: Record<WoType, string> = {
-  preventive: "bg-info/10 text-info",
-  repair: "bg-muted text-muted-foreground",
-  incident: "bg-destructive/10 text-destructive",
+  preventive: "bg-info-solid/10 text-info",
+  repair: "bg-neutral-subtle text-tertiary",
+  incident: "bg-danger-solid/10 text-danger",
 };
 
 export function TypeBadge({ type, mt }: { type: WoType; mt: MaintenanceDictionary }) {
