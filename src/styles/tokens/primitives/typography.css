@@ -1,0 +1,53 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Tier 1 · Primitives · typography (Figma group `font/*`)
+   Our closed type scale. Tailwind's defaults are cleared, so only these
+   steps get classes: `text-3xl` or `font-extrabold` produce nothing.
+   Each size carries its own line height. Families are set in
+   app/[lang]/layout.tsx (next/font) and mapped in globals.css.
+   Per-script weights and Urdu line heights are modes: semantic/typography.css.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@theme static {
+  /* Size · line height (px) */
+  --text-*: initial;
+  --text-2xs: 0.6875rem; /* 11 */
+  --text-2xs--line-height: 1rem; /* 16 */
+  --text-xs: 0.75rem; /* 12 */
+  --text-xs--line-height: 1rem; /* 16 */
+  --text-sm: 0.875rem; /* 14 */
+  --text-sm--line-height: 1.25rem; /* 20 */
+  --text-base: 1rem; /* 16 */
+  --text-base--line-height: 1.5rem; /* 24 */
+  --text-lg: 1.125rem; /* 18 */
+  --text-lg--line-height: 1.75rem; /* 28 */
+  --text-xl: 1.25rem; /* 20 */
+  --text-xl--line-height: 1.75rem; /* 28 */
+  --text-2xl: 1.5rem; /* 24 */
+  --text-2xl--line-height: 2rem; /* 32 */
+  --text-4xl: 2.25rem; /* 36 · display */
+  --text-4xl--line-height: 2.5rem; /* 40 */
+  --text-5xl: 3rem; /* 48 · display */
+  --text-5xl--line-height: 1;
+  --text-6xl: 3.75rem; /* 60 · display */
+  --text-6xl--line-height: 1;
+
+  /* Weight */
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Line height (named) */
+  --leading-*: initial;
+  --leading-none: 1;
+  --leading-tight: 1.25;
+  --leading-relaxed: 1.625;
+  --leading-loose: 2; /* Urdu (Nastaliq) */
+
+  /* Letter spacing: Latin only (semantic/typography.css sets it to 0 for other scripts) */
+  --tracking-*: initial;
+  --tracking-tight: -0.025em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.025em;
+}

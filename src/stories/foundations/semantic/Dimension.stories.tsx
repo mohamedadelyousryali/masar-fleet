@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Callout, Mono, Page, Panel, Section } from "@/stories/kit/docs";
 import { useT } from "@/stories/kit/env";
-import { tokens } from "./tokens";
+import { tokens } from "../tokens";
 
 const { spacing, radius, shadow } = tokens.dimension;
 const figma = (alias: string | null) => (alias ? alias.replace("--number-", "number/") : "—");
@@ -18,7 +18,7 @@ function DimensionPage() {
         en: "Every spacing and radius step aliases the number scale (Primitives › Number). A value outside the scale has no class. Shadows are still Tailwind defaults.",
       }}
       collection={{ name: "Dimension", modes: ["Value"] }}
-      sources={["src/styles/tokens/primitives.css", "src/styles/tokens/dimension.css"]}
+      sources={["src/styles/tokens/primitives/number.css", "src/styles/tokens/semantic/dimension.css"]}
     >
       <Section n="01" title={{ ar: "المسافات", en: "Spacing" }} description={{ ar: "كل خطوة alias لرقم: space/4 ← number/16. الخطوة × 4 = px.", en: "Each step aliases a number: space/4 → number/16. Step × 4 = px." }}>
         <Panel className="p-4">

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Mono, Page, Panel, Section } from "@/stories/kit/docs";
 import { useT } from "@/stories/kit/env";
-import { tokens } from "./tokens";
+import { tokens } from "../tokens";
 
 // Each panel sets the responsive variables inline from the generated values,
 // so Desktop and Mobile render side by side whatever the viewport is.
@@ -76,7 +76,7 @@ function ResponsivePage() {
         en: "Sizes that change with the screen width. Desktop is the default; below the lg breakpoint (1024px, where the sidebar collapses) Mobile takes over by itself. Components read --control-*, so there are no mobile variants.",
       }}
       collection={{ name: "Responsive", modes: ["Desktop", "Mobile"] }}
-      sources={["src/styles/tokens/responsive.css"]}
+      sources={["src/styles/tokens/semantic/responsive.css"]}
     >
       <Section n="01" title={{ ar: "عيّنة حيّة", en: "Live sample" }} description={{ ar: "الزر والحقل الحقيقيان من ‎@/components/ui‎ في الوضعين. غيّر الـ viewport من الشريط عشان تشوف الصفحة كلها في Mobile.", en: "The real Button and Input from @/components/ui in both modes. Change the toolbar viewport to see the whole page in Mobile." }}>
         <div className="grid gap-6 md:grid-cols-2">

@@ -1,7 +1,7 @@
 /* ─────────────────────────────────────────────────────────────────────────
-   Tier 3 · Component tokens
-   Only for values no semantic token covers (naming rule 10). Each name
-   starts with its component. Use them through var(): bg-(--plate-bg).
+   Tier 3 · Component tokens · map marker
+   Only for values no semantic token covers (naming rule 10). Use them
+   through var(), in the map code: var(--map-marker-ok).
    ───────────────────────────────────────────────────────────────────────── */
 
 :root {
@@ -16,18 +16,4 @@
   --map-marker-ring-selected: var(--colors-neutral-925);
   --map-marker-brand: var(--colors-brand-700);
   --map-marker-ink: var(--colors-neutral-925);
-
-  /* Number plate: follows the theme, so a column of plates reads as data
-     in both modes instead of a row of white boxes in dark. */
-  --plate-bg: var(--colors-white);
-  --plate-text: var(--colors-neutral-925);
-  --plate-border: var(--colors-neutral-300);
-  --plate-divider: var(--colors-neutral-200);
-}
-
-.dark {
-  --plate-bg: var(--colors-neutral-875);
-  --plate-text: var(--colors-neutral-100);
-  --plate-border: var(--colors-neutral-600);
-  --plate-divider: var(--colors-neutral-700);
 }

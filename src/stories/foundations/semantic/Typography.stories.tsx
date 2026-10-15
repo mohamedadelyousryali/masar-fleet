@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { cn } from "@/lib/utils";
 import { Callout, Mono, Page, Panel, Section } from "@/stories/kit/docs";
 import { useT } from "@/stories/kit/env";
-import { tokens } from "./tokens";
+import { tokens } from "../tokens";
 
 // Literal class names so Tailwind's scanner sees every one of them.
 const SIZE_CLASS: Record<string, string> = {
@@ -58,7 +58,7 @@ function Scale() {
         en: "IBM Plex Sans Arabic carries Arabic and Latin; Geist Mono carries codes and figures. Sizes are shared across scripts; some languages adjust line-height or weights through :lang().",
       }}
       collection={{ name: "Typography", modes: scripts.map((s) => s.mode) }}
-      sources={["src/styles/tokens/typography.css", "src/app/globals.css"]}
+      sources={["src/styles/tokens/semantic/typography.css", "src/app/globals.css"]}
     >
       <Section n="01" title={{ ar: "السلّم حسب الكتابة", en: "Scale per script" }} description={{ ar: "كل خطوة معروضة بالعربية واللاتينية، مع الحجم وارتفاع السطر بالبكسل.", en: "Each step set in Arabic and Latin, with size and line-height in px." }}>
         <div className="grid gap-6 lg:grid-cols-2">

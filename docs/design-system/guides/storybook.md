@@ -41,7 +41,7 @@ The groups match the Figma variable collections:
 ## How tokens reach the stories
 
 ```
-src/styles/tokens/*.css, src/app/globals.css, lucide imports in src/
+src/styles/tokens/{primitives,semantic,components}/*.css, src/app/globals.css, lucide imports in src/
         │  scripts/tokens-to-json.mjs   (npm run tokens:json)
         ▼
 src/stories/foundations/generated/tokens.json   values, hex, contrast, drift
@@ -55,7 +55,7 @@ src/stories/foundations/generated/icons.ts      named imports of the used icons
 
 ## Adding stories
 
-- Put stories under `src/stories/`. Use `title: "Foundations/<Collection>"` for token pages, and `Components/<Name>` for components.
+- Put stories under `src/stories/`, in the same tree as `docs/design-system` and `src/styles/tokens`: token pages go in `foundations/primitives/` or `foundations/semantic/`. Use `title: "Foundations/Primitives"` or `"Foundations/Semantic/<Collection>"` for token pages, and `Components/<Name>` for components.
 - Use the kit in `src/stories/kit/docs.tsx` (`Page`, `Section`, `Panel`, `Mono`, `TokenName`, `ContrastBadge`, `Callout`). Don't add `"use client"` to story or kit files.
 - Write Tailwind classes as literal strings. Use a static map when a class depends on data, so the scanner sees it (`@source` lives in `.storybook/storybook.css`).
 - Write copy in both languages: `t({ ar, en })`. Check RTL and Dark before merging.

@@ -6,7 +6,7 @@ Text roles and the values that change per script. Each mode is one language; the
 
 | Code | Storybook |
 |---|---|
-| [`src/styles/tokens/typography.css`](../../../src/styles/tokens/typography.css) | Foundations › Semantic › Typography |
+| [`src/styles/tokens/semantic/typography.css`](../../../src/styles/tokens/semantic/typography.css) | Foundations › Semantic › Typography |
 
 ## Tokens
 
