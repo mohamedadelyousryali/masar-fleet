@@ -1,6 +1,6 @@
 /* Landing page theme. Scoped to .landing so the app keeps its own tokens.
    Light and airy; every colour comes from the Petrol brand ramp in
-   src/styles/tokens/primitives/color.css (--color-brand-*, mode-invariant): a brand-800→600→500 gradient is
+   src/styles/tokens/primitives/colors.css (--color-brand-*, mode-invariant): a brand-800→600→500 gradient is
    the brand's energy, ink is brand-950 for text, and the backgrounds are
    white or a faint brand-50 wash. The landing is light-only. */
 .landing {

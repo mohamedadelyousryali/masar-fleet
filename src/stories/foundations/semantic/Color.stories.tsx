@@ -3,20 +3,12 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { segmentClass, segmentedClass } from "@/components/ui/segmented";
-import { ContrastBadge, Mono, Page, Section, TokenName } from "@/stories/kit/docs";
+import { ContrastBadge, Mono, Page, Section } from "@/stories/kit/docs";
 import { useT } from "@/stories/kit/env";
+import { GroupTable } from "../color-table";
 import { tokens, type ContrastPair, type SemanticToken } from "../tokens";
 
-// Light and Dark are shown from the generated hex values rather than by
-// nesting `.dark`: color.css has no light reset selector, so a light panel
-// inside a dark page can't be done with classes alone.
-
 type Group = "bg" | "text" | "icon" | "border" | "chart";
-const all = tokens.color.groups.flatMap((g) => g.tokens as SemanticToken[]);
-const find = (name: string) => all.find((t) => t.name === name);
-const SURFACE = { light: find("--bg-surface")?.light.hex ?? "#ffffff", dark: find("--bg-surface")?.dark.hex ?? "#000000" };
-const INK = { light: find("--text-default")?.light.hex ?? "#000000", dark: find("--text-default")?.dark.hex ?? "#ffffff" };
-const step = (v: SemanticToken["light"]) => (v.primitive?.replace("--colors-", "") ?? v.value) + (v.alpha != null ? ` · ${Math.round(v.alpha * 100)}%` : "");
 
 const GROUPS: Record<Group, { title: { ar: string; en: string }; what: { ar: string; en: string } }> = {
   bg: {
@@ -56,69 +48,6 @@ const GROUPS: Record<Group, { title: { ar: string; en: string }; what: { ar: str
   },
 };
 
-/** One mode's sample: the token used the way its group is used. */
-function Sample({ group, token, mode }: { group: Group; token: SemanticToken; mode: "light" | "dark" }) {
-  const v = token[mode];
-  const color = v.hex ?? "transparent";
-  const fill = v.alpha != null ? `color-mix(in oklab, ${color} ${v.alpha * 100}%, transparent)` : color;
-  return (
-    <div className="flex items-center gap-3 rounded-lg p-1.5 pe-3" style={{ background: SURFACE[mode], color: INK[mode] }}>
-      {group === "text" ? (
-        <span className="grid size-9 shrink-0 place-items-center text-lg font-semibold" style={{ color }}>
-          Aa
-        </span>
-      ) : group === "icon" ? (
-        <span className="grid size-9 shrink-0 place-items-center" style={{ color }}>
-          <Truck className="size-5" />
-        </span>
-      ) : group === "border" ? (
-        <span className="size-9 shrink-0 rounded-md" style={{ boxShadow: `inset 0 0 0 2px ${color}` }} />
-      ) : (
-        <span className="size-9 shrink-0 rounded-md" style={{ background: fill, boxShadow: `inset 0 0 0 1px ${mode === "light" ? "rgb(0 0 0 / 0.08)" : "rgb(255 255 255 / 0.1)"}` }} />
-      )}
-      <span className="min-w-0 leading-tight">
-        <Mono className="block truncate text-xs font-medium">{step(v)}</Mono>
-        <Mono className="block text-2xs uppercase opacity-60">{v.hex ?? "—"}</Mono>
-      </span>
-    </div>
-  );
-}
-
-function GroupTable({ group, list }: { group: Group; list: SemanticToken[] }) {
-  const t = useT();
-  return (
-    <div className="overflow-x-auto rounded-xl border">
-      <table className="w-full min-w-[44rem] text-start text-xs">
-        <thead className="bg-neutral-subtle text-tertiary">
-          <tr>
-            {["Token", t({ ar: "فاتح", en: "Light" }), t({ ar: "داكن", en: "Dark" }), t({ ar: "بيُستخدم في", en: "Used for" })].map((c) => (
-              <th key={c} className="px-3 py-2 text-start font-medium">
-                {c}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {list.map((tok) => (
-            <tr key={tok.name} className="border-t">
-              <td className="w-px px-3 py-3 whitespace-nowrap">
-                <TokenName name={tok.name} className="text-sm" />
-              </td>
-              <td className="w-px px-3 py-3">
-                <Sample group={group} token={tok} mode="light" />
-              </td>
-              <td className="w-px px-3 py-3">
-                <Sample group={group} token={tok} mode="dark" />
-              </td>
-              <td className="px-3 py-3 text-tertiary">{tok.comment ? tok.comment.charAt(0).toUpperCase() + tok.comment.slice(1) : t({ ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 function GroupPage({ group }: { group: Group }) {
   const g = tokens.color.groups.find((x) => x.title === group);
   const meta = GROUPS[group];
@@ -131,7 +60,7 @@ function GroupPage({ group }: { group: Group }) {
       sources={["src/styles/tokens/semantic/color.css", "docs/design-system/02-semantic/color.md"]}
     >
       <Section n="01" title={{ ar: `${g?.tokens.length ?? 0} tokens`, en: `${g?.tokens.length ?? 0} tokens` }}>
-        <GroupTable group={group} list={(g?.tokens ?? []) as SemanticToken[]} />
+        <GroupTable sample={() => group} list={(g?.tokens ?? []) as SemanticToken[]} />
       </Section>
     </Page>
   );
@@ -161,7 +90,7 @@ function PairCell({ pair, mode }: { pair: ContrastPair; mode: "light" | "dark" }
   );
 }
 
-function Contrast() {
+function ContrastPage() {
   const t = useT();
   const [filter, setFilter] = useState<"all" | "fail">("all");
   const failing = (p: ContrastPair) => !p.light?.pass || !p.dark?.pass;
@@ -245,9 +174,10 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-export const Background: StoryObj = { name: "bg", render: () => <GroupPage group="bg" /> };
+// Story names = the Figma groups = the ### sections in 02-semantic/color.md.
+export const Bg: StoryObj = { name: "bg", render: () => <GroupPage group="bg" /> };
 export const Text: StoryObj = { name: "text", render: () => <GroupPage group="text" /> };
 export const Icon: StoryObj = { name: "icon", render: () => <GroupPage group="icon" /> };
 export const Border: StoryObj = { name: "border", render: () => <GroupPage group="border" /> };
 export const Chart: StoryObj = { name: "chart", render: () => <GroupPage group="chart" /> };
-export const ContrastPairs: StoryObj = { name: "contrast", render: () => <Contrast /> };
+export const Contrast: StoryObj = { name: "contrast", render: () => <ContrastPage /> };

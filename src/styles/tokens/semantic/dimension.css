@@ -4,7 +4,7 @@
    Both scales are closed: Tailwind's defaults are cleared, so only the
    steps below get utilities (p-4, gap-2, rounded-lg …). `p-13` or
    `rounded-3xl` produce nothing.
-   Naming: Figma `space/4` ↔ CSS `--spacing-4` ↔ utility `p-4`.
+   Naming: Figma `spacing/4` ↔ CSS `--spacing-4` ↔ utility `p-4`.
            Figma `radius/lg` ↔ CSS `--radius-lg` ↔ utility `rounded-lg`.
    ───────────────────────────────────────────────────────────────────────── */
 

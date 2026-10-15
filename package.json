@@ -19,7 +19,8 @@
     "prebuild-storybook": "npm run tokens:json",
     "build-storybook": "storybook build",
     "postinstall": "node scripts/copy-maplibre-worker.mjs",
-    "check:scales": "node scripts/check-scales.mjs"
+    "check:scales": "node scripts/check-scales.mjs",
+    "check:names": "node scripts/check-names.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",

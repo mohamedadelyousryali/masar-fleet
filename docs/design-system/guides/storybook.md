@@ -27,16 +27,18 @@ Stories read the active values with `useStoryEnv()`, and pick ar/en copy with `u
 
 The groups match the Figma variable collections:
 
-| Page | Story id | Shows |
-|---|---|---|
-| Introduction | `introduction--welcome` | Toolbar, page links, token sources, drift notes |
-| Foundations/Primitives | `foundations-primitives--colors` | oklch ramps with their hex values |
-| Foundations/Semantic/Color | `foundations-semantic-color--background` · `--text` · `--icon` · `--border` · `--chart` | One page per Figma group, Light and Dark side by side |
-| Foundations/Semantic/Color | `foundations-semantic-color--contrast-pairs` | WCAG ratios for every fg/bg pair, with a failures filter |
-| Foundations/Semantic/Typography | `foundations-semantic-typography--type-scale` | Arabic and Latin scale, weights, per-language overrides |
-| Foundations/Semantic/Dimension | `foundations-semantic-dimension--spacing-radius-shadow` | Spacing, radius, shadows |
-| Foundations/Semantic/Responsive | `foundations-semantic-responsive--desktop-vs-mobile` | Real `Button`/`Input` in both modes, value table |
-| Foundations/Iconography | `foundations-iconography--used-icons` | The lucide icons imported in `src/`, RTL mirroring |
+Every story is named after a Figma group, so its name is the same as the `###` section in its doc, and a story id is `<page>--<group>`:
+
+| Page | Story ids | Doc | Shows |
+|---|---|---|---|
+| Introduction | `introduction--welcome` | `README.md` | Toolbar, page links, token sources, drift notes |
+| Foundations/Primitives | `--colors` · `--number` · `--opacity` · `--typography` | `01-primitives/<group>.md` | One page per group |
+| Foundations/Semantic/Color | `--bg` · `--text` · `--icon` · `--border` · `--chart` · `--contrast` | `02-semantic/color.md` | Light and Dark side by side; `contrast` checks every pair |
+| Foundations/Semantic/Dimension | `--spacing` · `--radius` | `02-semantic/dimension.md` | Each step and the number it aliases |
+| Foundations/Semantic/Responsive | `--responsive` | `02-semantic/responsive.md` | Real `Button`/`Input` in both modes, value table |
+| Foundations/Semantic/Typography | `--role` · `--family` · `--weight` | `02-semantic/typography.md` | The group, then its value per script |
+| Foundations/Components | `--map-marker` · `--plate` | `03-components/<name>.md` | Component tokens, Light and Dark |
+| Foundations/Iconography | `--iconography` | — | The lucide icons imported in `src/`, RTL mirroring |
 
 ## How tokens reach the stories
 
