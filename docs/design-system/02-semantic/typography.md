@@ -10,34 +10,34 @@ Text roles and the values that change per script. Each mode is one language; the
 
 ## Tokens
 
-### Roles
+### role
 
 | Figma | Code | Size / line height (px) | Urdu line height |
 |---|---|---|---|
-| `type/heading` | `text-2xl` | 24 / 32 | 48 |
-| `type/title` | `text-xl` | 20 / 28 | 40 |
-| `type/lead` | `text-lg` | 18 / 28 | 36 |
-| `type/body-lg` | `text-base` | 16 / 24 | 32 |
-| `type/body` | `text-sm` | 14 / 20 | 28 |
-| `type/caption` | `text-xs` | 12 / 16 | 24 |
+| `role/heading` | `text-2xl` | 24 / 32 | 48 |
+| `role/title` | `text-xl` | 20 / 28 | 40 |
+| `role/lead` | `text-lg` | 18 / 28 | 36 |
+| `role/body-lg` | `text-base` | 16 / 24 | 32 |
+| `role/body` | `text-sm` | 14 / 20 | 28 |
+| `role/caption` | `text-xs` | 12 / 16 | 24 |
 
-### Family per script
+### family
 
 | Figma | Arabic · Latin | Urdu | Hindi | Bengali |
 |---|---|---|---|---|
-| `font/family/sans` | IBM Plex Sans Arabic | Noto Nastaliq Urdu | Noto Sans Devanagari | Noto Sans Bengali |
-| `font/family/mono` | Geist Mono | Geist Mono | Geist Mono | Geist Mono |
+| `family/sans` | IBM Plex Sans Arabic | Noto Nastaliq Urdu | Noto Sans Devanagari | Noto Sans Bengali |
+| `family/mono` | Geist Mono | Geist Mono | Geist Mono | Geist Mono |
 
-### Weight per script
+### weight
 
 A script without a weight falls back to the nearest one it has.
 
 | Figma | Arabic · Latin | Urdu | Hindi · Bengali |
 |---|---|---|---|
-| `font/weight/regular` | 400 | 400 | 400 |
-| `font/weight/medium` | 500 | 400 | 400 |
-| `font/weight/semibold` | 600 | 700 | 600 |
-| `font/weight/bold` | 700 | 700 | 600 |
+| `weight/normal` | 400 | 400 | 400 |
+| `weight/medium` | 500 | 400 | 400 |
+| `weight/semibold` | 600 | 700 | 600 |
+| `weight/bold` | 700 | 700 | 600 |
 
 ## Rules
 

@@ -18,7 +18,7 @@ const check = process.argv.includes("--check");
 const raw = (f) => readFileSync(join(ROOT, f), "utf8");
 // Same tree as docs/design-system: one folder per tier, one file per group.
 const FILES = {
-  primitives: ["color", "number", "opacity", "typography"].map((f) => `${TOKENS}primitives/${f}.css`),
+  primitives: ["colors", "number", "opacity", "typography"].map((f) => `${TOKENS}primitives/${f}.css`),
   semantic: ["color", "dimension", "responsive", "typography"].map((f) => `${TOKENS}semantic/${f}.css`),
   components: ["map-marker", "plate"].map((f) => `${TOKENS}components/${f}.css`),
 };
@@ -163,7 +163,8 @@ const darkDecls = Object.fromEntries(decls(block(colorCss, ".dark")).map(([k, v]
 const lightDecls = Object.fromEntries(lightGroups.flatMap((g) => g.tokens.map((t) => [t.name, t.value])));
 // Tier 3 · component tokens (components/*.css), resolved the same way.
 const compCss = FILES.components.map(raw);
-const compGroups = compCss.flatMap((css) => grouped(block(css, ":root")));
+// One group per file, titled with the file name (map-marker, plate), like the docs and stories.
+const compGroups = compCss.map((css, i) => ({ ...grouped(block(css, ":root"))[0], title: FILES.components[i].split("/").pop().replace(".css", "") }));
 const compDark = Object.fromEntries(compCss.flatMap((css) => decls(block(css, ".dark"))).map(([k, v]) => [k, v]));
 const compLight = Object.fromEntries(compGroups.flatMap((g) => g.tokens.map((t) => [t.name, t.value])));
 
@@ -411,9 +412,9 @@ const drift = [];
 for (const b of brokenMaps) drift.push({ level: "error", where: "src/app/globals.css", message: b });
 const referenced = new Set(semantic.flatMap((g) => g.tokens.flatMap((t) => [t.light.primitive, t.dark.primitive])));
 const unused = Object.keys(primitive).filter((k) => !referenced.has(k) && !/^--colors-(white|black)$/.test(k));
-if (unused.length) drift.push({ level: "info", where: "primitives/color.css", message: `${unused.length} primitive steps are not aliased by any semantic token: ${unused.join(", ")}` });
+if (unused.length) drift.push({ level: "info", where: "primitives/colors.css", message: `${unused.length} primitive steps are not aliased by any semantic token: ${unused.join(", ")}` });
 const outOfGamut = Object.values(primitive).filter((p) => !p.inGamut).map((p) => p.name);
-if (outOfGamut.length) drift.push({ level: "info", where: "primitives/color.css", message: `Outside sRGB, the hex shown is clipped: ${outOfGamut.join(", ")}` });
+if (outOfGamut.length) drift.push({ level: "info", where: "primitives/colors.css", message: `Outside sRGB, the hex shown is clipped: ${outOfGamut.join(", ")}` });
 const unresolved = [...semantic, ...componentTokens].flatMap((g) => g.tokens).filter((t) => !t.light.hex || !t.dark.hex).map((t) => t.name);
 if (unresolved.length) drift.push({ level: "error", where: "semantic/color.css", message: `Tokens that don't resolve to a primitive: ${unresolved.join(", ")}` });
 const failing = (adv) => pairs.filter((p) => p.advisory === adv).flatMap((p) => ["light", "dark"].filter((m) => p[m] && !p[m].pass).map((m) => `${p.fg} on ${p.bg} (${m} ${p[m].ratio}:1 < ${p.min})`));

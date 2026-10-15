@@ -4,7 +4,7 @@
 
 Semantic · Figma: Color · Modes: Light · Dark
 
-Colors with a meaning, named `property / role / emphasis / state` ([naming](../00-rules/naming.md)). Each one aliases a [color primitive](../01-primitives/color.md).
+Colors with a meaning, named `property / role / emphasis / state` ([naming](../00-rules/naming.md)). Each one aliases a [color primitive](../01-primitives/colors.md).
 
 | Code | Storybook |
 |---|---|

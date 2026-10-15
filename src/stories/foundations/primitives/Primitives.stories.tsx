@@ -33,7 +33,7 @@ function Ramps() {
         en: "Raw oklch values. Components never use them directly; they go through the semantic tokens. Each step shows its sRGB hex.",
       }}
       collection={{ name: "Primitives", modes: ["Value"] }}
-      sources={["src/styles/tokens/primitives/color.css"]}
+      sources={["src/styles/tokens/primitives/colors.css"]}
     >
       {groups.map((g) => (
         <Section key={g.n} n={g.n} title={g.title} description={g.description}>
@@ -270,7 +270,7 @@ function TypographyPrimitivesPage() {
       collection={{ name: "Primitives", modes: ["Value"] }}
       sources={["src/styles/tokens/primitives/typography.css"]}
     >
-      <Section n="01" title={{ ar: "الحجم", en: "Size" }} description={{ ar: "كل حجم معاه ارتفاع السطر بتاعه. 4xl وما فوق للـ display بس.", en: "Each size carries its own line height. 4xl and up are display only." }}>
+      <Section n="01" title={{ ar: "size", en: "size" }} description={{ ar: "كل حجم معاه ارتفاع السطر بتاعه. 4xl وما فوق للـ display بس.", en: "Each size carries its own line height. 4xl and up are display only." }}>
         <div className="overflow-hidden rounded-xl border">
           <table className="w-full text-start text-xs">
             {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" }), t({ ar: "عيّنة", en: "Sample" })])}
@@ -288,7 +288,7 @@ function TypographyPrimitivesPage() {
         </div>
       </Section>
 
-      <Section n="02" title={{ ar: "الوزن", en: "Weight" }}>
+      <Section n="02" title={{ ar: "weight", en: "weight" }}>
         <div className="overflow-hidden rounded-xl border">
           <table className="w-full text-start text-xs">
             {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" }), t({ ar: "عيّنة", en: "Sample" })])}
@@ -306,7 +306,7 @@ function TypographyPrimitivesPage() {
         </div>
       </Section>
 
-      <Section n="03" title={{ ar: "ارتفاع السطر", en: "Line height" }}>
+      <Section n="03" title={{ ar: "line-height", en: "line-height" }}>
         <div className="overflow-hidden rounded-xl border">
           <table className="w-full text-start text-xs">
             {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" }), t({ ar: "عيّنة", en: "Sample" })])}
@@ -324,7 +324,7 @@ function TypographyPrimitivesPage() {
         </div>
       </Section>
 
-      <Section n="04" title={{ ar: "المسافة بين الحروف", en: "Letter spacing" }} description={{ ar: "للاتيني بس. في العربي بتبقى صفر، لأنها بتفصل الحروف الموصولة.", en: "Latin only. It resolves to 0 in Arabic, where it would pull joined letters apart." }}>
+      <Section n="04" title={{ ar: "letter-spacing", en: "letter-spacing" }} description={{ ar: "للاتيني بس. في العربي بتبقى صفر، لأنها بتفصل الحروف الموصولة.", en: "Latin only. It resolves to 0 in Arabic, where it would pull joined letters apart." }}>
         <div className="overflow-hidden rounded-xl border">
           <table className="w-full text-start text-xs">
             {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" }), "Latin", "عربي"])}
@@ -343,7 +343,7 @@ function TypographyPrimitivesPage() {
         </div>
       </Section>
 
-      <Section n="05" title={{ ar: "العائلة", en: "Family" }}>
+      <Section n="05" title={{ ar: "family", en: "family" }}>
         <div className="overflow-hidden rounded-xl border">
           <table className="w-full text-start text-xs">
             {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" })])}
@@ -370,7 +370,9 @@ const meta = {
 export default meta;
 
 // Sidebar order matches docs/design-system/01-primitives/: color, number, opacity, typography.
+// Story names = the Figma groups = the files in primitives/ and 01-primitives/.
 export const Colors: StoryObj = { name: "colors", render: () => <Ramps /> };
-export const NumberScale: StoryObj = { name: "number", render: () => <NumberPage /> };
+// Number_ so the global Number isn't shadowed; the id is still "number".
+export const Number_: StoryObj = { name: "number", render: () => <NumberPage /> };
 export const Opacity: StoryObj = { name: "opacity", render: () => <OpacityPage /> };
-export const TypeScale: StoryObj = { name: "typography", render: () => <TypographyPrimitivesPage /> };
+export const Typography: StoryObj = { name: "typography", render: () => <TypographyPrimitivesPage /> };

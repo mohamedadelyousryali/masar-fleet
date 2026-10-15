@@ -134,4 +134,5 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-export const DesktopVsMobile: StoryObj = { name: "Desktop vs Mobile", render: () => <ResponsivePage /> };
+// One story named like the collection: Responsive has no groups (see 02-semantic/responsive.md).
+export const Responsive: StoryObj = { name: "Responsive", render: () => <ResponsivePage /> };

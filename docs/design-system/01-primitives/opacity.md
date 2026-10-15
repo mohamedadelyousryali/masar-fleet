@@ -1,4 +1,4 @@
-# Opacity
+# opacity
 
 Primitives · Figma: Primitives › `opacity/*` · Modes: Value
 

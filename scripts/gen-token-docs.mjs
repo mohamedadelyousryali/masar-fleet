@@ -53,7 +53,7 @@ for (const [mode, sel] of [["", ":root"], [" (Dark)", ".dark"]]) {
 }
 
 // Primitives · color
-const prim = block(read("primitives/color.css"), ":root");
+const prim = block(read("primitives/colors.css"), ":root");
 const ramps = {};
 for (const [k, v] of Object.entries(prim)) {
   const m = k.match(/^--colors-([a-z]+)(?:-(\d+))?$/);
@@ -62,10 +62,10 @@ for (const [k, v] of Object.entries(prim)) {
   (ramps[hue] ??= []).push({ figma: m[2] ? `colors/${m[1]}/${m[2]}` : `colors/${m[1]}`, css: k, value: `\`${v}\` · \`${oklchHex(v)}\``, usedFor: usedBy[k.slice(2)] ?? [] });
 }
 let md = header({
-  title: "Color",
+  title: "colors",
   tier: "Primitives · Figma: Primitives › `colors/*` · Modes: Value",
   what: "The color ramps, one per hue. Semantic color aliases them.",
-  code: "src/styles/tokens/primitives/color.css",
+  code: "src/styles/tokens/primitives/colors.css",
   story: "Foundations › Primitives › colors",
 });
 md += "Value is OKLCH, then the sRGB hex to use in Figma. *Used for* lists the semantic colors that alias the step.\n\n";
@@ -76,14 +76,14 @@ md += rules([
   "Every hue has the same 12 steps: 25 · 50 · 100 · 200 … 900 · 950. Neutral adds 850, 875 and 925 so dark mode can layer its surfaces.",
   "Every hue except neutral shares one lightness curve (OKLCH), so a step is equally dark across hues: 700 is L 0.48. Neutral has its own curve for surfaces and text.",
 ]);
-writeFileSync(out + "01-primitives/color.md", md);
+writeFileSync(out + "01-primitives/colors.md", md);
 
-// Primitives · number (aliased by semantic/dimension.css as space/* and radius/*)
+// Primitives · number (aliased by semantic/dimension.css as spacing/* and radius/*)
 const primAll = read("primitives/number.css");
 const dimCss = read("semantic/dimension.css");
 const numUsed = {};
 for (const m of dimCss.matchAll(/--(spacing|radius)-([\w]+):\s*var\(--(number-\d+)\)/g)) {
-  (numUsed[m[3]] ??= []).push(m[1] === "spacing" ? `Spacing ${m[2].replace("_", ".")}` : `Radius ${m[2]}`);
+  (numUsed[m[3]] ??= []).push("`--" + m[1] + "-" + m[2] + "`");
 }
 const numbers = [...primAll.matchAll(/(--number-(\d+)):\s*([^;]+);/g)].map((m) => ({
   figma: `number/${m[2]}`,
@@ -92,7 +92,7 @@ const numbers = [...primAll.matchAll(/(--number-(\d+)):\s*([^;]+);/g)].map((m) =
   usedFor: numUsed[m[1].slice(2)] ?? [],
 }));
 md = header({
-  title: "Number",
+  title: "number",
   tier: "Primitives · Figma: Primitives › `number/*` · Modes: Value",
   what: "The raw sizes. Spacing and radius alias them; nothing else uses them directly.",
   code: "src/styles/tokens/primitives/number.css",
@@ -126,7 +126,7 @@ const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "Not used yet")
 md = header({
   title: "Color",
   tier: "Semantic · Figma: Color · Modes: Light · Dark",
-  what: "Colors with a meaning, named `property / role / emphasis / state` ([naming](../00-rules/naming.md)). Each one aliases a [color primitive](../01-primitives/color.md).",
+  what: "Colors with a meaning, named `property / role / emphasis / state` ([naming](../00-rules/naming.md)). Each one aliases a [color primitive](../01-primitives/colors.md).",
   code: "src/styles/tokens/semantic/color.css",
   story: "Foundations › Semantic › Color",
 });
@@ -189,48 +189,33 @@ writeFileSync(out + "02-semantic/responsive.md", md);
 // Components: one doc per file in components/, Token | Light | Dark | Used for.
 const COMPONENTS = {
   "map-marker": {
-    title: "Map marker",
+    title: "map-marker",
     what: "Fleet markers on the map. The basemap is light in both themes, so the values don't change in Dark on purpose.",
-    use: {
-      "--map-marker-ok": "Moving vehicle",
-      "--map-marker-warn": "Idle vehicle",
-      "--map-marker-neutral": "Stopped vehicle",
-      "--map-marker-danger": "Offline vehicle, and the line from a fuel stop to its truck",
-      "--map-marker-glyph": "Icon inside a marker",
-      "--map-marker-ring": "Ring around a marker",
-      "--map-marker-ring-selected": "Ring of the selected marker",
-      "--map-marker-brand": "Depot pin, fuel station pin, fleet map accents",
-      "--map-marker-ink": "Truck pin on the fuel map",
-    },
   },
   plate: {
-    title: "Number plate",
+    title: "plate",
     what: "The vehicle number plate. It follows the theme, so a column of plates reads as data in Dark too.",
-    use: {
-      "--plate-bg": "Plate fill",
-      "--plate-text": "Plate letters and numbers",
-      "--plate-border": "Plate outline",
-      "--plate-divider": "Lines between the plate's parts",
-    },
   },
 };
 for (const [file, c] of Object.entries(COMPONENTS)) {
   const css = read(`components/${file}.css`);
   const light = block(css, ":root");
+  // "Used for" is the comment after each token in the CSS, the same text Storybook shows.
+  const use = Object.fromEntries([...readFileSync(dir + `components/${file}.css`, "utf8").matchAll(/(--[\w-]+):[^;]+;\s*\/\*\s*(.*?)\s*\*\//g)].map((m) => [m[1], cap(m[2])]));
   const dark = block(css, ".dark");
   md = header({
     title: c.title,
     tier: "Components · Modes: Light · Dark",
     what: c.what + " Only for values no [semantic color](../02-semantic/color.md) covers ([naming rule 10](../00-rules/naming.md)).",
     code: `src/styles/tokens/components/${file}.css`,
-    story: "Foundations › Semantic › Color › contrast (Component tokens)",
+    story: `Foundations › Components › ${file}`,
   });
   md += "| Token | Light | Dark | Used for |\n|---|---|---|---|\n";
-  for (const [k, v] of Object.entries(light)) md += `| \`${k}\` | ${ref(v)} | ${dark[k] ? ref(dark[k]) : "="} | ${c.use[k] ?? "Not used yet"} |\n`;
+  for (const [k, v] of Object.entries(light)) md += `| \`${k}\` | ${ref(v)} | ${dark[k] ? ref(dark[k]) : "="} | ${use[k] ?? "Not used yet"} |\n`;
   md += Object.keys(light).some((k) => !dark[k]) ? "\n`=` means Dark uses the same value as Light.\n\n" : "\n";
   md += rules([
     "Only this component uses these tokens, through `var(--" + Object.keys(light)[0].slice(2) + ")`.",
-    "Each value aliases a [color primitive](../01-primitives/color.md).",
+    "Each value aliases a [color primitive](../01-primitives/colors.md).",
   ]);
   writeFileSync(out + `03-components/${file}.md`, md);
 }
