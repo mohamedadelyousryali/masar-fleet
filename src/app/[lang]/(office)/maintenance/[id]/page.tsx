@@ -294,7 +294,7 @@ export default async function WorkOrderPage({
                   {wo.history.map((h, idx) => (
                     <li key={idx} className="relative text-sm">
                       <span
-                        className="absolute -start-[1.6rem] top-1.5 size-2.5 rounded-full border-2 border-(--background-color-surface) bg-brand-solid"
+                        className="absolute -start-[1.6rem] top-1.5 size-2.5 rounded-full border-2 border-(--bg-surface) bg-brand-solid"
                         aria-hidden
                       />
                       <span className="block font-medium">

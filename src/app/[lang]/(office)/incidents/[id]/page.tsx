@@ -262,7 +262,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                   <li key={e.id} className="mb-4 last:mb-0">
                     <span
                       className={cn(
-                        "absolute -start-1.5 mt-1.5 size-3 rounded-full border-2 border-(--background-color-surface)",
+                        "absolute -start-1.5 mt-1.5 size-3 rounded-full border-2 border-(--bg-surface)",
                         e.kind === "opened" ? "bg-warning-solid" : e.kind === "closed" || (e.kind === "status" && e.data.to === "resolved") ? "bg-success-solid" : "bg-brand-solid"
                       )}
                     />

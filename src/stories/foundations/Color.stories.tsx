@@ -14,8 +14,8 @@ import { tokens, type ContrastPair, type SemanticToken } from "./tokens";
 type Group = "bg" | "text" | "icon" | "border" | "chart";
 const all = tokens.color.groups.flatMap((g) => g.tokens as SemanticToken[]);
 const find = (name: string) => all.find((t) => t.name === name);
-const SURFACE = { light: find("--background-color-surface")?.light.hex ?? "#ffffff", dark: find("--background-color-surface")?.dark.hex ?? "#000000" };
-const INK = { light: find("--text-color-default")?.light.hex ?? "#000000", dark: find("--text-color-default")?.dark.hex ?? "#ffffff" };
+const SURFACE = { light: find("--bg-surface")?.light.hex ?? "#ffffff", dark: find("--bg-surface")?.dark.hex ?? "#000000" };
+const INK = { light: find("--text-default")?.light.hex ?? "#000000", dark: find("--text-default")?.dark.hex ?? "#ffffff" };
 const step = (v: SemanticToken["light"]) => (v.primitive?.replace("--color-", "") ?? v.value) + (v.alpha != null ? ` · ${Math.round(v.alpha * 100)}%` : "");
 
 const GROUPS: Record<Group, { title: { ar: string; en: string }; what: { ar: string; en: string } }> = {

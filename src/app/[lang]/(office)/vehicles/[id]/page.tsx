@@ -230,7 +230,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
                 <ol className="relative border-s ps-5">
                   {v.activity.map((e) => (
                     <li key={e.at} className="mb-4 last:mb-0">
-                      <span className="absolute -start-1.5 mt-1.5 size-3 rounded-full border-2 border-(--background-color-surface) bg-brand-solid" />
+                      <span className="absolute -start-1.5 mt-1.5 size-3 rounded-full border-2 border-(--bg-surface) bg-brand-solid" />
                       <p className="text-sm">
                         {t.phase[e.phase].replace("{place}", e.destination ? name(e.destination) : "")}
                       </p>

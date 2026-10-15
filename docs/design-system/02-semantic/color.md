@@ -18,27 +18,27 @@ Backgrounds. Surfaces from lowest to highest: `sunken` → `page` → `surface` 
 
 | Token | Class | Light | Dark | Used for |
 |---|---|---|---|---|
-| `--background-color-sunken` | `bg-sunken` | `neutral-100` | `neutral-950` | Below the page: the sidebar |
-| `--background-color-sunken-hover` | `bg-sunken-hover` | `neutral-200` | `neutral-900` | Hovered and active sidebar item |
-| `--background-color-page` | `bg-page` | `neutral-25` | `neutral-925` | The page backdrop |
-| `--background-color-surface` | `bg-surface` | `white` | `neutral-900` | Cards, panels, main content, inputs |
-| `--background-color-surface-hover` | `bg-surface-hover` | `neutral-100` | `neutral-850` | Hovered row or menu item, secondary button |
-| `--background-color-raised` | `bg-raised` | `white` | `neutral-875` | Menus, popovers, dialogs |
-| `--background-color-inverse` | `bg-inverse` | `neutral-925` | `neutral-100` | Tooltips |
-| `--background-color-overlay` | `bg-overlay` | `neutral-950` at 20% | `neutral-950` at 40% | Behind dialogs and sheets |
-| `--background-color-brand-solid` | `bg-brand-solid` | `brand-700` | `brand-400` | Primary button, checked control |
-| `--background-color-brand-solid-hover` | `bg-brand-solid-hover` | `brand-800` | `brand-300` | Primary button under the pointer |
-| `--background-color-brand-subtle` | `bg-brand-subtle` | `brand-100` | `brand-950` | Selected row, active filter |
-| `--background-color-success-solid` | `bg-success-solid` | `green-700` | `green-400` | Success badge, dot |
-| `--background-color-success-subtle` | `bg-success-subtle` | `green-100` | `green-950` | Success banner, tint |
-| `--background-color-warning-solid` | `bg-warning-solid` | `amber-300` | `amber-300` | Warning badge, dot |
-| `--background-color-warning-subtle` | `bg-warning-subtle` | `amber-50` | `amber-950` | Warning banner, tint |
-| `--background-color-danger-solid` | `bg-danger-solid` | `red-600` | `red-400` | Destructive button, danger badge |
-| `--background-color-danger-subtle` | `bg-danger-subtle` | `red-100` | `red-950` | Error banner, tint |
-| `--background-color-info-solid` | `bg-info-solid` | `blue-600` | `blue-400` | Info badge, dot |
-| `--background-color-info-subtle` | `bg-info-subtle` | `blue-100` | `blue-950` | Info banner, tint |
-| `--background-color-neutral-solid` | `bg-neutral-solid` | `neutral-500` | `neutral-400` | Inactive or stopped badge, dot |
-| `--background-color-neutral-subtle` | `bg-neutral-subtle` | `neutral-50` | `neutral-875` | Table heads, skeletons, tags, inset areas |
+| `--bg-sunken` | `bg-sunken` | `neutral-100` | `neutral-950` | Below the page: the sidebar |
+| `--bg-sunken-hover` | `bg-sunken-hover` | `neutral-200` | `neutral-900` | Hovered and active sidebar item |
+| `--bg-page` | `bg-page` | `neutral-25` | `neutral-925` | The page backdrop |
+| `--bg-surface` | `bg-surface` | `white` | `neutral-900` | Cards, panels, main content, inputs |
+| `--bg-surface-hover` | `bg-surface-hover` | `neutral-100` | `neutral-850` | Hovered row or menu item, secondary button |
+| `--bg-raised` | `bg-raised` | `white` | `neutral-875` | Menus, popovers, dialogs |
+| `--bg-inverse` | `bg-inverse` | `neutral-925` | `neutral-100` | Tooltips |
+| `--bg-overlay` | `bg-overlay` | `neutral-950` at 20% | `neutral-950` at 40% | Behind dialogs and sheets |
+| `--bg-brand-solid` | `bg-brand-solid` | `brand-700` | `brand-400` | Primary button, checked control |
+| `--bg-brand-solid-hover` | `bg-brand-solid-hover` | `brand-800` | `brand-300` | Primary button under the pointer |
+| `--bg-brand-subtle` | `bg-brand-subtle` | `brand-100` | `brand-950` | Selected row, active filter |
+| `--bg-success-solid` | `bg-success-solid` | `green-700` | `green-400` | Success badge, dot |
+| `--bg-success-subtle` | `bg-success-subtle` | `green-100` | `green-950` | Success banner, tint |
+| `--bg-warning-solid` | `bg-warning-solid` | `amber-300` | `amber-300` | Warning badge, dot |
+| `--bg-warning-subtle` | `bg-warning-subtle` | `amber-50` | `amber-950` | Warning banner, tint |
+| `--bg-danger-solid` | `bg-danger-solid` | `red-600` | `red-400` | Destructive button, danger badge |
+| `--bg-danger-subtle` | `bg-danger-subtle` | `red-100` | `red-950` | Error banner, tint |
+| `--bg-info-solid` | `bg-info-solid` | `blue-600` | `blue-400` | Info badge, dot |
+| `--bg-info-subtle` | `bg-info-subtle` | `blue-100` | `blue-950` | Info banner, tint |
+| `--bg-neutral-solid` | `bg-neutral-solid` | `neutral-500` | `neutral-400` | Inactive or stopped badge, dot |
+| `--bg-neutral-subtle` | `bg-neutral-subtle` | `neutral-50` | `neutral-875` | Table heads, skeletons, tags, inset areas |
 
 ### text · 18
 
@@ -46,24 +46,24 @@ Text colors. `on-<role>` is text on that role's solid fill.
 
 | Token | Class | Light | Dark | Used for |
 |---|---|---|---|---|
-| `--text-color-default` | `text-default` | `neutral-925` | `neutral-100` | Body text, headings |
-| `--text-color-secondary` | `text-secondary` | `neutral-700` | `neutral-300` | Table cells, secondary text |
-| `--text-color-tertiary` | `text-tertiary` | `neutral-600` | `neutral-400` | Captions, labels, meta |
-| `--text-color-placeholder` | `text-placeholder` | `neutral-500` | `neutral-400` | Input placeholder |
-| `--text-color-disabled` | `text-disabled` | `neutral-500` | `neutral-400` | Disabled text, never body text |
-| `--text-color-on-inverse` | `text-on-inverse` | `white` | `neutral-900` | Text on bg-inverse |
-| `--text-color-brand` | `text-brand` | `brand-700` | `brand-300` | Links, text on bg-brand-subtle |
-| `--text-color-on-brand` | `text-on-brand` | `brand-25` | `brand-950` | Text on bg-brand-solid |
-| `--text-color-success` | `text-success` | `green-800` | `green-300` | Success text, text on bg-success-subtle |
-| `--text-color-on-success` | `text-on-success` | `green-25` | `green-950` | Text on bg-success-solid |
-| `--text-color-warning` | `text-warning` | `amber-700` | `amber-300` | Warning text, text on bg-warning-subtle |
-| `--text-color-on-warning` | `text-on-warning` | `amber-950` | `amber-950` | Text on bg-warning-solid |
-| `--text-color-danger` | `text-danger` | `red-700` | `red-300` | Error text, text on bg-danger-subtle |
-| `--text-color-on-danger` | `text-on-danger` | `red-25` | `red-950` | Text on bg-danger-solid |
-| `--text-color-info` | `text-info` | `blue-700` | `blue-300` | Info text, text on bg-info-subtle |
-| `--text-color-on-info` | `text-on-info` | `blue-25` | `blue-950` | Text on bg-info-solid |
-| `--text-color-neutral` | `text-neutral` | `neutral-600` | `neutral-400` | Inactive status text, text on bg-neutral-subtle |
-| `--text-color-on-neutral` | `text-on-neutral` | `white` | `neutral-925` | Text on bg-neutral-solid |
+| `--text-default` | `text-default` | `neutral-925` | `neutral-100` | Body text, headings |
+| `--text-secondary` | `text-secondary` | `neutral-700` | `neutral-300` | Table cells, secondary text |
+| `--text-tertiary` | `text-tertiary` | `neutral-600` | `neutral-400` | Captions, labels, meta |
+| `--text-placeholder` | `text-placeholder` | `neutral-500` | `neutral-400` | Input placeholder |
+| `--text-disabled` | `text-disabled` | `neutral-500` | `neutral-400` | Disabled text, never body text |
+| `--text-on-inverse` | `text-on-inverse` | `white` | `neutral-900` | Text on bg-inverse |
+| `--text-brand` | `text-brand` | `brand-700` | `brand-300` | Links, text on bg-brand-subtle |
+| `--text-on-brand` | `text-on-brand` | `brand-25` | `brand-950` | Text on bg-brand-solid |
+| `--text-success` | `text-success` | `green-800` | `green-300` | Success text, text on bg-success-subtle |
+| `--text-on-success` | `text-on-success` | `green-25` | `green-950` | Text on bg-success-solid |
+| `--text-warning` | `text-warning` | `amber-700` | `amber-300` | Warning text, text on bg-warning-subtle |
+| `--text-on-warning` | `text-on-warning` | `amber-950` | `amber-950` | Text on bg-warning-solid |
+| `--text-danger` | `text-danger` | `red-700` | `red-300` | Error text, text on bg-danger-subtle |
+| `--text-on-danger` | `text-on-danger` | `red-25` | `red-950` | Text on bg-danger-solid |
+| `--text-info` | `text-info` | `blue-700` | `blue-300` | Info text, text on bg-info-subtle |
+| `--text-on-info` | `text-on-info` | `blue-25` | `blue-950` | Text on bg-info-solid |
+| `--text-neutral` | `text-neutral` | `neutral-600` | `neutral-400` | Inactive status text, text on bg-neutral-subtle |
+| `--text-on-neutral` | `text-on-neutral` | `white` | `neutral-925` | Text on bg-neutral-solid |
 
 ### icon · 10
 
@@ -71,16 +71,16 @@ Icon colors, through Masar's `icon-*` utility. It sets `color`, which lucide ico
 
 | Token | Class | Light | Dark | Used for |
 |---|---|---|---|---|
-| `--icon-color-default` | `icon-default` | `neutral-925` | `neutral-100` | Icon next to body text |
-| `--icon-color-secondary` | `icon-secondary` | `neutral-700` | `neutral-300` | Icon next to secondary text |
-| `--icon-color-tertiary` | `icon-tertiary` | `neutral-600` | `neutral-400` | Supporting icon, chevrons, meta |
-| `--icon-color-disabled` | `icon-disabled` | `neutral-500` | `neutral-400` | Disabled icon |
-| `--icon-color-brand` | `icon-brand` | `brand-700` | `brand-300` | Brand icon on a surface |
-| `--icon-color-success` | `icon-success` | `green-700` | `green-400` | Success icon |
-| `--icon-color-warning` | `icon-warning` | `amber-600` | `amber-300` | Warning icon |
-| `--icon-color-danger` | `icon-danger` | `red-600` | `red-400` | Danger icon |
-| `--icon-color-info` | `icon-info` | `blue-600` | `blue-400` | Info icon |
-| `--icon-color-neutral` | `icon-neutral` | `neutral-500` | `neutral-400` | Inactive status icon |
+| `--icon-default` | `icon-default` | `neutral-925` | `neutral-100` | Icon next to body text |
+| `--icon-secondary` | `icon-secondary` | `neutral-700` | `neutral-300` | Icon next to secondary text |
+| `--icon-tertiary` | `icon-tertiary` | `neutral-600` | `neutral-400` | Supporting icon, chevrons, meta |
+| `--icon-disabled` | `icon-disabled` | `neutral-500` | `neutral-400` | Disabled icon |
+| `--icon-brand` | `icon-brand` | `brand-700` | `brand-300` | Brand icon on a surface |
+| `--icon-success` | `icon-success` | `green-700` | `green-400` | Success icon |
+| `--icon-warning` | `icon-warning` | `amber-600` | `amber-300` | Warning icon |
+| `--icon-danger` | `icon-danger` | `red-600` | `red-400` | Danger icon |
+| `--icon-info` | `icon-info` | `blue-600` | `blue-400` | Info icon |
+| `--icon-neutral` | `icon-neutral` | `neutral-500` | `neutral-400` | Inactive status icon |
 
 ### border · 8
 
@@ -88,14 +88,14 @@ Borders, dividers and the focus ring. `ring-*`, `outline-*` and `divide-*` read 
 
 | Token | Class | Light | Dark | Used for |
 |---|---|---|---|---|
-| `--border-color-default` | `border-default` | `neutral-200` | `neutral-800` | Cards, inputs, dividers |
-| `--border-color-subtle` | `border-subtle` | `neutral-100` | `neutral-850` | Row dividers inside a card |
-| `--border-color-strong` | `border-strong` | `neutral-300` | `neutral-700` | Control edge under the pointer |
-| `--border-color-focus` | `border-focus` | `brand-600` | `brand-400` | Focus ring |
-| `--border-color-brand` | `border-brand` | `brand-700` | `brand-400` | Selected card, active tab |
-| `--border-color-success` | `border-success` | `green-700` | `green-400` | Success outline |
-| `--border-color-warning` | `border-warning` | `amber-300` | `amber-300` | Warning outline |
-| `--border-color-danger` | `border-danger` | `red-600` | `red-400` | Invalid input, danger outline |
+| `--border-default` | `border-default` | `neutral-200` | `neutral-800` | Cards, inputs, dividers |
+| `--border-subtle` | `border-subtle` | `neutral-100` | `neutral-850` | Row dividers inside a card |
+| `--border-strong` | `border-strong` | `neutral-300` | `neutral-700` | Control edge under the pointer |
+| `--border-focus` | `border-focus` | `brand-600` | `brand-400` | Focus ring |
+| `--border-brand` | `border-brand` | `brand-700` | `brand-400` | Selected card, active tab |
+| `--border-success` | `border-success` | `green-700` | `green-400` | Success outline |
+| `--border-warning` | `border-warning` | `amber-300` | `amber-300` | Warning outline |
+| `--border-danger` | `border-danger` | `red-600` | `red-400` | Invalid input, danger outline |
 
 ### chart · 6
 
@@ -103,19 +103,20 @@ Data marks, in a fixed order. Status hues are left out. Not scoped to one proper
 
 | Token | Class | Light | Dark | Used for |
 |---|---|---|---|---|
-| `--color-chart-1` | `bg-chart-1` | `brand-600` | `brand-500` | Not used yet |
-| `--color-chart-2` | `bg-chart-2` | `orange-500` | = | Not used yet |
-| `--color-chart-3` | `bg-chart-3` | `violet-600` | = | Not used yet |
-| `--color-chart-4` | `bg-chart-4` | `gold-500` | = | Not used yet |
-| `--color-chart-5` | `bg-chart-5` | `magenta-500` | = | Not used yet |
-| `--color-chart-6` | `bg-chart-6` | `neutral-500` | = | Other |
+| `--chart-1` | `bg-chart-1` | `brand-600` | `brand-500` | First data series |
+| `--chart-2` | `bg-chart-2` | `orange-500` | = | Second data series |
+| `--chart-3` | `bg-chart-3` | `violet-600` | = | Third data series |
+| `--chart-4` | `bg-chart-4` | `gold-500` | = | Fourth data series |
+| `--chart-5` | `bg-chart-5` | `magenta-500` | = | Fifth data series |
+| `--chart-6` | `bg-chart-6` | `neutral-500` | = | "other", the rest of the data |
 
 `=` means Dark uses the same value as Light.
 
 ## Rules
 
 1. Components use only these. Primitive classes (`bg-brand-700`) are for brand art only.
-2. Each token works only on its own property: `bg-surface` exists, `text-surface` doesn't. A cross use is written out: `border-(--background-color-surface)`.
-3. Text on a solid fill uses `text/on-<role>`. Text on a subtle fill uses `text/<role>`.
-4. Dark mode switches with the `.dark` class, never inside a component.
-5. Component tokens (number plate, map markers) live in `src/styles/tokens/components.css`, not here.
+2. Each token works only on its own property: `bg-surface` exists, `text-surface` doesn't. A cross use is written out: `border-(--bg-surface)`.
+3. The token name is the Figma path with `/` written as `-` (`bg/brand/solid` = `--bg-brand-solid`), the same name Figma Dev Mode shows.
+4. Text on a solid fill uses `text/on-<role>`. Text on a subtle fill uses `text/<role>`.
+5. Dark mode switches with the `.dark` class, never inside a component.
+6. Component tokens (number plate, map markers) live in `src/styles/tokens/components.css`, not here.

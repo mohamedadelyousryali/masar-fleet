@@ -1,170 +1,238 @@
 /* ─────────────────────────────────────────────────────────────────────────
    Tier 2 · Semantic color (Figma collection "Color", modes Light · Dark)
-   Names follow docs/design-system/00-rules/naming.md:
-     property / role / emphasis / state      bg-brand-solid/hover
-   Each group sits in Tailwind's namespace for its property, so a token
-   only works where it belongs: --background-color-surface gives
-   bg-surface, and text-surface doesn't exist.
-   Icons get their own utility (icon-*, below) so their tokens don't live
-   under text-. It sets `color`, which lucide icons draw with
-   (stroke="currentColor").
-   Light values live here; .dark below overrides them.
-   Every value aliases a primitive (primitives.css).
+   Token names are the Figma path with / written as -, the same name
+   Figma Dev Mode shows: bg/brand/solid ↔ --bg-brand-solid.
+   Names follow docs/design-system/00-rules/naming.md.
+   Light values in :root, Dark in .dark. Every value aliases a primitive.
+   The @theme inline block at the end only connects the tokens to
+   Tailwind's classes (bg-*, text-*, border-*, icon-*); it adds no tokens.
    ───────────────────────────────────────────────────────────────────────── */
 
-@theme static {
+:root {
   /* bg */
-  --background-color-sunken: var(--color-neutral-100); /* below the page: the sidebar */
-  --background-color-sunken-hover: var(--color-neutral-200); /* hovered and active sidebar item */
-  --background-color-page: var(--color-neutral-25); /* the page backdrop */
-  --background-color-surface: var(--color-white); /* cards, panels, main content, inputs */
-  --background-color-surface-hover: var(--color-neutral-100); /* hovered row or menu item, secondary button */
-  --background-color-raised: var(--color-white); /* menus, popovers, dialogs */
-  --background-color-inverse: var(--color-neutral-925); /* tooltips */
-  --background-color-overlay: color-mix(in oklab, var(--color-neutral-950) var(--opacity-20), transparent); /* behind dialogs and sheets */
-  --background-color-brand-solid: var(--color-brand-700); /* primary button, checked control */
-  --background-color-brand-solid-hover: var(--color-brand-800); /* primary button under the pointer */
-  --background-color-brand-subtle: var(--color-brand-100); /* selected row, active filter */
-  --background-color-success-solid: var(--color-green-700); /* success badge, dot */
-  --background-color-success-subtle: var(--color-green-100); /* success banner, tint */
-  --background-color-warning-solid: var(--color-amber-300); /* warning badge, dot */
-  --background-color-warning-subtle: var(--color-amber-50); /* warning banner, tint */
-  --background-color-danger-solid: var(--color-red-600); /* destructive button, danger badge */
-  --background-color-danger-subtle: var(--color-red-100); /* error banner, tint */
-  --background-color-info-solid: var(--color-blue-600); /* info badge, dot */
-  --background-color-info-subtle: var(--color-blue-100); /* info banner, tint */
-  --background-color-neutral-solid: var(--color-neutral-500); /* inactive or stopped badge, dot */
-  --background-color-neutral-subtle: var(--color-neutral-50); /* table heads, skeletons, tags, inset areas */
+  --bg-sunken: var(--color-neutral-100); /* below the page: the sidebar */
+  --bg-sunken-hover: var(--color-neutral-200); /* hovered and active sidebar item */
+  --bg-page: var(--color-neutral-25); /* the page backdrop */
+  --bg-surface: var(--color-white); /* cards, panels, main content, inputs */
+  --bg-surface-hover: var(--color-neutral-100); /* hovered row or menu item, secondary button */
+  --bg-raised: var(--color-white); /* menus, popovers, dialogs */
+  --bg-inverse: var(--color-neutral-925); /* tooltips */
+  --bg-overlay: color-mix(in oklab, var(--color-neutral-950) var(--opacity-20), transparent); /* behind dialogs and sheets */
+  --bg-brand-solid: var(--color-brand-700); /* primary button, checked control */
+  --bg-brand-solid-hover: var(--color-brand-800); /* primary button under the pointer */
+  --bg-brand-subtle: var(--color-brand-100); /* selected row, active filter */
+  --bg-success-solid: var(--color-green-700); /* success badge, dot */
+  --bg-success-subtle: var(--color-green-100); /* success banner, tint */
+  --bg-warning-solid: var(--color-amber-300); /* warning badge, dot */
+  --bg-warning-subtle: var(--color-amber-50); /* warning banner, tint */
+  --bg-danger-solid: var(--color-red-600); /* destructive button, danger badge */
+  --bg-danger-subtle: var(--color-red-100); /* error banner, tint */
+  --bg-info-solid: var(--color-blue-600); /* info badge, dot */
+  --bg-info-subtle: var(--color-blue-100); /* info banner, tint */
+  --bg-neutral-solid: var(--color-neutral-500); /* inactive or stopped badge, dot */
+  --bg-neutral-subtle: var(--color-neutral-50); /* table heads, skeletons, tags, inset areas */
 
   /* text */
-  --text-color-default: var(--color-neutral-925); /* body text, headings */
-  --text-color-secondary: var(--color-neutral-700); /* table cells, secondary text */
-  --text-color-tertiary: var(--color-neutral-600); /* captions, labels, meta */
-  --text-color-placeholder: var(--color-neutral-500); /* input placeholder */
-  --text-color-disabled: var(--color-neutral-500); /* disabled text, never body text */
-  --text-color-on-inverse: var(--color-white); /* text on bg-inverse */
-  --text-color-brand: var(--color-brand-700); /* links, text on bg-brand-subtle */
-  --text-color-on-brand: var(--color-brand-25); /* text on bg-brand-solid */
-  --text-color-success: var(--color-green-800); /* success text, text on bg-success-subtle */
-  --text-color-on-success: var(--color-green-25); /* text on bg-success-solid */
-  --text-color-warning: var(--color-amber-700); /* warning text, text on bg-warning-subtle */
-  --text-color-on-warning: var(--color-amber-950); /* text on bg-warning-solid */
-  --text-color-danger: var(--color-red-700); /* error text, text on bg-danger-subtle */
-  --text-color-on-danger: var(--color-red-25); /* text on bg-danger-solid */
-  --text-color-info: var(--color-blue-700); /* info text, text on bg-info-subtle */
-  --text-color-on-info: var(--color-blue-25); /* text on bg-info-solid */
-  --text-color-neutral: var(--color-neutral-600); /* inactive status text, text on bg-neutral-subtle */
-  --text-color-on-neutral: var(--color-white); /* text on bg-neutral-solid */
+  --text-default: var(--color-neutral-925); /* body text, headings */
+  --text-secondary: var(--color-neutral-700); /* table cells, secondary text */
+  --text-tertiary: var(--color-neutral-600); /* captions, labels, meta */
+  --text-placeholder: var(--color-neutral-500); /* input placeholder */
+  --text-disabled: var(--color-neutral-500); /* disabled text, never body text */
+  --text-on-inverse: var(--color-white); /* text on bg-inverse */
+  --text-brand: var(--color-brand-700); /* links, text on bg-brand-subtle */
+  --text-on-brand: var(--color-brand-25); /* text on bg-brand-solid */
+  --text-success: var(--color-green-800); /* success text, text on bg-success-subtle */
+  --text-on-success: var(--color-green-25); /* text on bg-success-solid */
+  --text-warning: var(--color-amber-700); /* warning text, text on bg-warning-subtle */
+  --text-on-warning: var(--color-amber-950); /* text on bg-warning-solid */
+  --text-danger: var(--color-red-700); /* error text, text on bg-danger-subtle */
+  --text-on-danger: var(--color-red-25); /* text on bg-danger-solid */
+  --text-info: var(--color-blue-700); /* info text, text on bg-info-subtle */
+  --text-on-info: var(--color-blue-25); /* text on bg-info-solid */
+  --text-neutral: var(--color-neutral-600); /* inactive status text, text on bg-neutral-subtle */
+  --text-on-neutral: var(--color-white); /* text on bg-neutral-solid */
 
   /* icon */
-  --icon-color-default: var(--color-neutral-925); /* icon next to body text */
-  --icon-color-secondary: var(--color-neutral-700); /* icon next to secondary text */
-  --icon-color-tertiary: var(--color-neutral-600); /* supporting icon, chevrons, meta */
-  --icon-color-disabled: var(--color-neutral-500); /* disabled icon */
-  --icon-color-brand: var(--color-brand-700); /* brand icon on a surface */
-  --icon-color-success: var(--color-green-700); /* success icon */
-  --icon-color-warning: var(--color-amber-600); /* warning icon */
-  --icon-color-danger: var(--color-red-600); /* danger icon */
-  --icon-color-info: var(--color-blue-600); /* info icon */
-  --icon-color-neutral: var(--color-neutral-500); /* inactive status icon */
+  --icon-default: var(--color-neutral-925); /* icon next to body text */
+  --icon-secondary: var(--color-neutral-700); /* icon next to secondary text */
+  --icon-tertiary: var(--color-neutral-600); /* supporting icon, chevrons, meta */
+  --icon-disabled: var(--color-neutral-500); /* disabled icon */
+  --icon-brand: var(--color-brand-700); /* brand icon on a surface */
+  --icon-success: var(--color-green-700); /* success icon */
+  --icon-warning: var(--color-amber-600); /* warning icon */
+  --icon-danger: var(--color-red-600); /* danger icon */
+  --icon-info: var(--color-blue-600); /* info icon */
+  --icon-neutral: var(--color-neutral-500); /* inactive status icon */
 
   /* border */
-  --border-color-default: var(--color-neutral-200); /* cards, inputs, dividers */
-  --border-color-subtle: var(--color-neutral-100); /* row dividers inside a card */
-  --border-color-strong: var(--color-neutral-300); /* control edge under the pointer */
-  --border-color-focus: var(--color-brand-600); /* focus ring */
-  --border-color-brand: var(--color-brand-700); /* selected card, active tab */
-  --border-color-success: var(--color-green-700); /* success outline */
-  --border-color-warning: var(--color-amber-300); /* warning outline */
-  --border-color-danger: var(--color-red-600); /* invalid input, danger outline */
+  --border-default: var(--color-neutral-200); /* cards, inputs, dividers */
+  --border-subtle: var(--color-neutral-100); /* row dividers inside a card */
+  --border-strong: var(--color-neutral-300); /* control edge under the pointer */
+  --border-focus: var(--color-brand-600); /* focus ring */
+  --border-brand: var(--color-brand-700); /* selected card, active tab */
+  --border-success: var(--color-green-700); /* success outline */
+  --border-warning: var(--color-amber-300); /* warning outline */
+  --border-danger: var(--color-red-600); /* invalid input, danger outline */
 
   /* chart */
-  --color-chart-1: var(--color-brand-600);
-  --color-chart-2: var(--color-orange-500);
-  --color-chart-3: var(--color-violet-600);
-  --color-chart-4: var(--color-gold-500);
-  --color-chart-5: var(--color-magenta-500);
-  --color-chart-6: var(--color-neutral-500); /* other */
-
-  /* Same border tokens for the utilities that don't read --border-color-*.
-     Not new tokens: each one points at its border token. */
-  --ring-color-default: var(--border-color-default);
-  --ring-color-focus: var(--border-color-focus);
-  --ring-color-brand: var(--border-color-brand);
-  --ring-color-danger: var(--border-color-danger);
-  --outline-color-focus: var(--border-color-focus);
-  --divide-color-default: var(--border-color-default);
-  --divide-color-subtle: var(--border-color-subtle);
-  --accent-color-brand: var(--background-color-brand-solid);
-}
-
-/* icon/* → icon-brand, icon-tertiary … (color, read by currentColor) */
-@utility icon-* {
-  color: --value(--icon-color-*);
+  --chart-1: var(--color-brand-600); /* first data series */
+  --chart-2: var(--color-orange-500); /* second data series */
+  --chart-3: var(--color-violet-600); /* third data series */
+  --chart-4: var(--color-gold-500); /* fourth data series */
+  --chart-5: var(--color-magenta-500); /* fifth data series */
+  --chart-6: var(--color-neutral-500); /* "other", the rest of the data */
 }
 
 .dark {
-  --background-color-sunken: var(--color-neutral-950);
-  --background-color-sunken-hover: var(--color-neutral-900);
-  --background-color-page: var(--color-neutral-925);
-  --background-color-surface: var(--color-neutral-900);
-  --background-color-surface-hover: var(--color-neutral-850);
-  --background-color-raised: var(--color-neutral-875);
-  --background-color-inverse: var(--color-neutral-100);
-  --background-color-overlay: color-mix(in oklab, var(--color-neutral-950) var(--opacity-40), transparent);
-  --background-color-brand-solid: var(--color-brand-400);
-  --background-color-brand-solid-hover: var(--color-brand-300);
-  --background-color-brand-subtle: var(--color-brand-950);
-  --background-color-success-solid: var(--color-green-400);
-  --background-color-success-subtle: var(--color-green-950);
-  --background-color-warning-solid: var(--color-amber-300);
-  --background-color-warning-subtle: var(--color-amber-950);
-  --background-color-danger-solid: var(--color-red-400);
-  --background-color-danger-subtle: var(--color-red-950);
-  --background-color-info-solid: var(--color-blue-400);
-  --background-color-info-subtle: var(--color-blue-950);
-  --background-color-neutral-solid: var(--color-neutral-400);
-  --background-color-neutral-subtle: var(--color-neutral-875);
+  --bg-sunken: var(--color-neutral-950);
+  --bg-sunken-hover: var(--color-neutral-900);
+  --bg-page: var(--color-neutral-925);
+  --bg-surface: var(--color-neutral-900);
+  --bg-surface-hover: var(--color-neutral-850);
+  --bg-raised: var(--color-neutral-875);
+  --bg-inverse: var(--color-neutral-100);
+  --bg-overlay: color-mix(in oklab, var(--color-neutral-950) var(--opacity-40), transparent);
+  --bg-brand-solid: var(--color-brand-400);
+  --bg-brand-solid-hover: var(--color-brand-300);
+  --bg-brand-subtle: var(--color-brand-950);
+  --bg-success-solid: var(--color-green-400);
+  --bg-success-subtle: var(--color-green-950);
+  --bg-warning-solid: var(--color-amber-300);
+  --bg-warning-subtle: var(--color-amber-950);
+  --bg-danger-solid: var(--color-red-400);
+  --bg-danger-subtle: var(--color-red-950);
+  --bg-info-solid: var(--color-blue-400);
+  --bg-info-subtle: var(--color-blue-950);
+  --bg-neutral-solid: var(--color-neutral-400);
+  --bg-neutral-subtle: var(--color-neutral-875);
 
   /* Solid fills are light here, so text on them is dark ink */
-  --text-color-default: var(--color-neutral-100);
-  --text-color-secondary: var(--color-neutral-300);
-  --text-color-tertiary: var(--color-neutral-400);
-  --text-color-placeholder: var(--color-neutral-400);
-  --text-color-disabled: var(--color-neutral-400);
-  --text-color-on-inverse: var(--color-neutral-900);
-  --text-color-brand: var(--color-brand-300);
-  --text-color-on-brand: var(--color-brand-950);
-  --text-color-success: var(--color-green-300);
-  --text-color-on-success: var(--color-green-950);
-  --text-color-warning: var(--color-amber-300);
-  --text-color-on-warning: var(--color-amber-950);
-  --text-color-danger: var(--color-red-300);
-  --text-color-on-danger: var(--color-red-950);
-  --text-color-info: var(--color-blue-300);
-  --text-color-on-info: var(--color-blue-950);
-  --text-color-neutral: var(--color-neutral-400);
-  --text-color-on-neutral: var(--color-neutral-925);
+  --text-default: var(--color-neutral-100);
+  --text-secondary: var(--color-neutral-300);
+  --text-tertiary: var(--color-neutral-400);
+  --text-placeholder: var(--color-neutral-400);
+  --text-disabled: var(--color-neutral-400);
+  --text-on-inverse: var(--color-neutral-900);
+  --text-brand: var(--color-brand-300);
+  --text-on-brand: var(--color-brand-950);
+  --text-success: var(--color-green-300);
+  --text-on-success: var(--color-green-950);
+  --text-warning: var(--color-amber-300);
+  --text-on-warning: var(--color-amber-950);
+  --text-danger: var(--color-red-300);
+  --text-on-danger: var(--color-red-950);
+  --text-info: var(--color-blue-300);
+  --text-on-info: var(--color-blue-950);
+  --text-neutral: var(--color-neutral-400);
+  --text-on-neutral: var(--color-neutral-925);
 
-  --icon-color-default: var(--color-neutral-100);
-  --icon-color-secondary: var(--color-neutral-300);
-  --icon-color-tertiary: var(--color-neutral-400);
-  --icon-color-disabled: var(--color-neutral-400);
-  --icon-color-brand: var(--color-brand-300);
-  --icon-color-success: var(--color-green-400);
-  --icon-color-warning: var(--color-amber-300);
-  --icon-color-danger: var(--color-red-400);
-  --icon-color-info: var(--color-blue-400);
-  --icon-color-neutral: var(--color-neutral-400);
+  --icon-default: var(--color-neutral-100);
+  --icon-secondary: var(--color-neutral-300);
+  --icon-tertiary: var(--color-neutral-400);
+  --icon-disabled: var(--color-neutral-400);
+  --icon-brand: var(--color-brand-300);
+  --icon-success: var(--color-green-400);
+  --icon-warning: var(--color-amber-300);
+  --icon-danger: var(--color-red-400);
+  --icon-info: var(--color-blue-400);
+  --icon-neutral: var(--color-neutral-400);
 
-  --border-color-default: var(--color-neutral-800);
-  --border-color-subtle: var(--color-neutral-850);
-  --border-color-strong: var(--color-neutral-700);
-  --border-color-focus: var(--color-brand-400);
-  --border-color-brand: var(--color-brand-400);
-  --border-color-success: var(--color-green-400);
-  --border-color-warning: var(--color-amber-300);
-  --border-color-danger: var(--color-red-400);
+  --border-default: var(--color-neutral-800);
+  --border-subtle: var(--color-neutral-850);
+  --border-strong: var(--color-neutral-700);
+  --border-focus: var(--color-brand-400);
+  --border-brand: var(--color-brand-400);
+  --border-success: var(--color-green-400);
+  --border-warning: var(--color-amber-300);
+  --border-danger: var(--color-red-400);
 
-  --color-chart-1: var(--color-brand-500);
+  --chart-1: var(--color-brand-500);
+}
+
+@theme inline {
+  /* Tailwind's property namespaces read the tokens above, so each one
+     only works on its own property: bg-surface exists, text-surface doesn't. */
+  --background-color-sunken: var(--bg-sunken);
+  --background-color-sunken-hover: var(--bg-sunken-hover);
+  --background-color-page: var(--bg-page);
+  --background-color-surface: var(--bg-surface);
+  --background-color-surface-hover: var(--bg-surface-hover);
+  --background-color-raised: var(--bg-raised);
+  --background-color-inverse: var(--bg-inverse);
+  --background-color-overlay: var(--bg-overlay);
+  --background-color-brand-solid: var(--bg-brand-solid);
+  --background-color-brand-solid-hover: var(--bg-brand-solid-hover);
+  --background-color-brand-subtle: var(--bg-brand-subtle);
+  --background-color-success-solid: var(--bg-success-solid);
+  --background-color-success-subtle: var(--bg-success-subtle);
+  --background-color-warning-solid: var(--bg-warning-solid);
+  --background-color-warning-subtle: var(--bg-warning-subtle);
+  --background-color-danger-solid: var(--bg-danger-solid);
+  --background-color-danger-subtle: var(--bg-danger-subtle);
+  --background-color-info-solid: var(--bg-info-solid);
+  --background-color-info-subtle: var(--bg-info-subtle);
+  --background-color-neutral-solid: var(--bg-neutral-solid);
+  --background-color-neutral-subtle: var(--bg-neutral-subtle);
+
+  --text-color-default: var(--text-default);
+  --text-color-secondary: var(--text-secondary);
+  --text-color-tertiary: var(--text-tertiary);
+  --text-color-placeholder: var(--text-placeholder);
+  --text-color-disabled: var(--text-disabled);
+  --text-color-on-inverse: var(--text-on-inverse);
+  --text-color-brand: var(--text-brand);
+  --text-color-on-brand: var(--text-on-brand);
+  --text-color-success: var(--text-success);
+  --text-color-on-success: var(--text-on-success);
+  --text-color-warning: var(--text-warning);
+  --text-color-on-warning: var(--text-on-warning);
+  --text-color-danger: var(--text-danger);
+  --text-color-on-danger: var(--text-on-danger);
+  --text-color-info: var(--text-info);
+  --text-color-on-info: var(--text-on-info);
+  --text-color-neutral: var(--text-neutral);
+  --text-color-on-neutral: var(--text-on-neutral);
+
+  --icon-color-default: var(--icon-default);
+  --icon-color-secondary: var(--icon-secondary);
+  --icon-color-tertiary: var(--icon-tertiary);
+  --icon-color-disabled: var(--icon-disabled);
+  --icon-color-brand: var(--icon-brand);
+  --icon-color-success: var(--icon-success);
+  --icon-color-warning: var(--icon-warning);
+  --icon-color-danger: var(--icon-danger);
+  --icon-color-info: var(--icon-info);
+  --icon-color-neutral: var(--icon-neutral);
+
+  --border-color-default: var(--border-default);
+  --border-color-subtle: var(--border-subtle);
+  --border-color-strong: var(--border-strong);
+  --border-color-focus: var(--border-focus);
+  --border-color-brand: var(--border-brand);
+  --border-color-success: var(--border-success);
+  --border-color-warning: var(--border-warning);
+  --border-color-danger: var(--border-danger);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+
+  /* ring-, outline-, divide- and accent- don't read --border-color-* */
+  --ring-color-default: var(--border-default);
+  --ring-color-focus: var(--border-focus);
+  --ring-color-brand: var(--border-brand);
+  --ring-color-danger: var(--border-danger);
+  --outline-color-focus: var(--border-focus);
+  --divide-color-default: var(--border-default);
+  --divide-color-subtle: var(--border-subtle);
+  --accent-color-brand: var(--bg-brand-solid);
+}
+
+/* icon/* → icon-brand, icon-tertiary … Sets color, which lucide icons
+   draw with (stroke="currentColor"), so icon tokens don't sit under text-. */
+@utility icon-* {
+  color: --value(--icon-color-*);
 }
