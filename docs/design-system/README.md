@@ -18,7 +18,7 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 
 | Tier | Collection › group | Figma | Code | Storybook | Doc |
 |---|---|---|---|---|---|
-| **Primitives** | Primitives › Color | Primitives › `color/*` | `primitives.css` | Foundations › Primitives › Color ramps | [01-primitives/color.md](01-primitives/color.md) |
+| **Primitives** | Primitives › Color | Primitives › `color/*` | `primitives.css` | Foundations › Primitives › Colors | [01-primitives/color.md](01-primitives/color.md) |
 | | Primitives › Number | Primitives › `number/*` | `primitives.css` | Foundations › Primitives › Number | [01-primitives/number.md](01-primitives/number.md) |
 | | Primitives › Opacity | Primitives › `opacity/*` | `primitives.css` | Foundations › Primitives › Opacity | [01-primitives/opacity.md](01-primitives/opacity.md) |
 | | Primitives › Typography | Primitives › `font/*` | `primitives.css` | Foundations › Primitives › Typography | [01-primitives/typography.md](01-primitives/typography.md) |

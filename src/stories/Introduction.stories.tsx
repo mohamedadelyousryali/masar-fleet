@@ -6,7 +6,7 @@ import { useStoryEnv, useT } from "@/stories/kit/env";
 import { tokens } from "@/stories/foundations/tokens";
 
 const PAGES = [
-  { id: "foundations-primitives--color-ramps", icon: Palette, title: { ar: "الألوان الأولية", en: "Primitives" }, body: { ar: "سلالم oklch مع القيمة الست عشرية.", en: "oklch ramps with their hex." } },
+  { id: "foundations-primitives--colors", icon: Palette, title: { ar: "الألوان الأولية", en: "Primitives" }, body: { ar: "سلالم oklch مع القيمة الست عشرية.", en: "oklch ramps with their hex." } },
   { id: "foundations-color--semantic-tokens", icon: SunMoon, title: { ar: "الألوان الدلالية", en: "Color" }, body: { ar: "الفاتح والداكن معاً، مع التباين.", en: "Light and Dark side by side, plus contrast." } },
   { id: "foundations-typography--type-scale", icon: Type, title: { ar: "الطباعة", en: "Typography" }, body: { ar: "السلّم بالعربية واللاتينية وتعديلات اللغات.", en: "The scale in Arabic and Latin, and language overrides." } },
   { id: "foundations-dimension--spacing-radius-shadow", icon: Ruler, title: { ar: "الأبعاد", en: "Dimension" }, body: { ar: "المسافات والزوايا والظلال.", en: "Spacing, radius and shadows." } },

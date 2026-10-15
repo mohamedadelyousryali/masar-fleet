@@ -66,7 +66,7 @@ let md = header({
   tier: "Primitives · Figma: Primitives › `color/*` · Modes: Value",
   what: "The color ramps, one per hue. Semantic color aliases them.",
   code: "src/styles/tokens/primitives.css",
-  story: "Foundations › Primitives › Color ramps",
+  story: "Foundations › Primitives › Colors",
 });
 md += "Value is OKLCH, then the sRGB hex to use in Figma. *Used for* lists the semantic colors that alias the step.\n\n";
 for (const [hue, rows] of Object.entries(ramps)) md += `### ${hue} · ${rows.length} steps\n\n` + primTable(rows);
