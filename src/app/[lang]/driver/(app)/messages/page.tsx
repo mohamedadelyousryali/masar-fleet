@@ -32,7 +32,7 @@ export default async function DriverMessages() {
           )}
           <p className="mt-2 flex items-center gap-1 text-xs text-tertiary" dir="ltr">
             {time(m.createdAt)}
-            {m.acknowledgedAt && <Check className="size-3.5 icon-success" />}
+            {m.acknowledgedAt && <Check className="icon-size-sm icon-success" />}
           </p>
         </div>
       ))}

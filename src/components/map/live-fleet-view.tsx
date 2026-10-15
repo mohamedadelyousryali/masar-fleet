@@ -169,7 +169,7 @@ export function LiveFleetView({
                   setPage(1);
                 }}
               >
-                <Icon className={cn("size-3", toneText[movementTone[m]])} aria-hidden />
+                <Icon className={cn("icon-size-xs", toneText[movementTone[m]])} aria-hidden />
                 {t.movement[m]}
                 <span className="tabular-nums">{n(counts[m])}</span>
               </FilterChip>
@@ -188,7 +188,7 @@ export function LiveFleetView({
               setPage(1);
             }}
           >
-            <X className="size-4" />
+            <X className="icon-size-md" />
             {t.list.clear}
           </Button>
         )}
@@ -219,7 +219,7 @@ export function LiveFleetView({
                   </p>
                 </div>
                 <Button variant="ghost" size="icon-sm" className="-me-1.5 -mt-1 text-tertiary" onClick={() => setSelectedId(null)} aria-label={t.map.close}>
-                  <X className="size-4" />
+                  <X className="icon-size-md" />
                 </Button>
               </div>
 
@@ -269,7 +269,7 @@ export function LiveFleetView({
                     data-testid="panel-incident"
                     className="flex items-center gap-2 rounded-lg border border-danger/30 bg-danger-subtle px-3 py-2 text-sm text-danger hover:bg-danger-subtle/80"
                   >
-                    <AlertTriangle className="size-4 shrink-0 icon-danger" />
+                    <AlertTriangle className="icon-size-md shrink-0 icon-danger" />
                     <span className="min-w-0">
                       <span className="block text-xs opacity-80">{tm.openIncident}</span>
                       <span className="block truncate font-medium">
@@ -288,7 +288,7 @@ export function LiveFleetView({
                     data-testid="panel-message"
                     className={buttonVariants({ variant: "outline" })}
                   >
-                    <MessageSquare className="size-4" />
+                    <MessageSquare className="icon-size-md" />
                     {tm.messageDriver}
                   </Link>
                 )}
@@ -327,7 +327,7 @@ export function LiveFleetView({
                     <tr key={v.id} className="transition-colors hover:bg-neutral-subtle/50 [&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap">
                       <td>
                         {/* Only the plate and the name open the vehicle, not the whole row. */}
-                        <Link href={`/${locale}/vehicles/${v.id}`} prefetch={false} className="inline-flex items-center gap-3 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-focus/40">
+ <Link href={`/${locale}/vehicles/${v.id}`} prefetch={false} className="inline-flex items-center gap-3 rounded-md outline-none focus-visible:focus-ring">
                           <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
                           <span className="font-medium">
                             {v.make} {v.model}
@@ -413,7 +413,7 @@ function Row({
   return (
     <div className="flex min-h-11 items-center justify-between gap-3 py-2.5">
       <dt className="flex shrink-0 items-center gap-2 text-tertiary">
-        <Icon className="size-4" />
+        <Icon className="icon-size-md" />
         {label}
       </dt>
       <dd className="min-w-0 truncate text-end font-medium">{children}</dd>

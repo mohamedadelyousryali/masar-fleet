@@ -135,7 +135,7 @@ export default async function ServiceSchedulePage({
           className={chipClass(x.key === service)}
         >
           {tp.services[x.key]}
-          {x.heat && <Sun className="size-3" aria-label={tp.heat} />}
+          {x.heat && <Sun className="icon-size-xs" aria-label={tp.heat} />}
           <span className="tabular-nums">{n(count(x.key))}</span>
         </Link>
       ))}
@@ -152,7 +152,7 @@ export default async function ServiceSchedulePage({
             className={buttonVariants({ size: "sm" })}
             data-testid="new-wo"
           >
-            <Plus className="size-4" />
+            <Plus className="icon-size-md" />
             {mt.newWorkOrder}
           </Link>
         )}

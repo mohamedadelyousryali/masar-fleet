@@ -15,7 +15,7 @@ export function FuelCard({ c }: { c: Cards["fuel"] }) {
   return (
     <div className={card}>
       <div className="flex items-center gap-2 text-sm text-[var(--color-bg-neutral-subtle)]">
-        <Fuel className="size-4" /> {c.label}
+        <Fuel className="icon-size-md" /> {c.label}
       </div>
       <div className="mt-6 flex h-40 items-end gap-3" dir="ltr">
         {bars.map((v, i) => {
@@ -55,7 +55,7 @@ export function GroupedCard({ c, incidentId }: { c: Cards["grouped"]; incidentId
         {[c.a, c.b].map((t, i) => (
           <div key={t} data-merge={i} className="flex items-center gap-3 rounded-xl bg-[var(--fg)]/5 px-3.5 py-3">
             <span className="lp-icon size-8 rounded-lg">
-              {i === 0 ? <Fuel className="size-4" /> : <CircleAlert className="size-4" />}
+              {i === 0 ? <Fuel className="icon-size-md" /> : <CircleAlert className="icon-size-md" />}
             </span>
             <span className="text-sm font-medium">{t}</span>
           </div>
@@ -82,12 +82,12 @@ export function EvidenceCard({ c }: { c: Cards["evidence"] }) {
         </g>
       </svg>
       <div className="mt-2 flex items-center gap-2 text-sm">
-        <MapPin className="size-4 text-[var(--color-bg-neutral-subtle)]" /> {c.noStop}
+        <MapPin className="icon-size-md text-[var(--color-bg-neutral-subtle)]" /> {c.noStop}
       </div>
       <div className="mt-4 flex items-center justify-between gap-3">
         <span className="rounded-full bg-[var(--fg)]/10 px-3 py-1.5 text-sm font-semibold">{c.verdict}</span>
         <span className="flex items-center gap-1.5 rounded-lg lp-grad-bg px-3 py-2 text-sm font-semibold text-white">
-          <Wrench className="size-4" /> {c.action}
+          <Wrench className="icon-size-md" /> {c.action}
         </span>
       </div>
     </div>
@@ -105,9 +105,9 @@ export function DispatchCard({ c }: { c: Cards["dispatch"] }) {
           <div key={t} data-row className="flex items-center gap-3 rounded-xl bg-[var(--fg)]/5 px-3.5 py-3">
             <span className="font-mono text-xs" dir="ltr">{t}</span>
             <span className="flex flex-1 items-center gap-2">
-              <Truck className="size-4 text-[var(--color-bg-neutral-subtle)] line-through" />
+              <Truck className="icon-size-md text-[var(--color-bg-neutral-subtle)] line-through" />
               <span className="h-px flex-1 bg-[var(--route)]/60" />
-              <UserRound className="size-4 text-[var(--route)]" />
+              <UserRound className="icon-size-md text-[var(--route)]" />
             </span>
             <span className="text-sm font-medium" dir="ltr">{drivers[i]}</span>
           </div>
@@ -125,14 +125,14 @@ export function MessageCard({ c }: { c: Cards["message"] }) {
       <div className="text-xs text-[var(--color-bg-neutral-subtle)]">{c.from}</div>
       <div className="mt-4 flex items-start gap-3" dir="rtl">
         <span className="lp-icon size-12 shrink-0 rounded-2xl">
-          <Wrench className="size-6" />
+          <Wrench className="icon-size-xl" />
         </span>
         <p lang="ur" className="text-lg leading-loose font-semibold">{text}</p>
       </div>
       <div className="mt-5 flex gap-2">
-        <span className="grid size-11 place-items-center rounded-xl bg-[var(--fg)]/10"><Volume2 className="size-5" /></span>
+        <span className="grid size-11 place-items-center rounded-xl bg-[var(--fg)]/10"><Volume2 className="icon-size-lg" /></span>
         <span data-ack className="flex flex-1 items-center justify-center gap-2 rounded-xl lp-grad-bg text-sm font-semibold text-white">
-          <Check className="size-4" /> {c.ack}
+          <Check className="icon-size-md" /> {c.ack}
         </span>
       </div>
     </div>
@@ -144,7 +144,7 @@ export function ResolvedCard({ c, incidentId }: { c: Cards["resolved"]; incident
     <div className={card}>
       <div className="flex items-center gap-3">
         <span data-check className="lp-icon size-12 rounded-full">
-          <CircleCheck className="size-6" />
+          <CircleCheck className="icon-size-xl" />
         </span>
         <div>
           <div className="font-semibold">{c.title}</div>

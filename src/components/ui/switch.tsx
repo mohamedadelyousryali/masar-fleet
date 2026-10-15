@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 // carries role="switch" + aria-checked; everything here styles off that, so
 // the same pieces work whatever the element is.
 export const switchClass =
-  "group/switch inline-flex h-8 cursor-pointer select-none items-center gap-2 rounded-md px-1 text-xs font-medium text-tertiary outline-none transition-colors hover:text-default focus-visible:ring-3 focus-visible:ring-focus/30 aria-checked:text-default";
+ "group/switch inline-flex h-8 cursor-pointer select-none items-center gap-2 rounded-md px-1 text-xs font-medium text-tertiary outline-none transition-colors hover:text-default focus-visible:focus-ring aria-checked:text-default";
 
 export function SwitchTrack({ className }: { className?: string }) {
   return (

@@ -21,12 +21,13 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 | Tier | Name | Groups inside | Figma | Code | Storybook | Doc |
 |---|---|---|---|---|---|---|
 | **Rules** | naming · usage | — | — | — | — | [00-rules/](00-rules/naming.md) |
-| **Primitives** | colors | one per hue: `brand`, `neutral` … | Primitives › `colors/*` | `primitives/colors.css` | Foundations › Primitives › colors | [01-primitives/colors.md](01-primitives/colors.md) |
+| **Primitives** | border-width | — | Primitives › `border-width/*` | `primitives/border-width.css` | Foundations › Primitives › border-width | [01-primitives/border-width.md](01-primitives/border-width.md) |
+| | colors | one per hue: `brand`, `neutral` … | Primitives › `colors/*` | `primitives/colors.css` | Foundations › Primitives › colors | [01-primitives/colors.md](01-primitives/colors.md) |
 | | number | — | Primitives › `number/*` | `primitives/number.css` | Foundations › Primitives › number | [01-primitives/number.md](01-primitives/number.md) |
 | | opacity | — | Primitives › `opacity/*` | `primitives/opacity.css` | Foundations › Primitives › opacity | [01-primitives/opacity.md](01-primitives/opacity.md) |
 | | typography | `size` · `weight` · `line-height` · `letter-spacing` · `family` | Primitives › `typography/*` | `primitives/typography.css` | Foundations › Primitives › typography | [01-primitives/typography.md](01-primitives/typography.md) |
 | **Semantic** | Color | `bg` · `text` · `icon` · `border` · `chart` | Color *(Light · Dark)* | `semantic/color.css` | Foundations › Semantic › Color | [02-semantic/color.md](02-semantic/color.md) |
-| | Dimension | `spacing` · `radius` | Dimension | `semantic/dimension.css` | Foundations › Semantic › Dimension | [02-semantic/dimension.md](02-semantic/dimension.md) |
+| | Dimension | `spacing` · `radius` · `icon-size` · `focus` | Dimension | `semantic/dimension.css` | Foundations › Semantic › Dimension | [02-semantic/dimension.md](02-semantic/dimension.md) |
 | | Responsive | — | Responsive *(Desktop · Mobile)* | `semantic/responsive.css` | Foundations › Semantic › Responsive | [02-semantic/responsive.md](02-semantic/responsive.md) |
 | | Typography | `role` · `family` · `weight` | Typography *(one mode per script)* | `semantic/typography.css` | Foundations › Semantic › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
 | | Elevation | — | Effect styles | *planned* | — | — |
@@ -37,8 +38,8 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 
 **Known gaps** (to close as we go):
 
-- Elevation (shadows and the focus ring) isn't in code yet.
-- Figma has `icon/*`, `layout/*`, `border-width/*` and `focus/*` tokens with no CSS variable yet. Components use the matching classes directly (`size-4`, `border-2`, `ring-3`).
+- Elevation (shadows) isn't in code yet. Components use Tailwind's default `shadow-*`.
+- Figma has `layout/*` tokens (sidebar and panel widths) with no CSS variable yet. They become component tokens with the Sidebar component.
 
 ---
 
@@ -98,13 +99,14 @@ A few **component tokens** exist where no semantic token fits: `--control-*` (se
 src/
 ├── styles/tokens/         same tree as docs/design-system
 │   ├── primitives/        Tier 1
+│   │   ├── border-width.css
 │   │   ├── colors.css
 │   │   ├── number.css
 │   │   ├── opacity.css
 │   │   └── typography.css
 │   ├── semantic/          Tier 2
 │   │   ├── color.css      Light · Dark: bg · text · icon · border · chart
-│   │   ├── dimension.css  spacing, radius
+│   │   ├── dimension.css  spacing, radius, icon-size, focus
 │   │   ├── responsive.css Desktop · Mobile
 │   │   └── typography.css script modes
 │   └── components/        Tier 3 · component tokens
@@ -113,7 +115,7 @@ src/
 ├── app/globals.css        imports the token files
 ├── components/            Tier 3 · components
 └── stories/foundations/   Storybook pages, same tree
-    ├── primitives/        Primitives.stories.tsx (colors · number · opacity · typography)
+    ├── primitives/        Primitives.stories.tsx (border-width · colors · number · opacity · typography)
     ├── semantic/          Color · Dimension · Responsive · Typography
     ├── components/        Components.stories.tsx (map-marker · plate)
     ├── color-table.tsx    the Light/Dark token table shared by Color and Components
@@ -132,13 +134,14 @@ docs/design-system/
 │   ├── naming.md          how tokens are named
 │   └── usage.md           how tokens are used and changed
 ├── 01-primitives/         Tier 1
+│   ├── border-width.md    generated from code
 │   ├── colors.md          generated from code
 │   ├── number.md
 │   ├── opacity.md
 │   └── typography.md
 ├── 02-semantic/           Tier 2
 │   ├── color.md           generated from code
-│   ├── dimension.md
+│   ├── dimension.md       generated from code
 │   ├── responsive.md      generated from code
 │   └── typography.md
 ├── 03-components/         Tier 3 · component tokens
@@ -149,7 +152,8 @@ docs/design-system/
 │   └── figma-sync-colors.js
 └── proposals/             changes under review, then the record of why
     ├── 2026-10-primitives.md
-    └── 2026-10-semantic-color.md
+    ├── 2026-10-semantic-color.md
+    └── 2026-10-semantic-dimension.md
 ```
 
 **Generated** files are rewritten by `npm run tokens:docs`. Don't edit them by hand; change the CSS and regenerate.
@@ -191,6 +195,7 @@ Statuses here stay coarse (Planned · In progress · Done). Day-to-day progress 
 | Token naming rules | All | Done | [00-rules/naming.md](00-rules/naming.md) |
 | Storybook grouped by tier (Primitives / Semantic) | All | Done | — |
 | Semantic Color, property first | Semantic | Done | [proposals/2026-10-semantic-color.md](proposals/2026-10-semantic-color.md) |
+| Semantic Dimension: icon-size, focus, border-width | Semantic | Done | [proposals/2026-10-semantic-dimension.md](proposals/2026-10-semantic-dimension.md) |
 | Text styles, **Elevation** (shadows + focus ring) | Semantic | Planned | — |
 | **Motion** (durations, easing), **z-index** | Semantic | Planned | New files `src/styles/tokens/<name>.css` |
 | Component stories | Components | Planned | — |

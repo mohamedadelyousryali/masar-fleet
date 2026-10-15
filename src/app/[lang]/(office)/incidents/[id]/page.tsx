@@ -138,7 +138,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
             </span>
             {tl && (
               <span className={cn("inline-flex items-center gap-1", tl.breached ? "text-danger" : "text-tertiary")}>
-                · <Clock className="size-3.5" />
+                · <Clock className="icon-size-sm" />
                 {describeTimeLeft(tl, t, locale)}
               </span>
             )}
@@ -172,7 +172,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
       {sos && (
         <section aria-labelledby="sos-title" className="mb-6 rounded-xl border-2 border-danger bg-danger-solid/5 p-4 sm:p-5">
           <h2 id="sos-title" className="flex flex-wrap items-center gap-2 text-lg font-semibold text-danger">
-            <Siren className="size-5" />
+            <Siren className="icon-size-lg" />
             {te.title}
             {sos.answer && sos.answer !== "ok" && <span className="font-normal text-default">· {te.answer[sos.answer]}</span>}
           </h2>
@@ -184,7 +184,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                   href={`tel:${inc.driver.phone}`}
                   className="flex min-h-14 flex-wrap items-center justify-center gap-x-2 rounded-xl bg-danger-solid px-4 py-2 text-lg font-semibold text-on-danger hover:bg-danger-solid/90"
                 >
-                  <Phone className="size-5" />
+                  <Phone className="icon-size-lg" />
                   {te.callDriver}
                   <span className="font-normal opacity-90" dir="ltr">
                     {inc.driver.phone}
@@ -202,7 +202,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
             {sos.live && (
               <div className="rounded-lg border bg-surface p-3">
                 <p className="flex items-center gap-1.5 text-xs font-medium text-tertiary">
-                  <MapPin className="size-3.5" />
+                  <MapPin className="icon-size-sm" />
                   {te.liveLocation}
                 </p>
                 <p className="mt-1 font-mono text-xl font-semibold tabular-nums" dir="ltr">
@@ -215,7 +215,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                   {sos.live.lastUpdate && <span>{fill(te.updated, { ago: formatAgo(new Date(sos.live.lastUpdate), locale) })}</span>}
                   <a href={mapLink(sos.live.lat, sos.live.lng)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline">
                     {te.openMap}
-                    <ExternalLink className="size-3" />
+                    <ExternalLink className="icon-size-xs" />
                   </a>
                 </div>
                 {sos.phone && (
@@ -284,7 +284,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
             <CardContent className="flex flex-col gap-3">
               {tl && (
                 <p className={cn("flex items-center gap-1.5 text-xs", tl.breached ? "text-danger" : "text-tertiary")} data-testid="time-left">
-                  <Clock className="size-3.5" />
+                  <Clock className="icon-size-sm" />
                   {ti.timeLimit}: {describeTimeLeft(tl, t, locale)}
                 </p>
               )}
@@ -433,7 +433,7 @@ function Shortcut({
         primary ? "bg-brand-solid text-on-brand hover:bg-brand-solid-hover" : "border hover:bg-neutral-subtle"
       )}
     >
-      <Icon className="size-4" />
+      <Icon className="icon-size-md" />
       {label}
     </Link>
   );

@@ -24,7 +24,7 @@ export function AuthShell({
           {appName}
         </Link>
         <Link href={switchHref} className="flex items-center gap-1.5 text-sm text-tertiary hover:text-default">
-          <Languages className="size-4" />
+          <Languages className="icon-size-md" />
           {languageLabel}
         </Link>
       </header>

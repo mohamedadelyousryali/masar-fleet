@@ -156,7 +156,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
               >
                 <span className="inline-flex items-center gap-1 rounded-md bg-surface/90 px-2 py-1 text-xs shadow-sm hover:underline">
                   {o.mapOpen}
-                  <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
+                  <ArrowUpRight className="icon-size-sm rtl:-scale-x-100" aria-hidden />
                 </span>
               </Link>
             </div>
@@ -309,7 +309,7 @@ function ChartCard({
           <h3 className="text-sm font-medium">{title}</h3>
           <Link prefetch={false} href={href} className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-brand hover:underline">
             {more}
-            <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
+            <ArrowUpRight className="icon-size-sm rtl:-scale-x-100" aria-hidden />
           </Link>
         </div>
         {children}

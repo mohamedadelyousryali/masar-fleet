@@ -197,7 +197,7 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
           <p className={cn("text-center", wrongQr ? "text-danger" : "text-tertiary")}>{wrongQr ? tf.badQr : tf.scanHint}</p>
           <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => fromFile(e.target.files?.[0])} />
           <button onClick={photoOnly} className="flex h-14 items-center justify-center gap-2 rounded-2xl border-2 text-base font-medium">
-            <Camera className="size-5" />
+            <Camera className="icon-size-lg" />
             {tf.photoOnly}
           </button>
         </>
@@ -221,12 +221,12 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
             <p className="rounded-2xl border-2 p-4 text-center">{tf.photoReady}</p>
           )}
           <p className={cn("flex items-center gap-1.5 text-sm", pos ? "text-success" : "text-tertiary")}>
-            <MapPin className="size-4" />
+            <MapPin className="icon-size-md" />
             {pos ? tf.located : tf.noLocation}
           </p>
           <div className="grid grid-cols-[auto_1fr] gap-3">
             <button onClick={rescan} aria-label={tf.rescan} title={tf.rescan} className="grid size-14 place-items-center rounded-2xl border-2">
-              <RotateCcw className="size-6" />
+              <RotateCcw className="icon-size-xl" />
             </button>
             <button onClick={send} disabled={pending} className="h-14 rounded-2xl bg-brand-solid text-lg font-semibold text-on-brand disabled:opacity-50">
               {tf.send}

@@ -62,7 +62,7 @@ export function StatCard({
     <CardContent className="flex h-full items-center gap-3">
       {Icon && (
         <span className={cn("grid size-10 shrink-0 place-items-center rounded-lg", ICON_TONE[tone])} aria-hidden>
-          <Icon className="size-5" />
+          <Icon className="icon-size-lg" />
         </span>
       )}
       <div className="min-w-0 flex-1 text-start">

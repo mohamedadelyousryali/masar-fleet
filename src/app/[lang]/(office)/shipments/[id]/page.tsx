@@ -183,7 +183,7 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
                 <p className="text-sm text-tertiary">{td.noVehicle}</p>
                 {st.why === "vehicle_down" && sh.previousVehicle && (
                   <p className="flex items-center gap-1.5 text-xs text-danger">
-                    <TriangleAlert className="size-3.5" />
+                    <TriangleAlert className="icon-size-sm" />
                     {ts.wasOn}{" "}
                     <span dir="ltr">
                       {sh.previousVehicle.plateNumber} {sh.previousVehicle.plateLetters}
@@ -206,7 +206,7 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
                   )}
                   <details className="group">
                     <summary className="flex w-fit cursor-pointer list-none items-center gap-1 text-xs text-tertiary hover:text-default">
-                      <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" />
+                      <ChevronDown className="icon-size-sm transition-transform group-open:rotate-180" />
                       {ts.otherOptions}
                     </summary>
                     <div className="mt-2">{others.length > 0 && suggestionList(others, false)}</div>
@@ -220,7 +220,7 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
             {sh.status === "assigned" && sh.isToday && mayAct && (
               <details className="group border-t pt-3">
                 <summary className="flex w-fit cursor-pointer list-none items-center gap-1 text-sm font-medium hover:underline">
-                  <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
+                  <ChevronDown className="icon-size-md transition-transform group-open:rotate-180" />
                   {td.changeVehicle}
                 </summary>
                 <div className="mt-2">{sh.suggestions.length > 0 && suggestionList(sh.suggestions, false)}</div>

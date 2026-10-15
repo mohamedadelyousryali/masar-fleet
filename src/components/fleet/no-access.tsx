@@ -12,13 +12,13 @@ export async function NoAccess() {
   const home = user ? ROLE_HOME[user.role] : "login";
   return (
     <div className="grid place-items-center rounded-xl border border-dashed py-20 text-center">
-      <Lock className="size-6 icon-tertiary" />
+      <Lock className="icon-size-xl icon-tertiary" />
       <h1 className="mt-3 font-medium">{t.access.title}</h1>
       <p className="mt-1 max-w-sm text-sm text-tertiary">
         {user ? fill(t.access.body, { role: t.roles[user.role] }) : t.access.bodySignedOut}
       </p>
       <Link prefetch={false} href={`/${locale}/${home}`} className={buttonVariants({ variant: "outline", size: "sm", className: "mt-4" })}>
-        <House className="size-4" />
+        <House className="icon-size-md" />
         {t.access.home}
       </Link>
     </div>
@@ -30,7 +30,7 @@ export async function ViewOnlyNote() {
   const t = await getDictionary();
   return (
     <p className="mb-6 flex items-center gap-2 rounded-lg bg-neutral-subtle px-3 py-2 text-sm text-tertiary">
-      <Lock className="size-4 shrink-0" />
+      <Lock className="icon-size-md shrink-0" />
       {t.access.viewOnly}
     </p>
   );

@@ -17,7 +17,7 @@ export function TripButton({ tripId, status, labels }: { tripId: string; status:
         onClick={() => act(() => driverTripAction(tripId, "in_progress"), { success: "done" })}
         className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-solid text-lg font-semibold text-on-brand disabled:opacity-60"
       >
-        <Play className="size-5 rtl:-scale-x-100" />
+        <Play className="icon-size-lg rtl:-scale-x-100" />
         {labels.start}
       </button>
     );
@@ -38,7 +38,7 @@ export function TripButton({ tripId, status, labels }: { tripId: string; status:
           onClick={() => file.current?.click()}
           className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-success-solid text-lg font-semibold text-on-success disabled:opacity-60"
         >
-          <Camera className="size-5" />
+          <Camera className="icon-size-lg" />
           {labels.deliver}
         </button>
       </>

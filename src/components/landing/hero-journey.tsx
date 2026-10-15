@@ -41,7 +41,7 @@ function StopCard({ s, last }: { s: Stop; last: boolean }) {
       }`}
     >
       <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${last ? "lp-grad-bg text-white" : "bg-[var(--route)]/10 text-[var(--route)]"}`}>
-        <Icon className="size-4" />
+        <Icon className="icon-size-md" />
       </span>
       <span className="min-w-0">
         <span className="block font-mono text-2xs text-[var(--color-bg-neutral-subtle)]" dir="ltr">{s.t}</span>

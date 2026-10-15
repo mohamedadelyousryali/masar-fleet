@@ -558,7 +558,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
                   <div key={m.k} data-module className={`rounded-2xl border border-[var(--line-strong)] bg-[var(--color-bg-surface)] p-5 lg:absolute lg:w-[300px] ${pos}`}>
                     <div className="flex items-center gap-3">
                       <span className="lp-icon size-10 rounded-xl">
-                        <Icon className="size-5" />
+                        <Icon className="icon-size-lg" />
                       </span>
                       <span className="font-display text-lg font-semibold">{m.title}</span>
                     </div>
@@ -610,15 +610,15 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
                   </span>
                   <p className="mt-5 text-2xl leading-relaxed font-semibold">{driverText}</p>
                   <div className="mt-4 flex items-center gap-2 text-sm text-[var(--color-bg-neutral-subtle)]">
-                    <MapPin className="size-4" /> 4.2 km
+                    <MapPin className="icon-size-md" /> 4.2 km
                   </div>
                 </div>
                 <div className="flex gap-2">
                   <span className="grid size-14 place-items-center rounded-2xl bg-[var(--fg)]/10" aria-label={t.driver.listen}>
-                    <Volume2 className="size-6" />
+                    <Volume2 className="icon-size-xl" />
                   </span>
                   <span className="flex flex-1 items-center justify-center gap-2 rounded-2xl lp-grad-bg text-lg font-semibold text-white">
-                    <Check className="size-5" /> {t.driver.ack}
+                    <Check className="icon-size-lg" /> {t.driver.ack}
                   </span>
                 </div>
               </div>
@@ -679,7 +679,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
             </div>
             <div data-blocked className="mt-7 flex items-start gap-3 rounded-2xl border border-[var(--color-bg-danger-solid)]/30 bg-[var(--color-bg-danger-solid)]/10 p-4">
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--color-bg-danger-solid)] text-white">
-                <Ban className="size-5" />
+                <Ban className="icon-size-lg" />
               </span>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -704,7 +704,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
               const Icon = SAUDI_ICON[i];
               return (
                 <div key={it.title} data-reveal className="group rounded-2xl border border-[var(--line-strong)] bg-[var(--color-bg-surface)]/80 p-6 backdrop-blur transition hover:border-[var(--route)]/50">
-                  <span className="lp-icon size-11 rounded-xl"><Icon className="size-5" /></span>
+                  <span className="lp-icon size-11 rounded-xl"><Icon className="icon-size-lg" /></span>
                   <div className="font-display mt-5 text-lg font-semibold">{it.title}</div>
                   <p className="mt-2 text-sm leading-relaxed text-[var(--color-bg-neutral-subtle)]">{it.body}</p>
                 </div>
@@ -726,7 +726,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
               return (
                 <div key={it.title} data-reveal className="relative overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--color-bg-surface)] p-7">
                   <div className="pointer-events-none absolute -end-10 -top-10 size-36 rounded-full bg-[var(--route)]/20 blur-2xl" />
-                  <span className="lp-icon relative size-12 rounded-2xl"><Icon className="size-6" /></span>
+                  <span className="lp-icon relative size-12 rounded-2xl"><Icon className="icon-size-xl" /></span>
                   <div className="font-display relative mt-6 text-xl font-semibold">{it.title}</div>
                   <p className="relative mt-2 text-sm leading-relaxed text-[var(--color-bg-neutral-subtle)]">{it.body}</p>
                 </div>
@@ -748,7 +748,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
               <details key={f.q} data-reveal className="group py-5">
                 <summary className="flex cursor-pointer items-center justify-between gap-6 text-lg font-semibold">
                   {f.q}
-                  <Plus data-chevron className="size-5 shrink-0 text-[var(--route)] transition-transform duration-300" />
+                  <Plus data-chevron className="icon-size-lg shrink-0 text-[var(--route)] transition-transform duration-300" />
                 </summary>
                 <p className="mt-3 max-w-2xl leading-relaxed text-[var(--color-bg-neutral-subtle)]">{f.a}</p>
               </details>
@@ -765,7 +765,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
             <span className="relative grid size-16 place-items-center">
               <span className="absolute inset-0 animate-ping rounded-full bg-[var(--aqua)]/30" />
               <span data-pin-anchor className="lp-icon relative size-12 rounded-full">
-                <MapPin className="size-6" />
+                <MapPin className="icon-size-xl" />
               </span>
             </span>
             <span className="mt-3 text-sm font-medium text-[var(--route)]">{t.cta.arrived}</span>

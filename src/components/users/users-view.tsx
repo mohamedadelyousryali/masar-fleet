@@ -87,7 +87,7 @@ export function UsersView({
         <DropdownMenuTrigger
           render={<Button variant="ghost" size="icon-sm" className="text-tertiary" aria-label={fill(t.act.menu, { name: r.name })} />}
         >
-          <MoreHorizontal className="size-4" />
+          <MoreHorizontal className="icon-size-md" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto min-w-40">
           <DropdownMenuItem onClick={() => openRow(r)}>
@@ -142,7 +142,7 @@ export function UsersView({
     <>
       <HeaderActions>
         <Button size="sm" onClick={() => setInviteNew(true)}>
-          <Plus className="size-4" />
+          <Plus className="icon-size-md" />
           {t.inviteUser}
         </Button>
       </HeaderActions>
@@ -176,7 +176,7 @@ export function UsersView({
                     if (e.key === "Enter") openRow(r);
                   }}
                   className={cn(
-                    "group cursor-pointer outline-none hover:bg-neutral-subtle/50 focus-visible:bg-neutral-subtle/50 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset",
+ "group cursor-pointer outline-none hover:bg-neutral-subtle/50 focus-visible:bg-neutral-subtle/50 focus-visible:focus-ring-inset",
                     openKey === k && "bg-neutral-subtle",
                     td,
                   )}

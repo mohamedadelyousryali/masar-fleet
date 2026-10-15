@@ -32,7 +32,7 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
         <label className="flex flex-col gap-2">
           <span className="font-medium">{labels.phone}</span>
           <span className="relative">
-            <Phone className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 icon-tertiary" />
+            <Phone className="pointer-events-none absolute start-3 top-1/2 icon-size-lg -translate-y-1/2 icon-tertiary" />
             <input
               key={sent?.phone ?? ""}
               defaultValue={sent?.phone}
@@ -52,7 +52,7 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
           </p>
         )}
         <button type="submit" disabled={sending} className={submit}>
-          {sending && <Loader2 className="size-5 animate-spin" />}
+          {sending && <Loader2 className="icon-size-lg animate-spin" />}
           {labels.sendCode}
         </button>
       </form>
@@ -80,7 +80,7 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
         </p>
       )}
       <button type="submit" disabled={saving} className={submit}>
-        {saving && <Loader2 className="size-5 animate-spin" />}
+        {saving && <Loader2 className="icon-size-lg animate-spin" />}
         {labels.savePin}
       </button>
     </form>

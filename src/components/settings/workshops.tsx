@@ -89,12 +89,12 @@ export function WorkshopSheet({
     <>
       {workshop ? (
         <Button size="sm" variant="ghost" onClick={start} aria-label={`${tw.edit} ${workshop.nameEn}`} data-testid="workshop-edit">
-          <Pencil className="size-4" />
+          <Pencil className="icon-size-md" />
           {tw.edit}
         </Button>
       ) : (
         <Button onClick={start} data-testid="workshop-add">
-          <Plus className="size-4" />
+          <Plus className="icon-size-md" />
           {tw.add}
         </Button>
       )}

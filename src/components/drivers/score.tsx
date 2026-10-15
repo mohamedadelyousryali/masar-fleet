@@ -57,7 +57,7 @@ export function ScoreTrend({ current, previous, ts, locale }: { current: number;
         diff > 0 ? "text-success" : diff < 0 ? "text-danger" : "text-tertiary"
       )}
     >
-      <Icon className="size-3.5 rtl:-scale-x-100" aria-hidden />
+      <Icon className="icon-size-sm rtl:-scale-x-100" aria-hidden />
       {diff !== 0 && formatNumber(Math.abs(diff), locale)}
       <span className="sr-only">{label}</span>
     </span>

@@ -90,7 +90,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/[lang]/r
           />
         )}
         <Link prefetch={false} href={builderHref()} className={buttonVariants({ size: "sm" })} data-testid="new-report">
-          <Plus className="size-4" />
+          <Plus className="icon-size-md" />
           {rb.newReport}
         </Link>
       </HeaderActions>

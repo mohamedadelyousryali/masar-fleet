@@ -19,7 +19,7 @@ export default function DriverError({ error, retry }: { error: Error & { digest?
       <p className="text-lg font-semibold">{t.errorTitle}</p>
       <p className="max-w-xs text-sm text-tertiary">{t.errorBody}</p>
       <Button size="lg" className="mt-2 min-h-12 px-6 text-base" onClick={() => retry()}>
-        <RotateCcw className="size-5" />
+        <RotateCcw className="icon-size-lg" />
         {t.retry}
       </Button>
     </div>

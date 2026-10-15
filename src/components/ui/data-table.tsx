@@ -140,7 +140,7 @@ export function DataTable({
       <div className={cn("mb-3 flex flex-wrap items-center gap-2", classNames?.toolbar)}>
         <label className="relative min-w-0 flex-1 basis-56 sm:max-w-xs">
           <span className="sr-only">{labels.search}</span>
-          <Search className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 icon-tertiary" />
+          <Search className="pointer-events-none absolute start-2.5 top-1/2 icon-size-md -translate-y-1/2 icon-tertiary" />
           <input
             type="search"
             value={q}
@@ -188,7 +188,7 @@ export function DataTable({
               );
             }}
           >
-            <X className="size-4" />
+            <X className="icon-size-md" />
             {labels.clear}
           </Button>
         )}

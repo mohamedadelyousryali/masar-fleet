@@ -1,11 +1,14 @@
 /* ─────────────────────────────────────────────────────────────────────────
    Tier 2 · Dimension (Figma collection "Dimension", mode: Value)
-   Spacing and radius, every value an alias of a number primitive.
-   Both scales are closed: Tailwind's defaults are cleared, so only the
-   steps below get utilities (p-4, gap-2, rounded-lg …). `p-13` or
+   Sizes that don't change with the screen (those that do: responsive.css).
+   Groups: spacing · radius · icon-size · focus. Every value aliases a
+   primitive or a spacing step. The scales are closed: Tailwind's defaults
+   are cleared, so only the steps below get utilities. `p-13` or
    `rounded-3xl` produce nothing.
    Naming: Figma `spacing/4` ↔ CSS `--spacing-4` ↔ utility `p-4`.
            Figma `radius/lg` ↔ CSS `--radius-lg` ↔ utility `rounded-lg`.
+           Figma `icon-size/md` ↔ CSS `--icon-size-md` ↔ utility `icon-size-md`.
+           Figma `focus/width` ↔ CSS `--focus-width` ↔ utility `focus-ring`.
    ───────────────────────────────────────────────────────────────────────── */
 
 @theme static {
@@ -33,7 +36,9 @@
   --spacing-16: var(--number-64);
   --spacing-20: var(--number-80);
   --spacing-24: var(--number-96);
-  /* Layout sizes only */
+
+  /* Layout sizes only: widths and heights of the sidebar, panels and
+     empty states. Never padding or gap. */
   --spacing-28: var(--number-112);
   --spacing-32: var(--number-128);
   --spacing-36: var(--number-144);
@@ -47,13 +52,42 @@
 
   /* Radius */
   --radius-*: initial;
-  --radius-none: var(--number-0);
+  --radius-none: var(--number-0); /* skeleton rows inside a table */
   --radius-2xs: var(--number-2); /* tiny marks: chart legend dots, tooltip arrow */
-  --radius-xs: var(--number-4);
-  --radius-sm: var(--number-6);
-  --radius-md: var(--number-8);
+  --radius-xs: var(--number-4); /* inline chips, code, small inputs */
+  --radius-sm: var(--number-6); /* number plate, chart legend squares */
+  --radius-md: var(--number-8); /* menu items, small buttons, tooltips */
   --radius-lg: var(--number-10); /* controls on desktop */
   --radius-xl: var(--number-14); /* cards and panels */
   --radius-2xl: var(--number-18); /* cards on mobile */
-  --radius-full: var(--number-9999);
+  --radius-full: var(--number-9999); /* badges, avatars, dots */
+
+  /* Icon size: width and height of an icon (lucide). Controls use
+     --control-icon-size from responsive.css instead. */
+  --icon-size-xs: var(--spacing-3); /* inside badges and chips */
+  --icon-size-sm: var(--spacing-3_5); /* next to small text: table cells, captions */
+  --icon-size-md: var(--spacing-4); /* the default: buttons, menus, inputs, sidebar */
+  --icon-size-lg: var(--spacing-5); /* page headers, empty states, driver app */
+  --icon-size-xl: var(--spacing-6); /* feature tiles, large empty states */
+
+  /* Focus: the keyboard focus ring, drawn by focus-ring in border/focus. */
+  --focus-width: var(--border-width-2); /* thickness of the ring */
+  --focus-offset: var(--border-width-2); /* gap between the control and its ring */
+}
+
+/* icon-size-md → width and height 16px. */
+@utility icon-size-* {
+  width: --value(--icon-size-*);
+  height: --value(--icon-size-*);
+}
+
+/* One focus style for every control: focus-visible:focus-ring.
+   focus-ring-inset draws it inside, for table rows and full-width items. */
+@utility focus-ring {
+  outline: var(--focus-width) solid var(--color-border-focus);
+  outline-offset: var(--focus-offset);
+}
+@utility focus-ring-inset {
+  outline: var(--focus-width) solid var(--color-border-focus);
+  outline-offset: calc(var(--focus-width) * -1);
 }

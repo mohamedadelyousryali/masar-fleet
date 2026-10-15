@@ -15,7 +15,7 @@ export function CantDeliver({ tripId, labels }: { tripId: string; labels: { cant
   if (!open)
     return (
       <button onClick={() => setOpen(true)} className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border text-base font-medium">
-        <PackageX className="size-5" />
+        <PackageX className="icon-size-lg" />
         {labels.cantDeliver}
       </button>
     );
