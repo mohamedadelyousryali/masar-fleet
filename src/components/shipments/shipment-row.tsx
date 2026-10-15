@@ -185,7 +185,7 @@ export function ShipmentRow({
           weightLabel
         )}
       </td>
-      <td className="max-w-52">
+      <td className="max-w-56">
         {st.needsVehicle && editable && best ? (
           <AssignPicker
             key={row.suggestions.map((sg) => sg.vehicleId).join()}
@@ -232,7 +232,7 @@ export function ShipmentRow({
         <Link prefetch={false}
           href={href}
           aria-label={shipmentNo(row.number)}
-          className="inline-flex rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="inline-flex rounded-xs p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
         >
           <ChevronRight className="size-4 rtl:rotate-180" />
         </Link>

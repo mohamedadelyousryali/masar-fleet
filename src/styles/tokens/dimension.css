@@ -1,0 +1,59 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Tier 2 · Dimension (Figma collection "Dimension", mode: Value)
+   Spacing and radius, every value an alias of a number primitive.
+   Both scales are closed: Tailwind's defaults are cleared, so only the
+   steps below get utilities (p-4, gap-2, rounded-lg …). `p-13` or
+   `rounded-3xl` produce nothing.
+   Naming: Figma `space/4` ↔ CSS `--spacing-4` ↔ utility `p-4`.
+           Figma `radius/lg` ↔ CSS `--radius-lg` ↔ utility `rounded-lg`.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@theme static {
+  /* Spacing: padding, margin, gap, and sizes (w, h, size, inset).
+     Step × 4 = px, the same step names as Tailwind and Figma. */
+  --spacing: initial;
+  --spacing-0: var(--number-0);
+  --spacing-0_5: var(--number-2);
+  --spacing-1: var(--number-4);
+  --spacing-1_5: var(--number-6);
+  --spacing-2: var(--number-8);
+  --spacing-2_5: var(--number-10);
+  --spacing-3: var(--number-12);
+  --spacing-3_5: var(--number-14);
+  --spacing-4: var(--number-16);
+  --spacing-5: var(--number-20);
+  --spacing-6: var(--number-24);
+  --spacing-7: var(--number-28);
+  --spacing-8: var(--number-32);
+  --spacing-9: var(--number-36);
+  --spacing-10: var(--number-40);
+  --spacing-11: var(--number-44);
+  --spacing-12: var(--number-48);
+  --spacing-14: var(--number-56);
+  --spacing-16: var(--number-64);
+  --spacing-20: var(--number-80);
+  --spacing-24: var(--number-96);
+  /* Layout sizes only */
+  --spacing-28: var(--number-112);
+  --spacing-32: var(--number-128);
+  --spacing-36: var(--number-144);
+  --spacing-40: var(--number-160);
+  --spacing-48: var(--number-192);
+  --spacing-56: var(--number-224);
+  --spacing-64: var(--number-256);
+  --spacing-72: var(--number-288);
+  --spacing-80: var(--number-320);
+  --spacing-96: var(--number-384);
+
+  /* Radius */
+  --radius-*: initial;
+  --radius-none: var(--number-0);
+  --radius-2xs: var(--number-2); /* tiny marks: chart legend dots, tooltip arrow */
+  --radius-xs: var(--number-4);
+  --radius-sm: var(--number-6);
+  --radius-md: var(--number-8);
+  --radius-lg: var(--number-10); /* controls (compact) */
+  --radius-xl: var(--number-14); /* cards and panels */
+  --radius-2xl: var(--number-18); /* touch controls, driver cards */
+  --radius-full: var(--number-9999);
+}

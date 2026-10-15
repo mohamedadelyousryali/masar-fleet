@@ -65,7 +65,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/[lang]/lo
             <summary className="cursor-pointer font-medium">{ta.demoAccounts}</summary>
             <p className="mt-2">
               {ta.demoAccountsHint}{" "}
-              <code dir="ltr" className="rounded bg-background px-1">
+              <code dir="ltr" className="rounded-xs bg-background px-1">
                 {DEMO_PASSWORD}
               </code>
             </p>

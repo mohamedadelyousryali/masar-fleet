@@ -241,10 +241,16 @@ addPair("--neutral", "--background", "ui", "neutral status dot");
 for (let i = 1; i <= 6; i++) addPair(`--chart-${i}`, "--background", "ui", "chart mark on the background");
 
 // ── Tier 2 · Density (Compact · Touch) ───────────────────────────────────
+// ── Tier 1 · Number + Tier 2 · Dimension (spacing, radius) ──────────────
+// Density values alias these, so they're parsed first to resolve px.
+const numberDecls = Object.fromEntries([...strip(primCss).matchAll(/(--number-\d+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+const dimDecls = Object.fromEntries(decls(block(strip(raw(TOKENS + "dimension.css")), "@theme static")).map(([k, v]) => [k, v]));
+const dimScope = { ...numberDecls, ...dimDecls };
+
 const densCss = raw(TOKENS + "density.css");
 const compactGroups = grouped(block(densCss, ":root"));
 const touchDecls = Object.fromEntries(decls(block(densCss, '[data-density="touch"]')).map(([k, v]) => [k, v]));
-const compactDecls = Object.fromEntries(compactGroups.flatMap((g) => g.tokens.map((t) => [t.name, t.value])));
+const compactDecls = { ...dimScope, ...Object.fromEntries(compactGroups.flatMap((g) => g.tokens.map((t) => [t.name, t.value]))) };
 /** Evaluate rem / var() / calc() arithmetic to px. */
 function toPx(v, scope, depth = 0) {
   if (depth > 8) return null;
@@ -275,7 +281,6 @@ const density = compactGroups.flatMap((g) =>
 const twPath = "node_modules/tailwindcss/theme.css";
 const tw = existsSync(join(ROOT, twPath)) ? Object.fromEntries(decls(block(strip(raw(twPath)), "@theme default")).map(([k, v]) => [k, v])) : {};
 const twVersion = existsSync(join(ROOT, "node_modules/tailwindcss/package.json")) ? JSON.parse(raw("node_modules/tailwindcss/package.json")).version : null;
-const spacingPx = toPx(tw["--spacing"] ?? "0.25rem", {});
 
 // ── Tier 2 · Typography (one mode per script) ───────────────────────────
 const typoCss = raw(TOKENS + "typography.css");
@@ -327,19 +332,23 @@ const typography = {
 };
 
 // ── Dimension (spacing, radius, elevation) ───────────────────────────────
-const radiusBase = compactDecls["--radius"];
+const aliasOf = (v) => v.match(/^var\((--number-\d+)\)$/)?.[1] ?? null;
 const dimension = {
+  // Tier 1: the closed number scale every spacing and radius step aliases.
+  number: Object.entries(numberDecls).map(([k, v]) => ({ token: k, figma: "number/" + k.slice("--number-".length), value: v, px: toPx(v, {}) })),
   spacing: {
-    token: "--spacing",
-    value: tw["--spacing"] ?? null,
-    px: spacingPx,
-    steps: [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 20].map((n) => ({ step: String(n), utility: `p-${n}`, px: Math.round(n * spacingPx * 100) / 100 })),
+    token: "--spacing-*",
+    steps: Object.entries(dimDecls)
+      .filter(([k]) => /^--spacing-\d/.test(k))
+      .map(([k, v]) => {
+        const step = k.slice("--spacing-".length).replace("_", ".");
+        return { step, token: k, utility: `p-${step}`, alias: aliasOf(v), px: toPx(v, dimScope) };
+      }),
   },
   radius: {
-    base: { token: "--radius", value: radiusBase, px: toPx(radiusBase, {}) },
-    steps: inline
+    steps: Object.entries(dimDecls)
       .filter(([k]) => k.startsWith("--radius-"))
-      .map(([k, v]) => ({ token: k, utility: "rounded-" + k.slice("--radius-".length), value: v, px: toPx(v, compactDecls) })),
+      .map(([k, v]) => ({ token: k, utility: "rounded-" + k.slice("--radius-".length), alias: aliasOf(v), value: v, px: toPx(v, dimScope) })),
   },
   // No Masar elevation tokens yet (planned: tokens/elevation.css). These
   // are the Tailwind defaults the app's shadow-* utilities resolve to today.
@@ -368,9 +377,9 @@ const dimDoc = existsSync(join(ROOT, "docs/design-system/02-semantic/dimension.m
 const undocRadius = dimension.radius.steps.filter((r) => !dimDoc.includes("radius/" + r.utility.slice("rounded-".length) + "`")).map((r) => r.token);
 if (undocRadius.length) drift.push({ level: "info", where: "docs/design-system/02-semantic/dimension.md", message: `Radius steps in globals.css missing from the doc: ${undocRadius.join(", ")}` });
 // Each `--*` token in tokens/*.css must appear on a page: list any the JSON above didn't pick up.
-const covered = new Set([...Object.keys(primitive), ...Object.keys(tokenByName), ...density.map((d) => d.name), "--color-*"]);
+const covered = new Set([...Object.keys(primitive), ...Object.keys(tokenByName), ...density.map((d) => d.name), ...Object.keys(dimScope), "--color-*", "--spacing", "--radius-*"]);
 for (const s of Object.values(langBlocks)) for (const k of Object.keys(s)) covered.add(k);
-for (const f of ["primitives.css", "color.css", "density.css", "typography.css"]) {
+for (const f of ["primitives.css", "color.css", "dimension.css", "density.css", "typography.css"]) {
   for (const m of strip(raw(TOKENS + f)).matchAll(/(--[\w-*]+)\s*:/g)) {
     if (!covered.has(m[1])) drift.push({ level: "warn", where: f, message: `${m[1]} isn't shown on any Foundations page` });
   }
@@ -406,7 +415,7 @@ const icons = iconNames.map((n) => ({ name: n, files: [...iconUse[n]].sort() }))
 
 const tokens = {
   $schema: "Generated by scripts/tokens-to-json.mjs. Don't edit by hand.",
-  sources: [TOKENS + "primitives.css", TOKENS + "color.css", TOKENS + "density.css", TOKENS + "typography.css", "src/app/globals.css", `${twPath} (tailwindcss ${twVersion})`],
+  sources: [TOKENS + "primitives.css", TOKENS + "color.css", TOKENS + "dimension.css", TOKENS + "density.css", TOKENS + "typography.css", "src/app/globals.css", `${twPath} (tailwindcss ${twVersion})`],
   primitives: ramps,
   color: { groups: semantic, pairs },
   density,

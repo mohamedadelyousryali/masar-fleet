@@ -319,7 +319,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
                                 value={r.values[f]}
                                 onChange={(e) => setCell(r.i, f, e.target.value)}
                                 aria-invalid={hasError}
-                                className={cn("h-7 w-full min-w-20 rounded border bg-background px-1.5", hasError && "border-danger")}
+                                className={cn("h-7 w-full min-w-20 rounded-xs border bg-background px-1.5", hasError && "border-danger")}
                               />
                             </td>
                           );

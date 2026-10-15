@@ -307,7 +307,7 @@ export default async function ShipmentsPage({
                         <span className="flex items-center gap-3">
                           <Link
                             href={`/${locale}/vehicles/${g.vehicle.id}`} prefetch={false}
-                            className="rounded hover:opacity-80"
+                            className="rounded-xs hover:opacity-80"
                           >
                             <PlateNumber letters={g.vehicle.plateLetters} number={g.vehicle.plateNumber} row={locale} />
                           </Link>

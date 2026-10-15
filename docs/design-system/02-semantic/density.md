@@ -6,13 +6,12 @@ Compact = office app (default). Touch = driver app, opt in with `data-density="t
 
 | Token | Compact | Touch |
 |---|---|---|
-| `--radius` | `0.625rem` | = |
-| `--control-height` | `2rem` | `3.5rem` |
-| `--control-icon-size` | `1rem` | `1.25rem` |
-| `--control-radius` | `var(--radius)` | `calc(var(--radius) * 1.8)` |
-| `--control-padding-x` | `0.625rem` | `1rem` |
-| `--control-gap` | `0.375rem` | `0.5rem` |
-| `--touch-target` | `2rem` | `3rem` |
-| `--surface-radius` | `calc(var(--radius) * 1.4)` | `calc(var(--radius) * 1.8)` |
-| `--page-padding` | `1.5rem` | `1rem` |
-| `--page-gap` | `1.5rem` | `1.25rem` |
+| `--control-height` | `var(--spacing-8)` | `var(--spacing-14)` |
+| `--control-icon-size` | `var(--spacing-4)` | `var(--spacing-5)` |
+| `--control-radius` | `var(--radius-lg)` | `var(--radius-2xl)` |
+| `--control-padding-x` | `var(--spacing-2_5)` | `var(--spacing-4)` |
+| `--control-gap` | `var(--spacing-1_5)` | `var(--spacing-2)` |
+| `--touch-target` | `var(--spacing-8)` | `var(--spacing-12)` |
+| `--surface-radius` | `var(--radius-xl)` | `var(--radius-2xl)` |
+| `--page-padding` | `var(--spacing-6)` | `var(--spacing-4)` |
+| `--page-gap` | `var(--spacing-6)` | `var(--spacing-5)` |

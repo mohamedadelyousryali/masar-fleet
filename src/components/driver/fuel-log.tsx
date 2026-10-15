@@ -164,7 +164,7 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
     <div className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">{tf.title}</h1>
 
-      <div className="relative aspect-[3/4] overflow-hidden rounded-3xl bg-black">
+      <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-black">
         {shot ? (
           // eslint-disable-next-line @next/next/no-img-element -- a local data URL
           <img src={shot.photo} alt="" className="size-full object-cover" />
