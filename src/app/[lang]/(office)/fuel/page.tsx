@@ -136,7 +136,7 @@ export default async function FuelPage({
           href={`/${locale}/reports?tab=fuel`}
           className={buttonVariants({ size: "sm", variant: "outline" })}
         >
-          <TrendingUp className="size-4 rtl:-scale-x-100" />
+          <TrendingUp className="icon-size-md rtl:-scale-x-100" />
           {tf.trends}
         </Link>
         {gate.canAct && (
@@ -144,7 +144,7 @@ export default async function FuelPage({
             href={`/${locale}/fuel/import`}
             className={buttonVariants({ size: "sm" })}
           >
-            <Upload className="size-4" />
+            <Upload className="icon-size-md" />
             {tf.import.button}
           </Link>
         )}

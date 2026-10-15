@@ -123,7 +123,7 @@ export function ThresholdsForm({ initial, locale, labels }: { initial: Threshold
       {showPreview && (
         <section aria-live="polite" className="rounded-lg border bg-neutral-subtle/40 p-3 text-sm">
           <h3 className="mb-1.5 flex items-center gap-1.5 font-medium">
-            <Gauge className="size-4" />
+            <Gauge className="icon-size-md" />
             {labels.preview.title}
           </h3>
           {!current ? (
@@ -200,7 +200,7 @@ export function ThresholdsForm({ initial, locale, labels }: { initial: Threshold
           {pending ? labels.saving : labels.save}
         </Button>
         <Button type="button" variant="ghost" disabled={pending} onClick={() => setConfirmReset(true)}>
-          <RotateCcw className="size-4" />
+          <RotateCcw className="icon-size-md" />
           {labels.reset}
         </Button>
         <FormStatus

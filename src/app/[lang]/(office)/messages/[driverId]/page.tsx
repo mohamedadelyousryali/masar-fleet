@@ -65,7 +65,7 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
                         href={`/${locale}/fuel?days=90&fill=${m.params.txId}`}
                         className="mb-1 inline-flex items-center gap-1 rounded-xs bg-surface/80 px-1.5 py-0.5 text-2xs text-brand hover:underline"
                       >
-                        <Fuel className="size-3" />
+                        <Fuel className="icon-size-xs" />
                         {fill(tm.aboutFill, { date: formatDate(new Date(m.params.fillAt), locale) })}
                       </Link>
                     )}
@@ -81,7 +81,7 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
                       {m.requiresAck &&
                         (m.acknowledgedAt ? (
                           <span className="inline-flex items-center gap-0.5 text-success">
-                            <CheckCheck className="size-3.5" />
+                            <CheckCheck className="icon-size-sm" />
                             {tm.acked} ·
                           </span>
                         ) : (

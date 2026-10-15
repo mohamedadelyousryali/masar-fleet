@@ -40,7 +40,7 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
       <label className="flex flex-col gap-2">
         <span className="font-medium">{labels.phone}</span>
         <span className="relative">
-          <Phone className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 icon-tertiary" />
+          <Phone className="pointer-events-none absolute start-3 top-1/2 icon-size-lg -translate-y-1/2 icon-tertiary" />
           <input
             key={state?.phone ?? ""}
             defaultValue={state?.phone}
@@ -84,7 +84,7 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
             aria-label={labels.deleteDigit}
             className="grid h-14 place-items-center rounded-2xl text-tertiary active:bg-neutral-subtle"
           >
-            <Delete className="size-6" />
+            <Delete className="icon-size-xl" />
           </button>
         </div>
       </div>
@@ -99,7 +99,7 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
         disabled={pending || pin.length !== 4}
         className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand-solid text-lg font-semibold text-on-brand disabled:opacity-50"
       >
-        {pending && <Loader2 className="size-5 animate-spin" />}
+        {pending && <Loader2 className="icon-size-lg animate-spin" />}
         {labels.signInButton}
       </button>
     </form>

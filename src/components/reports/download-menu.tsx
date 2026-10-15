@@ -30,14 +30,14 @@ export function DownloadMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className={cn(buttonVariants({ size: "sm", variant: "outline" }), "print:hidden")} data-testid="report-download">
-        <Download className="size-4" />
+        <Download className="icon-size-md" />
         {labels.download}
-        <ChevronDown data-icon="inline-end" className="size-3.5 icon-tertiary" />
+        <ChevronDown data-icon="inline-end" className="icon-size-sm icon-tertiary" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-64">
         {sheets.length > 0 && (
           <DropdownMenuItem onClick={() => saveBlob(buildXlsx(sheets, { rtl }), `${fileBase}.xlsx`)} className="items-start py-1.5">
-            <FileSpreadsheet className="mt-0.5 size-4" />
+            <FileSpreadsheet className="mt-0.5 icon-size-md" />
             <span>
               <span className="block">{labels.excel}</span>
               <span className="block text-xs text-tertiary">{labels.excelHint}</span>
@@ -46,7 +46,7 @@ export function DownloadMenu({
         )}
         {sheets.length > 0 && <DropdownMenuSeparator />}
         <DropdownMenuItem onClick={() => setTimeout(() => window.print(), 50)} className="items-start py-1.5">
-          <Printer className="mt-0.5 size-4" />
+          <Printer className="mt-0.5 icon-size-md" />
           <span>
             <span className="block">{labels.pdf}</span>
             <span className="block text-xs text-tertiary">{labels.pdfHint}</span>

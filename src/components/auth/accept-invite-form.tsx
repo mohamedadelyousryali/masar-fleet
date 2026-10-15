@@ -39,7 +39,7 @@ export function AcceptInviteForm({
         </p>
       )}
       <Button type="submit" size="lg" className="h-11" disabled={pending}>
-        {pending && <Loader2 className="size-4 animate-spin" />}
+        {pending && <Loader2 className="icon-size-md animate-spin" />}
         {labels.submit}
       </Button>
     </form>

@@ -105,7 +105,7 @@ export function IncidentActions(p: HandleProps) {
       {p.suggestion && (
         <div className="rounded-lg border border-brand/30 bg-brand-subtle p-3">
           <p className="flex items-center gap-1.5 text-xs font-medium text-brand">
-            <Sparkles className="size-3.5" />
+            <Sparkles className="icon-size-sm" />
             {L.suggestedTitle}
           </p>
           <p className="mt-1 text-sm">{p.suggestion.why}</p>
@@ -197,11 +197,11 @@ export function IncidentActions(p: HandleProps) {
                 {p.driver && (
                   <div className="flex flex-wrap gap-2">
                     <a href={`tel:${p.driver.phone}`} className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium hover:bg-neutral-subtle">
-                      <Phone className="size-3.5" />
+                      <Phone className="icon-size-sm" />
                       {p.driver.call}
                     </a>
                     <Link prefetch={false} href={p.driver.messageHref} className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium hover:bg-neutral-subtle">
-                      <MessageSquare className="size-3.5" />
+                      <MessageSquare className="icon-size-sm" />
                       {p.driver.message}
                     </Link>
                   </div>

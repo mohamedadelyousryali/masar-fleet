@@ -68,8 +68,8 @@ export function NotificationBell({
                   {labels.markAll}
                 </Button>
               )}
-              <button onClick={() => setOpen(false)} className="rounded-md p-0.5 outline-none transition-colors hover:bg-surface-hover focus-visible:ring-3 focus-visible:ring-focus/40" aria-label="close">
-                <X className="size-4" />
+ <button onClick={() => setOpen(false)} className="rounded-md p-0.5 outline-none transition-colors hover:bg-surface-hover focus-visible:focus-ring" aria-label="close">
+                <X className="icon-size-md" />
               </button>
             </div>
           </div>
@@ -87,7 +87,7 @@ export function NotificationBell({
                     <span className="flex items-center gap-1.5">
                       {!n.read && <span className="size-1.5 shrink-0 rounded-full bg-brand-solid" aria-hidden />}
                       <span className={cn("text-xs font-medium", n.critical ? "text-danger" : "text-tertiary")}>{n.kind}</span>
-                      {n.push && <Smartphone className="size-3 icon-tertiary" aria-label={labels.push} />}
+                      {n.push && <Smartphone className="icon-size-xs icon-tertiary" aria-label={labels.push} />}
                       <span className="ms-auto text-xs text-tertiary">{n.ago}</span>
                     </span>
                     <span>{n.title}</span>

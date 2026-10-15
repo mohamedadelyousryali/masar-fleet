@@ -46,7 +46,7 @@ function Shell({ label, closeHref, mt, children }: { label: string; closeHref: s
           aria-label={mt.board.close}
           className={cn(buttonVariants({ size: "icon-sm", variant: "ghost" }), "absolute end-3 top-3")}
         >
-          <X className="size-4" />
+          <X className="icon-size-md" />
         </PanelClose>
       </aside>
     </PanelShell>
@@ -109,7 +109,7 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, role, limits, t, m
               </span>
               <Link prefetch={false} href={`/${locale}/shipments?f=down`} className="inline-flex items-center gap-1 font-medium hover:underline">
                 {tm.openDispatch}
-                <ArrowLeft className="size-3.5 ltr:rotate-180" />
+                <ArrowLeft className="icon-size-sm ltr:rotate-180" />
               </Link>
             </p>
           ) : (
@@ -216,7 +216,7 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, role, limits, t, m
 
       <div className="p-4">
         <Link prefetch={false} href={`/${locale}/maintenance/${wo.id}`} className={cn(buttonVariants({ size: "sm", variant: "outline" }), "w-full")} data-testid="panel-open-page">
-          <ExternalLink className="size-4" />
+          <ExternalLink className="icon-size-md" />
           {mt.board.openPage}
         </Link>
       </div>
@@ -256,8 +256,8 @@ export function ReportPanel({ report: i, source, closeHref, canAct, t, mt, local
         {(i.hasPhoto || i.hasVoiceNote) && (
           <Row label={tm.photo}>
             <span className="inline-flex gap-2">
-              {i.hasPhoto && <Camera className="size-4" aria-label={tm.photo} />}
-              {i.hasVoiceNote && <Mic className="size-4" aria-label={tm.voice} />}
+              {i.hasPhoto && <Camera className="icon-size-md" aria-label={tm.photo} />}
+              {i.hasVoiceNote && <Mic className="icon-size-md" aria-label={tm.voice} />}
             </span>
           </Row>
         )}

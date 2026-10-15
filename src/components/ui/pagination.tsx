@@ -81,7 +81,7 @@ export function Pagination({
               onClick={() => onPage(page - 1)}
               className="text-tertiary hover:text-default"
             >
-              <ChevronLeft className="size-3.5 rtl:rotate-180" />
+              <ChevronLeft className="icon-size-sm rtl:rotate-180" />
             </Button>
             <span className="hidden items-center gap-1 sm:flex">
               {pageList(page, pages).map((p, i) =>
@@ -98,7 +98,7 @@ export function Pagination({
                     disabled={disabled}
                     onClick={() => p !== page && onPage(p)}
                     className={cn(
-                      "h-7 min-w-7 rounded-lg px-1.5 text-xs tabular-nums transition-colors outline-none focus-visible:ring-3 focus-visible:ring-focus/40 disabled:pointer-events-none disabled:opacity-50",
+ "h-7 min-w-7 rounded-lg px-1.5 text-xs tabular-nums transition-colors outline-none focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50",
                       p === page
                         ? "bg-brand-solid font-semibold text-on-brand"
                         : "text-tertiary hover:bg-surface-hover hover:text-default active:bg-surface-hover",
@@ -117,7 +117,7 @@ export function Pagination({
               onClick={() => onPage(page + 1)}
               className="text-tertiary hover:text-default"
             >
-              <ChevronRight className="size-3.5 rtl:rotate-180" />
+              <ChevronRight className="icon-size-sm rtl:rotate-180" />
             </Button>
           </>
         )}

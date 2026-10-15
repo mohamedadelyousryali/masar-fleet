@@ -101,10 +101,10 @@ export function BuilderControls({
                 <button
                   type="button"
                   onClick={() => go({ measures: config.measures.filter((x) => x !== m) })}
-                  className="rounded-md p-0.5 text-tertiary outline-none transition-colors hover:bg-surface-hover hover:text-default focus-visible:ring-3 focus-visible:ring-focus/40"
+ className="rounded-md p-0.5 text-tertiary outline-none transition-colors hover:bg-surface-hover hover:text-default focus-visible:focus-ring"
                   aria-label={`${b.remove} ${measureName(m)}`}
                 >
-                  <X className="size-3.5" />
+                  <X className="icon-size-sm" />
                 </button>
               )}
             </li>
@@ -156,7 +156,7 @@ export function BuilderControls({
                   config.chart === k ? "border-brand/40 bg-brand-subtle text-brand" : "hover:bg-surface-hover"
                 )}
               >
-                <Icon className={cn("size-4", k === "hbar" && "rtl:-scale-x-100")} />
+                <Icon className={cn("icon-size-md", k === "hbar" && "rtl:-scale-x-100")} />
                 <span className="sr-only">{rb.charts[k]}</span>
               </button>
             );
@@ -174,10 +174,10 @@ export function BuilderControls({
                 <button
                   type="button"
                   onClick={() => go({ filters: config.filters.filter((_, j) => j !== i) })}
-                  className="rounded-full p-0.5 text-tertiary outline-none transition-colors focus-visible:ring-3 focus-visible:ring-focus/40 hover:bg-surface-hover hover:text-default"
+ className="rounded-full p-0.5 text-tertiary outline-none transition-colors focus-visible:focus-ring hover:bg-surface-hover hover:text-default"
                   aria-label={b.remove}
                 >
-                  <X className="size-3" />
+                  <X className="icon-size-xs" />
                 </button>
               </li>
             ))}
@@ -234,10 +234,10 @@ export function BuilderControls({
 
       <div className="flex items-center justify-between border-t pt-3">
         <Button type="button" size="sm" variant="ghost" onClick={() => changeSource(config.source)}>
-          <RotateCcw className="size-3.5" />
+          <RotateCcw className="icon-size-sm" />
           {b.reset}
         </Button>
-        {pending && <Loader2 className="size-4 animate-spin icon-tertiary" aria-hidden />}
+        {pending && <Loader2 className="icon-size-md animate-spin icon-tertiary" aria-hidden />}
       </div>
     </div>
   );

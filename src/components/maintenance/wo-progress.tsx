@@ -82,7 +82,7 @@ export function WoProgress({ wo, limits, mt, locale, hideNext }: { wo: WorkOrder
                   !done && !now && "text-tertiary"
                 )}
               >
-                {done ? <Check className="size-3.5" /> : idx + 1}
+                {done ? <Check className="icon-size-sm" /> : idx + 1}
               </span>
               <span className={cn("text-center text-sm leading-tight text-balance [overflow-wrap:anywhere]", now ? "font-medium text-default" : "text-tertiary")}>{mt.flow.steps[st]}</span>
             </li>

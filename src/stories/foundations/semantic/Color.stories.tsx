@@ -83,7 +83,7 @@ function PairCell({ pair, mode }: { pair: ContrastPair; mode: "light" | "dark" }
   return (
     <div className="flex items-center gap-3">
       <span className="grid h-8 w-14 shrink-0 place-items-center rounded-md shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]" style={{ background: p.bgHex ?? undefined, color: p.fgHex ?? undefined }}>
-        {pair.kind === "text" ? <span className="text-sm font-semibold">Aa</span> : <Truck className="size-4" />}
+        {pair.kind === "text" ? <span className="text-sm font-semibold">Aa</span> : <Truck className="icon-size-md" />}
       </span>
       <ContrastBadge ratio={p.ratio} min={pair.min} advisory={pair.advisory} />
     </div>

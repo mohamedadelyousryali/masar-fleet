@@ -16,7 +16,7 @@ export function ForgotForm({
   if (state?.done) {
     return (
       <div role="status" className="rounded-lg bg-success-solid/10 p-4 text-sm">
-        <MailCheck className="mb-2 size-5 icon-success" />
+        <MailCheck className="mb-2 icon-size-lg icon-success" />
         <p>{labels.linkSent}</p>
         <p className="mt-2 text-xs text-tertiary">{labels.demoNoEmail}</p>
       </div>
@@ -36,7 +36,7 @@ export function ForgotForm({
         </p>
       )}
       <Button type="submit" size="lg" className="h-11" disabled={pending}>
-        {pending && <Loader2 className="size-4 animate-spin" />}
+        {pending && <Loader2 className="icon-size-md animate-spin" />}
         {labels.sendLink}
       </Button>
     </form>

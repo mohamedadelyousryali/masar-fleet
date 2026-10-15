@@ -55,7 +55,7 @@ export function ChangeCard({
           {text}
         </p>
         <button onClick={speak} className="flex items-center gap-2 rounded-full border border-(--color-text-on-brand)/40 px-4 py-2 text-sm">
-          <Volume2 className="size-4" />
+          <Volume2 className="icon-size-md" />
           {labels.listen}
         </button>
       </div>

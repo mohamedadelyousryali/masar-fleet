@@ -192,7 +192,7 @@ export default async function CompliancePage({
       </Link>
       {rows.length > 0 && okCount === rows.length && (
         <span className="inline-flex items-center gap-1.5 text-xs text-tertiary">
-          <CheckCircle2 className="size-3.5 icon-success" />
+          <CheckCircle2 className="icon-size-sm icon-success" />
           {cd.table.allOk}
         </span>
       )}
@@ -378,7 +378,7 @@ export default async function CompliancePage({
                   <td className="whitespace-nowrap" data-testid="entity-docs">
                     {e.ok ? (
                       <span className="inline-flex items-center gap-1.5 text-xs">
-                        <CheckCircle2 className="size-3.5 icon-success" />
+                        <CheckCircle2 className="icon-size-sm icon-success" />
                         {cd.table.ok}
                       </span>
                     ) : (
@@ -388,7 +388,7 @@ export default async function CompliancePage({
                     )}
                   </td>
                   <td className="text-end">
-                    <ChevronRight className="inline size-4 icon-tertiary rtl:rotate-180" aria-hidden />
+                    <ChevronRight className="inline icon-size-md icon-tertiary rtl:rotate-180" aria-hidden />
                   </td>
                 </tr>
               );
@@ -430,7 +430,7 @@ function Deadline({
             />
           }
         >
-          <Hourglass className="size-3.5" aria-hidden />
+          <Hourglass className="icon-size-sm" aria-hidden />
           {title}
           <span className="text-tertiary">· {days}</span>
         </TooltipTrigger>

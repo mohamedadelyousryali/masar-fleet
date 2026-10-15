@@ -49,7 +49,7 @@ export function Page({
             )}
             {sources.map((s) => (
               <span key={s} className="inline-flex items-center gap-1.5 rounded-md border border-default bg-surface px-2 py-1 text-secondary">
-                <FileCode2 className="size-3.5 icon-tertiary" />
+                <FileCode2 className="icon-size-sm icon-tertiary" />
                 <Mono>{s}</Mono>
               </span>
             ))}
@@ -57,10 +57,10 @@ export function Page({
               href={FIGMA_FILE}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-default bg-surface px-2 py-1 font-medium text-brand outline-none hover:border-strong focus-visible:ring-3 focus-visible:ring-focus/40"
+ className="inline-flex items-center gap-1.5 rounded-md border border-default bg-surface px-2 py-1 font-medium text-brand outline-none hover:border-strong focus-visible:focus-ring"
             >
               {t({ ar: "افتح في Figma", en: "Open in Figma" })}
-              <ExternalLink className="size-3.5 rtl:-scale-x-100" />
+              <ExternalLink className="icon-size-sm rtl:-scale-x-100" />
             </a>
           </div>
         </header>
@@ -111,12 +111,12 @@ export function TokenName({ name, className }: { name: string; className?: strin
         setTimeout(() => setDone(false), 1200);
       }}
       className={cn(
-        "group/token inline-flex max-w-full items-center gap-1 rounded-sm text-start font-medium text-default outline-none hover:text-brand focus-visible:ring-3 focus-visible:ring-focus/40",
+ "group/token inline-flex max-w-full items-center gap-1 rounded-sm text-start font-medium text-default outline-none hover:text-brand focus-visible:focus-ring",
         className
       )}
     >
       <Mono className="truncate">{name}</Mono>
-      {done ? <Check className="size-3 shrink-0 icon-success" /> : <Copy className="size-3 shrink-0 opacity-0 transition-opacity group-hover/token:opacity-60" />}
+      {done ? <Check className="icon-size-xs shrink-0 icon-success" /> : <Copy className="icon-size-xs shrink-0 opacity-0 transition-opacity group-hover/token:opacity-60" />}
     </button>
   );
 }

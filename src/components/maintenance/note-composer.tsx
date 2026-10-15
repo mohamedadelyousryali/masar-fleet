@@ -51,7 +51,7 @@ export function NoteComposer({
   return (
     <div
       className={cn(
-        "rounded-lg border bg-surface transition-[border-color,box-shadow] focus-within:border-focus focus-within:ring-3 focus-within:ring-focus/40",
+ "rounded-lg border bg-surface transition-[border-color,box-shadow] focus-within:border-focus focus-within:focus-ring",
         over && "border-focus bg-brand-solid/5 ring-3 ring-focus/40",
       )}
       onDragOver={(e) => {
@@ -123,7 +123,7 @@ export function NoteComposer({
           className="text-tertiary"
           data-testid="note-attach"
         >
-          <Paperclip className="size-4" />
+          <Paperclip className="icon-size-md" />
           {labels.attach}
         </Button>
         {refused && (
@@ -174,7 +174,7 @@ function FileTile({
         />
       ) : (
         <div className="flex h-14 w-36 items-center gap-2 rounded-md border bg-neutral-subtle/50 px-2">
-          <Icon className="size-5 shrink-0 icon-tertiary" />
+          <Icon className="icon-size-lg shrink-0 icon-tertiary" />
           <span className="min-w-0 text-xs leading-tight">
             <span className="block truncate font-medium" dir="auto">
               {file.name.slice(0, dot > 0 ? dot : undefined)}
@@ -191,7 +191,7 @@ function FileTile({
         onClick={onRemove}
         className="absolute -end-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full border bg-surface text-tertiary opacity-0 shadow-sm transition-opacity group-hover:opacity-100 hover:text-default focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
       >
-        <X className="size-3" />
+        <X className="icon-size-xs" />
       </button>
     </li>
   );
