@@ -77,8 +77,8 @@ function Sample({ group, token, mode }: { group: Group; token: SemanticToken; mo
         <span className="size-9 shrink-0 rounded-md" style={{ background: fill, boxShadow: `inset 0 0 0 1px ${mode === "light" ? "rgb(0 0 0 / 0.08)" : "rgb(255 255 255 / 0.1)"}` }} />
       )}
       <span className="min-w-0 leading-tight">
-        <Mono className="block text-xs font-medium uppercase">{v.hex ?? "—"}</Mono>
-        <Mono className="block truncate text-2xs opacity-60">{step(v)}</Mono>
+        <Mono className="block truncate text-xs font-medium">{step(v)}</Mono>
+        <Mono className="block text-2xs uppercase opacity-60">{v.hex ?? "—"}</Mono>
       </span>
     </div>
   );
