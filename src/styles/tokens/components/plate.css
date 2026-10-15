@@ -7,10 +7,10 @@
 :root {
   /* Number plate: follows the theme, so a column of plates reads as data
      in both modes instead of a row of white boxes in dark. */
-  --plate-bg: var(--colors-white);
-  --plate-text: var(--colors-neutral-925);
-  --plate-border: var(--colors-neutral-300);
-  --plate-divider: var(--colors-neutral-200);
+  --plate-bg: var(--colors-white); /* plate fill */
+  --plate-text: var(--colors-neutral-925); /* plate letters and numbers */
+  --plate-border: var(--colors-neutral-300); /* plate outline */
+  --plate-divider: var(--colors-neutral-200); /* lines between the plate's parts */
 }
 
 .dark {

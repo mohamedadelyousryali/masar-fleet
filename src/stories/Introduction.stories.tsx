@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Globe, Layers, Palette, Ruler, Shapes, SunMoon, Type, Waypoints } from "lucide-react";
+import { Globe, Layers, MapPin, Palette, Ruler, Shapes, SunMoon, Type, Waypoints } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FIGMA_FILE, Mono, Page, Panel, Section } from "@/stories/kit/docs";
 import { useStoryEnv, useT } from "@/stories/kit/env";
@@ -7,11 +7,12 @@ import { tokens } from "@/stories/foundations/tokens";
 
 const PAGES = [
   { id: "foundations-primitives--colors", icon: Palette, title: { ar: "الألوان الأولية", en: "Primitives" }, body: { ar: "سلالم oklch مع القيمة الست عشرية.", en: "oklch ramps with their hex." } },
-  { id: "foundations-semantic-color--background", icon: SunMoon, title: { ar: "الألوان الدلالية", en: "Color" }, body: { ar: "الفاتح والداكن معاً، مع التباين.", en: "Light and Dark side by side, plus contrast." } },
-  { id: "foundations-semantic-typography--type-scale", icon: Type, title: { ar: "الطباعة", en: "Typography" }, body: { ar: "السلّم بالعربية واللاتينية وتعديلات اللغات.", en: "The scale in Arabic and Latin, and language overrides." } },
-  { id: "foundations-semantic-dimension--spacing-radius-shadow", icon: Ruler, title: { ar: "الأبعاد", en: "Dimension" }, body: { ar: "المسافات والزوايا والظلال.", en: "Spacing, radius and shadows." } },
-  { id: "foundations-semantic-responsive--desktop-vs-mobile", icon: Layers, title: { ar: "التجاوب", en: "Responsive" }, body: { ar: "سطح المكتب مقابل الموبايل بمكونات حقيقية.", en: "Desktop vs Mobile with real components." } },
-  { id: "foundations-iconography--used-icons", icon: Shapes, title: { ar: "الأيقونات", en: "Iconography" }, body: { ar: "أيقونات lucide المستخدمة فعلاً.", en: "The lucide icons in use." } },
+  { id: "foundations-semantic-color--bg", icon: SunMoon, title: { ar: "الألوان الدلالية", en: "Color" }, body: { ar: "الفاتح والداكن معاً، مع التباين.", en: "Light and Dark side by side, plus contrast." } },
+  { id: "foundations-semantic-typography--role", icon: Type, title: { ar: "الطباعة", en: "Typography" }, body: { ar: "السلّم بالعربية واللاتينية وتعديلات اللغات.", en: "The scale in Arabic and Latin, and language overrides." } },
+  { id: "foundations-semantic-dimension--spacing", icon: Ruler, title: { ar: "الأبعاد", en: "Dimension" }, body: { ar: "المسافات والزوايا.", en: "Spacing and radius." } },
+  { id: "foundations-semantic-responsive--responsive", icon: Layers, title: { ar: "التجاوب", en: "Responsive" }, body: { ar: "سطح المكتب مقابل الموبايل بمكونات حقيقية.", en: "Desktop vs Mobile with real components." } },
+  { id: "foundations-components--map-marker", icon: MapPin, title: { ar: "رموز المكوّنات", en: "Components" }, body: { ar: "رموز خاصة بمكوّن واحد: علامات الخريطة واللوحة.", en: "Tokens for one component: map markers and the plate." } },
+  { id: "foundations-iconography--iconography", icon: Shapes, title: { ar: "الأيقونات", en: "Iconography" }, body: { ar: "أيقونات lucide المستخدمة فعلاً.", en: "The lucide icons in use." } },
 ];
 
 function Intro() {

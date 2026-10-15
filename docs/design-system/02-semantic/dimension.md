@@ -10,37 +10,37 @@ Spacing and radius. Every step aliases a [number primitive](../01-primitives/num
 
 ## Tokens
 
-### Space
+### spacing
 
 Padding, margin, gap, and sizes (`w`, `h`, `size`, `inset`). Step × 4 = px.
 
 | Figma | CSS | Utility | Alias |
 |---|---|---|---|
-| `space/0` | `--spacing-0` | `p-0` | `number/0` |
-| `space/0-5` | `--spacing-0_5` | `p-0.5` | `number/2` |
-| `space/1` | `--spacing-1` | `p-1` | `number/4` |
-| `space/1-5` | `--spacing-1_5` | `p-1.5` | `number/6` |
-| `space/2` | `--spacing-2` | `p-2` | `number/8` |
-| `space/2-5` | `--spacing-2_5` | `p-2.5` | `number/10` |
-| `space/3` | `--spacing-3` | `p-3` | `number/12` |
-| `space/3-5` | `--spacing-3_5` | `p-3.5` | `number/14` |
-| `space/4` | `--spacing-4` | `p-4` | `number/16` |
-| `space/5` | `--spacing-5` | `p-5` | `number/20` |
-| `space/6` | `--spacing-6` | `p-6` | `number/24` |
-| `space/7` | `--spacing-7` | `p-7` | `number/28` |
-| `space/8` | `--spacing-8` | `p-8` | `number/32` |
-| `space/9` | `--spacing-9` | `p-9` | `number/36` |
-| `space/10` | `--spacing-10` | `p-10` | `number/40` |
-| `space/11` | `--spacing-11` | `p-11` | `number/44` |
-| `space/12` | `--spacing-12` | `p-12` | `number/48` |
-| `space/14` | `--spacing-14` | `p-14` | `number/56` |
-| `space/16` | `--spacing-16` | `p-16` | `number/64` |
-| `space/20` | `--spacing-20` | `p-20` | `number/80` |
-| `space/24` | `--spacing-24` | `p-24` | `number/96` |
+| `spacing/0` | `--spacing-0` | `p-0` | `number/0` |
+| `spacing/0-5` | `--spacing-0_5` | `p-0.5` | `number/2` |
+| `spacing/1` | `--spacing-1` | `p-1` | `number/4` |
+| `spacing/1-5` | `--spacing-1_5` | `p-1.5` | `number/6` |
+| `spacing/2` | `--spacing-2` | `p-2` | `number/8` |
+| `spacing/2-5` | `--spacing-2_5` | `p-2.5` | `number/10` |
+| `spacing/3` | `--spacing-3` | `p-3` | `number/12` |
+| `spacing/3-5` | `--spacing-3_5` | `p-3.5` | `number/14` |
+| `spacing/4` | `--spacing-4` | `p-4` | `number/16` |
+| `spacing/5` | `--spacing-5` | `p-5` | `number/20` |
+| `spacing/6` | `--spacing-6` | `p-6` | `number/24` |
+| `spacing/7` | `--spacing-7` | `p-7` | `number/28` |
+| `spacing/8` | `--spacing-8` | `p-8` | `number/32` |
+| `spacing/9` | `--spacing-9` | `p-9` | `number/36` |
+| `spacing/10` | `--spacing-10` | `p-10` | `number/40` |
+| `spacing/11` | `--spacing-11` | `p-11` | `number/44` |
+| `spacing/12` | `--spacing-12` | `p-12` | `number/48` |
+| `spacing/14` | `--spacing-14` | `p-14` | `number/56` |
+| `spacing/16` | `--spacing-16` | `p-16` | `number/64` |
+| `spacing/20` | `--spacing-20` | `p-20` | `number/80` |
+| `spacing/24` | `--spacing-24` | `p-24` | `number/96` |
 
-Layout sizes only (`w-64`, never padding): `space/28 · 32 · 36 · 40 · 48 · 56 · 64 · 72 · 80 · 96` → `number/112 · 128 · 144 · 160 · 192 · 224 · 256 · 288 · 320 · 384`.
+Layout sizes only (`w-64`, never padding): `spacing/28 · 32 · 36 · 40 · 48 · 56 · 64 · 72 · 80 · 96` → `number/112 · 128 · 144 · 160 · 192 · 224 · 256 · 288 · 320 · 384`.
 
-### Radius
+### radius
 
 | Figma | CSS | Utility | Alias | Used for |
 |---|---|---|---|---|

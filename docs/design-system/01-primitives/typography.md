@@ -1,6 +1,6 @@
-# Typography
+# typography
 
-Primitives · Figma: Primitives › `font/*` · Modes: Value
+Primitives · Figma: Primitives › `typography/*` · Modes: Value
 
 The raw type values: size, weight, line height, letter spacing and family.
 
@@ -10,7 +10,7 @@ The raw type values: size, weight, line height, letter spacing and family.
 
 ## Tokens
 
-### Size
+### size
 
 Each size carries its own line height.
 
@@ -27,7 +27,7 @@ Each size carries its own line height.
 | `--text-5xl` | 48px · line 48px | Display: landing |
 | `--text-6xl` | 60px · line 60px | Display: landing hero |
 
-### Weight
+### weight
 
 | Token | Value | Used for |
 |---|---|---|
@@ -36,7 +36,7 @@ Each size carries its own line height.
 | `--font-weight-semibold` | 600 | Titles, numbers |
 | `--font-weight-bold` | 700 | Emergency labels |
 
-### Line height
+### line-height
 
 | Token | Value | Used for |
 |---|---|---|
@@ -45,7 +45,7 @@ Each size carries its own line height.
 | `--leading-relaxed` | 1.625 | Long text |
 | `--leading-loose` | 2 | Urdu (Nastaliq) |
 
-### Letter spacing
+### letter-spacing
 
 | Token | Value | Used for |
 |---|---|---|
@@ -53,7 +53,7 @@ Each size carries its own line height.
 | `--tracking-normal` | 0em | Everything else |
 | `--tracking-wide` | 0.025em | Latin small labels |
 
-### Family
+### family
 
 | Token | Value | Used for |
 |---|---|---|

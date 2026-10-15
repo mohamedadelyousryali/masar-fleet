@@ -106,4 +106,4 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-export const UsedIcons: StoryObj = { name: "Used icons", render: () => <IconGrid /> };
+export const Iconography: StoryObj = { name: "Iconography", render: () => <IconGrid /> };

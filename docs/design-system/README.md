@@ -16,22 +16,24 @@ The design system for Masar's office and driver apps: tokens, components and the
 
 The system has **one structure**. Figma, the code, Storybook and these docs all use the same tiers, groups and names, and the same folder tree: one folder per tier, one file per collection or group. If you know where a token lives in one place, you know where it lives in all of them.
 
-| Tier | Collection › group | Figma | Code | Storybook | Doc |
-|---|---|---|---|---|---|
-| **Rules** | Naming · Usage | — | — | — | [00-rules/naming.md](00-rules/naming.md) · [00-rules/usage.md](00-rules/usage.md) |
-| **Primitives** | Primitives › Colors | Primitives › `colors/*` | `primitives/color.css` | Foundations › Primitives › colors | [01-primitives/color.md](01-primitives/color.md) |
-| | Primitives › Number | Primitives › `number/*` | `primitives/number.css` | Foundations › Primitives › number | [01-primitives/number.md](01-primitives/number.md) |
-| | Primitives › Opacity | Primitives › `opacity/*` | `primitives/opacity.css` | Foundations › Primitives › opacity | [01-primitives/opacity.md](01-primitives/opacity.md) |
-| | Primitives › Typography | Primitives › `font/*` | `primitives/typography.css` | Foundations › Primitives › typography | [01-primitives/typography.md](01-primitives/typography.md) |
-| **Semantic** | Color | Color *(Light · Dark)* | `semantic/color.css` | Foundations › Semantic › Color | [02-semantic/color.md](02-semantic/color.md) |
-| | Dimension | Dimension | `semantic/dimension.css` | Foundations › Semantic › Dimension | [02-semantic/dimension.md](02-semantic/dimension.md) |
-| | Responsive | Responsive *(Desktop · Mobile)* | `semantic/responsive.css` | Foundations › Semantic › Responsive | [02-semantic/responsive.md](02-semantic/responsive.md) |
-| | Typography | Typography *(one mode per script)* | `semantic/typography.css` | Foundations › Semantic › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
-| | Elevation | Effect styles | *planned* | — | — |
-| **Components** | Map marker | — | `components/map-marker.css` | Foundations › Semantic › Color › contrast | [03-components/map-marker.md](03-components/map-marker.md) |
-| | Number plate | — | `components/plate.css` | Foundations › Semantic › Color › contrast | [03-components/plate.md](03-components/plate.md) |
-| | Atoms · Molecules · Organisms | Pages 10–59 | `src/components/` | *planned* | — |
-| *(foundation page)* | Iconography | Page 07 | `lucide-react` | Foundations › Iconography | — |
+**One name, four places.** A collection or group has one name in small letters (collections start with a capital, as in Figma). The file, the doc, the Storybook page and the Figma group all use it, and `npm run check:names` fails when they don't match.
+
+| Tier | Name | Groups inside | Figma | Code | Storybook | Doc |
+|---|---|---|---|---|---|---|
+| **Rules** | naming · usage | — | — | — | — | [00-rules/](00-rules/naming.md) |
+| **Primitives** | colors | one per hue: `brand`, `neutral` … | Primitives › `colors/*` | `primitives/colors.css` | Foundations › Primitives › colors | [01-primitives/colors.md](01-primitives/colors.md) |
+| | number | — | Primitives › `number/*` | `primitives/number.css` | Foundations › Primitives › number | [01-primitives/number.md](01-primitives/number.md) |
+| | opacity | — | Primitives › `opacity/*` | `primitives/opacity.css` | Foundations › Primitives › opacity | [01-primitives/opacity.md](01-primitives/opacity.md) |
+| | typography | `size` · `weight` · `line-height` · `letter-spacing` · `family` | Primitives › `typography/*` | `primitives/typography.css` | Foundations › Primitives › typography | [01-primitives/typography.md](01-primitives/typography.md) |
+| **Semantic** | Color | `bg` · `text` · `icon` · `border` · `chart` | Color *(Light · Dark)* | `semantic/color.css` | Foundations › Semantic › Color | [02-semantic/color.md](02-semantic/color.md) |
+| | Dimension | `spacing` · `radius` | Dimension | `semantic/dimension.css` | Foundations › Semantic › Dimension | [02-semantic/dimension.md](02-semantic/dimension.md) |
+| | Responsive | — | Responsive *(Desktop · Mobile)* | `semantic/responsive.css` | Foundations › Semantic › Responsive | [02-semantic/responsive.md](02-semantic/responsive.md) |
+| | Typography | `role` · `family` · `weight` | Typography *(one mode per script)* | `semantic/typography.css` | Foundations › Semantic › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
+| | Elevation | — | Effect styles | *planned* | — | — |
+| **Components** | map-marker | — | — | `components/map-marker.css` | Foundations › Components › map-marker | [03-components/map-marker.md](03-components/map-marker.md) |
+| | plate | — | — | `components/plate.css` | Foundations › Components › plate | [03-components/plate.md](03-components/plate.md) |
+| | Atoms · Molecules · Organisms | — | Pages 10–59 | `src/components/` | *planned* | — |
+| *(foundation page)* | Iconography | — | Page 07 | `lucide-react` | Foundations › Iconography | — |
 
 **Known gaps** (to close as we go):
 
@@ -74,14 +76,14 @@ In code, each collection is one CSS file, and each mode is one CSS selector or m
 
  colors/brand/700 ──►  color/bg/brand/solid (Light) ──►  <Button>  bg-brand-solid
  colors/brand/400 ──►  color/bg/brand/solid (Dark)
- number/16        ──►  space/4                  ──►  <Card>    p-4
+ number/16        ──►  spacing/4                  ──►  <Card>    p-4
  number/14        ──►  radius/xl                ──►  <Card>    rounded-xl
 ```
 
 | Tier | What it holds | Has modes? | Who uses it |
 |---|---|---|---|
 | **Primitives** | Raw values with no meaning: a color step, a number, a font size | No | Only the semantic tier |
-| **Semantic** | Meaning: `bg/brand/solid`, `text/danger`, `space/4`, `Body/Default`. Each value aliases a primitive | Yes: Light/Dark, Desktop/Mobile, one per script | Components |
+| **Semantic** | Meaning: `bg/brand/solid`, `text/danger`, `spacing/4`, `Body/Default`. Each value aliases a primitive | Yes: Light/Dark, Desktop/Mobile, one per script | Components |
 | **Components** | Buttons, cards, tables, built from semantic tokens | Inherited from the semantic tier | Screens |
 
 A few **component tokens** exist where no semantic token fits: `--control-*` (semantic/responsive.css), and the number plate and map markers (components/). See [naming](00-rules/naming.md) rule 10.
@@ -96,7 +98,7 @@ A few **component tokens** exist where no semantic token fits: `--control-*` (se
 src/
 ├── styles/tokens/         same tree as docs/design-system
 │   ├── primitives/        Tier 1
-│   │   ├── color.css
+│   │   ├── colors.css
 │   │   ├── number.css
 │   │   ├── opacity.css
 │   │   └── typography.css
@@ -113,6 +115,8 @@ src/
 └── stories/foundations/   Storybook pages, same tree
     ├── primitives/        Primitives.stories.tsx (colors · number · opacity · typography)
     ├── semantic/          Color · Dimension · Responsive · Typography
+    ├── components/        Components.stories.tsx (map-marker · plate)
+    ├── color-table.tsx    the Light/Dark token table shared by Color and Components
     ├── Iconography.stories.tsx
     └── tokens.ts, generated/   data the pages read
 ```
@@ -128,7 +132,7 @@ docs/design-system/
 │   ├── naming.md          how tokens are named
 │   └── usage.md           how tokens are used and changed
 ├── 01-primitives/         Tier 1
-│   ├── color.md           generated from code
+│   ├── colors.md          generated from code
 │   ├── number.md
 │   ├── opacity.md
 │   └── typography.md
