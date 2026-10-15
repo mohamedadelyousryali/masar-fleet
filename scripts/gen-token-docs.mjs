@@ -128,24 +128,36 @@ md += rules([
 ]);
 writeFileSync(out + "02-semantic/color.md", md);
 
-// Density
-const dens = read("density.css");
-const compact = block(dens, ":root");
-const touch = block(dens, '[data-density="touch"]');
+// Responsive
+const resp = read("responsive.css");
+const desktop = block(resp, ":root");
+const mobile = block(resp, "@media (width < 64rem)");
 md = header({
-  title: "Density",
-  tier: "Semantic · Figma: Density · Modes: Compact · Touch",
-  what: "Sizes that change with the app: Compact for the office, Touch for the driver.",
-  code: "src/styles/tokens/density.css",
-  story: "Foundations › Semantic › Density",
+  title: "Responsive",
+  tier: "Semantic · Figma: Responsive · Modes: Desktop · Mobile",
+  what: "Sizes that change with the screen width: Desktop from 1024px up, Mobile below it.",
+  code: "src/styles/tokens/responsive.css",
+  story: "Foundations › Semantic › Responsive",
 });
-md += "| CSS | Compact | Touch |\n|---|---|---|\n";
-for (const [k, v] of Object.entries(compact)) md += `| \`${k}\` | \`${v}\` | ${touch[k] ? "`" + touch[k] + "`" : "="} |\n`;
-md += "\n";
+const RESP_USE = {
+  "--control-height": "Default button, input and select height",
+  "--control-icon-size": "Icon inside a control",
+  "--control-radius": "Corners of controls",
+  "--control-padding-x": "Side padding inside a control",
+  "--control-gap": "Gap between a control's icon and label, and between controls",
+  "--touch-target": "Smallest tappable area",
+  "--surface-radius": "Corners of cards and panels",
+  "--page-padding": "Padding around the page content",
+  "--page-gap": "Gap between page sections",
+};
+md += "| Token | Desktop | Mobile | Used for |\n|---|---|---|---|\n";
+for (const [k, v] of Object.entries(desktop)) md += `| \`${k}\` | ${ref(v)} | ${mobile[k] ? ref(mobile[k]) : "="} | ${RESP_USE[k] ?? "Not used yet"} |\n`;
+md += Object.keys(desktop).some((k) => !mobile[k]) ? "\n`=` means Mobile uses the same value as Desktop.\n\n" : "\n";
 md += rules([
-  "Compact is the default. The driver app opts in with `data-density=\"touch\"`.",
+  "Desktop is the default. Mobile switches on by itself below the `lg` breakpoint (`@media (width < 64rem)`), the same width where the sidebar collapses.",
   "Every value aliases [dimension](dimension.md) (spacing or radius).",
-  "Density follows the app, not the screen width.",
+  "Components read `--control-*` and never pick a mode themselves. There are no mobile variants.",
+  "In Figma, set the Mobile mode on phone and tablet frames.",
 ]);
-writeFileSync(out + "02-semantic/density.md", md);
+writeFileSync(out + "02-semantic/responsive.md", md);
 console.log("token docs regenerated");

@@ -6,7 +6,7 @@ import { useT } from "./env";
 // Building blocks for the Foundations pages. They mirror the Figma page
 // template (Kicker · Title · Description, then sections) and use only the
 // app's semantic utilities, so the docs themselves follow theme, locale
-// and density like the product does.
+// and screen width like the product does.
 
 export const FIGMA_FILE = "https://www.figma.com/design/MxGb4AJrLqp2iw87yhY3Yt";
 

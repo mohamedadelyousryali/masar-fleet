@@ -10,7 +10,7 @@ const PAGES = [
   { id: "foundations-semantic-color--semantic-tokens", icon: SunMoon, title: { ar: "الألوان الدلالية", en: "Color" }, body: { ar: "الفاتح والداكن معاً، مع التباين.", en: "Light and Dark side by side, plus contrast." } },
   { id: "foundations-semantic-typography--type-scale", icon: Type, title: { ar: "الطباعة", en: "Typography" }, body: { ar: "السلّم بالعربية واللاتينية وتعديلات اللغات.", en: "The scale in Arabic and Latin, and language overrides." } },
   { id: "foundations-semantic-dimension--spacing-radius-shadow", icon: Ruler, title: { ar: "الأبعاد", en: "Dimension" }, body: { ar: "المسافات والزوايا والظلال.", en: "Spacing, radius and shadows." } },
-  { id: "foundations-semantic-density--compact-vs-touch", icon: Layers, title: { ar: "الكثافة", en: "Density" }, body: { ar: "مدمج مقابل لمس بمكونات حقيقية.", en: "Compact vs Touch with real components." } },
+  { id: "foundations-semantic-responsive--desktop-vs-mobile", icon: Layers, title: { ar: "التجاوب", en: "Responsive" }, body: { ar: "سطح المكتب مقابل الموبايل بمكونات حقيقية.", en: "Desktop vs Mobile with real components." } },
   { id: "foundations-iconography--used-icons", icon: Shapes, title: { ar: "الأيقونات", en: "Iconography" }, body: { ar: "أيقونات lucide المستخدمة فعلاً.", en: "The lucide icons in use." } },
 ];
 
@@ -20,8 +20,7 @@ function Intro() {
   const toolbar = [
     { icon: SunMoon, name: { ar: "السمة", en: "Theme" }, value: env.theme, how: '.dark + data-theme on <html>' },
     { icon: Globe, name: { ar: "اللغة", en: "Locale" }, value: `${env.locale} · ${env.dir}`, how: "<html lang dir> + DirectionProvider" },
-    { icon: Layers, name: { ar: "الكثافة", en: "Density" }, value: env.density, how: 'data-density="touch" on <html>' },
-    { icon: Waypoints, name: { ar: "إطار العرض", en: "Viewport" }, value: "360 · 768 · 1280 · 1440", how: "parameters.viewport" },
+    { icon: Waypoints, name: { ar: "إطار العرض", en: "Viewport" }, value: "360 · 768 · 1280 · 1440", how: "Responsive: Mobile below 1024px" },
   ];
   return (
     <Page
@@ -34,7 +33,7 @@ function Intro() {
       sources={tokens.sources.slice(0, 5)}
     >
       <Section n="01" title={{ ar: "شريط الأدوات", en: "Toolbar" }} description={{ ar: "يطبّق المفاتيح نفسها التي يستخدمها التطبيق، على كل القصص.", en: "Applies the same switches the app uses, to every story." }}>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-3">
           {toolbar.map((x) => (
             <Panel key={x.how} className="p-4">
               <x.icon className="size-5 text-brand-text" />

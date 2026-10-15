@@ -5,7 +5,7 @@
 @import "../styles/tokens/primitives.css";
 @import "../styles/tokens/color.css";
 @import "../styles/tokens/dimension.css";
-@import "../styles/tokens/density.css";
+@import "../styles/tokens/responsive.css";
 @import "../styles/tokens/typography.css";
 
 @custom-variant dark (&:is(.dark *));

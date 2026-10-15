@@ -49,13 +49,13 @@ Layout sizes only (`w-64`, never padding): `space/28 · 32 · 36 · 40 · 48 · 
 | `radius/xs` | `--radius-xs` | `rounded-xs` | `number/4` | Inline chips, code, small inputs |
 | `radius/sm` | `--radius-sm` | `rounded-sm` | `number/6` | |
 | `radius/md` | `--radius-md` | `rounded-md` | `number/8` | Menu items, small buttons |
-| `radius/lg` | `--radius-lg` | `rounded-lg` | `number/10` | Controls (Compact) |
+| `radius/lg` | `--radius-lg` | `rounded-lg` | `number/10` | Controls on Desktop |
 | `radius/xl` | `--radius-xl` | `rounded-xl` | `number/14` | Cards and panels |
-| `radius/2xl` | `--radius-2xl` | `rounded-2xl` | `number/18` | Touch controls, driver cards |
+| `radius/2xl` | `--radius-2xl` | `rounded-2xl` | `number/18` | Cards on Mobile |
 | `radius/full` | `--radius-full` | `rounded-full` | `number/9999` | Badges, avatars, dots |
 
 ## Rules
 
 1. Both scales are closed: `p-13` or `rounded-3xl` produce nothing.
 2. A half step is `_` in CSS and `.` in the class: `--spacing-1_5` = `p-1.5`.
-3. Control and surface radius change with density. See [density](density.md).
+3. Control and surface radius change with the screen width. See [responsive](responsive.md).
