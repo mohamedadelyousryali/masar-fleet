@@ -3,7 +3,7 @@ import { Callout, Mono, Page, Panel, Section } from "@/stories/kit/docs";
 import { useT } from "@/stories/kit/env";
 import { tokens } from "./tokens";
 
-const { number, spacing, radius, shadow } = tokens.dimension;
+const { spacing, radius, shadow } = tokens.dimension;
 const figma = (alias: string | null) => (alias ? alias.replace("--number-", "number/") : "—");
 const maxSpace = Math.max(...spacing.steps.map((s) => s.px));
 
@@ -14,21 +14,13 @@ function DimensionPage() {
       kicker={{ ar: "الأسس · الأبعاد", en: "Foundations · Dimension" }}
       title={{ ar: "الأبعاد", en: "Dimension" }}
       description={{
-        ar: "المسافات والزوايا كلها aliases لسلّم الأرقام المغلق (number/*). أي قيمة مش في السلّم مالهاش class. الظلال لسه افتراضيات Tailwind.",
-        en: "Every spacing and radius step aliases the closed number scale (number/*). A value outside the scale has no class. Shadows are still Tailwind defaults.",
+        ar: "المسافات والزوايا كلها aliases لسلّم الأرقام (Primitives › Number). أي قيمة مش في السلّم مالهاش class. الظلال لسه افتراضيات Tailwind.",
+        en: "Every spacing and radius step aliases the number scale (Primitives › Number). A value outside the scale has no class. Shadows are still Tailwind defaults.",
       }}
       collection={{ name: "Dimension", modes: ["Value"] }}
       sources={["src/styles/tokens/primitives.css", "src/styles/tokens/dimension.css"]}
     >
-      <Section n="01" title={{ ar: "سلّم الأرقام (Primitives)", en: "Number scale (primitives)" }} description={{ ar: "القيم الخام. الاسم هو القيمة بالـ px، والقيمة نفسها بالـ rem. محدش بيستخدمها مباشرة.", en: "Raw values. The name is the px value; the value itself is rem. Nothing uses them directly." }}>
-        <div className="flex flex-wrap gap-1.5">
-          {number.map((n) => (
-            <Mono key={n.token} className="rounded-md border bg-card px-2 py-1 text-xs">{n.figma.replace("number/", "")}</Mono>
-          ))}
-        </div>
-      </Section>
-
-      <Section n="02" title={{ ar: "المسافات", en: "Spacing" }} description={{ ar: "كل خطوة alias لرقم: space/4 ← number/16. الخطوة × 4 = px.", en: "Each step aliases a number: space/4 → number/16. Step × 4 = px." }}>
+      <Section n="01" title={{ ar: "المسافات", en: "Spacing" }} description={{ ar: "كل خطوة alias لرقم: space/4 ← number/16. الخطوة × 4 = px.", en: "Each step aliases a number: space/4 → number/16. Step × 4 = px." }}>
         <Panel className="p-4">
           <ul className="space-y-1.5">
             {spacing.steps.map((s) => (
@@ -43,19 +35,19 @@ function DimensionPage() {
         </Panel>
       </Section>
 
-      <Section n="03" title={{ ar: "الزوايا", en: "Radius" }} description={{ ar: "كل خطوة alias لرقم من السلّم، من غير ضرب.", en: "Each step aliases a number from the scale. No multiplication." }}>
+      <Section n="02" title={{ ar: "الزوايا", en: "Radius" }} description={{ ar: "كل خطوة alias لرقم من السلّم، من غير ضرب.", en: "Each step aliases a number from the scale. No multiplication." }}>
         <div className="grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-9">
           {radius.steps.map((r) => (
             <div key={r.token} className="text-center">
               <div className="mx-auto size-20 border-2 border-primary bg-brand-subtle" style={{ borderRadius: `var(${r.token})` }} />
               <Mono className="mt-2 block text-xs font-medium">{r.utility}</Mono>
-              <Mono className="block text-[11px] text-muted-foreground">{r.px === 9999 ? "full" : `${r.px}px`} · {figma(r.alias)}</Mono>
+              <Mono className="block text-2xs text-muted-foreground">{r.px === 9999 ? "full" : `${r.px}px`} · {figma(r.alias)}</Mono>
             </div>
           ))}
         </div>
       </Section>
 
-      <Section n="04" title={{ ar: "الظلال", en: "Shadows" }}>
+      <Section n="03" title={{ ar: "الظلال", en: "Shadows" }}>
         {shadow.source === "tailwind-default" && (
           <div className="mb-5">
             <Callout tone="warning" title={t({ ar: "لا توجد رموز ارتفاع لمسار بعد", en: "No Masar elevation tokens yet" })}>

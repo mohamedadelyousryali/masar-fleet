@@ -79,8 +79,8 @@ export function ScoreBreakdown({ score, ts, locale }: { score: DriverScore; ts: 
               </span>
             </div>
             <div className="mt-1.5 flex h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
-              <span className="bg-foreground/70" style={{ width: `${(p.points / p.max) * 100}%` }} />
-              {lost > 0 && <span className="bg-danger/35" style={{ width: `${(lost / p.max) * 100}%` }} />}
+              <span className="bg-foreground/80" style={{ width: `${(p.points / p.max) * 100}%` }} />
+              {lost > 0 && <span className="bg-danger/40" style={{ width: `${(lost / p.max) * 100}%` }} />}
             </div>
             <p className={cn("mt-1 text-xs", lost > 0 ? "text-foreground" : "text-muted-foreground")}>
               {lost > 0 && (

@@ -50,7 +50,7 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
   const size = pageSize(param(sp, "size"));
   const p = paginate(filtered, param(sp, "page"), size);
   const n = (x: number) => formatNumber(x, locale);
-  const th = "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap";
+  const th = "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap";
   const tdc = "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap";
   const drivers = p.rows;
   const statuses = Object.keys(t.driverStatus) as (keyof typeof t.driverStatus)[];

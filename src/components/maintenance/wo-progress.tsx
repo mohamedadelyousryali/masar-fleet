@@ -78,13 +78,13 @@ export function WoProgress({ wo, limits, mt, locale, hideNext }: { wo: WorkOrder
                 className={cn(
                   "relative flex size-6 shrink-0 items-center justify-center rounded-full border bg-card text-xs tabular-nums",
                   done && "border-primary bg-primary text-primary-foreground",
-                  now && "border-primary bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] font-semibold text-primary ring-3 ring-primary/15",
+                  now && "border-primary bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] font-semibold text-primary ring-3 ring-primary/20",
                   !done && !now && "text-muted-foreground"
                 )}
               >
                 {done ? <Check className="size-3.5" /> : idx + 1}
               </span>
-              <span className={cn("text-center text-[13px] leading-snug text-balance [overflow-wrap:anywhere]", now ? "font-medium text-foreground" : "text-muted-foreground")}>{mt.flow.steps[st]}</span>
+              <span className={cn("text-center text-sm leading-tight text-balance [overflow-wrap:anywhere]", now ? "font-medium text-foreground" : "text-muted-foreground")}>{mt.flow.steps[st]}</span>
             </li>
           );
         })}

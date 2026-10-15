@@ -137,7 +137,7 @@ export function OfficeSidebar({
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
-                className="h-7 text-[13px]"
+                className="h-7 text-sm"
                 isActive={isAt(home) && !modules.includes(home as Module)}
                 tooltip={labels.home}
                 render={<Link href={`/${locale}/${home}`} prefetch={false} />}
@@ -151,14 +151,14 @@ export function OfficeSidebar({
         </SidebarGroup>
         {groups.map(({ group, items }) => (
           <SidebarGroup key={group} className="py-1">
-            <SidebarGroupLabel className="h-7 text-[11px]">{labels[group]}</SidebarGroupLabel>
+            <SidebarGroupLabel className="h-7 text-2xs">{labels[group]}</SidebarGroupLabel>
             <SidebarMenu>
               {items.map(({ key, href, icon: Icon }) => {
                 const full = `/${locale}/${href}`;
                 return (
                   <SidebarMenuItem key={key}>
                     <SidebarMenuButton
-                      className="h-7 text-[13px]"
+                      className="h-7 text-sm"
                       isActive={isAt(href)}
                       tooltip={labels[key]}
                       render={<Link href={full} prefetch={false} />}
@@ -167,7 +167,7 @@ export function OfficeSidebar({
                       <span>{labels[key]}</span>
                       <LinkPending className="group-data-[collapsible=icon]:hidden" />
                       {key in counts && counts[key as keyof typeof counts] > 0 && (
-                        <span className="ms-auto min-w-5 rounded-full bg-danger px-1 text-center text-[10px] leading-5 font-medium text-danger-foreground tabular-nums group-data-[collapsible=icon]:hidden">
+                        <span className="ms-auto min-w-5 rounded-full bg-danger px-1 text-center text-2xs leading-5 font-medium text-danger-foreground tabular-nums group-data-[collapsible=icon]:hidden">
                           {new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en").format(counts[key as keyof typeof counts])}
                         </span>
                       )}

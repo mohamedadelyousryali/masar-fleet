@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 // (local state) uses <FilterChip>.
 export const chipClass = (active: boolean) =>
   cn(
-    "inline-flex h-7 shrink-0 items-center gap-1 rounded-full border px-2.5 text-xs whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/35",
+    "inline-flex h-7 shrink-0 items-center gap-1 rounded-full border px-2.5 text-xs whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
     active
       ? "border-primary/40 bg-primary/10 font-medium text-primary"
       : "text-muted-foreground hover:bg-muted hover:text-foreground",

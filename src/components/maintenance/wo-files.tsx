@@ -58,7 +58,7 @@ export function WoFiles({
             const Icon = f.type.startsWith("audio/") ? FileAudio : FileText;
             return (
               <li key={f.id} className="group relative" title={f.name} data-testid="wo-file">
-                <a href={href} target="_blank" rel="noreferrer" className="block rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/35">
+                <a href={href} target="_blank" rel="noreferrer" className="block rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/40">
                   {f.type.startsWith("image/") ? (
                     // eslint-disable-next-line @next/next/no-img-element -- served from our own route, sized by CSS
                     <img src={href} alt={f.name} loading="lazy" className="size-16 rounded-md border object-cover" />

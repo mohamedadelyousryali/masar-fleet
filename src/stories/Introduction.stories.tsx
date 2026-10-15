@@ -40,7 +40,7 @@ function Intro() {
               <x.icon className="size-5 text-brand-text" />
               <div className="mt-3 text-sm font-semibold">{t(x.name)}</div>
               <Mono className="mt-0.5 block text-sm text-brand-text">{x.value}</Mono>
-              <Mono className="mt-2 block text-[11px] text-muted-foreground">{x.how}</Mono>
+              <Mono className="mt-2 block text-2xs text-muted-foreground">{x.how}</Mono>
             </Panel>
           ))}
         </div>
@@ -53,7 +53,7 @@ function Intro() {
               key={p.id}
               href={`?path=/story/${p.id}`}
               target="_top"
-              className="group rounded-xl border border-border bg-card p-4 outline-none hover:border-border-strong hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/35"
+              className="group rounded-xl border border-border bg-card p-4 outline-none hover:border-border-strong hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/40"
             >
               <p.icon className="size-5 text-muted-foreground group-hover:text-brand-text" />
               <div className="mt-3 text-sm font-semibold">{t(p.title)}</div>

@@ -441,7 +441,7 @@ function Chat(props: Props & { name: string }) {
                   {theirs}
                 </p>
               )}
-              <p className="mt-1 text-[11px] text-muted-foreground">
+              <p className="mt-1 text-2xs text-muted-foreground">
                 {formatTime(m.createdAt, locale)}
                 {!m.fromDriver &&
                   !m.templateKey &&

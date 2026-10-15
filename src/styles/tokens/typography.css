@@ -9,6 +9,23 @@
   --font-script: system-ui; /* fallback for scripts Plex doesn't cover */
 }
 
+/* Letter spacing is Latin only: it pulls joined letters apart in Arabic,
+   Urdu (Nastaliq) and the Indic conjuncts. */
+:lang(ar),
+:lang(ur),
+:lang(hi),
+:lang(bn) {
+  --tracking-tight: 0em;
+  --tracking-wide: 0em;
+}
+
+/* Latin text inside an Arabic page gets its letter spacing back
+   (same values as primitives.css). */
+:lang(en) {
+  --tracking-tight: -0.025em;
+  --tracking-wide: 0.025em;
+}
+
 :lang(hi) {
   --font-script: "Noto Sans Devanagari", system-ui;
 }

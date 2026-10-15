@@ -201,7 +201,7 @@ function DocForm({
 
   const readTag = (on?: boolean) =>
     on ? (
-      <span className="ms-2 inline-flex items-center gap-1 rounded-full bg-info-subtle px-2 py-0.5 text-[11px] font-normal text-info-subtle-foreground" data-testid="read-tag">
+      <span className="ms-2 inline-flex items-center gap-1 rounded-full bg-info-subtle px-2 py-0.5 text-2xs font-normal text-info-subtle-foreground" data-testid="read-tag">
         <Sparkles className="size-3" />
         {te.read}
       </span>
@@ -359,7 +359,7 @@ function Current({ slot, labels, locale }: { slot: Slot; labels: Labels; locale:
           {d && (
             <>
               <Row label={te.number}>
-                <span dir="ltr" className="font-mono text-[13px]">
+                <span dir="ltr" className="font-mono text-sm">
                   {d.number}
                 </span>
               </Row>

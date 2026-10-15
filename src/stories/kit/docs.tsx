@@ -34,10 +34,10 @@ export function Page({
       <div className="mx-auto max-w-6xl px-4 pt-10 pb-20 sm:px-8 lg:px-12">
         <header className="relative border-b border-border pb-8">
           <div className="flex items-center gap-2 text-xs font-medium text-brand-text">
-            <span aria-hidden className="size-2 rounded-[3px] bg-primary" />
+            <span aria-hidden className="size-2 rounded-2xs bg-primary" />
             {t(kicker)}
           </div>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{t(title)}</h1>
+          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-balance sm:text-4xl">{t(title)}</h1>
           <p className="mt-3 max-w-2xl text-base text-pretty text-foreground-secondary">{t(description)}</p>
           <div className="mt-6 flex flex-wrap items-center gap-2 text-xs">
             {collection && (
@@ -57,7 +57,7 @@ export function Page({
               href={FIGMA_FILE}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 font-medium text-brand-text outline-none hover:border-border-strong focus-visible:ring-3 focus-visible:ring-ring/35"
+              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 font-medium text-brand-text outline-none hover:border-border-strong focus-visible:ring-3 focus-visible:ring-ring/40"
             >
               {t({ ar: "افتح في Figma", en: "Open in Figma" })}
               <ExternalLink className="size-3.5 rtl:-scale-x-100" />
@@ -111,7 +111,7 @@ export function TokenName({ name, className }: { name: string; className?: strin
         setTimeout(() => setDone(false), 1200);
       }}
       className={cn(
-        "group/token inline-flex max-w-full items-center gap-1 rounded-sm text-start font-medium text-foreground outline-none hover:text-brand-text focus-visible:ring-3 focus-visible:ring-ring/35",
+        "group/token inline-flex max-w-full items-center gap-1 rounded-sm text-start font-medium text-foreground outline-none hover:text-brand-text focus-visible:ring-3 focus-visible:ring-ring/40",
         className
       )}
     >

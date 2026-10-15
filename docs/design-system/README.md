@@ -18,13 +18,13 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 
 | Tier | Collection › group | Figma | Code | Storybook | Doc |
 |---|---|---|---|---|---|
-| **Primitives** | Primitives › Color | Primitives › `color/*` | `primitives.css` | Foundations › Primitives | [01-primitives/color.md](01-primitives/color.md) |
-| | Primitives › Number | Primitives › `number/*` | `primitives.css` | Foundations › Dimension *(number scale section)* | [01-primitives/number.md](01-primitives/number.md) |
-| | Primitives › Opacity | Primitives › `opacity/*` | *not built yet* | — | [01-primitives/opacity.md](01-primitives/opacity.md) |
-| | Primitives › Typography | Primitives › `font/*` | *Tailwind defaults today* | Foundations › Typography | [01-primitives/typography.md](01-primitives/typography.md) |
+| **Primitives** | Primitives › Color | Primitives › `color/*` | `primitives.css` | Foundations › Primitives › Color ramps | [01-primitives/color.md](01-primitives/color.md) |
+| | Primitives › Number | Primitives › `number/*` | `primitives.css` | Foundations › Primitives › Number | [01-primitives/number.md](01-primitives/number.md) |
+| | Primitives › Opacity | Primitives › `opacity/*` | `primitives.css` | Foundations › Primitives › Opacity | [01-primitives/opacity.md](01-primitives/opacity.md) |
+| | Primitives › Typography | Primitives › `font/*` | `primitives.css` | Foundations › Primitives › Typography | [01-primitives/typography.md](01-primitives/typography.md) |
 | **Semantic** | Color | Color *(Light · Dark)* | `color.css` | Foundations › Color | [02-semantic/color.md](02-semantic/color.md) |
 | | Dimension | Dimension | `dimension.css` | Foundations › Dimension | [02-semantic/dimension.md](02-semantic/dimension.md) |
-| | Density | Density *(Compact · Touch)*, was "Responsive" | `density.css` | Foundations › Density | [02-semantic/density.md](02-semantic/density.md) |
+| | Density | Density *(Compact · Touch)* | `density.css` | Foundations › Density | [02-semantic/density.md](02-semantic/density.md) |
 | | Typography | Typography *(one mode per script)* | `typography.css` | Foundations › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
 | | Elevation | Effect styles | *planned* | — | — |
 | **Components** | Atoms · Molecules · Organisms | Pages 10–59 | `src/components/` | *planned* | — |
@@ -32,9 +32,8 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 
 **Known gaps** (to close as we go):
 
-- Storybook's *Primitives* page shows color only. Number shows on the Dimension page, and opacity and font primitives aren't shown yet.
-- Opacity, font primitives and Elevation aren't in code yet. See [the primitives proposal](proposals/2026-10-primitives.md).
-- Storybook has no component stories yet.
+- Elevation (shadows and the focus ring) isn't in code yet.
+- Figma has `icon/*`, `layout/*`, `border-width/*` and `focus/*` tokens with no CSS variable yet. Components use the matching classes directly (`size-4`, `border-2`, `ring-3`).
 
 ---
 
@@ -93,7 +92,7 @@ A few **component tokens** exist where no semantic token fits: `--control-*` (de
 ```
 src/
 ├── styles/tokens/
-│   ├── primitives.css     Tier 1 · color ramps + number scale
+│   ├── primitives.css     Tier 1 · color, number, opacity, typography
 │   ├── color.css          Tier 2 · Color (Light · Dark)
 │   ├── dimension.css      Tier 2 · Dimension (spacing, radius)
 │   ├── density.css        Tier 2 · Density (Compact · Touch)
@@ -129,6 +128,20 @@ docs/design-system/
 
 **Generated** files are rewritten by `npm run tokens:docs`. Don't edit them by hand; change the CSS and regenerate.
 
+### Every group doc has the same shape
+
+```
+# <Group>
+<Tier> · Figma: <collection › group> · Modes: <modes>
+<one sentence: what it is>
+
+| Code | Storybook |        where it lives
+## Tokens                  the current values, nothing else
+## Rules                   2–4 rules
+```
+
+Docs describe **only the current version**. What changed and why lives in the commit history and in `proposals/`.
+
 Brand rationale, contrast and do/don'ts: [../ux/identity.md](../ux/identity.md).
 
 ---
@@ -140,10 +153,11 @@ Brand rationale, contrast and do/don'ts: [../ux/identity.md](../ux/identity.md).
 | 1 | **One name per meaning, the same in every place.** | Figma `status/danger/subtle` = CSS `--danger-subtle` = class `bg-danger-subtle` |
 | 2 | **Semantic aliases primitives.** No raw value outside the primitives. Need a new shade or size? Add it to the primitives first, then alias it. | `--primary: var(--color-brand-700)`, never `--primary: #10687f` |
 | 3 | **Components use semantic tokens only.** Primitive classes (`bg-brand-700`) are only for brand art (logo, landing page). | `bg-primary`, not `bg-brand-700` |
-| 4 | **Scales are closed.** A value that isn't in the scale has no class. | `p-4` works; `p-13` and `text-[13px]` don't |
+| 4 | **Scales are closed.** A value that isn't in the scale has no class, and `npm run check:scales` (in CI) fails on hand-typed values. | `p-4` works; `p-13`, `rounded-3xl` and `text-[13px]` don't |
 | 5 | **Modes switch values, never components.** Components don't check the theme, density or language. | Dark = `.dark`, Touch = `[data-density="touch"]`, Urdu = `:lang(ur)` |
 | 6 | **Component tokens are the exception.** Add one only if several components share the value, or it changes per mode, or it must stay fixed across themes. Never copy a semantic token 1:1 (`--button-bg`). | `--control-height` (changes per density) |
 | 7 | **Status colors come in four parts** for `success`, `warning`, `danger`, `info` and `neutral`. | `danger` fill · `danger-foreground` text on the fill · `danger-subtle` tint · `danger-subtle-foreground` text on the tint |
+| 8 | **Every text and UI pair passes WCAG AA**, in Light and Dark: 4.5:1 for text, 3:1 for icons and UI. `npm run tokens:json` measures every pair. | `muted-foreground` on `muted`: 6.67:1 |
 
 ---
 
@@ -152,7 +166,7 @@ Brand rationale, contrast and do/don'ts: [../ux/identity.md](../ux/identity.md).
 1. **Propose it** in `proposals/` when it changes more than one value (what, why, what you'll see change).
 2. **Edit the CSS** in `src/styles/tokens/`.
 3. **Fix the components** that used a removed value.
-4. **Regenerate**: `npm run tokens:docs`, and `npm run tokens:json` for Storybook.
+4. **Regenerate and check**: `npm run tokens:docs`, then `npm run tokens:json` (reports any pair below AA), then `npm run check:scales`.
 5. **Review in Storybook** before committing.
 6. **Update the docs** for the group in the same commit.
 7. **Update this README only if the structure changed**: a new collection or group, a new or changed rule, or a whole phase finished. Values never go in the README.
@@ -166,7 +180,7 @@ Statuses here stay coarse (Planned · In progress · Done). Day-to-day progress 
 
 | Phase | Tier | Status | Details |
 |---|---|---|---|
-| Own primitives: number, opacity, typography, color | Primitives | In progress | [proposals/2026-10-primitives.md](proposals/2026-10-primitives.md) |
+| Own primitives: number, opacity, typography, color | Primitives | Done | [proposals/2026-10-primitives.md](proposals/2026-10-primitives.md) |
 | Text styles, color roles, **Elevation** (shadows + focus ring) | Semantic | Planned | — |
 | **Motion** (durations, easing), **z-index** | Semantic | Planned | New files `src/styles/tokens/<name>.css` |
 | Storybook grouped by tier (Primitives / Semantic) | All | Planned | — |

@@ -11,7 +11,7 @@
   --grad: linear-gradient(120deg, var(--color-brand-800) 0%, var(--color-brand-600) 45%, var(--color-brand-500) 100%);
   --ink: var(--color-brand-950); /* text */
   --fg-nav: var(--ink);
-  --danger: var(--color-red-650); /* light-mode danger; light-only page */
+  --danger: var(--color-red-600); /* light-mode danger; light-only page */
   overflow-x: clip;
 }
 
@@ -19,7 +19,7 @@
 .landing .t-dark {
   --bg: var(--color-brand-50);
   --fg: var(--ink);
-  --card: var(--color-neutral-0);
+  --card: var(--color-white);
   --muted: color-mix(in oklch, var(--ink) 66%, transparent);
   --line: color-mix(in oklch, var(--ink) 7%, transparent);
   --line-strong: color-mix(in oklch, var(--ink) 10%, transparent);
@@ -28,9 +28,9 @@
 }
 
 .landing .t-light {
-  --bg: var(--color-neutral-0);
+  --bg: var(--color-white);
   --fg: var(--ink);
-  --card: var(--color-neutral-0);
+  --card: var(--color-white);
   --muted: color-mix(in oklch, var(--ink) 66%, transparent);
   --line: color-mix(in oklch, var(--ink) 7%, transparent);
   --line-strong: color-mix(in oklch, var(--ink) 10%, transparent);
@@ -67,7 +67,7 @@
 .landing [data-wp].is-reached {
   background: var(--grad);
   border-color: transparent;
-  color: var(--color-neutral-0);
+  color: var(--color-white);
   box-shadow: 0 0 0 6px color-mix(in oklch, var(--color-brand-600) 18%, transparent);
 }
 
@@ -135,7 +135,7 @@
   display: grid;
   place-items: center;
   background: var(--grad);
-  color: var(--color-neutral-0);
+  color: var(--color-white);
   box-shadow: 0 8px 20px -8px color-mix(in oklch, var(--color-brand-600) 45%, transparent);
 }
 

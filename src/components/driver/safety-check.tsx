@@ -191,7 +191,7 @@ export function SafetyCheck({
   } else if (current === "hurt" && !hurtDone) {
     body = (
       <div className="flex flex-1 flex-col justify-center gap-5">
-        <p className="text-center text-3xl font-bold">{t.safety.callFirst}</p>
+        <p className="text-center text-2xl font-bold">{t.safety.callFirst}</p>
         {callButtons(true)}
         <button onClick={() => setHurtDone(true)} className="h-14 rounded-2xl border-2 border-danger-foreground/60 text-lg font-semibold">
           {t.safety.continue}
@@ -212,7 +212,7 @@ export function SafetyCheck({
               {fill(t.safety.officeGotIt, { name: server.takenBy })}
             </p>
           ) : (
-            <p role="status" className="flex items-center justify-center gap-2 rounded-2xl bg-danger-foreground/15 p-4 text-center text-lg">
+            <p role="status" className="flex items-center justify-center gap-2 rounded-2xl bg-danger-foreground/20 p-4 text-center text-lg">
               <Loader2 className="size-5 shrink-0 animate-spin" />
               {t.safety.waiting}
             </p>
@@ -326,7 +326,7 @@ function AskScreen({
         <Siren className="size-4" />
         {trigger === "hard_impact" ? t.safety.impact : t.sos}
       </p>
-      <h1 className="text-center text-4xl leading-tight font-extrabold">{t.safety.areYouOk}</h1>
+      <h1 className="text-center text-4xl leading-tight font-bold">{t.safety.areYouOk}</h1>
       <div className="mx-auto grid size-28 place-items-center rounded-full" style={{ background: `conic-gradient(var(--danger-foreground) ${pct * 360}deg, color-mix(in oklch, var(--danger-foreground) 20%, transparent) 0deg)` }}>
         <span className="grid size-24 place-items-center rounded-full bg-danger text-4xl font-bold tabular-nums" aria-live="polite">
           {left}

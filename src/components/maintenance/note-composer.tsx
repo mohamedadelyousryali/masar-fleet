@@ -51,8 +51,8 @@ export function NoteComposer({
   return (
     <div
       className={cn(
-        "rounded-lg border bg-background transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/35",
-        over && "border-ring bg-primary/5 ring-3 ring-ring/35",
+        "rounded-lg border bg-background transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/40",
+        over && "border-ring bg-primary/5 ring-3 ring-ring/40",
       )}
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes("Files") || full) return;

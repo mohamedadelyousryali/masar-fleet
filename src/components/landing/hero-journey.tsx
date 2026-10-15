@@ -40,12 +40,12 @@ function StopCard({ s, last }: { s: Stop; last: boolean }) {
         last ? "border-[var(--route)]/40 shadow-[0_10px_40px_-10px_color-mix(in_oklch,var(--color-brand-600)_50%,transparent)]" : "border-[var(--line-strong)]"
       }`}
     >
-      <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${last ? "lp-grad-bg text-neutral-0" : "bg-[var(--route)]/12 text-[var(--route)]"}`}>
+      <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${last ? "lp-grad-bg text-white" : "bg-[var(--route)]/10 text-[var(--route)]"}`}>
         <Icon className="size-4" />
       </span>
       <span className="min-w-0">
-        <span className="block font-mono text-[11px] text-[var(--muted)]" dir="ltr">{s.t}</span>
-        <span className="block text-sm leading-snug font-semibold whitespace-nowrap">{s.label}</span>
+        <span className="block font-mono text-2xs text-[var(--muted)]" dir="ltr">{s.t}</span>
+        <span className="block text-sm leading-tight font-semibold whitespace-nowrap">{s.label}</span>
       </span>
     </div>
   );
@@ -195,8 +195,8 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
                 <path d="M0 0H40M0 0V40" stroke="var(--route)" strokeOpacity="0.1" strokeWidth="1" fill="none" />
               </pattern>
               <radialGradient id="hj-fade" cx="50%" cy="50%" r="55%">
-                <stop offset="0.55" stopColor="var(--color-neutral-0)" />
-                <stop offset="1" stopColor="var(--color-neutral-0)" stopOpacity="0" />
+                <stop offset="0.55" stopColor="var(--color-white)" />
+                <stop offset="1" stopColor="var(--color-white)" stopOpacity="0" />
               </radialGradient>
               <mask id="hj-mask">
                 <rect x="-80" y="-80" width={W + 160} height={H + 160} fill="url(#hj-fade)" />
@@ -210,13 +210,13 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
             <g mask="url(#hj-mask)">
               <rect x="-80" y="-80" width={W + 160} height={H + 160} fill="url(#hj-streets)" />
               {BLOCKS.map(([x, y, w, h]) => (
-                <rect key={`${x}-${y}`} x={x} y={y} width={w} height={h} rx="10" fill="var(--color-neutral-0)" stroke="var(--route)" strokeOpacity="0.12" />
+                <rect key={`${x}-${y}`} x={x} y={y} width={w} height={h} rx="10" fill="var(--color-white)" stroke="var(--route)" strokeOpacity="0.12" />
               ))}
             </g>
             {/* The road: asphalt band, kerbs, centre dashes, then the driven part. */}
-            <path d={ROAD} fill="none" stroke="var(--color-neutral-0)" strokeWidth="52" strokeLinecap="round" />
+            <path d={ROAD} fill="none" stroke="var(--color-white)" strokeWidth="52" strokeLinecap="round" />
             <path d={ROAD} fill="none" stroke="var(--route)" strokeOpacity="0.14" strokeWidth="52" strokeLinecap="round" />
-            <path d={ROAD} fill="none" stroke="var(--color-neutral-0)" strokeWidth="44" strokeLinecap="round" />
+            <path d={ROAD} fill="none" stroke="var(--color-white)" strokeWidth="44" strokeLinecap="round" />
             <path d={ROAD} fill="none" stroke="var(--route)" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="12 12" />
             <path data-road d={ROAD} fill="none" stroke="none" />
             <path data-road-done d={ROAD} fill="none" stroke="url(#hj-grad)" strokeWidth="8" strokeLinecap="round" strokeOpacity="0.9" />
@@ -227,7 +227,7 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
               {/* On the ground. */}
               <span
                 data-stop-dot
-                className="absolute -top-3 -left-3 size-6 rounded-full border-[3px] border-[var(--route)] bg-neutral-0 transition-all duration-300 [&.is-reached]:bg-[var(--route)] [&.is-reached]:shadow-[0_0_0_10px_color-mix(in_oklch,var(--color-brand-600)_18%,transparent)]"
+                className="absolute -top-3 -left-3 size-6 rounded-full border-[3px] border-[var(--route)] bg-white transition-all duration-300 [&.is-reached]:bg-[var(--route)] [&.is-reached]:shadow-[0_0_0_10px_color-mix(in_oklch,var(--color-brand-600)_18%,transparent)]"
               />
             </div>
           ))}
@@ -241,7 +241,7 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
                 <Box key={`${x}${y}`} x={x} y={y} z={0} l={9} w={4} h={9} c={["var(--color-brand-950)", "var(--color-brand-900)", "var(--color-brand-950)"]} />
               ))}
               <Box x={-28} y={-11} z={4} l={56} w={22} h={4} c={["var(--color-brand-900)", "var(--color-brand-950)", "var(--color-brand-900)"]} />
-              <Box x={-28} y={-12} z={8} l={38} w={24} h={26} c={["var(--color-neutral-0)", "var(--color-brand-100)", "var(--color-brand-200)"]} stripe />
+              <Box x={-28} y={-12} z={8} l={38} w={24} h={26} c={["var(--color-white)", "var(--color-brand-100)", "var(--color-brand-200)"]} stripe />
               <Box x={12} y={-12} z={8} l={16} w={24} h={19} c={["var(--color-brand-400)", "var(--color-brand-600)", "var(--color-brand-800)"]} cab />
             </div>
             <div className="absolute top-0 left-0" style={{ transform: billboard, transformOrigin: "0 0" }}>

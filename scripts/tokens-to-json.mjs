@@ -246,6 +246,8 @@ for (let i = 1; i <= 6; i++) addPair(`--chart-${i}`, "--background", "ui", "char
 const numberDecls = Object.fromEntries([...strip(primCss).matchAll(/(--number-\d+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 const dimDecls = Object.fromEntries(decls(block(strip(raw(TOKENS + "dimension.css")), "@theme static")).map(([k, v]) => [k, v]));
 const dimScope = { ...numberDecls, ...dimDecls };
+// Tier 1 · opacity: the closed list (Figma `opacity/*`).
+const opacity = [...strip(primCss).matchAll(/(--opacity-(\d+))\s*:\s*([^;]+);/g)].map((m) => ({ token: m[1], figma: "opacity/" + m[2], value: m[3].trim(), percent: +m[2] }));
 
 const densCss = raw(TOKENS + "density.css");
 const compactGroups = grouped(block(densCss, ":root"));
@@ -303,8 +305,12 @@ const scriptModes = [
   { mode: "Hindi", lang: "hi", dir: "ltr" },
   { mode: "Bengali", lang: "bn", dir: "ltr" },
 ];
-const sizeSteps = ["xs", "sm", "base", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl"];
-const weightNames = ["normal", "medium", "semibold", "bold"];
+// Tier 1 · typography primitives (our closed scale in primitives.css).
+const typeDecls = Object.fromEntries([...strip(primCss).matchAll(/(--(?:text|font-weight|leading|tracking)-[\w-]+)\s*:\s*([^;]+);/g)].filter((m) => !m[2].includes("initial")).map((m) => [m[1], m[2].trim()]));
+const sizeSteps = Object.keys(typeDecls).filter((k) => /^--text-[\w]+$/.test(k)).map((k) => k.slice("--text-".length));
+const weightNames = Object.keys(typeDecls).filter((k) => k.startsWith("--font-weight-")).map((k) => k.slice("--font-weight-".length));
+const tw0 = tw;
+const twType = { ...tw0, ...typeDecls };
 const typography = {
   family: {
     sans: { token: "--font-sans", value: inline.find(([k]) => k === "--font-sans")?.[1] ?? null },
@@ -318,17 +324,26 @@ const typography = {
       fontScript: o["--font-script"] ?? null,
       overrides: Object.keys(langBlocks[s.lang] ?? {}),
       sizes: sizeSteps.map((step) => {
-        const size = tw[`--text-${step}`];
-        const lh = o[`--text-${step}--line-height`] ?? tw[`--text-${step}--line-height`];
+        const size = twType[`--text-${step}`];
+        const lh = o[`--text-${step}--line-height`] ?? twType[`--text-${step}--line-height`];
         const sizePx = size ? toPx(size, {}) : null;
         const lhVal = lh ? (lh.includes("rem") ? toPx(lh, {}) : (toPx(lh, {}) ?? 0) * sizePx) : null;
         return { step, token: `--text-${step}`, size, sizePx, lineHeight: lh ?? null, lineHeightPx: lhVal == null ? null : Math.round(lhVal * 100) / 100, overridden: `--text-${step}--line-height` in (langBlocks[s.lang] ?? {}) };
       }),
-      weights: weightNames.map((w) => ({ name: w, token: `--font-weight-${w}`, value: Number(o[`--font-weight-${w}`] ?? tw[`--font-weight-${w}`]), overridden: `--font-weight-${w}` in (langBlocks[s.lang] ?? {}) })),
+      weights: weightNames.map((w) => ({ name: w, token: `--font-weight-${w}`, value: Number(o[`--font-weight-${w}`] ?? twType[`--font-weight-${w}`]), overridden: `--font-weight-${w}` in (langBlocks[s.lang] ?? {}) })),
     };
   }),
-  tracking: Object.entries(tw).filter(([k]) => k.startsWith("--tracking-")).map(([k, v]) => ({ token: k, value: v })),
-  leading: Object.entries(tw).filter(([k]) => k.startsWith("--leading-")).map(([k, v]) => ({ token: k, value: v })),
+  tracking: Object.entries(typeDecls).filter(([k]) => k.startsWith("--tracking-")).map(([k, v]) => ({ token: k, value: v })),
+  leading: Object.entries(typeDecls).filter(([k]) => k.startsWith("--leading-")).map(([k, v]) => ({ token: k, value: v })),
+  // The primitive scale itself, for the Primitives › Typography page.
+  sizes: sizeSteps.map((step) => {
+    const size = typeDecls[`--text-${step}`];
+    const lh = typeDecls[`--text-${step}--line-height`];
+    const sizePx = toPx(size, {});
+    const lhPx = lh.includes("rem") ? toPx(lh, {}) : Math.round(Number(lh) * sizePx * 100) / 100;
+    return { step, token: `--text-${step}`, utility: `text-${step}`, size, sizePx, lineHeight: lh, lineHeightPx: lhPx };
+  }),
+  weights: weightNames.map((w) => ({ name: w, token: `--font-weight-${w}`, utility: `font-${w}`, value: Number(typeDecls[`--font-weight-${w}`]) })),
 };
 
 // ── Dimension (spacing, radius, elevation) ───────────────────────────────
@@ -377,7 +392,7 @@ const dimDoc = existsSync(join(ROOT, "docs/design-system/02-semantic/dimension.m
 const undocRadius = dimension.radius.steps.filter((r) => !dimDoc.includes("radius/" + r.utility.slice("rounded-".length) + "`")).map((r) => r.token);
 if (undocRadius.length) drift.push({ level: "info", where: "docs/design-system/02-semantic/dimension.md", message: `Radius steps in globals.css missing from the doc: ${undocRadius.join(", ")}` });
 // Each `--*` token in tokens/*.css must appear on a page: list any the JSON above didn't pick up.
-const covered = new Set([...Object.keys(primitive), ...Object.keys(tokenByName), ...density.map((d) => d.name), ...Object.keys(dimScope), "--color-*", "--spacing", "--radius-*"]);
+const covered = new Set([...Object.keys(primitive), ...Object.keys(tokenByName), ...density.map((d) => d.name), ...Object.keys(dimScope), ...opacity.map((o) => o.token), ...Object.keys(typeDecls), "--color-*", "--spacing", "--radius-*", "--text-*", "--font-weight-*", "--leading-*", "--tracking-*"]);
 for (const s of Object.values(langBlocks)) for (const k of Object.keys(s)) covered.add(k);
 for (const f of ["primitives.css", "color.css", "dimension.css", "density.css", "typography.css"]) {
   for (const m of strip(raw(TOKENS + f)).matchAll(/(--[\w-*]+)\s*:/g)) {
@@ -417,6 +432,7 @@ const tokens = {
   $schema: "Generated by scripts/tokens-to-json.mjs. Don't edit by hand.",
   sources: [TOKENS + "primitives.css", TOKENS + "color.css", TOKENS + "dimension.css", TOKENS + "density.css", TOKENS + "typography.css", "src/app/globals.css", `${twPath} (tailwindcss ${twVersion})`],
   primitives: ramps,
+  opacity,
   color: { groups: semantic, pairs },
   density,
   typography,
