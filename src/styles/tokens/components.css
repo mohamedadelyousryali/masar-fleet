@@ -7,27 +7,27 @@
 :root {
   /* Map markers. The basemap is light in both themes, so markers keep
      these values in dark mode on purpose. */
-  --map-marker-ok: var(--color-green-700);
-  --map-marker-warn: var(--color-amber-600);
-  --map-marker-neutral: var(--color-neutral-500);
-  --map-marker-danger: var(--color-red-600);
-  --map-marker-glyph: var(--color-white);
-  --map-marker-ring: var(--color-white);
-  --map-marker-ring-selected: var(--color-neutral-925);
-  --map-marker-brand: var(--color-brand-700);
-  --map-marker-ink: var(--color-neutral-925);
+  --map-marker-ok: var(--colors-green-700);
+  --map-marker-warn: var(--colors-amber-600);
+  --map-marker-neutral: var(--colors-neutral-500);
+  --map-marker-danger: var(--colors-red-600);
+  --map-marker-glyph: var(--colors-white);
+  --map-marker-ring: var(--colors-white);
+  --map-marker-ring-selected: var(--colors-neutral-925);
+  --map-marker-brand: var(--colors-brand-700);
+  --map-marker-ink: var(--colors-neutral-925);
 
   /* Number plate: follows the theme, so a column of plates reads as data
      in both modes instead of a row of white boxes in dark. */
-  --plate-bg: var(--color-white);
-  --plate-text: var(--color-neutral-925);
-  --plate-border: var(--color-neutral-300);
-  --plate-divider: var(--color-neutral-200);
+  --plate-bg: var(--colors-white);
+  --plate-text: var(--colors-neutral-925);
+  --plate-border: var(--colors-neutral-300);
+  --plate-divider: var(--colors-neutral-200);
 }
 
 .dark {
-  --plate-bg: var(--color-neutral-875);
-  --plate-text: var(--color-neutral-100);
-  --plate-border: var(--color-neutral-600);
-  --plate-divider: var(--color-neutral-700);
+  --plate-bg: var(--colors-neutral-875);
+  --plate-text: var(--colors-neutral-100);
+  --plate-border: var(--colors-neutral-600);
+  --plate-divider: var(--colors-neutral-700);
 }

@@ -12,7 +12,7 @@ export function SwitchTrack({ className }: { className?: string }) {
     <span
       aria-hidden
       className={cn(
-        "relative h-[18px] w-8 shrink-0 rounded-full bg-(--text-tertiary)/30 transition-colors duration-200 group-hover/switch:bg-(--text-tertiary)/50 group-aria-checked/switch:bg-brand-solid group-hover/switch:group-aria-checked/switch:bg-brand-solid/90",
+        "relative h-[18px] w-8 shrink-0 rounded-full bg-(--color-text-tertiary)/30 transition-colors duration-200 group-hover/switch:bg-(--color-text-tertiary)/50 group-aria-checked/switch:bg-brand-solid group-hover/switch:group-aria-checked/switch:bg-brand-solid/90",
         className,
       )}
     >

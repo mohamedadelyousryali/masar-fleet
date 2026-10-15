@@ -99,7 +99,7 @@ export function InlineCell({
         title={t.edit}
         data-inline={field}
         onClick={() => setEditing(true)}
-        className="rounded-xs px-0.5 text-start underline decoration-dotted decoration-(--text-tertiary)/60 underline-offset-4 hover:bg-neutral-subtle"
+        className="rounded-xs px-0.5 text-start underline decoration-dotted decoration-(--color-text-tertiary)/60 underline-offset-4 hover:bg-neutral-subtle"
       >
         {label}
       </button>

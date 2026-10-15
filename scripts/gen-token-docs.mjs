@@ -11,7 +11,7 @@ const block = (css, sel) => {
   const body = css.slice(css.indexOf("{", i) + 1, css.indexOf("}", i));
   return Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 };
-const ref = (v) => v.replace(/var\(--color-([\w-]+)\)/g, "`$1`").replace(/var\(--([\w-]+)\)/g, "→ `$1`");
+const ref = (v) => v.replace(/var\(--colors-([\w-]+)\)/g, "`$1`").replace(/var\(--([\w-]+)\)/g, "→ `$1`");
 // Every group doc has the same shape: title, tier line, one sentence,
 // where it lives, Tokens, Rules (see docs/design-system/README.md).
 // The "generated" note is an HTML comment: invisible in the preview, seen when editing.
@@ -47,25 +47,25 @@ const colorCss = read("color.css");
 const usedBy = {};
 for (const [mode, sel] of [["", ":root"], [" (Dark)", ".dark"]]) {
   for (const [k, v] of Object.entries(block(colorCss, sel))) {
-    for (const m of v.matchAll(/var\(--(color-[\w-]+)\)/g)) (usedBy[m[1]] ??= []).push("`" + k + "`" + mode);
+    for (const m of v.matchAll(/var\(--(colors-[\w-]+)\)/g)) (usedBy[m[1]] ??= []).push("`" + k + "`" + mode);
   }
 }
 
 // Primitives · color
-const prim = block(read("primitives.css"), "@theme static");
+const prim = block(read("primitives.css"), ":root");
 const ramps = {};
 for (const [k, v] of Object.entries(prim)) {
-  const m = k.match(/^--color-([a-z]+)(?:-(\d+))?$/);
+  const m = k.match(/^--colors-([a-z]+)(?:-(\d+))?$/);
   if (!m) continue;
   const hue = m[2] ? m[1] : "base";
-  (ramps[hue] ??= []).push({ figma: m[2] ? `color/${m[1]}/${m[2]}` : `color/${m[1]}`, css: k, value: `\`${v}\` · \`${oklchHex(v)}\``, usedFor: usedBy[k.slice(2)] ?? [] });
+  (ramps[hue] ??= []).push({ figma: m[2] ? `colors/${m[1]}/${m[2]}` : `colors/${m[1]}`, css: k, value: `\`${v}\` · \`${oklchHex(v)}\``, usedFor: usedBy[k.slice(2)] ?? [] });
 }
 let md = header({
   title: "Color",
-  tier: "Primitives · Figma: Primitives › `color/*` · Modes: Value",
+  tier: "Primitives · Figma: Primitives › `colors/*` · Modes: Value",
   what: "The color ramps, one per hue. Semantic color aliases them.",
   code: "src/styles/tokens/primitives.css",
-  story: "Foundations › Primitives › Colors",
+  story: "Foundations › Primitives › colors",
 });
 md += "Value is OKLCH, then the sRGB hex to use in Figma. *Used for* lists the semantic colors that alias the step.\n\n";
 for (const [hue, rows] of Object.entries(ramps)) md += `### ${hue} · ${rows.length} steps\n\n` + primTable(rows);
@@ -95,7 +95,7 @@ md = header({
   tier: "Primitives · Figma: Primitives › `number/*` · Modes: Value",
   what: "The raw sizes. Spacing and radius alias them; nothing else uses them directly.",
   code: "src/styles/tokens/primitives.css",
-  story: "Foundations › Primitives › Number",
+  story: "Foundations › Primitives › number",
 });
 md += "The name is the px value; the value is in rem. *Used for* lists the spacing and radius steps that alias it.\n\n";
 md += primTable(numbers);
@@ -118,7 +118,7 @@ for (const line of colorTheme.split("\n")) {
   if (d && colorGroups.length) colorGroups.at(-1).rows.push({ css: d[1], light: d[2].trim(), dark: colorDark[d[1]], use: d[3] });
 }
 const swatch = (v) => {
-  const mix = v.match(/color-mix\(in \w+, var\(--color-([\w-]+)\) var\(--opacity-(\d+)\)/);
+  const mix = v.match(/color-mix\(in \w+, var\(--colors-([\w-]+)\) var\(--opacity-(\d+)\)/);
   return mix ? `\`${mix[1]}\` at ${mix[2]}%` : ref(v);
 };
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "Not used yet");
@@ -144,8 +144,8 @@ for (const g of colorGroups) {
 md += "`=` means Dark uses the same value as Light.\n\n";
 md += rules([
   "Components use only these. Primitive classes (`bg-brand-700`) are for brand art only.",
-  "Each token works only on its own property: `bg-surface` exists, `text-surface` doesn't. A cross use is written out: `border-(--bg-surface)`.",
-  "The token name is the Figma path with `/` written as `-` (`bg/brand/solid` = `--bg-brand-solid`), the same name Figma Dev Mode shows.",
+  "Each token works only on its own property: `bg-surface` exists, `text-surface` doesn't. A cross use is written out: `border-(--color-bg-surface)`.",
+  "The token name is `color` (the collection) + the Figma path, with `/` written as `-`: Color › `bg/brand/solid` = `--color-bg-brand-solid`. It is the variable's code syntax in Figma.",
   "Text on a solid fill uses `text/on-<role>`. Text on a subtle fill uses `text/<role>`.",
   "Dark mode switches with the `.dark` class, never inside a component.",
   "Component tokens (number plate, map markers) live in `src/styles/tokens/components.css`, not here.",

@@ -15,11 +15,11 @@ const variants = cva(
         outline:
           "border-default bg-surface text-default hover:border-strong hover:bg-surface-hover active:bg-surface-hover focus-visible:border-focus aria-expanded:bg-surface-hover data-popup-open:bg-surface-hover dark:bg-transparent dark:hover:bg-surface-hover/60",
         secondary:
-          "bg-surface-hover text-default hover:bg-[color-mix(in_oklch,var(--bg-surface-hover),var(--text-default)_5%)] aria-expanded:bg-surface-hover aria-expanded:text-default",
+          "bg-surface-hover text-default hover:bg-[color-mix(in_oklch,var(--color-bg-surface-hover),var(--color-text-default)_5%)] aria-expanded:bg-surface-hover aria-expanded:text-default",
         ghost:
           "text-default hover:bg-surface-hover active:bg-surface-hover aria-expanded:bg-surface-hover data-popup-open:bg-surface-hover",
         destructive:
-          "bg-danger-subtle text-danger hover:bg-[color-mix(in_oklch,var(--bg-danger-subtle),var(--bg-danger-solid)_14%)] active:bg-[color-mix(in_oklch,var(--bg-danger-subtle),var(--bg-danger-solid)_20%)] focus-visible:ring-danger",
+          "bg-danger-subtle text-danger hover:bg-[color-mix(in_oklch,var(--color-bg-danger-subtle),var(--color-bg-danger-solid)_14%)] active:bg-[color-mix(in_oklch,var(--color-bg-danger-subtle),var(--color-bg-danger-solid)_20%)] focus-visible:ring-danger",
         link: "text-brand underline-offset-4 hover:underline",
       },
       size: {

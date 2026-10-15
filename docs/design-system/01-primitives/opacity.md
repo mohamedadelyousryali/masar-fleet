@@ -6,7 +6,7 @@ How see-through something is. 0 = invisible, 100 = solid.
 
 | Code | Storybook |
 |---|---|
-| [`src/styles/tokens/primitives.css`](../../../src/styles/tokens/primitives.css) | Foundations › Primitives › Opacity |
+| [`src/styles/tokens/primitives.css`](../../../src/styles/tokens/primitives.css) | Foundations › Primitives › opacity |
 
 ## Tokens
 

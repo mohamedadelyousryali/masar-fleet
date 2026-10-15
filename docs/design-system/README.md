@@ -19,10 +19,10 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 | Tier | Collection › group | Figma | Code | Storybook | Doc |
 |---|---|---|---|---|---|
 | **Rules** | Naming · Usage | — | — | — | [00-rules/naming.md](00-rules/naming.md) · [00-rules/usage.md](00-rules/usage.md) |
-| **Primitives** | Primitives › Color | Primitives › `color/*` | `primitives.css` | Foundations › Primitives › Colors | [01-primitives/color.md](01-primitives/color.md) |
-| | Primitives › Number | Primitives › `number/*` | `primitives.css` | Foundations › Primitives › Number | [01-primitives/number.md](01-primitives/number.md) |
-| | Primitives › Opacity | Primitives › `opacity/*` | `primitives.css` | Foundations › Primitives › Opacity | [01-primitives/opacity.md](01-primitives/opacity.md) |
-| | Primitives › Typography | Primitives › `font/*` | `primitives.css` | Foundations › Primitives › Typography | [01-primitives/typography.md](01-primitives/typography.md) |
+| **Primitives** | Primitives › Colors | Primitives › `colors/*` | `primitives.css` | Foundations › Primitives › colors | [01-primitives/color.md](01-primitives/color.md) |
+| | Primitives › Number | Primitives › `number/*` | `primitives.css` | Foundations › Primitives › number | [01-primitives/number.md](01-primitives/number.md) |
+| | Primitives › Opacity | Primitives › `opacity/*` | `primitives.css` | Foundations › Primitives › opacity | [01-primitives/opacity.md](01-primitives/opacity.md) |
+| | Primitives › Typography | Primitives › `font/*` | `primitives.css` | Foundations › Primitives › typography | [01-primitives/typography.md](01-primitives/typography.md) |
 | **Semantic** | Color | Color *(Light · Dark)* | `color.css` | Foundations › Semantic › Color | [02-semantic/color.md](02-semantic/color.md) |
 | | Dimension | Dimension | `dimension.css` | Foundations › Semantic › Dimension | [02-semantic/dimension.md](02-semantic/dimension.md) |
 | | Responsive | Responsive *(Desktop · Mobile)* | `responsive.css` | Foundations › Semantic › Responsive | [02-semantic/responsive.md](02-semantic/responsive.md) |
@@ -71,8 +71,8 @@ In code, each collection is one CSS file, and each mode is one CSS selector or m
  PRIMITIVES            SEMANTIC                      COMPONENTS
  raw values            meaning + modes               use semantic only
 
- color/brand/700  ──►  bg/brand/solid (Light)   ──►  <Button>  bg-brand-solid
- color/brand/400  ──►  bg/brand/solid (Dark)
+ colors/brand/700 ──►  color/bg/brand/solid (Light) ──►  <Button>  bg-brand-solid
+ colors/brand/400 ──►  color/bg/brand/solid (Dark)
  number/16        ──►  space/4                  ──►  <Card>    p-4
  number/14        ──►  radius/xl                ──►  <Card>    rounded-xl
 ```
