@@ -37,7 +37,7 @@ export async function VehicleCompliance({ vehicleId, t, locale }: { vehicleId: s
       <Icon
         className={cn(
           "mt-0.5 size-4 shrink-0",
-          tone === "danger" ? "text-icon-danger" : tone === "warn" ? "text-icon-warning" : "text-icon-success"
+          tone === "danger" ? "icon-danger" : tone === "warn" ? "icon-warning" : "icon-success"
         )}
       />
       <div className="min-w-0 flex-1">

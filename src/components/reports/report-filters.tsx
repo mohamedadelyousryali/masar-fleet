@@ -130,7 +130,7 @@ export function ReportFilters({
           onChange={(v) => go({ branch: v })}
         />
       )}
-      {pending && <Loader2 className="size-4 animate-spin text-icon-tertiary" aria-hidden />}
+      {pending && <Loader2 className="size-4 animate-spin icon-tertiary" aria-hidden />}
     </div>
   );
 }

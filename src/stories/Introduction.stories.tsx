@@ -36,7 +36,7 @@ function Intro() {
         <div className="grid gap-3 sm:grid-cols-3">
           {toolbar.map((x) => (
             <Panel key={x.how} className="p-4">
-              <x.icon className="size-5 text-icon-brand" />
+              <x.icon className="size-5 icon-brand" />
               <div className="mt-3 text-sm font-semibold">{t(x.name)}</div>
               <Mono className="mt-0.5 block text-sm text-brand">{x.value}</Mono>
               <Mono className="mt-2 block text-2xs text-tertiary">{x.how}</Mono>
@@ -54,7 +54,7 @@ function Intro() {
               target="_top"
               className="group rounded-xl border border-default bg-surface p-4 outline-none hover:border-strong hover:bg-surface-hover focus-visible:ring-3 focus-visible:ring-focus/40"
             >
-              <p.icon className="size-5 text-icon-tertiary group-hover:text-icon-brand" />
+              <p.icon className="size-5 icon-tertiary group-hover:icon-brand" />
               <div className="mt-3 text-sm font-semibold">{t(p.title)}</div>
               <div className="mt-0.5 text-xs text-tertiary">{t(p.body)}</div>
             </a>

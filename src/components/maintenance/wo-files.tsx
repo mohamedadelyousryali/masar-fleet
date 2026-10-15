@@ -64,7 +64,7 @@ export function WoFiles({
                     <img src={href} alt={f.name} loading="lazy" className="size-16 rounded-md border object-cover" />
                   ) : (
                     <span className="flex h-16 w-40 items-center gap-2 rounded-md border bg-neutral-subtle/50 px-2">
-                      <Icon className="size-5 shrink-0 text-icon-tertiary" />
+                      <Icon className="size-5 shrink-0 icon-tertiary" />
                       <span className="min-w-0 text-xs leading-tight">
                         <span className="block truncate font-medium" dir="auto">{f.name}</span>
                         <span className="block text-tertiary" dir="ltr">{fileSize(f.size)}</span>

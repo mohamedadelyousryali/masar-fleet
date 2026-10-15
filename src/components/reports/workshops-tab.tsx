@@ -255,7 +255,7 @@ export async function workshopsTab(ctx: {
                   return (
                     <details key={`${m.workshopId}|${m.month}`} className="group">
                       <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2.5 hover:bg-neutral-subtle/50 [&::-webkit-details-marker]:hidden">
-                        <ChevronDown className="size-4 shrink-0 text-icon-tertiary transition-transform group-open:rotate-180" />
+                        <ChevronDown className="size-4 shrink-0 icon-tertiary transition-transform group-open:rotate-180" />
                         <span className="flex min-w-0 flex-1 items-center gap-2">
                           <span className="truncate font-medium">{workshopName(m.workshopId)}</span>
                           {flagged > 0 && (

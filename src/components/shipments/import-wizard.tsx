@@ -178,7 +178,7 @@ export function ImportWizard({
           className="flex items-center gap-2 text-lg font-semibold"
           data-import-result
         >
-          <CheckCircle2 className="size-5 text-icon-success" />
+          <CheckCircle2 className="size-5 icon-success" />
           {fill(t.done, {
             imported: String(result.imported),
             failed: String(result.failed),
@@ -224,7 +224,7 @@ export function ImportWizard({
       {/* Upload: a large drop zone; once a file is in, just its name and Replace. */}
       {file ? (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-surface px-4 py-3 text-sm">
-          <FileText className="size-4 text-icon-tertiary" />
+          <FileText className="size-4 icon-tertiary" />
           <span className="font-medium">{file.name}</span>
           <span className="text-tertiary">
             {file.table.length < 2
@@ -262,7 +262,7 @@ export function ImportWizard({
             over && "border-brand bg-brand-subtle",
           )}
         >
-          <Upload className="size-8 text-icon-tertiary" />
+          <Upload className="size-8 icon-tertiary" />
           <span className="text-base font-medium">{t.dropTitle}</span>
           <span className="text-sm text-tertiary">{t.dropHint}</span>
           <input
@@ -287,7 +287,7 @@ export function ImportWizard({
         <section className="rounded-xl border bg-surface px-4 py-3 text-sm">
           {!(match.ambiguous.length || match.missing.length) && (
             <p className="flex items-center gap-2">
-              <CheckCircle2 className="size-4 text-icon-success" />
+              <CheckCircle2 className="size-4 icon-success" />
               {fill(t.allMatched, { n: String(match.matched) })} ·
               <button
                 type="button"
@@ -338,7 +338,7 @@ export function ImportWizard({
       {rows && rows.length > 0 && (
         <section className="rounded-xl border bg-surface p-4">
           <p className="flex items-center gap-2 font-medium" data-ready>
-            <CheckCircle2 className="size-4 text-icon-success" />
+            <CheckCircle2 className="size-4 icon-success" />
             {fill(t.ready, { n: String(ready) })}
           </p>
 

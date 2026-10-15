@@ -16,7 +16,7 @@ export function ForgotForm({
   if (state?.done) {
     return (
       <div role="status" className="rounded-lg bg-success-solid/10 p-4 text-sm">
-        <MailCheck className="mb-2 size-5 text-icon-success" />
+        <MailCheck className="mb-2 size-5 icon-success" />
         <p>{labels.linkSent}</p>
         <p className="mt-2 text-xs text-tertiary">{labels.demoNoEmail}</p>
       </div>

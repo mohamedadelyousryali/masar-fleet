@@ -36,7 +36,7 @@ function Sample({ mode }: { mode: Mode }) {
       <div style={varsFor(mode)} className="flex flex-1 flex-col gap-(--page-gap) p-(--page-padding)">
         <div className="flex items-center gap-(--control-gap)">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute start-(--control-padding-x) top-1/2 size-(--control-icon-size) -translate-y-1/2 text-icon-tertiary" />
+            <Search className="pointer-events-none absolute start-(--control-padding-x) top-1/2 size-(--control-icon-size) -translate-y-1/2 icon-tertiary" />
             <Input placeholder={t({ ar: "ابحث عن مركبة", en: "Search vehicles" })} className="ps-[calc(var(--control-padding-x)+var(--control-icon-size)+var(--control-gap))]" />
           </div>
           <Button variant="outline" size="icon" className="size-(--control-height) rounded-(--control-radius)" aria-label={t({ ar: "تصفية", en: "Filter" })}>

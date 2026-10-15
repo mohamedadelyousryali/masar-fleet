@@ -167,7 +167,7 @@ function naming(name) {
   const split = (rest) => rest.replace(/(^|-)on-/g, "$1on~").split("-").map((w) => w.replace("~", "-"));
   let m;
   if ((m = name.match(/^--background-color-(.+)$/))) return { figma: ["bg", ...split(m[1])].join("/"), utility: "bg-" + m[1] };
-  if ((m = name.match(/^--text-color-icon-(.+)$/))) return { figma: ["icon", ...split(m[1])].join("/"), utility: "text-icon-" + m[1] };
+  if ((m = name.match(/^--icon-color-(.+)$/))) return { figma: ["icon", ...split(m[1])].join("/"), utility: "icon-" + m[1] };
   if ((m = name.match(/^--text-color-(.+)$/))) return { figma: ["text", ...split(m[1])].join("/"), utility: (m[1] === "placeholder" ? "placeholder:" : "") + "text-" + m[1] };
   if ((m = name.match(/^--border-color-(.+)$/))) return { figma: ["border", ...split(m[1])].join("/"), utility: "border-" + m[1] + (m[1] === "focus" ? " · ring-focus · outline-focus" : "") };
   if ((m = name.match(/^--color-chart-(\d)$/))) return { figma: "chart/" + m[1], utility: "bg-chart-" + m[1] + " · fill-chart-" + m[1] };
@@ -178,7 +178,7 @@ function naming(name) {
 // "Used for" on each primitive step: the semantic colors that alias it, by Figma name.
 for (const [decls, mode] of [[lightDecls, ""], [darkDecls, " (Dark)"]]) {
   for (const [k, v] of Object.entries(decls)) {
-    for (const m of v.matchAll(/var\((--color-[\w-]+)\)/g)) if (primitive[m[1]]) (primitive[m[1]].usedFor ??= []).push(naming(k).figma + mode);
+    for (const m of v.matchAll(/var\((--color-[\w-]+)\)/g)) if (primitive[m[1]]) (primitive[m[1]].usedFor ??= []).push(k + mode);
   }
 }
 
@@ -225,6 +225,7 @@ const inline = decls(block(strip(raw("src/app/globals.css")), "@theme inline"));
 //   text tokens on the surfaces (text, 4.5:1)
 //   icons, the focus ring, solid fills and chart hues on bg/surface (UI, 3:1)
 const pairs = [];
+let G = ""; // the group the next pairs belong to (Storybook › Contrast sections)
 const addPair = (fg, bg, kind, why, advisory = false) => {
   if (!tokenByName[fg] || !tokenByName[bg]) return;
   if (pairs.some((p) => p.fg === fg && p.bg === bg)) return;
@@ -236,28 +237,33 @@ const addPair = (fg, bg, kind, why, advisory = false) => {
     const ratio = contrast(a, b);
     return { ratio, pass: ratio >= min, fgHex: tokenByName[fg][m].hex, bgHex: tokenByName[bg][m].hex };
   };
-  pairs.push({ fg, bg, fgFigma: tokenByName[fg].figma, bgFigma: tokenByName[bg].figma, kind, min, why, advisory, light: r("light"), dark: r("dark") });
+  pairs.push({ group: G, fg, bg, fgFigma: tokenByName[fg].figma, bgFigma: tokenByName[bg].figma, kind, min, why, advisory, light: r("light"), dark: r("dark") });
 };
 const BGC = "--background-color-";
 const TXT = "--text-color-";
-for (const x of ["brand", "success", "warning", "danger", "info", "neutral"]) {
-  addPair(`${TXT}on-${x}`, `${BGC}${x}-solid`, "text", "text on a solid fill");
-  addPair(`${TXT}${x}`, `${BGC}${x}-subtle`, "text", "text on a subtle fill");
-}
+G = "Text on solid fills";
+for (const x of ["brand", "success", "warning", "danger", "info", "neutral"]) addPair(`${TXT}on-${x}`, `${BGC}${x}-solid`, "text", "text on a solid fill");
 addPair(`${TXT}on-inverse`, `${BGC}inverse`, "text", "tooltip text");
+G = "Text on subtle fills";
+for (const x of ["brand", "success", "warning", "danger", "info", "neutral"]) addPair(`${TXT}${x}`, `${BGC}${x}-subtle`, "text", "text on a subtle fill");
+G = "Text on surfaces";
 for (const x of ["default", "secondary", "tertiary", "placeholder", "brand", "success", "warning", "danger", "info", "neutral"]) addPair(`${TXT}${x}`, `${BGC}surface`, "text", "text on a card or panel");
 addPair(`${TXT}default`, `${BGC}page`, "text", "text on the page");
 addPair(`${TXT}default`, `${BGC}raised`, "text", "text in a menu or dialog");
 addPair(`${TXT}tertiary`, `${BGC}neutral-subtle`, "text", "caption on a subtle fill");
 addPair(`${TXT}tertiary`, `${BGC}sunken`, "text", "meta text in the sidebar");
-for (const t of Object.keys(tokenByName).filter((k) => k.startsWith(`${TXT}icon-`) && !k.endsWith("-disabled"))) addPair(t, `${BGC}surface`, "ui", "icon on a card or panel");
+G = "Icons";
+for (const t of Object.keys(tokenByName).filter((k) => k.startsWith("--icon-color-") && !k.endsWith("-disabled"))) addPair(t, `${BGC}surface`, "ui", "icon on a card or panel");
+G = "Borders and status dots";
 addPair("--border-color-focus", `${BGC}surface`, "ui", "focus ring (WCAG 1.4.11)");
 // Borders: 1.4.11 applies only where the edge is the only cue, so advisory.
 addPair("--border-color-strong", `${BGC}surface`, "ui", "control edge under the pointer", true);
 addPair("--border-color-default", `${BGC}surface`, "ui", "input edge at rest", true);
 addPair(`${BGC}warning-solid`, `${BGC}surface`, "ui", "warning dot");
 addPair(`${BGC}neutral-solid`, `${BGC}surface`, "ui", "neutral status dot");
+G = "Charts";
 for (let i = 1; i <= 6; i++) addPair(`--color-chart-${i}`, `${BGC}surface`, "ui", "chart mark on a card");
+G = "Component tokens";
 addPair("--plate-text", "--plate-bg", "text", "number plate");
 for (const s of ["ok", "warn", "neutral", "danger", "brand"]) addPair("--map-marker-glyph", `--map-marker-${s}`, "text", "glyph on a map marker");
 
