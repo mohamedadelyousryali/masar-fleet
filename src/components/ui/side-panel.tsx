@@ -250,7 +250,7 @@ export function PanelTrigger({
           open(href);
         }
       }}
-      className={cn("cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-(--background-color-surface)", className)}
+      className={cn("cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-surface)", className)}
     >
       {children}
     </div>

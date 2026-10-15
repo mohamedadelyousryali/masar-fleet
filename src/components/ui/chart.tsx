@@ -64,7 +64,7 @@ function ChartContainer({
         data-slot="chart"
         data-chart={chartId}
         className={cn(
-          "flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-(--text-color-tertiary) [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-(--border-color-default)/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-(--border-color-default) [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-(--border-color-default) [&_.recharts-radial-bar-background-sector]:fill-(--background-color-neutral-subtle) [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-(--background-color-neutral-subtle) [&_.recharts-reference-line_[stroke='#ccc']]:stroke-(--border-color-default) [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden",
+          "flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-(--text-tertiary) [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-(--border-default)/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-(--border-default) [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-(--border-default) [&_.recharts-radial-bar-background-sector]:fill-(--bg-neutral-subtle) [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-(--bg-neutral-subtle) [&_.recharts-reference-line_[stroke='#ccc']]:stroke-(--border-default) [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden",
           className
         )}
         {...props}

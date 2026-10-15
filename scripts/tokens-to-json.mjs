@@ -146,14 +146,12 @@ for (const g of grouped(primBody)) {
 }
 
 // ── Tier 2 · Semantic color (Light · Dark) ───────────────────────────────
-// color.css: one @theme static block (Light, in Tailwind's property
-// namespaces) + .dark overrides. Section comments are the Figma groups.
+// color.css: :root (Light) + .dark, named like the Figma path
+// (bg/brand/solid ↔ --bg-brand-solid). Section comments are the Figma
+// groups. The @theme inline block only connects them to Tailwind classes.
 const colorCss = raw(TOKENS + "color.css");
-const themeGroups = grouped(block(colorCss, "@theme static"));
-// The last block re-exposes border tokens for ring/outline/divide/accent: not tokens.
-const EXPOSE = /^--(ring|outline|divide|accent)-color-/;
-const lightGroups = themeGroups.filter((g) => !g.tokens.every((t) => EXPOSE.test(t.name)));
-const exposed = themeGroups.flatMap((g) => g.tokens).filter((t) => EXPOSE.test(t.name)).map((t) => t.name);
+const lightGroups = grouped(block(colorCss, ":root"));
+const exposed = decls(block(strip(colorCss), "@theme inline")).map(([k]) => k);
 const darkDecls = Object.fromEntries(decls(block(colorCss, ".dark")).map(([k, v]) => [k, v]));
 const lightDecls = Object.fromEntries(lightGroups.flatMap((g) => g.tokens.map((t) => [t.name, t.value])));
 // Tier 3 · component tokens (components.css), resolved the same way.
@@ -166,11 +164,11 @@ const compLight = Object.fromEntries(compGroups.flatMap((g) => g.tokens.map((t) 
 function naming(name) {
   const split = (rest) => rest.replace(/(^|-)on-/g, "$1on~").split("-").map((w) => w.replace("~", "-"));
   let m;
-  if ((m = name.match(/^--background-color-(.+)$/))) return { figma: ["bg", ...split(m[1])].join("/"), utility: "bg-" + m[1] };
-  if ((m = name.match(/^--icon-color-(.+)$/))) return { figma: ["icon", ...split(m[1])].join("/"), utility: "icon-" + m[1] };
-  if ((m = name.match(/^--text-color-(.+)$/))) return { figma: ["text", ...split(m[1])].join("/"), utility: (m[1] === "placeholder" ? "placeholder:" : "") + "text-" + m[1] };
-  if ((m = name.match(/^--border-color-(.+)$/))) return { figma: ["border", ...split(m[1])].join("/"), utility: "border-" + m[1] + (m[1] === "focus" ? " · ring-focus · outline-focus" : "") };
-  if ((m = name.match(/^--color-chart-(\d)$/))) return { figma: "chart/" + m[1], utility: "bg-chart-" + m[1] + " · fill-chart-" + m[1] };
+  if ((m = name.match(/^--bg-(.+)$/))) return { figma: ["bg", ...split(m[1])].join("/"), utility: "bg-" + m[1] };
+  if ((m = name.match(/^--icon-(.+)$/))) return { figma: ["icon", ...split(m[1])].join("/"), utility: "icon-" + m[1] };
+  if ((m = name.match(/^--text-(.+)$/))) return { figma: ["text", ...split(m[1])].join("/"), utility: (m[1] === "placeholder" ? "placeholder:" : "") + "text-" + m[1] };
+  if ((m = name.match(/^--border-(.+)$/))) return { figma: ["border", ...split(m[1])].join("/"), utility: "border-" + m[1] + (m[1] === "focus" ? " · ring-focus · outline-focus" : "") };
+  if ((m = name.match(/^--chart-(\d)$/))) return { figma: "chart/" + m[1], utility: "bg-chart-" + m[1] + " · fill-chart-" + m[1] };
   if ((m = name.match(/^--(plate|map-marker)-(.+)$/))) return { figma: m[1] + "/" + m[2], utility: `var(${name})` };
   return { figma: name.slice(2), utility: null };
 }
@@ -239,8 +237,8 @@ const addPair = (fg, bg, kind, why, advisory = false) => {
   };
   pairs.push({ group: G, fg, bg, fgFigma: tokenByName[fg].figma, bgFigma: tokenByName[bg].figma, kind, min, why, advisory, light: r("light"), dark: r("dark") });
 };
-const BGC = "--background-color-";
-const TXT = "--text-color-";
+const BGC = "--bg-";
+const TXT = "--text-";
 G = "Text on solid fills";
 for (const x of ["brand", "success", "warning", "danger", "info", "neutral"]) addPair(`${TXT}on-${x}`, `${BGC}${x}-solid`, "text", "text on a solid fill");
 addPair(`${TXT}on-inverse`, `${BGC}inverse`, "text", "tooltip text");
@@ -253,16 +251,16 @@ addPair(`${TXT}default`, `${BGC}raised`, "text", "text in a menu or dialog");
 addPair(`${TXT}tertiary`, `${BGC}neutral-subtle`, "text", "caption on a subtle fill");
 addPair(`${TXT}tertiary`, `${BGC}sunken`, "text", "meta text in the sidebar");
 G = "Icons";
-for (const t of Object.keys(tokenByName).filter((k) => k.startsWith("--icon-color-") && !k.endsWith("-disabled"))) addPair(t, `${BGC}surface`, "ui", "icon on a card or panel");
+for (const t of Object.keys(tokenByName).filter((k) => k.startsWith("--icon-") && !k.endsWith("-disabled"))) addPair(t, `${BGC}surface`, "ui", "icon on a card or panel");
 G = "Borders and status dots";
-addPair("--border-color-focus", `${BGC}surface`, "ui", "focus ring (WCAG 1.4.11)");
+addPair("--border-focus", `${BGC}surface`, "ui", "focus ring (WCAG 1.4.11)");
 // Borders: 1.4.11 applies only where the edge is the only cue, so advisory.
-addPair("--border-color-strong", `${BGC}surface`, "ui", "control edge under the pointer", true);
-addPair("--border-color-default", `${BGC}surface`, "ui", "input edge at rest", true);
+addPair("--border-strong", `${BGC}surface`, "ui", "control edge under the pointer", true);
+addPair("--border-default", `${BGC}surface`, "ui", "input edge at rest", true);
 addPair(`${BGC}warning-solid`, `${BGC}surface`, "ui", "warning dot");
 addPair(`${BGC}neutral-solid`, `${BGC}surface`, "ui", "neutral status dot");
 G = "Charts";
-for (let i = 1; i <= 6; i++) addPair(`--color-chart-${i}`, `${BGC}surface`, "ui", "chart mark on a card");
+for (let i = 1; i <= 6; i++) addPair(`--chart-${i}`, `${BGC}surface`, "ui", "chart mark on a card");
 G = "Component tokens";
 addPair("--plate-text", "--plate-bg", "text", "number plate");
 for (const s of ["ok", "warn", "neutral", "danger", "brand"]) addPair("--map-marker-glyph", `--map-marker-${s}`, "text", "glyph on a map marker");

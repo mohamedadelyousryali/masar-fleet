@@ -148,7 +148,7 @@ function OpacityPage() {
             </thead>
             <tbody>
               {tokens.opacity.map((o) => {
-                const fill = { backgroundColor: `color-mix(in oklch, var(--background-color-brand-solid) ${o.value}, transparent)` };
+                const fill = { backgroundColor: `color-mix(in oklch, var(--bg-brand-solid) ${o.value}, transparent)` };
                 return (
                   <tr key={o.token} className="border-t">
                     <td className="px-3 py-3 whitespace-nowrap"><Mono className="font-medium">{o.token}</Mono></td>

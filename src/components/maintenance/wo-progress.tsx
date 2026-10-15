@@ -70,7 +70,7 @@ export function WoProgress({ wo, limits, mt, locale, hideNext }: { wo: WorkOrder
               className={cn(
                 "relative flex min-w-0 flex-col items-center gap-1.5",
                 idx > 0 && "before:absolute before:end-[calc(50%+0.875rem)] before:top-3 before:h-px before:w-[calc(100%-1.75rem+0.25rem)]",
-                idx > 0 && (done || now ? "before:bg-brand-solid" : "before:bg-(--border-color-default)")
+                idx > 0 && (done || now ? "before:bg-brand-solid" : "before:bg-(--border-default)")
               )}
               aria-current={now ? "step" : undefined}
             >
@@ -78,7 +78,7 @@ export function WoProgress({ wo, limits, mt, locale, hideNext }: { wo: WorkOrder
                 className={cn(
                   "relative flex size-6 shrink-0 items-center justify-center rounded-full border bg-surface text-xs tabular-nums",
                   done && "border-brand bg-brand-solid text-on-brand",
-                  now && "border-brand bg-[color-mix(in_oklab,var(--background-color-brand-solid)_10%,var(--background-color-surface))] font-semibold text-brand ring-3 ring-brand/20",
+                  now && "border-brand bg-[color-mix(in_oklab,var(--bg-brand-solid)_10%,var(--bg-surface))] font-semibold text-brand ring-3 ring-brand/20",
                   !done && !now && "text-tertiary"
                 )}
               >
