@@ -25,7 +25,7 @@ let md = header("Primitives · color", "Figma `color/<hue>/<step>` ↔ CSS `--co
 for (const [hue, steps] of Object.entries(ramps)) {
   md += `## ${hue}\n\n| Step | Value |\n|---|---|\n` + steps.map(([s, v]) => `| ${s} | \`${v}\` |`).join("\n") + "\n\n";
 }
-writeFileSync(out + "primitives-color.md", md);
+writeFileSync(out + "01-primitives/color.md", md);
 
 // Semantic color
 const color = read("color.css");
@@ -34,7 +34,7 @@ const dark = block(color, ".dark");
 md = header("Color · semantic (modes Light · Dark)", "Figma `group/name` ↔ CSS `--group-name` ↔ utility `bg-name`. Dark falls back to Light where empty (same alias).");
 md += "| Token | Light | Dark |\n|---|---|---|\n";
 for (const [k, v] of Object.entries(light)) md += `| \`${k}\` | ${ref(v)} | ${dark[k] ? ref(dark[k]) : "="} |\n`;
-writeFileSync(out + "color.md", md);
+writeFileSync(out + "02-semantic/color.md", md);
 
 // Density
 const dens = read("density.css");
@@ -43,5 +43,5 @@ const touch = block(dens, '[data-density="touch"]');
 md = header("Density (modes Compact · Touch)", 'Compact = office app (default). Touch = driver app, opt in with `data-density="touch"`.');
 md += "| Token | Compact | Touch |\n|---|---|---|\n";
 for (const [k, v] of Object.entries(compact)) md += `| \`${k}\` | \`${v}\` | ${touch[k] ? "`" + touch[k] + "`" : "="} |\n`;
-writeFileSync(out + "density.md", md);
+writeFileSync(out + "02-semantic/density.md", md);
 console.log("token docs regenerated");

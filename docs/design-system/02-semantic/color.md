@@ -16,14 +16,16 @@ Figma `group/name` ↔ CSS `--group-name` ↔ utility `bg-name`. Dark falls back
 | `--popover-foreground` | → `foreground` | = |
 | `--foreground-secondary` | `neutral-650` | `neutral-350` |
 | `--muted-foreground` | `neutral-550` | `neutral-400` |
-| `--foreground-faint` | `neutral-450` | `neutral-450` |
+| `--foreground-faint` | `neutral-500` | `neutral-450` |
 | `--muted` | `neutral-75` | `neutral-875` |
 | `--accent` | `neutral-100` | `neutral-850` |
 | `--accent-foreground` | → `foreground` | = |
 | `--secondary` | `neutral-100` | `neutral-850` |
 | `--secondary-foreground` | → `foreground` | = |
 | `--border` | `neutral-200` | `neutral-800` |
-| `--input` | `neutral-250` | `neutral-750` |
+| `--border-subtle` | `neutral-100` | `neutral-850` |
+| `--border-strong` | `neutral-300` | `neutral-700` |
+| `--input` | → `border` | → `border` |
 | `--primary` | `brand-700` | `brand-400` |
 | `--primary-foreground` | `brand-25` | `brand-950` |
 | `--primary-hover` | `brand-800` | `brand-350` |
@@ -64,9 +66,9 @@ Figma `group/name` ↔ CSS `--group-name` ↔ utility `bg-name`. Dark falls back
 | `--chart-1` | `brand-550` | `brand-500` |
 | `--chart-2` | `orange-500` | `orange-550` |
 | `--chart-3` | `violet-650` | `violet-600` |
-| `--chart-4` | `gold-400` | `gold-500` |
+| `--chart-4` | `gold-500` | `gold-500` |
 | `--chart-5` | `magenta-450` | `magenta-500` |
-| `--chart-6` | `neutral-350` | `neutral-600` |
+| `--chart-6` | `neutral-450` | `neutral-500` |
 | `--map-marker-ok` | `green-650` | = |
 | `--map-marker-warn` | `amber-650` | = |
 | `--map-marker-neutral` | `neutral-550` | = |
