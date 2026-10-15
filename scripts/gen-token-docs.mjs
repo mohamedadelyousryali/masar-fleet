@@ -116,7 +116,7 @@ md = header({
   tier: "Semantic · Figma: Color · Modes: Light · Dark",
   what: "Colors with a meaning. Each one aliases a [color primitive](../01-primitives/color.md).",
   code: "src/styles/tokens/color.css",
-  story: "Foundations › Color",
+  story: "Foundations › Semantic › Color",
 });
 md += "| CSS | Light | Dark |\n|---|---|---|\n";
 for (const [k, v] of Object.entries(light)) md += `| \`${k}\` | ${ref(v)} | ${dark[k] ? ref(dark[k]) : "="} |\n`;
@@ -137,7 +137,7 @@ md = header({
   tier: "Semantic · Figma: Density · Modes: Compact · Touch",
   what: "Sizes that change with the app: Compact for the office, Touch for the driver.",
   code: "src/styles/tokens/density.css",
-  story: "Foundations › Density",
+  story: "Foundations › Semantic › Density",
 });
 md += "| CSS | Compact | Touch |\n|---|---|---|\n";
 for (const [k, v] of Object.entries(compact)) md += `| \`${k}\` | \`${v}\` | ${touch[k] ? "`" + touch[k] + "`" : "="} |\n`;

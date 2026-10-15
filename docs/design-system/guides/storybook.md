@@ -32,11 +32,11 @@ The groups match the Figma variable collections:
 |---|---|---|
 | Introduction | `introduction--welcome` | Toolbar, page links, token sources, drift notes |
 | Foundations/Primitives | `foundations-primitives--colors` | oklch ramps with their hex values |
-| Foundations/Color | `foundations-color--semantic-tokens` | Every semantic token, Light and Dark side by side |
-| Foundations/Color | `foundations-color--contrast-pairs` | WCAG ratios for 49 fg/bg pairs, with a failures filter |
-| Foundations/Typography | `foundations-typography--type-scale` | Arabic and Latin scale, weights, per-language overrides |
-| Foundations/Dimension | `foundations-dimension--spacing-radius-shadow` | Spacing, radius, shadows |
-| Foundations/Density | `foundations-density--compact-vs-touch` | Real `Button`/`Input` in both modes, value table |
+| Foundations/Semantic/Color | `foundations-semantic-color--semantic-tokens` | Every semantic token, Light and Dark side by side |
+| Foundations/Semantic/Color | `foundations-semantic-color--contrast-pairs` | WCAG ratios for 49 fg/bg pairs, with a failures filter |
+| Foundations/Semantic/Typography | `foundations-semantic-typography--type-scale` | Arabic and Latin scale, weights, per-language overrides |
+| Foundations/Semantic/Dimension | `foundations-semantic-dimension--spacing-radius-shadow` | Spacing, radius, shadows |
+| Foundations/Semantic/Density | `foundations-semantic-density--compact-vs-touch` | Real `Button`/`Input` in both modes, value table |
 | Foundations/Iconography | `foundations-iconography--used-icons` | The lucide icons imported in `src/`, RTL mirroring |
 
 ## How tokens reach the stories

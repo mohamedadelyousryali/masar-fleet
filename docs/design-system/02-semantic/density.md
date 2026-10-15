@@ -8,7 +8,7 @@ Sizes that change with the app: Compact for the office, Touch for the driver.
 
 | Code | Storybook |
 |---|---|
-| [`src/styles/tokens/density.css`](../../../src/styles/tokens/density.css) | Foundations › Density |
+| [`src/styles/tokens/density.css`](../../../src/styles/tokens/density.css) | Foundations › Semantic › Density |
 
 ## Tokens
 
