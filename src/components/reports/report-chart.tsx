@@ -58,7 +58,7 @@ export function ReportChart({
   if (empty) {
     return (
       <div className="grid place-items-center rounded-lg border border-dashed py-10 text-center" style={{ minHeight: chart === "table" ? undefined : height }}>
-        <BarChart3 className="size-5 text-icon-tertiary" />
+        <BarChart3 className="size-5 icon-tertiary" />
         <p className="mt-2 text-sm font-medium">{labels.noData}</p>
         <p className="mt-0.5 max-w-xs text-xs text-tertiary">{labels.noDataHint}</p>
       </div>

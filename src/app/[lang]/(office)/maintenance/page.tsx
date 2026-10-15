@@ -213,7 +213,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
           <Column title={mt.reports.title} count={reports.length} accent="bg-warning-solid" testid="col-reports" locale={locale}>
             {reports.length === 0 ? (
               <p className="flex items-center gap-2 p-2 text-xs text-tertiary">
-                <CheckCircle2 className="size-4 text-icon-success" />
+                <CheckCircle2 className="size-4 icon-success" />
                 {mb.reportsEmpty}
               </p>
             ) : (

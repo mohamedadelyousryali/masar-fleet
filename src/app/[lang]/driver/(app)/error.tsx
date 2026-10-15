@@ -15,7 +15,7 @@ export default function DriverError({ error, retry }: { error: Error & { digest?
   }, [error]);
   return (
     <div role="alert" className="flex flex-col items-center gap-3 py-16 text-center">
-      <AlertTriangle className="size-10 text-icon-danger" />
+      <AlertTriangle className="size-10 icon-danger" />
       <p className="text-lg font-semibold">{t.errorTitle}</p>
       <p className="max-w-xs text-sm text-tertiary">{t.errorBody}</p>
       <Button size="lg" className="mt-2 min-h-12 px-6 text-base" onClick={() => retry()}>

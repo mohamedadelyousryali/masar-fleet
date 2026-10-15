@@ -68,7 +68,7 @@ export function EntityDocs({
     <div className="flex flex-col gap-4">
       {allOk && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-success/30 bg-success-subtle px-4 py-3" data-testid="all-done">
-          <CheckCircle2 className="size-5 text-icon-success" />
+          <CheckCircle2 className="size-5 icon-success" />
           <span className="flex-1 text-sm font-medium">{te.allDone}</span>
           <Link prefetch={false} href={next.href} className="text-sm font-medium text-brand hover:underline" data-testid="next-entity">
             {next.label} {locale === "ar" ? "←" : "→"}
@@ -91,7 +91,7 @@ export function EntityDocs({
               s.type === active ? "border-brand font-medium text-default" : "border-transparent text-tertiary hover:text-default",
             )}
           >
-            {s.ok ? <CheckCircle2 className="size-4 text-icon-success" /> : <CircleAlert className="size-4 text-icon-danger" />}
+            {s.ok ? <CheckCircle2 className="size-4 icon-success" /> : <CircleAlert className="size-4 icon-danger" />}
             {s.label}
           </button>
         ))}
@@ -221,7 +221,7 @@ function DocForm({
       <input ref={fileRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => (pick(e.target.files?.[0]), (e.target.value = ""))} data-testid="doc-file" />
       {file ? (
         <div className={cn("flex items-center gap-3 rounded-lg border bg-neutral-subtle/50 px-3 py-2.5", fileErr && "border-danger/50")} data-testid="doc-file-chip">
-          <FileText className="size-5 shrink-0 text-icon-tertiary" />
+          <FileText className="size-5 shrink-0 icon-tertiary" />
           <span className="min-w-0 flex-1 text-xs leading-tight">
             <span className="block truncate font-medium" dir="auto" title={file.name}>
               {file.name.replace(/\.pdf$/i, "")}
@@ -230,7 +230,7 @@ function DocForm({
               PDF · {fileSize(file.size)}
             </span>
           </span>
-          {reading && <Loader2 className="size-4 animate-spin text-icon-tertiary" aria-label={te.reading} />}
+          {reading && <Loader2 className="size-4 animate-spin icon-tertiary" aria-label={te.reading} />}
           <button
             type="button"
             aria-label={`${t.remove} ${file.name}`}

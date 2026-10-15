@@ -114,7 +114,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Gauge className="size-4 text-icon-tertiary" />
+                  <Gauge className="size-4 icon-tertiary" />
                   {tc.fill}
                 </CardTitle>
               </CardHeader>
@@ -198,7 +198,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <User className="size-4 text-icon-tertiary" />
+                <User className="size-4 icon-tertiary" />
                 {tc.driver}
               </CardTitle>
             </CardHeader>
@@ -244,7 +244,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Wrench className="size-4 text-icon-tertiary" />
+                  <Wrench className="size-4 icon-tertiary" />
                   {tf.faultCodes}
                 </CardTitle>
               </CardHeader>
@@ -270,7 +270,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <MessageSquare className="size-4 text-icon-tertiary" />
+                <MessageSquare className="size-4 icon-tertiary" />
                 {tc.answer}
               </CardTitle>
             </CardHeader>

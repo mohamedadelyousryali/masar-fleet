@@ -58,7 +58,7 @@ export function SavedList({ mine, shared, newHref, labels }: { mine: SavedItem[]
 function Empty({ text, action }: { text: string; action?: React.ReactNode }) {
   return (
     <div className="grid place-items-center gap-3 border-t px-4 py-10 text-center">
-      <FileBarChart className="size-6 text-icon-tertiary" />
+      <FileBarChart className="size-6 icon-tertiary" />
       <p className="max-w-md text-sm text-tertiary">{text}</p>
       {action}
     </div>

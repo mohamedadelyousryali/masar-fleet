@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { segmentClass, segmentedClass } from "@/components/ui/segmented";
-import { Callout, ContrastBadge, Mono, Page, Section, TokenName } from "@/stories/kit/docs";
+import { ContrastBadge, Mono, Page, Section, TokenName } from "@/stories/kit/docs";
 import { useT } from "@/stories/kit/env";
 import { tokens, type ContrastPair, type SemanticToken } from "./tokens";
 
@@ -36,8 +36,8 @@ const GROUPS: Record<Group, { title: { ar: string; en: string }; what: { ar: str
   icon: {
     title: { ar: "الأيقونات", en: "Icon" },
     what: {
-      ar: "الأيقونات بتاخد لونها من currentColor، فالـ class بيبقى text-icon-*. محتاجة 3:1 بس.",
-      en: "Icons take their color through currentColor, so the class is text-icon-*. They need 3:1, not 4.5:1.",
+      ar: "ألوان الأيقونات، بالـ utility بتاع مسار icon-*. بيحط color، وأيقونات lucide بترسم بيه (currentColor). محتاجة 3:1 بس.",
+      en: "Icon colors, through Masar's icon-* utility. It sets color, which lucide icons draw with (currentColor). They need 3:1, not 4.5:1.",
     },
   },
   border: {
@@ -102,10 +102,8 @@ function GroupTable({ group, list }: { group: Group; list: SemanticToken[] }) {
           {list.map((tok) => (
             <tr key={tok.name} className="border-t">
               <td className="w-px px-3 py-3 whitespace-nowrap">
-                <Mono className="block text-sm font-medium">{tok.figma}</Mono>
-                <span className="mt-0.5 block">
-                  <TokenName name={tok.utility[0] ?? tok.name} className="text-2xs text-tertiary" />
-                </span>
+                <TokenName name={tok.name} className="text-sm" />
+                <Mono className="mt-0.5 block text-2xs text-tertiary">{tok.utility[0]}</Mono>
               </td>
               <td className="w-px px-3 py-3">
                 <Sample group={group} token={tok} mode="light" />
@@ -140,22 +138,25 @@ function GroupPage({ group }: { group: Group }) {
   );
 }
 
-function PairPreview({ pair, mode }: { pair: ContrastPair; mode: "light" | "dark" }) {
+const SECTIONS: Record<string, { ar: string; en: string }> = {
+  "Text on solid fills": { ar: "نص على لون solid", en: "Text on solid fills" },
+  "Text on subtle fills": { ar: "نص على لون subtle", en: "Text on subtle fills" },
+  "Text on surfaces": { ar: "نص على الأسطح", en: "Text on surfaces" },
+  Icons: { ar: "الأيقونات", en: "Icons" },
+  "Borders and status dots": { ar: "الحدود ونقط الحالة", en: "Borders and status dots" },
+  Charts: { ar: "الرسوم البيانية", en: "Charts" },
+  "Component tokens": { ar: "Component tokens", en: "Component tokens" },
+};
+
+/** One mode: a small preview of the pair, then the ratio. */
+function PairCell({ pair, mode }: { pair: ContrastPair; mode: "light" | "dark" }) {
   const p = pair[mode];
-  if (!p) return <span className="text-xs text-tertiary">—</span>;
-  const ui = pair.kind !== "text";
+  if (!p) return <span className="text-tertiary">—</span>;
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg px-3 py-2" style={{ background: p.bgHex ?? undefined }}>
-      {ui ? (
-        <span className="flex items-center gap-2" style={{ color: p.fgHex ?? undefined }}>
-          <Truck className="size-5" />
-          <span className="h-0.5 w-10 rounded-full" style={{ background: p.fgHex ?? undefined }} />
-        </span>
-      ) : (
-        <span className="text-lg font-semibold" style={{ color: p.fgHex ?? undefined }}>
-          Aa · أب
-        </span>
-      )}
+    <div className="flex items-center gap-3">
+      <span className="grid h-8 w-14 shrink-0 place-items-center rounded-md shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]" style={{ background: p.bgHex ?? undefined, color: p.fgHex ?? undefined }}>
+        {pair.kind === "text" ? <span className="text-sm font-semibold">Aa</span> : <Truck className="size-4" />}
+      </span>
       <ContrastBadge ratio={p.ratio} min={pair.min} advisory={pair.advisory} />
     </div>
   );
@@ -165,77 +166,76 @@ function Contrast() {
   const t = useT();
   const [filter, setFilter] = useState<"all" | "fail">("all");
   const failing = (p: ContrastPair) => !p.light?.pass || !p.dark?.pass;
-  const pairs = tokens.color.pairs.filter((p) => filter === "all" || failing(p));
-  const hard = tokens.color.pairs.filter((p) => failing(p) && !p.advisory);
+  const all = tokens.color.pairs;
+  const shown = all.filter((p) => filter === "all" || failing(p));
+  const hard = all.filter((p) => failing(p) && !p.advisory).length;
+  const advisory = all.filter((p) => failing(p) && p.advisory).length;
+  const stats = [
+    { label: t({ ar: "الأزواج", en: "Pairs" }), value: all.length, tone: "" },
+    { label: t({ ar: "بتعدّي AA", en: "Pass AA" }), value: all.length - hard - advisory, tone: "text-success" },
+    { label: t({ ar: "تحت AA", en: "Below AA" }), value: hard, tone: hard ? "text-danger" : "" },
+    { label: t({ ar: "إرشادي", en: "Advisory" }), value: advisory, tone: "text-tertiary" },
+  ];
+  const groups = [...new Set(shown.map((p) => p.group))];
   return (
     <Page
       kicker={{ ar: "الأسس · المستوى ٢ · Color", en: "Foundations · Tier 2 · Color" }}
       title={{ ar: "التباين", en: "Contrast" }}
       description={{
-        ar: "الـ contrast صفة لزوج ألوان، مش للون لوحده، عشان كده بيتقاس هنا في الـ semantic. كل زوج محسوب في الوضعين وفق WCAG 2.2: ‎4.5:1‎ للنص و‎3:1‎ للأيقونات وعناصر الواجهة.",
-        en: "Contrast belongs to a pair of colors, not to one color, so it's measured here in the semantic tier. Every pair is computed in both modes with WCAG 2.2: 4.5:1 for text, 3:1 for icons and UI parts.",
+        ar: "الـ contrast صفة لزوج ألوان، مش للون لوحده، عشان كده بيتقاس هنا في الـ semantic. كل زوج في الوضعين وفق WCAG 2.2: ‎4.5:1‎ للنص و‎3:1‎ للأيقونات وعناصر الواجهة. «إرشادي» يعني حدود مش بتحمل المعنى لوحدها.",
+        en: "Contrast belongs to a pair of colors, not to one color, so it's measured here in the semantic tier. Every pair, in both modes, with WCAG 2.2: 4.5:1 for text, 3:1 for icons and UI parts. “Advisory” means an edge that doesn't carry meaning alone.",
       }}
       collection={{ name: "Color", modes: ["Light", "Dark"] }}
       sources={["src/styles/tokens/color.css", "scripts/tokens-to-json.mjs"]}
     >
-      {hard.length > 0 && (
-        <Callout tone="warning" title={t({ ar: `${hard.length} أزواج دون AA`, en: `${hard.length} pairs below AA` })}>
-          {t({
-            ar: "مدرجة للمتابعة فقط: لا يغيّر Storybook قيم الرموز. الأزواج «الإرشادية» حدود لا تحمل المعنى وحدها، فلا ينطبق عليها شرط ‎1.4.11‎ إلا إن كانت الإشارة الوحيدة.",
-            en: "Listed for follow-up only: Storybook never changes token values. “Advisory” pairs are edges that don’t carry meaning alone, so 1.4.11 applies only where the edge is the only cue.",
-          })}
-        </Callout>
-      )}
-      <Section
-        n="01"
-        title={{ ar: "الأزواج", en: "Pairs" }}
-        aside={
-          <div className={segmentedClass} role="group">
-            <button type="button" className={segmentClass(filter === "all")} aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
-              {t({ ar: "الكل", en: "All" })} <Mono>{tokens.color.pairs.length}</Mono>
-            </button>
-            <button type="button" className={segmentClass(filter === "fail")} aria-pressed={filter === "fail"} onClick={() => setFilter("fail")}>
-              {t({ ar: "الإخفاقات", en: "Failures" })} <Mono>{tokens.color.pairs.filter(failing).length}</Mono>
-            </button>
-          </div>
-        }
-      >
-        <div className="overflow-x-auto rounded-xl border">
-          <table className="w-full min-w-[44rem] text-start text-xs">
-            <thead className="bg-neutral-subtle text-tertiary">
-              <tr>
-                {[t({ ar: "الزوج", en: "Pair" }), t({ ar: "فاتح", en: "Light" }), t({ ar: "داكن", en: "Dark" })].map((c) => (
-                  <th key={c} className="px-3 py-2 text-start font-medium">
-                    {c}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {pairs.map((p) => (
-                <tr key={`${p.fg}|${p.bg}`} className={cn("border-t")}>
-                  <td className="px-3 py-3">
-                    <div className="flex flex-wrap items-center gap-x-1.5 text-sm">
-                      <Mono className="font-medium">{p.fgFigma}</Mono>
-                      <span className="text-tertiary">{t({ ar: "على", en: "on" })}</span>
-                      <Mono className="font-medium">{p.bgFigma}</Mono>
-                    </div>
-                    <div className="mt-0.5 text-tertiary">
-                      {p.kind === "text" ? t({ ar: "نص", en: "Text" }) : t({ ar: "أيقونة أو عنصر واجهة", en: "Icon or UI part" })} · <Mono>{p.min}:1</Mono> · {p.why}
-                    </div>
-                  </td>
-                  <td className="w-1/3 px-3 py-3">
-                    <PairPreview pair={p} mode="light" />
-                  </td>
-                  <td className="w-1/3 px-3 py-3">
-                    <PairPreview pair={p} mode="dark" />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {stats.map((x) => (
+            <div key={x.label} className="min-w-28 rounded-xl border px-4 py-3">
+              <dt className="text-xs text-tertiary">{x.label}</dt>
+              <dd className={cn("mt-1 text-2xl font-semibold tabular-nums", x.tone)}>{x.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className={segmentedClass} role="group">
+          <button type="button" className={segmentClass(filter === "all")} aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
+            {t({ ar: "الكل", en: "All" })}
+          </button>
+          <button type="button" className={segmentClass(filter === "fail")} aria-pressed={filter === "fail"} onClick={() => setFilter("fail")}>
+            {t({ ar: "اللي مش بيعدّي", en: "Not passing" })}
+          </button>
         </div>
-      </Section>
+      </div>
+      {groups.map((g, i) => {
+        const rows = shown.filter((p) => p.group === g);
+        const min = rows[0]?.min;
+        return (
+          <Section key={g} n={String(i + 1).padStart(2, "0")} title={SECTIONS[g] ?? { ar: g, en: g }} description={{ ar: `${rows.length} أزواج · الحد الأدنى ${min}:1`, en: `${rows.length} pairs · minimum ${min}:1` }}>
+            <div className="overflow-x-auto rounded-xl border">
+              <table className="w-full min-w-[48rem] table-fixed text-start text-xs">
+                <thead className="bg-neutral-subtle text-tertiary">
+                  <tr>
+                    <th className="w-[30%] px-3 py-2 text-start font-medium">{t({ ar: "اللون", en: "Foreground" })}</th>
+                    <th className="w-[30%] px-3 py-2 text-start font-medium">{t({ ar: "على", en: "On" })}</th>
+                    <th className="px-3 py-2 text-start font-medium">{t({ ar: "فاتح", en: "Light" })}</th>
+                    <th className="px-3 py-2 text-start font-medium">{t({ ar: "داكن", en: "Dark" })}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((p) => (
+                    <tr key={`${p.fg}|${p.bg}`} className="border-t">
+                      <td className="truncate px-3 py-2.5"><Mono className="font-medium">{p.fg}</Mono></td>
+                      <td className="truncate px-3 py-2.5"><Mono className="text-secondary">{p.bg}</Mono></td>
+                      <td className="px-3 py-2.5"><PairCell pair={p} mode="light" /></td>
+                      <td className="px-3 py-2.5"><PairCell pair={p} mode="dark" /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Section>
+        );
+      })}
     </Page>
   );
 }

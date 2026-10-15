@@ -49,7 +49,7 @@ export function Page({
             )}
             {sources.map((s) => (
               <span key={s} className="inline-flex items-center gap-1.5 rounded-md border border-default bg-surface px-2 py-1 text-secondary">
-                <FileCode2 className="size-3.5 text-icon-tertiary" />
+                <FileCode2 className="size-3.5 icon-tertiary" />
                 <Mono>{s}</Mono>
               </span>
             ))}
@@ -116,7 +116,7 @@ export function TokenName({ name, className }: { name: string; className?: strin
       )}
     >
       <Mono className="truncate">{name}</Mono>
-      {done ? <Check className="size-3 shrink-0 text-icon-success" /> : <Copy className="size-3 shrink-0 opacity-0 transition-opacity group-hover/token:opacity-60" />}
+      {done ? <Check className="size-3 shrink-0 icon-success" /> : <Copy className="size-3 shrink-0 opacity-0 transition-opacity group-hover/token:opacity-60" />}
     </button>
   );
 }

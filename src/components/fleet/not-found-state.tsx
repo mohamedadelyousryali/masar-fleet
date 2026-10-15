@@ -13,7 +13,7 @@ export function NotFoundState({ home }: { home: string }) {
   const t = getFeedback(lang);
   return (
     <div className="grid place-items-center rounded-xl border border-dashed py-20 text-center">
-      <SearchX className="size-6 text-icon-tertiary" />
+      <SearchX className="size-6 icon-tertiary" />
       <p className="mt-3 font-medium">{t.notFoundTitle}</p>
       {t.notFoundBody && <p className="mt-1 max-w-sm text-sm text-tertiary">{t.notFoundBody}</p>}
       <Link prefetch={false} href={`/${lang}/${home}`} className={buttonVariants({ variant: "outline", size: "sm", className: "mt-4" })}>

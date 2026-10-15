@@ -26,10 +26,10 @@ property / role / emphasis / state
 |---|---|---|
 | `bg/brand/solid/hover` | `--background-color-brand-solid-hover` | `bg-brand-solid-hover` |
 | `text/secondary` | `--text-color-secondary` | `text-secondary` |
-| `icon/brand` | `--text-color-icon-brand` | `text-icon-brand` |
+| `icon/brand` | `--icon-color-brand` | `icon-brand` |
 | `border/focus` | `--border-color-focus` | `border-focus` |
 
-The CSS prefix is Tailwind's property namespace (`--background-color-*`, `--text-color-*`, `--border-color-*`). It makes each token work **only** on its own property: `bg-surface` exists, `text-surface` doesn't.
+The CSS prefix is the property's namespace (`--background-color-*`, `--text-color-*`, `--icon-color-*`, `--border-color-*`). It makes each token work **only** on its own property: `bg-surface` exists, `text-surface` doesn't.
 
 Scale tokens have a shorter shape, `property / step`: `space/4`, `radius/md`, `opacity/50`.
 
@@ -43,7 +43,7 @@ Each level has a closed list. A word that isn't here isn't used.
 |---|---|---|
 | `bg` | Background fill | `--background-color-*` |
 | `text` | Text color | `--text-color-*` |
-| `icon` | Icon color. Icons are colored through `currentColor`, so the class is `text-icon-*` | `--text-color-icon-*` |
+| `icon` | Icon color. Masar's own `icon-*` utility (color.css): it sets `color`, which lucide icons draw with (`currentColor`) | `--icon-color-*` |
 | `border` | Borders, dividers and the focus ring | `--border-color-*` (+ `--divide-color-*`, `--ring-color-*` where needed) |
 | `chart` | Data marks: fill, stroke and legend dots | `--color-*` (not scoped, used on every property) |
 

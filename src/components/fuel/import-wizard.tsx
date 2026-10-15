@@ -146,7 +146,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
     return (
       <div className="flex flex-col items-start gap-3 rounded-xl border bg-surface p-6">
         <p className="flex items-center gap-2 text-lg font-semibold" data-import-result>
-          <CheckCircle2 className="size-5 text-icon-success" />
+          <CheckCircle2 className="size-5 icon-success" />
           {fill(t.done, { imported: String(result.imported), skipped: String(result.skipped), failed: String(result.failed) })}
         </p>
         {result.flagged > 0 && (
@@ -190,7 +190,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
     <div className="flex flex-col gap-4">
       {file ? (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-surface px-4 py-3 text-sm">
-          <FileText className="size-4 text-icon-tertiary" />
+          <FileText className="size-4 icon-tertiary" />
           <span className="font-medium">{file.name}</span>
           <span className="text-tertiary">{file.table.length < 2 ? t.empty : fill(t.rows, { n: String(file.table.length - 1) })}</span>
           <label className="ms-auto cursor-pointer text-sm underline-offset-4 hover:underline">
@@ -218,7 +218,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
               over && "border-brand bg-brand-subtle"
             )}
           >
-            <Upload className="size-8 text-icon-tertiary" />
+            <Upload className="size-8 icon-tertiary" />
             <span className="text-base font-medium">{t.dropTitle}</span>
             <span className="text-sm text-tertiary">{t.dropHint}</span>
             <input type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => e.target.files?.[0] && void onFile(e.target.files[0])} />
@@ -230,7 +230,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
         <section className="rounded-xl border bg-surface px-4 py-3 text-sm">
           {!(match.ambiguous.length || match.missing.length) ? (
             <p className="flex items-center gap-2">
-              <CheckCircle2 className="size-4 text-icon-success" />
+              <CheckCircle2 className="size-4 icon-success" />
               {remembered ? t.remembered : fill(t.allMatched, { n: String(match.matched) })} ·
               <button type="button" className="underline-offset-4 hover:underline" onClick={() => setShowMapping((x) => !x)}>
                 {showMapping ? t.hide : t.show}
@@ -266,7 +266,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
         <section className="rounded-xl border bg-surface p-4">
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-medium">
             <span className="flex items-center gap-2" data-ready>
-              <CheckCircle2 className="size-4 text-icon-success" />
+              <CheckCircle2 className="size-4 icon-success" />
               {fill(t.ready, { n: String(ready) })}
             </span>
             {duplicates > 0 && <span className="text-sm font-normal text-tertiary">{fill(t.duplicates, { n: String(duplicates) })}</span>}

@@ -93,7 +93,7 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
   if (step === "sent") {
     return (
       <div className="flex flex-col items-center gap-4 py-16 text-center">
-        <CircleCheck className="size-16 text-icon-success" />
+        <CircleCheck className="size-16 icon-success" />
         <p className="text-xl font-semibold">{t.sent}</p>
       </div>
     );

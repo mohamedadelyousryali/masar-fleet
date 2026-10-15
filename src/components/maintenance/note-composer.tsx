@@ -174,7 +174,7 @@ function FileTile({
         />
       ) : (
         <div className="flex h-14 w-36 items-center gap-2 rounded-md border bg-neutral-subtle/50 px-2">
-          <Icon className="size-5 shrink-0 text-icon-tertiary" />
+          <Icon className="size-5 shrink-0 icon-tertiary" />
           <span className="min-w-0 text-xs leading-tight">
             <span className="block truncate font-medium" dir="auto">
               {file.name.slice(0, dot > 0 ? dot : undefined)}

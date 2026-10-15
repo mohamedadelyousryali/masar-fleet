@@ -154,7 +154,7 @@ One commit on `ds/semantic`, after this file is reviewed:
 
 | Topic | Decision |
 |---|---|
-| **Icons** | An `icon` group is kept (10 tokens, `text-icon-*`). Icons need 3:1, so each icon token keeps the value the icon had before: icons didn't change color |
+| **Icons** | An `icon` group is kept (10 tokens, `--icon-color-*`, class `icon-*` through a Masar utility, so icon tokens don't sit under `text-`). Icons need 3:1, so each icon token keeps the value the icon had before: icons didn't change color |
 | **#2 Page** | `canvas` is the page: the office layout paints the main area with it. So `canvas` → `bg/page` and `background`/`card` → `bg/surface`, as proposed |
 | **#4 Overlay** | `bg/overlay` = `neutral-950` at `opacity/20` (Light) and `opacity/40` (Dark), built with `color-mix()` from two primitives, so no new primitive was needed. Dialogs and sheets use it instead of `bg-black/20` and `bg-black/10` |
 | **Tooltip** | `bg/inverse` + `text/on-inverse` replace `bg-foreground` + `text-background` |
