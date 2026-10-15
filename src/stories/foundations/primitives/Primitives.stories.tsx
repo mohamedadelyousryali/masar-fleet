@@ -167,51 +167,11 @@ function OpacityPage() {
   );
 }
 
-function BorderWidthPage() {
-  const t = useT();
-  return (
-    <Page
-      kicker={{ ar: "الأسس · المستوى ١", en: "Foundations · Tier 1" }}
-      title={{ ar: "border-width", en: "border-width" }}
-      description={{
-        ar: "سُمك الخطوط: البوردر والفواصل والـ rings. بالـ px عشان الخط الرفيع يفضل رفيع مع أي حجم خط. التحقق بيمنع أي سُمك برّه القايمة.",
-        en: "Line widths: borders, dividers and rings. In px, so a hairline stays a hairline at any font size. The off-scale check blocks any other width.",
-      }}
-      collection={{ name: "Primitives", modes: ["Value"] }}
-      sources={["src/styles/tokens/primitives/border-width.css"]}
-    >
-      <Section n="01" title={{ ar: `${tokens.dimension.borderWidth.length} tokens`, en: `${tokens.dimension.borderWidth.length} tokens` }}>
-        <div className="overflow-hidden rounded-xl border">
-          <table className="w-full text-start text-xs">
-            <thead className="bg-neutral-subtle text-tertiary">
-              <tr>
-                <th className="px-3 py-2 text-start font-medium">Token</th>
-                <th className="px-3 py-2 text-start font-medium">{t({ ar: "معاينة", en: "Preview" })}</th>
-                <th className="px-3 py-2 text-start font-medium">Value</th>
-                <th className="px-3 py-2 text-start font-medium">{t({ ar: "بيُستخدم في", en: "Used for" })}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tokens.dimension.borderWidth.map((b) => (
-                <tr key={b.token} className="border-t">
-                  <td className="px-3 py-3 whitespace-nowrap"><Mono className="font-medium">{b.token}</Mono></td>
-                  <td className="px-3 py-3"><div className="h-8 w-24 rounded-md border-default bg-surface" style={{ borderWidth: `var(${b.token})`, borderStyle: "solid", borderColor: "var(--color-border-strong)" }} /></td>
-                  <td className="px-3 py-3"><Mono className="text-tertiary">{b.value}</Mono></td>
-                  <td className="px-3 py-3 text-tertiary">{b.usedFor ? b.usedFor.charAt(0).toUpperCase() + b.usedFor.slice(1) : t({ ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
-    </Page>
-  );
-}
-
-// Which spacing and radius steps alias each number (the "Used for" column).
+// Which spacing, radius and border-width steps alias each number (the "Used for" column).
 const NUMBER_USE: Record<string, string[]> = {};
 for (const s of tokens.dimension.spacing.steps) if (s.alias) (NUMBER_USE[s.alias] ??= []).push(s.utility);
 for (const r of tokens.dimension.radius.steps) if (r.alias) (NUMBER_USE[r.alias] ??= []).push(r.utility);
+for (const b of tokens.dimension.borderWidth.steps) if (b.alias) (NUMBER_USE[b.alias] ??= []).push(b.token);
 const maxNumber = Math.max(...tokens.dimension.number.filter((n) => (n.px ?? 0) < 9999).map((n) => n.px ?? 0));
 
 function NumberPage() {
@@ -412,7 +372,6 @@ export default meta;
 
 // Sidebar order matches docs/design-system/01-primitives/: color, number, opacity, typography.
 // Story names = the Figma groups = the files in primitives/ and 01-primitives/.
-export const BorderWidth: StoryObj = { name: "border-width", render: () => <BorderWidthPage /> };
 export const Colors: StoryObj = { name: "colors", render: () => <Ramps /> };
 // Number_ so the global Number isn't shadowed; the id is still "number".
 export const Number_: StoryObj = { name: "number", render: () => <NumberPage /> };

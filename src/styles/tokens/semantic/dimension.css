@@ -1,12 +1,13 @@
 /* ─────────────────────────────────────────────────────────────────────────
    Tier 2 · Dimension (Figma collection "Dimension", mode: Value)
    Sizes that don't change with the screen (those that do: responsive.css).
-   Groups: spacing · radius · icon-size · focus. Every value aliases a
-   primitive or a spacing step. The scales are closed: Tailwind's defaults
+   Groups: spacing · radius · border-width · icon-size · focus. Every value
+   aliases a number primitive or another step here. The scales are closed: Tailwind's defaults
    are cleared, so only the steps below get utilities. `p-13` or
    `rounded-3xl` produce nothing.
    Naming: Figma `spacing/4` ↔ CSS `--spacing-4` ↔ utility `p-4`.
            Figma `radius/lg` ↔ CSS `--radius-lg` ↔ utility `rounded-lg`.
+           Figma `border-width/2` ↔ CSS `--border-width-2` ↔ utility `border-2`.
            Figma `icon-size/md` ↔ CSS `--icon-size-md` ↔ utility `icon-size-md`.
            Figma `focus/width` ↔ CSS `--focus-width` ↔ utility `focus-ring`.
    ───────────────────────────────────────────────────────────────────────── */
@@ -61,6 +62,15 @@
   --radius-xl: var(--number-14); /* cards and panels */
   --radius-2xl: var(--number-18); /* cards on mobile */
   --radius-full: var(--number-9999); /* badges, avatars, dots */
+
+  /* Border width: borders, dividers, rings and outlines. border-2 reads
+     --border-width-2. Tailwind still accepts any number (border-5), so
+     `npm run check:scales` keeps classes on this list. */
+  --border-width-0: var(--number-0); /* no border */
+  --border-width-1: var(--number-1); /* every default border and divider (border) */
+  --border-width-2: var(--number-2); /* selected tab underline, strong outline, focus ring */
+  --border-width-3: var(--number-3); /* invalid input ring */
+  --border-width-4: var(--number-4); /* colored edge stripe on alerts and cards */
 
   /* Icon size: width and height of an icon (lucide). Controls use
      --control-icon-size from responsive.css instead. */

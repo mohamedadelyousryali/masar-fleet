@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Done. Built on `ds/semantic`; [02-semantic/dimension.md](../02-semantic/dimension.md) and [01-primitives/border-width.md](../01-primitives/border-width.md) describe the result |
+| **Status** | Done. Built on `ds/semantic`; [02-semantic/dimension.md](../02-semantic/dimension.md) describes the result |
 | **Branch** | `ds/semantic` |
 | **Tier** | 02 · Semantic › Dimension *(one mode: Value)* |
 | **Rules** | [00-rules/naming.md](../00-rules/naming.md) |
@@ -25,8 +25,7 @@ This proposal adds what's missing, so every size on the screen comes from a toke
 
 | | Today | After |
 |---|---|---|
-| Groups | `spacing` 31 · `radius` 9 | `spacing` 31 · `radius` 9 · `icon-size` 5 · `focus` 2 |
-| Primitives | `number` · `opacity` · … | + `border-width` 5 |
+| Groups | `spacing` 31 · `radius` 9 | `spacing` 31 · `radius` 9 · `border-width` 5 · `icon-size` 5 · `focus` 2 |
 | Doc tables | Figma · CSS · Utility · Alias | `Token \| Value \| Used for`, generated from the CSS like Color |
 
 ---
@@ -63,17 +62,17 @@ Values stay. The two steps without a *Used for* get one from where they're used 
 
 One utility, `focus-ring`, draws every focus the same way: a 2px solid ring in `border/focus`, 2px away from the control. The color comes from [Color](../02-semantic/color.md); the sizes come from here.
 
-## border-width · 5 (new primitive group)
+## border-width · 5 (new)
 
 | Token (Figma) | CSS | Value | Used for |
 |---|---|---|---|
-| `border-width/0` | `--border-width-0` | 0px | No border |
-| `border-width/1` | `--border-width-1` | 1px | Every default border and divider (`border`) |
-| `border-width/2` | `--border-width-2` | 2px | Selected tab underline, strong outline, focus |
-| `border-width/3` | `--border-width-3` | 3px | Not used after the focus change |
-| `border-width/4` | `--border-width-4` | 4px | Colored edge stripe on alerts and cards |
+| `border-width/0` | `--border-width-0` | `number/0` · 0px | No border |
+| `border-width/1` | `--border-width-1` | `number/1` · 1px | Every default border and divider (`border`) |
+| `border-width/2` | `--border-width-2` | `number/2` · 2px | Selected tab underline, strong outline, focus |
+| `border-width/3` | `--border-width-3` | `number/3` · 3px | Not used after the focus change |
+| `border-width/4` | `--border-width-4` | `number/4` · 4px | Colored edge stripe on alerts and cards |
 
-The list is the one `check:scales` already enforces. It gets a file in `primitives/`, a doc in `01-primitives/`, and a story, like `number` and `opacity`.
+The list is the one `check:scales` already enforces. Like `spacing` and `radius`, each step aliases a `number`.
 
 ---
 
@@ -88,7 +87,7 @@ The list is the one `check:scales` already enforces. It gets a file in `primitiv
 
 1. **Icon sizes:** add `icon-size` and move every icon to it. Yes.
 2. **Focus:** one 2px solid ring with a 2px gap for everything. Yes.
-3. **Border width:** add `border-width` as a primitive group. Yes.
+3. **Border width:** add `border-width`. Yes, as a Dimension group that aliases `number` (first built as a primitive, then moved).
 
 ## Not in this proposal
 
@@ -101,10 +100,10 @@ The list is the one `check:scales` already enforces. It gets a file in `primitiv
 
 ## How it gets built
 
-1. `semantic/dimension.css`: add `icon-size` and `focus`. `primitives/border-width.css`: new.
+1. `semantic/dimension.css`: add `border-width`, `icon-size` and `focus`.
 2. Codemod: icons only (lucide components) from `size-N` to `icon-size-*`, and every focus style to `focus-ring`.
 3. `cn()` learns the new utilities so they merge correctly.
-4. Docs: `dimension.md` and `border-width.md` generated from the CSS. Storybook: stories `spacing`, `radius`, `icon-size`, `focus`, and `border-width` under Primitives. `check:names` keeps the three in step.
+4. Docs: `dimension.md` generated from the CSS. Storybook: stories `spacing`, `radius`, `border-width`, `icon-size`, `focus`. `check:names` keeps the three in step.
 5. Check: computed sizes of every icon before and after (they must not change), and screenshots of focus on the main controls.
 
 ## Decided while building
@@ -114,3 +113,4 @@ The list is the one `check:scales` already enforces. It gets a file in `primitiv
 - **Danger keeps the focus color.** The destructive button and the danger badge drew a red focus ring; now every focus is `border/focus`, so focus always looks the same.
 - **`border-width/3` stays** for the invalid-input ring (`aria-invalid:ring-3`).
 - **The drop-zone highlight isn't focus.** The note composer's drag-over ring (`ring-3 ring-focus/40`) stays as it is.
+- **Border width is semantic, not a primitive.** It has the same shape as `spacing` and `radius`: named steps that alias `number`. So it lives in Dimension and `--border-width-2` = `var(--number-2)`. The values are rem now (`number/1` = 0.0625rem), so at the default font size they're the same 1–4px.
