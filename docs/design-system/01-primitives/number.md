@@ -8,7 +8,7 @@ The raw sizes. Spacing and radius alias them; nothing else uses them directly.
 
 | Code | Storybook |
 |---|---|
-| [`src/styles/tokens/primitives.css`](../../../src/styles/tokens/primitives.css) | Foundations › Primitives › number |
+| [`src/styles/tokens/primitives/number.css`](../../../src/styles/tokens/primitives/number.css) | Foundations › Primitives › number |
 
 ## Tokens
 

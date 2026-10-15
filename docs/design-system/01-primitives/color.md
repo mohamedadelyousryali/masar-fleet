@@ -8,7 +8,7 @@ The color ramps, one per hue. Semantic color aliases them.
 
 | Code | Storybook |
 |---|---|
-| [`src/styles/tokens/primitives.css`](../../../src/styles/tokens/primitives.css) | Foundations › Primitives › colors |
+| [`src/styles/tokens/primitives/color.css`](../../../src/styles/tokens/primitives/color.css) | Foundations › Primitives › colors |
 
 ## Tokens
 

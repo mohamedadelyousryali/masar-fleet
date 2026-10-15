@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Mono, Page, Section, inkFor } from "@/stories/kit/docs";
 import { useT } from "@/stories/kit/env";
-import { tokens } from "./tokens";
+import { tokens } from "../tokens";
 
 const HUE_LABEL: Record<string, { ar: string; en: string }> = {
   base: { ar: "الأساس", en: "Base" },
@@ -33,7 +33,7 @@ function Ramps() {
         en: "Raw oklch values. Components never use them directly; they go through the semantic tokens. Each step shows its sRGB hex.",
       }}
       collection={{ name: "Primitives", modes: ["Value"] }}
-      sources={["src/styles/tokens/primitives.css"]}
+      sources={["src/styles/tokens/primitives/color.css"]}
     >
       {groups.map((g) => (
         <Section key={g.n} n={g.n} title={g.title} description={g.description}>
@@ -132,7 +132,7 @@ function OpacityPage() {
         en: "The closed opacity list. A value that isn't here isn't allowed; the off-scale check blocks it.",
       }}
       collection={{ name: "Primitives", modes: ["Value"] }}
-      sources={["src/styles/tokens/primitives.css"]}
+      sources={["src/styles/tokens/primitives/opacity.css"]}
     >
       <Section n="01" title={{ ar: "القائمة", en: "The list" }} description={{ ar: "على الأبيض وعلى سطح غامق، بلون الـ primary.", en: "On white and on a dark surface, in the primary color." }}>
         <div className="overflow-hidden rounded-xl border">
@@ -184,7 +184,7 @@ function NumberPage() {
         en: "The raw sizes. Spacing and radius alias them; nothing else uses them directly.",
       }}
       collection={{ name: "Primitives", modes: ["Value"] }}
-      sources={["src/styles/tokens/primitives.css"]}
+      sources={["src/styles/tokens/primitives/number.css"]}
     >
       <Section n="01" title={{ ar: "السلّم", en: "The scale" }} description={{ ar: "الاسم هو القيمة بالـ px، والقيمة نفسها بالـ rem.", en: "The name is the px value; the value itself is rem." }}>
         <div className="overflow-hidden rounded-xl border">
@@ -268,7 +268,7 @@ function TypographyPrimitivesPage() {
         en: "The raw type values: size, weight, line height and letter spacing. The scale is closed: a size that isn't here has no class.",
       }}
       collection={{ name: "Primitives", modes: ["Value"] }}
-      sources={["src/styles/tokens/primitives.css"]}
+      sources={["src/styles/tokens/primitives/typography.css"]}
     >
       <Section n="01" title={{ ar: "الحجم", en: "Size" }} description={{ ar: "كل حجم معاه ارتفاع السطر بتاعه. 4xl وما فوق للـ display بس.", en: "Each size carries its own line height. 4xl and up are display only." }}>
         <div className="overflow-hidden rounded-xl border">

@@ -8,7 +8,7 @@ Sizes that change with the screen width: Desktop from 1024px up, Mobile below it
 
 | Code | Storybook |
 |---|---|
-| [`src/styles/tokens/responsive.css`](../../../src/styles/tokens/responsive.css) | Foundations › Semantic › Responsive |
+| [`src/styles/tokens/semantic/responsive.css`](../../../src/styles/tokens/semantic/responsive.css) | Foundations › Semantic › Responsive |
 
 ## Tokens
 

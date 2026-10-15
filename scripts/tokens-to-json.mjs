@@ -1,4 +1,4 @@
-// Parses the token CSS (src/styles/tokens/*.css, the @theme inline map in
+// Parses the token CSS (src/styles/tokens/{primitives,semantic,components}/*.css, the @theme inline map in
 // src/app/globals.css and the Tailwind defaults those build on) into one JSON
 // file the Storybook Foundations pages render from, so the docs can't drift
 // from the code. Also scans src/ for the lucide icons the app imports.
@@ -16,6 +16,13 @@ const OUT = "src/stories/foundations/generated/";
 const check = process.argv.includes("--check");
 
 const raw = (f) => readFileSync(join(ROOT, f), "utf8");
+// Same tree as docs/design-system: one folder per tier, one file per group.
+const FILES = {
+  primitives: ["color", "number", "opacity", "typography"].map((f) => `${TOKENS}primitives/${f}.css`),
+  semantic: ["color", "dimension", "responsive", "typography"].map((f) => `${TOKENS}semantic/${f}.css`),
+  components: ["map-marker", "plate"].map((f) => `${TOKENS}components/${f}.css`),
+};
+const ALL_FILES = [...FILES.primitives, ...FILES.semantic, ...FILES.components];
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 
 /** Declarations inside the first block whose selector is exactly `sel`. */
@@ -126,7 +133,7 @@ const contrast = (a, b) => {
 };
 
 // ── Tier 1 · Primitives ──────────────────────────────────────────────────
-const primCss = raw(TOKENS + "primitives.css");
+const primCss = FILES.primitives.map(raw).join("\n");
 const primBody = block(primCss, ":root");
 const primitive = {};
 const ramps = [];
@@ -149,15 +156,15 @@ for (const g of grouped(primBody)) {
 // color.css: :root (Light) + .dark, named like the Figma path
 // (bg/brand/solid ↔ --bg-brand-solid). Section comments are the Figma
 // groups. The @theme inline block only connects them to Tailwind classes.
-const colorCss = raw(TOKENS + "color.css");
+const colorCss = raw(TOKENS + "semantic/color.css");
 const lightGroups = grouped(block(colorCss, ":root"));
 const exposed = [...decls(block(strip(colorCss), "@theme inline")), ...decls(block(strip(primCss), "@theme inline"))].map(([k]) => k);
 const darkDecls = Object.fromEntries(decls(block(colorCss, ".dark")).map(([k, v]) => [k, v]));
 const lightDecls = Object.fromEntries(lightGroups.flatMap((g) => g.tokens.map((t) => [t.name, t.value])));
-// Tier 3 · component tokens (components.css), resolved the same way.
-const compCss = raw(TOKENS + "components.css");
-const compGroups = grouped(block(compCss, ":root"));
-const compDark = Object.fromEntries(decls(block(compCss, ".dark")).map(([k, v]) => [k, v]));
+// Tier 3 · component tokens (components/*.css), resolved the same way.
+const compCss = FILES.components.map(raw);
+const compGroups = compCss.flatMap((css) => grouped(block(css, ":root")));
+const compDark = Object.fromEntries(compCss.flatMap((css) => decls(block(css, ".dark"))).map(([k, v]) => [k, v]));
 const compLight = Object.fromEntries(compGroups.flatMap((g) => g.tokens.map((t) => [t.name, t.value])));
 
 /** CSS name → Figma name and Tailwind class (docs/design-system/00-rules/naming.md). */
@@ -268,14 +275,14 @@ for (const s of ["ok", "warn", "neutral", "danger", "brand"]) addPair("--map-mar
 // ── Tier 1 · Number + Tier 2 · Dimension (spacing, radius) ──────────────
 // Responsive values alias these, so they're parsed first to resolve px.
 const numberDecls = Object.fromEntries([...strip(primCss).matchAll(/(--number-\d+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
-const dimDecls = Object.fromEntries(decls(block(strip(raw(TOKENS + "dimension.css")), "@theme static")).map(([k, v]) => [k, v]));
+const dimDecls = Object.fromEntries(decls(block(strip(raw(TOKENS + "semantic/dimension.css")), "@theme static")).map(([k, v]) => [k, v]));
 const dimScope = { ...numberDecls, ...dimDecls };
 // Tier 1 · opacity: the closed list (Figma `opacity/*`).
 const opacity = [...strip(primCss).matchAll(/(--opacity-(\d+))\s*:\s*([^;]+);/g)].map((m) => ({ token: m[1], figma: "opacity/" + m[2], value: m[3].trim(), percent: +m[2] }));
 
 // ── Tier 2 · Responsive (Desktop · Mobile, switched at the lg breakpoint) ─
 const MOBILE_QUERY = "@media (width < 64rem)";
-const respCss = raw(TOKENS + "responsive.css");
+const respCss = raw(TOKENS + "semantic/responsive.css");
 const desktopGroups = grouped(block(respCss, ":root"));
 const mobileDecls = Object.fromEntries(decls(block(respCss, MOBILE_QUERY)).map(([k, v]) => [k, v]));
 const desktopDecls = { ...dimScope, ...Object.fromEntries(desktopGroups.flatMap((g) => g.tokens.map((t) => [t.name, t.value]))) };
@@ -311,7 +318,7 @@ const tw = existsSync(join(ROOT, twPath)) ? Object.fromEntries(decls(block(strip
 const twVersion = existsSync(join(ROOT, "node_modules/tailwindcss/package.json")) ? JSON.parse(raw("node_modules/tailwindcss/package.json")).version : null;
 
 // ── Tier 2 · Typography (one mode per script) ───────────────────────────
-const typoCss = raw(TOKENS + "typography.css");
+const typoCss = raw(TOKENS + "semantic/typography.css");
 const typoStripped = strip(typoCss);
 const langBlocks = {};
 for (const m of typoStripped.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
@@ -404,23 +411,23 @@ const drift = [];
 for (const b of brokenMaps) drift.push({ level: "error", where: "src/app/globals.css", message: b });
 const referenced = new Set(semantic.flatMap((g) => g.tokens.flatMap((t) => [t.light.primitive, t.dark.primitive])));
 const unused = Object.keys(primitive).filter((k) => !referenced.has(k) && !/^--colors-(white|black)$/.test(k));
-if (unused.length) drift.push({ level: "info", where: "primitives.css", message: `${unused.length} primitive steps are not aliased by any semantic token: ${unused.join(", ")}` });
+if (unused.length) drift.push({ level: "info", where: "primitives/color.css", message: `${unused.length} primitive steps are not aliased by any semantic token: ${unused.join(", ")}` });
 const outOfGamut = Object.values(primitive).filter((p) => !p.inGamut).map((p) => p.name);
-if (outOfGamut.length) drift.push({ level: "info", where: "primitives.css", message: `Outside sRGB, the hex shown is clipped: ${outOfGamut.join(", ")}` });
+if (outOfGamut.length) drift.push({ level: "info", where: "primitives/color.css", message: `Outside sRGB, the hex shown is clipped: ${outOfGamut.join(", ")}` });
 const unresolved = [...semantic, ...componentTokens].flatMap((g) => g.tokens).filter((t) => !t.light.hex || !t.dark.hex).map((t) => t.name);
-if (unresolved.length) drift.push({ level: "error", where: "color.css", message: `Tokens that don't resolve to a primitive: ${unresolved.join(", ")}` });
+if (unresolved.length) drift.push({ level: "error", where: "semantic/color.css", message: `Tokens that don't resolve to a primitive: ${unresolved.join(", ")}` });
 const failing = (adv) => pairs.filter((p) => p.advisory === adv).flatMap((p) => ["light", "dark"].filter((m) => p[m] && !p[m].pass).map((m) => `${p.fg} on ${p.bg} (${m} ${p[m].ratio}:1 < ${p.min})`));
-if (failing(false).length) drift.push({ level: "warn", where: "color.css", message: `Contrast below AA: ${failing(false).join("; ")}` });
-if (failing(true).length) drift.push({ level: "info", where: "color.css", message: `Advisory (edges): ${failing(true).join("; ")}` });
+if (failing(false).length) drift.push({ level: "warn", where: "semantic/color.css", message: `Contrast below AA: ${failing(false).join("; ")}` });
+if (failing(true).length) drift.push({ level: "info", where: "semantic/color.css", message: `Advisory (edges): ${failing(true).join("; ")}` });
 const dimDoc = existsSync(join(ROOT, "docs/design-system/02-semantic/dimension.md")) ? raw("docs/design-system/02-semantic/dimension.md") : "";
 const undocRadius = dimension.radius.steps.filter((r) => !dimDoc.includes("radius/" + r.utility.slice("rounded-".length) + "`")).map((r) => r.token);
 if (undocRadius.length) drift.push({ level: "info", where: "docs/design-system/02-semantic/dimension.md", message: `Radius steps in globals.css missing from the doc: ${undocRadius.join(", ")}` });
 // Each `--*` token in tokens/*.css must appear on a page: list any the JSON above didn't pick up.
 const covered = new Set([...Object.keys(primitive), ...Object.keys(tokenByName), ...exposed, ...responsive.map((d) => d.name), ...Object.keys(dimScope), ...opacity.map((o) => o.token), ...Object.keys(typeDecls), "--color-*", "--spacing", "--radius-*", "--text-*", "--font-weight-*", "--leading-*", "--tracking-*"]);
 for (const s of Object.values(langBlocks)) for (const k of Object.keys(s)) covered.add(k);
-for (const f of ["primitives.css", "color.css", "dimension.css", "responsive.css", "typography.css", "components.css"]) {
-  for (const m of strip(raw(TOKENS + f)).matchAll(/(--[\w-*]+)\s*:/g)) {
-    if (!covered.has(m[1])) drift.push({ level: "warn", where: f, message: `${m[1]} isn't shown on any Foundations page` });
+for (const f of ALL_FILES) {
+  for (const m of strip(raw(f)).matchAll(/(--[\w-*]+)\s*:/g)) {
+    if (!covered.has(m[1])) drift.push({ level: "warn", where: f.slice(TOKENS.length), message: `${m[1]} isn't shown on any Foundations page` });
   }
 }
 
@@ -454,7 +461,7 @@ const icons = iconNames.map((n) => ({ name: n, files: [...iconUse[n]].sort() }))
 
 const tokens = {
   $schema: "Generated by scripts/tokens-to-json.mjs. Don't edit by hand.",
-  sources: [TOKENS + "primitives.css", TOKENS + "color.css", TOKENS + "dimension.css", TOKENS + "responsive.css", TOKENS + "typography.css", TOKENS + "components.css", "src/app/globals.css", `${twPath} (tailwindcss ${twVersion})`],
+  sources: [...ALL_FILES, "src/app/globals.css", `${twPath} (tailwindcss ${twVersion})`],
   primitives: ramps,
   opacity,
   color: { groups: semantic, components: componentTokens, pairs },

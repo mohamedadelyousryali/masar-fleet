@@ -8,7 +8,7 @@ Colors with a meaning, named `property / role / emphasis / state` ([naming](../0
 
 | Code | Storybook |
 |---|---|
-| [`src/styles/tokens/color.css`](../../../src/styles/tokens/color.css) | Foundations › Semantic › Color |
+| [`src/styles/tokens/semantic/color.css`](../../../src/styles/tokens/semantic/color.css) | Foundations › Semantic › Color |
 
 ## Tokens
 
@@ -119,4 +119,4 @@ Data marks, in a fixed order. Status hues are left out. Not scoped to one proper
 3. The token name is `color` (the collection) + the Figma path, with `/` written as `-`: Color › `bg/brand/solid` = `--color-bg-brand-solid`. It is the variable's code syntax in Figma.
 4. Text on a solid fill uses `text/on-<role>`. Text on a subtle fill uses `text/<role>`.
 5. Dark mode switches with the `.dark` class, never inside a component.
-6. Component tokens (number plate, map markers) live in `src/styles/tokens/components.css`, not here.
+6. Component tokens (number plate, map markers) live in [components](../03-components/), not here.
