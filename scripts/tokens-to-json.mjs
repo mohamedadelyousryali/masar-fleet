@@ -150,6 +150,13 @@ const colorCss = raw(TOKENS + "color.css");
 const lightGroups = grouped(block(colorCss, ":root"));
 const darkDecls = Object.fromEntries(decls(block(colorCss, ".dark")).map(([k, v]) => [k, v]));
 const lightDecls = Object.fromEntries(lightGroups.flatMap((g) => g.tokens.map((t) => [t.name, t.value])));
+// "Used for" on each primitive step: the semantic colors that alias it, in plain words.
+const words = (name) => name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, " ");
+for (const [decls, mode] of [[lightDecls, ""], [darkDecls, " (Dark)"]]) {
+  for (const [k, v] of Object.entries(decls)) {
+    for (const m of v.matchAll(/var\((--color-[\w-]+)\)/g)) if (primitive[m[1]]) (primitive[m[1]].usedFor ??= []).push(words(k.slice(2)) + mode);
+  }
+}
 
 function resolve(name, mode, chain = []) {
   const v = (mode === "dark" && darkDecls[name]) || lightDecls[name];
