@@ -1,0 +1,46 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Tier 1 · Primitives · number (Figma group `number/*`)
+   One closed scale of raw sizes. The name is the px value; the value is in
+   rem so spacing and radius follow the user's browser font size.
+   Nothing uses these directly: semantic/dimension.css aliases them as spacing and
+   radius. `number` is not a Tailwind namespace, so no utilities are made.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@theme static {
+  --number-0: 0rem;
+  --number-1: 0.0625rem;
+  --number-2: 0.125rem;
+  --number-3: 0.1875rem;
+  --number-4: 0.25rem;
+  --number-6: 0.375rem;
+  --number-8: 0.5rem;
+  --number-10: 0.625rem;
+  --number-12: 0.75rem;
+  --number-14: 0.875rem;
+  --number-16: 1rem;
+  --number-18: 1.125rem;
+  --number-20: 1.25rem;
+  --number-24: 1.5rem;
+  --number-28: 1.75rem;
+  --number-32: 2rem;
+  --number-36: 2.25rem;
+  --number-40: 2.5rem;
+  --number-44: 2.75rem;
+  --number-48: 3rem;
+  --number-56: 3.5rem;
+  --number-64: 4rem;
+  --number-80: 5rem;
+  --number-96: 6rem;
+  /* Layout sizes only (sidebar, panels, empty states) */
+  --number-112: 7rem;
+  --number-128: 8rem;
+  --number-144: 9rem;
+  --number-160: 10rem;
+  --number-192: 12rem;
+  --number-224: 14rem;
+  --number-256: 16rem;
+  --number-288: 18rem;
+  --number-320: 20rem;
+  --number-384: 24rem;
+  --number-9999: 9999px;
+}

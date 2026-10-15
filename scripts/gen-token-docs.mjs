@@ -1,4 +1,5 @@
-// Regenerates the token tables in docs/design-system/ from src/styles/tokens/*.css,
+// Regenerates the token tables in docs/design-system/ from src/styles/tokens/,
+// which has the same tree: primitives/, semantic/, components/, one file per group,
 // so the docs can never drift from the code. Run: npm run tokens:docs
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -43,7 +44,7 @@ const oklchHex = (v) => {
 
 
 // Which semantic tokens alias a primitive (Light and Dark).
-const colorCss = read("color.css");
+const colorCss = read("semantic/color.css");
 const usedBy = {};
 for (const [mode, sel] of [["", ":root"], [" (Dark)", ".dark"]]) {
   for (const [k, v] of Object.entries(block(colorCss, sel))) {
@@ -52,7 +53,7 @@ for (const [mode, sel] of [["", ":root"], [" (Dark)", ".dark"]]) {
 }
 
 // Primitives · color
-const prim = block(read("primitives.css"), ":root");
+const prim = block(read("primitives/color.css"), ":root");
 const ramps = {};
 for (const [k, v] of Object.entries(prim)) {
   const m = k.match(/^--colors-([a-z]+)(?:-(\d+))?$/);
@@ -64,7 +65,7 @@ let md = header({
   title: "Color",
   tier: "Primitives · Figma: Primitives › `colors/*` · Modes: Value",
   what: "The color ramps, one per hue. Semantic color aliases them.",
-  code: "src/styles/tokens/primitives.css",
+  code: "src/styles/tokens/primitives/color.css",
   story: "Foundations › Primitives › colors",
 });
 md += "Value is OKLCH, then the sRGB hex to use in Figma. *Used for* lists the semantic colors that alias the step.\n\n";
@@ -77,9 +78,9 @@ md += rules([
 ]);
 writeFileSync(out + "01-primitives/color.md", md);
 
-// Primitives · number (aliased by dimension.css as space/* and radius/*)
-const primAll = read("primitives.css");
-const dimCss = read("dimension.css");
+// Primitives · number (aliased by semantic/dimension.css as space/* and radius/*)
+const primAll = read("primitives/number.css");
+const dimCss = read("semantic/dimension.css");
 const numUsed = {};
 for (const m of dimCss.matchAll(/--(spacing|radius)-([\w]+):\s*var\(--(number-\d+)\)/g)) {
   (numUsed[m[3]] ??= []).push(m[1] === "spacing" ? `Spacing ${m[2].replace("_", ".")}` : `Radius ${m[2]}`);
@@ -94,7 +95,7 @@ md = header({
   title: "Number",
   tier: "Primitives · Figma: Primitives › `number/*` · Modes: Value",
   what: "The raw sizes. Spacing and radius alias them; nothing else uses them directly.",
-  code: "src/styles/tokens/primitives.css",
+  code: "src/styles/tokens/primitives/number.css",
   story: "Foundations › Primitives › number",
 });
 md += "The name is the px value; the value is in rem. *Used for* lists the spacing and radius steps that alias it.\n\n";
@@ -107,7 +108,7 @@ md += rules([
 writeFileSync(out + "01-primitives/number.md", md);
 
 // Semantic color: one table per Figma group, Token | Light | Dark | Used for.
-const colorRaw = readFileSync(dir + "color.css", "utf8");
+const colorRaw = readFileSync(dir + "semantic/color.css", "utf8");
 const colorTheme = colorRaw.slice(colorRaw.indexOf(":root {"), colorRaw.indexOf("\n}", colorRaw.indexOf(":root {")));
 const colorDark = block(colorCss, ".dark");
 const colorGroups = [];
@@ -126,7 +127,7 @@ md = header({
   title: "Color",
   tier: "Semantic · Figma: Color · Modes: Light · Dark",
   what: "Colors with a meaning, named `property / role / emphasis / state` ([naming](../00-rules/naming.md)). Each one aliases a [color primitive](../01-primitives/color.md).",
-  code: "src/styles/tokens/color.css",
+  code: "src/styles/tokens/semantic/color.css",
   story: "Foundations › Semantic › Color",
 });
 const GROUP_WHAT = {
@@ -148,19 +149,19 @@ md += rules([
   "The token name is `color` (the collection) + the Figma path, with `/` written as `-`: Color › `bg/brand/solid` = `--color-bg-brand-solid`. It is the variable's code syntax in Figma.",
   "Text on a solid fill uses `text/on-<role>`. Text on a subtle fill uses `text/<role>`.",
   "Dark mode switches with the `.dark` class, never inside a component.",
-  "Component tokens (number plate, map markers) live in `src/styles/tokens/components.css`, not here.",
+  "Component tokens (number plate, map markers) live in [components](../03-components/), not here.",
 ]);
 writeFileSync(out + "02-semantic/color.md", md);
 
 // Responsive
-const resp = read("responsive.css");
+const resp = read("semantic/responsive.css");
 const desktop = block(resp, ":root");
 const mobile = block(resp, "@media (width < 64rem)");
 md = header({
   title: "Responsive",
   tier: "Semantic · Figma: Responsive · Modes: Desktop · Mobile",
   what: "Sizes that change with the screen width: Desktop from 1024px up, Mobile below it.",
-  code: "src/styles/tokens/responsive.css",
+  code: "src/styles/tokens/semantic/responsive.css",
   story: "Foundations › Semantic › Responsive",
 });
 const RESP_USE = {
@@ -184,4 +185,53 @@ md += rules([
   "In Figma, set the Mobile mode on phone and tablet frames.",
 ]);
 writeFileSync(out + "02-semantic/responsive.md", md);
+
+// Components: one doc per file in components/, Token | Light | Dark | Used for.
+const COMPONENTS = {
+  "map-marker": {
+    title: "Map marker",
+    what: "Fleet markers on the map. The basemap is light in both themes, so the values don't change in Dark on purpose.",
+    use: {
+      "--map-marker-ok": "Moving vehicle",
+      "--map-marker-warn": "Idle vehicle",
+      "--map-marker-neutral": "Stopped vehicle",
+      "--map-marker-danger": "Offline vehicle, and the line from a fuel stop to its truck",
+      "--map-marker-glyph": "Icon inside a marker",
+      "--map-marker-ring": "Ring around a marker",
+      "--map-marker-ring-selected": "Ring of the selected marker",
+      "--map-marker-brand": "Depot pin, fuel station pin, fleet map accents",
+      "--map-marker-ink": "Truck pin on the fuel map",
+    },
+  },
+  plate: {
+    title: "Number plate",
+    what: "The vehicle number plate. It follows the theme, so a column of plates reads as data in Dark too.",
+    use: {
+      "--plate-bg": "Plate fill",
+      "--plate-text": "Plate letters and numbers",
+      "--plate-border": "Plate outline",
+      "--plate-divider": "Lines between the plate's parts",
+    },
+  },
+};
+for (const [file, c] of Object.entries(COMPONENTS)) {
+  const css = read(`components/${file}.css`);
+  const light = block(css, ":root");
+  const dark = block(css, ".dark");
+  md = header({
+    title: c.title,
+    tier: "Components · Modes: Light · Dark",
+    what: c.what + " Only for values no [semantic color](../02-semantic/color.md) covers ([naming rule 10](../00-rules/naming.md)).",
+    code: `src/styles/tokens/components/${file}.css`,
+    story: "Foundations › Semantic › Color › contrast (Component tokens)",
+  });
+  md += "| Token | Light | Dark | Used for |\n|---|---|---|---|\n";
+  for (const [k, v] of Object.entries(light)) md += `| \`${k}\` | ${ref(v)} | ${dark[k] ? ref(dark[k]) : "="} | ${c.use[k] ?? "Not used yet"} |\n`;
+  md += Object.keys(light).some((k) => !dark[k]) ? "\n`=` means Dark uses the same value as Light.\n\n" : "\n";
+  md += rules([
+    "Only this component uses these tokens, through `var(--" + Object.keys(light)[0].slice(2) + ")`.",
+    "Each value aliases a [color primitive](../01-primitives/color.md).",
+  ]);
+  writeFileSync(out + `03-components/${file}.md`, md);
+}
 console.log("token docs regenerated");

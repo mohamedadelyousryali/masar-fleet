@@ -36,7 +36,7 @@ The category also keeps tokens apart where the property word repeats: `--color-t
 
 Primitive colors use the plural, `--colors-<hue>-<step>` (`--colors-brand-700`; Figma Primitives › `colors/brand/700`), so a primitive and a semantic color never share a prefix.
 
-Behind the scenes, `color.css` connects each token to Tailwind's namespace for its property (`--background-color-*`, `--text-color-*`, `--border-color-*`) and to Masar's `icon-*` utility. That connection makes each token work **only** on its own property: `bg-surface` exists, `text-surface` doesn't.
+Behind the scenes, `semantic/color.css` connects each token to Tailwind's namespace for its property (`--background-color-*`, `--text-color-*`, `--border-color-*`) and to Masar's `icon-*` utility. That connection makes each token work **only** on its own property: `bg-surface` exists, `text-surface` doesn't.
 
 Scale tokens have a shorter shape, `category / step`: `space/4`, `radius/md`, `opacity/50`.
 
@@ -50,7 +50,7 @@ Each level has a closed list. A word that isn't here isn't used.
 |---|---|---|
 | `bg` | Background fill | `--background-color-*` |
 | `text` | Text color | `--text-color-*` |
-| `icon` | Icon color. Masar's own `icon-*` utility (color.css): it sets `color`, which lucide icons draw with (`currentColor`) | `--icon-color-*` |
+| `icon` | Icon color. Masar's own `icon-*` utility (semantic/color.css): it sets `color`, which lucide icons draw with (`currentColor`) | `--icon-color-*` |
 | `border` | Borders, dividers and the focus ring | `--border-color-*` (+ `--divide-color-*`, `--ring-color-*` where needed) |
 | `chart` | Data marks: fill, stroke and legend dots | `--color-*` (not scoped, used on every property) |
 
@@ -98,7 +98,7 @@ Disabled is not a color state: disabled controls use `opacity/50`. Focus is not 
 | 7 | **Code = Figma**: the collection, then the path, with `/` written as `-` | Color › `bg/brand/solid` = `--color-bg-brand-solid` | A different name in each place |
 | 8 | **A new word goes into this file first**, with what it means | — | A word that appears in one token only |
 | 9 | **The resting state has no word** | `bg/brand/solid` + `bg/brand/solid/hover` | `bg/brand/solid/default` |
-| 10 | **Component tokens are the exception.** Only when 3 or more components share a value that no semantic token covers. They live in the component tier and start with the component name | `plate/bg` in the component tier | `--plate-bg` in `color.css` |
+| 10 | **Component tokens are the exception.** Only when 3 or more components share a value that no semantic token covers. They live in the component tier and start with the component name | `plate/bg` in the component tier | `--plate-bg` in `semantic/color.css` |
 | 11 | **Lowercase, words joined by `-`** inside one level | `on-brand` | `onBrand` · `On_Brand` |
 
 ## Checking a name

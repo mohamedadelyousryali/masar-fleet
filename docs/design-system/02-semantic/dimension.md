@@ -6,7 +6,7 @@ Spacing and radius. Every step aliases a [number primitive](../01-primitives/num
 
 | Code | Storybook |
 |---|---|
-| [`src/styles/tokens/dimension.css`](../../../src/styles/tokens/dimension.css) | Foundations › Semantic › Dimension |
+| [`src/styles/tokens/semantic/dimension.css`](../../../src/styles/tokens/semantic/dimension.css) | Foundations › Semantic › Dimension |
 
 ## Tokens
 

@@ -20,7 +20,7 @@
 }
 
 /* Latin text inside an Arabic page gets its letter spacing back
-   (same values as primitives.css). */
+   (same values as primitives/typography.css). */
 :lang(en) {
   --tracking-tight: -0.025em;
   --tracking-wide: 0.025em;

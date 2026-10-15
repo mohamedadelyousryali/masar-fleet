@@ -15,7 +15,7 @@ import "./storybook.css";
 
 // Same switches the app uses: theme = `.dark` + data-theme on <html>
 // (lib/theme.ts), locale = <html lang dir> + DirectionProvider
-// (app/[lang]/layout.tsx). Responsive (tokens/responsive.css) follows the
+// (app/[lang]/layout.tsx). Responsive (tokens/semantic/responsive.css) follows the
 // width, so pick a viewport to see Mobile.
 const withMasar: Decorator = (Story, ctx) => {
   const env: StoryEnv = {

@@ -4,7 +4,7 @@ The design system for Masar's office and driver apps: tokens, components and the
 
 | | |
 |---|---|
-| **Source of truth** | The code: `src/styles/tokens/*.css` |
+| **Source of truth** | The code: `src/styles/tokens/` |
 | **See it live** | Storybook: `npm run storybook` → http://localhost:6006 |
 | **Figma** | [Masar Design System](https://www.figma.com/design/MxGb4AJrLqp2iw87yhY3Yt). Out of date (v1.5, 2026-09); synced from code once the primitives and semantic tiers are done |
 
@@ -14,21 +14,22 @@ The design system for Masar's office and driver apps: tokens, components and the
 
 ## 1. One structure, everywhere
 
-The system has **one structure**. Figma, the code, Storybook and these docs all use the same tiers, groups and names. If you know where a token lives in one place, you know where it lives in all of them.
+The system has **one structure**. Figma, the code, Storybook and these docs all use the same tiers, groups and names, and the same folder tree: one folder per tier, one file per collection or group. If you know where a token lives in one place, you know where it lives in all of them.
 
 | Tier | Collection › group | Figma | Code | Storybook | Doc |
 |---|---|---|---|---|---|
 | **Rules** | Naming · Usage | — | — | — | [00-rules/naming.md](00-rules/naming.md) · [00-rules/usage.md](00-rules/usage.md) |
-| **Primitives** | Primitives › Colors | Primitives › `colors/*` | `primitives.css` | Foundations › Primitives › colors | [01-primitives/color.md](01-primitives/color.md) |
-| | Primitives › Number | Primitives › `number/*` | `primitives.css` | Foundations › Primitives › number | [01-primitives/number.md](01-primitives/number.md) |
-| | Primitives › Opacity | Primitives › `opacity/*` | `primitives.css` | Foundations › Primitives › opacity | [01-primitives/opacity.md](01-primitives/opacity.md) |
-| | Primitives › Typography | Primitives › `font/*` | `primitives.css` | Foundations › Primitives › typography | [01-primitives/typography.md](01-primitives/typography.md) |
-| **Semantic** | Color | Color *(Light · Dark)* | `color.css` | Foundations › Semantic › Color | [02-semantic/color.md](02-semantic/color.md) |
-| | Dimension | Dimension | `dimension.css` | Foundations › Semantic › Dimension | [02-semantic/dimension.md](02-semantic/dimension.md) |
-| | Responsive | Responsive *(Desktop · Mobile)* | `responsive.css` | Foundations › Semantic › Responsive | [02-semantic/responsive.md](02-semantic/responsive.md) |
-| | Typography | Typography *(one mode per script)* | `typography.css` | Foundations › Semantic › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
+| **Primitives** | Primitives › Colors | Primitives › `colors/*` | `primitives/color.css` | Foundations › Primitives › colors | [01-primitives/color.md](01-primitives/color.md) |
+| | Primitives › Number | Primitives › `number/*` | `primitives/number.css` | Foundations › Primitives › number | [01-primitives/number.md](01-primitives/number.md) |
+| | Primitives › Opacity | Primitives › `opacity/*` | `primitives/opacity.css` | Foundations › Primitives › opacity | [01-primitives/opacity.md](01-primitives/opacity.md) |
+| | Primitives › Typography | Primitives › `font/*` | `primitives/typography.css` | Foundations › Primitives › typography | [01-primitives/typography.md](01-primitives/typography.md) |
+| **Semantic** | Color | Color *(Light · Dark)* | `semantic/color.css` | Foundations › Semantic › Color | [02-semantic/color.md](02-semantic/color.md) |
+| | Dimension | Dimension | `semantic/dimension.css` | Foundations › Semantic › Dimension | [02-semantic/dimension.md](02-semantic/dimension.md) |
+| | Responsive | Responsive *(Desktop · Mobile)* | `semantic/responsive.css` | Foundations › Semantic › Responsive | [02-semantic/responsive.md](02-semantic/responsive.md) |
+| | Typography | Typography *(one mode per script)* | `semantic/typography.css` | Foundations › Semantic › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
 | | Elevation | Effect styles | *planned* | — | — |
-| **Components** | Component tokens | — | `components.css` | — | — |
+| **Components** | Map marker | — | `components/map-marker.css` | Foundations › Semantic › Color › contrast | [03-components/map-marker.md](03-components/map-marker.md) |
+| | Number plate | — | `components/plate.css` | Foundations › Semantic › Color › contrast | [03-components/plate.md](03-components/plate.md) |
 | | Atoms · Molecules · Organisms | Pages 10–59 | `src/components/` | *planned* | — |
 | *(foundation page)* | Iconography | Page 07 | `lucide-react` | Foundations › Iconography | — |
 
@@ -83,7 +84,7 @@ In code, each collection is one CSS file, and each mode is one CSS selector or m
 | **Semantic** | Meaning: `bg/brand/solid`, `text/danger`, `space/4`, `Body/Default`. Each value aliases a primitive | Yes: Light/Dark, Desktop/Mobile, one per script | Components |
 | **Components** | Buttons, cards, tables, built from semantic tokens | Inherited from the semantic tier | Screens |
 
-A few **component tokens** exist where no semantic token fits: `--control-*` (responsive.css), and the number plate and map markers (components.css). See [naming](00-rules/naming.md) rule 10.
+A few **component tokens** exist where no semantic token fits: `--control-*` (semantic/responsive.css), and the number plate and map markers (components/). See [naming](00-rules/naming.md) rule 10.
 
 ---
 
@@ -93,16 +94,27 @@ A few **component tokens** exist where no semantic token fits: `--control-*` (re
 
 ```
 src/
-├── styles/tokens/
-│   ├── primitives.css     Tier 1 · color, number, opacity, typography
-│   ├── color.css          Tier 2 · Color (Light · Dark): bg · text · icon · border · chart
-│   ├── dimension.css      Tier 2 · Dimension (spacing, radius)
-│   ├── responsive.css     Tier 2 · Responsive (Desktop · Mobile)
-│   ├── typography.css     Tier 2 · Typography (script modes)
-│   └── components.css     Tier 3 · component tokens (number plate, map markers)
-├── app/globals.css        imports the token files, maps them to Tailwind utilities
+├── styles/tokens/         same tree as docs/design-system
+│   ├── primitives/        Tier 1
+│   │   ├── color.css
+│   │   ├── number.css
+│   │   ├── opacity.css
+│   │   └── typography.css
+│   ├── semantic/          Tier 2
+│   │   ├── color.css      Light · Dark: bg · text · icon · border · chart
+│   │   ├── dimension.css  spacing, radius
+│   │   ├── responsive.css Desktop · Mobile
+│   │   └── typography.css script modes
+│   └── components/        Tier 3 · component tokens
+│       ├── map-marker.css
+│       └── plate.css
+├── app/globals.css        imports the token files
 ├── components/            Tier 3 · components
-└── stories/foundations/   Storybook pages, one per group
+└── stories/foundations/   Storybook pages, same tree
+    ├── primitives/        Primitives.stories.tsx (colors · number · opacity · typography)
+    ├── semantic/          Color · Dimension · Responsive · Typography
+    ├── Iconography.stories.tsx
+    └── tokens.ts, generated/   data the pages read
 ```
 
 ### Docs (this folder)
@@ -125,6 +137,9 @@ docs/design-system/
 │   ├── dimension.md
 │   ├── responsive.md      generated from code
 │   └── typography.md
+├── 03-components/         Tier 3 · component tokens
+│   ├── map-marker.md      generated from code
+│   └── plate.md           generated from code
 ├── guides/                how to work with the system
 │   ├── storybook.md       running and writing stories
 │   └── figma-sync-colors.js

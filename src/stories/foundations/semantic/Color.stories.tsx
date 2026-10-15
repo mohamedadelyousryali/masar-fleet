@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { segmentClass, segmentedClass } from "@/components/ui/segmented";
 import { ContrastBadge, Mono, Page, Section, TokenName } from "@/stories/kit/docs";
 import { useT } from "@/stories/kit/env";
-import { tokens, type ContrastPair, type SemanticToken } from "./tokens";
+import { tokens, type ContrastPair, type SemanticToken } from "../tokens";
 
 // Light and Dark are shown from the generated hex values rather than by
 // nesting `.dark`: color.css has no light reset selector, so a light panel
@@ -128,7 +128,7 @@ function GroupPage({ group }: { group: Group }) {
       title={meta.title}
       description={meta.what}
       collection={{ name: "Color", modes: ["Light", "Dark"] }}
-      sources={["src/styles/tokens/color.css", "docs/design-system/02-semantic/color.md"]}
+      sources={["src/styles/tokens/semantic/color.css", "docs/design-system/02-semantic/color.md"]}
     >
       <Section n="01" title={{ ar: `${g?.tokens.length ?? 0} tokens`, en: `${g?.tokens.length ?? 0} tokens` }}>
         <GroupTable group={group} list={(g?.tokens ?? []) as SemanticToken[]} />
@@ -185,7 +185,7 @@ function Contrast() {
         en: "Contrast belongs to a pair of colors, not to one color, so it's measured here in the semantic tier. Every pair, in both modes, with WCAG 2.2: 4.5:1 for text, 3:1 for icons and UI parts. “Advisory” means an edge that doesn't carry meaning alone.",
       }}
       collection={{ name: "Color", modes: ["Light", "Dark"] }}
-      sources={["src/styles/tokens/color.css", "scripts/tokens-to-json.mjs"]}
+      sources={["src/styles/tokens/semantic/color.css", "scripts/tokens-to-json.mjs"]}
     >
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
