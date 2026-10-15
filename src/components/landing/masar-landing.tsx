@@ -479,7 +479,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
                   <span data-rail className="absolute inset-y-2 start-[5px] hidden w-0.5 origin-top rounded-full bg-gradient-to-b from-(--color-brand-800) via-(--color-brand-600) to-(--color-brand-500) lg:block" />
                   {s.steps.map((st, i) => (
                     <li key={st.t} data-step className="relative ps-8">
-                      <span data-step-dot className="absolute start-0 top-1.5 size-[11px] rotate-45 rounded-[2px] border border-[var(--route)] bg-[var(--bg)] transition" />
+                      <span data-step-dot className="absolute start-0 top-1.5 size-[11px] rotate-45 rounded-2xs border border-[var(--route)] bg-[var(--bg)] transition" />
                       <div className="flex items-baseline gap-3">
                         <span className="font-mono text-xs text-[var(--route)]" dir="ltr">{st.t}</span>
                         <span className="font-semibold">{st.title}</span>
@@ -539,7 +539,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
               ))}
             </svg>
             <div className="relative grid gap-4 sm:grid-cols-2 lg:block lg:h-[520px]">
-              <div data-hub className="order-first mx-auto grid size-28 place-items-center rounded-3xl lp-grad-bg text-neutral-0 shadow-2xl sm:col-span-2 lg:absolute lg:start-1/2 lg:top-1/2 lg:-translate-y-1/2 lg:ltr:-translate-x-1/2 lg:rtl:translate-x-1/2">
+              <div data-hub className="order-first mx-auto grid size-28 place-items-center rounded-2xl lp-grad-bg text-neutral-0 shadow-2xl sm:col-span-2 lg:absolute lg:start-1/2 lg:top-1/2 lg:-translate-y-1/2 lg:ltr:-translate-x-1/2 lg:rtl:translate-x-1/2">
                 <div className="text-center">
                   <Route className="mx-auto size-7" />
                   <div className="font-display mt-1.5 text-lg font-semibold">{t.modules.hub}</div>
@@ -636,7 +636,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
             <h2 data-reveal className="font-display text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">{t.compliance.title}</h2>
             <p data-reveal className="mt-6 text-lg leading-relaxed text-[var(--muted)]">{t.compliance.body}</p>
           </div>
-          <div data-reveal className="rounded-3xl border border-[var(--line-strong)] bg-[var(--card)] p-6 sm:p-8">
+          <div data-reveal className="rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] p-6 sm:p-8">
             <div className="flex flex-col items-center gap-8 sm:flex-row">
               <div className="relative size-40 shrink-0">
                 <svg viewBox="0 0 160 160" className="size-full -rotate-90">

@@ -63,7 +63,7 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
                     {m.params.txId && (
                       <Link prefetch={false}
                         href={`/${locale}/fuel?days=90&fill=${m.params.txId}`}
-                        className="mb-1 inline-flex items-center gap-1 rounded bg-background/70 px-1.5 py-0.5 text-[11px] text-brand-text hover:underline"
+                        className="mb-1 inline-flex items-center gap-1 rounded-xs bg-background/70 px-1.5 py-0.5 text-[11px] text-brand-text hover:underline"
                       >
                         <Fuel className="size-3" />
                         {fill(tm.aboutFill, { date: formatDate(new Date(m.params.fillAt), locale) })}

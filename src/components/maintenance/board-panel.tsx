@@ -290,5 +290,5 @@ const typeTone: Record<WoType, string> = {
 };
 
 export function TypeBadge({ type, mt }: { type: WoType; mt: MaintenanceDictionary }) {
-  return <span className={cn("rounded px-1.5 py-px text-[11px] font-medium", typeTone[type])}>{mt.board.types[type]}</span>;
+  return <span className={cn("rounded-xs px-1.5 py-px text-[11px] font-medium", typeTone[type])}>{mt.board.types[type]}</span>;
 }
