@@ -11,6 +11,9 @@ import { ICON_CATEGORIES } from "./icon-categories";
 import { tokens } from "./tokens";
 
 // The icon-size steps (dimension.css): xs 12 · sm 14 · md 16 · lg 20 · xl 24.
+// lucide's own name for each icon (chart-column), as on lucide.dev. Code imports the PascalCase name (ChartColumn).
+const LUCIDE: Record<string, string> = Object.fromEntries(tokens.icons.map((i) => [i.name, i.lucide ?? i.name]));
+
 const SIZES = tokens.dimension.iconSize.steps.map((s) => ({ name: s.token.replace("--icon-size-", ""), px: s.px ?? 16 }));
 // Icons that point somewhere read the other way in RTL.
 const DIRECTIONAL = /(Left|Right|Back|Forward|Undo|Redo|Reply|Send|LogIn|LogOut|Navigation|ListIndent|Wrap)/;
@@ -27,7 +30,7 @@ function IconGrid() {
     const used = tokens.icons.map((i) => i.name).filter((n) => usedIcons[n]);
     const placed = new Set(ICON_CATEGORIES.flatMap((c) => c.icons));
     const all = [...ICON_CATEGORIES, { id: "other", title: { ar: "بدون تصنيف", en: "Uncategorized" }, icons: used.filter((n) => !placed.has(n)) }];
-    return all.map((c) => ({ ...c, icons: c.icons.filter((n) => usedIcons[n] && (!needle || n.toLowerCase().includes(needle) || c.title.en.toLowerCase().includes(needle))) })).filter((c) => c.icons.length);
+    return all.map((c) => ({ ...c, icons: c.icons.filter((n) => usedIcons[n] && (!needle || n.toLowerCase().includes(needle) || LUCIDE[n].includes(needle) || c.title.en.toLowerCase().includes(needle))) })).filter((c) => c.icons.length);
   }, [q]);
   const directional = tokens.icons.filter((i) => DIRECTIONAL.test(i.name)).length;
 
@@ -36,8 +39,8 @@ function IconGrid() {
       kicker={{ ar: "الأسس · الأيقونات", en: "Foundations · Icons" }}
       title={{ ar: "الأيقونات", en: "Iconography" }}
       description={{
-        ar: `أيقونات lucide اللي التطبيق بيستخدمها فعلًا (${tokens.icons.length})، متقسمة حسب معناها في مسار. دوس على أيقونة عشان تنسخ سطر الـ import.`,
-        en: `The lucide icons the app uses (${tokens.icons.length}), grouped by what they mean in Masar. Click one to copy its import.`,
+        ar: `أيقونات lucide اللي التطبيق بيستخدمها فعلًا (${tokens.icons.length})، متقسمة حسب معناها في مسار، وبنفس أساميها على lucide.dev. دوس على أيقونة عشان تنسخ سطر الـ import.`,
+        en: `The lucide icons the app uses (${tokens.icons.length}), grouped by what they mean in Masar, with the same names as on lucide.dev. Click one to copy its import.`,
       }}
       sources={["lucide-react", "scripts/tokens-to-json.mjs"]}
     >
@@ -88,7 +91,7 @@ function IconGrid() {
                       <span className="flex h-12 items-center justify-center">
                         <Icon style={{ width: size, height: size }} className={cn("icon-default", dirl && dir === "rtl" && "-scale-x-100")} strokeWidth={size <= 14 ? 2.25 : 2} />
                       </span>
-                      <Mono className="w-full truncate text-2xs font-medium">{copied === name ? <Check className="mx-auto icon-size-sm icon-success" /> : name}</Mono>
+                      <Mono className="w-full truncate text-2xs font-medium">{copied === name ? <Check className="mx-auto icon-size-sm icon-success" /> : LUCIDE[name]}</Mono>
                     </button>
                   </li>
                 );

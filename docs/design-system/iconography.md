@@ -4,7 +4,7 @@
 
 Foundation page · Figma: page 07 · Library: [lucide](https://lucide.dev)
 
-The 118 lucide icons the product uses, grouped by what they mean in Masar. One meaning, one icon.
+The 118 lucide icons the product uses, grouped by what they mean in Masar. One meaning, one icon. Names are lucide's own, as on lucide.dev; in code the same name is PascalCase: `chart-column` → `import { ChartColumn } from "lucide-react"`.
 
 | Code | Storybook |
 |---|---|
@@ -14,23 +14,23 @@ The 118 lucide icons the product uses, grouped by what they mean in Masar. One m
 
 | # | Category | Count | Icons |
 |---|---|---|---|
-| 01 | Fleet and vehicles · الأسطول والمركبات | 7 | `Truck` `TruckElectric` `Gauge` `Fuel` `Droplet` `Flame` `Wrench` |
-| 02 | Map and tracking · الخريطة والتتبع | 8 | `Map` `MapPin` `Route` `Navigation` `Square` `RadioTower` `Signal` `WifiOff` |
-| 03 | Shipments · الشحنات | 5 | `Package` `PackagePlus` `PackageCheck` `PackageMinus` `PackageX` |
-| 04 | People · الأشخاص | 5 | `User` `Users` `UserPlus` `UserCog` `UserX` |
-| 05 | Time and schedule · الوقت والمواعيد | 5 | `Clock` `Timer` `Hourglass` `CalendarDays` `CalendarCheck` |
-| 06 | Money · المال | 3 | `Wallet` `CircleDollarSign` `Receipt` |
-| 07 | Reports and data · التقارير والبيانات | 17 | `ChartColumn` `ChartBar` `ChartLine` `ChartPie` `TrendingUp` `TrendingDown` `ArrowUpRight` `ArrowDownRight` `Table2` `List` `FileText` `FileSpreadsheet` `FileChartColumnIncreasing` `FileExclamationPoint` `FileHeadphone` `StickyNote` `Printer` |
-| 08 | Messages and media · الرسائل والوسائط | 14 | `MessageSquare` `MessagesSquare` `MessageSquareWarning` `MailCheck` `Bell` `Phone` `Smartphone` `SendHorizontal` `Paperclip` `Camera` `Mic` `Volume2` `Play` `Pause` |
-| 09 | Status and alerts · الحالة والتنبيهات | 13 | `CircleCheck` `CheckCheck` `Info` `CircleQuestionMark` `CircleAlert` `TriangleAlert` `OctagonAlert` `CircleX` `Siren` `ShieldCheck` `ShieldAlert` `CircleDot` `LoaderCircle` |
-| 10 | Driver and safety · السائق والسلامة | 5 | `HeartPulse` `LifeBuoy` `Coffee` `ThumbsUp` `ThumbsDown` |
-| 11 | Actions · الإجراءات | 21 | `Plus` `Pencil` `Trash` `Save` `Check` `X` `Search` `SearchX` `SlidersHorizontal` `Download` `Upload` `ExternalLink` `RotateCcw` `Eye` `EyeOff` `Lock` `Delete` `Ellipsis` `Sparkles` `Zap` `LogOut` |
-| 12 | Interface navigation · التنقل في الواجهة | 9 | `House` `ChevronLeft` `ChevronRight` `ChevronDown` `ChevronsUpDown` `ArrowLeft` `ArrowRight` `ArrowRightLeft` `PanelLeft` |
-| 13 | App and settings · التطبيق والإعدادات | 6 | `Settings` `Languages` `Sun` `Moon` `Monitor` `FlaskConical` |
+| 01 | Fleet and vehicles · الأسطول والمركبات | 7 | `truck` `truck-electric` `gauge` `fuel` `droplet` `flame` `wrench` |
+| 02 | Map and tracking · الخريطة والتتبع | 8 | `map` `map-pin` `route` `navigation` `square` `radio-tower` `signal` `wifi-off` |
+| 03 | Shipments · الشحنات | 5 | `package` `package-plus` `package-check` `package-minus` `package-x` |
+| 04 | People · الأشخاص | 5 | `user` `users` `user-plus` `user-cog` `user-x` |
+| 05 | Time and schedule · الوقت والمواعيد | 5 | `clock` `timer` `hourglass` `calendar-days` `calendar-check` |
+| 06 | Money · المال | 3 | `wallet` `circle-dollar-sign` `receipt` |
+| 07 | Reports and data · التقارير والبيانات | 17 | `chart-column` `chart-bar` `chart-line` `chart-pie` `trending-up` `trending-down` `arrow-up-right` `arrow-down-right` `table-2` `list` `file-text` `file-spreadsheet` `file-chart-column-increasing` `file-exclamation-point` `file-headphone` `sticky-note` `printer` |
+| 08 | Messages and media · الرسائل والوسائط | 14 | `message-square` `messages-square` `message-square-warning` `mail-check` `bell` `phone` `smartphone` `send-horizontal` `paperclip` `camera` `mic` `volume-2` `play` `pause` |
+| 09 | Status and alerts · الحالة والتنبيهات | 13 | `circle-check` `check-check` `info` `circle-question-mark` `circle-alert` `triangle-alert` `octagon-alert` `circle-x` `siren` `shield-check` `shield-alert` `circle-dot` `loader-circle` |
+| 10 | Driver and safety · السائق والسلامة | 5 | `heart-pulse` `life-buoy` `coffee` `thumbs-up` `thumbs-down` |
+| 11 | Actions · الإجراءات | 21 | `plus` `pencil` `trash` `save` `check` `x` `search` `search-x` `sliders-horizontal` `download` `upload` `external-link` `rotate-ccw` `eye` `eye-off` `lock` `delete` `ellipsis` `sparkles` `zap` `log-out` |
+| 12 | Interface navigation · التنقل في الواجهة | 9 | `house` `chevron-left` `chevron-right` `chevron-down` `chevrons-up-down` `arrow-left` `arrow-right` `arrow-right-left` `panel-left` |
+| 13 | App and settings · التطبيق والإعدادات | 6 | `settings` `languages` `sun` `moon` `monitor` `flask-conical` |
 
 ## Rules
 
-1. Only lucide icons. Import them by name: `import { Truck } from "lucide-react"`.
+1. Only lucide icons, called by their lucide.dev name (`truck`, `chart-column`). Import the PascalCase form: `import { Truck } from "lucide-react"`.
 2. **One meaning, one icon.** Before adding an icon, look for one that already means the same thing here (messages are `MessageSquare`, a place is `MapPin`, a vehicle is `Truck`). Use the current lucide name, not an old alias (`TriangleAlert`, not `AlertTriangle`).
 3. A new icon goes into `icon-categories.ts` in the same commit. Until then it shows under *Uncategorized* in Storybook.
 4. Size with [`icon-size-*`](02-semantic/dimension.md) (xs 12 · sm 14 · md 16 · lg 20 · xl 24). Illustration icons of 28px and up use spacing.
