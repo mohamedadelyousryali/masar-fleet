@@ -103,7 +103,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/[lang]/r
               href={tabHref(k)}
               aria-current={k === tab ? "page" : undefined}
               className={cn(
-                "-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap transition-colors",
+                "-mb-px border-b-medium px-3 py-2 text-sm whitespace-nowrap transition-colors",
                 k === tab ? "border-brand font-medium text-default" : "border-transparent text-tertiary hover:text-default"
               )}
             >

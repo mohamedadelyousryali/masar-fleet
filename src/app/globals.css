@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Docs and proposals mention class names; they aren't code, so they make no CSS. */
+@source not "../../docs";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 /* Design tokens — structure & rules: docs/design-system/README.md */

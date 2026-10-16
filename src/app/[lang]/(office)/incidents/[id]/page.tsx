@@ -170,7 +170,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
       </header>
 
       {sos && (
-        <section aria-labelledby="sos-title" className="mb-6 rounded-xl border-2 border-danger bg-danger-solid/5 p-4 sm:p-5">
+        <section aria-labelledby="sos-title" className="mb-6 rounded-xl border-medium border-danger bg-danger-solid/5 p-4 sm:p-5">
           <h2 id="sos-title" className="flex flex-wrap items-center gap-2 text-lg font-semibold text-danger">
             <Siren className="icon-size-lg" />
             {te.title}
@@ -262,7 +262,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                   <li key={e.id} className="mb-4 last:mb-0">
                     <span
                       className={cn(
-                        "absolute -start-1.5 mt-1.5 size-3 rounded-full border-2 border-(--color-bg-surface)",
+                        "absolute -start-1.5 mt-1.5 size-3 rounded-full border-medium border-(--color-bg-surface)",
                         e.kind === "opened" ? "bg-warning-solid" : e.kind === "closed" || (e.kind === "status" && e.data.to === "resolved") ? "bg-success-solid" : "bg-brand-solid"
                       )}
                     />

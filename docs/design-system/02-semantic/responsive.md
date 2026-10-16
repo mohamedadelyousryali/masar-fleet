@@ -14,12 +14,12 @@ Sizes that change with the screen width: Desktop from 1024px up, Mobile below it
 
 | Token | Desktop | Mobile | Used for |
 |---|---|---|---|
-| `--control-height` | → `spacing-8` | → `spacing-11` | Default button, input and select height |
-| `--control-icon-size` | → `spacing-4` | → `spacing-5` | Icon inside a control |
+| `--control-height` | → `spacing-8` | → `number-44` | Default button, input and select height |
+| `--control-icon-size` | → `icon-size-md` | → `icon-size-lg` | Icon inside a control |
 | `--control-radius` | → `border-radius-lg` | → `border-radius-xl` | Corners of controls |
 | `--control-padding-x` | → `spacing-2_5` | → `spacing-3` | Side padding inside a control |
 | `--control-gap` | → `spacing-1_5` | → `spacing-2` | Gap between a control's icon and label, and between controls |
-| `--touch-target` | → `spacing-8` | → `spacing-11` | Smallest tappable area |
+| `--touch-target` | → `spacing-8` | → `number-44` | Smallest tappable area |
 | `--surface-radius` | → `border-radius-xl` | → `border-radius-2xl` | Corners of cards and panels |
 | `--page-padding` | → `spacing-6` | → `spacing-4` | Padding around the page content |
 | `--page-gap` | → `spacing-6` | → `spacing-4` | Gap between page sections |

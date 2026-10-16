@@ -78,12 +78,21 @@ md += rules([
 ]);
 writeFileSync(out + "01-primitives/colors.md", md);
 
-// Primitives · number (aliased by semantic/dimension.css as spacing/*, border-radius/* and border-width/*)
+// Primitives · number. "Used for" lists the tokens that alias each step
+// (dimension.css and responsive.css), then the layout sizes whose class
+// reads it directly (the @theme inline lines in dimension.css).
 const primAll = read("primitives/number.css");
 const dimCss = read("semantic/dimension.css");
+const dimTokens = dimCss.slice(dimCss.indexOf("@theme static {"), dimCss.indexOf("@theme inline {"));
+const dimLayout = dimCss.slice(dimCss.indexOf("@theme inline {"));
 const numUsed = {};
-for (const m of dimCss.matchAll(/--(spacing|border-radius|border-width)-([\w]+):\s*var\(--(number-\d+)\)/g)) {
-  (numUsed[m[3]] ??= []).push("`--" + m[1] + "-" + m[2] + "`");
+for (const css of [dimTokens, read("semantic/responsive.css")]) {
+  for (const m of css.matchAll(/(--[\w-]+):\s*var\(--(number-\d+)\)/g)) {
+    if (!(numUsed[m[2]] ??= []).includes("`" + m[1] + "`")) numUsed[m[2]].push("`" + m[1] + "`");
+  }
+}
+for (const m of dimLayout.matchAll(/--spacing-([\w]+):\s*var\(--(number-\d+)\)/g)) {
+  (numUsed[m[2]] ??= []).push(`layout size \`*-${m[1].replace("_", ".")}\``);
 }
 const numbers = [...primAll.matchAll(/(--number-(\d+)):\s*([^;]+);/g)].map((m) => ({
   figma: `number/${m[2]}`,
@@ -206,12 +215,12 @@ writeFileSync(out + "02-semantic/responsive.md", md);
     groups[g].push({ css: d[1], value: "`" + alias + "`" + (px != null && px !== "9999" ? ` · ${px}px` : ""), use });
   }
   // icon-size and focus alias other dimension tokens: show their px too.
-  const PX = { "spacing-3": 12, "spacing-3_5": 14, "spacing-4": 16, "spacing-5": 20, "spacing-6": 24, "border-width-2": 2 };
+  const PX = { "border-width-medium": 2 };
   for (const g of ["icon-size", "focus"]) for (const r of groups[g]) r.value = r.value.replace(/`([\w-]+)`$/, (m, a) => (PX[a] != null ? `${m} · ${PX[a]}px` : m));
   const WHAT = {
-    spacing: "Padding, margin, gap and sizes. The class is the step: `--spacing-4` = `p-4`, `gap-4`, `w-4`. Step × 4 = px.",
+    spacing: "The space between and inside things: padding, margin, gap. The class is the step: `--spacing-4` = `p-4`, `gap-4`. Step × 4 = px. Width and height can use these steps too.",
     "border-radius": "Corners. The class is `rounded-` and the step: `--border-radius-lg` = `rounded-lg`.",
-    "border-width": "Line widths: borders, dividers, rings and outlines. The class is the step: `--border-width-2` = `border-2`, `ring-2`, `outline-2`. `border` alone is 1.",
+    "border-width": "Line widths: borders, dividers, rings and outlines. `thin` · `medium` · `thick` are the words CSS uses for border width. The class is the name: `border-medium`, `border-b-thick`, `ring-medium`, `outline-medium`. Plain `border` is thin.",
     "icon-size": "Width and height of an icon: `icon-size-md`. Controls use `--control-icon-size` from [responsive](responsive.md) instead.",
     focus: "The keyboard focus ring. One utility draws it: `focus-visible:focus-ring` (or `focus-ring-inset` for rows). Its color is `--color-border-focus`.",
   };
@@ -228,7 +237,8 @@ writeFileSync(out + "02-semantic/responsive.md", md);
     doc += "\n";
   }
   doc += rules([
-    "The scales are closed: `p-13` or `rounded-3xl` produce nothing. Tailwind still accepts any border width (`border-5`), so `npm run check:scales` keeps those on the list.",
+    "The scales are closed: `rounded-3xl` produces nothing, and `npm run check:scales` catches what Tailwind would still accept: spacing steps on padding, margin or gap that aren't on this page (`p-7`), and numbered widths (`border-2`).",
+    "Widths and heights that aren't spacing (`h-7`, `h-11`, `w-64`, `h-72` …) are layout sizes. Their class works, but they aren't tokens and aren't in Figma. A size that means something gets a named token: `icon-size`, `--control-height` in [responsive](responsive.md), or a component token.",
     "A half step is `_` in CSS and Figma, and `.` in the class: `--spacing-1_5` = `spacing/1_5` = `p-1.5`. A CSS variable name can't hold a `.`, so Tailwind reads `p-1.5` as `--spacing-1_5`.",
     "Every icon uses `icon-size-*`. Large illustration icons (28px and up, in the driver app's result screens) are sized with spacing instead.",
     "Every focusable element uses `focus-visible:focus-ring`. Don't draw focus with `ring-*`.",

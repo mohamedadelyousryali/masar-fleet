@@ -174,7 +174,7 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
             {camera === "on" && (
               <div aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
                 <div className="relative size-56">
-                  {["start-0 top-0 border-s-4 border-t-4 rounded-ss-2xl", "end-0 top-0 border-e-4 border-t-4 rounded-se-2xl", "start-0 bottom-0 border-s-4 border-b-4 rounded-es-2xl", "end-0 bottom-0 border-e-4 border-b-4 rounded-ee-2xl"].map((c) => (
+                  {["start-0 top-0 border-s-thick border-t-thick rounded-ss-2xl", "end-0 top-0 border-e-thick border-t-thick rounded-se-2xl", "start-0 bottom-0 border-s-thick border-b-thick rounded-es-2xl", "end-0 bottom-0 border-e-thick border-b-thick rounded-ee-2xl"].map((c) => (
                     <span key={c} className={cn("absolute size-10 border-white", c)} />
                   ))}
                   <span className="absolute inset-x-4 top-1/2 h-0.5 animate-pulse bg-brand-solid/80" />
@@ -196,7 +196,7 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
         <>
           <p className={cn("text-center", wrongQr ? "text-danger" : "text-tertiary")}>{wrongQr ? tf.badQr : tf.scanHint}</p>
           <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => fromFile(e.target.files?.[0])} />
-          <button onClick={photoOnly} className="flex h-14 items-center justify-center gap-2 rounded-2xl border-2 text-base font-medium">
+          <button onClick={photoOnly} className="flex h-14 items-center justify-center gap-2 rounded-2xl border-medium text-base font-medium">
             <Camera className="icon-size-lg" />
             {tf.photoOnly}
           </button>
@@ -206,7 +206,7 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
       {shot && (
         <>
           {inv ? (
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-2xl border-2 p-4 text-lg">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-2xl border-medium p-4 text-lg">
               <dt className="text-tertiary">{tf.station}</dt>
               <dd className="truncate font-medium">{inv.seller}</dd>
               <dt className="text-tertiary">{tf.amount}</dt>
@@ -218,14 +218,14 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
               </dd>
             </dl>
           ) : (
-            <p className="rounded-2xl border-2 p-4 text-center">{tf.photoReady}</p>
+            <p className="rounded-2xl border-medium p-4 text-center">{tf.photoReady}</p>
           )}
           <p className={cn("flex items-center gap-1.5 text-sm", pos ? "text-success" : "text-tertiary")}>
             <MapPin className="icon-size-md" />
             {pos ? tf.located : tf.noLocation}
           </p>
           <div className="grid grid-cols-[auto_1fr] gap-3">
-            <button onClick={rescan} aria-label={tf.rescan} title={tf.rescan} className="grid size-14 place-items-center rounded-2xl border-2">
+            <button onClick={rescan} aria-label={tf.rescan} title={tf.rescan} className="grid size-14 place-items-center rounded-2xl border-medium">
               <RotateCcw className="icon-size-xl" />
             </button>
             <button onClick={send} disabled={pending} className="h-14 rounded-2xl bg-brand-solid text-lg font-semibold text-on-brand disabled:opacity-50">

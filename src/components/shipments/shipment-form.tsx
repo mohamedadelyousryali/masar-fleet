@@ -150,7 +150,7 @@ export function ShipmentForm({
             ]}
             onChange={pick("destinationId")}
             ariaLabel={tf.destination}
-            className={`${fieldSelect} ${error === "place" ? "border-danger ring-2 ring-danger/20" : ""}`}
+            className={`${fieldSelect} ${error === "place" ? "border-danger ring-medium ring-danger/20" : ""}`}
           />
         </Field>
         <Field label={tf.addressNote}>

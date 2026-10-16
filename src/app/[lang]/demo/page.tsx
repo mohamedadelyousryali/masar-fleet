@@ -45,7 +45,7 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
         </Link>
       </header>
 
-      <section className="py-16 sm:py-24">
+      <section className="py-16 sm:py-20">
         <p className="mb-4 text-sm font-medium text-brand">{t.app.tagline}</p>
         <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-balance sm:text-5xl">
           {t.landing.title}

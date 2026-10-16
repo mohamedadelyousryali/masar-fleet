@@ -396,7 +396,6 @@ const usedFor = (name) => {
   const g = dimGroups.find((x) => x.tokens.some((t) => t.name === name));
   const t = g?.tokens.find((x) => x.name === name);
   if (t?.comment) return t.comment;
-  if (name.startsWith("--spacing-")) return g?.title.startsWith("Layout") ? "sizes only: sidebar, panels, empty states" : "padding, margin, gap and sizes";
   return null;
 };
 const step = (k, v, utility) => ({ token: k, figma: figmaOf(k), utility, alias: aliasOf(v), value: v, px: toPx(v, dimScope), usedFor: usedFor(k) });

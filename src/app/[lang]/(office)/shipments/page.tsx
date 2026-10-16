@@ -296,7 +296,7 @@ export default async function ShipmentsPage({
               groups.map((g) => (
                 <tbody
                   key={g.vehicleId || "none"}
-                  className="divide-y divide-subtle border-t-4 border-subtle"
+                  className="divide-y divide-subtle border-t-thick border-subtle"
                 >
                   <tr className="bg-neutral-subtle/40">
                     <th

@@ -87,7 +87,7 @@ export function EntityDocs({
             data-testid={`doc-tab-${s.type}`}
             data-ok={s.ok}
             className={cn(
-              "-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm whitespace-nowrap transition-colors",
+              "-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-medium px-3 py-2 text-sm whitespace-nowrap transition-colors",
               s.type === active ? "border-brand font-medium text-default" : "border-transparent text-tertiary hover:text-default",
             )}
           >
@@ -253,7 +253,7 @@ function DocForm({
           }}
           data-invalid={!!fileErr || undefined}
           className={cn(
-            "flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-8 text-sm text-tertiary transition-colors hover:bg-neutral-subtle/50 data-invalid:border-danger/60",
+            "flex flex-col items-center justify-center gap-2 rounded-xl border-medium border-dashed px-4 py-8 text-sm text-tertiary transition-colors hover:bg-neutral-subtle/50 data-invalid:border-danger/60",
             drag && "border-brand bg-brand-solid/5 text-brand",
           )}
           data-testid="doc-drop"
@@ -419,7 +419,7 @@ function History({ rows, labels: t, inForce }: { rows: Slot["history"]; labels: 
             <ol className="relative ms-1.5 border-s">
               {rows.map((r, i) => (
                 <li key={i} className="relative ps-5 pb-5 last:pb-0" data-testid="history-row">
-                  <span className={cn("absolute -start-[5px] top-1.5 size-2.5 rounded-full ring-4 ring-(--color-bg-surface)", i === 0 && inForce ? "bg-brand-solid" : "bg-(--color-text-tertiary)/40")} />
+                  <span className={cn("absolute -start-[5px] top-1.5 size-2.5 rounded-full ring-thick ring-(--color-bg-surface)", i === 0 && inForce ? "bg-brand-solid" : "bg-(--color-text-tertiary)/40")} />
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                     <span className="font-medium">{r.at}</span>
                     {i === 0 && inForce && <StatusBadge tone="info">{t.current}</StatusBadge>}

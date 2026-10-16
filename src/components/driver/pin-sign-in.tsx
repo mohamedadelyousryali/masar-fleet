@@ -50,7 +50,7 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
             autoComplete="tel"
             dir="ltr"
             placeholder="05x xxx xxxx"
-            className="h-14 w-full rounded-2xl border bg-surface ps-11 pe-3 text-start text-lg tracking-wide"
+            className="h-14 w-full rounded-2xl border bg-surface ps-12 pe-3 text-start text-lg tracking-wide"
           />
         </span>
       </label>
@@ -64,7 +64,7 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
         </p>
         <div className="mb-3 flex justify-center gap-3" aria-live="polite" aria-label={`${pin.length}/4`}>
           {[0, 1, 2, 3].map((i) => (
-            <span key={i} className={cn("size-4 rounded-full border-2 border-brand", i < pin.length && "bg-brand-solid")} />
+            <span key={i} className={cn("size-4 rounded-full border-medium border-brand", i < pin.length && "bg-brand-solid")} />
           ))}
         </div>
         {/* Always laid out like a phone keypad, left to right. */}

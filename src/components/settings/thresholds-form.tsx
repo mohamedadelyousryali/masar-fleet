@@ -102,7 +102,7 @@ export function ThresholdsForm({ initial, locale, labels }: { initial: Threshold
                     setStatus("idle");
                     setValues((v) => ({ ...v, [key]: e.target.valueAsNumber }));
                   }}
-                  className="h-8 w-28 rounded-lg border bg-surface px-2.5 tabular-nums disabled:opacity-60 aria-invalid:border-danger aria-invalid:ring-2 aria-invalid:ring-danger/20"
+                  className="h-8 w-28 rounded-lg border bg-surface px-2.5 tabular-nums disabled:opacity-60 aria-invalid:border-danger aria-invalid:ring-medium aria-invalid:ring-danger/20"
                 />
                 <span className="text-tertiary">{f.unit}</span>
               </span>

@@ -13,17 +13,19 @@ type Row = { token: string; alias: string | null; px: number | null; usedFor: st
 
 const ABOUT: Record<Group, { ar: string; en: string }> = {
   spacing: {
-    ar: "المسافات والأحجام. الـ class هو رقم الخطوة: ‎--spacing-4‎ = ‎p-4‎ و‎gap-4‎ و‎w-4‎. الخطوة × 4 = px.",
-    en: "Padding, gap and sizes. The class is the step: --spacing-4 = p-4, gap-4, w-4. Step × 4 = px.",
+    ar: "المسافة بين الحاجات وجوّاها: padding وmargin وgap. الـ class هو رقم الخطوة: ‎--spacing-4‎ = ‎p-4‎. الخطوة × 4 = px. أرقام الـ layout زي ‎h-7‎ و‎w-64‎ شغالة كـ classes بس مش tokens.",
+    en: "The space between and inside things: padding, margin, gap. The class is the step: --spacing-4 = p-4. Step × 4 = px. Layout sizes like h-7 and w-64 work as classes but aren't tokens.",
   },
+
   "border-radius": {
     ar: "الزوايا. الـ class هو ‎rounded-‎ ورقم الخطوة: ‎--border-radius-lg‎ = ‎rounded-lg‎.",
     en: "Corners. The class is rounded- and the step: --border-radius-lg = rounded-lg.",
   },
   "border-width": {
-    ar: "سُمك الخطوط: البوردر والفواصل والـ rings. الـ class هو رقم الخطوة: ‎--border-width-2‎ = ‎border-2‎ و‎ring-2‎. ‎border‎ لوحده = 1.",
-    en: "Line widths: borders, dividers and rings. The class is the step: --border-width-2 = border-2, ring-2. border alone is 1.",
+    ar: "سُمك الخطوط: thin وmedium وthick، نفس كلمات الـ CSS. الـ class هو الاسم: ‎border-medium‎ و‎ring-medium‎. ‎border‎ لوحده = thin.",
+    en: "Line widths: thin, medium, thick, the words CSS uses. The class is the name: border-medium, ring-medium. Plain border is thin.",
   },
+
   "icon-size": {
     ar: "عرض وارتفاع الأيقونة: ‎icon-size-md‎. الـ controls بتستخدم ‎--control-icon-size‎ من Responsive بدلها.",
     en: "Width and height of an icon: icon-size-md. Controls use --control-icon-size from Responsive instead.",
@@ -85,9 +87,9 @@ function DimensionPage({ group }: { group: Group }) {
     >
       <Section n="01" title={{ ar: `${list.length} tokens`, en: `${list.length} tokens` }}>
         {group === "spacing" && (
-          <TokenTable rows={list} preview={(r) => <span className="block h-3 rounded-sm bg-brand-subtle ring-1 ring-brand/40 ring-inset" style={{ width: `${((r.px ?? 0) / maxSpace) * 100}%`, minWidth: r.px ? 2 : 0 }} />} />
+          <TokenTable rows={list} preview={(r) => <span className="block h-3 rounded-xs bg-brand-subtle ring-thin ring-brand/40 ring-inset" style={{ width: `${((r.px ?? 0) / maxSpace) * 100}%`, minWidth: r.px ? 2 : 0 }} />} />
         )}
-        {group === "border-radius" && <TokenTable rows={list} preview={(r) => <span className="block size-10 border-2 border-brand bg-brand-subtle" style={{ borderRadius: `var(${r.token})` }} />} />}
+        {group === "border-radius" && <TokenTable rows={list} preview={(r) => <span className="block size-10 border-medium border-brand bg-brand-subtle" style={{ borderRadius: `var(${r.token})` }} />} />}
         {group === "border-width" && (
           <TokenTable rows={list} preview={(r) => <span className="block h-8 w-24 rounded-md bg-surface" style={{ borderWidth: `var(${r.token})`, borderStyle: "solid", borderColor: "var(--color-border-strong)" }} />} />
         )}

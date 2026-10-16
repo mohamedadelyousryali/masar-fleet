@@ -105,7 +105,7 @@ export function NewWorkOrderForm({
 
   return (
     <form
-      className="flex max-w-2xl flex-col gap-7 pb-10"
+      className="flex max-w-2xl flex-col gap-8 pb-10"
       onSubmit={(e) => {
         e.preventDefault();
         if (!ready) return;

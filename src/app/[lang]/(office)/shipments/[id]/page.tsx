@@ -265,13 +265,13 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
             <ol className="relative border-s ps-5 text-sm">
               {!sh.events.some((e) => e.kind === "created" || e.kind === "imported") && (
                 <li className="mb-3">
-                  <span className="absolute -start-1.5 mt-1.5 size-3 rounded-full border-2 border-(--color-bg-surface) bg-(--color-text-tertiary)" />
+                  <span className="absolute -start-1.5 mt-1.5 size-3 rounded-full border-medium border-(--color-bg-surface) bg-(--color-text-tertiary)" />
                   {td.inPlan}
                 </li>
               )}
               {sh.events.map((e) => (
                 <li key={e.id} className="mb-3 last:mb-0">
-                  <span className="absolute -start-1.5 mt-1.5 size-3 rounded-full border-2 border-(--color-bg-surface) bg-brand-solid" />
+                  <span className="absolute -start-1.5 mt-1.5 size-3 rounded-full border-medium border-(--color-bg-surface) bg-brand-solid" />
                   <p>{eventText(e)}</p>
                   <time className="text-xs text-tertiary">
                     {formatDate(e.at, locale)} · {time(e.at)}
