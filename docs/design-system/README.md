@@ -204,6 +204,7 @@ Statuses here stay coarse (Planned · In progress · Done). Day-to-day progress 
 | Idea | When |
 |---|---|
 | Named **size** tokens (`size/avatar-sm`, `size/control-sm` …) instead of plain layout numbers (`h-7`, `w-64`) | When we build the components that repeat those sizes: Button, Avatar, Sidebar |
+| Whether **focus** needs its own tokens (`focus/width`, `focus/offset`) or the ring uses `border-width/medium` directly | With Elevation, where the focus ring becomes a Figma effect style |
 
 ---
 

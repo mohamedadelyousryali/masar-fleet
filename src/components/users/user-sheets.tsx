@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Send } from "lucide-react";
+import { SendHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -482,7 +482,7 @@ function InviteSheetBody({ row, ctx, onClose }: { row: UserRow | null; ctx: User
 
       <SheetFooter className="flex-row border-t">
         <Button type="submit" disabled={pending}>
-          {!row && <Send className="icon-size-md" />}
+          {!row && <SendHorizontal className="icon-size-md rtl:rotate-180" />}
           {row ? (pending ? ts.saving : emailChanged ? ti.submit : ts.save) : pending ? ti.sending : ti.submit}
         </Button>
         <Button type="button" variant="ghost" onClick={onClose}>

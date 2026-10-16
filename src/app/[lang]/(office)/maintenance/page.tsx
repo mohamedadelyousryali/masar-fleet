@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, CalendarClock, CircleCheck, Clock, Fuel, Plus, User } from "lucide-react";
+import { Bell, CalendarCheck, CircleCheck, Clock, Fuel, Plus, User } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { PanelHost, PanelTrigger } from "@/components/ui/side-panel";
@@ -234,7 +234,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                   <p className="mt-1 line-clamp-2 font-medium">{shortTitle(reportTitle(i, t, locale))}</p>
                   {i.source !== "inspection" && !i.canContinue && <p className="text-xs text-danger">{tm.cannotContinue}</p>}
                   <p className="mt-2 flex items-center gap-1.5 text-xs text-tertiary">
-                    {i.source === "inspection" ? <CalendarClock className="icon-size-sm" /> : i.source === "alert" ? <Bell className="icon-size-sm" /> : i.source === "fuel" ? <Fuel className="icon-size-sm" /> : <User className="icon-size-sm" />}
+                    {i.source === "inspection" ? <CalendarCheck className="icon-size-sm" /> : i.source === "alert" ? <Bell className="icon-size-sm" /> : i.source === "fuel" ? <Fuel className="icon-size-sm" /> : <User className="icon-size-sm" />}
                     <span className="min-w-0 truncate">{source(i)}</span>
                     <span className="ms-auto shrink-0">{formatAgo(i.createdAt, locale, now)}</span>
                   </p>

@@ -68,7 +68,7 @@ function IconGrid() {
         <p className="rounded-xl border border-dashed border-default p-10 text-center text-sm text-tertiary">{t({ ar: "لا نتائج", en: "No matches" })}</p>
       ) : (
         groups.map((c, gi) => (
-          <Section key={c.id} n={String(gi + 1).padStart(2, "0")} title={c.title} description={{ ar: `${c.icons.length} أيقونة`, en: `${c.icons.length} icons` }}>
+          <Section key={c.id} n={String(gi + 1).padStart(2, "0")} title={c.title} count={c.icons.length}>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2">
               {c.icons.map((name) => {
                 const Icon = usedIcons[name];
