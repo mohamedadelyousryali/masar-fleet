@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
 import { CITIES, CITY_KEYS, type CityKey } from "@/domain/settings/cities";
@@ -126,7 +126,7 @@ export function DeleteBranchButton({ branchId, name, t }: { branchId: string; na
   if (!confirming)
     return (
       <Button size="sm" variant="ghost" onClick={() => setConfirming(true)} aria-label={`${t.branches.delete} ${name}`}>
-        <Trash2 className="icon-size-md" />
+        <Trash className="icon-size-md" />
         {t.branches.delete}
       </Button>
     );

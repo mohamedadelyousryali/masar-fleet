@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CircleCheck, HeartPulse, LifeBuoy, Loader2, MessageSquareWarning, Phone, Siren, ThumbsUp, Volume2, X } from "lucide-react";
+import { CircleCheck, HeartPulse, LifeBuoy, LoaderCircle, MessageSquareWarning, Phone, Siren, ThumbsUp, Volume2, X } from "lucide-react";
 import { driverSosAnswerAction, driverSosCloseAction, driverSosStartAction } from "@/server/actions";
 import type { SafetyAnswer } from "@/db/schema";
 import { SAFETY_CHECK_SECONDS, sosSmsBody } from "@/domain/incident/sos";
@@ -202,7 +202,7 @@ export function SafetyCheck({
     body = (
       <div className="flex flex-1 flex-col justify-center gap-5">
         <Centered>
-          {sending ? <Loader2 className="size-16 animate-spin" /> : <LifeBuoy className="size-16" />}
+          {sending ? <LoaderCircle className="size-16 animate-spin" /> : <LifeBuoy className="size-16" />}
           <p className="text-2xl font-semibold">{sending ? t.safety.sending : t.safety.helpSent}</p>
         </Centered>
         {!sending &&
@@ -213,7 +213,7 @@ export function SafetyCheck({
             </p>
           ) : (
             <p role="status" className="flex items-center justify-center gap-2 rounded-2xl bg-(--color-text-on-danger)/20 p-4 text-center text-lg">
-              <Loader2 className="icon-size-lg shrink-0 animate-spin" />
+              <LoaderCircle className="icon-size-lg shrink-0 animate-spin" />
               {t.safety.waiting}
             </p>
           ))}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Loader2 } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { resetPasswordAction } from "@/server/auth-actions";
 
@@ -32,7 +32,7 @@ export function ResetForm({
         </p>
       )}
       <Button type="submit" size="lg" className="h-11" disabled={pending}>
-        {pending && <Loader2 className="icon-size-md animate-spin" />}
+        {pending && <LoaderCircle className="icon-size-md animate-spin" />}
         {labels.savePassword}
       </Button>
     </form>

@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { Delete, Loader2, Phone } from "lucide-react";
+import { Delete, LoaderCircle, Phone } from "lucide-react";
 import { driverSignInAction } from "@/server/auth-actions";
 import { cn } from "@/lib/utils";
 
@@ -99,7 +99,7 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
         disabled={pending || pin.length !== 4}
         className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand-solid text-lg font-semibold text-on-brand disabled:opacity-50"
       >
-        {pending && <Loader2 className="icon-size-lg animate-spin" />}
+        {pending && <LoaderCircle className="icon-size-lg animate-spin" />}
         {labels.signInButton}
       </button>
     </form>

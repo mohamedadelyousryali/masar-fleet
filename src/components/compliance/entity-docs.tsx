@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CircleCheck, CircleAlert, Download, ExternalLink, FileText, Loader2, Sparkles, Upload, X } from "lucide-react";
+import { CircleCheck, CircleAlert, Download, ExternalLink, FileText, LoaderCircle, Sparkles, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -230,7 +230,7 @@ function DocForm({
               PDF · {fileSize(file.size)}
             </span>
           </span>
-          {reading && <Loader2 className="icon-size-md animate-spin icon-tertiary" aria-label={te.reading} />}
+          {reading && <LoaderCircle className="icon-size-md animate-spin icon-tertiary" aria-label={te.reading} />}
           <button
             type="button"
             aria-label={`${t.remove} ${file.name}`}

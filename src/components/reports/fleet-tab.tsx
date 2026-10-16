@@ -1,4 +1,4 @@
-import { BarChart3, Clock, Gauge, Route, Wallet } from "lucide-react";
+import { ChartColumn, Clock, Gauge, Route, Wallet } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { CostPerKmChart, UtilizationChart, type WeekPoint } from "@/components/reports/charts";
@@ -135,7 +135,7 @@ export async function fleetTab(ctx: {
     <>
     {empty ? (
       <div className="grid place-items-center rounded-xl border border-dashed py-20 text-center">
-        <BarChart3 className="icon-size-xl icon-tertiary" />
+        <ChartColumn className="icon-size-xl icon-tertiary" />
         <p className="mt-3 font-medium">{tr.empty}</p>
         <p className="mt-1 max-w-sm text-sm text-tertiary">
           {fill(tr.emptyHint, { date: earliest ? formatDate(earliest, locale) : "—" })}

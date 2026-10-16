@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { control, SelectMenu } from "@/components/ui/select-menu";
@@ -130,7 +130,7 @@ export function ReportFilters({
           onChange={(v) => go({ branch: v })}
         />
       )}
-      {pending && <Loader2 className="icon-size-md animate-spin icon-tertiary" aria-hidden />}
+      {pending && <LoaderCircle className="icon-size-md animate-spin icon-tertiary" aria-hidden />}
     </div>
   );
 }
