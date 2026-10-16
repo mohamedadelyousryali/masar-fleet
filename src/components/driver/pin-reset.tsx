@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Loader2, Phone } from "lucide-react";
+import { LoaderCircle, Phone } from "lucide-react";
 import { requestPinCodeAction, resetPinAction } from "@/server/auth-actions";
 
 type Labels = {
@@ -52,7 +52,7 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
           </p>
         )}
         <button type="submit" disabled={sending} className={submit}>
-          {sending && <Loader2 className="icon-size-lg animate-spin" />}
+          {sending && <LoaderCircle className="icon-size-lg animate-spin" />}
           {labels.sendCode}
         </button>
       </form>
@@ -80,7 +80,7 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
         </p>
       )}
       <button type="submit" disabled={saving} className={submit}>
-        {saving && <Loader2 className="icon-size-lg animate-spin" />}
+        {saving && <LoaderCircle className="icon-size-lg animate-spin" />}
         {labels.savePin}
       </button>
     </form>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { MoreHorizontal, Pencil, Plus, RotateCcw, SendHorizontal, UserX, XCircle } from "lucide-react";
+import { Ellipsis, Pencil, Plus, RotateCcw, SendHorizontal, UserX, CircleX } from "lucide-react";
 import { HeaderActions } from "@/components/layout/header-actions";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -87,7 +87,7 @@ export function UsersView({
         <DropdownMenuTrigger
           render={<Button variant="ghost" size="icon-sm" className="text-tertiary" aria-label={fill(t.act.menu, { name: r.name })} />}
         >
-          <MoreHorizontal className="icon-size-md" />
+          <Ellipsis className="icon-size-md" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto min-w-40">
           <DropdownMenuItem onClick={() => openRow(r)}>
@@ -112,7 +112,7 @@ export function UsersView({
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onClick={() => setDialog({ kind: "revoke", row: r })}>
-                <XCircle />
+                <CircleX />
                 {t.act.revoke}
               </DropdownMenuItem>
             </>

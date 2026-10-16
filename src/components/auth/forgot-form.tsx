@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Loader2, MailCheck } from "lucide-react";
+import { LoaderCircle, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { requestResetAction } from "@/server/auth-actions";
 
@@ -36,7 +36,7 @@ export function ForgotForm({
         </p>
       )}
       <Button type="submit" size="lg" className="h-11" disabled={pending}>
-        {pending && <Loader2 className="icon-size-md animate-spin" />}
+        {pending && <LoaderCircle className="icon-size-md animate-spin" />}
         {labels.sendLink}
       </Button>
     </form>

@@ -33,7 +33,7 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 | **Components** | map-marker | — | — | `components/map-marker.css` | Foundations › Components › map-marker | [03-components/map-marker.md](03-components/map-marker.md) |
 | | plate | — | — | `components/plate.css` | Foundations › Components › plate | [03-components/plate.md](03-components/plate.md) |
 | | Atoms · Molecules · Organisms | — | Pages 10–59 | `src/components/` | *planned* | — |
-| *(foundation page)* | Iconography | — | Page 07 | `lucide-react` | Foundations › Iconography | — |
+| *(foundation page)* | Iconography | 13 categories (fleet, tracking, shipments …) | Page 07 | `lucide-react` · `stories/foundations/icon-categories.ts` | Foundations › Iconography | [iconography.md](iconography.md) |
 
 **Known gaps** (to close as we go):
 
@@ -117,7 +117,7 @@ src/
     ├── semantic/          Color · Dimension · Responsive · Typography
     ├── components/        Components.stories.tsx (map-marker · plate)
     ├── color-table.tsx    the Light/Dark token table shared by Color and Components
-    ├── Iconography.stories.tsx
+    ├── Iconography.stories.tsx  + icon-categories.ts (the groups)
     └── tokens.ts, generated/   data the pages read
 ```
 
@@ -128,6 +128,7 @@ One folder for the rules, then one folder per tier and one file per collection o
 ```
 docs/design-system/
 ├── README.md              this page: the map
+├── iconography.md         generated from code: the icons, by category
 ├── 00-rules/              apply to every tier
 │   ├── naming.md          how tokens are named
 │   └── usage.md           how tokens are used and changed

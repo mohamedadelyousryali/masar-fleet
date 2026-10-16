@@ -38,7 +38,7 @@ Every story is named after a Figma group, so its name is the same as the `###` s
 | Foundations/Semantic/Responsive | `--responsive` | `02-semantic/responsive.md` | Real `Button`/`Input` in both modes, value table |
 | Foundations/Semantic/Typography | `--role` · `--family` · `--weight` | `02-semantic/typography.md` | The group, then its value per script |
 | Foundations/Components | `--map-marker` · `--plate` | `03-components/<name>.md` | Component tokens, Light and Dark |
-| Foundations/Iconography | `--iconography` | — | The lucide icons imported in `src/`, RTL mirroring |
+| Foundations/Iconography | `--iconography` | `iconography.md` | The product's lucide icons by category, RTL mirroring |
 
 ## How tokens reach the stories
 

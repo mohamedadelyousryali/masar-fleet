@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { signInAction } from "@/server/auth-actions";
 
@@ -73,7 +73,7 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
         </p>
       )}
       <Button type="submit" size="lg" className="h-11" disabled={pending}>
-        {pending && <Loader2 className="icon-size-md animate-spin" />}
+        {pending && <LoaderCircle className="icon-size-md animate-spin" />}
         {labels.submit}
       </Button>
     </form>
