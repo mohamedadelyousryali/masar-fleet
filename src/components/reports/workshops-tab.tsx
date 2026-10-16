@@ -148,7 +148,7 @@ export async function workshopsTab(ctx: {
 
   const content = (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="layout-cards">
         <Kpi icon={Wallet} label={x.cost} value={formatSar(totalCost, locale)} info={{ text: how.cost, label: rb.howTitle }} locale={locale} labels={ctx.kpiLabels} />
         <Kpi icon={CircleCheck} label={x.completed} value={n(allOrders.length)} info={{ text: how.cost, label: rb.howTitle }} locale={locale} labels={ctx.kpiLabels} />
         <Kpi
@@ -162,7 +162,7 @@ export async function workshopsTab(ctx: {
         <Kpi icon={FileExclamationPoint} label={x.missingInvoice} value={n(missing)} info={{ text: how.cost, label: rb.howTitle }} locale={locale} labels={ctx.kpiLabels} />
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+      <div className="mt-6 grid gap-6 desktop:grid-cols-2">
         <Card className="break-inside-avoid" data-testid="report-card">
           <CardHeader>
             <CardTitle>
@@ -187,7 +187,7 @@ export async function workshopsTab(ctx: {
         </Card>
 
         {/* Performance: one row per workshop. */}
-        <Card className="break-inside-avoid xl:col-span-2" data-testid="report-card">
+        <Card className="break-inside-avoid desktop:col-span-2" data-testid="report-card">
           <CardHeader>
             <CardTitle>
               <TitleWithInfo title={x.perf} info={how.perf} label={rb.howTitle} />
@@ -231,7 +231,7 @@ export async function workshopsTab(ctx: {
         </Card>
 
         {/* Cost per workshop per month; each row opens its orders. */}
-        <Card className="xl:col-span-2" data-testid="report-card">
+        <Card className="desktop:col-span-2" data-testid="report-card">
           <CardHeader>
             <CardTitle>
               <TitleWithInfo title={x.costTable} info={how.cost} label={rb.howTitle} />

@@ -7,10 +7,10 @@ import { cn } from "@/lib/utils";
 export function Inbox({ list, children, open }: { list: React.ReactNode; children: React.ReactNode; open: boolean }) {
   return (
     <div className="flex min-h-0 flex-1 overflow-hidden rounded-xl border bg-surface">
-      <aside className={cn("min-h-0 flex-col border-default lg:flex lg:w-80 lg:shrink-0 lg:border-e", open ? "hidden" : "flex w-full")}>
+      <aside className={cn("min-h-0 flex-col border-default laptop:flex laptop:w-80 laptop:shrink-0 laptop:border-e", open ? "hidden" : "flex w-full")}>
         {list}
       </aside>
-      <section className={cn("min-h-0 min-w-0 flex-1 flex-col", open ? "flex" : "hidden lg:flex")}>{children}</section>
+      <section className={cn("min-h-0 min-w-0 flex-1 flex-col", open ? "flex" : "hidden laptop:flex")}>{children}</section>
     </div>
   );
 }

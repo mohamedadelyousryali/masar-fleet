@@ -135,7 +135,7 @@ export function InsuranceForm({ id, najm, insurer, claim, mt }: { id: string; na
         run(() => setWorkOrderDetailsAction(id, { najmReportNo: v.najm, insurer: v.insurer, claimNo: v.claim }), { success: "saved" });
       }}
     >
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 tablet:grid-cols-3">
         {field("najm", mt.phase2.najm)}
         {field("insurer", mt.phase2.insurer)}
         {field("claim", mt.phase2.claim)}

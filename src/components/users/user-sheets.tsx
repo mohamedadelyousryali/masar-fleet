@@ -61,7 +61,7 @@ function SideSheet({ open, onClose, locale, children }: { open: boolean; onClose
     <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
       <SheetContent
         side={locale === "ar" ? "left" : "right"}
-        className="w-full gap-0 data-[side=left]:sm:max-w-md data-[side=right]:sm:max-w-md"
+        className="w-full gap-0 data-[side=left]:tablet:max-w-md data-[side=right]:tablet:max-w-md"
       >
         {children}
       </SheetContent>
@@ -100,7 +100,7 @@ const joinName = (first: string, last: string) => `${first} ${last}`.trim().repl
 function NameFields({ first, last, onChange, ctx, disabled, error }: { first: string; last: string; onChange: (k: "first" | "last", v: string) => void; ctx: UsersCtx; disabled?: boolean; error?: string | null }) {
   const ts = ctx.t.sheet;
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-3 tablet:grid-cols-2">
       <Field label={ts.firstName} error={error}>
         <input value={first} disabled={disabled} onChange={(e) => onChange("first", e.target.value)} aria-invalid={!!error} autoComplete="off" className={inputClass} />
       </Field>

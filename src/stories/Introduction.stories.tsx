@@ -10,7 +10,7 @@ const PAGES = [
   { id: "foundations-semantic-color--bg", icon: SunMoon, title: { ar: "الألوان الدلالية", en: "Color" }, body: { ar: "الفاتح والداكن معاً، مع التباين.", en: "Light and Dark side by side, plus contrast." } },
   { id: "foundations-semantic-typography--role", icon: Type, title: { ar: "الطباعة", en: "Typography" }, body: { ar: "السلّم بالعربية واللاتينية وتعديلات اللغات.", en: "The scale in Arabic and Latin, and language overrides." } },
   { id: "foundations-semantic-dimension--spacing", icon: Ruler, title: { ar: "الأبعاد", en: "Dimension" }, body: { ar: "المسافات والزوايا.", en: "Spacing and radius." } },
-  { id: "foundations-semantic-responsive--responsive", icon: Layers, title: { ar: "التجاوب", en: "Responsive" }, body: { ar: "سطح المكتب مقابل الموبايل بمكونات حقيقية.", en: "Desktop vs Mobile with real components." } },
+  { id: "foundations-semantic-responsive--breakpoint", icon: Layers, title: { ar: "التجاوب", en: "Responsive" }, body: { ar: "الـ breakpoints والتلات modes والـ grid.", en: "Breakpoints, the three modes and the grid." } },
   { id: "foundations-components--map-marker", icon: MapPin, title: { ar: "رموز المكوّنات", en: "Components" }, body: { ar: "رموز خاصة بمكوّن واحد: علامات الخريطة واللوحة.", en: "Tokens for one component: map markers and the plate." } },
   { id: "foundations-iconography--iconography", icon: Shapes, title: { ar: "الأيقونات", en: "Iconography" }, body: { ar: "أيقونات lucide المستخدمة فعلاً.", en: "The lucide icons in use." } },
 ];
@@ -34,7 +34,7 @@ function Intro() {
       sources={tokens.sources.slice(0, 5)}
     >
       <Section n="01" title={{ ar: "شريط الأدوات", en: "Toolbar" }} description={{ ar: "يطبّق المفاتيح نفسها التي يستخدمها التطبيق، على كل القصص.", en: "Applies the same switches the app uses, to every story." }}>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 tablet:grid-cols-3">
           {toolbar.map((x) => (
             <Panel key={x.how} className="p-4">
               <x.icon className="icon-size-lg icon-brand" />
@@ -47,7 +47,7 @@ function Intro() {
       </Section>
 
       <Section n="02" title={{ ar: "الصفحات", en: "Pages" }}>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 tablet:grid-cols-2 laptop:grid-cols-3">
           {PAGES.map((p) => (
             <a
               key={p.id}

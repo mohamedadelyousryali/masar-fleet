@@ -51,7 +51,7 @@ type Group = "role" | "family" | "weight";
 
 function RunningText() {
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-4 tablet:grid-cols-2">
       {main.map((s) => (
         <Panel key={s.lang} className="p-5">
           <p lang={s.lang} dir={s.dir} className="text-base font-semibold">
@@ -157,7 +157,7 @@ function TypographyPage({ group }: { group: Group }) {
               en: "Each step set in Arabic and Latin, with size and line-height in px.",
             }}
           >
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid gap-6 laptop:grid-cols-2">
               {main.map((s) => (
                 <Panel key={s.lang}>
                   <div className="flex items-center justify-between border-b border-default bg-neutral-subtle px-4 py-2 text-xs">
@@ -203,7 +203,7 @@ function TypographyPage({ group }: { group: Group }) {
       {group === "weight" && (
         <>
           <Section n="01" title={{ ar: "الأوزان", en: "Weights" }}>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 tablet:grid-cols-2 laptop:grid-cols-4">
               {main[0].weights.map((w) => (
                 <Panel key={w.name} className="p-4">
                   <div className="flex items-baseline justify-between text-xs text-tertiary">

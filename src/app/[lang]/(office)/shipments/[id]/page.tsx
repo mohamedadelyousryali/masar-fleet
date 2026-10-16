@@ -136,7 +136,7 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
         <p className="mb-4 rounded-lg border bg-neutral-subtle/50 p-3 text-sm">{fill(td.cancelled, { reason: sh.cancelReason })}</p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 laptop:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>{td.details}</CardTitle>
@@ -284,7 +284,7 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
       </div>
 
       {mayAct && (
-        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <div className="mt-6 grid gap-6 laptop:grid-cols-2">
           <Card>
             <CardHeader>
               <CardTitle>{td.edit}</CardTitle>
