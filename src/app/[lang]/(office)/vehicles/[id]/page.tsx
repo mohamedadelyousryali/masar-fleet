@@ -64,7 +64,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
   const tr = t.shipments.route;
   const stageTone = { delivered: "ok", on_the_way: "info", next: "warn", later: "neutral", failed: "danger" } as const;
   const routeCard = (
-    <Card className="lg:col-span-2">
+    <Card className="laptop:col-span-2">
       <CardHeader>
         <CardTitle>{tr.title}</CardTitle>
       </CardHeader>
@@ -138,7 +138,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
       </nav>
 
       {tab === "overview" && (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-6 laptop:grid-cols-2">
           <Card>
             <CardHeader>
               <CardTitle>{tp.liveNow}</CardTitle>

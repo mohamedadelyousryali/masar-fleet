@@ -168,7 +168,7 @@ export function WoInsurance({ wo, canAct, mt }: Pick<Props, "wo" | "canAct" | "m
   if (!wo.incidentId) return null;
   if (!canAct || wo.status === "cancelled")
     return wo.najmReportNo || wo.insurer || wo.claimNo ? (
-      <dl className="grid gap-1 text-sm sm:grid-cols-3">
+      <dl className="grid gap-1 text-sm tablet:grid-cols-3">
         {[
           [mt.phase2.najm, wo.najmReportNo],
           [mt.phase2.insurer, wo.insurer],

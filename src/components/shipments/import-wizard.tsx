@@ -298,7 +298,7 @@ export function ImportWizard({
           {(showMapping ||
             match.ambiguous.length > 0 ||
             match.missing.length > 0) && (
-            <div className="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="mt-3 grid gap-3 tablet:grid-cols-3 laptop:grid-cols-4">
               {IMPORT_FIELDS.filter(
                 (f) =>
                   showMapping ||

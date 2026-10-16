@@ -88,10 +88,10 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
         </CardContent>
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+      <div className="layout-split">
         {/* 2. Evidence */}
         <div className="flex min-w-0 flex-col gap-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 tablet:grid-cols-2">
             <Card className={cn("gap-0 overflow-hidden py-0", gps && !locationOk && "ring-danger/30")}>
               <div className="h-56">
                 <FillMap

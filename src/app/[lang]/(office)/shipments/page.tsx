@@ -234,7 +234,7 @@ export default async function ShipmentsPage({
         />
       )}
 
-      <div className="grid shrink-0 grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid shrink-0 grid-cols-2 gap-3 tablet:grid-cols-4">
         {tiles.map((tile) => (
           <StatCard
             key={tile.key}

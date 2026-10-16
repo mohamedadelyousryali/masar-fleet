@@ -2,9 +2,9 @@
 
 # Responsive
 
-Semantic · Figma: Responsive · Modes: Desktop · Mobile
+Semantic · Figma: Responsive · Modes: Desktop · Tablet · Mobile
 
-Sizes that change with the screen width: Desktop from 1024px up, Mobile below it.
+Sizes that change with the screen width, for the office app: Desktop from 1024px, Tablet from 768px, Mobile below. The driver app is phone-only.
 
 | Code | Storybook |
 |---|---|
@@ -12,21 +12,66 @@ Sizes that change with the screen width: Desktop from 1024px up, Mobile below it
 
 ## Tokens
 
-| Token | Desktop | Mobile | Used for |
+### breakpoint · 4
+
+Where the layout changes, named after the device. The class prefix is the same word: `laptop:grid-cols-2`. Below `tablet` is a phone (mobile first), so it needs no breakpoint.
+
+| Token | Value | Prefix | Used for |
 |---|---|---|---|
-| `--control-height` | → `spacing-8` | → `number-44` | Default button, input and select height |
-| `--control-icon-size` | → `icon-size-md` | → `icon-size-lg` | Icon inside a control |
-| `--control-radius` | → `border-radius-lg` | → `border-radius-xl` | Corners of controls |
-| `--control-padding-x` | → `spacing-2_5` | → `spacing-3` | Side padding inside a control |
-| `--control-gap` | → `spacing-1_5` | → `spacing-2` | Gap between a control's icon and label, and between controls |
-| `--touch-target` | → `spacing-8` | → `number-44` | Smallest tappable area |
-| `--surface-radius` | → `border-radius-xl` | → `border-radius-2xl` | Corners of cards and panels |
-| `--page-padding` | → `spacing-6` | → `spacing-4` | Padding around the page content |
-| `--page-gap` | → `spacing-6` | → `spacing-4` | Gap between page sections |
+| `--breakpoint-tablet` | `48rem` · 768px | `tablet:` | Tablets |
+| `--breakpoint-laptop` | `64rem` · 1024px | `laptop:` | Laptops: the sidebar opens |
+| `--breakpoint-desktop` | `80rem` · 1280px | `desktop:` | Desktop monitors: 4 cards in a row |
+| `--breakpoint-wide` | `96rem` · 1536px | `wide:` | Large monitors |
+
+### control · 6
+
+Buttons, inputs and selects. Mobile and Tablet get a 44px touch target.
+
+| Token | Desktop | Tablet | Mobile | Used for |
+|---|---|---|---|---|
+| `--control-height` | → `spacing-8` | → `spacing-10` | → `number-44` | Default button, input and select height |
+| `--control-icon-size` | → `icon-size-md` | → `icon-size-lg` | → `icon-size-lg` | Icon inside a control |
+| `--control-border-radius` | → `border-radius-lg` | → `border-radius-lg` | → `border-radius-xl` | Corners of controls |
+| `--control-padding-x` | → `spacing-2_5` | → `spacing-3` | → `spacing-3` | Side padding inside a control |
+| `--control-gap` | → `spacing-1_5` | → `spacing-2` | → `spacing-2` | Between a control's icon and label, and between controls |
+| `--control-touch-target` | → `spacing-8` | → `number-44` | → `number-44` | Smallest area a finger or pointer can hit |
+
+### surface · 1
+
+Cards and panels.
+
+| Token | Desktop | Tablet | Mobile | Used for |
+|---|---|---|---|---|
+| `--surface-border-radius` | → `border-radius-xl` | → `border-radius-xl` | → `border-radius-2xl` | Corners of cards and panels |
+
+### page · 3
+
+The page frame, applied by the `layout-page` utility.
+
+| Token | Desktop | Tablet | Mobile | Used for |
+|---|---|---|---|---|
+| `--page-padding` | → `spacing-6` | → `spacing-5` | → `spacing-4` | Around the page content: the grid margin |
+| `--page-gap` | → `spacing-6` | → `spacing-5` | → `spacing-4` | Between page sections: the grid gutter |
+| `--page-max-width` | → `number-1440` | = | = | Widest the content gets; wider screens center it |
+
+### grid · 2
+
+The layout grid. The gutter is `--page-gap` and the margin `--page-padding`. Pages use the named layouts below instead of writing their own columns.
+
+| Token | Desktop | Tablet | Mobile | Used for |
+|---|---|---|---|---|
+| `--grid-columns` | `12` | `8` | `4` | Layout grid columns |
+| `--grid-panel-width` | → `number-360` | = | = | The side panel in layout-split, every mode |
+
+`=` means the same value as the mode before it.
+
+**Layouts** (`responsive.css`): `layout-page` (padding, max width) · `layout-grid` (the 12 · 8 · 4 column grid) · `layout-cards` (1 → 2 → 4 from desktop) · `layout-split` (content + a `--grid-panel-width` panel from laptop) · `layout-form` (1 → 2 from tablet).
 
 ## Rules
 
-1. Desktop is the default. Mobile switches on by itself below the `lg` breakpoint (`@media (width < 64rem)`), the same width where the sidebar collapses.
-2. Every value aliases [dimension](dimension.md) (spacing or border-radius).
-3. Components read `--control-*` and never pick a mode themselves. There are no mobile variants.
-4. In Figma, set the Mobile mode on phone and tablet frames.
+1. Desktop is the default. Tablet switches on below `laptop` (`@media (width < 64rem)`) and Mobile below `tablet` (`@media (width < 48rem)`).
+2. Classes use the device prefixes: `tablet:`, `laptop:`, `desktop:`, `wide:`. Tailwind's `sm:` `md:` `lg:` `xl:` `2xl:` don't exist here.
+3. Code that needs a breakpoint in JS imports it from `src/lib/breakpoints.ts`; a test keeps it equal to these tokens.
+4. Every value aliases [dimension](dimension.md) or [number](../01-primitives/number.md).
+5. Components read the tokens and never pick a mode themselves. There are no tablet or mobile variants.
+6. In Figma, set the mode on the frame (Desktop 1440, Tablet 820, Mobile 390) and use the layout grid style of the same mode.

@@ -5,6 +5,7 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { localizeLabels, STYLE_URL, tokenColor } from "@/components/map/fleet-map";
 import type { Locale } from "@/i18n/config";
+import { from } from "@/lib/breakpoints";
 
 export type MiniMapPoint = { lng: number; lat: number; tone: "ok" | "warn" | "danger" | "neutral" };
 
@@ -34,7 +35,7 @@ export default function MiniMap({ points, locale, reserveStart = 0 }: { points: 
     if (points.length) {
       const bounds = new maplibregl.LngLatBounds();
       points.forEach((p) => bounds.extend([p.lng, p.lat]));
-      const start = window.matchMedia("(min-width: 1024px)").matches ? reserveStart : 0;
+      const start = window.matchMedia(from("laptop")).matches ? reserveStart : 0;
       const side = locale === "ar" ? "right" : "left";
       m.fitBounds(bounds, { padding: { top: 24, bottom: 24, left: 24, right: 24, [side]: 24 + start }, maxZoom: 10, duration: 0 });
     }

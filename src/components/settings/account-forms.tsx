@@ -37,7 +37,7 @@ export function ProfileForm({ initial, t }: { initial: { nameAr: string; nameEn:
         });
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="layout-form">
         <Field label={t.profile.nameAr} error={errFor("name")}>
           <input value={v.nameAr} onChange={set("nameAr")} dir="rtl" lang="ar" aria-invalid={!!errFor("name") && !v.nameAr.trim()} className={inputClass} />
         </Field>

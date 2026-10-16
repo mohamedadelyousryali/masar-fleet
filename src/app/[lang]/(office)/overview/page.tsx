@@ -140,12 +140,12 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
             {o.nowBadge}
           </span>
         </div>
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
+        <div className="grid gap-3 laptop:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
           {/* The map, with the vehicle states floating on it: the same colors
               as the dots, so the card reads as the map's key. Below lg it
               sits under the map instead. */}
           <Card size="sm" className="relative gap-0 overflow-hidden py-0">
-            <div className="relative h-56 lg:h-[23rem]">
+            <div className="relative h-56 laptop:h-[23rem]">
               <MiniMapLazy points={points} locale={locale} reserveStart={300} />
               <Link
                 prefetch={false}
@@ -162,7 +162,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
             </div>
             <div
               data-testid="vehicles-now"
-              className="border-t p-4 lg:absolute lg:start-3 lg:bottom-3 lg:w-72 lg:rounded-lg lg:border lg:bg-surface/90 lg:shadow-md lg:backdrop-blur-sm"
+              className="border-t p-4 laptop:absolute laptop:start-3 laptop:bottom-3 laptop:w-72 laptop:rounded-lg laptop:border laptop:bg-surface/90 laptop:shadow-md laptop:backdrop-blur-sm"
             >
               <p className="text-xs text-tertiary">{o.available}</p>
               <p className="text-2xl leading-tight font-medium tabular-nums">
@@ -186,8 +186,8 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
               </ul>
             </div>
           </Card>
-          <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 lg:grid-rows-3">
-            <StatCard icon={Users} label={o.fleet.drivers} value={n(fleet.drivers)} href={`/${locale}/drivers`} testId="now-drivers" className="lg:h-full" />
+          <div className="grid gap-3 tablet:grid-cols-3 laptop:grid-cols-1 laptop:grid-rows-3">
+            <StatCard icon={Users} label={o.fleet.drivers} value={n(fleet.drivers)} href={`/${locale}/drivers`} testId="now-drivers" className="laptop:h-full" />
             <StatCard
               icon={ShieldCheck}
               label={o.fleet.compliance}
@@ -195,7 +195,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
               tone={fleet.compliance > SCORE_TARGET ? "ok" : "warn"}
               href={`/${locale}/compliance`}
               testId="now-compliance"
-              className="lg:h-full"
+              className="laptop:h-full"
             />
             <StatCard
               icon={Route}
@@ -205,7 +205,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
               subTone={fleet.uncovered > 0 ? "warn" : undefined}
               href={`/${locale}/shipments`}
               testId="now-trips"
-              className="lg:h-full"
+              className="laptop:h-full"
             />
           </div>
         </div>
@@ -219,7 +219,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
           </h2>
           <PeriodBar only="period" period={period} branch={branch} branches={branchOpts} earliest={earliest} now={now} tr={tr} className="mb-0" />
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="layout-cards">
           <PeriodTile
             icon={CircleDollarSign}
             label={o.kpi.cost}
@@ -274,7 +274,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
             <p className="mt-2 text-xs text-tertiary">{fill(c.noPrevious, { date: formatDate(earliest, locale) })}</p>
           )}
         </ChartCard>
-        <div className="mt-3 grid gap-3 lg:grid-cols-2">
+        <div className="mt-3 grid gap-3 laptop:grid-cols-2">
           <ChartCard title={c.costPerKm} href={reportHref()} more={c.details} testId="chart-cost-km">
             <BranchLinesChart data={costPerKm} series={shownSeries} locale={locale} measure="costPerKm" unit={c.perKm} />
           </ChartCard>

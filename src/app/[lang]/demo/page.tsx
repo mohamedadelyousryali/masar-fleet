@@ -30,7 +30,7 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
   const otherLocale = locale === "ar" ? "en" : "ar";
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-5xl flex-col px-4 py-8 sm:px-8">
+    <main className="mx-auto flex min-h-svh max-w-5xl flex-col px-4 py-8 tablet:px-8">
       <header className="flex items-center justify-between">
         <Link prefetch={false} href={`/${locale}`} className="flex items-center gap-2 font-semibold">
           <LogoMark />
@@ -45,9 +45,9 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
         </Link>
       </header>
 
-      <section className="py-16 sm:py-20">
+      <section className="py-16 tablet:py-20">
         <p className="mb-4 text-sm font-medium text-brand">{t.app.tagline}</p>
-        <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+        <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-balance tablet:text-5xl">
           {t.landing.title}
         </h1>
         <p className="mt-5 max-w-xl text-lg text-pretty text-tertiary">
@@ -58,7 +58,7 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
       <section>
         <h2 className="text-lg font-semibold">{t.landing.pickRole}</h2>
         <p className="mt-1 text-sm text-tertiary">{t.landing.pickRoleHint}</p>
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-3 tablet:grid-cols-2 laptop:grid-cols-3">
           {demoUsers.map((u) => (
             <form key={u.id} action={demoSignInAction.bind(null, u.id, locale, next)}>
               <button

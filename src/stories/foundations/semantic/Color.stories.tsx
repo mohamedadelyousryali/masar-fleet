@@ -117,7 +117,7 @@ function ContrastPage() {
       sources={["src/styles/tokens/semantic/color.css", "scripts/tokens-to-json.mjs"]}
     >
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-3 tablet:grid-cols-4">
           {stats.map((x) => (
             <div key={x.label} className="min-w-28 rounded-xl border px-4 py-3">
               <dt className="text-xs text-tertiary">{x.label}</dt>

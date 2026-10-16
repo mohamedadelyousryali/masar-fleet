@@ -43,7 +43,7 @@ export function FuelTab({ data, t, tm, locale, can }: Props) {
           </Link>
         )}
       </div>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 laptop:grid-cols-4">
         <Stat icon={Fuel} label={tf.fills} value={n(data.fuel.count)} testid="fuel-count" />
         <Stat icon={Droplet} label={tf.liters} value={n(Math.round(data.fuel.liters))} />
         <Stat icon={Wallet} label={tf.sar} value={sar(data.fuel.sar, locale)} />
@@ -203,7 +203,7 @@ export function CostsTab({ data, tm, locale, can }: Props) {
   return (
     <div className="space-y-6" data-testid="tab-costs">
       <p className="text-sm text-tertiary">{tm.window}</p>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 laptop:grid-cols-4">
         <Stat icon={Fuel} label={`${tc.fuel} · ${tm.fuel.sar}`} value={sar(c.fuelSar, locale)} />
         <Stat icon={Wrench} label={`${tc.maintenance} · ${tm.fuel.sar}`} value={sar(c.maintenanceSar, locale)} hint={tc.maintenanceHint} />
         <Stat icon={Receipt} label={`${tc.total} · ${tm.fuel.sar}`} value={sar(c.total, locale)} testid="cost-total" />

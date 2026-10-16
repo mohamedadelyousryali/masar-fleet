@@ -94,7 +94,7 @@ export default async function ReportBuilderPage({ searchParams }: PageProps<"/[l
         <span />
       </PeriodBar>
 
-      <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
+      <div className="grid gap-6 laptop:grid-cols-[18rem_1fr]">
         <Card size="sm" className="h-fit print:hidden">
           <CardContent>
             <BuilderControls config={config} options={options} rb={rb} />

@@ -66,7 +66,7 @@ export function AddBranchForm({ locale, t }: { locale: Locale; t: T }) {
       }}
     >
       <h3 className="font-medium">{tb.addTitle}</h3>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="layout-form">
         <Field label={tb.nameField} error={error === "name" || error === "nameTaken" ? tb.errors[error] : null}>
           <input
             value={name}

@@ -60,7 +60,7 @@ export function FillPanel(props: Props) {
     <PanelShell>
       <aside
         aria-label={tp.reason}
-        className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface lg:static lg:z-auto lg:ms-4 lg:h-full lg:w-[420px] lg:rounded-xl lg:border"
+        className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface laptop:static laptop:z-auto laptop:ms-4 laptop:h-full laptop:w-[420px] laptop:rounded-xl laptop:border"
       >
         {props.view === "chat" && name ? (
           <Chat {...props} name={name} />
@@ -73,7 +73,7 @@ export function FillPanel(props: Props) {
           aria-label={tp.close}
           className={cn(
             buttonVariants({ size: "icon-sm", variant: "ghost" }),
-            "absolute end-3 top-3 lg:hidden",
+            "absolute end-3 top-3 laptop:hidden",
           )}
         >
           <X className="icon-size-md" />
@@ -114,7 +114,7 @@ function Header({
         aria-label={tp.close}
         className={cn(
           buttonVariants({ size: "icon-sm", variant: "ghost" }),
-          "hidden shrink-0 lg:inline-flex",
+          "hidden shrink-0 laptop:inline-flex",
         )}
       >
         <X className="icon-size-md" />
@@ -383,7 +383,7 @@ function Chat(props: Props & { name: string }) {
         {row.driver && (
           <Link prefetch={false}
             href={`/${locale}/messages/${row.driver.id}`}
-            className="me-8 inline-flex shrink-0 items-center gap-1 text-xs text-brand hover:underline lg:me-0"
+            className="me-8 inline-flex shrink-0 items-center gap-1 text-xs text-brand hover:underline laptop:me-0"
           >
             {tp.openInMessages}
             <ExternalLink className="icon-size-sm" />
