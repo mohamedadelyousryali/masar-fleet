@@ -162,8 +162,8 @@ md += rules([
 ]);
 writeFileSync(out + "02-semantic/color.md", md);
 
-// Responsive: breakpoints, then one table per group (control, surface, page,
-// grid) with Desktop · Tablet · Mobile. "Used for" is the comment on the
+// Responsive: breakpoints, then one table per group (control, surface, grid)
+// with Desktop · Tablet · Mobile. "Used for" is the comment on the
 // Desktop token in the CSS.
 const resp = read("semantic/responsive.css");
 const respRaw = readFileSync(dir + "semantic/responsive.css", "utf8");
@@ -184,8 +184,7 @@ for (const m of bps) md += `| \`${m[1]}\` | \`${m[3]}\` · ${Math.round(parseFlo
 const RESP_GROUPS = {
   control: "Buttons, inputs and selects. Mobile and Tablet get a 44px touch target.",
   surface: "Cards and panels.",
-  page: "The page frame, applied by the `layout-page` utility.",
-  grid: "The layout grid. The gutter is `--page-gap` and the margin `--page-padding`. Pages use the named layouts below instead of writing their own columns.",
+  grid: "Everything a Figma layout grid needs, in one group: `columns`, `gutter` and `margin` (the same three fields as Figma's Layout grid), plus `max-width` and the side `panel-width`. `layout-page` applies the margin and max width; the named layouts below use the gutter.",
 };
 const show = (v) => (v == null ? "=" : /^\d+$/.test(v.trim()) ? `\`${v.trim()}\`` : ref(v));
 for (const [g, what] of Object.entries(RESP_GROUPS)) {
