@@ -70,7 +70,8 @@ export function Page({
   );
 }
 
-export function Section({ n, title, description, aside, children }: { n: string; title: L; description?: L; aside?: ReactNode; children: ReactNode }) {
+/** count: a number shown next to the title (how many tokens or icons the section holds). */
+export function Section({ n, title, count, description, aside, children }: { n: string; title: L; count?: number; description?: L; aside?: ReactNode; children: ReactNode }) {
   const t = useT();
   return (
     <section>
@@ -79,6 +80,7 @@ export function Section({ n, title, description, aside, children }: { n: string;
           <h2 className="flex items-baseline gap-3 text-xl font-semibold">
             <span className="font-mono text-xs font-medium text-tertiary tabular-nums">{n}</span>
             {t(title)}
+            {count != null && <span className="rounded-full bg-neutral-subtle px-2 py-0.5 font-mono text-xs font-medium text-secondary tabular-nums">{count}</span>}
           </h2>
           {description && <p className="mt-1.5 text-sm text-pretty text-tertiary">{t(description)}</p>}
         </div>

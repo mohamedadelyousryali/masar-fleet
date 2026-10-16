@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { CircleAlert, CircleCheck, Fuel, MessageCircle, Route, Wrench } from "lucide-react";
+import { CircleAlert, CircleCheck, Fuel, MessageSquare, Route, Wrench } from "lucide-react";
 import type { LandingCopy } from "@/i18n/landing";
 
 // The hero's story as a journey on the ground: a winding road laid on a
@@ -14,7 +14,7 @@ import type { LandingCopy } from "@/i18n/landing";
 
 type Stop = LandingCopy["hero"]["journey"][number];
 
-const ICON = { fuel: Fuel, incident: CircleAlert, workorder: Wrench, dispatch: Route, driver: MessageCircle, resolved: CircleCheck } as const;
+const ICON = { fuel: Fuel, incident: CircleAlert, workorder: Wrench, dispatch: Route, driver: MessageSquare, resolved: CircleCheck } as const;
 
 // The ground plane, in its own pixels (the road is drawn 1:1 on it).
 const W = 520;

@@ -2,13 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  Download,
-  MessageCircle,
-  StickyNote,
-  Wrench,
-  CircleCheck,
-} from "lucide-react";
+import { CircleCheck, Download, MessageSquare, StickyNote, Wrench } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { CloseReason } from "@/db/schema";
 import { buildXlsx, saveBlob, type Cell } from "@/lib/xlsx";
@@ -144,12 +138,12 @@ export function FillActions({
             scroll={false}
             className={buttonVariants({ size: "sm" })}
           >
-            <MessageCircle className="icon-size-md" />
+            <MessageSquare className="icon-size-md" />
             {labels.contact}
           </Link>
         ) : (
           <Button size="sm" disabled>
-            <MessageCircle className="icon-size-md" />
+            <MessageSquare className="icon-size-md" />
             {labels.contact}
           </Button>
         )}

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { MoreHorizontal, Pencil, Plus, RotateCcw, Send, UserX, XCircle } from "lucide-react";
+import { MoreHorizontal, Pencil, Plus, RotateCcw, SendHorizontal, UserX, XCircle } from "lucide-react";
 import { HeaderActions } from "@/components/layout/header-actions";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -107,7 +107,7 @@ export function UsersView({
                   })
                 }
               >
-                <Send />
+                <SendHorizontal className="rtl:rotate-180" />
                 {t.resend}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
