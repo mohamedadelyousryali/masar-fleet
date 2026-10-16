@@ -3,22 +3,7 @@
 import { LogoMark } from "@/components/brand/logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  BarChart3,
-  Fuel,
-  Gauge,
-  House,
-  Map,
-  MessageSquare,
-  Route,
-  ShieldCheck,
-  Siren,
-  Truck,
-  UserCog,
-  Users,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
+import { ChartColumn, Fuel, Gauge, House, Map, MessageSquare, Route, ShieldCheck, Siren, Truck, UserCog, Users, Wrench, type LucideIcon } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -80,7 +65,7 @@ const NAV: { group: NavKey; items: NavItem[] }[] = [
   {
     group: "analyze",
     items: [
-      { key: "reports", href: "reports", icon: BarChart3 },
+      { key: "reports", href: "reports", icon: ChartColumn },
     ],
   },
   // Settings is no longer a sidebar item: it opens from the name menu.

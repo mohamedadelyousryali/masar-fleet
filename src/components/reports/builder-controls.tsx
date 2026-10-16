@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { BarChart3, BarChartHorizontal, LineChart, Loader2, PieChart, RotateCcw, Table2, X } from "lucide-react";
+import { ChartColumn, ChartBar, ChartLine, LoaderCircle, ChartPie, RotateCcw, Table2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
 import {
@@ -23,7 +23,7 @@ import {
 import type { ReportBuilderDictionary } from "@/i18n/report-builder-dictionary";
 import { cn } from "@/lib/utils";
 
-const CHART_ICONS: Record<ChartKind, typeof BarChart3> = { bar: BarChart3, hbar: BarChartHorizontal, line: LineChart, donut: PieChart, table: Table2 };
+const CHART_ICONS: Record<ChartKind, typeof ChartColumn> = { bar: ChartColumn, hbar: ChartBar, line: ChartLine, donut: ChartPie, table: Table2 };
 // Params that aren't the report itself: period, branch, the saved report.
 const KEEP = ["range", "from", "to", "branch", "saved"];
 
@@ -237,7 +237,7 @@ export function BuilderControls({
           <RotateCcw className="icon-size-sm" />
           {b.reset}
         </Button>
-        {pending && <Loader2 className="icon-size-md animate-spin icon-tertiary" aria-hidden />}
+        {pending && <LoaderCircle className="icon-size-md animate-spin icon-tertiary" aria-hidden />}
       </div>
     </div>
   );

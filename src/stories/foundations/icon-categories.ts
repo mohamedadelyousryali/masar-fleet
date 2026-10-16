@@ -38,7 +38,7 @@ export const ICON_CATEGORIES: IconCategory[] = [
   {
     id: "reports",
     title: { ar: "التقارير والبيانات", en: "Reports and data" },
-    icons: ["BarChart3", "BarChartHorizontal", "LineChart", "PieChart", "TrendingUp", "TrendingDown", "ArrowUpRight", "ArrowDownRight", "Table2", "List", "FileText", "FileSpreadsheet", "FileBarChart", "FileWarning", "FileAudio", "StickyNote", "Printer"],
+    icons: ["ChartColumn", "ChartBar", "ChartLine", "ChartPie", "TrendingUp", "TrendingDown", "ArrowUpRight", "ArrowDownRight", "Table2", "List", "FileText", "FileSpreadsheet", "FileChartColumnIncreasing", "FileExclamationPoint", "FileHeadphone", "StickyNote", "Printer"],
   },
   {
     id: "messages",
@@ -48,7 +48,7 @@ export const ICON_CATEGORIES: IconCategory[] = [
   {
     id: "status",
     title: { ar: "الحالة والتنبيهات", en: "Status and alerts" },
-    icons: ["CircleCheck", "CheckCheck", "Info", "HelpCircle", "CircleAlert", "TriangleAlert", "OctagonAlert", "XCircle", "Siren", "ShieldCheck", "ShieldAlert", "CircleDot", "Loader2"],
+    icons: ["CircleCheck", "CheckCheck", "Info", "CircleQuestionMark", "CircleAlert", "TriangleAlert", "OctagonAlert", "CircleX", "Siren", "ShieldCheck", "ShieldAlert", "CircleDot", "LoaderCircle"],
   },
   {
     id: "safety",
@@ -58,12 +58,12 @@ export const ICON_CATEGORIES: IconCategory[] = [
   {
     id: "actions",
     title: { ar: "الإجراءات", en: "Actions" },
-    icons: ["Plus", "Pencil", "Trash2", "Save", "Check", "X", "Search", "SearchX", "SlidersHorizontal", "Download", "Upload", "ExternalLink", "RotateCcw", "Eye", "EyeOff", "Lock", "Delete", "MoreHorizontal", "Sparkles", "Zap", "LogOut"],
+    icons: ["Plus", "Pencil", "Trash", "Save", "Check", "X", "Search", "SearchX", "SlidersHorizontal", "Download", "Upload", "ExternalLink", "RotateCcw", "Eye", "EyeOff", "Lock", "Delete", "Ellipsis", "Sparkles", "Zap", "LogOut"],
   },
   {
     id: "navigation",
     title: { ar: "التنقل في الواجهة", en: "Interface navigation" },
-    icons: ["House", "ChevronLeft", "ChevronRight", "ChevronDown", "ChevronsUpDown", "ArrowLeft", "ArrowRight", "ArrowRightLeft", "PanelLeftIcon"],
+    icons: ["House", "ChevronLeft", "ChevronRight", "ChevronDown", "ChevronsUpDown", "ArrowLeft", "ArrowRight", "ArrowRightLeft", "PanelLeft"],
   },
   {
     id: "app",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FileAudio, FileText, Paperclip, X } from "lucide-react";
+import { FileHeadphone, FileText, Paperclip, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ACCEPT_FILES as ACCEPT, fileSize, fileTypeOk, fitsUpload } from "@/lib/wo-upload";
@@ -158,7 +158,7 @@ function FileTile({
     [file, isImage],
   );
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
-  const Icon = file.type.startsWith("audio/") ? FileAudio : FileText;
+  const Icon = file.type.startsWith("audio/") ? FileHeadphone : FileText;
   const dot = file.name.lastIndexOf(".");
   const ext = dot > 0 ? file.name.slice(dot + 1).toUpperCase() : "";
   const size = fileSize(file.size);

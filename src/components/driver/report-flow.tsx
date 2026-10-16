@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Camera, CircleCheck, CircleDot, Fuel, HeartPulse, HelpCircle, Mic, OctagonAlert, Package, Siren, ThumbsDown, ThumbsUp, Truck, type LucideIcon, Wrench } from "lucide-react";
+import { Camera, CircleCheck, CircleDot, Fuel, HeartPulse, CircleQuestionMark, Mic, OctagonAlert, Package, Siren, ThumbsDown, ThumbsUp, Truck, type LucideIcon, Wrench } from "lucide-react";
 import { driverReportAction } from "@/server/actions";
 import type { IssueCategory } from "@/db/schema";
 import type { DriverDictionary } from "@/i18n/driver-dictionary";
@@ -20,7 +20,7 @@ const CATEGORIES: { key: IssueCategory; icon: LucideIcon }[] = [
   { key: "police", icon: Siren },
   { key: "medical", icon: HeartPulse },
   { key: "accident", icon: Truck },
-  { key: "other", icon: HelpCircle },
+  { key: "other", icon: CircleQuestionMark },
 ];
 const URGENT: IssueCategory[] = ["police", "medical", "accident"];
 

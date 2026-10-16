@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CircleCheck, ChevronDown, FileWarning, Timer, TriangleAlert, Wallet } from "lucide-react";
+import { CircleCheck, ChevronDown, FileExclamationPoint, Timer, TriangleAlert, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TitleWithInfo } from "@/components/ui/info-tip";
@@ -159,7 +159,7 @@ export async function workshopsTab(ctx: {
           locale={locale}
           labels={ctx.kpiLabels}
         />
-        <Kpi icon={FileWarning} label={x.missingInvoice} value={n(missing)} info={{ text: how.cost, label: rb.howTitle }} locale={locale} labels={ctx.kpiLabels} />
+        <Kpi icon={FileExclamationPoint} label={x.missingInvoice} value={n(missing)} info={{ text: how.cost, label: rb.howTitle }} locale={locale} labels={ctx.kpiLabels} />
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-2">

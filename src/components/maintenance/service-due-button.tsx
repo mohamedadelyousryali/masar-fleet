@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarCheck, Loader2 } from "lucide-react";
+import { CalendarCheck, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createServiceWorkOrderAction } from "@/server/planning-actions";
 import { useAction } from "@/lib/use-action";
@@ -41,7 +41,7 @@ export function ServiceDueButton({
         onClick={() => act(() => createServiceWorkOrderAction(vehicleId, serviceKey, day), { success: "saved", failure: () => labels.badDay })}
         data-testid="service-book"
       >
-        {pending ? <Loader2 className="icon-size-sm animate-spin" /> : <CalendarCheck className="icon-size-sm" />}
+        {pending ? <LoaderCircle className="icon-size-sm animate-spin" /> : <CalendarCheck className="icon-size-sm" />}
         {pending ? labels.booking : labels.book}
       </Button>
     </span>

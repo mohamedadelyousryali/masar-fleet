@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileAudio, FileText, Loader2, Paperclip, X } from "lucide-react";
+import { FileHeadphone, FileText, LoaderCircle, Paperclip, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fill } from "@/i18n/fill";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
@@ -55,7 +55,7 @@ export function WoFiles({
         <ul className="flex flex-wrap gap-2">
           {files.map((f) => {
             const href = `/api/wo-files/${encodeURIComponent(f.id)}`;
-            const Icon = f.type.startsWith("audio/") ? FileAudio : FileText;
+            const Icon = f.type.startsWith("audio/") ? FileHeadphone : FileText;
             return (
               <li key={f.id} className="group relative" title={f.name} data-testid="wo-file">
  <a href={href} target="_blank" rel="noreferrer" className="block rounded-md outline-none focus-visible:focus-ring">
@@ -106,7 +106,7 @@ export function WoFiles({
             data-testid="wo-file-input"
           />
           <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => input.current?.click()} data-testid="wo-file-add">
-            {busy ? <Loader2 className="icon-size-md animate-spin" /> : <Paperclip className="icon-size-md" />}
+            {busy ? <LoaderCircle className="icon-size-md animate-spin" /> : <Paperclip className="icon-size-md" />}
             {busy ? tw.uploading : tw.addFile}
           </Button>
           <span className="text-xs text-tertiary">{tw.filesLimit}</span>

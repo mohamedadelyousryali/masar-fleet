@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, FileBarChart, Lock, MoreHorizontal, Users, X } from "lucide-react";
+import { Check, FileChartColumnIncreasing, Lock, Ellipsis, Users, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -58,7 +58,7 @@ export function SavedList({ mine, shared, newHref, labels }: { mine: SavedItem[]
 function Empty({ text, action }: { text: string; action?: React.ReactNode }) {
   return (
     <div className="grid place-items-center gap-3 border-t px-4 py-10 text-center">
-      <FileBarChart className="icon-size-xl icon-tertiary" />
+      <FileChartColumnIncreasing className="icon-size-xl icon-tertiary" />
       <p className="max-w-md text-sm text-tertiary">{text}</p>
       {action}
     </div>
@@ -160,7 +160,7 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
             {(owned || r.canDelete) && (
               <DropdownMenu>
                 <DropdownMenuTrigger className={buttonVariants({ size: "icon-sm", variant: "ghost" })} aria-label={`${labels.more} ${r.name}`}>
-                  <MoreHorizontal className="icon-size-md" />
+                  <Ellipsis className="icon-size-md" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   {owned && (

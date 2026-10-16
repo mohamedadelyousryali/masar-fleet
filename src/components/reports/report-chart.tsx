@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, XAxis, YAxis } from "recharts";
-import { BarChart3, ChevronDown } from "lucide-react";
+import { ChartColumn, ChevronDown } from "lucide-react";
 import {
   ChartContainer,
   ChartLegend,
@@ -58,7 +58,7 @@ export function ReportChart({
   if (empty) {
     return (
       <div className="grid place-items-center rounded-lg border border-dashed py-10 text-center" style={{ minHeight: chart === "table" ? undefined : height }}>
-        <BarChart3 className="icon-size-lg icon-tertiary" />
+        <ChartColumn className="icon-size-lg icon-tertiary" />
         <p className="mt-2 text-sm font-medium">{labels.noData}</p>
         <p className="mt-0.5 max-w-xs text-xs text-tertiary">{labels.noDataHint}</p>
       </div>
