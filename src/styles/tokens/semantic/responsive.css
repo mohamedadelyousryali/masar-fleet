@@ -4,7 +4,9 @@
    the default (1024px and up); Tablet takes over below the laptop
    breakpoint and Mobile below the tablet one. Components read these tokens,
    so there are no separate tablet or mobile variants.
-   Groups: breakpoint · control · touch · surface · page · grid.
+   Groups: breakpoint · control · surface · grid. The grid group holds
+   everything a Figma layout grid needs: columns, gutter, margin, plus the
+   max width and the side panel width.
    ───────────────────────────────────────────────────────────────────────── */
 
 /* Breakpoints: where the layout changes. Named after the device; the class
@@ -29,10 +31,10 @@
   --control-gap: var(--spacing-1_5); /* between a control's icon and label, and between controls */
   --control-touch-target: var(--spacing-8); /* smallest area a finger or pointer can hit */
   --surface-border-radius: var(--border-radius-xl); /* corners of cards and panels */
-  --page-padding: var(--spacing-6); /* around the page content: the grid margin */
-  --page-gap: var(--spacing-6); /* between page sections: the grid gutter */
-  --page-max-width: var(--number-1440); /* widest the content gets; wider screens center it */
-  --grid-columns: 12; /* layout grid columns */
+  --grid-columns: 12; /* how many columns the grid has */
+  --grid-gutter: var(--spacing-6); /* space between two columns, and between page sections */
+  --grid-margin: var(--spacing-6); /* space between the content area's edge and the first column */
+  --grid-max-width: var(--number-1440); /* widest the grid gets; wider screens center it */
   --grid-panel-width: var(--number-360); /* the side panel in layout-split, every mode */
 }
 
@@ -46,9 +48,9 @@
     --control-gap: var(--spacing-2); /* 8 */
     --control-touch-target: var(--number-44); /* 44: not a spacing step */
     --surface-border-radius: var(--border-radius-xl); /* 14 */
-    --page-padding: var(--spacing-5); /* 20 */
-    --page-gap: var(--spacing-5); /* 20 */
     --grid-columns: 8;
+    --grid-gutter: var(--spacing-5); /* 20 */
+    --grid-margin: var(--spacing-5); /* 20 */
   }
 }
 
@@ -62,30 +64,30 @@
     --control-gap: var(--spacing-2); /* 8 */
     --control-touch-target: var(--number-44); /* 44: not a spacing step */
     --surface-border-radius: var(--border-radius-2xl); /* 18 */
-    --page-padding: var(--spacing-4); /* 16 */
-    --page-gap: var(--spacing-4); /* 16 */
     --grid-columns: 4;
+    --grid-gutter: var(--spacing-4); /* 16 */
+    --grid-margin: var(--spacing-4); /* 16 */
   }
 }
 
 /* Page layouts. Every page uses these instead of writing its own columns.
-   The gutter is --page-gap and the margin --page-padding, so they follow
+   The gutter is --grid-gutter and the margin --grid-margin, so they follow
    the mode. In Figma: one layout grid style per mode (4 · 8 · 12 columns). */
 
-/* The office page frame: --page-padding, and on screens wider than
-   --page-max-width the side padding grows so the content stays centered.
+/* The office page frame: --grid-margin around the content, and on screens wider than
+   --grid-max-width the side padding grows so the content stays centered.
    Done with padding, not a wrapper, so a page can still fill the height
    (h-full) of the scrolling area. */
 @utility layout-page {
-  padding: var(--page-padding);
-  padding-inline: max(var(--page-padding), calc((100% - var(--page-max-width)) / 2));
+  padding: var(--grid-margin);
+  padding-inline: max(var(--grid-margin), calc((100% - var(--grid-max-width)) / 2));
 }
 
 /* The layout grid itself: --grid-columns columns (12 · 8 · 4) with the page
    gutter. Children span columns with col-span-*. */
 @utility layout-grid {
   display: grid;
-  gap: var(--page-gap);
+  gap: var(--grid-gutter);
   grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
 }
 
@@ -93,7 +95,7 @@
    laptop (the open sidebar leaves ~720px), 4 from desktop. */
 @utility layout-cards {
   display: grid;
-  gap: var(--page-gap);
+  gap: var(--grid-gutter);
   grid-template-columns: repeat(1, minmax(0, 1fr));
   @variant tablet {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -107,7 +109,7 @@
    The panel is always --grid-panel-width. */
 @utility layout-split {
   display: grid;
-  gap: var(--page-gap);
+  gap: var(--grid-gutter);
   grid-template-columns: minmax(0, 1fr);
   @variant laptop {
     grid-template-columns: minmax(0, 1fr) var(--grid-panel-width);
@@ -117,7 +119,7 @@
 /* Forms: 1 column on a phone, 2 from tablet. */
 @utility layout-form {
   display: grid;
-  gap: var(--page-gap);
+  gap: var(--grid-gutter);
   grid-template-columns: minmax(0, 1fr);
   @variant tablet {
     grid-template-columns: repeat(2, minmax(0, 1fr));

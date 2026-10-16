@@ -17,7 +17,7 @@ const MODES: { mode: Mode; label: { ar: string; en: string } }[] = [
 ];
 const varsFor = (mode: Mode) => Object.fromEntries(tokens.responsive.map((d) => [d.name, d[mode].value])) as CSSProperties;
 
-type Group = "breakpoint" | "control" | "surface" | "page" | "grid";
+type Group = "breakpoint" | "control" | "surface" | "grid";
 const ABOUT: Record<Group, { ar: string; en: string }> = {
   breakpoint: {
     ar: "النقط اللي الـ layout بيتغير عندها، بأسامي الأجهزة. الـ class prefix هو نفس الكلمة: ‎laptop:grid-cols-2‎. أقل من tablet يبقى موبايل.",
@@ -31,16 +31,14 @@ const ABOUT: Record<Group, { ar: string; en: string }> = {
     ar: "زوايا الكروت والـ panels.",
     en: "Corners of cards and panels.",
   },
-  page: {
-    ar: "إطار الصفحة: الـ padding حوالين المحتوى، والمسافة بين الأقسام، وأقصى عرض. الـ utility ‎layout-page‎ بتطبّقهم.",
-    en: "The page frame: padding around the content, the gap between sections, the widest it gets. The layout-page utility applies them.",
-  },
   grid: {
-    ar: "الـ layout grid: 12 عمود على الـ desktop، و8 على التابلت، و4 على الموبايل. الـ gutter هو ‎--page-gap‎ والـ margin هو ‎--page-padding‎.",
-    en: "The layout grid: 12 columns on desktop, 8 on tablet, 4 on mobile. The gutter is --page-gap and the margin --page-padding.",
+    ar: "الـ layout grid: 12 عمود على الـ desktop، و8 على التابلت، و4 على الموبايل. الـ gutter هو ‎--grid-gutter‎ والـ margin هو ‎--grid-margin‎.",
+    en: "The layout grid: 12 columns on desktop, 8 on tablet, 4 on mobile. The gutter is --grid-gutter and the margin --grid-margin.",
   },
 };
 const inGroup = (g: Group) => tokens.responsive.filter((d) => d.name.startsWith(`--${g}-`));
+/** The token a value aliases (spacing-6), or the raw value (12). */
+const aliasOf = (v: string) => v.match(/^var\(--([\w-]+)\)$/)?.[1] ?? v.trim();
 const cap = (s: string | null | undefined) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : null);
 
 /** Token | Desktop | Tablet | Mobile | Used for */
@@ -66,7 +64,10 @@ function ModeTable({ rows }: { rows: typeof tokens.responsive }) {
               </td>
               {(["desktop", "tablet", "mobile"] as const).map((m) => (
                 <td key={m} className="px-3 py-3 whitespace-nowrap">
-                  <Mono className={m !== "desktop" && d[m].overridden ? "font-semibold text-brand" : "text-tertiary"}>{d.name === "--grid-columns" ? d[m].px : `${d[m].px}px`}</Mono>
+                  <Mono className={m !== "desktop" && d[m].overridden ? "font-semibold text-brand" : "text-tertiary"}>
+                    {aliasOf(d[m].value)}
+                    {d.name === "--grid-columns" ? "" : ` · ${d[m].px}px`}
+                  </Mono>
                 </td>
               ))}
               <td className="px-3 py-3 text-tertiary">{cap(d.comment) ?? t({ ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
@@ -113,6 +114,19 @@ const FRAME: Record<Mode, { w: number; h: number; sidebar: number; sidebarLabel:
 const INSET = 8; // the inset sidebar variant leaves 8px around the content area
 const TOPBAR = 44; // the office top bar (h-11)
 const FONT = 20; // label size in frame px: about 12px on screen at 0.6 scale
+const TOP_ROW = 60; // height of one row of callout notes
+
+/** A hand-drawn arrow: a slightly wobbly curve from the note to the target, with an open head. */
+function arrowPath(fx: number, fy: number, tx: number, ty: number) {
+  const bend = (tx - fx) * 0.5 + (tx >= fx ? -70 : 70);
+  const c1x = fx + bend,
+    c1y = fy + (ty - fy) * 0.15;
+  const c2x = tx - (tx - fx) * 0.1,
+    c2y = ty - (ty - fy) * 0.55;
+  const a = Math.atan2(ty - c2y, tx - c2x);
+  const head = (da: number) => `M ${tx} ${ty} L ${tx - 18 * Math.cos(a + da)} ${ty - 18 * Math.sin(a + da)}`;
+  return { line: `M ${fx} ${fy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tx} ${ty}`, head: `${head(0.45)} ${head(-0.45)}` };
+}
 
 type Geo = { x0: number; y0: number; cw: number; margin: number; gutter: number; cols: number; col: number; gy: number };
 function geometry(mode: Mode): Geo {
@@ -120,9 +134,9 @@ function geometry(mode: Mode): Geo {
   const inset = f.sidebar ? INSET : 0;
   const x0 = f.sidebar + inset;
   const cw = f.w - x0 - inset;
-  const pad = px(mode, "--page-padding");
-  const margin = Math.max(pad, (cw - px(mode, "--page-max-width")) / 2);
-  const gutter = px(mode, "--page-gap");
+  const pad = px(mode, "--grid-margin");
+  const margin = Math.max(pad, (cw - px(mode, "--grid-max-width")) / 2);
+  const gutter = px(mode, "--grid-gutter");
   const cols = px(mode, "--grid-columns");
   const col = (cw - 2 * margin - (cols - 1) * gutter) / cols;
   return { x0, y0: inset, cw, margin, gutter, cols, col, gy: inset + TOPBAR + pad };
@@ -131,6 +145,10 @@ function geometry(mode: Mode): Geo {
 /** The office page in one mode: sidebar, top bar, and the grid in the content area. */
 type Label = (x: number, y: number, text: string, anchor?: "start" | "middle", tone?: string) => ReactNode;
 function PageFrame({ mode, children }: { mode: Mode; children?: (g: Geo, label: Label) => ReactNode }) {
+  const callouts = !children;
+  // Narrow frames (Mobile) stack the gutter note on a second row so the notes don't overlap.
+  const narrow = FRAME[mode].w < 500;
+  const TOP = callouts ? (narrow ? 3 : 2) * TOP_ROW : 0;
   const t = useT();
   const { dir } = useStoryEnv();
   const f = FRAME[mode];
@@ -145,28 +163,47 @@ function PageFrame({ mode, children }: { mode: Mode; children?: (g: Geo, label: 
   const colX = (i: number) => g.x0 + g.margin + i * (g.col + g.gutter);
   const bottom = f.h - g.y0;
   return (
-    <svg viewBox={`0 0 ${f.w} ${f.h}`} style={{ width: f.w * 0.6, maxWidth: "100%" }} className="block h-auto" role="img" aria-label={`${mode} page layout`}>
-      <g transform={flip}>
-        <rect width={f.w} height={f.h} rx={16} fill="var(--color-bg-sunken)" />
-        {f.sidebar > 0 && label(f.sidebar / 2, f.h / 2, t(f.sidebarLabel))}
-        {f.sidebar > 0 && label(f.sidebar / 2, f.h / 2 + FONT * 1.4, t({ ar: "برّه الـ grid", en: "outside the grid" }), "middle", "var(--color-text-tertiary)")}
-        {/* content area */}
-        <rect x={g.x0} y={g.y0} width={g.cw} height={f.h - 2 * g.y0} rx={12} fill="var(--color-bg-page)" stroke="var(--color-border-default)" />
-        <rect x={g.x0} y={g.y0} width={g.cw} height={TOPBAR} rx={12} fill="var(--color-bg-surface)" />
-        <line x1={g.x0} x2={g.x0 + g.cw} y1={g.y0 + TOPBAR} y2={g.y0 + TOPBAR} stroke="var(--color-border-default)" />
-        {label(g.x0 + g.cw / 2, g.y0 + TOPBAR / 2 + FONT / 3, t({ ar: "top bar · 44", en: "top bar · 44" }), "middle", "var(--color-text-tertiary)")}
-        {/* margins */}
-        <rect x={g.x0} y={g.y0 + TOPBAR} width={g.margin} height={bottom - g.y0 - TOPBAR} fill="var(--color-bg-warning-subtle)" />
-        <rect x={g.x0 + g.cw - g.margin} y={g.y0 + TOPBAR} width={g.margin} height={bottom - g.y0 - TOPBAR} fill="var(--color-bg-warning-subtle)" />
-        {/* columns (the gaps between them are the gutters) */}
-        {Array.from({ length: g.cols }, (_, i) => (
-          <rect key={i} x={colX(i)} y={g.gy} width={g.col} height={bottom - g.gy - (g.y0 ? 16 : 16)} fill="var(--color-bg-danger-subtle)" opacity={0.9} />
-        ))}
-        {/* value labels: margin, gutter, columns */}
-        {label(g.x0 + g.margin / 2, g.gy - 10, String(g.margin), "middle", "var(--color-text-warning)")}
-        {g.cols > 1 && label(colX(0) + g.col + g.gutter / 2, g.gy - 10, String(g.gutter), "middle", "var(--color-text-danger)")}
-        {children ? children(g, label) : label(g.x0 + g.cw / 2, (g.gy + bottom) / 2, t({ ar: `${g.cols} عمود`, en: `${g.cols} columns` }), "middle", "var(--color-text-danger)")}
+    <svg viewBox={`0 0 ${f.w} ${f.h + TOP}`} style={{ width: f.w * 0.6, maxWidth: "100%" }} className="block h-auto" role="img" aria-label={`${mode} page layout`}>
+      <g transform={`translate(0 ${TOP})`}>
+        <g transform={flip}>
+          <rect width={f.w} height={f.h} rx={16} fill="var(--color-bg-sunken)" />
+          {f.sidebar > 0 && label(f.sidebar / 2, f.h / 2, t(f.sidebarLabel))}
+          {f.sidebar > 0 && label(f.sidebar / 2, f.h / 2 + FONT * 1.4, t({ ar: "برّه الـ grid", en: "outside the grid" }), "middle", "var(--color-text-tertiary)")}
+          {/* content area */}
+          <rect x={g.x0} y={g.y0} width={g.cw} height={f.h - 2 * g.y0} rx={12} fill="var(--color-bg-page)" stroke="var(--color-border-default)" />
+          <rect x={g.x0} y={g.y0} width={g.cw} height={TOPBAR} rx={12} fill="var(--color-bg-surface)" />
+          <line x1={g.x0} x2={g.x0 + g.cw} y1={g.y0 + TOPBAR} y2={g.y0 + TOPBAR} stroke="var(--color-border-default)" />
+          {label(g.x0 + g.cw / 2, g.y0 + TOPBAR / 2 + FONT / 3, t({ ar: "top bar · 44", en: "top bar · 44" }), "middle", "var(--color-text-tertiary)")}
+          {/* margins */}
+          <rect x={g.x0} y={g.y0 + TOPBAR} width={g.margin} height={bottom - g.y0 - TOPBAR} fill="var(--color-bg-warning-subtle)" />
+          <rect x={g.x0 + g.cw - g.margin} y={g.y0 + TOPBAR} width={g.margin} height={bottom - g.y0 - TOPBAR} fill="var(--color-bg-warning-subtle)" />
+          {/* columns (the gaps between them are the gutters) */}
+          {Array.from({ length: g.cols }, (_, i) => (
+            <rect key={i} x={colX(i)} y={g.gy} width={g.col} height={bottom - g.gy - (g.y0 ? 16 : 16)} fill="var(--color-bg-danger-subtle)" opacity={0.9} />
+          ))}
+          {children?.(g, label)}
+        </g>
       </g>
+      {callouts && (
+        <g transform={flip}>
+          {[
+            { lx: g.x0 + g.margin + 70, row: 0, tx: g.x0 + g.margin / 2, ty: TOP + g.gy + 60, name: `margin ${g.margin}`, token: "grid/margin", tone: "var(--color-text-warning)" },
+            { lx: g.x0 + g.cw / 2, row: narrow ? 1 : 0, tx: colX(Math.floor(g.cols / 2) - 1) + g.col + g.gutter / 2, ty: TOP + g.gy + 120, name: `gutter ${g.gutter}`, token: "grid/gutter", tone: "var(--color-text-default)" },
+            { lx: g.x0 + g.cw - g.margin - 70, row: 0, tx: colX(g.cols - 1) + g.col / 2, ty: TOP + g.gy + 40, name: `${g.cols} columns`, token: "grid/columns", tone: "var(--color-text-danger)" },
+          ].map((c) => {
+            const y = c.row * TOP_ROW;
+            const a = arrowPath(c.lx, y + 62, c.tx, c.ty);
+            return (
+              <g key={c.token}>
+                {label(c.lx, y + 26, c.name, "middle", c.tone)}
+                {label(c.lx, y + 50, c.token, "middle", "var(--color-text-tertiary)")}
+                <path d={a.line} fill="none" stroke={c.tone} strokeWidth={2.5} strokeLinecap="round" />
+                <path d={a.head} fill="none" stroke={c.tone} strokeWidth={2.5} strokeLinecap="round" />
+              </g>
+            );
+          })}
+        </g>
+      )}
     </svg>
   );
 }
@@ -176,8 +213,8 @@ function Legend({ mode }: { mode: Mode }) {
   const g = geometry(mode);
   const items = [
     { swatch: "bg-danger-subtle", text: t({ ar: `${g.cols} عمود (grid/columns)`, en: `${g.cols} columns (grid/columns)` }) },
-    { swatch: "bg-page ring-thin ring-default", text: t({ ar: `gutter ${g.gutter} (page/gap)`, en: `gutter ${g.gutter} (page/gap)` }) },
-    { swatch: "bg-warning-subtle", text: t({ ar: `margin ${g.margin} (page/padding)`, en: `margin ${g.margin} (page/padding)` }) },
+    { swatch: "bg-page ring-thin ring-default", text: t({ ar: `gutter ${g.gutter} (grid/gutter)`, en: `gutter ${g.gutter} (grid/gutter)` }) },
+    { swatch: "bg-warning-subtle", text: t({ ar: `margin ${g.margin} (grid/margin)`, en: `margin ${g.margin} (grid/margin)` }) },
   ];
   return (
     <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-secondary">
@@ -333,5 +370,4 @@ export default meta;
 export const Breakpoint: StoryObj = { name: "breakpoint", render: () => <ResponsivePage group="breakpoint" /> };
 export const Control: StoryObj = { name: "control", render: () => <ResponsivePage group="control" /> };
 export const Surface: StoryObj = { name: "surface", render: () => <ResponsivePage group="surface" /> };
-export const PageGroup: StoryObj = { name: "page", render: () => <ResponsivePage group="page" /> };
 export const Grid: StoryObj = { name: "grid", render: () => <ResponsivePage group="grid" /> };

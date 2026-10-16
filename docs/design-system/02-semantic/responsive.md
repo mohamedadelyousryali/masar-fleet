@@ -44,23 +44,16 @@ Cards and panels.
 |---|---|---|---|---|
 | `--surface-border-radius` | → `border-radius-xl` | → `border-radius-xl` | → `border-radius-2xl` | Corners of cards and panels |
 
-### page · 3
+### grid · 5
 
-The page frame, applied by the `layout-page` utility.
-
-| Token | Desktop | Tablet | Mobile | Used for |
-|---|---|---|---|---|
-| `--page-padding` | → `spacing-6` | → `spacing-5` | → `spacing-4` | Around the page content: the grid margin |
-| `--page-gap` | → `spacing-6` | → `spacing-5` | → `spacing-4` | Between page sections: the grid gutter |
-| `--page-max-width` | → `number-1440` | = | = | Widest the content gets; wider screens center it |
-
-### grid · 2
-
-The layout grid. The gutter is `--page-gap` and the margin `--page-padding`. Pages use the named layouts below instead of writing their own columns.
+Everything a Figma layout grid needs, in one group: `columns`, `gutter` and `margin` (the same three fields as Figma's Layout grid), plus `max-width` and the side `panel-width`. `layout-page` applies the margin and max width; the named layouts below use the gutter.
 
 | Token | Desktop | Tablet | Mobile | Used for |
 |---|---|---|---|---|
-| `--grid-columns` | `12` | `8` | `4` | Layout grid columns |
+| `--grid-columns` | `12` | `8` | `4` | How many columns the grid has |
+| `--grid-gutter` | → `spacing-6` | → `spacing-5` | → `spacing-4` | Space between two columns, and between page sections |
+| `--grid-margin` | → `spacing-6` | → `spacing-5` | → `spacing-4` | Space between the content area's edge and the first column |
+| `--grid-max-width` | → `number-1440` | = | = | Widest the grid gets; wider screens center it |
 | `--grid-panel-width` | → `number-360` | = | = | The side panel in layout-split, every mode |
 
 `=` means the same value as the mode before it.
