@@ -1,10 +1,10 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Search, SlidersHorizontal, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Mono, Page, Panel, Section } from "@/stories/kit/docs";
-import { useT } from "@/stories/kit/env";
+import { useStoryEnv, useT } from "@/stories/kit/env";
 import { tokens } from "../tokens";
 
 // Each sample sets the responsive variables inline from the generated values,
@@ -101,17 +101,124 @@ function ControlSample({ mode }: { mode: Mode }) {
   );
 }
 
-function GridSample({ mode }: { mode: Mode }) {
-  const v = varsFor(mode) as Record<string, string>;
-  const cols = Number(v["--grid-columns"]);
+// ── Page layout drawings ──────────────────────────────────────────────────
+// Each mode drawn at its Figma frame width (Desktop 1440 · Tablet 820 ·
+// Mobile 390), in the real px of the tokens, so the drawing is the layout.
+const px = (mode: Mode, name: string) => tokens.responsive.find((d) => d.name === name)?.[mode].px ?? 0;
+const FRAME: Record<Mode, { w: number; h: number; sidebar: number; sidebarLabel: { ar: string; en: string } }> = {
+  desktop: { w: 1440, h: 560, sidebar: 256, sidebarLabel: { ar: "sidebar مفتوح · 256", en: "open sidebar · 256" } },
+  tablet: { w: 820, h: 560, sidebar: 64, sidebarLabel: { ar: "أيقونات · 64", en: "icon rail · 64" } },
+  mobile: { w: 390, h: 560, sidebar: 0, sidebarLabel: { ar: "", en: "" } },
+};
+const INSET = 8; // the inset sidebar variant leaves 8px around the content area
+const TOPBAR = 44; // the office top bar (h-11)
+const FONT = 20; // label size in frame px: about 12px on screen at 0.6 scale
+
+type Geo = { x0: number; y0: number; cw: number; margin: number; gutter: number; cols: number; col: number; gy: number };
+function geometry(mode: Mode): Geo {
+  const f = FRAME[mode];
+  const inset = f.sidebar ? INSET : 0;
+  const x0 = f.sidebar + inset;
+  const cw = f.w - x0 - inset;
+  const pad = px(mode, "--page-padding");
+  const margin = Math.max(pad, (cw - px(mode, "--page-max-width")) / 2);
+  const gutter = px(mode, "--page-gap");
+  const cols = px(mode, "--grid-columns");
+  const col = (cw - 2 * margin - (cols - 1) * gutter) / cols;
+  return { x0, y0: inset, cw, margin, gutter, cols, col, gy: inset + TOPBAR + pad };
+}
+
+/** The office page in one mode: sidebar, top bar, and the grid in the content area. */
+type Label = (x: number, y: number, text: string, anchor?: "start" | "middle", tone?: string) => ReactNode;
+function PageFrame({ mode, children }: { mode: Mode; children?: (g: Geo, label: Label) => ReactNode }) {
+  const t = useT();
+  const { dir } = useStoryEnv();
+  const f = FRAME[mode];
+  const g = geometry(mode);
+  // Draw in LTR coordinates and mirror the whole frame in RTL; labels are counter-mirrored.
+  const flip = dir === "rtl" ? `translate(${f.w} 0) scale(-1 1)` : undefined;
+  const label: Label = (x, y, text, anchor = "middle", tone = "var(--color-text-secondary)") => (
+    <text x={x} y={y} fontSize={FONT} fill={tone} textAnchor={anchor} fontFamily="var(--font-mono, monospace)" transform={flip ? `translate(${2 * x} 0) scale(-1 1)` : undefined}>
+      {text}
+    </text>
+  );
+  const colX = (i: number) => g.x0 + g.margin + i * (g.col + g.gutter);
+  const bottom = f.h - g.y0;
   return (
-    <div style={v as CSSProperties} className="rounded-lg bg-neutral-subtle p-(--page-padding)">
-      <div className="grid gap-(--page-gap)" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
-        {Array.from({ length: cols }, (_, i) => (
-          <div key={i} className="h-16 rounded-xs bg-brand-subtle ring-thin ring-brand/30 ring-inset" />
+    <svg viewBox={`0 0 ${f.w} ${f.h}`} style={{ width: f.w * 0.6, maxWidth: "100%" }} className="block h-auto" role="img" aria-label={`${mode} page layout`}>
+      <g transform={flip}>
+        <rect width={f.w} height={f.h} rx={16} fill="var(--color-bg-sunken)" />
+        {f.sidebar > 0 && label(f.sidebar / 2, f.h / 2, t(f.sidebarLabel))}
+        {f.sidebar > 0 && label(f.sidebar / 2, f.h / 2 + FONT * 1.4, t({ ar: "برّه الـ grid", en: "outside the grid" }), "middle", "var(--color-text-tertiary)")}
+        {/* content area */}
+        <rect x={g.x0} y={g.y0} width={g.cw} height={f.h - 2 * g.y0} rx={12} fill="var(--color-bg-page)" stroke="var(--color-border-default)" />
+        <rect x={g.x0} y={g.y0} width={g.cw} height={TOPBAR} rx={12} fill="var(--color-bg-surface)" />
+        <line x1={g.x0} x2={g.x0 + g.cw} y1={g.y0 + TOPBAR} y2={g.y0 + TOPBAR} stroke="var(--color-border-default)" />
+        {label(g.x0 + g.cw / 2, g.y0 + TOPBAR / 2 + FONT / 3, t({ ar: "top bar · 44", en: "top bar · 44" }), "middle", "var(--color-text-tertiary)")}
+        {/* margins */}
+        <rect x={g.x0} y={g.y0 + TOPBAR} width={g.margin} height={bottom - g.y0 - TOPBAR} fill="var(--color-bg-warning-subtle)" />
+        <rect x={g.x0 + g.cw - g.margin} y={g.y0 + TOPBAR} width={g.margin} height={bottom - g.y0 - TOPBAR} fill="var(--color-bg-warning-subtle)" />
+        {/* columns (the gaps between them are the gutters) */}
+        {Array.from({ length: g.cols }, (_, i) => (
+          <rect key={i} x={colX(i)} y={g.gy} width={g.col} height={bottom - g.gy - (g.y0 ? 16 : 16)} fill="var(--color-bg-danger-subtle)" opacity={0.9} />
         ))}
-      </div>
-    </div>
+        {/* value labels: margin, gutter, columns */}
+        {label(g.x0 + g.margin / 2, g.gy - 10, String(g.margin), "middle", "var(--color-text-warning)")}
+        {g.cols > 1 && label(colX(0) + g.col + g.gutter / 2, g.gy - 10, String(g.gutter), "middle", "var(--color-text-danger)")}
+        {children ? children(g, label) : label(g.x0 + g.cw / 2, (g.gy + bottom) / 2, t({ ar: `${g.cols} عمود`, en: `${g.cols} columns` }), "middle", "var(--color-text-danger)")}
+      </g>
+    </svg>
+  );
+}
+
+function Legend({ mode }: { mode: Mode }) {
+  const t = useT();
+  const g = geometry(mode);
+  const items = [
+    { swatch: "bg-danger-subtle", text: t({ ar: `${g.cols} عمود (grid/columns)`, en: `${g.cols} columns (grid/columns)` }) },
+    { swatch: "bg-page ring-thin ring-default", text: t({ ar: `gutter ${g.gutter} (page/gap)`, en: `gutter ${g.gutter} (page/gap)` }) },
+    { swatch: "bg-warning-subtle", text: t({ ar: `margin ${g.margin} (page/padding)`, en: `margin ${g.margin} (page/padding)` }) },
+  ];
+  return (
+    <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-secondary">
+      {items.map((i) => (
+        <li key={i.text} className="flex items-center gap-1.5">
+          <span className={`size-3 rounded-xs ${i.swatch}`} />
+          <Mono>{i.text}</Mono>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The named layouts drawn on the desktop grid. */
+function LayoutsOnGrid() {
+  const t = useT();
+  const panel = px("desktop", "--grid-panel-width");
+  return (
+    <PageFrame mode="desktop">
+      {(g, label) => {
+        const inner = g.cw - 2 * g.margin;
+        const left = g.x0 + g.margin;
+        const card = (inner - 3 * g.gutter) / 4;
+        const rowA = g.gy + 10;
+        const rowB = rowA + 150 + g.gutter;
+        const text = (x: number, y: number, s: string) => label(x, y, s, "middle", "var(--color-text-default)");
+        return (
+          <>
+            {Array.from({ length: 4 }, (_, i) => (
+              <rect key={i} x={left + i * (card + g.gutter)} y={rowA} width={card} height={150} rx={10} fill="var(--color-bg-surface)" stroke="var(--color-border-strong)" />
+            ))}
+            {text(left + inner / 2, rowA + 85, t({ ar: "layout-cards · كل كارت = 3 أعمدة", en: "layout-cards · each card spans 3 columns" }))}
+            <rect x={left} y={rowB} width={inner - panel - g.gutter} height={220} rx={10} fill="var(--color-bg-surface)" stroke="var(--color-border-strong)" />
+            <rect x={left + inner - panel} y={rowB} width={panel} height={220} rx={10} fill="var(--color-bg-brand-subtle)" stroke="var(--color-border-brand)" />
+            {text(left + (inner - panel - g.gutter) / 2, rowB + 115, t({ ar: "layout-split · المحتوى", en: "layout-split · content" }))}
+            {text(left + inner - panel / 2, rowB + 105, `panel ${panel}`)}
+            {text(left + inner - panel / 2, rowB + 135, "grid/panel-width")}
+          </>
+        );
+      }}
+    </PageFrame>
   );
 }
 
@@ -164,38 +271,51 @@ function ResponsivePage({ group }: { group: Group }) {
           <Section n="01" title={{ ar: "tokens", en: "tokens" }} count={inGroup(group).length}>
             <ModeTable rows={inGroup(group)} />
           </Section>
-          {(group === "control" || group === "grid") && (
+          {group === "control" && (
             <Section n="02" title={{ ar: "عيّنة حيّة", en: "Live sample" }} description={{ ar: "نفس الـ components في التلات modes جنب بعض.", en: "The same components in the three modes, side by side." }}>
               <div className="grid gap-6 laptop:grid-cols-3">
                 {MODES.map((m) => (
                   <Panel key={m.mode} className="flex flex-col">
                     <div className="border-b border-default bg-neutral-subtle px-4 py-2 text-xs font-semibold">{t(m.label)}</div>
-                    <div className="p-4">{group === "control" ? <ControlSample mode={m.mode} /> : <GridSample mode={m.mode} />}</div>
+                    <div className="p-4">
+                      <ControlSample mode={m.mode} />
+                    </div>
                   </Panel>
                 ))}
               </div>
             </Section>
           )}
           {group === "grid" && (
-            <Section n="03" title={{ ar: "الـ layouts", en: "Layouts" }} description={{ ar: "الصفحات بتستخدم دول بدل ما تكتب أعمدتها.", en: "Pages use these instead of writing their own columns." }}>
-              <ul className="space-y-1.5 text-sm">
-                <li>
-                  <Mono className="font-medium">layout-page</Mono> · {t({ ar: "إطار الصفحة: padding وأقصى عرض", en: "page frame: padding and max width" })}
-                </li>
-                <li>
-                  <Mono className="font-medium">layout-grid</Mono> · {t({ ar: "الـ grid نفسه: 12 · 8 · 4 عمود", en: "the grid itself: 12 · 8 · 4 columns" })}
-                </li>
-                <li>
-                  <Mono className="font-medium">layout-cards</Mono> · {t({ ar: "كروت: 1 ← 2 ← 4 (من desktop)", en: "cards: 1 → 2 → 4 (from desktop)" })}
-                </li>
-                <li>
-                  <Mono className="font-medium">layout-split</Mono> · {t({ ar: "محتوى + panel عرضه ‎--grid-panel-width‎ (من laptop)", en: "content + a --grid-panel-width panel (from laptop)" })}
-                </li>
-                <li>
-                  <Mono className="font-medium">layout-form</Mono> · {t({ ar: "فورم: 1 ← 2 (من tablet)", en: "form: 1 → 2 (from tablet)" })}
-                </li>
-              </ul>
-            </Section>
+            <>
+              <Section
+                n="02"
+                title={{ ar: "شكل الصفحة", en: "Page layout" }}
+                description={{
+                  ar: "الصفحة في كل mode بمقاس فريم Figma وبالأرقام الحقيقية. الـ sidebar والـ top bar برّه الـ grid؛ الـ grid جوّه مساحة المحتوى بس. الـ margin بالأصفر، والأعمدة بالأحمر، والـ gutter هو الفراغ بين الأعمدة.",
+                  en: "The page in each mode, at the Figma frame width and in real px. The sidebar and top bar are outside the grid; the grid lives in the content area only. Margins are yellow, columns red, and the gutter is the gap between columns.",
+                }}
+              >
+                <div className="space-y-6">
+                  {MODES.map((m) => (
+                    <div key={m.mode}>
+                      <div className="mb-2 text-sm font-semibold">{t(m.label)}</div>
+                      <PageFrame mode={m.mode} />
+                      <Legend mode={m.mode} />
+                    </div>
+                  ))}
+                </div>
+              </Section>
+              <Section
+                n="03"
+                title={{ ar: "الـ layouts على الـ grid", en: "Layouts on the grid" }}
+                description={{
+                  ar: "الصفحات مش بتكتب أعمدتها؛ بتستخدم layout ليه اسم. ‎layout-cards‎: 4 كروت، كل كارت 3 أعمدة (زي ‎overview‎ و‎reports‎). ‎layout-split‎: محتوى وجنبه panel عرضه ثابت 360 (زي صفحة البلاغ). تحت الـ laptop الـ panel بينزل تحت المحتوى، والكروت بتبقى 2 ثم 1.",
+                  en: "Pages don't write their own columns; they use a named layout. layout-cards: 4 cards, each 3 columns (overview, reports). layout-split: content with a fixed 360 panel beside it (the incident page). Below laptop the panel moves under the content, and cards go 2, then 1.",
+                }}
+              >
+                <LayoutsOnGrid />
+              </Section>
+            </>
           )}
         </>
       )}
