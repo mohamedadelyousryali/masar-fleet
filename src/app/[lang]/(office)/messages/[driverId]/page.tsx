@@ -56,7 +56,7 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
                   <li
                     className={cn(
                       "max-w-[min(85%,32rem)] rounded-2xl px-3 py-2 text-sm shadow-xs",
-                      mine ? "self-end rounded-se-sm bg-brand-subtle" : "self-start rounded-ss-sm bg-surface",
+                      mine ? "self-end rounded-se-xs bg-brand-subtle" : "self-start rounded-ss-xs bg-surface",
                     )}
                   >
                     {/* A message about a fill links back to it on the Fuel page. */}

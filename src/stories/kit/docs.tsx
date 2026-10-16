@@ -34,7 +34,7 @@ export function Page({
       <div className="mx-auto max-w-6xl px-4 pt-10 pb-20 sm:px-8 lg:px-12">
         <header className="relative border-b border-default pb-8">
           <div className="flex items-center gap-2 text-xs font-medium text-brand">
-            <span aria-hidden className="size-2 rounded-2xs bg-brand-solid" />
+            <span aria-hidden className="size-2 rounded-xs bg-brand-solid" />
             {t(kicker)}
           </div>
           <h1 className="mt-3 text-2xl font-semibold tracking-tight text-balance sm:text-4xl">{t(title)}</h1>
@@ -64,7 +64,7 @@ export function Page({
             </a>
           </div>
         </header>
-        <div className="mt-10 space-y-14">{children}</div>
+        <div className="mt-10 space-y-12">{children}</div>
       </div>
     </div>
   );
@@ -111,7 +111,7 @@ export function TokenName({ name, className }: { name: string; className?: strin
         setTimeout(() => setDone(false), 1200);
       }}
       className={cn(
- "group/token inline-flex max-w-full items-center gap-1 rounded-sm text-start font-medium text-default outline-none hover:text-brand focus-visible:focus-ring",
+ "group/token inline-flex max-w-full items-center gap-1 rounded-xs text-start font-medium text-default outline-none hover:text-brand focus-visible:focus-ring",
         className
       )}
     >

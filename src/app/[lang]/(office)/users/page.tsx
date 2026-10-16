@@ -108,7 +108,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/use
             href={k === "roles" ? "?tab=roles" : "?"}
             aria-current={tab === k ? "page" : undefined}
             className={cn(
-              "-mb-px border-b-2 px-3 py-2",
+              "-mb-px border-b-medium px-3 py-2",
               tab === k ? "border-brand font-medium text-default" : "border-transparent text-tertiary hover:text-default",
             )}
           >

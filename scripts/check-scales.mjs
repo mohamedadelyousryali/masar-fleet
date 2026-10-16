@@ -1,7 +1,8 @@
-// Fails when a component uses a value outside the closed primitive scales.
+// Fails when a component uses a value outside the closed scales.
 // Tailwind can't close these in the theme: it accepts any opacity (`/15`),
-// any border width (`border-5`) and any arbitrary value (`text-[13px]`).
-// Run: npm run check:scales  · Docs: docs/design-system/01-primitives/
+// any numbered border width (`border-2`), spacing steps that are only there
+// for widths and heights (`p-7`), and any arbitrary value (`text-[13px]`).
+// Run: npm run check:scales  · Docs: docs/design-system/02-semantic/dimension.md
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
@@ -10,14 +11,23 @@ const ROOT = process.cwd();
 const SKIP = [/^src\/components\/landing\//, /^src\/components\/brand\//, /\/generated\//];
 
 const OPACITY = new Set([0, 5, 10, 20, 30, 40, 50, 60, 80, 90, 100]);
-const WIDTH = new Set([0, 1, 2, 3, 4]);
+// Spacing steps for padding, margin and gap (dimension.css › spacing). The
+// other steps (7, 11, 64 …) are layout sizes: width and height only.
+const SPACING = new Set(["0", "0.5", "1", "1.5", "2", "2.5", "3", "4", "5", "6", "8", "10", "12", "16", "20"]);
 const COLOR_UTIL = "(?:bg|text|border(?:-[trblxyse])?|ring(?:-offset)?|outline|fill|stroke|from|via|to|shadow|divide|placeholder|decoration|caret|accent)";
 
 const rules = [
   { name: "hand-typed font size", re: /(?<![\w-])text-\[\d+(?:\.\d+)?(?:px|rem)\]/g, fix: "use a step from --text-* (text-2xs … text-6xl)" },
   { name: "hand-typed line height", re: /(?<![\w-])leading-\[[^\]]+\]/g, fix: "use leading-none / tight / relaxed / loose" },
   { name: "hand-typed letter spacing", re: /(?<![\w-])tracking-\[[^\]]+\]/g, fix: "use tracking-tight / normal / wide" },
-  { name: "hand-typed radius", re: /(?<![\w-])rounded(?:-[a-z]{1,2})?-\[(?!inherit\])[^\]]+\]/g, fix: "use a step from --border-radius-* (rounded-2xs … rounded-full)" },
+  { name: "hand-typed radius", re: /(?<![\w-])rounded(?:-[a-z]{1,2})?-\[(?!inherit\])[^\]]+\]/g, fix: "use a step from --border-radius-* (rounded-xs … rounded-full)" },
+  { name: "radius off the scale", re: /(?<![\w-])rounded(?:-(?:t|b|s|e|l|r|ss|se|es|ee|tl|tr|bl|br))?-(?:2xs|sm|3xl|4xl)(?=[\s"'`]|$)/g, fix: "use xs · md · lg · xl · 2xl · full" },
+  {
+    name: "spacing off the scale",
+    re: /(?<![\w-])-?(?:p[xytbse]?|m[xytbse]?|gap(?:-[xy])?|space-[xy])-(\d+(?:\.5)?)(?=[\s"'`]|$)/g,
+    test: (m) => !SPACING.has(m[1]),
+    fix: "padding, margin and gap use 0 · 0.5 · 1 · 1.5 · 2 · 2.5 · 3 · 4 · 5 · 6 · 8 · 10 · 12 · 16 · 20",
+  },
   { name: "hand-typed spacing", re: /(?<![\w-])-?(?:p[xytbse]?|m[xytbse]?|gap(?:-[xy])?|space-[xy])-\[\d[^\]]*\]/g, fix: "use a step from --spacing-* (p-4, gap-2 …)" },
   {
     name: "opacity off the list",
@@ -26,10 +36,10 @@ const rules = [
     fix: "use 0 · 5 · 10 · 20 · 30 · 40 · 50 · 60 · 80 · 90 · 100",
   },
   {
-    name: "border width off the scale",
+    name: "numbered border width",
     re: /(?<![\w-])(?:border(?:-[trblxyse])?|ring|outline|divide-[xy])-(\d+)(?=[\s"'`]|$)/g,
-    test: (m) => !WIDTH.has(Number(m[1])),
-    fix: "use 0 · 1 · 2 · 3 · 4",
+    test: (m) => Number(m[1]) !== 0,
+    fix: "use thin · medium · thick (plain `border` is thin)",
   },
 ];
 

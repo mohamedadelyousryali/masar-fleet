@@ -52,7 +52,7 @@ export function NoteComposer({
     <div
       className={cn(
  "rounded-lg border bg-surface transition-[border-color,box-shadow] focus-within:border-focus focus-within:focus-ring",
-        over && "border-focus bg-brand-solid/5 ring-3 ring-focus/40",
+        over && "border-focus bg-brand-solid/5 ring-medium ring-focus/40",
       )}
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes("Files") || full) return;

@@ -88,7 +88,7 @@ export function StatCard({
       className={cn(
         "h-24 justify-center break-inside-avoid",
         href && "transition-colors hover:bg-neutral-subtle/50",
-        active && "ring-2 ring-brand",
+        active && "ring-medium ring-brand",
         className,
       )}
       data-testid={testId}

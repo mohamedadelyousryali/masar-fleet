@@ -50,7 +50,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
             key={v}
             href={`?view=${v}`}
             className={cn(
-              "-mb-px border-b-2 px-3 py-2 text-sm",
+              "-mb-px border-b-medium px-3 py-2 text-sm",
               v === view ? "border-brand font-medium" : "border-transparent text-tertiary hover:text-default"
             )}
           >

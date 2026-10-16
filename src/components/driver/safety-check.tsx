@@ -147,7 +147,7 @@ export function SafetyCheck({
         href="tel:911"
         className={cn(
           "flex items-center justify-center gap-2 rounded-2xl font-bold",
-          big ? "h-20 bg-(--color-text-on-danger) text-2xl text-danger" : "h-14 border-2 border-(--color-text-on-danger)/60 text-lg"
+          big ? "h-20 bg-(--color-text-on-danger) text-2xl text-danger" : "h-14 border-medium border-(--color-text-on-danger)/60 text-lg"
         )}
       >
         <Phone className={big ? "size-7" : "icon-size-lg"} />
@@ -157,7 +157,7 @@ export function SafetyCheck({
         href="tel:997"
         className={cn(
           "flex items-center justify-center gap-2 rounded-2xl font-bold",
-          big ? "h-20 bg-(--color-text-on-danger) text-2xl text-danger" : "h-14 border-2 border-(--color-text-on-danger)/60 text-lg"
+          big ? "h-20 bg-(--color-text-on-danger) text-2xl text-danger" : "h-14 border-medium border-(--color-text-on-danger)/60 text-lg"
         )}
       >
         <HeartPulse className={big ? "size-7" : "icon-size-lg"} />
@@ -193,7 +193,7 @@ export function SafetyCheck({
       <div className="flex flex-1 flex-col justify-center gap-5">
         <p className="text-center text-2xl font-bold">{t.safety.callFirst}</p>
         {callButtons(true)}
-        <button onClick={() => setHurtDone(true)} className="h-14 rounded-2xl border-2 border-(--color-text-on-danger)/60 text-lg font-semibold">
+        <button onClick={() => setHurtDone(true)} className="h-14 rounded-2xl border-medium border-(--color-text-on-danger)/60 text-lg font-semibold">
           {t.safety.continue}
         </button>
       </div>
@@ -338,7 +338,7 @@ function AskScreen({
           <HeartPulse className="size-8" />
           {t.safety.hurt}
         </button>
-        <button disabled={disabled} onClick={() => onAnswer("help")} className="flex h-20 items-center justify-center gap-3 rounded-2xl border-4 border-(--color-text-on-danger) text-2xl font-bold">
+        <button disabled={disabled} onClick={() => onAnswer("help")} className="flex h-20 items-center justify-center gap-3 rounded-2xl border-thick border-(--color-text-on-danger) text-2xl font-bold">
           <LifeBuoy className="size-8" />
           {t.safety.help}
         </button>

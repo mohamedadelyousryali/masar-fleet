@@ -45,7 +45,7 @@ export default async function DriverToday() {
             <Link prefetch={false}
               href={`/${lang}/driver/fuel`}
               aria-label={t.fuelLog.title}
-              className="flex h-11 items-center gap-1.5 rounded-xl border-2 px-3 text-sm font-medium hover:border-brand"
+              className="flex h-11 items-center gap-1.5 rounded-xl border-medium px-3 text-sm font-medium hover:border-brand"
             >
               <Fuel className="icon-size-lg" />
               {t.fuelLog.button}
@@ -72,7 +72,7 @@ export default async function DriverToday() {
       )}
 
       {current && (
-        <section className="rounded-2xl border-2 border-brand bg-brand-subtle p-4">
+        <section className="rounded-2xl border-medium border-brand bg-brand-subtle p-4">
           <p className="text-xs font-semibold text-brand uppercase">{t.now}</p>
           <p className="mt-1 text-xl font-semibold">
             <span dir="ltr" className="text-sm font-medium text-tertiary">
@@ -113,7 +113,7 @@ export default async function DriverToday() {
                   key={tr.id}
                   className={cn("flex items-center gap-3 rounded-xl border p-3", done && "opacity-60", tr.id === current?.id && "border-brand")}
                 >
-                  {done ? <CircleCheck className="icon-size-lg shrink-0 icon-success" /> : <span className="size-5 shrink-0 rounded-full border-2" />}
+                  {done ? <CircleCheck className="icon-size-lg shrink-0 icon-success" /> : <span className="size-5 shrink-0 rounded-full border-medium" />}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{name({ nameAr: tr.customerAr, nameEn: tr.customerEn })}</span>
                     <span className="text-sm text-tertiary">

@@ -86,7 +86,7 @@ function Ramps() {
                   <tr key={s.name} className="border-t border-subtle">
                     <td className="px-4 py-3">
                       <span className="flex items-center gap-3">
-                        <span aria-hidden className="size-7 shrink-0 rounded-md ring-1 ring-default ring-inset" style={{ background: s.hex }} />
+                        <span aria-hidden className="size-7 shrink-0 rounded-md ring-thin ring-default ring-inset" style={{ background: s.hex }} />
                         <Mono className="whitespace-nowrap">{s.name}</Mono>
                       </span>
                     </td>

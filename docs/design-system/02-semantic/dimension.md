@@ -12,71 +12,50 @@ Sizes that don't change with the screen. Every step aliases a [number](../01-pri
 
 ## Tokens
 
-### spacing · 31
+### spacing · 15
 
-Padding, margin, gap and sizes. The class is the step: `--spacing-4` = `p-4`, `gap-4`, `w-4`. Step × 4 = px.
+The space between and inside things: padding, margin, gap. The class is the step: `--spacing-4` = `p-4`, `gap-4`. Step × 4 = px. Width and height can use these steps too.
 
 | Token | Value | Used for |
 |---|---|---|
-| `--spacing-0` | `number-0` · 0px | Padding, margin, gap and sizes |
-| `--spacing-0_5` | `number-2` · 2px | Padding, margin, gap and sizes |
-| `--spacing-1` | `number-4` · 4px | Padding, margin, gap and sizes |
-| `--spacing-1_5` | `number-6` · 6px | Padding, margin, gap and sizes |
-| `--spacing-2` | `number-8` · 8px | Padding, margin, gap and sizes |
-| `--spacing-2_5` | `number-10` · 10px | Padding, margin, gap and sizes |
-| `--spacing-3` | `number-12` · 12px | Padding, margin, gap and sizes |
-| `--spacing-3_5` | `number-14` · 14px | Padding, margin, gap and sizes |
-| `--spacing-4` | `number-16` · 16px | Padding, margin, gap and sizes |
-| `--spacing-5` | `number-20` · 20px | Padding, margin, gap and sizes |
-| `--spacing-6` | `number-24` · 24px | Padding, margin, gap and sizes |
-| `--spacing-7` | `number-28` · 28px | Padding, margin, gap and sizes |
-| `--spacing-8` | `number-32` · 32px | Padding, margin, gap and sizes |
-| `--spacing-9` | `number-36` · 36px | Padding, margin, gap and sizes |
-| `--spacing-10` | `number-40` · 40px | Padding, margin, gap and sizes |
-| `--spacing-11` | `number-44` · 44px | Padding, margin, gap and sizes |
-| `--spacing-12` | `number-48` · 48px | Padding, margin, gap and sizes |
-| `--spacing-14` | `number-56` · 56px | Padding, margin, gap and sizes |
-| `--spacing-16` | `number-64` · 64px | Padding, margin, gap and sizes |
-| `--spacing-20` | `number-80` · 80px | Padding, margin, gap and sizes |
-| `--spacing-24` | `number-96` · 96px | Padding, margin, gap and sizes |
-| `--spacing-28` | `number-112` · 112px | Sizes only: sidebar, panels, empty states |
-| `--spacing-32` | `number-128` · 128px | Sizes only: sidebar, panels, empty states |
-| `--spacing-36` | `number-144` · 144px | Sizes only: sidebar, panels, empty states |
-| `--spacing-40` | `number-160` · 160px | Sizes only: sidebar, panels, empty states |
-| `--spacing-48` | `number-192` · 192px | Sizes only: sidebar, panels, empty states |
-| `--spacing-56` | `number-224` · 224px | Sizes only: sidebar, panels, empty states |
-| `--spacing-64` | `number-256` · 256px | Sizes only: sidebar, panels, empty states |
-| `--spacing-72` | `number-288` · 288px | Sizes only: sidebar, panels, empty states |
-| `--spacing-80` | `number-320` · 320px | Sizes only: sidebar, panels, empty states |
-| `--spacing-96` | `number-384` · 384px | Sizes only: sidebar, panels, empty states |
+| `--spacing-0` | `number-0` · 0px | No space |
+| `--spacing-0_5` | `number-2` · 2px | Hairline gaps: badge padding, stacked lines |
+| `--spacing-1` | `number-4` · 4px | Icon to text in small controls |
+| `--spacing-1_5` | `number-6` · 6px | Icon to text in controls, tight lists |
+| `--spacing-2` | `number-8` · 8px | The most used gap: inside rows, between controls |
+| `--spacing-2_5` | `number-10` · 10px | Control padding on desktop |
+| `--spacing-3` | `number-12` · 12px | Card and table cell padding, form gaps |
+| `--spacing-4` | `number-16` · 16px | Card padding, section gaps |
+| `--spacing-5` | `number-20` · 20px | Detail-page indents, driver app gaps |
+| `--spacing-6` | `number-24` · 24px | Page padding on desktop, gaps between cards |
+| `--spacing-8` | `number-32` · 32px | Gaps between page sections |
+| `--spacing-10` | `number-40` · 40px | Empty and loading states |
+| `--spacing-12` | `number-48` · 48px | Room for a button inside an input |
+| `--spacing-16` | `number-64` · 64px | Empty states inside a page |
+| `--spacing-20` | `number-80` · 80px | Full-page messages: not found, no access |
 
-### border-radius · 9
+### border-radius · 6
 
 Corners. The class is `rounded-` and the step: `--border-radius-lg` = `rounded-lg`.
 
 | Token | Value | Used for |
 |---|---|---|
-| `--border-radius-none` | `number-0` · 0px | Skeleton rows inside a table |
-| `--border-radius-2xs` | `number-2` · 2px | Tiny marks: chart legend dots, tooltip arrow |
-| `--border-radius-xs` | `number-4` · 4px | Inline chips, code, small inputs |
-| `--border-radius-sm` | `number-6` · 6px | Number plate, chart legend squares |
+| `--border-radius-xs` | `number-4` · 4px | Inline chips, code, the number plate, chart marks |
 | `--border-radius-md` | `number-8` · 8px | Menu items, small buttons, tooltips |
 | `--border-radius-lg` | `number-10` · 10px | Controls on desktop |
 | `--border-radius-xl` | `number-14` · 14px | Cards and panels |
 | `--border-radius-2xl` | `number-18` · 18px | Cards on mobile |
 | `--border-radius-full` | `number-9999` | Badges, avatars, dots |
 
-### border-width · 5
+### border-width · 3
 
-Line widths: borders, dividers, rings and outlines. The class is the step: `--border-width-2` = `border-2`, `ring-2`, `outline-2`. `border` alone is 1.
+Line widths: borders, dividers, rings and outlines. `thin` · `medium` · `thick` are the words CSS uses for border width. The class is the name: `border-medium`, `border-b-thick`, `ring-medium`, `outline-medium`. Plain `border` is thin.
 
 | Token | Value | Used for |
 |---|---|---|
-| `--border-width-0` | `number-0` · 0px | No border |
-| `--border-width-1` | `number-1` · 1px | Every default border and divider (border) |
-| `--border-width-2` | `number-2` · 2px | Selected tab underline, strong outline, focus ring |
-| `--border-width-3` | `number-3` · 3px | Invalid input ring |
-| `--border-width-4` | `number-4` · 4px | Colored edge stripe on alerts and cards |
+| `--border-width-thin` | `number-1` · 1px | Every default border and divider |
+| `--border-width-medium` | `number-2` · 2px | Selected tab underline, strong outline, focus, invalid input |
+| `--border-width-thick` | `number-4` · 4px | Colored edge stripe on alerts and cards |
 
 ### icon-size · 5
 
@@ -84,11 +63,11 @@ Width and height of an icon: `icon-size-md`. Controls use `--control-icon-size` 
 
 | Token | Value | Used for |
 |---|---|---|
-| `--icon-size-xs` | `spacing-3` · 12px | Inside badges and chips |
-| `--icon-size-sm` | `spacing-3_5` · 14px | Next to small text: table cells, captions |
-| `--icon-size-md` | `spacing-4` · 16px | The default: buttons, menus, inputs, sidebar |
-| `--icon-size-lg` | `spacing-5` · 20px | Page headers, empty states, driver app |
-| `--icon-size-xl` | `spacing-6` · 24px | Feature tiles, large empty states |
+| `--icon-size-xs` | `number-12` · 12px | Inside badges and chips |
+| `--icon-size-sm` | `number-14` · 14px | Next to small text: table cells, captions |
+| `--icon-size-md` | `number-16` · 16px | The default: buttons, menus, inputs, sidebar |
+| `--icon-size-lg` | `number-20` · 20px | Page headers, empty states, driver app |
+| `--icon-size-xl` | `number-24` · 24px | Feature tiles, large empty states |
 
 ### focus · 2
 
@@ -96,13 +75,14 @@ The keyboard focus ring. One utility draws it: `focus-visible:focus-ring` (or `f
 
 | Token | Value | Used for |
 |---|---|---|
-| `--focus-width` | `border-width-2` · 2px | Thickness of the ring |
-| `--focus-offset` | `border-width-2` · 2px | Gap between the control and its ring |
+| `--focus-width` | `border-width-medium` · 2px | Thickness of the ring |
+| `--focus-offset` | `border-width-medium` · 2px | Gap between the control and its ring |
 
 ## Rules
 
-1. The scales are closed: `p-13` or `rounded-3xl` produce nothing. Tailwind still accepts any border width (`border-5`), so `npm run check:scales` keeps those on the list.
-2. A half step is `_` in CSS and Figma, and `.` in the class: `--spacing-1_5` = `spacing/1_5` = `p-1.5`. A CSS variable name can't hold a `.`, so Tailwind reads `p-1.5` as `--spacing-1_5`.
-3. Every icon uses `icon-size-*`. Large illustration icons (28px and up, in the driver app's result screens) are sized with spacing instead.
-4. Every focusable element uses `focus-visible:focus-ring`. Don't draw focus with `ring-*`.
-5. Control height, padding and corners change with the screen width. See [responsive](responsive.md).
+1. The scales are closed: `rounded-3xl` produces nothing, and `npm run check:scales` catches what Tailwind would still accept: spacing steps on padding, margin or gap that aren't on this page (`p-7`), and numbered widths (`border-2`).
+2. Widths and heights that aren't spacing (`h-7`, `h-11`, `w-64`, `h-72` …) are layout sizes. Their class works, but they aren't tokens and aren't in Figma. A size that means something gets a named token: `icon-size`, `--control-height` in [responsive](responsive.md), or a component token.
+3. A half step is `_` in CSS and Figma, and `.` in the class: `--spacing-1_5` = `spacing/1_5` = `p-1.5`. A CSS variable name can't hold a `.`, so Tailwind reads `p-1.5` as `--spacing-1_5`.
+4. Every icon uses `icon-size-*`. Large illustration icons (28px and up, in the driver app's result screens) are sized with spacing instead.
+5. Every focusable element uses `focus-visible:focus-ring`. Don't draw focus with `ring-*`.
+6. Control height, padding and corners change with the screen width. See [responsive](responsive.md).

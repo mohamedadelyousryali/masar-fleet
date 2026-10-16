@@ -224,11 +224,11 @@ export function CostsTab({ data, tm, locale, can }: Props) {
             </div>
             <div className="mt-2 flex flex-wrap gap-4 text-xs text-tertiary">
               <span className="flex items-center gap-1.5">
-                <span className="size-2.5 rounded-sm bg-chart-1" />
+                <span className="size-2.5 rounded-xs bg-chart-1" />
                 {tc.fuel} · {n(Math.round((c.fuelSar / c.total) * 100))}%
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="size-2.5 rounded-sm bg-chart-2" />
+                <span className="size-2.5 rounded-xs bg-chart-2" />
                 {tc.maintenance} · {n(Math.round((c.maintenanceSar / c.total) * 100))}%
               </span>
             </div>

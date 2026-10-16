@@ -55,7 +55,7 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
             required
             aria-invalid={!!error}
             aria-describedby={error ? "signin-error" : undefined}
-            className="h-11 w-full rounded-lg border bg-surface ps-3 pe-11 text-start"
+            className="h-11 w-full rounded-lg border bg-surface ps-3 pe-12 text-start"
           />
           <button
             type="button"
