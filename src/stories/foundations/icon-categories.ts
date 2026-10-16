@@ -8,12 +8,12 @@ export const ICON_CATEGORIES: IconCategory[] = [
   {
     id: "fleet",
     title: { ar: "الأسطول والمركبات", en: "Fleet and vehicles" },
-    icons: ["Truck", "TruckElectric", "Car", "CarFront", "Gauge", "Fuel", "Droplet", "Flame", "Wrench", "HardHat", "Warehouse", "Building2"],
+    icons: ["Truck", "TruckElectric", "Gauge", "Fuel", "Droplet", "Flame", "Wrench"],
   },
   {
     id: "tracking",
     title: { ar: "الخريطة والتتبع", en: "Map and tracking" },
-    icons: ["Map", "MapPin", "MapPinned", "Route", "Navigation", "Square", "RadioTower", "Signal", "WifiOff", "Globe2"],
+    icons: ["Map", "MapPin", "Route", "Navigation", "Square", "RadioTower", "Signal", "WifiOff"],
   },
   {
     id: "shipments",
@@ -23,12 +23,12 @@ export const ICON_CATEGORIES: IconCategory[] = [
   {
     id: "people",
     title: { ar: "الأشخاص", en: "People" },
-    icons: ["User", "UserRound", "Users", "UserPlus", "UserCog", "UserX"],
+    icons: ["User", "Users", "UserPlus", "UserCog", "UserX"],
   },
   {
     id: "time",
     title: { ar: "الوقت والمواعيد", en: "Time and schedule" },
-    icons: ["Clock", "Clock3", "Timer", "Hourglass", "CalendarDays", "CalendarCheck", "CalendarClock"],
+    icons: ["Clock", "Timer", "Hourglass", "CalendarDays", "CalendarCheck"],
   },
   {
     id: "money",
@@ -43,12 +43,12 @@ export const ICON_CATEGORIES: IconCategory[] = [
   {
     id: "messages",
     title: { ar: "الرسائل والوسائط", en: "Messages and media" },
-    icons: ["MessageSquare", "MessagesSquare", "MessageCircle", "MessageSquareWarning", "MailCheck", "Bell", "Phone", "Smartphone", "Send", "SendHorizontal", "Paperclip", "Camera", "Mic", "Volume2", "Play", "Pause"],
+    icons: ["MessageSquare", "MessagesSquare", "MessageSquareWarning", "MailCheck", "Bell", "Phone", "Smartphone", "SendHorizontal", "Paperclip", "Camera", "Mic", "Volume2", "Play", "Pause"],
   },
   {
     id: "status",
     title: { ar: "الحالة والتنبيهات", en: "Status and alerts" },
-    icons: ["CircleCheck", "CheckCheck", "Info", "HelpCircle", "CircleAlert", "TriangleAlert", "OctagonAlert", "XCircle", "Ban", "Siren", "ShieldCheck", "ShieldAlert", "CircleDot", "Loader2"],
+    icons: ["CircleCheck", "CheckCheck", "Info", "HelpCircle", "CircleAlert", "TriangleAlert", "OctagonAlert", "XCircle", "Siren", "ShieldCheck", "ShieldAlert", "CircleDot", "Loader2"],
   },
   {
     id: "safety",

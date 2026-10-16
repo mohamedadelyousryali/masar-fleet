@@ -467,7 +467,8 @@ function walk(dir, files = []) {
   for (const e of readdirSync(dir)) {
     const p = join(dir, e);
     if (statSync(p).isDirectory()) {
-      if (e === "stories" || e === "node_modules") continue;
+      // Brand art (landing page, logo) isn't part of the product icon set, like check:scales.
+      if (e === "stories" || e === "node_modules" || e === "landing" || e === "brand") continue;
       walk(p, files);
     } else if (/\.(tsx?|jsx?)$/.test(e) && !/\.stories\./.test(e)) files.push(p);
   }

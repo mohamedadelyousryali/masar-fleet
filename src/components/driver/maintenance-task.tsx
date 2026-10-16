@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, CircleCheck, MapPin, MapPinned, Phone, Wrench, X } from "lucide-react";
+import { CalendarDays, CircleCheck, MapPin, Phone, Wrench, X } from "lucide-react";
 import { driverArrivedAction, driverCollectedAction, driverDeclineAction } from "@/server/driver-maintenance";
 import type { DriverMaintenanceTask } from "@/db/queries/ops";
 import type { DriverDictionary } from "@/i18n/driver-dictionary";
@@ -123,7 +123,7 @@ export function MaintenanceTask({
               rel="noopener noreferrer"
               className="flex h-11 items-center justify-center gap-2 rounded-xl border bg-surface text-base font-medium"
             >
-              <MapPinned className="icon-size-lg" />
+              <MapPin className="icon-size-lg" />
               {labels.map}
             </a>
           )}
