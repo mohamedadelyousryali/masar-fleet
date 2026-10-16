@@ -214,7 +214,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
               if (f) void onFile(f);
             }}
             className={cn(
-              "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed bg-surface px-6 py-16 text-center transition-colors hover:bg-neutral-subtle/40",
+              "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-medium border-dashed bg-surface px-6 py-16 text-center transition-colors hover:bg-neutral-subtle/40",
               over && "border-brand bg-brand-subtle"
             )}
           >

@@ -16,40 +16,39 @@ The name is the px value; the value is in rem. *Used for* lists the spacing, bor
 
 | Token | Value | Used for |
 |---|---|---|
-| `--number-0` | `0rem` · 0px | `--spacing-0`, `--border-radius-none`, `--border-width-0` |
-| `--number-1` | `0.0625rem` · 1px | `--border-width-1` |
-| `--number-2` | `0.125rem` · 2px | `--spacing-0_5`, `--border-radius-2xs`, `--border-width-2` |
-| `--number-3` | `0.1875rem` · 3px | `--border-width-3` |
-| `--number-4` | `0.25rem` · 4px | `--spacing-1`, `--border-radius-xs`, `--border-width-4` |
-| `--number-6` | `0.375rem` · 6px | `--spacing-1_5`, `--border-radius-sm` |
+| `--number-0` | `0rem` · 0px | `--spacing-0` |
+| `--number-1` | `0.0625rem` · 1px | `--border-width-thin` |
+| `--number-2` | `0.125rem` · 2px | `--spacing-0_5`, `--border-width-medium` |
+| `--number-4` | `0.25rem` · 4px | `--spacing-1`, `--border-radius-xs`, `--border-width-thick` |
+| `--number-6` | `0.375rem` · 6px | `--spacing-1_5` |
 | `--number-8` | `0.5rem` · 8px | `--spacing-2`, `--border-radius-md` |
 | `--number-10` | `0.625rem` · 10px | `--spacing-2_5`, `--border-radius-lg` |
-| `--number-12` | `0.75rem` · 12px | `--spacing-3` |
-| `--number-14` | `0.875rem` · 14px | `--spacing-3_5`, `--border-radius-xl` |
-| `--number-16` | `1rem` · 16px | `--spacing-4` |
+| `--number-12` | `0.75rem` · 12px | `--spacing-3`, `--icon-size-xs` |
+| `--number-14` | `0.875rem` · 14px | `--border-radius-xl`, `--icon-size-sm`, layout size `*-3.5` |
+| `--number-16` | `1rem` · 16px | `--spacing-4`, `--icon-size-md` |
 | `--number-18` | `1.125rem` · 18px | `--border-radius-2xl` |
-| `--number-20` | `1.25rem` · 20px | `--spacing-5` |
-| `--number-24` | `1.5rem` · 24px | `--spacing-6` |
-| `--number-28` | `1.75rem` · 28px | `--spacing-7` |
+| `--number-20` | `1.25rem` · 20px | `--spacing-5`, `--icon-size-lg` |
+| `--number-24` | `1.5rem` · 24px | `--spacing-6`, `--icon-size-xl` |
+| `--number-28` | `1.75rem` · 28px | layout size `*-7` |
 | `--number-32` | `2rem` · 32px | `--spacing-8` |
-| `--number-36` | `2.25rem` · 36px | `--spacing-9` |
+| `--number-36` | `2.25rem` · 36px | layout size `*-9` |
 | `--number-40` | `2.5rem` · 40px | `--spacing-10` |
-| `--number-44` | `2.75rem` · 44px | `--spacing-11` |
+| `--number-44` | `2.75rem` · 44px | `--control-height`, `--touch-target`, layout size `*-11` |
 | `--number-48` | `3rem` · 48px | `--spacing-12` |
-| `--number-56` | `3.5rem` · 56px | `--spacing-14` |
+| `--number-56` | `3.5rem` · 56px | layout size `*-14` |
 | `--number-64` | `4rem` · 64px | `--spacing-16` |
 | `--number-80` | `5rem` · 80px | `--spacing-20` |
-| `--number-96` | `6rem` · 96px | `--spacing-24` |
-| `--number-112` | `7rem` · 112px | `--spacing-28` |
-| `--number-128` | `8rem` · 128px | `--spacing-32` |
-| `--number-144` | `9rem` · 144px | `--spacing-36` |
-| `--number-160` | `10rem` · 160px | `--spacing-40` |
-| `--number-192` | `12rem` · 192px | `--spacing-48` |
-| `--number-224` | `14rem` · 224px | `--spacing-56` |
-| `--number-256` | `16rem` · 256px | `--spacing-64` |
-| `--number-288` | `18rem` · 288px | `--spacing-72` |
-| `--number-320` | `20rem` · 320px | `--spacing-80` |
-| `--number-384` | `24rem` · 384px | `--spacing-96` |
+| `--number-96` | `6rem` · 96px | layout size `*-24` |
+| `--number-112` | `7rem` · 112px | layout size `*-28` |
+| `--number-128` | `8rem` · 128px | layout size `*-32` |
+| `--number-144` | `9rem` · 144px | layout size `*-36` |
+| `--number-160` | `10rem` · 160px | layout size `*-40` |
+| `--number-192` | `12rem` · 192px | layout size `*-48` |
+| `--number-224` | `14rem` · 224px | layout size `*-56` |
+| `--number-256` | `16rem` · 256px | layout size `*-64` |
+| `--number-288` | `18rem` · 288px | layout size `*-72` |
+| `--number-320` | `20rem` · 320px | layout size `*-80` |
+| `--number-384` | `24rem` · 384px | layout size `*-96` |
 | `--number-9999` | `9999px` | `--border-radius-full` |
 
 ## Rules

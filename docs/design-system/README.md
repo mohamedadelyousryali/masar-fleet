@@ -150,7 +150,8 @@ docs/design-system/
 └── proposals/             changes under review, then the record of why
     ├── 2026-10-primitives.md
     ├── 2026-10-semantic-color.md
-    └── 2026-10-semantic-dimension.md
+    ├── 2026-10-semantic-dimension.md
+    └── 2026-10-spacing-and-border-width.md
 ```
 
 **Generated** files are rewritten by `npm run tokens:docs`. Don't edit them by hand; change the CSS and regenerate.
@@ -193,6 +194,7 @@ Statuses here stay coarse (Planned · In progress · Done). Day-to-day progress 
 | Storybook grouped by tier (Primitives / Semantic) | All | Done | — |
 | Semantic Color, property first | Semantic | Done | [proposals/2026-10-semantic-color.md](proposals/2026-10-semantic-color.md) |
 | Semantic Dimension: border-width, icon-size, focus | Semantic | Done | [proposals/2026-10-semantic-dimension.md](proposals/2026-10-semantic-dimension.md) |
+| Dimension: 15 spacing steps, 6 radii, thin · medium · thick | Semantic | Done | [proposals/2026-10-spacing-and-border-width.md](proposals/2026-10-spacing-and-border-width.md) |
 | Text styles, **Elevation** (shadows + focus ring) | Semantic | Planned | — |
 | **Motion** (durations, easing), **z-index** | Semantic | Planned | New files `src/styles/tokens/<name>.css` |
 | Component stories | Components | Planned | — |

@@ -42,7 +42,7 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
               autoComplete="tel"
               dir="ltr"
               placeholder="05x xxx xxxx"
-              className={`${field} ps-11`}
+              className={`${field} ps-12`}
             />
           </span>
         </label>

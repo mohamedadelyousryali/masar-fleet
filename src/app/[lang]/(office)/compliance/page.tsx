@@ -271,7 +271,7 @@ export default async function CompliancePage({
               aria-current={tab === k ? "page" : undefined}
               data-testid={`tab-${k}`}
               className={cn(
-                "-mb-px border-b-2 px-3 py-2 text-sm transition-colors",
+                "-mb-px border-b-medium px-3 py-2 text-sm transition-colors",
                 tab === k
                   ? "border-brand font-medium text-default"
                   : "border-transparent text-tertiary hover:text-default",

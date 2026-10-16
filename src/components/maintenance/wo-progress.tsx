@@ -78,7 +78,7 @@ export function WoProgress({ wo, limits, mt, locale, hideNext }: { wo: WorkOrder
                 className={cn(
                   "relative flex size-6 shrink-0 items-center justify-center rounded-full border bg-surface text-xs tabular-nums",
                   done && "border-brand bg-brand-solid text-on-brand",
-                  now && "border-brand bg-[color-mix(in_oklab,var(--color-bg-brand-solid)_10%,var(--color-bg-surface))] font-semibold text-brand ring-3 ring-brand/20",
+                  now && "border-brand bg-[color-mix(in_oklab,var(--color-bg-brand-solid)_10%,var(--color-bg-surface))] font-semibold text-brand ring-medium ring-brand/20",
                   !done && !now && "text-tertiary"
                 )}
               >

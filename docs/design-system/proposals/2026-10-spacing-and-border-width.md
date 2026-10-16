@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Approved (both decisions: yes). Not built yet |
+| **Status** | Done. Built on `ds/semantic`; [02-semantic/dimension.md](../02-semantic/dimension.md) describes the result. Two decisions changed while building: see the end |
 | **Branch** | `ds/semantic` |
 | **Tier** | 02 · Semantic › Dimension |
 | **Follows** | [2026-10-semantic-dimension.md](2026-10-semantic-dimension.md) |
@@ -74,3 +74,12 @@ Tailwind puts spacing and sizes in one list (`p-4` and `w-4` read the same token
 3. `check:scales`: spacing steps only on padding, margin and gap; named border widths only.
 4. Docs, Storybook (`size` story) and `check:names`, as usual.
 5. Check: computed sizes on the app pages before and after; only the 10 places above may change.
+
+## Decided while building
+
+- **No `size` group.** The 16 width/height steps were a second list of numbers with no meaning (chart heights, column widths, `max-w-*`). They aren't tokens: their classes (`h-7`, `w-64`) keep working through connection lines to `number`, and they're not in Figma. A size that means something gets a named token instead: `icon-size`, `--control-height`, a component token.
+- **border-radius: 9 → 6.** `sm` (6px) and `2xs` (2px) became `xs` (4px): the number plate, chart legend marks, the tooltip arrow and the message bubble corner. `none` isn't a token: `rounded-none` is a Tailwind class that needs none.
+- **`number/3` is gone.** Nothing uses 3px anymore.
+- **icon-size and Responsive alias `number`.** `--icon-size-sm` (14px) and the 44px control height aren't spacing steps, so they alias `number` directly. `--control-icon-size` aliases `icon-size`.
+- **`cn()` everywhere.** 15 components imported `cn` from the package and never got Masar's merge rules (that dropped `ring-thin` next to `ring-default`). They import `@/lib/utils` now, and a test fails if one doesn't.
+- **Tailwind no longer reads `docs/`.** Class names written in the docs were turning into unused CSS.

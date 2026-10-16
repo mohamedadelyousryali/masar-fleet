@@ -80,7 +80,7 @@ export function MaintenanceTask({
   const map = w ? mapUrl(w) : null;
 
   return (
-    <section className="rounded-2xl border-2 border-brand bg-brand-subtle p-4">
+    <section className="rounded-2xl border-medium border-brand bg-brand-subtle p-4">
       <p className="flex items-center gap-1.5 text-xs font-semibold text-brand uppercase">
         <Wrench className="icon-size-md" />
         {labels.title}
@@ -212,7 +212,7 @@ export function MaintenanceTask({
                     aria-pressed={ok === v}
                     onClick={() => setOk(v)}
                     className={cn(
-                      "min-h-11 rounded-xl border-2 bg-surface font-medium",
+                      "min-h-11 rounded-xl border-medium bg-surface font-medium",
                       ok === v && (v ? "border-success bg-success-solid/10" : "border-danger bg-danger-solid/10")
                     )}
                   >

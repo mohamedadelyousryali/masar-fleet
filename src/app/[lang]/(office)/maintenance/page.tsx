@@ -293,7 +293,7 @@ const card = () =>
   cn(
     "block rounded-lg border bg-surface p-3 text-sm shadow-xs transition-[border-color,background-color,box-shadow]",
     "hover:border-strong hover:shadow-sm active:bg-neutral-subtle/60",
-    "data-selected:border-brand data-selected:bg-brand-solid/5 data-selected:shadow-none data-selected:ring-1 data-selected:ring-brand"
+    "data-selected:border-brand data-selected:bg-brand-solid/5 data-selected:shadow-none data-selected:ring-thin data-selected:ring-brand"
   );
 
 function Column({ title, count, accent, testid, locale, children }: { title: string; count: number; accent: string; testid: string; locale: Locale; children: React.ReactNode }) {

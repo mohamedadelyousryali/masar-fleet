@@ -109,7 +109,7 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
               key={key}
               onClick={() => pick(key)}
               className={cn(
-                "flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-2 text-lg font-medium",
+                "flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-medium text-lg font-medium",
                 URGENT.includes(key) ? "border-danger/40 text-danger" : "hover:border-brand"
               )}
             >
@@ -129,7 +129,7 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
         <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={() => setPhoto(true)} />
         <button
           onClick={() => fileRef.current?.click()}
-          className={cn("flex h-20 items-center justify-center gap-3 rounded-2xl border-2 text-lg", photo && "border-success text-success")}
+          className={cn("flex h-20 items-center justify-center gap-3 rounded-2xl border-medium text-lg", photo && "border-success text-success")}
         >
           {photo ? <CircleCheck className="size-7" /> : <Camera className="size-7" />}
           {photo ? t.photoTaken : t.photo}
@@ -139,7 +139,7 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
           onPointerUp={stopRec}
           onPointerLeave={() => recording && stopRec()}
           className={cn(
-            "flex h-24 touch-none items-center justify-center gap-3 rounded-2xl border-2 text-lg select-none",
+            "flex h-24 touch-none items-center justify-center gap-3 rounded-2xl border-medium text-lg select-none",
             recording && "animate-pulse border-danger bg-danger-solid/10 text-danger",
             voice && !recording && "border-success text-success"
           )}
@@ -161,7 +161,7 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
         <button
           disabled={pending}
           onClick={() => send(true)}
-          className="flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-2 border-success text-xl font-semibold text-success"
+          className="flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-medium border-success text-xl font-semibold text-success"
         >
           <ThumbsUp className="size-14" />
           {t.yes}
@@ -169,7 +169,7 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
         <button
           disabled={pending}
           onClick={() => send(false)}
-          className="flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-2 border-danger text-xl font-semibold text-danger"
+          className="flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-medium border-danger text-xl font-semibold text-danger"
         >
           <ThumbsDown className="size-14" />
           {t.no}

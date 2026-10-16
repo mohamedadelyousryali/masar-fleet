@@ -89,7 +89,7 @@ export function AddBranchForm({ locale, t }: { locale: Locale; t: T }) {
       <div className="flex flex-col gap-1.5 text-sm">
         <span className="font-medium">{tb.depot}</span>
         <div
-          className={`h-64 overflow-hidden rounded-lg border ${error === "depot" || error === "depotOutside" ? "border-danger ring-2 ring-danger/20" : ""}`}
+          className={`h-64 overflow-hidden rounded-lg border ${error === "depot" || error === "depotOutside" ? "border-danger ring-medium ring-danger/20" : ""}`}
         >
           <DepotPicker locale={locale} center={CITIES[city]} value={depot} onPick={setDepot} />
         </div>
