@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle2, ChevronDown, FileWarning, Timer, TriangleAlert, Wallet } from "lucide-react";
+import { CircleCheck, ChevronDown, FileWarning, Timer, TriangleAlert, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TitleWithInfo } from "@/components/ui/info-tip";
@@ -150,7 +150,7 @@ export async function workshopsTab(ctx: {
     <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi icon={Wallet} label={x.cost} value={formatSar(totalCost, locale)} info={{ text: how.cost, label: rb.howTitle }} locale={locale} labels={ctx.kpiLabels} />
-        <Kpi icon={CheckCircle2} label={x.completed} value={n(allOrders.length)} info={{ text: how.cost, label: rb.howTitle }} locale={locale} labels={ctx.kpiLabels} />
+        <Kpi icon={CircleCheck} label={x.completed} value={n(allOrders.length)} info={{ text: how.cost, label: rb.howTitle }} locale={locale} labels={ctx.kpiLabels} />
         <Kpi
           icon={Timer}
           label={x.turnaround}

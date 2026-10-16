@@ -1,14 +1,7 @@
 import Link from "next/link";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { complianceEntities, type ComplianceEntity, type ComplianceKind } from "@/components/compliance/entities";
-import {
-  CheckCircle2,
-  ChevronRight,
-  Hourglass,
-  ShieldCheck,
-  Truck,
-  UserX,
-} from "lucide-react";
+import { CircleCheck, ChevronRight, Hourglass, ShieldCheck, Truck, UserX } from "lucide-react";
 import { DataTable } from "@/components/ui/data-table";
 import { SwitchLabel, switchClass } from "@/components/ui/switch";
 import { PageHeader } from "@/components/fleet/page-header";
@@ -192,7 +185,7 @@ export default async function CompliancePage({
       </Link>
       {rows.length > 0 && okCount === rows.length && (
         <span className="inline-flex items-center gap-1.5 text-xs text-tertiary">
-          <CheckCircle2 className="icon-size-sm icon-success" />
+          <CircleCheck className="icon-size-sm icon-success" />
           {cd.table.allOk}
         </span>
       )}
@@ -378,7 +371,7 @@ export default async function CompliancePage({
                   <td className="whitespace-nowrap" data-testid="entity-docs">
                     {e.ok ? (
                       <span className="inline-flex items-center gap-1.5 text-xs">
-                        <CheckCircle2 className="icon-size-sm icon-success" />
+                        <CircleCheck className="icon-size-sm icon-success" />
                         {cd.table.ok}
                       </span>
                     ) : (

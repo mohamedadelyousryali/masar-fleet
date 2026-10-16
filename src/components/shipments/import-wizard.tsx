@@ -4,13 +4,7 @@ import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  CheckCircle2,
-  Download,
-  FileText,
-  TriangleAlert,
-  Upload,
-} from "lucide-react";
+import { CircleCheck, Download, FileText, TriangleAlert, Upload } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { Dictionary } from "@/i18n/dictionary";
 import { fill } from "@/i18n/fill";
@@ -178,7 +172,7 @@ export function ImportWizard({
           className="flex items-center gap-2 text-lg font-semibold"
           data-import-result
         >
-          <CheckCircle2 className="icon-size-lg icon-success" />
+          <CircleCheck className="icon-size-lg icon-success" />
           {fill(t.done, {
             imported: String(result.imported),
             failed: String(result.failed),
@@ -287,7 +281,7 @@ export function ImportWizard({
         <section className="rounded-xl border bg-surface px-4 py-3 text-sm">
           {!(match.ambiguous.length || match.missing.length) && (
             <p className="flex items-center gap-2">
-              <CheckCircle2 className="icon-size-md icon-success" />
+              <CircleCheck className="icon-size-md icon-success" />
               {fill(t.allMatched, { n: String(match.matched) })} ·
               <button
                 type="button"
@@ -338,7 +332,7 @@ export function ImportWizard({
       {rows && rows.length > 0 && (
         <section className="rounded-xl border bg-surface p-4">
           <p className="flex items-center gap-2 font-medium" data-ready>
-            <CheckCircle2 className="icon-size-md icon-success" />
+            <CircleCheck className="icon-size-md icon-success" />
             {fill(t.ready, { n: String(ready) })}
           </p>
 

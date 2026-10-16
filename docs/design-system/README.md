@@ -199,6 +199,12 @@ Statuses here stay coarse (Planned · In progress · Done). Day-to-day progress 
 | **Motion** (durations, easing), **z-index** | Semantic | Planned | New files `src/styles/tokens/<name>.css` |
 | Component stories | Components | Planned | — |
 
+**Parked** (decided to think about later):
+
+| Idea | When |
+|---|---|
+| Named **size** tokens (`size/avatar-sm`, `size/control-sm` …) instead of plain layout numbers (`h-7`, `w-64`) | When we build the components that repeat those sizes: Button, Avatar, Sidebar |
+
 ---
 
 ## 6. Figma
