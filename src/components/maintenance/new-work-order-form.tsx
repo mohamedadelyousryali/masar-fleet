@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Check, ChevronDown, Search } from "lucide-react";
+import { TriangleAlert, Check, ChevronDown, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { PlateNumber, plateText } from "@/components/fleet/plate-number";
@@ -145,7 +145,7 @@ export function NewWorkOrderForm({
             className="flex items-start gap-2 rounded-lg bg-warning-solid/10 px-3 py-2 text-sm"
             data-testid="already-open"
           >
-            <AlertTriangle className="mt-0.5 icon-size-md shrink-0 icon-warning" />
+            <TriangleAlert className="mt-0.5 icon-size-md shrink-0 icon-warning" />
             <span>
               <span className="font-medium">
                 {fill(mt.alreadyOpen, { n: String(vehicle.openWo) })}

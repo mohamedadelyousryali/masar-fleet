@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, CircleAlert, Download, ExternalLink, FileText, Loader2, Sparkles, Upload, X } from "lucide-react";
+import { CircleCheck, CircleAlert, Download, ExternalLink, FileText, Loader2, Sparkles, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -68,7 +68,7 @@ export function EntityDocs({
     <div className="flex flex-col gap-4">
       {allOk && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-success/30 bg-success-subtle px-4 py-3" data-testid="all-done">
-          <CheckCircle2 className="icon-size-lg icon-success" />
+          <CircleCheck className="icon-size-lg icon-success" />
           <span className="flex-1 text-sm font-medium">{te.allDone}</span>
           <Link prefetch={false} href={next.href} className="text-sm font-medium text-brand hover:underline" data-testid="next-entity">
             {next.label} {locale === "ar" ? "←" : "→"}
@@ -91,7 +91,7 @@ export function EntityDocs({
               s.type === active ? "border-brand font-medium text-default" : "border-transparent text-tertiary hover:text-default",
             )}
           >
-            {s.ok ? <CheckCircle2 className="icon-size-md icon-success" /> : <CircleAlert className="icon-size-md icon-danger" />}
+            {s.ok ? <CircleCheck className="icon-size-md icon-success" /> : <CircleAlert className="icon-size-md icon-danger" />}
             {s.label}
           </button>
         ))}
