@@ -46,7 +46,7 @@ There's no tablet mode. A tablet gets a mix:
 
 ### Page padding
 
-`--page-padding` and `--page-gap` exist in Responsive (24px desktop, 16px mobile), but **nothing uses them**. The office layout types `p-4 sm:p-5` (16px, then 20px) instead.
+`--grid-margin` and `--grid-gutter` exist in Responsive (24px desktop, 16px mobile), but **nothing uses them**. The office layout types `p-4 sm:p-5` (16px, then 20px) instead.
 
 ### Wide screens
 
@@ -87,11 +87,11 @@ There's no grid. Each page writes its own columns:
 | `page-gap` | 16 | 20 | 24 |
 
 - **Touch where it's needed:** a tablet keeps 44px touch targets but gets less padding than a phone.
-- **The layout reads the tokens:** it uses `--page-padding` and `--page-gap`, so the padding finally follows them.
+- **The layout reads the tokens:** it uses `--grid-margin` and `--grid-gutter`, so the padding finally follows them.
 
 ### 3. A maximum content width
 
-Add `--page-max-width: 1440px`. On wider screens the content stays centered, with the page color on both sides.
+Add `--grid-max-width: 1440px`. On wider screens the content stays centered, with the page color on both sides.
 
 ### 4. A grid
 
@@ -123,6 +123,8 @@ Add `--page-max-width: 1440px`. On wider screens the content stays centered, wit
 - **Renames into groups:** `--touch-target` → `--control-touch-target`, `--control-radius` → `--control-border-radius`, `--surface-radius` → `--surface-border-radius`. The side panel width is `--grid-panel-width`.
 - **Moved to named layouts:** 4 card grids (`layout-cards`), 4 content + panel pages (`layout-split`; 380 and 400px panels became 360), 6 forms (`layout-form`). One-off grids (3 and 5 columns, the settings nav, the report builder) keep their own columns for now.
 - **JS reads the breakpoints from `src/lib/breakpoints.ts`** (the sidebar sheet, the sidebar collapse, the side panel, the mini map, the landing animation). A test fails if it differs from the tokens.
+
+- **One `grid` group, named like Figma's layout grid.** `page/padding`, `page/gap` and `page/max-width` became `grid/margin`, `grid/gutter` and `grid/max-width`, next to `grid/columns` and `grid/panel-width`: the same three fields (Count, Gutter, Margin) a Figma Layout grid binds to. The `page` group is gone.
 
 ## Left to do
 

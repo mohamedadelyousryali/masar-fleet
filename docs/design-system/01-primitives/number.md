@@ -50,7 +50,7 @@ The name is the px value; the value is in rem. *Used for* lists the spacing, bor
 | `--number-320` | `20rem` · 320px | layout size `*-80` |
 | `--number-360` | `22.5rem` · 360px | `--grid-panel-width` |
 | `--number-384` | `24rem` · 384px | layout size `*-96` |
-| `--number-1440` | `90rem` · 1440px | `--page-max-width` |
+| `--number-1440` | `90rem` · 1440px | `--grid-max-width` |
 | `--number-9999` | `9999px` | `--border-radius-full` |
 
 ## Rules
