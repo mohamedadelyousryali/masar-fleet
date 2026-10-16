@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useParams } from "next/navigation";
-import { AlertTriangle, RotateCcw } from "lucide-react";
+import { TriangleAlert, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 
@@ -16,7 +16,7 @@ export function PageError({ error, retry }: { error: Error & { digest?: string }
   }, [error]);
   return (
     <div role="alert" className="grid place-items-center rounded-xl border border-dashed py-20 text-center">
-      <AlertTriangle className="icon-size-xl icon-danger" />
+      <TriangleAlert className="icon-size-xl icon-danger" />
       <p className="mt-3 font-medium">{t.errorTitle}</p>
       <p className="mt-1 max-w-sm text-sm text-tertiary">{t.errorBody}</p>
       {error.digest && (

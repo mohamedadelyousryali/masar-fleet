@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, CalendarClock, CheckCircle2, Clock, Fuel, Plus, User } from "lucide-react";
+import { Bell, CalendarClock, CircleCheck, Clock, Fuel, Plus, User } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { PanelHost, PanelTrigger } from "@/components/ui/side-panel";
@@ -213,7 +213,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
           <Column title={mt.reports.title} count={reports.length} accent="bg-warning-solid" testid="col-reports" locale={locale}>
             {reports.length === 0 ? (
               <p className="flex items-center gap-2 p-2 text-xs text-tertiary">
-                <CheckCircle2 className="icon-size-md icon-success" />
+                <CircleCheck className="icon-size-md icon-success" />
                 {mb.reportsEmpty}
               </p>
             ) : (

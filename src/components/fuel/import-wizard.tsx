@@ -4,7 +4,7 @@ import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Download, FileText, TriangleAlert, Upload } from "lucide-react";
+import { CircleCheck, Download, FileText, TriangleAlert, Upload } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { Dictionary } from "@/i18n/dictionary";
 import { fill } from "@/i18n/fill";
@@ -146,7 +146,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
     return (
       <div className="flex flex-col items-start gap-3 rounded-xl border bg-surface p-6">
         <p className="flex items-center gap-2 text-lg font-semibold" data-import-result>
-          <CheckCircle2 className="icon-size-lg icon-success" />
+          <CircleCheck className="icon-size-lg icon-success" />
           {fill(t.done, { imported: String(result.imported), skipped: String(result.skipped), failed: String(result.failed) })}
         </p>
         {result.flagged > 0 && (
@@ -230,7 +230,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
         <section className="rounded-xl border bg-surface px-4 py-3 text-sm">
           {!(match.ambiguous.length || match.missing.length) ? (
             <p className="flex items-center gap-2">
-              <CheckCircle2 className="icon-size-md icon-success" />
+              <CircleCheck className="icon-size-md icon-success" />
               {remembered ? t.remembered : fill(t.allMatched, { n: String(match.matched) })} ·
               <button type="button" className="underline-offset-4 hover:underline" onClick={() => setShowMapping((x) => !x)}>
                 {showMapping ? t.hide : t.show}
@@ -266,7 +266,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
         <section className="rounded-xl border bg-surface p-4">
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-medium">
             <span className="flex items-center gap-2" data-ready>
-              <CheckCircle2 className="icon-size-md icon-success" />
+              <CircleCheck className="icon-size-md icon-success" />
               {fill(t.ready, { n: String(ready) })}
             </span>
             {duplicates > 0 && <span className="text-sm font-normal text-tertiary">{fill(t.duplicates, { n: String(duplicates) })}</span>}

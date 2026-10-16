@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, incidentTone, severityTone } from "@/components/fleet/status-badge";
@@ -66,7 +66,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
 
       {visible.length === 0 ? (
         <div className="grid place-items-center rounded-xl border border-dashed py-16 text-center">
-          <CheckCircle2 className="icon-size-xl icon-success" />
+          <CircleCheck className="icon-size-xl icon-success" />
           <p className="mt-3 text-sm text-tertiary">{ti.empty}</p>
         </div>
       ) : (

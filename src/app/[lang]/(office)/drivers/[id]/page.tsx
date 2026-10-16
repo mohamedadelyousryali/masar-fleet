@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, MessageSquare } from "lucide-react";
+import { CircleCheck, MessageSquare } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
@@ -117,7 +117,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
             <CardContent className="p-0">
               {incidents.length === 0 ? (
                 <p className="flex items-center gap-2 px-4 pb-4 text-sm text-tertiary">
-                  <CheckCircle2 className="icon-size-md icon-success" />
+                  <CircleCheck className="icon-size-md icon-success" />
                   {ts.noIncidents}
                 </p>
               ) : (
@@ -147,7 +147,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
             <CardContent className="p-0">
               {evidence.lateTrips.length === 0 ? (
                 <p className="flex items-center gap-2 px-4 pb-4 text-sm text-tertiary">
-                  <CheckCircle2 className="icon-size-md icon-success" />
+                  <CircleCheck className="icon-size-md icon-success" />
                   {ts.noLate}
                 </p>
               ) : (

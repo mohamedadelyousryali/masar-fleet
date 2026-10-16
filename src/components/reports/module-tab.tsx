@@ -1,23 +1,5 @@
 import Link from "next/link";
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  Droplet,
-  Fuel,
-  Gauge,
-  PackageCheck,
-  PackageX,
-  Receipt,
-  ShieldAlert,
-  SlidersHorizontal,
-  Siren,
-  Timer,
-  Truck,
-  Wallet,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
+import { TriangleAlert, CircleCheck, Clock, Droplet, Fuel, Gauge, PackageCheck, PackageX, Receipt, ShieldAlert, SlidersHorizontal, Siren, Timer, Truck, Wallet, Wrench, type LucideIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Kpi, type KpiLabels } from "@/components/reports/kpi";
@@ -111,8 +93,8 @@ function presets(tab: ModuleTabKey, rb: ReportBuilderDictionary): { kpis: KpiDef
     kpis: [
       { icon: Siren, label: x.count, source: "incidents", measure: "incidents", goodWhenDown: true, how: h.scope },
       { icon: Gauge, label: x.mttr, source: "incidents", measure: "mttr", goodWhenDown: true, how: h.mttr },
-      { icon: CheckCircle2, label: x.slaMet, source: "incidents", measure: "slaMet", how: h.sla },
-      { icon: AlertTriangle, label: x.escalated, source: "incidents", measure: "escalated", goodWhenDown: true, how: h.sla },
+      { icon: CircleCheck, label: x.slaMet, source: "incidents", measure: "slaMet", how: h.sla },
+      { icon: TriangleAlert, label: x.escalated, source: "incidents", measure: "escalated", goodWhenDown: true, how: h.sla },
     ],
     charts: [
       { title: x.byWeek, desc: x.byWeekDesc, q: "src=incidents&by=week&m=incidents&split=severity&chart=bar", wide: true, how: h.scope },
