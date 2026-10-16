@@ -162,36 +162,46 @@ md += rules([
 ]);
 writeFileSync(out + "02-semantic/color.md", md);
 
-// Responsive
+// Responsive: breakpoints, then one table per group (control, surface, page,
+// grid) with Desktop · Tablet · Mobile. "Used for" is the comment on the
+// Desktop token in the CSS.
 const resp = read("semantic/responsive.css");
+const respRaw = readFileSync(dir + "semantic/responsive.css", "utf8");
 const desktop = block(resp, ":root");
-const mobile = block(resp, "@media (width < 64rem)");
+const tablet = block(resp, "@media (width < 64rem)");
+const mobile = { ...tablet, ...block(resp, "@media (width < 48rem)") };
+const respUse = Object.fromEntries([...respRaw.slice(respRaw.indexOf(":root {"), respRaw.indexOf("}", respRaw.indexOf(":root {"))).matchAll(/(--[\w-]+):[^;]+;\s*\/\*\s*(.*?)\s*\*\//g)].map((m) => [m[1], cap(m[2])]));
+const bps = [...respRaw.matchAll(/(--breakpoint-(\w+)):\s*([\d.]+rem);\s*\/\*\s*(.*?)\s*\*\//g)];
 md = header({
   title: "Responsive",
-  tier: "Semantic · Figma: Responsive · Modes: Desktop · Mobile",
-  what: "Sizes that change with the screen width: Desktop from 1024px up, Mobile below it.",
+  tier: "Semantic · Figma: Responsive · Modes: Desktop · Tablet · Mobile",
+  what: "Sizes that change with the screen width, for the office app: Desktop from 1024px, Tablet from 768px, Mobile below. The driver app is phone-only.",
   code: "src/styles/tokens/semantic/responsive.css",
   story: "Foundations › Semantic › Responsive",
 });
-const RESP_USE = {
-  "--control-height": "Default button, input and select height",
-  "--control-icon-size": "Icon inside a control",
-  "--control-radius": "Corners of controls",
-  "--control-padding-x": "Side padding inside a control",
-  "--control-gap": "Gap between a control's icon and label, and between controls",
-  "--touch-target": "Smallest tappable area",
-  "--surface-radius": "Corners of cards and panels",
-  "--page-padding": "Padding around the page content",
-  "--page-gap": "Gap between page sections",
+md += `### breakpoint · ${bps.length}\n\nWhere the layout changes, named after the device. The class prefix is the same word: \`laptop:grid-cols-2\`. Below \`tablet\` is a phone (mobile first), so it needs no breakpoint.\n\n| Token | Value | Prefix | Used for |\n|---|---|---|---|\n`;
+for (const m of bps) md += `| \`${m[1]}\` | \`${m[3]}\` · ${Math.round(parseFloat(m[3]) * 16)}px | \`${m[2]}:\` | ${cap(m[4])} |\n`;
+const RESP_GROUPS = {
+  control: "Buttons, inputs and selects. Mobile and Tablet get a 44px touch target.",
+  surface: "Cards and panels.",
+  page: "The page frame, applied by the `layout-page` utility.",
+  grid: "The layout grid. The gutter is `--page-gap` and the margin `--page-padding`. Pages use the named layouts below instead of writing their own columns.",
 };
-md += "| Token | Desktop | Mobile | Used for |\n|---|---|---|---|\n";
-for (const [k, v] of Object.entries(desktop)) md += `| \`${k}\` | ${ref(v)} | ${mobile[k] ? ref(mobile[k]) : "="} | ${RESP_USE[k] ?? "Not used yet"} |\n`;
-md += Object.keys(desktop).some((k) => !mobile[k]) ? "\n`=` means Mobile uses the same value as Desktop.\n\n" : "\n";
+const show = (v) => (v == null ? "=" : /^\d+$/.test(v.trim()) ? `\`${v.trim()}\`` : ref(v));
+for (const [g, what] of Object.entries(RESP_GROUPS)) {
+  const keys = Object.keys(desktop).filter((k) => k.startsWith(`--${g}-`));
+  md += `\n### ${g} · ${keys.length}\n\n${what}\n\n| Token | Desktop | Tablet | Mobile | Used for |\n|---|---|---|---|---|\n`;
+  for (const k of keys) md += `| \`${k}\` | ${show(desktop[k])} | ${tablet[k] ? show(tablet[k]) : "="} | ${mobile[k] ? show(mobile[k]) : "="} | ${respUse[k] ?? "Not used yet"} |\n`;
+}
+md += "\n`=` means the same value as the mode before it.\n\n";
+md += "**Layouts** (`responsive.css`): `layout-page` (padding, max width) · `layout-grid` (the 12 · 8 · 4 column grid) · `layout-cards` (1 → 2 → 4 from desktop) · `layout-split` (content + a `--grid-panel-width` panel from laptop) · `layout-form` (1 → 2 from tablet).\n\n";
 md += rules([
-  "Desktop is the default. Mobile switches on by itself below the `lg` breakpoint (`@media (width < 64rem)`), the same width where the sidebar collapses.",
-  "Every value aliases [dimension](dimension.md) (spacing or border-radius).",
-  "Components read `--control-*` and never pick a mode themselves. There are no mobile variants.",
-  "In Figma, set the Mobile mode on phone and tablet frames.",
+  "Desktop is the default. Tablet switches on below `laptop` (`@media (width < 64rem)`) and Mobile below `tablet` (`@media (width < 48rem)`).",
+  "Classes use the device prefixes: `tablet:`, `laptop:`, `desktop:`, `wide:`. Tailwind's `sm:` `md:` `lg:` `xl:` `2xl:` don't exist here.",
+  "Code that needs a breakpoint in JS imports it from `src/lib/breakpoints.ts`; a test keeps it equal to these tokens.",
+  "Every value aliases [dimension](dimension.md) or [number](../01-primitives/number.md).",
+  "Components read the tokens and never pick a mode themselves. There are no tablet or mobile variants.",
+  "In Figma, set the mode on the frame (Desktop 1440, Tablet 820, Mobile 390) and use the layout grid style of the same mode.",
 ]);
 writeFileSync(out + "02-semantic/responsive.md", md);
 

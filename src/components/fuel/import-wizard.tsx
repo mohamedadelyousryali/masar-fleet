@@ -240,7 +240,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
             <p className="font-medium">{t.needMatch}</p>
           )}
           {(showMapping || match.ambiguous.length > 0 || match.missing.length > 0) && (
-            <div className="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="mt-3 grid gap-3 tablet:grid-cols-3 laptop:grid-cols-5">
               {FUEL_FIELDS.filter((f) => showMapping || match.ambiguous.includes(f) || match.missing.includes(f)).map((f) => (
                 <div key={f} className="flex flex-col gap-1">
                   <span className="font-medium">

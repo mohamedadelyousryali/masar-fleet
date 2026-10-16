@@ -180,11 +180,11 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
   return (
     <div ref={root}>
       {/* Desktop: the road on a tilted ground plane. */}
-      <div className="relative hidden h-[600px] [perspective:1500px] lg:block" aria-hidden>
+      <div className="relative hidden h-[600px] [perspective:1500px] laptop:block" aria-hidden>
         <div
           // Pushed away from the copy into the open space: more on wide
           // screens, less on laptops so the first card stays on screen.
-          className={`absolute top-1/2 left-1/2 [transform-style:preserve-3d] ${rtl ? "[--shift:-25px] 2xl:[--shift:-70px]" : "[--shift:25px] 2xl:[--shift:70px]"}`}
+          className={`absolute top-1/2 left-1/2 [transform-style:preserve-3d] ${rtl ? "[--shift:-25px] wide:[--shift:-70px]" : "[--shift:25px] wide:[--shift:70px]"}`}
           style={{ width: W, height: H, marginLeft: `calc(${-W / 2}px + var(--shift))`, marginTop: -H / 2 - 40, transform: ground }}
         >
           {/* The ground: a soft mint field with a street grid and blocks, fading at the edges. */}
@@ -260,7 +260,7 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
       </div>
 
       {/* Mobile: the same journey as a vertical timeline. */}
-      <ol className="relative space-y-3 lg:hidden">
+      <ol className="relative space-y-3 laptop:hidden">
         <span className="absolute inset-y-4 start-[15px] w-0.5 rounded-full bg-gradient-to-b from-(--colors-brand-800) via-(--colors-brand-600) to-(--colors-brand-500)" />
         {stops.map((s, i) => (
           <li key={s.t} data-reveal className="relative flex items-center gap-3">

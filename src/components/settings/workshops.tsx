@@ -134,12 +134,12 @@ export function WorkshopSheet({
                 <SelectMenu value={form.branchId} options={branches} onChange={(v) => set("branchId", v)} ariaLabel={tw.branch} className={fieldSelect} />
               </Field>
               <Check label={tw.internalField} hint={tw.internalHint} checked={form.internal} onChange={(v) => set("internal", v)} />
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="layout-form">
                 <Field label={tw.phoneField}>{text("phone", { type: "tel", dir: "ltr", inputMode: "tel" })}</Field>
                 <Field label={tw.whatsapp}>{text("whatsapp", { type: "tel", dir: "ltr", inputMode: "tel" })}</Field>
               </div>
               <Field label={tw.address}>{text("address")}</Field>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="layout-form">
                 <Field label={tw.lat} error={err("location", "locationOutside")} hint={tw.latLngHint}>
                   {text("lat", { dir: "ltr", inputMode: "decimal", "aria-invalid": error === "location" || error === "locationOutside" })}
                 </Field>

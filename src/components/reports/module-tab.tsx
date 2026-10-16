@@ -166,15 +166,15 @@ export async function moduleTab(
 
   const content = (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="layout-cards">
         {kpis.map((k) => (
           <Kpi key={k.label} icon={k.icon} label={k.label} value={k.value} change={k.change} goodWhenDown={k.goodWhenDown} info={k.how ? { text: k.how, label: rb.howTitle } : undefined} locale={locale} labels={ctx.kpiLabels} />
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+      <div className="mt-6 grid gap-6 desktop:grid-cols-2">
         {cards.map((c) => (
-          <Card key={c.title} className={cn("break-inside-avoid", c.wide && "xl:col-span-2")} data-testid="report-card">
+          <Card key={c.title} className={cn("break-inside-avoid", c.wide && "desktop:col-span-2")} data-testid="report-card">
             <CardHeader>
               <CardTitle>
                 <TitleWithInfo title={c.title} info={c.how} label={rb.howTitle} />

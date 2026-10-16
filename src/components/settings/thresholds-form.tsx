@@ -81,7 +81,7 @@ export function ThresholdsForm({ initial, locale, labels }: { initial: Threshold
         });
       }}
     >
-      <fieldset disabled={pending} className="grid gap-5 sm:grid-cols-2">
+      <fieldset disabled={pending} className="layout-form">
         {THRESHOLD_KEYS.map((key) => {
           const f = labels.fields[key];
           const lim = THRESHOLD_LIMITS[key];

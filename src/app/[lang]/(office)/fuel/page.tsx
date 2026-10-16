@@ -153,7 +153,7 @@ export default async function FuelPage({
 
       <PanelHost hasPanel={Boolean(open && extras)}>
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="mb-4 grid grid-cols-2 gap-3 tablet:grid-cols-4">
             <StatCard
               icon={Wallet}
               label={tf.cards.spend}

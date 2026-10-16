@@ -1,6 +1,8 @@
 import * as React from "react"
+import { BREAKPOINT } from "@/lib/breakpoints"
 
-const MOBILE_BREAKPOINT = 768
+// Phone = below the tablet breakpoint (semantic/responsive.css).
+const MOBILE_BREAKPOINT = BREAKPOINT.tablet
 
 export function useIsMobile() {
   const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined)

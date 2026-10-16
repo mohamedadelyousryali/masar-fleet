@@ -99,7 +99,7 @@ export function EntityDocs({
 
       <section
         role="tabpanel"
-        className={cn("grid items-start gap-4", canEdit && !slot.ok ? "lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" : "lg:grid-cols-2")}
+        className={cn("grid items-start gap-4", canEdit && !slot.ok ? "laptop:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" : "laptop:grid-cols-2")}
         data-testid="doc-panel"
       >
         {canEdit && !slot.ok && <DocForm key={`${slot.type}-${slot.doc?.id ?? "new"}-${slot.doc?.expires ?? ""}`} slot={slot} slots={slots} owner={owner} labels={labels} locale={locale} onSaved={setActive} />}
@@ -278,7 +278,7 @@ function DocForm({
         )
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 tablet:grid-cols-2">
         <Field label={t.number} error={err("number_required", "duplicate_number")}>
           <span className="contents">
             <input dir="ltr" value={v.number} onChange={set("number")} autoComplete="off" aria-invalid={!!err("number_required", "duplicate_number")} className={`${inputClass} text-start`} data-testid="doc-number" />
@@ -409,8 +409,8 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 // never stretches the page.
 function History({ rows, labels: t, inForce }: { rows: Slot["history"]; labels: Labels["history"]; inForce: boolean }) {
   return (
-    <div className="relative min-h-64 flex-1 self-stretch max-lg:min-h-0">
-      <Card className="lg:absolute lg:inset-0" data-testid="doc-history">
+    <div className="relative min-h-64 flex-1 self-stretch max-laptop:min-h-0">
+      <Card className="laptop:absolute laptop:inset-0" data-testid="doc-history">
         <CardHeader>
           <CardTitle className="text-sm">{t.title}</CardTitle>
         </CardHeader>

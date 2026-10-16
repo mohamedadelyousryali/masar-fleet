@@ -1,34 +1,125 @@
 /* ─────────────────────────────────────────────────────────────────────────
-   Tier 2 · Responsive (Figma collection "Responsive", modes Desktop · Mobile)
-   Sizes that change with the screen width. Desktop is the default; below
-   the lg breakpoint (64rem = 1024px, where the sidebar collapses) the
-   Mobile mode takes over: controls grow to a 44px touch target and the
-   page tightens. Components read --control-*, so there are no separate
-   mobile variants.
+   Tier 2 · Responsive (Figma collection "Responsive", modes Desktop · Tablet · Mobile)
+   Sizes that change with the screen width, for the office app. Desktop is
+   the default (1024px and up); Tablet takes over below the laptop
+   breakpoint and Mobile below the tablet one. Components read these tokens,
+   so there are no separate tablet or mobile variants.
+   Groups: breakpoint · control · touch · surface · page · grid.
    ───────────────────────────────────────────────────────────────────────── */
 
-:root {
-  --control-height: var(--spacing-8); /* 32 */
-  --control-icon-size: var(--icon-size-md); /* 16 */
-  --control-radius: var(--border-radius-lg); /* 10 */
-  --control-padding-x: var(--spacing-2_5); /* 10 */
-  --control-gap: var(--spacing-1_5); /* 6 */
-  --touch-target: var(--spacing-8); /* 32 */
-  --surface-radius: var(--border-radius-xl); /* 14 */
-  --page-padding: var(--spacing-6); /* 24 */
-  --page-gap: var(--spacing-6); /* 24 */
+/* Breakpoints: where the layout changes. Named after the device; the class
+   prefix is the same word (laptop:grid-cols-2). Below tablet is a phone,
+   which needs no breakpoint (mobile first). The @media lines below use the
+   same values, because a CSS variable can't go inside a media query.
+   --breakpoint-*: initial removes Tailwind's sm · md · lg · xl · 2xl. */
+@theme static {
+  --breakpoint-*: initial;
+  --breakpoint-tablet: 48rem; /* tablets */
+  --breakpoint-laptop: 64rem; /* laptops: the sidebar opens */
+  --breakpoint-desktop: 80rem; /* desktop monitors: 4 cards in a row */
+  --breakpoint-wide: 96rem; /* large monitors */
 }
 
+/* Desktop (1024px and up). The comment after each token is its Used for. */
+:root {
+  --control-height: var(--spacing-8); /* default button, input and select height */
+  --control-icon-size: var(--icon-size-md); /* icon inside a control */
+  --control-border-radius: var(--border-radius-lg); /* corners of controls */
+  --control-padding-x: var(--spacing-2_5); /* side padding inside a control */
+  --control-gap: var(--spacing-1_5); /* between a control's icon and label, and between controls */
+  --control-touch-target: var(--spacing-8); /* smallest area a finger or pointer can hit */
+  --surface-border-radius: var(--border-radius-xl); /* corners of cards and panels */
+  --page-padding: var(--spacing-6); /* around the page content: the grid margin */
+  --page-gap: var(--spacing-6); /* between page sections: the grid gutter */
+  --page-max-width: var(--number-1440); /* widest the content gets; wider screens center it */
+  --grid-columns: 12; /* layout grid columns */
+  --grid-panel-width: var(--number-360); /* the side panel in layout-split, every mode */
+}
+
+/* Tablet (768–1023px): touch-sized controls, less padding than a phone needs. */
 @media (width < 64rem) {
+  :root {
+    --control-height: var(--spacing-10); /* 40 */
+    --control-icon-size: var(--icon-size-lg); /* 20 */
+    --control-border-radius: var(--border-radius-lg); /* 10 */
+    --control-padding-x: var(--spacing-3); /* 12 */
+    --control-gap: var(--spacing-2); /* 8 */
+    --control-touch-target: var(--number-44); /* 44: not a spacing step */
+    --surface-border-radius: var(--border-radius-xl); /* 14 */
+    --page-padding: var(--spacing-5); /* 20 */
+    --page-gap: var(--spacing-5); /* 20 */
+    --grid-columns: 8;
+  }
+}
+
+/* Mobile (below 768px) */
+@media (width < 48rem) {
   :root {
     --control-height: var(--number-44); /* 44: not a spacing step */
     --control-icon-size: var(--icon-size-lg); /* 20 */
-    --control-radius: var(--border-radius-xl); /* 14 */
+    --control-border-radius: var(--border-radius-xl); /* 14 */
     --control-padding-x: var(--spacing-3); /* 12 */
     --control-gap: var(--spacing-2); /* 8 */
-    --touch-target: var(--number-44); /* 44: not a spacing step */
-    --surface-radius: var(--border-radius-2xl); /* 18 */
+    --control-touch-target: var(--number-44); /* 44: not a spacing step */
+    --surface-border-radius: var(--border-radius-2xl); /* 18 */
     --page-padding: var(--spacing-4); /* 16 */
     --page-gap: var(--spacing-4); /* 16 */
+    --grid-columns: 4;
+  }
+}
+
+/* Page layouts. Every page uses these instead of writing its own columns.
+   The gutter is --page-gap and the margin --page-padding, so they follow
+   the mode. In Figma: one layout grid style per mode (4 · 8 · 12 columns). */
+
+/* The office page frame: --page-padding, and on screens wider than
+   --page-max-width the side padding grows so the content stays centered.
+   Done with padding, not a wrapper, so a page can still fill the height
+   (h-full) of the scrolling area. */
+@utility layout-page {
+  padding: var(--page-padding);
+  padding-inline: max(var(--page-padding), calc((100% - var(--page-max-width)) / 2));
+}
+
+/* The layout grid itself: --grid-columns columns (12 · 8 · 4) with the page
+   gutter. Children span columns with col-span-*. */
+@utility layout-grid {
+  display: grid;
+  gap: var(--page-gap);
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+}
+
+/* Cards (KPIs, stats, tiles): 1 column on a phone, 2 on a tablet and a
+   laptop (the open sidebar leaves ~720px), 4 from desktop. */
+@utility layout-cards {
+  display: grid;
+  gap: var(--page-gap);
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  @variant tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @variant desktop {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Content and a side panel: stacked below laptop, side by side from laptop.
+   The panel is always --grid-panel-width. */
+@utility layout-split {
+  display: grid;
+  gap: var(--page-gap);
+  grid-template-columns: minmax(0, 1fr);
+  @variant laptop {
+    grid-template-columns: minmax(0, 1fr) var(--grid-panel-width);
+  }
+}
+
+/* Forms: 1 column on a phone, 2 from tablet. */
+@utility layout-form {
+  display: grid;
+  gap: var(--page-gap);
+  grid-template-columns: minmax(0, 1fr);
+  @variant tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

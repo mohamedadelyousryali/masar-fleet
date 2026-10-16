@@ -31,13 +31,13 @@ export function Page({
   const t = useT();
   return (
     <div className="min-h-screen bg-page text-default">
-      <div className="mx-auto max-w-6xl px-4 pt-10 pb-20 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-6xl px-4 pt-10 pb-20 tablet:px-8 laptop:px-12">
         <header className="relative border-b border-default pb-8">
           <div className="flex items-center gap-2 text-xs font-medium text-brand">
             <span aria-hidden className="size-2 rounded-xs bg-brand-solid" />
             {t(kicker)}
           </div>
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-balance sm:text-4xl">{t(title)}</h1>
+          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-balance tablet:text-4xl">{t(title)}</h1>
           <p className="mt-3 max-w-2xl text-base text-pretty text-secondary">{t(description)}</p>
           <div className="mt-6 flex flex-wrap items-center gap-2 text-xs">
             {collection && (

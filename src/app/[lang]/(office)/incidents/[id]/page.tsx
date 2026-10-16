@@ -170,14 +170,14 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
       </header>
 
       {sos && (
-        <section aria-labelledby="sos-title" className="mb-6 rounded-xl border-medium border-danger bg-danger-solid/5 p-4 sm:p-5">
+        <section aria-labelledby="sos-title" className="mb-6 rounded-xl border-medium border-danger bg-danger-solid/5 p-4 tablet:p-5">
           <h2 id="sos-title" className="flex flex-wrap items-center gap-2 text-lg font-semibold text-danger">
             <Siren className="icon-size-lg" />
             {te.title}
             {sos.answer && sos.answer !== "ok" && <span className="font-normal text-default">· {te.answer[sos.answer]}</span>}
           </h2>
           {sos.channel === "sms" && <p className="mt-1 text-sm text-tertiary">{te.viaSms}</p>}
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div className="mt-4 grid gap-4 tablet:grid-cols-2">
             <div className="flex flex-col gap-3">
               {inc.driver ? (
                 <a
@@ -229,7 +229,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
         </section>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="layout-split">
         <div className="flex flex-col gap-6">
           <Card>
             <CardHeader>

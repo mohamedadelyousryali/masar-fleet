@@ -282,11 +282,15 @@ const dimScope = { ...numberDecls, ...dimDecls };
 // Tier 1 · opacity: the closed list (Figma `opacity/*`).
 const opacity = [...strip(primCss).matchAll(/(--opacity-(\d+))\s*:\s*([^;]+);/g)].map((m) => ({ token: m[1], figma: "opacity/" + m[2], value: m[3].trim(), percent: +m[2] }));
 
-// ── Tier 2 · Responsive (Desktop · Mobile, switched at the lg breakpoint) ─
-const MOBILE_QUERY = "@media (width < 64rem)";
+// ── Tier 2 · Responsive (Desktop · Tablet · Mobile, switched at the breakpoints) ─
+const TABLET_QUERY = "@media (width < 64rem)";
+const MOBILE_QUERY = "@media (width < 48rem)";
 const respCss = raw(TOKENS + "semantic/responsive.css");
 const desktopGroups = grouped(block(respCss, ":root"));
-const mobileDecls = Object.fromEntries(decls(block(respCss, MOBILE_QUERY)).map(([k, v]) => [k, v]));
+const tabletDecls = Object.fromEntries(decls(block(respCss, TABLET_QUERY)).map(([k, v]) => [k, v]));
+// Below 48rem both media blocks apply, so a phone gets the tablet value unless Mobile sets its own.
+const mobileDecls = { ...tabletDecls, ...Object.fromEntries(decls(block(respCss, MOBILE_QUERY)).map(([k, v]) => [k, v])) };
+const breakpoints = decls(block(strip(respCss), "@theme static")).filter(([k]) => !k.endsWith("*")).map(([k, v]) => ({ token: k, name: k.slice("--breakpoint-".length), value: v, px: Math.round(parseFloat(v) * 16) }));
 const desktopDecls = { ...dimScope, ...Object.fromEntries(desktopGroups.flatMap((g) => g.tokens.map((t) => [t.name, t.value]))) };
 /** Evaluate rem / var() / calc() arithmetic to px. */
 function toPx(v, scope, depth = 0) {
@@ -304,12 +308,14 @@ function toPx(v, scope, depth = 0) {
     return null;
   }
 }
+const tabletScope = { ...desktopDecls, ...tabletDecls };
 const mobileScope = { ...desktopDecls, ...mobileDecls };
 const responsive = desktopGroups.flatMap((g) =>
   g.tokens.map((t) => ({
     name: t.name,
     comment: t.comment,
     desktop: { value: t.value, px: toPx(t.value, desktopDecls) },
+    tablet: { value: tabletDecls[t.name] ?? t.value, px: toPx(tabletDecls[t.name] ?? t.value, tabletScope), overridden: t.name in tabletDecls },
     mobile: { value: mobileDecls[t.name] ?? t.value, px: toPx(mobileDecls[t.name] ?? t.value, mobileScope), overridden: t.name in mobileDecls },
   }))
 );
@@ -454,7 +460,7 @@ const failing = (adv) => pairs.filter((p) => p.advisory === adv).flatMap((p) => 
 if (failing(false).length) drift.push({ level: "warn", where: "semantic/color.css", message: `Contrast below AA: ${failing(false).join("; ")}` });
 if (failing(true).length) drift.push({ level: "info", where: "semantic/color.css", message: `Advisory (edges): ${failing(true).join("; ")}` });
 // Each `--*` token in tokens/*.css must appear on a page: list any the JSON above didn't pick up.
-const covered = new Set([...Object.keys(primitive), ...Object.keys(tokenByName), ...exposed, ...responsive.map((d) => d.name), ...Object.keys(dimScope), ...opacity.map((o) => o.token), ...Object.keys(typeDecls), "--color-*", "--spacing", "--radius-*", "--text-*", "--font-weight-*", "--leading-*", "--tracking-*"]);
+const covered = new Set([...Object.keys(primitive), ...Object.keys(tokenByName), ...exposed, ...responsive.map((d) => d.name), ...Object.keys(dimScope), ...opacity.map((o) => o.token), ...Object.keys(typeDecls), "--color-*", "--spacing", "--radius-*", "--breakpoint-*", ...breakpoints.map((b) => b.token), "--text-*", "--font-weight-*", "--leading-*", "--tracking-*"]);
 for (const s of Object.values(langBlocks)) for (const k of Object.keys(s)) covered.add(k);
 for (const f of ALL_FILES) {
   for (const m of strip(raw(f)).matchAll(/(--[\w-*]+)\s*:/g)) {
@@ -504,7 +510,7 @@ const tokens = {
   opacity,
   color: { groups: semantic, components: componentTokens, pairs },
   responsive,
-  breakpoint: { mobileBelow: "64rem", px: 1024, query: MOBILE_QUERY },
+  breakpoints,
   typography,
   dimension,
   icons,

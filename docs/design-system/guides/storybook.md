@@ -19,7 +19,7 @@ Every story is wrapped by the `withMasar` decorator (`.storybook/preview.tsx`). 
 |---|---|---|
 | Theme | Light · Dark | `.dark` + `data-theme` on `<html>` |
 | Locale | ar (RTL, default) · en (LTR) | `<html lang dir>` + base-ui `DirectionProvider` |
-| Viewport | 360 · 768 · 1280 · 1440 | `parameters.viewport.options`. Below 1024px the Responsive tokens switch to Mobile |
+| Viewport | 390 · 820 · 1280 · 1440 | `parameters.viewport.options`. Below 1024px the Responsive tokens switch to Tablet, below 768px to Mobile |
 
 Stories read the active values with `useStoryEnv()`, and pick ar/en copy with `useT()` (both in `src/stories/kit/env.ts`). Iframe URLs accept `&globals=theme:dark;locale:en`.
 
@@ -35,7 +35,7 @@ Every story is named after a Figma group, so its name is the same as the `###` s
 | Foundations/Primitives | `--colors` · `--number` · `--opacity` · `--typography` | `01-primitives/<group>.md` | One page per group |
 | Foundations/Semantic/Color | `--bg` · `--text` · `--icon` · `--border` · `--chart` · `--contrast` | `02-semantic/color.md` | Light and Dark side by side; `contrast` checks every pair |
 | Foundations/Semantic/Dimension | `--spacing` · `--border-radius` · `--border-width` · `--icon-size` · `--focus` | `02-semantic/dimension.md` | Each step and the number it aliases |
-| Foundations/Semantic/Responsive | `--responsive` | `02-semantic/responsive.md` | Real `Button`/`Input` in both modes, value table |
+| Foundations/Semantic/Responsive | `--breakpoint` · `--control` · `--surface` · `--page` · `--grid` | `02-semantic/responsive.md` | Desktop, Tablet and Mobile side by side, the grid |
 | Foundations/Semantic/Typography | `--role` · `--family` · `--weight` | `02-semantic/typography.md` | The group, then its value per script |
 | Foundations/Components | `--map-marker` · `--plate` | `03-components/<name>.md` | Component tokens, Light and Dark |
 | Foundations/Iconography | `--iconography` | `iconography.md` | The product's lucide icons by category, RTL mirroring |
@@ -51,7 +51,7 @@ src/stories/foundations/generated/icons.ts      named imports of the used icons
 ```
 
 - Stories never hard-code token values. They read `tokens.json` (typed by `src/stories/foundations/tokens.ts`), or use the live CSS variables.
-- Light and Dark render side by side from the generated hex values, because the app has no light-reset selector. Responsive panels set their variables inline, so both modes show at any viewport.
+- Light and Dark render side by side from the generated hex values, because the app has no light-reset selector. Responsive panels set their variables inline, so the three modes show at any viewport.
 - `npm run tokens:json -- --check` exits 1 when the committed output is stale. Use it in CI.
 - The generator writes **drift notes** (unaliased primitives, out-of-gamut colours, docs that disagree with the code) into `tokens.json`. The Introduction page lists them. Storybook reports drift; it never changes token values.
 

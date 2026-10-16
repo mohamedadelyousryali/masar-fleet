@@ -56,7 +56,7 @@ export function Pagination({
       className={cn("flex items-center justify-between gap-3 text-sm", className)}
     >
       <div className="flex shrink-0 items-center gap-2 text-tertiary">
-        <span className="hidden sm:inline" aria-hidden>{labels.rows}</span>
+        <span className="hidden tablet:inline" aria-hidden>{labels.rows}</span>
         <SelectMenu
           ariaLabel={labels.rows}
           value={String(size)}
@@ -83,7 +83,7 @@ export function Pagination({
             >
               <ChevronLeft className="icon-size-sm rtl:rotate-180" />
             </Button>
-            <span className="hidden items-center gap-1 sm:flex">
+            <span className="hidden items-center gap-1 tablet:flex">
               {pageList(page, pages).map((p, i) =>
                 p === null ? (
                   <span key={`gap${i}`} aria-hidden className="w-6 text-center text-tertiary">

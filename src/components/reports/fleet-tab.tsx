@@ -146,7 +146,7 @@ export async function fleetTab(ctx: {
         {/* The four headline numbers in one row, like the other tabs. Then the
             cost-per-km trend beside where the money went, utilization full
             width, and the vehicles table. */}
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="layout-cards">
           <Kpi
             icon={Route}
             label={tr.costPerKm} info={info(tr.how.costPerKm)}
@@ -173,8 +173,8 @@ export async function fleetTab(ctx: {
           />
         </div>
 
-        <div className="mt-8 grid gap-6 xl:grid-cols-3">
-          <Card className="break-inside-avoid xl:col-span-2">
+        <div className="mt-8 grid gap-6 desktop:grid-cols-3">
+          <Card className="break-inside-avoid desktop:col-span-2">
             <CardHeader>
               <CardTitle>
                 <TitleWithInfo title={tr.costChart} info={tr.how.costPerKm} label={tr.howTitle} />

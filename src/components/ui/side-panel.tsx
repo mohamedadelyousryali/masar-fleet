@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { from as fromBreakpoint } from "@/lib/breakpoints"
 
 // A side panel (Fuel, Maintenance) slides in beside the content and back out on close. The table
 // keeps the row's full width (see the fuel page), so the panel only covers
@@ -81,7 +82,7 @@ export function PanelHost({
           <PanelShell>
             <aside
               aria-busy
-              className="fixed inset-0 z-40 flex flex-col gap-3 bg-surface p-4 lg:static lg:z-auto lg:ms-4 lg:h-full lg:w-(--panel-w) lg:rounded-xl lg:border"
+              className="fixed inset-0 z-40 flex flex-col gap-3 bg-surface p-4 laptop:static laptop:z-auto laptop:ms-4 laptop:h-full laptop:w-(--panel-w) laptop:rounded-xl laptop:border"
             >
               <div className="h-5 w-40 animate-pulse rounded-xs bg-neutral-subtle" />
               <div className="h-4 w-56 animate-pulse rounded-xs bg-neutral-subtle" />
@@ -108,9 +109,7 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
   const full = (host?.width ?? PANEL) + 16;
 
   const motion = () =>
-    matchMedia(
-      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-    ).matches;
+    matchMedia(`${fromBreakpoint("laptop")} and (prefers-reduced-motion: no-preference)`).matches;
 
   const run = (from: number, to: number, ms: number, at = 0) => {
     const el = ref.current!;
@@ -153,7 +152,7 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
     <CloseCtx value={close}>
       <div
         ref={ref}
-        className="contents lg:block lg:shrink-0 lg:overflow-hidden"
+        className="contents laptop:block laptop:shrink-0 laptop:overflow-hidden"
       >
         {children}
       </div>

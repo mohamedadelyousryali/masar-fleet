@@ -216,8 +216,8 @@ export default async function CompliancePage({
 
       <div
         className={cn(
-          "grid shrink-0 gap-3 sm:grid-cols-2",
-          showDrivers ? "lg:grid-cols-3" : "lg:grid-cols-2",
+          "grid shrink-0 gap-3 tablet:grid-cols-2",
+          showDrivers ? "laptop:grid-cols-3" : "laptop:grid-cols-2",
         )}
         data-testid="compliance-overview"
       >
@@ -295,7 +295,7 @@ export default async function CompliancePage({
       </div>
 
       {/* On a phone the tiles stack, so the table keeps a usable height and the page scrolls to it. */}
-      <div className="flex min-h-[70svh] flex-1 flex-col lg:min-h-0">
+      <div className="flex min-h-[70svh] flex-1 flex-col laptop:min-h-0">
       <DataTable
         filters={[
           { key: "branch", label: cp.filters.branch, options: branchOpts },

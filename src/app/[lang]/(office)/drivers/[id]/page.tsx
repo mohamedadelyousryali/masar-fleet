@@ -76,8 +76,8 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
         </span>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
+      <div className="grid gap-6 laptop:grid-cols-5">
+        <Card className="laptop:col-span-3">
           <CardHeader>
             <CardTitle>{ts.column}</CardTitle>
             <CardDescription>{ts.window}</CardDescription>
@@ -102,7 +102,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
           </CardContent>
         </Card>
 
-        <div className="space-y-6 lg:col-span-2">
+        <div className="space-y-6 laptop:col-span-2">
           <Card>
             <CardHeader>
               <CardTitle>{ts.howTitle}</CardTitle>

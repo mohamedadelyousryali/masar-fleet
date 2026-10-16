@@ -93,7 +93,7 @@ export function ShipmentForm({
         });
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="layout-form">
         {mode === "create" && (
           <>
             <Field label={tf.customer} error={err(["customer"])}>
@@ -161,7 +161,7 @@ export function ShipmentForm({
             autoComplete="off"
           />
         </Field>
-        <div className="grid grid-cols-3 gap-2 sm:col-span-2">
+        <div className="grid grid-cols-3 gap-2 tablet:col-span-2">
           <Field label={tf.day} error={err(["window"])}>
             <input
               type="date"

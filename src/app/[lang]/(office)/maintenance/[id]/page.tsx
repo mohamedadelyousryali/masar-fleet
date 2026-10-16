@@ -148,8 +148,8 @@ export default async function WorkOrderPage({
       {/* Two columns on a wide screen: the order's story on the start side,
           the next step pinned beside it. On a phone the next step comes right
           after the stepper (the start column is `contents` there). */}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
-        <div className="contents lg:col-start-1 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
+      <div className="layout-split laptop:items-start">
+        <div className="contents laptop:col-start-1 laptop:row-start-1 laptop:flex laptop:min-w-0 laptop:flex-col laptop:gap-6">
           <Card className="order-0">
             <CardContent>
               <WoProgress
@@ -331,7 +331,7 @@ export default async function WorkOrderPage({
         </div>
         {hasActions && (
           <Card
-            className="order-1 lg:sticky lg:top-0 lg:col-start-2 lg:row-start-1"
+            className="order-1 laptop:sticky laptop:top-0 laptop:col-start-2 laptop:row-start-1"
             data-testid="wo-actions"
           >
             <CardHeader>

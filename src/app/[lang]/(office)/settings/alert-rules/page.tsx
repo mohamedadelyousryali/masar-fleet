@@ -99,7 +99,7 @@ export default async function AlertRulesPage() {
             </table>
           </div>
 
-          <dl className="grid gap-4 px-4 pb-1 text-sm sm:grid-cols-3">
+          <dl className="grid gap-4 px-4 pb-1 text-sm tablet:grid-cols-3">
             <div>
               <dt className="font-medium">{how.ladder}</dt>
               <dd className="mt-1 text-tertiary">{how.ladderBody}</dd>

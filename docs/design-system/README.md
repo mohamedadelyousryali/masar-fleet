@@ -27,7 +27,7 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 | | typography | `size` · `weight` · `line-height` · `letter-spacing` · `family` | Primitives › `typography/*` | `primitives/typography.css` | Foundations › Primitives › typography | [01-primitives/typography.md](01-primitives/typography.md) |
 | **Semantic** | Color | `bg` · `text` · `icon` · `border` · `chart` | Color *(Light · Dark)* | `semantic/color.css` | Foundations › Semantic › Color | [02-semantic/color.md](02-semantic/color.md) |
 | | Dimension | `spacing` · `border-radius` · `border-width` · `icon-size` · `focus` | Dimension | `semantic/dimension.css` | Foundations › Semantic › Dimension | [02-semantic/dimension.md](02-semantic/dimension.md) |
-| | Responsive | — | Responsive *(Desktop · Mobile)* | `semantic/responsive.css` | Foundations › Semantic › Responsive | [02-semantic/responsive.md](02-semantic/responsive.md) |
+| | Responsive | `breakpoint` · `control` · `surface` · `page` · `grid` | Responsive *(Desktop · Tablet · Mobile)* | `semantic/responsive.css` | Foundations › Semantic › Responsive | [02-semantic/responsive.md](02-semantic/responsive.md) |
 | | Typography | `role` · `family` · `weight` | Typography *(one mode per script)* | `semantic/typography.css` | Foundations › Semantic › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
 | | Elevation | — | Effect styles | *planned* | — | — |
 | **Components** | map-marker | — | — | `components/map-marker.css` | Foundations › Components › map-marker | [03-components/map-marker.md](03-components/map-marker.md) |
@@ -62,7 +62,7 @@ Tier 1 · Primitives   1 collection, no modes
 Tier 2 · Semantic     4 collections, each with its own modes
                       Color        Light · Dark
                       Typography   Arabic · Latin · Urdu · Hindi · Bengali
-                      Responsive   Desktop · Mobile
+                      Responsive   Desktop · Tablet · Mobile
                       Dimension    one mode (Value)
 ```
 
@@ -83,7 +83,7 @@ In code, each collection is one CSS file, and each mode is one CSS selector or m
 | Tier | What it holds | Has modes? | Who uses it |
 |---|---|---|---|
 | **Primitives** | Raw values with no meaning: a color step, a number, a font size | No | Only the semantic tier |
-| **Semantic** | Meaning: `bg/brand/solid`, `text/danger`, `spacing/4`, `Body/Default`. Each value aliases a primitive | Yes: Light/Dark, Desktop/Mobile, one per script | Components |
+| **Semantic** | Meaning: `bg/brand/solid`, `text/danger`, `spacing/4`, `Body/Default`. Each value aliases a primitive | Yes: Light/Dark, Desktop/Tablet/Mobile, one per script | Components |
 | **Components** | Buttons, cards, tables, built from semantic tokens | Inherited from the semantic tier | Screens |
 
 A few **component tokens** exist where no semantic token fits: `--control-*` (semantic/responsive.css), and the number plate and map markers (components/). See [naming](00-rules/naming.md) rule 10.
@@ -105,7 +105,7 @@ src/
 │   ├── semantic/          Tier 2
 │   │   ├── color.css      Light · Dark: bg · text · icon · border · chart
 │   │   ├── dimension.css  spacing, border-radius, border-width, icon-size, focus
-│   │   ├── responsive.css Desktop · Mobile
+│   │   ├── responsive.css Desktop · Tablet · Mobile, breakpoints, layouts
 │   │   └── typography.css script modes
 │   └── components/        Tier 3 · component tokens
 │       ├── map-marker.css
@@ -152,7 +152,8 @@ docs/design-system/
     ├── 2026-10-primitives.md
     ├── 2026-10-semantic-color.md
     ├── 2026-10-semantic-dimension.md
-    └── 2026-10-spacing-and-border-width.md
+    ├── 2026-10-spacing-and-border-width.md
+    └── 2026-10-responsive.md
 ```
 
 **Generated** files are rewritten by `npm run tokens:docs`. Don't edit them by hand; change the CSS and regenerate.
@@ -196,6 +197,7 @@ Statuses here stay coarse (Planned · In progress · Done). Day-to-day progress 
 | Semantic Color, property first | Semantic | Done | [proposals/2026-10-semantic-color.md](proposals/2026-10-semantic-color.md) |
 | Semantic Dimension: border-width, icon-size, focus | Semantic | Done | [proposals/2026-10-semantic-dimension.md](proposals/2026-10-semantic-dimension.md) |
 | Dimension: 15 spacing steps, 6 radii, thin · medium · thick | Semantic | Done | [proposals/2026-10-spacing-and-border-width.md](proposals/2026-10-spacing-and-border-width.md) |
+| Responsive: 4 breakpoints, Tablet mode, max width, 12 · 8 · 4 grid | Semantic | Done | [proposals/2026-10-responsive.md](proposals/2026-10-responsive.md) |
 | Text styles, **Elevation** (shadows + focus ring) | Semantic | Planned | — |
 | **Motion** (durations, easing), **z-index** | Semantic | Planned | New files `src/styles/tokens/<name>.css` |
 | Component stories | Components | Planned | — |

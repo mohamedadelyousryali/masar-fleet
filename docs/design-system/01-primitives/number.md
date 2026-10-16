@@ -33,7 +33,7 @@ The name is the px value; the value is in rem. *Used for* lists the spacing, bor
 | `--number-32` | `2rem` · 32px | `--spacing-8` |
 | `--number-36` | `2.25rem` · 36px | layout size `*-9` |
 | `--number-40` | `2.5rem` · 40px | `--spacing-10` |
-| `--number-44` | `2.75rem` · 44px | `--control-height`, `--touch-target`, layout size `*-11` |
+| `--number-44` | `2.75rem` · 44px | `--control-touch-target`, `--control-height`, layout size `*-11` |
 | `--number-48` | `3rem` · 48px | `--spacing-12` |
 | `--number-56` | `3.5rem` · 56px | layout size `*-14` |
 | `--number-64` | `4rem` · 64px | `--spacing-16` |
@@ -48,7 +48,9 @@ The name is the px value; the value is in rem. *Used for* lists the spacing, bor
 | `--number-256` | `16rem` · 256px | layout size `*-64` |
 | `--number-288` | `18rem` · 288px | layout size `*-72` |
 | `--number-320` | `20rem` · 320px | layout size `*-80` |
+| `--number-360` | `22.5rem` · 360px | `--grid-panel-width` |
 | `--number-384` | `24rem` · 384px | layout size `*-96` |
+| `--number-1440` | `90rem` · 1440px | `--page-max-width` |
 | `--number-9999` | `9999px` | `--border-radius-full` |
 
 ## Rules
