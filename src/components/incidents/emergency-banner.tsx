@@ -48,7 +48,7 @@ function Row({ locale, meId, item, labels }: { locale: "ar" | "en"; meId: string
   }, [item.secondsLeft]);
   const mmss = `${Math.floor(Math.max(left, 0) / 60)}:${String(Math.max(left, 0) % 60).padStart(2, "0")}`;
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 text-sm">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 text-body">
       <Siren className="icon-size-lg shrink-0 animate-pulse" />
       <span className="font-semibold">{item.title}</span>
       <span className="opacity-90">{item.detail}</span>
@@ -73,7 +73,7 @@ function Row({ locale, meId, item, labels }: { locale: "ar" | "en"; meId: string
         >
           {labels.take}
         </Button>
-        <Link prefetch={false} href={`/${locale}/incidents/${item.id}`} className="inline-flex h-7 items-center rounded-lg border border-(--color-text-on-danger)/60 px-2.5 text-sm font-medium hover:bg-(--color-text-on-danger)/10">
+        <Link prefetch={false} href={`/${locale}/incidents/${item.id}`} className="inline-flex h-7 items-center rounded-lg border border-(--color-text-on-danger)/60 px-2.5 text-body-strong hover:bg-(--color-text-on-danger)/10">
           {labels.open}
         </Link>
       </span>

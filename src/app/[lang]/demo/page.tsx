@@ -38,7 +38,7 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
         </Link>
         <Link prefetch={false}
           href={`/${otherLocale}/demo`}
-          className="flex items-center gap-1.5 text-sm text-tertiary hover:text-default"
+          className="flex items-center gap-1.5 text-body text-tertiary hover:text-default"
         >
           <Languages className="icon-size-md" />
           {t.nav.language}
@@ -46,18 +46,18 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
       </header>
 
       <section className="py-16 tablet:py-20">
-        <p className="mb-4 text-sm font-medium text-brand">{t.app.tagline}</p>
-        <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-balance tablet:text-5xl">
+        <p className="mb-4 text-body-strong text-brand">{t.app.tagline}</p>
+        <h1 className="max-w-2xl text-display tracking-tight text-balance tablet:text-5xl">
           {t.landing.title}
         </h1>
-        <p className="mt-5 max-w-xl text-lg text-pretty text-tertiary">
+        <p className="mt-5 max-w-xl text-subtitle font-normal text-pretty text-tertiary">
           {t.landing.subtitle}
         </p>
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold">{t.landing.pickRole}</h2>
-        <p className="mt-1 text-sm text-tertiary">{t.landing.pickRoleHint}</p>
+        <h2 className="text-subtitle">{t.landing.pickRole}</h2>
+        <p className="mt-1 text-body text-tertiary">{t.landing.pickRoleHint}</p>
         <div className="mt-6 grid gap-3 tablet:grid-cols-2 laptop:grid-cols-3">
           {demoUsers.map((u) => (
             <form key={u.id} action={demoSignInAction.bind(null, u.id, locale, next)}>
@@ -67,10 +67,10 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
               >
                 <span>
                   <span className="block font-medium">{t.roles[u.role]}</span>
-                  <span className="mt-0.5 block text-sm text-tertiary">
+                  <span className="mt-0.5 block text-body text-tertiary">
                     {t.roleHints[u.role]}
                   </span>
-                  <span className="mt-3 block text-xs text-tertiary">
+                  <span className="mt-3 block text-caption text-tertiary">
                     {locale === "ar" ? u.nameAr : u.nameEn}
                   </span>
                 </span>
@@ -84,7 +84,7 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
           >
             <span>
               <span className="block font-medium">{locale === "ar" ? "السائق (تطبيق الجوال)" : "Driver (mobile app)"}</span>
-              <span className="mt-0.5 block text-sm text-tertiary">
+              <span className="mt-0.5 block text-body text-tertiary">
                 {locale === "ar" ? "الرحلات والرسائل والبلاغات، بخمس لغات" : "Trips, messages and reports, in five languages"}
               </span>
             </span>
@@ -93,7 +93,7 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
         </div>
       </section>
 
-      <footer className="mt-auto pt-16 text-xs text-tertiary">{t.app.simulated}</footer>
+      <footer className="mt-auto pt-16 text-caption text-tertiary">{t.app.simulated}</footer>
     </main>
   );
 }

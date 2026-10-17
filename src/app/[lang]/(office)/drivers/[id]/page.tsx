@@ -49,14 +49,14 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
       <PageHeader title={name} parent={{ label: t.drivers.title, href: `/${locale}/drivers` }}>
         <Link prefetch={false}
           href={`/${locale}/messages/${driver.id}`}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium hover:bg-neutral-subtle"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-body-strong hover:bg-neutral-subtle"
         >
           <MessageSquare className="icon-size-md" />
           {ts.message}
         </Link>
       </PageHeader>
 
-      <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+      <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-body">
         <StatusBadge tone={driverStatusTone[driver.status]}>{t.driverStatus[driver.status]}</StatusBadge>
         {/* Fraud is recorded on the driver (docs/ux/fuel.md); the checks are on Fuel. */}
         {fraud.length > 0 && <StatusBadge tone="danger">{fill(t.fuel.driverFraud, { n: formatNumber(fraud.length, locale) })}</StatusBadge>}
@@ -85,11 +85,11 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
           <CardContent>
             <div className="mb-6 flex flex-wrap items-end gap-3">
               <ScoreNumber score={card.current} locale={locale} className="text-5xl leading-none" />
-              <span className="pb-1 text-sm text-tertiary">/ {formatNumber(100, locale)}</span>
+              <span className="pb-1 text-body text-tertiary">/ {formatNumber(100, locale)}</span>
               <StatusBadge tone={bandTone[card.current.band]} className="mb-1">
                 {ts.band[card.current.band]}
               </StatusBadge>
-              <span className="mb-1 flex items-center gap-1 text-xs text-tertiary">
+              <span className="mb-1 flex items-center gap-1 text-caption text-tertiary">
                 <ScoreTrend current={card.current.score} previous={card.previous.score} ts={ts} locale={locale} />
                 {card.current.score > card.previous.score
                   ? fill(ts.up, { n: formatNumber(card.current.score - card.previous.score, locale) })
@@ -107,7 +107,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
             <CardHeader>
               <CardTitle>{ts.howTitle}</CardTitle>
             </CardHeader>
-            <CardContent className="text-sm text-tertiary">{ts.howBody}</CardContent>
+            <CardContent className="text-body text-tertiary">{ts.howBody}</CardContent>
           </Card>
 
           <Card>
@@ -116,7 +116,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
             </CardHeader>
             <CardContent className="p-0">
               {incidents.length === 0 ? (
-                <p className="flex items-center gap-2 px-4 pb-4 text-sm text-tertiary">
+                <p className="flex items-center gap-2 px-4 pb-4 text-body text-tertiary">
                   <CircleCheck className="icon-size-md icon-success" />
                   {ts.noIncidents}
                 </p>
@@ -124,14 +124,14 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
                 <ul className="divide-y border-t">
                   {incidents.map((i) => (
                     <li key={i.id}>
-                      <Link prefetch={false} href={`/${locale}/incidents/${i.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-neutral-subtle/40">
+                      <Link prefetch={false} href={`/${locale}/incidents/${i.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 text-body hover:bg-neutral-subtle/40">
                         <span>
                           <span dir="ltr" className="font-medium">
                             INC-{i.number}
                           </span>{" "}
                           · {t.alertType[i.type]}
                         </span>
-                        <span className="text-xs text-tertiary">{formatDate(i.openedAt, locale)}</span>
+                        <span className="text-caption text-tertiary">{formatDate(i.openedAt, locale)}</span>
                       </Link>
                     </li>
                   ))}
@@ -146,14 +146,14 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
             </CardHeader>
             <CardContent className="p-0">
               {evidence.lateTrips.length === 0 ? (
-                <p className="flex items-center gap-2 px-4 pb-4 text-sm text-tertiary">
+                <p className="flex items-center gap-2 px-4 pb-4 text-body text-tertiary">
                   <CircleCheck className="icon-size-md icon-success" />
                   {ts.noLate}
                 </p>
               ) : (
                 <ul className="divide-y border-t">
                   {evidence.lateTrips.slice(0, 10).map((trip) => (
-                    <li key={trip.id} className="px-4 py-2.5 text-sm">
+                    <li key={trip.id} className="px-4 py-2.5 text-body">
                       <div className="flex justify-between gap-3">
                         <span>
                           <span dir="ltr" className="font-medium">
@@ -161,9 +161,9 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
                           </span>{" "}
                           · {locale === "ar" ? trip.customerAr : trip.customerEn}
                         </span>
-                        <span className="text-xs text-tertiary">{formatDate(trip.windowEnd, locale)}</span>
+                        <span className="text-caption text-tertiary">{formatDate(trip.windowEnd, locale)}</span>
                       </div>
-                      <p className="text-xs text-tertiary">
+                      <p className="text-caption text-tertiary">
                         {trip.status === "failed" || !trip.deliveredAt
                           ? ts.failed
                           : fill(ts.deliveredLate, { time: formatTime(trip.deliveredAt, locale), end: formatTime(trip.windowEnd, locale) })}
@@ -183,13 +183,13 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
         </CardHeader>
         <CardContent className="p-0">
           {driver.documents.length === 0 ? (
-            <p className="px-4 pb-4 text-sm text-tertiary">{tdoc.empty}</p>
+            <p className="px-4 pb-4 text-body text-tertiary">{tdoc.empty}</p>
           ) : (
             <ul className="divide-y border-t">
               {driver.documents.map((d) => (
-                <li key={d.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm">
+                <li key={d.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-body">
                   <span className="min-w-40 font-medium">{t.documentType[d.type]}</span>
-                  <span dir="ltr" className="font-mono text-xs text-tertiary">
+                  <span dir="ltr" className="font-mono text-caption text-tertiary">
                     {d.number}
                   </span>
                   <span className="text-tertiary">
@@ -198,7 +198,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
                   <span className="ms-auto flex items-center gap-3">
                     <StatusBadge tone={expiryTone[d.status]}>{t.expiry[d.status]}</StatusBadge>
                     {d.status !== "valid" && canRenew(d.type) && (
-                      <Link prefetch={false} href={`/${locale}/compliance/documents/${d.id}`} className="text-sm underline underline-offset-2" data-testid="driver-doc-renew">
+                      <Link prefetch={false} href={`/${locale}/compliance/documents/${d.id}`} className="text-body underline underline-offset-2" data-testid="driver-doc-renew">
                         {tdoc.renew}
                       </Link>
                     )}

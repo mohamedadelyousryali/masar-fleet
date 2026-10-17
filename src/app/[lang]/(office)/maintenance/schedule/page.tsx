@@ -185,9 +185,9 @@ export default async function ServiceSchedulePage({
               noResults: q ? tp.noMatch : tp.dueEmpty,
             }}
           >
-            <table className="w-full text-sm" data-testid="schedule-table">
+            <table className="w-full text-body" data-testid="schedule-table">
               <thead className="bg-neutral-subtle text-tertiary">
-                <tr className="[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap">
+                <tr className="[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap">
                   {/* The plate keeps its own width; the rest share what's left. */}
                   <th className="w-px">{t.vehicles.vehicle}</th>
                   <th>{tp.interval}</th>
@@ -231,15 +231,15 @@ export default async function ServiceSchedulePage({
                           number={r.vehicle.plateNumber}
                           row={locale}
                         />
-                        <span className="text-xs text-tertiary">
+                        <span className="text-caption text-tertiary">
                           {t.vehicleType[r.vehicle.type]}
                         </span>
                       </Link>
                     </td>
-                    <td className="text-xs whitespace-nowrap text-tertiary">
+                    <td className="text-caption whitespace-nowrap text-tertiary">
                       {intervalText(r, tp, locale)}
                     </td>
-                    <td className="text-xs whitespace-nowrap text-tertiary">
+                    <td className="text-caption whitespace-nowrap text-tertiary">
                       {lastDoneText(r, tp, locale)}
                     </td>
                     <td className="whitespace-nowrap">
@@ -260,7 +260,7 @@ export default async function ServiceSchedulePage({
                           aria-current={
                             r.openWorkOrder.id === openWo?.id || undefined
                           }
-                          className="inline-flex items-center gap-1.5 rounded-md text-xs hover:underline aria-[current]:font-medium aria-[current]:text-brand"
+                          className="inline-flex items-center gap-1.5 rounded-md text-caption hover:underline aria-[current]:font-medium aria-[current]:text-brand"
                         >
                           <span dir="ltr">
                             {fill(tp.booked, { n: r.openWorkOrder.number })}

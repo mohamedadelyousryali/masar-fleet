@@ -169,11 +169,11 @@ export function WorkshopSheet({
 
 function Check({ label, hint, checked, onChange }: { label: string; hint: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 text-sm">
+    <label className="flex cursor-pointer items-start gap-3 text-body">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-4 accent-brand" />
       <span className="flex flex-col gap-0.5">
         <span className="font-medium">{label}</span>
-        <span className="text-xs text-tertiary">{hint}</span>
+        <span className="text-caption text-tertiary">{hint}</span>
       </span>
     </label>
   );

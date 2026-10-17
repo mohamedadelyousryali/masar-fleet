@@ -11,14 +11,14 @@ export default async function ForgotPin() {
   const t = driverDictionaries[lang];
   return (
     <main className="flex flex-1 flex-col gap-6 p-5">
-      <div className="flex items-center gap-2 pt-4 text-lg font-semibold">
+      <div className="flex items-center gap-2 pt-4 text-subtitle">
         <span className="grid size-9 place-items-center rounded-xl bg-brand-solid text-on-brand">
           <Truck className="icon-size-lg" />
         </span>
         {t.appName}
       </div>
       <div>
-        <h1 className="text-2xl font-semibold">{t.forgotTitle}</h1>
+        <h1 className="text-heading">{t.forgotTitle}</h1>
         <p className="mt-1 text-tertiary">{t.forgotHint}</p>
       </div>
       <PinReset

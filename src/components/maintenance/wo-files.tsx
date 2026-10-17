@@ -50,7 +50,7 @@ export function WoFiles({
 
   return (
     <div className="space-y-3" data-testid="wo-files">
-      {note && <p className="text-sm whitespace-pre-line" dir="auto">{note}</p>}
+      {note && <p className="text-body whitespace-pre-line" dir="auto">{note}</p>}
       {files.length > 0 ? (
         <ul className="flex flex-wrap gap-2">
           {files.map((f) => {
@@ -65,7 +65,7 @@ export function WoFiles({
                   ) : (
                     <span className="flex h-16 w-40 items-center gap-2 rounded-md border bg-neutral-subtle/50 px-2">
                       <Icon className="icon-size-lg shrink-0 icon-tertiary" />
-                      <span className="min-w-0 text-xs leading-tight">
+                      <span className="min-w-0 text-caption leading-tight">
                         <span className="block truncate font-medium" dir="auto">{f.name}</span>
                         <span className="block text-tertiary" dir="ltr">{fileSize(f.size)}</span>
                       </span>
@@ -88,7 +88,7 @@ export function WoFiles({
           })}
         </ul>
       ) : (
-        !note && <p className="text-sm text-tertiary">{tw.noFiles}</p>
+        !note && <p className="text-body text-tertiary">{tw.noFiles}</p>
       )}
       {canAct && (
         <div className="flex flex-wrap items-center gap-2">
@@ -109,11 +109,11 @@ export function WoFiles({
             {busy ? <LoaderCircle className="icon-size-md animate-spin" /> : <Paperclip className="icon-size-md" />}
             {busy ? tw.uploading : tw.addFile}
           </Button>
-          <span className="text-xs text-tertiary">{tw.filesLimit}</span>
+          <span className="text-caption text-tertiary">{tw.filesLimit}</span>
         </div>
       )}
       {failed.length > 0 && (
-        <p className="text-xs text-danger" role="status">
+        <p className="text-caption text-danger" role="status">
           {failed.map((n) => fill(tw.uploadFailed, { name: n })).join(" · ")}
         </p>
       )}

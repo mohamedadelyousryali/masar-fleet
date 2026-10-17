@@ -67,7 +67,7 @@ export function FuelTemplateLink({ today, label }: { today: string; label: strin
     <button
       type="button"
       onClick={() => saveFile("fill-ups-template.csv", fuelTemplateCsv(today))}
-      className="inline-flex items-center gap-1.5 text-sm text-tertiary underline-offset-4 hover:text-default hover:underline"
+      className="inline-flex items-center gap-1.5 text-body text-tertiary underline-offset-4 hover:text-default hover:underline"
     >
       <Download className="icon-size-md" />
       {label}
@@ -145,12 +145,12 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
   if (result)
     return (
       <div className="flex flex-col items-start gap-3 rounded-xl border bg-surface p-6">
-        <p className="flex items-center gap-2 text-lg font-semibold" data-import-result>
+        <p className="flex items-center gap-2 text-subtitle" data-import-result>
           <CircleCheck className="icon-size-lg icon-success" />
           {fill(t.done, { imported: String(result.imported), skipped: String(result.skipped), failed: String(result.failed) })}
         </p>
         {result.flagged > 0 && (
-          <p className="flex items-center gap-2 text-sm text-warning">
+          <p className="flex items-center gap-2 text-body text-warning">
             <TriangleAlert className="icon-size-md" />
             {fill(t.flagged, { n: String(result.flagged) })}
           </p>
@@ -189,11 +189,11 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
   return (
     <div className="flex flex-col gap-4">
       {file ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-surface px-4 py-3 text-sm">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-surface px-4 py-3 text-body">
           <FileText className="icon-size-md icon-tertiary" />
           <span className="font-medium">{file.name}</span>
           <span className="text-tertiary">{file.table.length < 2 ? t.empty : fill(t.rows, { n: String(file.table.length - 1) })}</span>
-          <label className="ms-auto cursor-pointer text-sm underline-offset-4 hover:underline">
+          <label className="ms-auto cursor-pointer text-body underline-offset-4 hover:underline">
             {t.replace}
             <input type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => e.target.files?.[0] && void onFile(e.target.files[0])} />
           </label>
@@ -219,15 +219,15 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
             )}
           >
             <Upload className="size-8 icon-tertiary" />
-            <span className="text-base font-medium">{t.dropTitle}</span>
-            <span className="text-sm text-tertiary">{t.dropHint}</span>
+            <span className="text-body-large font-medium">{t.dropTitle}</span>
+            <span className="text-body text-tertiary">{t.dropHint}</span>
             <input type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => e.target.files?.[0] && void onFile(e.target.files[0])} />
           </label>
         )
       )}
 
       {file && match && mapping && (
-        <section className="rounded-xl border bg-surface px-4 py-3 text-sm">
+        <section className="rounded-xl border bg-surface px-4 py-3 text-body">
           {!(match.ambiguous.length || match.missing.length) ? (
             <p className="flex items-center gap-2">
               <CircleCheck className="icon-size-md icon-success" />
@@ -245,7 +245,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
                 <div key={f} className="flex flex-col gap-1">
                   <span className="font-medium">
                     {t.fields[f]}
-                    {FUEL_REQUIRED.includes(f) && <span className="ms-1 text-xs text-tertiary">({t.required})</span>}
+                    {FUEL_REQUIRED.includes(f) && <span className="ms-1 text-caption text-tertiary">({t.required})</span>}
                   </span>
                   <SelectMenu
                     value={String(mapping[f])}
@@ -269,11 +269,11 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
               <CircleCheck className="icon-size-md icon-success" />
               {fill(t.ready, { n: String(ready) })}
             </span>
-            {duplicates > 0 && <span className="text-sm font-normal text-tertiary">{fill(t.duplicates, { n: String(duplicates) })}</span>}
+            {duplicates > 0 && <span className="text-body text-tertiary">{fill(t.duplicates, { n: String(duplicates) })}</span>}
           </p>
 
           {unknownPlates.length > 0 && (
-            <p className="mt-3 rounded-lg bg-warning-solid/10 px-3 py-2 text-sm text-warning" data-unknown-plates>
+            <p className="mt-3 rounded-lg bg-warning-solid/10 px-3 py-2 text-body text-warning" data-unknown-plates>
               {t.unknownPlates}{" "}
               <span dir="ltr" className="font-medium">
                 {unknownPlates.join(" · ")}
@@ -284,9 +284,9 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
           {problems.length > 0 && (
             <>
               <h2 className="mt-4 font-semibold">{t.problemsTitle}</h2>
-              <p className="text-xs text-tertiary">{t.fixHint}</p>
+              <p className="text-caption text-tertiary">{t.fixHint}</p>
               <div className="mt-2 overflow-x-auto">
-                <table className="w-full min-w-[1000px] text-xs">
+                <table className="w-full min-w-[1000px] text-caption">
                   <thead className="border-b text-tertiary">
                     <tr className="[&>th]:px-1.5 [&>th]:py-1.5 [&>th]:text-start [&>th]:font-medium">
                       <th>{t.row}</th>
@@ -347,7 +347,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
             >
               {busy ? t.importing : fill(t.importN, { n: String(ready) })}
             </Button>
-            {problems.length > 0 && <p className="mt-1.5 text-sm text-tertiary">{fill(t.stillProblems, { n: String(problems.length) })}</p>}
+            {problems.length > 0 && <p className="mt-1.5 text-body text-tertiary">{fill(t.stillProblems, { n: String(problems.length) })}</p>}
           </div>
         </section>
       )}

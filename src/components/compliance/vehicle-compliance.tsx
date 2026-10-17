@@ -29,7 +29,7 @@ export async function VehicleCompliance({ vehicleId, t, locale }: { vehicleId: s
   return (
     <div
       className={cn(
-        "mb-6 flex flex-wrap items-start gap-3 rounded-xl border p-3 text-sm",
+        "mb-6 flex flex-wrap items-start gap-3 rounded-xl border p-3 text-body",
         tone === "danger" && "border-danger/40 bg-danger-solid/5",
         tone === "warn" && "border-warning/40 bg-warning-solid/5"
       )}
@@ -64,7 +64,7 @@ export async function VehicleCompliance({ vehicleId, t, locale }: { vehicleId: s
         ) : (
           <p className="font-medium">{tc.categories.vehicle_docs}: {t.vehicles.allValid}</p>
         )}
-        <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-tertiary">
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-caption text-tertiary">
           <RadioTower className="icon-size-sm" />
           {tc.wasl}
           <StatusBadge tone={WASL_TONE[row.wasl.status]}>{tc.waslStatus[row.wasl.status]}</StatusBadge>
@@ -74,7 +74,7 @@ export async function VehicleCompliance({ vehicleId, t, locale }: { vehicleId: s
       </div>
       <div className="flex gap-2">
         {incident && (
-          <Link prefetch={false} href={`/${locale}/incidents/${incident.id}`} className="rounded-lg border px-2.5 py-1 text-xs font-medium hover:bg-neutral-subtle">
+          <Link prefetch={false} href={`/${locale}/incidents/${incident.id}`} className="rounded-lg border px-2.5 py-1 text-label hover:bg-neutral-subtle">
             {tc.incident}
           </Link>
         )}
@@ -82,7 +82,7 @@ export async function VehicleCompliance({ vehicleId, t, locale }: { vehicleId: s
           <Link prefetch={false}
             href={`/${locale}/compliance`}
             className={cn(
-              "rounded-lg px-2.5 py-1 text-xs font-medium",
+              "rounded-lg px-2.5 py-1 text-label",
               tone === "danger" ? "bg-brand-solid text-on-brand hover:bg-brand-solid-hover" : "border hover:bg-neutral-subtle"
             )}
           >

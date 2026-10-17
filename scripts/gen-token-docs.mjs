@@ -256,6 +256,106 @@ writeFileSync(out + "02-semantic/responsive.md", md);
   writeFileSync(out + "02-semantic/dimension.md", doc);
 }
 
+// Typography: the primitives (size, weight, line-height, letter-spacing,
+// family) and the semantic text styles, family and weight per script.
+// "Used for" is the comment after each token, or the text styles that alias it.
+{
+  const primRaw = readFileSync(dir + "primitives/typography.css", "utf8");
+  const semRaw = readFileSync(dir + "semantic/typography.css", "utf8");
+  const px = (v) => (v.endsWith("rem") ? parseFloat(v) * 16 : null);
+  const decl = (css, re) => [...css.matchAll(re)].map((m) => ({ token: m[1], value: m[2].trim(), note: (m[3] ?? "").trim() }));
+  const DECL = /(--[\w-]+):\s*([^;]+);[ \t]*(?:\/\*\s*(.*?)\s*\*\/)?/g;
+  const prim = Object.fromEntries(decl(primRaw, DECL).map((d) => [d.token, d]));
+  // Text styles: --text-heading … with their line height and weight.
+  const semTheme = semRaw.slice(semRaw.indexOf("@theme inline static {"), semRaw.indexOf("\n}", semRaw.indexOf("@theme inline static {")));
+  const sem = Object.fromEntries(decl(semTheme, DECL).map((d) => [d.token, d]));
+  const styles = Object.keys(sem).filter((k) => /^--text-[\w-]+$/.test(k) && !k.includes("--", 2)).map((k) => {
+    const name = k.slice("--text-".length);
+    const size = sem[k].value.match(/var\(--text-(\w+)\)/)[1];
+    const weight = sem[`${k}--font-weight`].value.match(/var\(--font-weight-(\w+)\)/)[1];
+    return { name, token: k, size, weight, note: sem[k].note };
+  });
+  const aliasedBy = (pred) => styles.filter(pred).map((s) => "`text-" + s.name + "`").join(", ");
+  const note = (d) => d.note.replace(/^[\d.]+(?:\s*·\s*)?/, "");
+  const PRIM_TABLE = "| Token | Value | Used for |\n|---|---|---|\n";
+
+  let doc = header({
+    title: "typography",
+    tier: "Primitives · Figma: Primitives › `typography/*` · Modes: Value",
+    what: "The raw type values: size, weight, line height, letter spacing and family. Components use the [text styles](../02-semantic/typography.md), which alias these.",
+    code: "src/styles/tokens/primitives/typography.css",
+    story: "Foundations › Primitives › typography",
+  });
+  const sizes = Object.values(prim).filter((d) => /^--text-\w+$/.test(d.token));
+  doc += `### size · ${sizes.length}\n\nEach size carries its own line height. *Used for* lists the text styles that alias it.\n\n` + PRIM_TABLE;
+  for (const d of sizes) {
+    const lh = prim[`${d.token}--line-height`].value;
+    const lhPx = px(lh) ?? Number(lh) * px(d.value);
+    const step = d.token.slice("--text-".length);
+    doc += `| \`${d.token}\` | \`${d.value}\` · ${px(d.value)}px · line ${lhPx}px | ${aliasedBy((s) => s.size === step) || cap(note(d))} |\n`;
+  }
+  const weights = Object.values(prim).filter((d) => d.token.startsWith("--font-weight-") && !d.token.endsWith("*"));
+  doc += `\n### weight · ${weights.length}\n\n` + PRIM_TABLE;
+  for (const d of weights) doc += `| \`${d.token}\` | \`${d.value}\` | ${aliasedBy((s) => `--font-weight-${s.weight}` === d.token) || "Overrides only"} |\n`;
+  for (const [g, pre, what] of [["line-height", "--leading-", "Named line heights, for text that isn't a text style (a plate, a badge). A text style already carries its line height."], ["letter-spacing", "--tracking-", "Latin only: the Arabic, Urdu, Hindi and Bengali modes set it to 0."]]) {
+    const rows = Object.values(prim).filter((d) => d.token.startsWith(pre) && !d.token.endsWith("*"));
+    doc += `\n### ${g} · ${rows.length}\n\n${what}\n\n` + PRIM_TABLE;
+    for (const d of rows) doc += `| \`${d.token}\` | \`${d.value}\` | ${cap(d.note)} |\n`;
+  }
+  // Families are fonts loaded with next/font in app/[lang]/layout.tsx and mapped in globals.css.
+  const FAMILY = [
+    ["--font-sans", "IBM Plex Sans Arabic, then `--font-script`", "All Arabic and Latin text"],
+    ["--font-mono", "Geist Mono", "IDs, the Latin row of a plate"],
+  ];
+  doc += `\n### family · ${FAMILY.length}\n\nLoaded in \`app/[lang]/layout.tsx\` and mapped in \`globals.css\`. The font for Urdu, Hindi and Bengali is \`--font-script\` in [semantic typography](../02-semantic/typography.md).\n\n` + PRIM_TABLE;
+  for (const [t, v, u] of FAMILY) doc += `| \`${t}\` | ${v} | ${u} |\n`;
+  doc += "\n" + rules([
+    "Closed: a size, weight, line height or letter spacing that isn't here has no class (`text-3xl`, `font-extrabold`, `leading-5`).",
+    "Components don't use the sizes: they use a [text style](../02-semantic/typography.md). `npm run check:scales` catches a raw `text-sm` or `leading-4` outside Storybook. `text-5xl` and `text-6xl` have no style yet and pass.",
+    "Letter spacing is Latin only. In Arabic, Urdu, Hindi and Bengali it resolves to 0, because it pulls joined letters apart.",
+  ]);
+  writeFileSync(out + "01-primitives/typography.md", doc);
+
+  // Semantic: the text styles, then family and weight per script mode.
+  const stripped = semRaw.replace(/\/\*[\s\S]*?\*\//g, "");
+  const lang = {};
+  for (const m of stripped.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    for (const sel of m[1].split(",").map((s) => s.trim())) {
+      const k = sel.match(/^:lang\((\w+)\)$/)?.[1] ?? (sel === ":root" ? "root" : null);
+      if (!k) continue;
+      for (const d of m[2].matchAll(/(--[\w-]+):\s*([^;]+);/g)) (lang[k] ??= {})[d[1]] = d[2].trim();
+    }
+  }
+  const at = (l, t) => lang[l]?.[t] ?? lang.root?.[t];
+  const WEIGHT_PX = Object.fromEntries(weights.map((d) => [d.token, d.value]));
+  doc = header({
+    title: "Typography",
+    tier: "Semantic · Figma: Typography · Modes: Arabic · Latin · Urdu · Hindi · Bengali",
+    what: "The text styles components use, and the values that change per script. Each mode is one language; the page's `lang` picks it.",
+    code: "src/styles/tokens/semantic/typography.css",
+    story: "Foundations › Semantic › Typography",
+  });
+  doc += `### text · ${styles.length}\n\nOne class sets the size, line height and weight together, like a Figma text style: \`text-heading\`, \`text-body\`. Figma: \`text/heading\`. Urdu gets taller lines (its mode overrides the line heights).\n\n| Token | Value | Used for |\n|---|---|---|\n`;
+  for (const s of styles) {
+    const sz = prim[`--text-${s.size}`].value;
+    const lh = prim[`--text-${s.size}--line-height`].value;
+    doc += `| \`${s.token}\` | → \`text-${s.size}\` · ${px(sz)} / ${px(lh) ?? Number(lh) * px(sz)} · ${s.weight} | ${cap(s.note)} |\n`;
+  }
+  doc += `\n**Weight rule:** 400 for reading, 500 for emphasis and labels, 600 for headings, 700 for display only. 12px is the smallest text.\n`;
+  const MODES = [["Arabic · Latin", "ar"], ["Urdu", "ur"], ["Hindi", "hi"], ["Bengali", "bn"]];
+  doc += `\n### family · 1\n\n\`--font-sans\` is IBM Plex Sans Arabic for Arabic and Latin; scripts it doesn't cover fall back to \`--font-script\`.\n\n| Token | ${MODES.map((m) => m[0]).join(" | ")} | Used for |\n|---|${MODES.map(() => "---|").join("")}---|\n`;
+  doc += `| \`--font-script\` | ${MODES.map(([, l]) => "`" + at(l, "--font-script").split(",")[0].replace(/"/g, "") + "`").join(" | ")} | The script's own font, after Plex |\n`;
+  doc += `\n### weight · ${weights.length}\n\nA script without a weight maps it to the nearest one it has, so a style keeps working in every mode.\n\n| Token | ${MODES.map((m) => m[0]).join(" | ")} | Used for |\n|---|${MODES.map(() => "---|").join("")}---|\n`;
+  for (const d of weights) doc += `| \`${d.token}\` | ${MODES.map(([, l]) => "`" + (lang[l]?.[d.token] ?? WEIGHT_PX[d.token]) + "`").join(" | ")} | ${aliasedBy((s) => `--font-weight-${s.weight}` === d.token) || "Overrides only"} |\n`;
+  doc += "\n" + rules([
+    "Text uses a style: `text-body`, `text-heading`, never `text-sm` or `text-2xl`. Color is separate: `text-body text-secondary`.",
+    "A weight override is allowed when the style's weight is wrong for the place: `text-subtitle font-normal`, `text-body font-semibold`.",
+    "Modes switch by `lang` (`:lang(ur)`), never inside a component. Urdu (Nastaliq) needs taller lines; the Urdu mode sets them.",
+    "Letter spacing is Latin only.",
+  ]);
+  writeFileSync(out + "02-semantic/typography.md", doc);
+}
+
 // Components: one doc per file in components/, Token | Light | Dark | Used for.
 const COMPONENTS = {
   "map-marker": {

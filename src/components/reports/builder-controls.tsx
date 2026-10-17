@@ -69,7 +69,7 @@ export function BuilderControls({
   const donutOk = canDonut(config);
 
   return (
-    <div className="space-y-5 text-sm" data-testid="builder-controls">
+    <div className="space-y-5 text-body" data-testid="builder-controls">
       <Section label={b.source} hint={rb.sourceHints[config.source]}>
         <SelectMenu
           value={config.source}
@@ -168,7 +168,7 @@ export function BuilderControls({
         {config.filters.length > 0 && (
           <ul className="mb-1.5 flex flex-wrap gap-1.5">
             {config.filters.map((f, i) => (
-              <li key={`${f.dim}:${f.value}`} className="inline-flex items-center gap-1 rounded-full border bg-neutral-subtle/40 py-0.5 ps-2.5 pe-1 text-xs">
+              <li key={`${f.dim}:${f.value}`} className="inline-flex items-center gap-1 rounded-full border bg-neutral-subtle/40 py-0.5 ps-2.5 pe-1 text-caption">
                 <span className="text-tertiary">{dimName(f.dim)}:</span>
                 <span>{options[f.dim]?.find((o) => o.k === f.value)?.l ?? f.value}</span>
                 <button
@@ -246,9 +246,9 @@ export function BuilderControls({
 function Section({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-1.5 text-xs font-medium text-tertiary">{label}</p>
+      <p className="mb-1.5 text-label text-tertiary">{label}</p>
       {children}
-      {hint && <p className="mt-1 text-xs text-tertiary">{hint}</p>}
+      {hint && <p className="mt-1 text-caption text-tertiary">{hint}</p>}
     </div>
   );
 }

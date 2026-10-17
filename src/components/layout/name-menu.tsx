@@ -67,12 +67,12 @@ export function NameMenu({
         render={<SidebarMenuButton size="lg" tooltip={userName} className="data-popup-open:bg-sunken-hover" />}
         aria-label={labels.open}
       >
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-solid text-sm font-medium text-on-brand">
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-solid text-body-strong text-on-brand">
           {userName.trim().charAt(0)}
         </span>
         <span className="flex min-w-0 flex-col text-start">
-          <span className="truncate text-sm font-medium">{userName}</span>
-          <span className="truncate text-xs text-tertiary">{roleLabel}</span>
+          <span className="truncate text-body-strong">{userName}</span>
+          <span className="truncate text-caption text-tertiary">{roleLabel}</span>
         </span>
         <ChevronsUpDown className="ms-auto icon-size-md icon-tertiary" />
       </DropdownMenuTrigger>
@@ -84,7 +84,7 @@ export function NameMenu({
           <DropdownMenuSubTrigger>
             <Languages />
             {labels.language}
-            <span className="ms-auto text-xs text-tertiary">{LANGUAGE_NAME[locale]}</span>
+            <span className="ms-auto text-caption text-tertiary">{LANGUAGE_NAME[locale]}</span>
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
             <DropdownMenuRadioGroup value={locale} onValueChange={(v) => switchLanguage(String(v))}>
@@ -100,7 +100,7 @@ export function NameMenu({
           <DropdownMenuSubTrigger>
             <ThemeIcon />
             {labels.theme}
-            <span className="ms-auto text-xs text-tertiary">{labels[theme]}</span>
+            <span className="ms-auto text-caption text-tertiary">{labels[theme]}</span>
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
             <DropdownMenuRadioGroup

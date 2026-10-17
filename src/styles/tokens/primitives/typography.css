@@ -1,7 +1,9 @@
 /* ─────────────────────────────────────────────────────────────────────────
-   Tier 1 · Primitives · typography (Figma group `font/*`)
+   Tier 1 · Primitives · typography (Figma group `typography/*`)
    Our closed type scale. Tailwind's defaults are cleared, so only these
    steps get classes: `text-3xl` or `font-extrabold` produce nothing.
+   Components don't use these sizes directly: they use the text styles in
+   semantic/typography.css (text-body, text-heading …), which alias them.
    Each size carries its own line height. Families are set in
    app/[lang]/layout.tsx (next/font) and mapped in globals.css.
    Per-script weights and Urdu line heights are modes: semantic/typography.css.
@@ -10,8 +12,6 @@
 @theme static {
   /* Size · line height (px) */
   --text-*: initial;
-  --text-2xs: 0.6875rem; /* 11 */
-  --text-2xs--line-height: 1rem; /* 16 */
   --text-xs: 0.75rem; /* 12 */
   --text-xs--line-height: 1rem; /* 16 */
   --text-sm: 0.875rem; /* 14 */
@@ -26,9 +26,9 @@
   --text-2xl--line-height: 2rem; /* 32 */
   --text-4xl: 2.25rem; /* 36 · display */
   --text-4xl--line-height: 2.5rem; /* 40 */
-  --text-5xl: 3rem; /* 48 · display */
+  --text-5xl: 3rem; /* 48 · the driver score, the demo heading, landing */
   --text-5xl--line-height: 1;
-  --text-6xl: 3.75rem; /* 60 · display */
+  --text-6xl: 3.75rem; /* 60 · landing hero */
   --text-6xl--line-height: 1;
 
   /* Weight */
@@ -40,14 +40,14 @@
 
   /* Line height (named) */
   --leading-*: initial;
-  --leading-none: 1;
-  --leading-tight: 1.25;
-  --leading-relaxed: 1.625;
+  --leading-none: 1; /* plates, badges, big numbers */
+  --leading-tight: 1.25; /* headings that wrap */
+  --leading-relaxed: 1.625; /* long reading text */
   --leading-loose: 2; /* Urdu (Nastaliq) */
 
   /* Letter spacing: Latin only (semantic/typography.css sets it to 0 for other scripts) */
   --tracking-*: initial;
-  --tracking-tight: -0.025em;
-  --tracking-normal: 0em;
-  --tracking-wide: 0.025em;
+  --tracking-tight: -0.025em; /* Latin headings */
+  --tracking-normal: 0em; /* everything else */
+  --tracking-wide: 0.025em; /* Latin small labels */
 }

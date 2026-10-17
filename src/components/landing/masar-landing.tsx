@@ -63,7 +63,7 @@ function Waypoint({ n, label }: { n: string; label: string }) {
     <div className="relative mb-8 flex items-center gap-3">
       <span
         data-wp
-        className="absolute -start-[42px] grid size-7 place-items-center rounded-full border border-[var(--route)] bg-[var(--bg)] font-mono text-2xs font-semibold text-[var(--route)] tablet:-start-[58px]"
+        className="absolute -start-[42px] grid size-7 place-items-center rounded-full border border-[var(--route)] bg-[var(--bg)] font-mono text-caption font-semibold text-[var(--route)] tablet:-start-[58px]"
       >
         {n}
       </span>
@@ -391,7 +391,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
         <Container className="grid items-center gap-10 laptop:grid-cols-[1.1fr_1fr]">
           <div>
             <div data-hero className="relative mb-7 flex items-center gap-3">
-              <span data-wp className="absolute -start-[42px] grid size-7 place-items-center rounded-full border border-[var(--route)] bg-[var(--bg)] font-mono text-2xs font-semibold text-[var(--route)] tablet:-start-[58px]">
+              <span data-wp className="absolute -start-[42px] grid size-7 place-items-center rounded-full border border-[var(--route)] bg-[var(--bg)] font-mono text-caption font-semibold text-[var(--route)] tablet:-start-[58px]">
                 01
               </span>
               <span className="text-sm font-medium text-[var(--route)]">{t.hero.eyebrow}</span>

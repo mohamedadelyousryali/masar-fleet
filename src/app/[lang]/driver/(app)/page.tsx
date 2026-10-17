@@ -35,17 +35,17 @@ export default async function DriverToday() {
       {home.vehicle && (
         <section className="flex items-center justify-between rounded-2xl border bg-surface p-4">
           <div>
-            <p className="text-xs text-tertiary">{t.myVehicle}</p>
+            <p className="text-caption text-tertiary">{t.myVehicle}</p>
             <p className="font-semibold">
               {home.vehicle.make} {home.vehicle.model}
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <PlateNumber letters={home.vehicle.plateLetters} number={home.vehicle.plateNumber} className="text-sm" />
+            <PlateNumber letters={home.vehicle.plateLetters} number={home.vehicle.plateNumber} className="text-body" />
             <Link prefetch={false}
               href={`/${lang}/driver/fuel`}
               aria-label={t.fuelLog.title}
-              className="flex h-11 items-center gap-1.5 rounded-xl border-medium px-3 text-sm font-medium hover:border-brand"
+              className="flex h-11 items-center gap-1.5 rounded-xl border-medium px-3 text-body-strong hover:border-brand"
             >
               <Fuel className="icon-size-lg" />
               {t.fuelLog.button}
@@ -73,15 +73,15 @@ export default async function DriverToday() {
 
       {current && (
         <section className="rounded-2xl border-medium border-brand bg-brand-subtle p-4">
-          <p className="text-xs font-semibold text-brand uppercase">{t.now}</p>
-          <p className="mt-1 text-xl font-semibold">
-            <span dir="ltr" className="text-sm font-medium text-tertiary">
+          <p className="text-caption font-semibold text-brand uppercase">{t.now}</p>
+          <p className="mt-1 text-title">
+            <span dir="ltr" className="text-body-strong text-tertiary">
               SH-{current.number}
             </span>{" "}
             {name({ nameAr: current.customerAr, nameEn: current.customerEn })}
           </p>
           {current.pickupId && current.pickup && (
-            <p className="mt-1 text-sm text-tertiary">
+            <p className="mt-1 text-body text-tertiary">
               {t.pickup}: {name(current.pickup)}
             </p>
           )}
@@ -89,8 +89,8 @@ export default async function DriverToday() {
             <MapPin className="icon-size-md" />
             {current.place && name(current.place)}
           </p>
-          {current.addressNote && <p className="mt-1 text-sm text-tertiary">{current.addressNote}</p>}
-          <p className="mt-1 text-sm text-tertiary" dir="ltr">
+          {current.addressNote && <p className="mt-1 text-body text-tertiary">{current.addressNote}</p>}
+          <p className="mt-1 text-body text-tertiary" dir="ltr">
             {time(current.windowStart)} – {time(current.windowEnd)}
           </p>
           <div className="mt-4">
@@ -116,11 +116,11 @@ export default async function DriverToday() {
                   {done ? <CircleCheck className="icon-size-lg shrink-0 icon-success" /> : <span className="size-5 shrink-0 rounded-full border-medium" />}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{name({ nameAr: tr.customerAr, nameEn: tr.customerEn })}</span>
-                    <span className="text-sm text-tertiary">
+                    <span className="text-body text-tertiary">
                       <span dir="ltr">SH-{tr.number}</span> · {tr.place && name(tr.place)} · <span dir="ltr">{time(tr.windowStart)}</span>
                     </span>
                   </span>
-                  <span className="text-xs text-tertiary">{done ? t.done : tr.id === current?.id ? t.now : t.next}</span>
+                  <span className="text-caption text-tertiary">{done ? t.done : tr.id === current?.id ? t.now : t.next}</span>
                 </li>
               );
             })}

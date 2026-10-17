@@ -52,7 +52,7 @@ export function TemplateLink({
     <button
       type="button"
       onClick={() => saveFile("shipments-template.csv", templateCsv(today))}
-      className="inline-flex items-center gap-1.5 text-sm text-tertiary underline-offset-4 hover:text-default hover:underline"
+      className="inline-flex items-center gap-1.5 text-body text-tertiary underline-offset-4 hover:text-default hover:underline"
     >
       <Download className="icon-size-md" />
       {label}
@@ -169,7 +169,7 @@ export function ImportWizard({
     return (
       <div className="flex flex-col items-start gap-3 rounded-xl border bg-surface p-6">
         <p
-          className="flex items-center gap-2 text-lg font-semibold"
+          className="flex items-center gap-2 text-subtitle"
           data-import-result
         >
           <CircleCheck className="icon-size-lg icon-success" />
@@ -217,7 +217,7 @@ export function ImportWizard({
     <div className="flex flex-col gap-4">
       {/* Upload: a large drop zone; once a file is in, just its name and Replace. */}
       {file ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-surface px-4 py-3 text-sm">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-surface px-4 py-3 text-body">
           <FileText className="icon-size-md icon-tertiary" />
           <span className="font-medium">{file.name}</span>
           <span className="text-tertiary">
@@ -225,7 +225,7 @@ export function ImportWizard({
               ? t.empty
               : fill(t.rows, { n: String(file.table.length - 1) })}
           </span>
-          <label className="ms-auto cursor-pointer text-sm underline-offset-4 hover:underline">
+          <label className="ms-auto cursor-pointer text-body underline-offset-4 hover:underline">
             {t.replace}
             <input
               type="file"
@@ -257,8 +257,8 @@ export function ImportWizard({
           )}
         >
           <Upload className="size-8 icon-tertiary" />
-          <span className="text-base font-medium">{t.dropTitle}</span>
-          <span className="text-sm text-tertiary">{t.dropHint}</span>
+          <span className="text-body-large font-medium">{t.dropTitle}</span>
+          <span className="text-body text-tertiary">{t.dropHint}</span>
           <input
             type="file"
             accept=".csv,text/csv"
@@ -270,7 +270,7 @@ export function ImportWizard({
         </label>
       ) : (
         pending && (
-          <p className="text-sm text-tertiary">
+          <p className="text-body text-tertiary">
             {fill(t.pendingFrom, { file: pending.fileName })}
           </p>
         )
@@ -278,7 +278,7 @@ export function ImportWizard({
 
       {/* Columns match themselves; a person is asked only when unsure. */}
       {file && match && mapping && (
-        <section className="rounded-xl border bg-surface px-4 py-3 text-sm">
+        <section className="rounded-xl border bg-surface px-4 py-3 text-body">
           {!(match.ambiguous.length || match.missing.length) && (
             <p className="flex items-center gap-2">
               <CircleCheck className="icon-size-md icon-success" />
@@ -309,7 +309,7 @@ export function ImportWizard({
                   <span className="font-medium">
                     {t.fields[f]}
                     {REQUIRED_FIELDS.includes(f) && (
-                      <span className="ms-1 text-xs text-tertiary">
+                      <span className="ms-1 text-caption text-tertiary">
                         ({t.required})
                       </span>
                     )}
@@ -340,9 +340,9 @@ export function ImportWizard({
           {problems.length > 0 && (
             <>
               <h2 className="mt-4 font-semibold">{t.problemsTitle}</h2>
-              <p className="text-xs text-tertiary">{t.fixHint}</p>
+              <p className="text-caption text-tertiary">{t.fixHint}</p>
               <div className="mt-2 overflow-x-auto">
-                <table className="w-full min-w-[1100px] text-xs">
+                <table className="w-full min-w-[1100px] text-caption">
                   <thead className="border-b text-tertiary">
                     <tr className="[&>th]:px-1.5 [&>th]:py-1.5 [&>th]:text-start [&>th]:font-medium">
                       <th>{t.row}</th>
@@ -419,7 +419,7 @@ export function ImportWizard({
               {busy ? t.importing : fill(t.importN, { n: String(ready) })}
             </Button>
             {problems.length > 0 && (
-              <p className="mt-1.5 text-sm text-tertiary">
+              <p className="mt-1.5 text-body text-tertiary">
                 {fill(t.stillProblems, { n: String(problems.length) })}
               </p>
             )}

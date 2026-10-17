@@ -214,7 +214,7 @@ export function LiveFleetView({
               <div className="flex items-start justify-between gap-3 p-4 pb-3">
                 <div className="flex min-w-0 flex-col items-start gap-2.5">
                   <PlateNumber letters={selected.plateLetters} number={selected.plateNumber} />
-                  <p className="truncate text-base font-semibold">
+                  <p className="truncate text-body-large font-semibold">
                     {selected.make} {selected.model}
                   </p>
                 </div>
@@ -226,13 +226,13 @@ export function LiveFleetView({
               {/* One status: what the vehicle is doing now. */}
               <div className="flex flex-col items-start gap-1.5 px-4 pb-4" data-testid="panel-badges">
                 <StatusBadge tone={movementTone[selected.live.movement]}>{t.movement[selected.live.movement]}</StatusBadge>
-                <p className="text-sm text-tertiary">{phaseText(selected)}</p>
+                <p className="text-body text-tertiary">{phaseText(selected)}</p>
                 {selected.live.movement === "offline" && (
-                  <p className="mt-1 w-full rounded-md bg-danger-subtle px-2.5 py-2 text-xs text-danger">{t.map.offlineWarning}</p>
+                  <p className="mt-1 w-full rounded-md bg-danger-subtle px-2.5 py-2 text-caption text-danger">{t.map.offlineWarning}</p>
                 )}
               </div>
 
-              <dl className="divide-y divide-subtle border-t border-subtle px-4 text-sm">
+              <dl className="divide-y divide-subtle border-t border-subtle px-4 text-body">
                 <Row icon={User} label={t.map.driver}>
                   {selected.driver ? name(selected.driver) : <span className="font-normal text-tertiary">{t.map.noDriver}</span>}
                 </Row>
@@ -267,11 +267,11 @@ export function LiveFleetView({
                     prefetch={false}
                     href={`/${locale}/incidents/${incident.id}`}
                     data-testid="panel-incident"
-                    className="flex items-center gap-2 rounded-lg border border-danger/30 bg-danger-subtle px-3 py-2 text-sm text-danger hover:bg-danger-subtle/80"
+                    className="flex items-center gap-2 rounded-lg border border-danger/30 bg-danger-subtle px-3 py-2 text-body text-danger hover:bg-danger-subtle/80"
                   >
                     <TriangleAlert className="icon-size-md shrink-0 icon-danger" />
                     <span className="min-w-0">
-                      <span className="block text-xs opacity-80">{tm.openIncident}</span>
+                      <span className="block text-caption opacity-80">{tm.openIncident}</span>
                       <span className="block truncate font-medium">
                         <bdi dir="ltr">INC-{incident.number}</bdi> · {t.alertType[incident.type]}
                       </span>
@@ -300,10 +300,10 @@ export function LiveFleetView({
         <div className="flex min-h-0 flex-1 flex-col">
           <div className={tableBox}>
             {visible.length === 0 ? (
-              <div className="py-16 text-center text-sm text-tertiary">{t.list.noResults}</div>
+              <div className="py-16 text-center text-body text-tertiary">{t.list.noResults}</div>
             ) : (
               // Fixed column widths: changing a filter swaps rows, never moves columns.
-              <table className="w-full min-w-[820px] table-fixed text-sm">
+              <table className="w-full min-w-[820px] table-fixed text-body">
                 <colgroup>
                   <col className="w-[30%]" />
                   <col className="w-[20%]" />
@@ -312,7 +312,7 @@ export function LiveFleetView({
                   <col className="w-[14%]" />
                 </colgroup>
                 <thead className="bg-neutral-subtle text-tertiary">
-                  <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap">
+                  <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap">
                     <th>{t.map.vehicle}</th>
                     <th>{t.map.driver}</th>
                     <th>{t.map.activity}</th>
@@ -337,7 +337,7 @@ export function LiveFleetView({
                       <td className="truncate">{v.driver ? name(v.driver) : <span className="text-tertiary">{t.map.noDriver}</span>}</td>
                       <td>
                         <StatusBadge tone={movementTone[v.live.movement]}>{t.movement[v.live.movement]}</StatusBadge>
-                        <div className="mt-1 truncate text-xs text-tertiary">{phaseText(v)}</div>
+                        <div className="mt-1 truncate text-caption text-tertiary">{phaseText(v)}</div>
                       </td>
                       <td className="tabular-nums">{n(v.live.speedKmh)}</td>
                       <td className={cn(v.live.movement === "offline" && "text-danger")}>{ago(v.live.lastUpdate)}</td>

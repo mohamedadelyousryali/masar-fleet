@@ -20,21 +20,21 @@ export default async function SignInPage({ searchParams }: PageProps<"/[lang]/lo
 
   return (
     <AuthShell locale={locale} appName={t.app.name} languageLabel={t.nav.language} switchHref={`/${other}/login${keepNext}`}>
-      <h1 className="text-2xl font-semibold tracking-tight">{ta.title}</h1>
-      <p className="mt-1 mb-6 text-sm text-tertiary">{ta.subtitle}</p>
+      <h1 className="text-heading tracking-tight">{ta.title}</h1>
+      <p className="mt-1 mb-6 text-body text-tertiary">{ta.subtitle}</p>
       {sp.reset === "1" && (
-        <p role="status" className="mb-4 flex items-center gap-2 rounded-lg bg-success-solid/10 px-3 py-2 text-sm text-success">
+        <p role="status" className="mb-4 flex items-center gap-2 rounded-lg bg-success-solid/10 px-3 py-2 text-body text-success">
           <CircleCheck className="icon-size-md shrink-0" />
           {ta.resetDone}
         </p>
       )}
       {sp.inactive === "1" && (
-        <p role="alert" className="mb-4 rounded-lg bg-danger-solid/10 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="mb-4 rounded-lg bg-danger-solid/10 px-3 py-2 text-body text-danger">
           {ta.signedOutInactive}
         </p>
       )}
       {next && sp.reset !== "1" && (
-        <p role="status" className="mb-4 rounded-lg bg-neutral-subtle px-3 py-2 text-sm text-tertiary">
+        <p role="status" className="mb-4 rounded-lg bg-neutral-subtle px-3 py-2 text-body text-tertiary">
           {ta.returnHint}
         </p>
       )}
@@ -55,13 +55,13 @@ export default async function SignInPage({ searchParams }: PageProps<"/[lang]/lo
         <>
           <Link prefetch={false}
             href={`/${locale}/demo${keepNext}`}
-            className="mt-6 flex items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm font-medium hover:bg-neutral-subtle"
+            className="mt-6 flex items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-3 text-body-strong hover:bg-neutral-subtle"
           >
             <FlaskConical className="icon-size-md" />
             {ta.orDemo}
           </Link>
           {/* Portfolio demo: the test accounts are listed so a reviewer can try the real sign-in. */}
-          <details className="mt-4 rounded-lg bg-neutral-subtle/50 px-3 py-2 text-xs text-tertiary">
+          <details className="mt-4 rounded-lg bg-neutral-subtle/50 px-3 py-2 text-caption text-tertiary">
             <summary className="cursor-pointer font-medium">{ta.demoAccounts}</summary>
             <p className="mt-2">
               {ta.demoAccountsHint}{" "}

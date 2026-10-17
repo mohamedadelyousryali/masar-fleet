@@ -50,7 +50,7 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
   const size = pageSize(param(sp, "size"));
   const p = paginate(filtered, param(sp, "page"), size);
   const n = (x: number) => formatNumber(x, locale);
-  const th = "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap";
+  const th = "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
   const tdc = "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap";
   const drivers = p.rows;
   const statuses = Object.keys(t.driverStatus) as (keyof typeof t.driverStatus)[];
@@ -76,7 +76,7 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
             { key: "docs", label: tm.docs, options: DOCS.map((d) => ({ value: d, label: t.expiry[d] })) },
           ]}
         >
-          <table className="w-full text-sm">
+          <table className="w-full text-body">
             <thead className="bg-neutral-subtle text-tertiary">
               <tr className={th}>
                 <th>{td.name}</th>

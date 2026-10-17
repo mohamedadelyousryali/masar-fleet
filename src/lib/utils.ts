@@ -6,13 +6,16 @@ import { createCn } from "cn/config";
 // - focus-ring / focus-ring-inset (dimension.css) are one group.
 // - border/ring/outline/divide widths are named thin · medium · thick (dimension.css),
 //   so border-thin is a width, not a color like border-default.
+// - text-display … text-caption (typography.css) are text styles: a size, not a color.
 const ICON = ["default", "secondary", "tertiary", "disabled", "brand", "success", "warning", "danger", "info", "neutral"];
 const ICON_SIZE = ["xs", "sm", "md", "lg", "xl"];
 const WIDTH = ["thin", "medium", "thick"];
+const TEXT_STYLE = ["display", "heading", "title", "subtitle", "body-large", "body", "body-strong", "label", "caption"];
 const SIDES = ["x", "y", "s", "e", "t", "r", "b", "l"];
 export const cn = createCn({
   extend: {
     classGroups: {
+      "font-size": [{ text: TEXT_STYLE }],
       "icon-color": [{ icon: ICON }],
       "icon-size": [{ "icon-size": ICON_SIZE }],
       "focus-ring": ["focus-ring", "focus-ring-inset"],

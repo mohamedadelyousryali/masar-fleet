@@ -88,7 +88,7 @@ export function InlineCell({
     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) save();
   };
   const input = cn(
-    "h-7 rounded-xs border bg-surface px-1 text-xs text-default",
+    "h-7 rounded-xs border bg-surface px-1 text-caption text-default",
     error && "border-danger",
   );
 
@@ -163,7 +163,7 @@ export function InlineCell({
       {error && (
         <span
           role="alert"
-          className="text-2xs whitespace-normal text-danger"
+          className="text-caption whitespace-normal text-danger"
         >
           {t.errors[error]}
         </span>

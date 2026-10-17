@@ -24,7 +24,7 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
     <form action={action} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="locale" value={locale} />
       {next && <input type="hidden" name="next" value={next} />}
-      <label className="flex flex-col gap-1.5 text-sm">
+      <label className="flex flex-col gap-1.5 text-body">
         <span className="font-medium">{labels.email}</span>
         <input
           key={state?.email ?? ""}
@@ -39,10 +39,10 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
           className="h-11 rounded-lg border bg-surface px-3 text-start"
         />
       </label>
-      <label className="flex flex-col gap-1.5 text-sm">
+      <label className="flex flex-col gap-1.5 text-body">
         <span className="flex items-center justify-between font-medium">
           {labels.password}
-          <Link href={`/${locale}/forgot-password`} className="text-xs font-normal text-brand hover:underline">
+          <Link href={`/${locale}/forgot-password`} className="text-caption text-brand hover:underline">
             {labels.forgot}
           </Link>
         </span>
@@ -68,7 +68,7 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
         </span>
       </label>
       {error && (
-        <p id="signin-error" role="alert" className="rounded-lg bg-danger-solid/10 px-3 py-2 text-sm text-danger">
+        <p id="signin-error" role="alert" className="rounded-lg bg-danger-solid/10 px-3 py-2 text-body text-danger">
           {error}
         </p>
       )}

@@ -150,7 +150,7 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
     return (
       <div className="flex flex-col items-center gap-4 py-16 text-center">
         <CircleCheck className="size-16 icon-success" />
-        <p className="text-xl font-semibold">{tf.sent}</p>
+        <p className="text-title">{tf.sent}</p>
         <Link prefetch={false} href={`/${lang}/driver`} className="text-brand underline">
           {t.today}
         </Link>
@@ -162,7 +162,7 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
   const num = (n: number, digits = 2) => new Intl.NumberFormat(lang, { maximumFractionDigits: digits }).format(n);
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{tf.title}</h1>
+      <h1 className="text-title">{tf.title}</h1>
 
       <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-black">
         {shot ? (
@@ -196,7 +196,7 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
         <>
           <p className={cn("text-center", wrongQr ? "text-danger" : "text-tertiary")}>{wrongQr ? tf.badQr : tf.scanHint}</p>
           <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => fromFile(e.target.files?.[0])} />
-          <button onClick={photoOnly} className="flex h-14 items-center justify-center gap-2 rounded-2xl border-medium text-base font-medium">
+          <button onClick={photoOnly} className="flex h-14 items-center justify-center gap-2 rounded-2xl border-medium text-body-large font-medium">
             <Camera className="icon-size-lg" />
             {tf.photoOnly}
           </button>
@@ -206,21 +206,21 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
       {shot && (
         <>
           {inv ? (
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-2xl border-medium p-4 text-lg">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-2xl border-medium p-4 text-subtitle font-normal">
               <dt className="text-tertiary">{tf.station}</dt>
               <dd className="truncate font-medium">{inv.seller}</dd>
               <dt className="text-tertiary">{tf.amount}</dt>
               <dd className="font-semibold tabular-nums">{num(inv.totalSar)} SAR</dd>
               <dt className="text-tertiary">{tf.time}</dt>
               <dd className="tabular-nums">{new Intl.DateTimeFormat(lang, { timeStyle: "short" }).format(inv.at)}</dd>
-              <dd className="col-span-2 text-2xl font-semibold tabular-nums text-brand">
+              <dd className="col-span-2 text-heading tabular-nums text-brand">
                 {fill(tf.liters, { n: num(inv.totalSar / OFFICIAL_PRICE_SAR[fuelType], 0) })}
               </dd>
             </dl>
           ) : (
             <p className="rounded-2xl border-medium p-4 text-center">{tf.photoReady}</p>
           )}
-          <p className={cn("flex items-center gap-1.5 text-sm", pos ? "text-success" : "text-tertiary")}>
+          <p className={cn("flex items-center gap-1.5 text-body", pos ? "text-success" : "text-tertiary")}>
             <MapPin className="icon-size-md" />
             {pos ? tf.located : tf.noLocation}
           </p>
@@ -228,7 +228,7 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
             <button onClick={rescan} aria-label={tf.rescan} title={tf.rescan} className="grid size-14 place-items-center rounded-2xl border-medium">
               <RotateCcw className="icon-size-xl" />
             </button>
-            <button onClick={send} disabled={pending} className="h-14 rounded-2xl bg-brand-solid text-lg font-semibold text-on-brand disabled:opacity-50">
+            <button onClick={send} disabled={pending} className="h-14 rounded-2xl bg-brand-solid text-subtitle text-on-brand disabled:opacity-50">
               {tf.send}
             </button>
           </div>

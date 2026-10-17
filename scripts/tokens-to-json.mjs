@@ -356,8 +356,13 @@ const typography = {
   family: {
     sans: { token: "--font-sans", value: inline.find(([k]) => k === "--font-sans")?.[1] ?? null },
     mono: { token: "--font-mono", value: inline.find(([k]) => k === "--font-mono")?.[1] ?? null },
-    heading: { token: "--font-heading", value: inline.find(([k]) => k === "--font-heading")?.[1] ?? null },
   },
+  // Text styles (semantic): one class = size + line height + weight.
+  styles: [...typoStripped.slice(typoStripped.indexOf("@theme inline static {")).matchAll(/--text-([\w-]+):\s*var\(--text-(\w+)\);/g)].map((m) => {
+    const weight = typoStripped.match(new RegExp(`--text-${m[1]}--font-weight:\\s*var\\(--font-weight-(\\w+)\\)`))[1];
+    const note = typoCss.match(new RegExp(`--text-${m[1]}:[^;]+;\\s*/\\*\\s*(.*?)\\s*\\*/`))?.[1] ?? null;
+    return { name: m[1], token: `--text-${m[1]}`, utility: `text-${m[1]}`, figma: `text/${m[1]}`, size: m[2], weight, usedFor: note };
+  }),
   scripts: scriptModes.map((s) => {
     const o = { ...(langBlocks.root ?? {}), ...(langBlocks[s.lang] ?? {}) };
     return {

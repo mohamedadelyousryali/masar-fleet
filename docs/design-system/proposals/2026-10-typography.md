@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Audit done. To discuss |
+| **Status** | Done. [01-primitives/typography.md](../01-primitives/typography.md) and [02-semantic/typography.md](../02-semantic/typography.md) describe the result |
 | **Branch** | `ds/semantic` |
 | **Tier** | 01 · Primitives › typography · 02 · Semantic › Typography |
 
@@ -68,8 +68,22 @@ Both Typography docs are generated from the CSS like the other collections, and 
 - Remove `font-heading`, or give it a different font if we want one.
 - Decide on 11px: keep it for numbers and the plate only, or raise the minimum to 12px.
 
-## To discuss
+## Decisions
 
-1. Text styles as one class each (`text-heading`), with these 8 names?
-2. Minimum size: keep 11px, or 12px for Arabic?
-3. `font-heading`: remove, or a different font for headings?
+1. Text styles, one class each, keeping the names `heading`, `title`, `subtitle` (not h1–h6: the name says the role on the page, not the HTML tag). Yes, with a ninth style, `body-large`.
+2. Minimum size 12px. Yes: `text-2xs` is gone, its 13 uses are now 12px.
+3. Remove `font-heading`. Yes.
+4. Weight follows the role: 400 reading, 500 emphasis and labels, 600 headings, 700 display only.
+
+## Decided while building
+
+- **Nine styles, not eight.** `body-large` (16 / 24, normal) covers the `text-base` uses: card titles, the driver app.
+- **`@theme inline static`.** The class reads the primitive directly (`text-body` → `var(--text-sm)`), so the Urdu line heights and the Hindi, Bengali and Urdu weights reach it. With plain `static`, the alias was resolved once at `:root` and the Urdu link on the driver login lost its taller line.
+- **A weight override stays when the place needs it.** 126 files moved: `text-sm` → `text-body` (289), `text-xs` → `text-caption` (199), `text-sm font-medium` → `text-body-strong`, `text-xs font-medium` → `text-label`, and so on. Where the old code had no weight (`text-lg` in the driver app), it keeps its look with `text-subtitle font-normal`. Bold on a heading became semibold (6 places).
+- **Text inside a heavier parent.** A style sets its own weight, so text that used to inherit 500 from its parent got it back explicitly (the "of 40" on the overview, the switch count, the sidebar group labels).
+- **`leading-4` and `leading-5` are gone.** The button's small size uses `text-label`; the sidebar badge and the switch count keep their 20px height with `py-0.5`.
+- **`cn` knows the styles**, so `cn("text-body", "text-caption")` keeps the second and `text-body text-secondary` keeps both.
+- **`check:scales`** fails on a raw `text-sm` … `text-4xl` or a numbered `leading-*` outside Storybook. `text-5xl` and `text-6xl` (the driver score, the demo heading) have no style yet.
+- **The landing page** keeps its own sizes, but its 11px became 12px with the rest.
+- **Checked in the browser** on 11 pages (office in Arabic and English, driver login): the only change is 11px → 12px.
+- **Storybook** shows the styles on a sample Masar page, every text labelled with its style, size / line height and weight, in Arabic or English.

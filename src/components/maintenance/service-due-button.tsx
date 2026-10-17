@@ -31,7 +31,7 @@ export function ServiceDueButton({
         min={min}
         onChange={(e) => setDay(e.target.value)}
         aria-label={labels.day}
-        className="h-7 rounded-lg border bg-surface px-2 text-xs tabular-nums"
+        className="h-7 rounded-lg border bg-surface px-2 text-caption tabular-nums"
         data-testid="service-day"
       />
       <Button

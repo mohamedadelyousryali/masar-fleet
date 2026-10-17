@@ -64,7 +64,7 @@ function ChartContainer({
         data-slot="chart"
         data-chart={chartId}
         className={cn(
-          "flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-(--color-text-tertiary) [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-(--color-border-default)/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-(--color-border-default) [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-(--color-border-default) [&_.recharts-radial-bar-background-sector]:fill-(--color-bg-neutral-subtle) [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-(--color-bg-neutral-subtle) [&_.recharts-reference-line_[stroke='#ccc']]:stroke-(--color-border-default) [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden",
+          "flex aspect-video justify-center text-caption [&_.recharts-cartesian-axis-tick_text]:fill-(--color-text-tertiary) [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-(--color-border-default)/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-(--color-border-default) [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-(--color-border-default) [&_.recharts-radial-bar-background-sector]:fill-(--color-bg-neutral-subtle) [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-(--color-bg-neutral-subtle) [&_.recharts-reference-line_[stroke='#ccc']]:stroke-(--color-border-default) [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden",
           className
         )}
         {...props}
@@ -194,7 +194,7 @@ function ChartTooltipContent({
   return (
     <div
       className={cn(
-        "grid min-w-32 items-start gap-1.5 rounded-lg border border-default bg-surface px-2.5 py-1.5 text-xs shadow-xl",
+        "grid min-w-32 items-start gap-1.5 rounded-lg border border-default bg-surface px-2.5 py-1.5 text-caption shadow-xl",
         className
       )}
     >

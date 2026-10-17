@@ -29,7 +29,7 @@ export function SosButton({ label }: { label: string }) {
     <button
       type="button"
       onClick={openSafetyCheck}
-      className="flex min-h-12 items-center gap-2 rounded-full bg-danger-solid px-5 text-base font-bold text-on-danger shadow-sm"
+      className="flex min-h-12 items-center gap-2 rounded-full bg-danger-solid px-5 text-body-large font-semibold text-on-danger shadow-sm"
     >
       <Siren className="icon-size-lg" />
       {label}
@@ -104,7 +104,7 @@ export function SafetyCheck({
   if (!session) {
     if (!state || !state.answer || state.answer === "ok" || !state.incidentOpen) return null;
     return (
-      <div dir={rtl ? "rtl" : "ltr"} className="flex items-center gap-2 bg-danger-solid px-4 py-2 text-sm font-medium text-on-danger">
+      <div dir={rtl ? "rtl" : "ltr"} className="flex items-center gap-2 bg-danger-solid px-4 py-2 text-body-strong text-on-danger">
         <Siren className="icon-size-md shrink-0" />
         {state.takenBy ? fill(t.safety.officeGotIt, { name: state.takenBy }) : t.safety.waiting}
       </div>
@@ -147,7 +147,7 @@ export function SafetyCheck({
         href="tel:911"
         className={cn(
           "flex items-center justify-center gap-2 rounded-2xl font-bold",
-          big ? "h-20 bg-(--color-text-on-danger) text-2xl text-danger" : "h-14 border-medium border-(--color-text-on-danger)/60 text-lg"
+          big ? "h-20 bg-(--color-text-on-danger) text-heading font-normal text-danger" : "h-14 border-medium border-(--color-text-on-danger)/60 text-subtitle font-normal"
         )}
       >
         <Phone className={big ? "size-7" : "icon-size-lg"} />
@@ -157,7 +157,7 @@ export function SafetyCheck({
         href="tel:997"
         className={cn(
           "flex items-center justify-center gap-2 rounded-2xl font-bold",
-          big ? "h-20 bg-(--color-text-on-danger) text-2xl text-danger" : "h-14 border-medium border-(--color-text-on-danger)/60 text-lg"
+          big ? "h-20 bg-(--color-text-on-danger) text-heading font-normal text-danger" : "h-14 border-medium border-(--color-text-on-danger)/60 text-subtitle font-normal"
         )}
       >
         <HeartPulse className={big ? "size-7" : "icon-size-lg"} />
@@ -183,7 +183,7 @@ export function SafetyCheck({
     body = (
       <Centered>
         <ThumbsUp className="size-20" />
-        <p className="text-2xl font-semibold">{t.safety.okLogged}</p>
+        <p className="text-heading">{t.safety.okLogged}</p>
       </Centered>
     );
   } else if (offline) {
@@ -191,9 +191,9 @@ export function SafetyCheck({
   } else if (current === "hurt" && !hurtDone) {
     body = (
       <div className="flex flex-1 flex-col justify-center gap-5">
-        <p className="text-center text-2xl font-bold">{t.safety.callFirst}</p>
+        <p className="text-center text-heading">{t.safety.callFirst}</p>
         {callButtons(true)}
-        <button onClick={() => setHurtDone(true)} className="h-14 rounded-2xl border-medium border-(--color-text-on-danger)/60 text-lg font-semibold">
+        <button onClick={() => setHurtDone(true)} className="h-14 rounded-2xl border-medium border-(--color-text-on-danger)/60 text-subtitle">
           {t.safety.continue}
         </button>
       </div>
@@ -203,23 +203,23 @@ export function SafetyCheck({
       <div className="flex flex-1 flex-col justify-center gap-5">
         <Centered>
           {sending ? <LoaderCircle className="size-16 animate-spin" /> : <LifeBuoy className="size-16" />}
-          <p className="text-2xl font-semibold">{sending ? t.safety.sending : t.safety.helpSent}</p>
+          <p className="text-heading">{sending ? t.safety.sending : t.safety.helpSent}</p>
         </Centered>
         {!sending &&
           (server?.takenBy ? (
-            <p role="status" className="flex items-center justify-center gap-2 rounded-2xl bg-(--color-text-on-danger) p-4 text-center text-2xl font-bold text-success">
+            <p role="status" className="flex items-center justify-center gap-2 rounded-2xl bg-(--color-text-on-danger) p-4 text-center text-heading text-success">
               <CircleCheck className="size-8 shrink-0" />
               {fill(t.safety.officeGotIt, { name: server.takenBy })}
             </p>
           ) : (
-            <p role="status" className="flex items-center justify-center gap-2 rounded-2xl bg-(--color-text-on-danger)/20 p-4 text-center text-lg">
+            <p role="status" className="flex items-center justify-center gap-2 rounded-2xl bg-(--color-text-on-danger)/20 p-4 text-center text-subtitle font-normal">
               <LoaderCircle className="icon-size-lg shrink-0 animate-spin" />
               {t.safety.waiting}
             </p>
           ))}
         <p className="text-center">{t.safety.officeWillCall}</p>
         {callButtons(false)}
-        <p className="text-center text-sm opacity-80">{t.najm}</p>
+        <p className="text-center text-body opacity-80">{t.najm}</p>
       </div>
     );
   }
@@ -234,7 +234,7 @@ export function SafetyCheck({
     >
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 p-5">
         {current && (
-          <button onClick={close} className="flex items-center gap-1 self-end rounded-full border border-(--color-text-on-danger)/50 px-3 py-1.5 text-sm" aria-label={t.safety.close}>
+          <button onClick={close} className="flex items-center gap-1 self-end rounded-full border border-(--color-text-on-danger)/50 px-3 py-1.5 text-body" aria-label={t.safety.close}>
             <X className="icon-size-md" />
             {t.safety.close}
           </button>
@@ -322,31 +322,31 @@ function AskScreen({
   const pct = Math.max(0, Math.min(1, left / SAFETY_CHECK_SECONDS));
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <p className="flex items-center justify-center gap-2 text-sm font-semibold tracking-wide uppercase opacity-90">
+      <p className="flex items-center justify-center gap-2 text-body font-semibold tracking-wide uppercase opacity-90">
         <Siren className="icon-size-md" />
         {trigger === "hard_impact" ? t.safety.impact : t.sos}
       </p>
-      <h1 className="text-center text-4xl leading-tight font-bold">{t.safety.areYouOk}</h1>
+      <h1 className="text-center text-display leading-tight">{t.safety.areYouOk}</h1>
       <div className="mx-auto grid size-28 place-items-center rounded-full" style={{ background: `conic-gradient(var(--color-text-on-danger) ${pct * 360}deg, color-mix(in oklch, var(--color-text-on-danger) 20%, transparent) 0deg)` }}>
-        <span className="grid size-24 place-items-center rounded-full bg-danger-solid text-4xl font-bold tabular-nums" aria-live="polite">
+        <span className="grid size-24 place-items-center rounded-full bg-danger-solid text-display tabular-nums" aria-live="polite">
           {left}
         </span>
       </div>
       <p className="text-center">{fill(t.safety.answerWithin, { s: String(left) })}</p>
       <div className="mt-auto grid gap-3">
-        <button disabled={disabled} onClick={() => onAnswer("hurt")} className="flex h-20 items-center justify-center gap-3 rounded-2xl bg-(--color-text-on-danger) text-2xl font-bold text-danger">
+        <button disabled={disabled} onClick={() => onAnswer("hurt")} className="flex h-20 items-center justify-center gap-3 rounded-2xl bg-(--color-text-on-danger) text-heading text-danger">
           <HeartPulse className="size-8" />
           {t.safety.hurt}
         </button>
-        <button disabled={disabled} onClick={() => onAnswer("help")} className="flex h-20 items-center justify-center gap-3 rounded-2xl border-thick border-(--color-text-on-danger) text-2xl font-bold">
+        <button disabled={disabled} onClick={() => onAnswer("help")} className="flex h-20 items-center justify-center gap-3 rounded-2xl border-thick border-(--color-text-on-danger) text-heading">
           <LifeBuoy className="size-8" />
           {t.safety.help}
         </button>
-        <button disabled={disabled} onClick={() => onAnswer("ok")} className="flex h-16 items-center justify-center gap-3 rounded-2xl bg-success-solid text-xl font-bold text-on-success">
+        <button disabled={disabled} onClick={() => onAnswer("ok")} className="flex h-16 items-center justify-center gap-3 rounded-2xl bg-success-solid text-title text-on-success">
           <ThumbsUp className="size-7" />
           {t.safety.ok}
         </button>
-        <button onClick={speak} className="flex items-center justify-center gap-2 self-center rounded-full border border-(--color-text-on-danger)/50 px-4 py-2 text-sm">
+        <button onClick={speak} className="flex items-center justify-center gap-2 self-center rounded-full border border-(--color-text-on-danger)/50 px-4 py-2 text-body">
           <Volume2 className="icon-size-md" />
           {t.listen}
         </button>
@@ -384,12 +384,12 @@ function OfflineScreen({
     <div className="flex flex-1 flex-col justify-center gap-5">
       <Centered>
         <MessageSquareWarning className="size-16" />
-        <p className="text-2xl font-semibold">{t.safety.noInternet}</p>
+        <p className="text-heading">{t.safety.noInternet}</p>
       </Centered>
       <a
         href={`sms:${sms.to}?body=${encodeURIComponent(body)}`}
         data-sms-body={body}
-        className="flex h-20 items-center justify-center gap-3 rounded-2xl bg-(--color-text-on-danger) text-2xl font-bold text-danger"
+        className="flex h-20 items-center justify-center gap-3 rounded-2xl bg-(--color-text-on-danger) text-heading text-danger"
       >
         <MessageSquareWarning className="size-8" />
         {t.safety.sendSms}

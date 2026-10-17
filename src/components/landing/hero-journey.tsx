@@ -44,7 +44,7 @@ function StopCard({ s, last }: { s: Stop; last: boolean }) {
         <Icon className="icon-size-md" />
       </span>
       <span className="min-w-0">
-        <span className="block font-mono text-2xs text-[var(--color-bg-neutral-subtle)]" dir="ltr">{s.t}</span>
+        <span className="block font-mono text-caption text-[var(--color-bg-neutral-subtle)]" dir="ltr">{s.t}</span>
         <span className="block text-sm leading-tight font-semibold whitespace-nowrap">{s.label}</span>
       </span>
     </div>
