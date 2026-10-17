@@ -15,19 +15,19 @@
 @theme static {
   /* font-size (text) · its line-height (px) */
   --text-*: initial;
-  --text-xs: 0.75rem; /* 12 */
+  --text-xs: 0.75rem; /* 12 · labels, captions */
   --text-xs--line-height: 1rem; /* 16 */
-  --text-sm: 0.875rem; /* 14 */
+  --text-sm: 0.875rem; /* 14 · body text */
   --text-sm--line-height: 1.25rem; /* 20 */
-  --text-base: 1rem; /* 16 */
+  --text-base: 1rem; /* 16 · large body text */
   --text-base--line-height: 1.5rem; /* 24 */
-  --text-lg: 1.125rem; /* 18 */
+  --text-lg: 1.125rem; /* 18 · card titles */
   --text-lg--line-height: 1.75rem; /* 28 */
-  --text-xl: 1.25rem; /* 20 */
+  --text-xl: 1.25rem; /* 20 · section titles */
   --text-xl--line-height: 1.75rem; /* 28 */
-  --text-2xl: 1.5rem; /* 24 */
+  --text-2xl: 1.5rem; /* 24 · page titles */
   --text-2xl--line-height: 2rem; /* 32 */
-  --text-4xl: 2.25rem; /* 36 · display */
+  --text-4xl: 2.25rem; /* 36 · big numbers */
   --text-4xl--line-height: 2.5rem; /* 40 */
   --text-5xl: 3rem; /* 48 · the driver score, the demo heading, landing */
   --text-5xl--line-height: 1;
@@ -36,10 +36,10 @@
 
   /* font-weight */
   --font-weight-*: initial;
-  --font-weight-normal: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
+  --font-weight-normal: 400; /* reading text */
+  --font-weight-medium: 500; /* emphasis, labels */
+  --font-weight-semibold: 600; /* headings */
+  --font-weight-bold: 700; /* display */
 
   /* line-height (leading), named */
   --leading-*: initial;
@@ -51,6 +51,6 @@
   /* letter-spacing (tracking). Latin only: Arabic text uses --tracking-normal */
   --tracking-*: initial;
   --tracking-tight: -0.025em; /* Latin headings */
-  --tracking-normal: 0em; /* everything else */
+  --tracking-normal: 0em; /* everything else, all Arabic text */
   --tracking-wide: 0.025em; /* Latin small labels */
 }

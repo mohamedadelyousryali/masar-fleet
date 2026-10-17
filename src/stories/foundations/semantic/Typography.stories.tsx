@@ -274,10 +274,19 @@ function StyleList() {
   );
 }
 
-/** One semantic group: a token per style, each mode pointing it at a primitive. */
+/** One semantic group: a token per style, each mode pointing it at a primitive.
+ *  When both modes point at the same primitive, they share one column. */
 function ModeTable({ group }: { group: Exclude<Group, "text-styles"> }) {
   const t = useT();
   const rows = semantic.find((g) => g.group === group)!.tokens;
+  const same = (r: (typeof rows)[number]) => r.modes.every((m) => m.alias === r.modes[0].alias);
+  const split = rows.some((r) => !same(r));
+  const Cell = ({ m, span }: { m: (typeof rows)[number]["modes"][number]; span?: number }) => (
+    <td colSpan={span} className={cn("px-3 py-2", span && "text-center")}>
+      <Mono className="block whitespace-nowrap text-secondary">→ {m.alias}</Mono>
+      <Mono className="block text-caption text-tertiary">{m.value}</Mono>
+    </td>
+  );
   return (
     <Panel>
       <div className="overflow-x-auto">
@@ -285,11 +294,15 @@ function ModeTable({ group }: { group: Exclude<Group, "text-styles"> }) {
           <thead className="bg-neutral-subtle text-label text-tertiary">
             <tr>
               <th className="px-3 py-2 text-start">Token</th>
-              {modes.map((m) => (
-                <th key={m.lang} className="px-3 py-2 text-start">
-                  {m.mode}
-                </th>
-              ))}
+              {split ? (
+                modes.map((m) => (
+                  <th key={m.lang} className="px-3 py-2 text-start">
+                    {m.mode}
+                  </th>
+                ))
+              ) : (
+                <th className="px-3 py-2 text-start">{modes.map((m) => m.mode).join(" · ")}</th>
+              )}
               <th className="px-3 py-2 text-start">{t({ ar: "بيُستخدم في", en: "Used for" })}</th>
             </tr>
           </thead>
@@ -299,12 +312,7 @@ function ModeTable({ group }: { group: Exclude<Group, "text-styles"> }) {
                 <td className="px-3 py-2 whitespace-nowrap">
                   <Mono>{r.token}</Mono>
                 </td>
-                {r.modes.map((m) => (
-                  <td key={m.lang} className="px-3 py-2">
-                    <Mono className="block whitespace-nowrap text-secondary">→ {m.alias}</Mono>
-                    <Mono className="block text-caption text-tertiary">{m.value}</Mono>
-                  </td>
-                ))}
+                {same(r) ? <Cell m={r.modes[0]} span={split ? modes.length : undefined} /> : r.modes.map((m) => <Cell key={m.lang} m={m} />)}
                 <td className="px-3 py-2 whitespace-nowrap text-secondary">
                   <Mono>--text-{r.style}</Mono>
                 </td>
