@@ -325,7 +325,7 @@ const twPath = "node_modules/tailwindcss/theme.css";
 const tw = existsSync(join(ROOT, twPath)) ? Object.fromEntries(decls(block(strip(raw(twPath)), "@theme default")).map(([k, v]) => [k, v])) : {};
 const twVersion = existsSync(join(ROOT, "node_modules/tailwindcss/package.json")) ? JSON.parse(raw("node_modules/tailwindcss/package.json")).version : null;
 
-// ── Tier 2 · Typography (one mode per script) ───────────────────────────
+// ── Tier 2 · Typography (one mode per language: Arabic, English) ─────────
 const typoCss = raw(TOKENS + "semantic/typography.css");
 const typoStripped = strip(typoCss);
 const langBlocks = {};
@@ -341,10 +341,7 @@ for (const m of typoStripped.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
 }
 const scriptModes = [
   { mode: "Arabic", lang: "ar", dir: "rtl" },
-  { mode: "Latin", lang: "en", dir: "ltr" },
-  { mode: "Urdu", lang: "ur", dir: "rtl" },
-  { mode: "Hindi", lang: "hi", dir: "ltr" },
-  { mode: "Bengali", lang: "bn", dir: "ltr" },
+  { mode: "English", lang: "en", dir: "ltr" },
 ];
 // Tier 1 · typography primitives (our closed scale in primitives.css).
 const typeDecls = Object.fromEntries([...strip(primCss).matchAll(/(--(?:text|font-weight|leading|tracking)-[\w-]+)\s*:\s*([^;]+);/g)].filter((m) => !m[2].includes("initial")).map((m) => [m[1], m[2].trim()]));
@@ -367,7 +364,6 @@ const typography = {
     const o = { ...(langBlocks.root ?? {}), ...(langBlocks[s.lang] ?? {}) };
     return {
       ...s,
-      fontScript: o["--font-script"] ?? null,
       overrides: Object.keys(langBlocks[s.lang] ?? {}),
       sizes: sizeSteps.map((step) => {
         const size = twType[`--text-${step}`];
@@ -377,6 +373,7 @@ const typography = {
         return { step, token: `--text-${step}`, size, sizePx, lineHeight: lh ?? null, lineHeightPx: lhVal == null ? null : Math.round(lhVal * 100) / 100, overridden: `--text-${step}--line-height` in (langBlocks[s.lang] ?? {}) };
       }),
       weights: weightNames.map((w) => ({ name: w, token: `--font-weight-${w}`, value: Number(o[`--font-weight-${w}`] ?? twType[`--font-weight-${w}`]), overridden: `--font-weight-${w}` in (langBlocks[s.lang] ?? {}) })),
+      tracking: Object.keys(typeDecls).filter((k) => k.startsWith("--tracking-")).map((k) => ({ token: k, value: o[k] ?? typeDecls[k], overridden: k in (langBlocks[s.lang] ?? {}) })),
     };
   }),
   tracking: Object.entries(typeDecls).filter(([k]) => k.startsWith("--tracking-")).map(([k, v]) => ({ token: k, value: v })),

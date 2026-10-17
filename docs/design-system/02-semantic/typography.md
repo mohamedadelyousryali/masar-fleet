@@ -2,9 +2,9 @@
 
 # Typography
 
-Semantic · Figma: Typography · Modes: Arabic · Latin · Urdu · Hindi · Bengali
+Semantic · Figma: Typography · Modes: Arabic · English
 
-The text styles components use, and the values that change per script. Each mode is one language; the page's `lang` picks it.
+The text styles components use, and the values that change per language. Each mode is one language; the page's `lang` picks it.
 
 | Code | Storybook |
 |---|---|
@@ -14,7 +14,7 @@ The text styles components use, and the values that change per script. Each mode
 
 ### text · 9
 
-One class sets the size, line height and weight together, like a Figma text style: `text-heading`, `text-body`. Figma: `text/heading`. Urdu gets taller lines (its mode overrides the line heights).
+One class sets the size, line height and weight together, like a Figma text style: `text-heading`, `text-body`. Figma: `text/heading` (a text style, not a variable).
 
 | Token | Value | Used for |
 |---|---|---|
@@ -30,28 +30,24 @@ One class sets the size, line height and weight together, like a Figma text styl
 
 **Weight rule:** 400 for reading, 500 for emphasis and labels, 600 for headings, 700 for display only. 12px is the smallest text.
 
-### family · 1
+### language · 8
 
-`--font-sans` is IBM Plex Sans Arabic for Arabic and Latin; scripts it doesn't cover fall back to `--font-script`.
+What each mode gives the text styles. Only letter spacing changes today: Arabic sets it to 0. Family and weights are the same in both, and stay here so a new language is one more column. Line heights live in the text styles; no language changes them yet. The driver app's Urdu, Hindi and Bengali aren't in the DS yet (`src/styles/driver-languages.css`).
 
-| Token | Arabic · Latin | Urdu | Hindi | Bengali | Used for |
-|---|---|---|---|---|---|
-| `--font-script` | `system-ui` | `Noto Nastaliq Urdu` | `Noto Sans Devanagari` | `Noto Sans Bengali` | The script's own font, after Plex |
-
-### weight · 4
-
-A script without a weight maps it to the nearest one it has, so a style keeps working in every mode.
-
-| Token | Arabic · Latin | Urdu | Hindi | Bengali | Used for |
-|---|---|---|---|---|---|
-| `--font-weight-normal` | `400` | `400` | `400` | `400` | `text-body-large`, `text-body`, `text-caption` |
-| `--font-weight-medium` | `500` | `400` | `400` | `400` | `text-body-strong`, `text-label` |
-| `--font-weight-semibold` | `600` | `700` | `600` | `600` | `text-heading`, `text-title`, `text-subtitle` |
-| `--font-weight-bold` | `700` | `700` | `600` | `600` | `text-display` |
+| Token | Arabic | English | Used for |
+|---|---|---|---|
+| `--font-sans` | `IBM Plex Sans Arabic` | `IBM Plex Sans Arabic` | Every text style |
+| `--font-weight-normal` | `400` | `400` | `text-body-large`, `text-body`, `text-caption` |
+| `--font-weight-medium` | `500` | `500` | `text-body-strong`, `text-label` |
+| `--font-weight-semibold` | `600` | `600` | `text-heading`, `text-title`, `text-subtitle` |
+| `--font-weight-bold` | `700` | `700` | `text-display` |
+| `--tracking-tight` | `0em` | `-0.025em` | Latin headings |
+| `--tracking-normal` | `0em` | `0em` | Everything else |
+| `--tracking-wide` | `0em` | `0.025em` | Latin small labels |
 
 ## Rules
 
 1. Text uses a style: `text-body`, `text-heading`, never `text-sm` or `text-2xl`. Color is separate: `text-body text-secondary`.
 2. A weight override is allowed when the style's weight is wrong for the place: `text-subtitle font-normal`, `text-body font-semibold`.
-3. Modes switch by `lang` (`:lang(ur)`), never inside a component. Urdu (Nastaliq) needs taller lines; the Urdu mode sets them.
+3. Modes switch by `lang` (`:lang(ar)`), never inside a component.
 4. Letter spacing is Latin only.
