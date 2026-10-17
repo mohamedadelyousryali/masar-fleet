@@ -1,12 +1,13 @@
 /* ─────────────────────────────────────────────────────────────────────────
    Tier 2 · Typography (Figma collection "Typography", modes Arabic · English)
-   Groups: text (the text styles) · family · weight · tracking.
-   Text styles: one class sets the size, line height and weight together,
+   Groups: text (text styles) · font (family) · font-weight ·
+   tracking (letter-spacing).
+   Text styles: one class sets the font-size, line-height and font-weight together,
    like a Figma text style: text-heading, text-body … Each aliases the
    primitives, so the language modes below change them too.
    The driver app's Urdu, Hindi and Bengali aren't in the DS yet:
    styles/driver-languages.css.
-   Family: IBM Plex Sans Arabic (Arabic + Latin, loaded in app/[lang]/layout).
+   font: IBM Plex Sans Arabic (Arabic + Latin, loaded in app/[lang]/layout).
    ───────────────────────────────────────────────────────────────────────── */
 
 /* Text styles. Weight rule: 400 reading text, 500 emphasis and labels,
@@ -46,14 +47,14 @@
 
 /* Language modes (Figma: Typography, modes Arabic · English). The page's
    <html lang> picks one; components never switch it.
-   Only letter spacing changes: it pulls joined Arabic letters apart, so
-   Arabic sets it to 0. Family, weights and line heights are the same in both. */
+   Only tracking changes: it pulls joined Arabic letters apart, so Arabic
+   sets it to 0. font, font-weight and line-height are the same in both. */
 :lang(ar) {
   --tracking-tight: 0em;
   --tracking-wide: 0em;
 }
 
-/* Latin text inside an Arabic page gets its letter spacing back
+/* Latin text inside an Arabic page gets its tracking back
    (same values as primitives/typography.css). */
 :lang(en) {
   --tracking-tight: -0.025em;

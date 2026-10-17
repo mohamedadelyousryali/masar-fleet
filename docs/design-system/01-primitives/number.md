@@ -2,7 +2,7 @@
 
 # number
 
-Primitives · Figma: Primitives › `number/*` · Modes: Value
+Primitives · Figma: Primitives · Modes: Value
 
 The raw sizes. Spacing, border radius and border width alias them; nothing else uses them directly.
 

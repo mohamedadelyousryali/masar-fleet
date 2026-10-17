@@ -21,14 +21,14 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 | Tier | Name | Groups inside | Figma | Code | Storybook | Doc |
 |---|---|---|---|---|---|---|
 | **Rules** | naming · usage | — | — | — | — | [00-rules/](00-rules/naming.md) |
-| **Primitives** | colors | one per hue: `brand`, `neutral` … | Primitives › `colors/*` | `primitives/colors.css` | Foundations › Primitives › colors | [01-primitives/colors.md](01-primitives/colors.md) |
-| | number | — | Primitives › `number/*` | `primitives/number.css` | Foundations › Primitives › number | [01-primitives/number.md](01-primitives/number.md) |
-| | opacity | — | Primitives › `opacity/*` | `primitives/opacity.css` | Foundations › Primitives › opacity | [01-primitives/opacity.md](01-primitives/opacity.md) |
-| | typography | `size` · `weight` · `line-height` · `letter-spacing` · `family` | Primitives › `typography/*` | `primitives/typography.css` | Foundations › Primitives › typography | [01-primitives/typography.md](01-primitives/typography.md) |
+| **Primitives** | colors | one per hue: `brand`, `neutral` … | Primitives | `primitives/colors.css` | Foundations › Primitives › colors | [01-primitives/colors.md](01-primitives/colors.md) |
+| | number | — | Primitives | `primitives/number.css` | Foundations › Primitives › number | [01-primitives/number.md](01-primitives/number.md) |
+| | opacity | — | Primitives | `primitives/opacity.css` | Foundations › Primitives › opacity | [01-primitives/opacity.md](01-primitives/opacity.md) |
+| | typography | `text` · `font-weight` · `leading` · `tracking` · `font` | Primitives | `primitives/typography.css` | Foundations › Primitives › typography | [01-primitives/typography.md](01-primitives/typography.md) |
 | **Semantic** | Color | `bg` · `text` · `icon` · `border` · `chart` | Color *(Light · Dark)* | `semantic/color.css` | Foundations › Semantic › Color | [02-semantic/color.md](02-semantic/color.md) |
 | | Dimension | `spacing` · `border-radius` · `border-width` · `icon-size` · `focus` | Dimension | `semantic/dimension.css` | Foundations › Semantic › Dimension | [02-semantic/dimension.md](02-semantic/dimension.md) |
 | | Responsive | `breakpoint` · `control` · `surface` · `grid` | Responsive *(Desktop · Tablet · Mobile)* | `semantic/responsive.css` | Foundations › Semantic › Responsive | [02-semantic/responsive.md](02-semantic/responsive.md) |
-| | Typography | `text` · `family` · `weight` · `tracking` | Typography *(Arabic · English)* | `semantic/typography.css` | Foundations › Semantic › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
+| | Typography | `text` · `font` · `font-weight` · `tracking` | Typography *(Arabic · English)* | `semantic/typography.css` | Foundations › Semantic › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
 | | Elevation | — | Effect styles | *planned* | — | — |
 | **Components** | map-marker | — | — | `components/map-marker.css` | Foundations › Components › map-marker | [03-components/map-marker.md](03-components/map-marker.md) |
 | | plate | — | — | `components/plate.css` | Foundations › Components › plate | [03-components/plate.md](03-components/plate.md) |
@@ -57,7 +57,7 @@ A Figma collection has **one set of modes**, so tokens that switch on different 
 
 ```
 Tier 1 · Primitives   1 collection, no modes
-                      groups: color · number · opacity · font
+                      groups: colors · number · opacity · typography
 
 Tier 2 · Semantic     4 collections, each with its own modes
                       Color        Light · Dark
@@ -74,16 +74,17 @@ In code, each collection is one CSS file, and each mode is one CSS selector or m
  PRIMITIVES            SEMANTIC                      COMPONENTS
  raw values            meaning + modes               use semantic only
 
- colors/brand/700 ──►  color/bg/brand/solid (Light) ──►  <Button>  bg-brand-solid
- colors/brand/400 ──►  color/bg/brand/solid (Dark)
- number/16        ──►  spacing/4                  ──►  <Card>    p-4
- number/14        ──►  border-radius/xl         ──►  <Card>    rounded-xl
+ --colors-brand-700 ──►  --color-bg-brand-solid (Light) ──►  <Button>  bg-brand-solid
+ --colors-brand-400 ──►  --color-bg-brand-solid (Dark)
+ --number-16        ──►  --spacing-4                    ──►  <Card>    p-4
+ --number-14        ──►  --border-radius-xl             ──►  <Card>    rounded-xl
+ --text-sm          ──►  --text-body                    ──►  <p>       text-body
 ```
 
 | Tier | What it holds | Has modes? | Who uses it |
 |---|---|---|---|
 | **Primitives** | Raw values with no meaning: a color step, a number, a font size | No | Only the semantic tier |
-| **Semantic** | Meaning: `bg/brand/solid`, `text/danger`, `spacing/4`, `Body/Default`. Each value aliases a primitive | Yes: Light/Dark, Desktop/Tablet/Mobile, one per script | Components |
+| **Semantic** | Meaning: `--color-bg-brand-solid`, `--color-text-danger`, `--spacing-4`, `--text-body`. Each value aliases a primitive | Yes: Light/Dark, Desktop/Tablet/Mobile, Arabic/English | Components |
 | **Components** | Buttons, cards, tables, built from semantic tokens | Inherited from the semantic tier | Screens |
 
 A few **component tokens** exist where no semantic token fits: `--control-*` (semantic/responsive.css), and the number plate and map markers (components/). See [naming](00-rules/naming.md) rule 10.
@@ -106,7 +107,7 @@ src/
 │   │   ├── color.css      Light · Dark: bg · text · icon · border · chart
 │   │   ├── dimension.css  spacing, border-radius, border-width, icon-size, focus
 │   │   ├── responsive.css Desktop · Tablet · Mobile, breakpoints, layouts
-│   │   └── typography.css script modes
+│   │   └── typography.css Arabic · English: text · font · font-weight · tracking
 │   └── components/        Tier 3 · component tokens
 │       ├── map-marker.css
 │       └── plate.css
@@ -163,7 +164,7 @@ docs/design-system/
 
 ```
 # <Group>
-<Tier> · Figma: <collection › group> · Modes: <modes>
+<Tier> · Figma: <collection> · Modes: <modes>
 <one sentence: what it is>
 
 | Code | Storybook |        where it lives
@@ -208,8 +209,8 @@ Statuses here stay coarse (Planned · In progress · Done). Day-to-day progress 
 
 | Idea | When |
 |---|---|
-| Named **size** tokens (`size/avatar-sm`, `size/control-sm` …) instead of plain layout numbers (`h-7`, `w-64`) | When we build the components that repeat those sizes: Button, Avatar, Sidebar |
-| Whether **focus** needs its own tokens (`focus/width`, `focus/offset`) or the ring uses `border-width/medium` directly | With Elevation, where the focus ring becomes a Figma effect style |
+| Named **size** tokens (`--size-avatar-sm`, `--size-control-sm` …) instead of plain layout numbers (`h-7`, `w-64`) | When we build the components that repeat those sizes: Button, Avatar, Sidebar |
+| Whether **focus** keeps its own tokens (`--focus-width`, `--focus-offset`) or the ring uses `--border-width-medium` directly | With Elevation, where the focus ring becomes a Figma effect style |
 
 ---
 
