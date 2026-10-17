@@ -63,7 +63,7 @@ const SHORT = { ar: "مسار الأسطول", en: "Fleet route" };
 
 const scripts = tokens.typography.scripts;
 
-type Group = "text" | "font" | "font-weight" | "tracking";
+type Group = "text-styles" | "font-family" | "font-size" | "font-weight" | "line-height" | "letter-spacing";
 type Lang = "ar" | "en";
 
 /* ── The frame: a Masar page with every text labelled by its style ───────── */
@@ -285,10 +285,20 @@ const TRACKING_USE: Record<string, { ar: string; en: string }> = {
   "--tracking-wide": { ar: "الـ labels اللاتيني الصغيرة", en: "Latin small labels" },
 };
 // One Figma group per page; the columns are the collection's modes.
-const ROWS: Record<Exclude<Group, "text">, Row[]> = {
-  font: [{ token: "--font-sans", values: scripts.map(() => "IBM Plex Sans Arabic"), use: { ar: "كل الـ text styles", en: "Every text style" } }],
+// The font-sizes the styles read, biggest first (the same order as the styles).
+const usedSizes = [...new Set(styles.map((st) => st.size))];
+const usedBySize = (step: string) => {
+  const list = styles.filter((st) => st.size === step).map((st) => st.token);
+  return { ar: list.join("، "), en: list.join(", ") };
+};
+const sizeIn = (lang: string, step: string) => scripts.find((s) => s.lang === lang)!.sizes.find((z) => z.step === step)!;
+// One Figma group per page; the columns are the collection's modes.
+const ROWS: Record<Exclude<Group, "text-styles">, Row[]> = {
+  "font-family": [{ token: "--font-sans", values: scripts.map(() => "IBM Plex Sans Arabic"), use: { ar: "كل الـ text styles", en: "Every text style" } }],
+  "font-size": usedSizes.map((step) => ({ token: `--text-${step}`, values: scripts.map((s) => `${sizeIn(s.lang, step).sizePx}px`), use: usedBySize(step) })),
   "font-weight": scripts[0].weights.map((w, i) => ({ token: w.token, values: scripts.map((s) => String(s.weights[i].value)), use: usedBy(w.name) })),
-  tracking: scripts[0].tracking.map((tr, i) => ({ token: tr.token, values: scripts.map((s) => s.tracking[i].value), use: TRACKING_USE[tr.token] })),
+  "line-height": usedSizes.map((step) => ({ token: `--text-${step}--line-height`, values: scripts.map((s) => `${sizeIn(s.lang, step).lineHeightPx}px`), use: usedBySize(step) })),
+  "letter-spacing": scripts[0].tracking.map((tr, i) => ({ token: tr.token, values: scripts.map((s) => s.tracking[i].value), use: TRACKING_USE[tr.token] })),
 };
 
 function ModeTable({ rows }: { rows: Row[] }) {
@@ -319,7 +329,7 @@ function ModeTable({ rows }: { rows: Row[] }) {
                     <Mono>{v}</Mono>
                   </td>
                 ))}
-                <td className="px-3 py-2 text-secondary">{t(r.use)}</td>
+                <td className="px-3 py-2 text-secondary">{r.use.en.startsWith("--") ? <Mono>{r.use.en}</Mono> : t(r.use)}</td>
               </tr>
             ))}
           </tbody>
@@ -330,21 +340,29 @@ function ModeTable({ rows }: { rows: Row[] }) {
 }
 
 const ABOUT: Record<Group, { ar: string; en: string }> = {
-  text: {
+  "text-styles": {
     ar: "الـ text styles: كل class بيحدد الـ font-size والـ line-height والـ font-weight مرة واحدة، زي text style في Figma.",
     en: "The text styles: one class sets the font-size, line-height and font-weight together, like a Figma text style.",
   },
-  font: {
-    ar: "font (family). خط واحد للعربي والإنجليزي: IBM Plex Sans Arabic، فيه الحروف العربية واللاتينية.",
-    en: "font (family). One family for Arabic and English: IBM Plex Sans Arabic, which carries both Arabic and Latin letters.",
+  "font-family": {
+    ar: "خط واحد للعربي والإنجليزي: IBM Plex Sans Arabic، فيه الحروف العربية واللاتينية.",
+    en: "One family for Arabic and English: IBM Plex Sans Arabic, which carries both Arabic and Latin letters.",
+  },
+  "font-size": {
+    ar: "الأحجام اللي الـ text styles بتقرا منها. نفس القيم في اللغتين.",
+    en: "The sizes the text styles read. The same in both languages.",
   },
   "font-weight": {
     ar: "الـ font-weights اللي الـ text styles بتقرا منها. نفس القيم في اللغتين.",
     en: "The font-weights the text styles read. The same in both languages.",
   },
-  tracking: {
-    ar: "tracking (letter-spacing). ده الـ group الوحيد اللي بيتغيّر مع اللغة: العربي ٠.",
-    en: "tracking (letter-spacing). The only group that changes with the language: Arabic is 0.",
+  "line-height": {
+    ar: "الـ line-height بتاع كل font-size. نفس القيم في اللغتين؛ لغة حروفها طويلة هتحط قيمها هنا.",
+    en: "The line-height of each font-size. The same in both languages; a script with tall letters would set its own here.",
+  },
+  "letter-spacing": {
+    ar: "letter-spacing (tracking). ده الـ group الوحيد اللي بيتغيّر مع اللغة: العربي ٠.",
+    en: "letter-spacing (tracking). The only group that changes with the language: Arabic is 0.",
   },
 };
 
@@ -363,7 +381,7 @@ function TypographyPage({ group }: { group: Group }) {
       collection={{ name: "Typography", modes: scripts.map((s) => s.mode) }}
       sources={["src/styles/tokens/semantic/typography.css", "src/app/globals.css"]}
     >
-      {group === "text" ? (
+      {group === "text-styles" ? (
         <>
           <Section
             n="01"
@@ -414,7 +432,7 @@ function TypographyPage({ group }: { group: Group }) {
         </Section>
       )}
 
-      {group === "tracking" && (
+      {group === "letter-spacing" && (
         <Section
           n="02"
           title={{ ar: "على النص", en: "On text" }}
@@ -439,8 +457,8 @@ function TypographyPage({ group }: { group: Group }) {
           <div className="mt-4">
             <Callout title={t({ ar: "العربي مايتباعدش", en: "Arabic is never tracked" })}>
               {t({
-                ar: "الـ tracking بيفصل الحروف العربية المتوصّلة، فالـ mode العربي بيخلّيه ٠.",
-                en: "Tracking pulls joined Arabic letters apart, so the Arabic mode sets it to 0.",
+                ar: "الـ letter-spacing بيفصل الحروف العربية المتوصّلة، فالـ mode العربي بيخلّيه ٠.",
+                en: "Letter-spacing pulls joined Arabic letters apart, so the Arabic mode sets it to 0.",
               })}
             </Callout>
           </div>
@@ -457,19 +475,27 @@ const meta = {
 export default meta;
 
 // Story names = the Figma groups = the ### sections in 02-semantic/typography.md.
-export const Text: StoryObj = {
-  name: "text",
-  render: () => <TypographyPage group="text" />,
+export const TextStyles: StoryObj = {
+  name: "text-styles",
+  render: () => <TypographyPage group="text-styles" />,
 };
-export const Font: StoryObj = {
-  name: "font",
-  render: () => <TypographyPage group="font" />,
+export const FontFamily: StoryObj = {
+  name: "font-family",
+  render: () => <TypographyPage group="font-family" />,
+};
+export const FontSize: StoryObj = {
+  name: "font-size",
+  render: () => <TypographyPage group="font-size" />,
 };
 export const FontWeight: StoryObj = {
   name: "font-weight",
   render: () => <TypographyPage group="font-weight" />,
 };
-export const Tracking: StoryObj = {
-  name: "tracking",
-  render: () => <TypographyPage group="tracking" />,
+export const LineHeight: StoryObj = {
+  name: "line-height",
+  render: () => <TypographyPage group="line-height" />,
+};
+export const LetterSpacing: StoryObj = {
+  name: "letter-spacing",
+  render: () => <TypographyPage group="letter-spacing" />,
 };

@@ -4,7 +4,7 @@
 
 Primitives · Figma: Primitives · Modes: Value
 
-The raw type values: text (font-size), font-weight, leading (line-height), tracking (letter-spacing) and font (family). Components use the [text styles](../02-semantic/typography.md), which alias these.
+The raw type values: font-family, font-size, font-weight, line-height and letter-spacing. Components use the [text styles](../02-semantic/typography.md), which alias these.
 
 | Code | Storybook |
 |---|---|
@@ -12,9 +12,18 @@ The raw type values: text (font-size), font-weight, leading (line-height), track
 
 ## Tokens
 
-### text · 9
+### font-family · 2
 
-**text** (font-size). Each size carries its own line-height. *Used for* lists the text styles that alias it.
+**font-family** (`font`). Loaded in `app/[lang]/layout.tsx` and mapped in `globals.css`.
+
+| Token | Value | Used for |
+|---|---|---|
+| `--font-sans` | IBM Plex Sans Arabic | All Arabic and Latin text |
+| `--font-mono` | Geist Mono | IDs, the Latin row of a plate |
+
+### font-size · 9
+
+**font-size** (`text`). Each size carries its own line-height. *Used for* lists the text styles that alias it.
 
 | Token | Value | Used for |
 |---|---|---|
@@ -37,9 +46,9 @@ The raw type values: text (font-size), font-weight, leading (line-height), track
 | `--font-weight-semibold` | `600` | `--text-heading`, `--text-title`, `--text-subtitle` |
 | `--font-weight-bold` | `700` | `--text-display` |
 
-### leading · 4
+### line-height · 4
 
-**leading** (line-height), named. For text that isn't a text style (a plate, a badge); a text style already carries its line-height.
+**line-height** (`leading`), named. For text that isn't a text style (a plate, a badge); a text style carries its own line-height (font-size above).
 
 | Token | Value | Used for |
 |---|---|---|
@@ -48,9 +57,9 @@ The raw type values: text (font-size), font-weight, leading (line-height), track
 | `--leading-relaxed` | `1.625` | Long reading text |
 | `--leading-loose` | `2` | Urdu (Nastaliq) |
 
-### tracking · 3
+### letter-spacing · 3
 
-**tracking** (letter-spacing). Latin only: the Arabic mode sets it to 0.
+**letter-spacing** (`tracking`). Latin only: the Arabic mode sets it to 0.
 
 | Token | Value | Used for |
 |---|---|---|
@@ -58,17 +67,8 @@ The raw type values: text (font-size), font-weight, leading (line-height), track
 | `--tracking-normal` | `0em` | Everything else |
 | `--tracking-wide` | `0.025em` | Latin small labels |
 
-### font · 2
-
-**font** (family). Loaded in `app/[lang]/layout.tsx` and mapped in `globals.css`.
-
-| Token | Value | Used for |
-|---|---|---|
-| `--font-sans` | IBM Plex Sans Arabic | All Arabic and Latin text |
-| `--font-mono` | Geist Mono | IDs, the Latin row of a plate |
-
 ## Rules
 
-1. Closed: a text size, font-weight, leading or tracking step that isn't here has no class (`text-3xl`, `font-extrabold`, `leading-5`).
+1. Closed: a font-size, font-weight, line-height or letter-spacing step that isn't here has no class (`text-3xl`, `font-extrabold`, `leading-5`).
 2. Components don't use the sizes: they use a [text style](../02-semantic/typography.md). `npm run check:scales` catches a raw `text-sm` or `leading-4` outside Storybook. `text-5xl` and `text-6xl` have no style yet and pass.
-3. Tracking is Latin only. In Arabic it resolves to 0, because it pulls joined letters apart.
+3. Letter-spacing is Latin only. In Arabic it resolves to 0, because it pulls joined letters apart.
