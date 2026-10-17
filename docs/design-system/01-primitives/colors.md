@@ -2,7 +2,7 @@
 
 # colors
 
-Primitives · Figma: Primitives › `colors/*` · Modes: Value
+Primitives · Figma: Primitives · Modes: Value
 
 The color ramps, one per hue. Semantic color aliases them.
 

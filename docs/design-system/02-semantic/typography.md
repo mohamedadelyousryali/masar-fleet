@@ -14,33 +14,33 @@ The text styles components use, and the values that change per language. Each mo
 
 ### text · 9
 
-One class sets the size, line height and weight together, like a Figma text style: `text-heading`, `text-body`.
+**text** (text styles). One class sets the font-size, line-height and font-weight together, like a Figma text style: `text-heading`, `text-body`.
 
 | Token | Value | Used for |
 |---|---|---|
-| `--text-display` | → `text-4xl` · 36 / 40 · bold | Big numbers and hero lines |
-| `--text-heading` | → `text-2xl` · 24 / 32 · semibold | The page title |
-| `--text-title` | → `text-xl` · 20 / 28 · semibold | A section or dialog title |
-| `--text-subtitle` | → `text-lg` · 18 / 28 · semibold | A card or panel title, a KPI value |
-| `--text-body-large` | → `text-base` · 16 / 24 · normal | Reading text that needs room: card titles, driver app |
-| `--text-body` | → `text-sm` · 14 / 20 · normal | The default: paragraphs, table cells, form fields |
-| `--text-body-strong` | → `text-sm` · 14 / 20 · medium | Body text that stands out: names, buttons, menu items |
-| `--text-label` | → `text-xs` · 12 / 16 · medium | Labels, badges, table heads, tabs |
-| `--text-caption` | → `text-xs` · 12 / 16 · normal | Hints, timestamps, secondary details |
+| `--text-display` | → `--text-4xl` · 36 / 40 · bold | Big numbers and hero lines |
+| `--text-heading` | → `--text-2xl` · 24 / 32 · semibold | The page title |
+| `--text-title` | → `--text-xl` · 20 / 28 · semibold | A section or dialog title |
+| `--text-subtitle` | → `--text-lg` · 18 / 28 · semibold | A card or panel title, a KPI value |
+| `--text-body-large` | → `--text-base` · 16 / 24 · normal | Reading text that needs room: card titles, driver app |
+| `--text-body` | → `--text-sm` · 14 / 20 · normal | The default: paragraphs, table cells, form fields |
+| `--text-body-strong` | → `--text-sm` · 14 / 20 · medium | Body text that stands out: names, buttons, menu items |
+| `--text-label` | → `--text-xs` · 12 / 16 · medium | Labels, badges, table heads, tabs |
+| `--text-caption` | → `--text-xs` · 12 / 16 · normal | Hints, timestamps, secondary details |
 
 **Weight rule:** 400 for reading, 500 for emphasis and labels, 600 for headings, 700 for display only. 12px is the smallest text.
 
-### family · 1
+### font · 1
 
-One family for Arabic and English: IBM Plex Sans Arabic carries both.
+**font** (family). One family for Arabic and English: IBM Plex Sans Arabic carries both.
 
 | Token | Arabic | English | Used for |
 |---|---|---|---|
 | `--font-sans` | `IBM Plex Sans Arabic` | `IBM Plex Sans Arabic` | Every text style |
 
-### weight · 4
+### font-weight · 4
 
-The weights the text styles read. The same in both languages.
+The font-weights the text styles read. The same in both languages.
 
 | Token | Arabic | English | Used for |
 |---|---|---|---|
@@ -51,7 +51,7 @@ The weights the text styles read. The same in both languages.
 
 ### tracking · 3
 
-Letter spacing. The only group that changes with the language: Arabic sets it to 0.
+**tracking** (letter-spacing). The only group that changes with the language: Arabic sets it to 0.
 
 | Token | Arabic | English | Used for |
 |---|---|---|---|
@@ -62,7 +62,7 @@ Letter spacing. The only group that changes with the language: Arabic sets it to
 ## Rules
 
 1. Text uses a style: `text-body`, `text-heading`, never `text-sm` or `text-2xl`. Color is separate: `text-body text-secondary`.
-2. A weight override is allowed when the style's weight is wrong for the place: `text-subtitle font-normal`, `text-body font-semibold`.
+2. A font-weight override is allowed when the style's weight is wrong for the place: `text-subtitle font-normal`, `text-body font-semibold`.
 3. Modes switch by `lang` (`:lang(ar)`), never inside a component.
-4. Letter spacing is Latin only.
+4. Tracking is Latin only.
 5. The driver app's Urdu, Hindi and Bengali aren't in the DS yet: `src/styles/driver-languages.css`.

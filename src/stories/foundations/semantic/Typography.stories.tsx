@@ -63,7 +63,7 @@ const SHORT = { ar: "مسار الأسطول", en: "Fleet route" };
 
 const scripts = tokens.typography.scripts;
 
-type Group = "text" | "family" | "weight" | "tracking";
+type Group = "text" | "font" | "font-weight" | "tracking";
 type Lang = "ar" | "en";
 
 /* ── The frame: a Masar page with every text labelled by its style ───────── */
@@ -286,8 +286,8 @@ const TRACKING_USE: Record<string, { ar: string; en: string }> = {
 };
 // One Figma group per page; the columns are the collection's modes.
 const ROWS: Record<Exclude<Group, "text">, Row[]> = {
-  family: [{ token: "--font-sans", values: scripts.map(() => "IBM Plex Sans Arabic"), use: { ar: "كل الـ text styles", en: "Every text style" } }],
-  weight: scripts[0].weights.map((w, i) => ({ token: w.token, values: scripts.map((s) => String(s.weights[i].value)), use: usedBy(w.name) })),
+  font: [{ token: "--font-sans", values: scripts.map(() => "IBM Plex Sans Arabic"), use: { ar: "كل الـ text styles", en: "Every text style" } }],
+  "font-weight": scripts[0].weights.map((w, i) => ({ token: w.token, values: scripts.map((s) => String(s.weights[i].value)), use: usedBy(w.name) })),
   tracking: scripts[0].tracking.map((tr, i) => ({ token: tr.token, values: scripts.map((s) => s.tracking[i].value), use: TRACKING_USE[tr.token] })),
 };
 
@@ -305,7 +305,7 @@ function ModeTable({ rows }: { rows: Row[] }) {
                   {s.mode}
                 </th>
               ))}
-              <th className="px-3 py-2 text-start">{t({ ar: "بيستخدمها", en: "Used for" })}</th>
+              <th className="px-3 py-2 text-start">{t({ ar: "بيُستخدم في", en: "Used for" })}</th>
             </tr>
           </thead>
           <tbody>
@@ -331,20 +331,20 @@ function ModeTable({ rows }: { rows: Row[] }) {
 
 const ABOUT: Record<Group, { ar: string; en: string }> = {
   text: {
-    ar: "الـ text styles: كل class بيحدد الحجم وارتفاع السطر والوزن مرة واحدة، زي text style في Figma.",
-    en: "The text styles: one class sets the size, line height and weight together, like a Figma text style.",
+    ar: "الـ text styles: كل class بيحدد الـ font-size والـ line-height والـ font-weight مرة واحدة، زي text style في Figma.",
+    en: "The text styles: one class sets the font-size, line-height and font-weight together, like a Figma text style.",
   },
-  family: {
-    ar: "خط واحد للعربي والإنجليزي: IBM Plex Sans Arabic، فيه الحروف العربية واللاتينية.",
-    en: "One family for Arabic and English: IBM Plex Sans Arabic, which carries both Arabic and Latin letters.",
+  font: {
+    ar: "font (family). خط واحد للعربي والإنجليزي: IBM Plex Sans Arabic، فيه الحروف العربية واللاتينية.",
+    en: "font (family). One family for Arabic and English: IBM Plex Sans Arabic, which carries both Arabic and Latin letters.",
   },
-  weight: {
-    ar: "الأوزان اللي الـ text styles بتقرا منها. نفس القيم في اللغتين.",
-    en: "The weights the text styles read. The same in both languages.",
+  "font-weight": {
+    ar: "الـ font-weights اللي الـ text styles بتقرا منها. نفس القيم في اللغتين.",
+    en: "The font-weights the text styles read. The same in both languages.",
   },
   tracking: {
-    ar: "الـ letter spacing. ده الـ group الوحيد اللي بيتغيّر مع اللغة: العربي ٠.",
-    en: "Letter spacing. The only group that changes with the language: Arabic is 0.",
+    ar: "tracking (letter-spacing). ده الـ group الوحيد اللي بيتغيّر مع اللغة: العربي ٠.",
+    en: "tracking (letter-spacing). The only group that changes with the language: Arabic is 0.",
   },
 };
 
@@ -369,8 +369,8 @@ function TypographyPage({ group }: { group: Group }) {
             n="01"
             title={{ ar: `${styles.length} styles`, en: `${styles.length} styles` }}
             description={{
-              ar: "الوزن: ٤٠٠ للقراية، ٥٠٠ للتأكيد والـ labels، ٦٠٠ للعناوين، ٧٠٠ للـ display بس. أصغر نص ١٢px.",
-              en: "Weight: 400 for reading, 500 for emphasis and labels, 600 for headings, 700 for display only. 12px is the smallest text.",
+              ar: "الـ font-weight: ٤٠٠ للقراية، ٥٠٠ للتأكيد والـ labels، ٦٠٠ للعناوين، ٧٠٠ للـ display بس. أصغر نص ١٢px.",
+              en: "font-weight: 400 for reading, 500 for emphasis and labels, 600 for headings, 700 for display only. 12px is the smallest text.",
             }}
           >
             <StyleList />
@@ -380,8 +380,8 @@ function TypographyPage({ group }: { group: Group }) {
             n="02"
             title={{ ar: "على صفحة", en: "On a page" }}
             description={{
-              ar: "صفحة من مسار، وكل نص عليه اسم الـ style بتاعه، والحجم / ارتفاع السطر، والوزن. عدّي على style في الجدول اللي جنب الصفحة يتعلّم عليه.",
-              en: "A Masar page with every text labelled by its style, size / line height and weight. Hover a style in the list to find it on the page.",
+              ar: "صفحة من مسار، وكل نص عليه اسم الـ style بتاعه، والـ font-size / line-height، والـ font-weight. عدّي على style في الجدول اللي جنب الصفحة يتعلّم عليه.",
+              en: "A Masar page with every text labelled by its style, font-size / line-height and font-weight. Hover a style in the list to find it on the page.",
             }}
           >
             <FrameExplorer />
@@ -393,7 +393,7 @@ function TypographyPage({ group }: { group: Group }) {
         </Section>
       )}
 
-      {group === "weight" && (
+      {group === "font-weight" && (
         <Section n="02" title={{ ar: "على النص", en: "On text" }}>
           <div className="grid gap-4 tablet:grid-cols-2 laptop:grid-cols-4">
             {scripts[0].weights.map((w) => (
@@ -439,8 +439,8 @@ function TypographyPage({ group }: { group: Group }) {
           <div className="mt-4">
             <Callout title={t({ ar: "العربي مايتباعدش", en: "Arabic is never tracked" })}>
               {t({
-                ar: "الـ letter spacing بيفصل الحروف العربية المتوصّلة، فالـ mode العربي بيخلّيه ٠.",
-                en: "Letter spacing pulls joined Arabic letters apart, so the Arabic mode sets it to 0.",
+                ar: "الـ tracking بيفصل الحروف العربية المتوصّلة، فالـ mode العربي بيخلّيه ٠.",
+                en: "Tracking pulls joined Arabic letters apart, so the Arabic mode sets it to 0.",
               })}
             </Callout>
           </div>
@@ -461,13 +461,13 @@ export const Text: StoryObj = {
   name: "text",
   render: () => <TypographyPage group="text" />,
 };
-export const Family: StoryObj = {
-  name: "family",
-  render: () => <TypographyPage group="family" />,
+export const Font: StoryObj = {
+  name: "font",
+  render: () => <TypographyPage group="font" />,
 };
-export const Weight: StoryObj = {
-  name: "weight",
-  render: () => <TypographyPage group="weight" />,
+export const FontWeight: StoryObj = {
+  name: "font-weight",
+  render: () => <TypographyPage group="font-weight" />,
 };
 export const Tracking: StoryObj = {
   name: "tracking",

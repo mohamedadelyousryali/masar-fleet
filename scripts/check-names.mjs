@@ -39,6 +39,13 @@ function stories(dir) {
 /** The ### group headings of a doc, without counts ("bg · 21" → "bg"). */
 const groupsIn = (file) =>
   [...readFileSync(join(ROOT, file), "utf8").matchAll(/^### (.+)$/gm)].map((m) => m[1].split(" · ")[0].trim());
+/** [group, tokens] for every ### group: the first column of its tables. */
+const tokensByGroup = (file) =>
+  readFileSync(join(ROOT, file), "utf8")
+    .split(/^### /m)
+    .slice(1)
+    .map((sec) => [sec.split("\n")[0].split(" · ")[0].trim(), [...sec.matchAll(/^\| `(--[\w-]+)`/gm)].map((m) => m[1])]);
+const GROUPS_OF_WORDS = new Set(["base"]);
 const docTitle = (file) => readFileSync(join(ROOT, file), "utf8").match(/^# (.+)$/m)?.[1].trim();
 
 for (const t of TIERS) {
@@ -50,6 +57,13 @@ for (const t of TIERS) {
   for (const d of docs) {
     const title = docTitle(`${DOCS}${t.docs}/${d}.md`);
     if (title?.toLowerCase() !== d) problems.push(`title: ${DOCS}${t.docs}/${d}.md is "# ${title}", expected "# ${d}"`);
+    // A group is named after its token word (00-rules/naming.md): every token
+    // under "### tracking" carries "tracking". base (white, black) is the one group of words.
+    for (const [g, tokens] of tokensByGroup(`${DOCS}${t.docs}/${d}.md`)) {
+      if (GROUPS_OF_WORDS.has(g)) continue;
+      const off = tokens.filter((tk) => !tk.startsWith(`--${g}`) && !tk.includes(`-${g}-`) && !tk.endsWith(`-${g}`));
+      if (off.length) problems.push(`group: ${DOCS}${t.docs}/${d}.md › ${g} holds ${off.join(", ")}, which don't carry "${g}"`);
+    }
   }
 
   const pages = stories(STORIES + t.stories);

@@ -2,9 +2,9 @@
 
 # typography
 
-Primitives · Figma: Primitives › `typography/*` · Modes: Value
+Primitives · Figma: Primitives · Modes: Value
 
-The raw type values: size, weight, line height, letter spacing and family. Components use the [text styles](../02-semantic/typography.md), which alias these.
+The raw type values: text (font-size), font-weight, leading (line-height), tracking (letter-spacing) and font (family). Components use the [text styles](../02-semantic/typography.md), which alias these.
 
 | Code | Storybook |
 |---|---|
@@ -12,34 +12,34 @@ The raw type values: size, weight, line height, letter spacing and family. Compo
 
 ## Tokens
 
-### size · 9
+### text · 9
 
-Each size carries its own line height. *Used for* lists the text styles that alias it.
+**text** (font-size). Each size carries its own line-height. *Used for* lists the text styles that alias it.
 
 | Token | Value | Used for |
 |---|---|---|
-| `--text-xs` | `0.75rem` · 12px · line 16px | `text-label`, `text-caption` |
-| `--text-sm` | `0.875rem` · 14px · line 20px | `text-body`, `text-body-strong` |
-| `--text-base` | `1rem` · 16px · line 24px | `text-body-large` |
-| `--text-lg` | `1.125rem` · 18px · line 28px | `text-subtitle` |
-| `--text-xl` | `1.25rem` · 20px · line 28px | `text-title` |
-| `--text-2xl` | `1.5rem` · 24px · line 32px | `text-heading` |
-| `--text-4xl` | `2.25rem` · 36px · line 40px | `text-display` |
+| `--text-xs` | `0.75rem` · 12px · line 16px | `--text-label`, `--text-caption` |
+| `--text-sm` | `0.875rem` · 14px · line 20px | `--text-body`, `--text-body-strong` |
+| `--text-base` | `1rem` · 16px · line 24px | `--text-body-large` |
+| `--text-lg` | `1.125rem` · 18px · line 28px | `--text-subtitle` |
+| `--text-xl` | `1.25rem` · 20px · line 28px | `--text-title` |
+| `--text-2xl` | `1.5rem` · 24px · line 32px | `--text-heading` |
+| `--text-4xl` | `2.25rem` · 36px · line 40px | `--text-display` |
 | `--text-5xl` | `3rem` · 48px · line 48px | The driver score, the demo heading, landing |
 | `--text-6xl` | `3.75rem` · 60px · line 60px | Landing hero |
 
-### weight · 4
+### font-weight · 4
 
 | Token | Value | Used for |
 |---|---|---|
-| `--font-weight-normal` | `400` | `text-body-large`, `text-body`, `text-caption` |
-| `--font-weight-medium` | `500` | `text-body-strong`, `text-label` |
-| `--font-weight-semibold` | `600` | `text-heading`, `text-title`, `text-subtitle` |
-| `--font-weight-bold` | `700` | `text-display` |
+| `--font-weight-normal` | `400` | `--text-body-large`, `--text-body`, `--text-caption` |
+| `--font-weight-medium` | `500` | `--text-body-strong`, `--text-label` |
+| `--font-weight-semibold` | `600` | `--text-heading`, `--text-title`, `--text-subtitle` |
+| `--font-weight-bold` | `700` | `--text-display` |
 
-### line-height · 4
+### leading · 4
 
-Named line heights, for text that isn't a text style (a plate, a badge). A text style already carries its line height.
+**leading** (line-height), named. For text that isn't a text style (a plate, a badge); a text style already carries its line-height.
 
 | Token | Value | Used for |
 |---|---|---|
@@ -48,9 +48,9 @@ Named line heights, for text that isn't a text style (a plate, a badge). A text 
 | `--leading-relaxed` | `1.625` | Long reading text |
 | `--leading-loose` | `2` | Urdu (Nastaliq) |
 
-### letter-spacing · 3
+### tracking · 3
 
-Latin only: the Arabic mode sets it to 0.
+**tracking** (letter-spacing). Latin only: the Arabic mode sets it to 0.
 
 | Token | Value | Used for |
 |---|---|---|
@@ -58,9 +58,9 @@ Latin only: the Arabic mode sets it to 0.
 | `--tracking-normal` | `0em` | Everything else |
 | `--tracking-wide` | `0.025em` | Latin small labels |
 
-### family · 2
+### font · 2
 
-Loaded in `app/[lang]/layout.tsx` and mapped in `globals.css`.
+**font** (family). Loaded in `app/[lang]/layout.tsx` and mapped in `globals.css`.
 
 | Token | Value | Used for |
 |---|---|---|
@@ -69,6 +69,6 @@ Loaded in `app/[lang]/layout.tsx` and mapped in `globals.css`.
 
 ## Rules
 
-1. Closed: a size, weight, line height or letter spacing that isn't here has no class (`text-3xl`, `font-extrabold`, `leading-5`).
+1. Closed: a text size, font-weight, leading or tracking step that isn't here has no class (`text-3xl`, `font-extrabold`, `leading-5`).
 2. Components don't use the sizes: they use a [text style](../02-semantic/typography.md). `npm run check:scales` catches a raw `text-sm` or `leading-4` outside Storybook. `text-5xl` and `text-6xl` have no style yet and pass.
-3. Letter spacing is Latin only. In Arabic it resolves to 0, because it pulls joined letters apart.
+3. Tracking is Latin only. In Arabic it resolves to 0, because it pulls joined letters apart.
