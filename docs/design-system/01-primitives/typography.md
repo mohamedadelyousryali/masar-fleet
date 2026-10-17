@@ -12,30 +12,30 @@ The raw type values: font-family, font-size, font-weight, line-height and letter
 
 ## Tokens
 
-### font-family (font) · 2
+### font-family · 2
 
-Loaded in `app/[lang]/layout.tsx` and mapped in `globals.css`.
-
-| Token | Value | Used for |
-|---|---|---|
-| `--font-sans` | IBM Plex Sans Arabic | All Arabic and Latin text |
-| `--font-mono` | Geist Mono | IDs, the Latin row of a plate |
-
-### font-size (text) · 9
-
-Its line-height is in the line-height group. The text styles that use them are in [semantic typography](../02-semantic/typography.md).
+Loaded with next/font in `app/[lang]/layout.tsx`.
 
 | Token | Value | Used for |
 |---|---|---|
-| `--text-xs` | `0.75rem` · 12px | Labels, captions |
-| `--text-sm` | `0.875rem` · 14px | Body text |
-| `--text-base` | `1rem` · 16px | Large body text |
-| `--text-lg` | `1.125rem` · 18px | Card titles |
-| `--text-xl` | `1.25rem` · 20px | Section titles |
-| `--text-2xl` | `1.5rem` · 24px | Page titles |
-| `--text-4xl` | `2.25rem` · 36px | Big numbers |
-| `--text-5xl` | `3rem` · 48px | The driver score, the demo heading, landing |
-| `--text-6xl` | `3.75rem` · 60px | Landing hero |
+| `--font-family-sans` | IBM Plex Sans Arabic | All Arabic and Latin text |
+| `--font-family-mono` | Geist Mono | IDs, the Latin row of a plate |
+
+### font-size · 9
+
+Each size's line-height is in the line-height group. The text styles that use them are in [semantic typography](../02-semantic/typography.md).
+
+| Token | Value | Used for |
+|---|---|---|
+| `--font-size-xs` | `0.75rem` · 12px | Labels, captions |
+| `--font-size-sm` | `0.875rem` · 14px | Body text |
+| `--font-size-base` | `1rem` · 16px | Large body text |
+| `--font-size-lg` | `1.125rem` · 18px | Card titles |
+| `--font-size-xl` | `1.25rem` · 20px | Section titles |
+| `--font-size-2xl` | `1.5rem` · 24px | Page titles |
+| `--font-size-4xl` | `2.25rem` · 36px | Big numbers |
+| `--font-size-5xl` | `3rem` · 48px | The driver score, the demo heading, landing |
+| `--font-size-6xl` | `3.75rem` · 60px | Landing hero |
 
 ### font-weight · 4
 
@@ -46,45 +46,46 @@ Its line-height is in the line-height group. The text styles that use them are i
 | `--font-weight-semibold` | `600` | Headings |
 | `--font-weight-bold` | `700` | Display |
 
-### line-height (leading) · 13
+### line-height · 13
 
-**The system's line-height is the first table**: one fixed line per size, and every text style reads it. The second table is an exception for a single place, not part of a style.
+**The system's line-height is the first table**: one fixed line per font-size, and every text style reads it. The second table is an exception for a single place, not part of a style.
 
-**Per size (px).** The text styles use these.
-
-| Token | Value | Used for |
-|---|---|---|
-| `--text-xs--line-height` | `1rem` · 16px | Labels, captions |
-| `--text-sm--line-height` | `1.25rem` · 20px | Body text |
-| `--text-base--line-height` | `1.5rem` · 24px | Large body text |
-| `--text-lg--line-height` | `1.75rem` · 28px | Card titles |
-| `--text-xl--line-height` | `1.75rem` · 28px | Section titles |
-| `--text-2xl--line-height` | `2rem` · 32px | Page titles |
-| `--text-4xl--line-height` | `2.5rem` · 40px | Big numbers |
-| `--text-5xl--line-height` | `1` · 48px | The driver score, the demo heading, landing |
-| `--text-6xl--line-height` | `1` · 60px | Landing hero |
-
-**Overrides (× the font size).** For one place that needs a different line than its style: a heading that wraps, a plate. Figma: line height in %.
+**Per font-size (px).** The text styles use these.
 
 | Token | Value | Used for |
 |---|---|---|
-| `--leading-none` | `1` · 100% | Plates, badges, big numbers |
-| `--leading-tight` | `1.25` · 125% | Headings that wrap |
-| `--leading-relaxed` | `1.625` · 163% | Long reading text |
-| `--leading-loose` | `2` · 200% | Urdu (Nastaliq) |
+| `--line-height-xs` | `1rem` · 16px | Labels, captions |
+| `--line-height-sm` | `1.25rem` · 20px | Body text |
+| `--line-height-base` | `1.5rem` · 24px | Large body text |
+| `--line-height-lg` | `1.75rem` · 28px | Card titles |
+| `--line-height-xl` | `1.75rem` · 28px | Section titles |
+| `--line-height-2xl` | `2rem` · 32px | Page titles |
+| `--line-height-4xl` | `2.5rem` · 40px | Big numbers |
+| `--line-height-5xl` | `1` · 48px | The driver score, the demo heading, landing |
+| `--line-height-6xl` | `1` · 60px | Landing hero |
 
-### letter-spacing (tracking) · 3
-
-Latin only: the Arabic mode points every style at `--tracking-normal`.
+**Overrides (× the font-size).** For one place that needs a different line than its style: a heading that wraps, a plate. Figma: line height in %.
 
 | Token | Value | Used for |
 |---|---|---|
-| `--tracking-tight` | `-0.025em` | Latin headings |
-| `--tracking-normal` | `0em` | Everything else, all Arabic text |
-| `--tracking-wide` | `0.025em` | Latin small labels |
+| `--line-height-none` | `1` · 100% | Plates, badges, big numbers |
+| `--line-height-tight` | `1.25` · 125% | Headings that wrap |
+| `--line-height-relaxed` | `1.625` · 163% | Long reading text |
+| `--line-height-loose` | `2` · 200% | Urdu (Nastaliq) |
+
+### letter-spacing · 3
+
+Latin only: the Arabic mode points every style at `--letter-spacing-normal`.
+
+| Token | Value | Used for |
+|---|---|---|
+| `--letter-spacing-tight` | `-0.025em` | Latin headings |
+| `--letter-spacing-normal` | `0em` | Everything else, all Arabic text |
+| `--letter-spacing-wide` | `0.025em` | Latin small labels |
 
 ## Rules
 
 1. Closed: a font-size, font-weight, line-height or letter-spacing step that isn't here has no class (`text-3xl`, `font-extrabold`, `leading-5`).
 2. Components don't use the sizes: they use a [text style](../02-semantic/typography.md). `npm run check:scales` catches a raw `text-sm` or `leading-4` outside Storybook. `text-5xl` and `text-6xl` have no style yet and pass.
 3. Letter-spacing is Latin only. In Arabic it resolves to 0, because it pulls joined letters apart.
+4. The classes keep Tailwind's short words (`text-sm`, `leading-tight`, `tracking-wide`, `font-sans`). The `@theme inline` block at the end of the file points them at these tokens; it adds no tokens.

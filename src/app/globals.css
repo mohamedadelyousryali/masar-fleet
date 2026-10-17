@@ -19,11 +19,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Fonts → utilities. Color tokens map themselves (color.css). */
-@theme inline {
-  --font-sans: var(--font-sans), var(--font-script, system-ui);
-  --font-mono: var(--font-geist-mono);
-}
+/* Fonts map themselves (primitives/typography.css), like the color tokens. */
 
 @layer base {
   * {

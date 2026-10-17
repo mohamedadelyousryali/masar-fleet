@@ -10,8 +10,8 @@
 :lang(ur),
 :lang(hi),
 :lang(bn) {
-  --letter-spacing-display: var(--tracking-normal);
-  --letter-spacing-heading: var(--tracking-normal);
+  --letter-spacing-display: var(--letter-spacing-normal);
+  --letter-spacing-heading: var(--letter-spacing-normal);
 }
 
 :lang(hi) {

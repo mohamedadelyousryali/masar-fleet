@@ -13,7 +13,7 @@ import "../globals.css";
 // One family for both scripts, so Arabic and Latin share the same rhythm.
 // Placeholder until the design system picks the final type.
 const sans = IBM_Plex_Sans_Arabic({
-  variable: "--font-sans",
+  variable: "--font-plex",
   subsets: ["arabic", "latin"],
   weight: ["400", "500", "600", "700"],
 });

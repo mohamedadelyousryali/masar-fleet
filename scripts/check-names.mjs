@@ -48,14 +48,8 @@ const tokensByGroup = (file) =>
     .slice(1)
     .map((sec) => [groupName(sec.split("\n")[0]), [...sec.matchAll(/^\| `(--[\w-]+)`/gm)].map((m) => m[1])]);
 const GROUPS_OF_WORDS = new Set(["base"]);
-// CSS property (the group) → Tailwind's word in the token (00-rules/naming.md).
-const TOKEN_WORD = {
-  "font-family": ["font"],
-  "font-size": ["text"],
-  "line-height": ["leading", "line-height"],
-  "letter-spacing": ["tracking"],
-  "text-styles": ["text"],
-};
+// text-styles is the one group whose tokens carry a shorter word: --text-heading.
+const TOKEN_WORD = { "text-styles": ["text"] };
 const docTitle = (file) => readFileSync(join(ROOT, file), "utf8").match(/^# (.+)$/m)?.[1].trim();
 
 for (const t of TIERS) {
@@ -68,8 +62,7 @@ for (const t of TIERS) {
     const title = docTitle(`${DOCS}${t.docs}/${d}.md`);
     if (title?.toLowerCase() !== d) problems.push(`title: ${DOCS}${t.docs}/${d}.md is "# ${title}", expected "# ${d}"`);
     // A group is named after its token word (00-rules/naming.md): every token
-    // under "### spacing" carries "spacing". Typography groups use the CSS
-    // property, and its tokens carry Tailwind's word for it (TOKEN_WORD).
+    // under "### spacing" carries "spacing" (text-styles: TOKEN_WORD).
     // base (white, black) is the one group of words.
     for (const [g, tokens] of tokensByGroup(`${DOCS}${t.docs}/${d}.md`)) {
       if (GROUPS_OF_WORDS.has(g)) continue;

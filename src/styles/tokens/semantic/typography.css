@@ -4,8 +4,8 @@
 
    Three steps, like Color:
      primitive (fixed)  →  semantic, per style (modes switch the alias)  →  text style
-     --text-2xl            --font-size-heading                              text-heading
-     --tracking-tight      --letter-spacing-heading (Arabic: normal, English: tight)
+     --font-size-2xl       --font-size-heading                              text-heading
+     --letter-spacing-tight  --letter-spacing-heading (Arabic: normal, English: tight)
    Primitives never change with a mode. A language mode only points a
    semantic token at another primitive.
    The driver app's Urdu, Hindi and Bengali aren't in the DS yet:
@@ -62,26 +62,26 @@
    classes of their own: components use the text styles. */
 :root {
   /* font-size */
-  --font-size-display: var(--text-4xl);
-  --font-size-heading: var(--text-2xl);
-  --font-size-title: var(--text-xl);
-  --font-size-subtitle: var(--text-lg);
-  --font-size-body-large: var(--text-base);
-  --font-size-body: var(--text-sm);
-  --font-size-body-strong: var(--text-sm);
-  --font-size-label: var(--text-xs);
-  --font-size-caption: var(--text-xs);
+  --font-size-display: var(--font-size-4xl);
+  --font-size-heading: var(--font-size-2xl);
+  --font-size-title: var(--font-size-xl);
+  --font-size-subtitle: var(--font-size-lg);
+  --font-size-body-large: var(--font-size-base);
+  --font-size-body: var(--font-size-sm);
+  --font-size-body-strong: var(--font-size-sm);
+  --font-size-label: var(--font-size-xs);
+  --font-size-caption: var(--font-size-xs);
 
   /* line-height */
-  --line-height-display: var(--text-4xl--line-height);
-  --line-height-heading: var(--text-2xl--line-height);
-  --line-height-title: var(--text-xl--line-height);
-  --line-height-subtitle: var(--text-lg--line-height);
-  --line-height-body-large: var(--text-base--line-height);
-  --line-height-body: var(--text-sm--line-height);
-  --line-height-body-strong: var(--text-sm--line-height);
-  --line-height-label: var(--text-xs--line-height);
-  --line-height-caption: var(--text-xs--line-height);
+  --line-height-display: var(--line-height-4xl);
+  --line-height-heading: var(--line-height-2xl);
+  --line-height-title: var(--line-height-xl);
+  --line-height-subtitle: var(--line-height-lg);
+  --line-height-body-large: var(--line-height-base);
+  --line-height-body: var(--line-height-sm);
+  --line-height-body-strong: var(--line-height-sm);
+  --line-height-label: var(--line-height-xs);
+  --line-height-caption: var(--line-height-xs);
 
   /* font-weight */
   --font-weight-display: var(--font-weight-bold);
@@ -94,26 +94,26 @@
   --font-weight-label: var(--font-weight-medium);
   --font-weight-caption: var(--font-weight-normal);
 
-  /* letter-spacing (tracking) */
-  --letter-spacing-title: var(--tracking-normal);
-  --letter-spacing-subtitle: var(--tracking-normal);
-  --letter-spacing-body-large: var(--tracking-normal);
-  --letter-spacing-body: var(--tracking-normal);
-  --letter-spacing-body-strong: var(--tracking-normal);
-  --letter-spacing-label: var(--tracking-normal);
-  --letter-spacing-caption: var(--tracking-normal);
+  /* letter-spacing */
+  --letter-spacing-title: var(--letter-spacing-normal);
+  --letter-spacing-subtitle: var(--letter-spacing-normal);
+  --letter-spacing-body-large: var(--letter-spacing-normal);
+  --letter-spacing-body: var(--letter-spacing-normal);
+  --letter-spacing-body-strong: var(--letter-spacing-normal);
+  --letter-spacing-label: var(--letter-spacing-normal);
+  --letter-spacing-caption: var(--letter-spacing-normal);
 }
 
 /* Mode Arabic: letter-spacing pulls joined Arabic letters apart, so no
    style tracks. */
 :lang(ar) {
-  --letter-spacing-display: var(--tracking-normal);
-  --letter-spacing-heading: var(--tracking-normal);
+  --letter-spacing-display: var(--letter-spacing-normal);
+  --letter-spacing-heading: var(--letter-spacing-normal);
 }
 
 /* Mode English: big Latin headings sit a little tighter. Latin text inside
    an Arabic page gets this mode through its own lang="en". */
 :lang(en) {
-  --letter-spacing-display: var(--tracking-tight);
-  --letter-spacing-heading: var(--tracking-tight);
+  --letter-spacing-display: var(--letter-spacing-tight);
+  --letter-spacing-heading: var(--letter-spacing-tight);
 }

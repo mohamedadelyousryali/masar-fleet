@@ -14,7 +14,7 @@ The text styles components use, and the semantic tokens they read: one per style
 
 ### text-styles · 9
 
-**text-styles** (`text`). One class sets font-size, line-height, font-weight and letter-spacing together, like a Figma text style. Each reads the four semantic tokens of its name below.
+One class sets font-size, line-height, font-weight and letter-spacing together, like a Figma text style. Each reads the four semantic tokens of its name below.
 
 | Token | Value | Used for |
 |---|---|---|
@@ -36,15 +36,15 @@ Each style's size. Each mode points the token at a primitive.
 
 | Token | Arabic · English | Used for |
 |---|---|---|
-| `--font-size-display` | → `--text-4xl` · 36px | `--text-display` |
-| `--font-size-heading` | → `--text-2xl` · 24px | `--text-heading` |
-| `--font-size-title` | → `--text-xl` · 20px | `--text-title` |
-| `--font-size-subtitle` | → `--text-lg` · 18px | `--text-subtitle` |
-| `--font-size-body-large` | → `--text-base` · 16px | `--text-body-large` |
-| `--font-size-body` | → `--text-sm` · 14px | `--text-body` |
-| `--font-size-body-strong` | → `--text-sm` · 14px | `--text-body-strong` |
-| `--font-size-label` | → `--text-xs` · 12px | `--text-label` |
-| `--font-size-caption` | → `--text-xs` · 12px | `--text-caption` |
+| `--font-size-display` | → `--font-size-4xl` · 36px | `--text-display` |
+| `--font-size-heading` | → `--font-size-2xl` · 24px | `--text-heading` |
+| `--font-size-title` | → `--font-size-xl` · 20px | `--text-title` |
+| `--font-size-subtitle` | → `--font-size-lg` · 18px | `--text-subtitle` |
+| `--font-size-body-large` | → `--font-size-base` · 16px | `--text-body-large` |
+| `--font-size-body` | → `--font-size-sm` · 14px | `--text-body` |
+| `--font-size-body-strong` | → `--font-size-sm` · 14px | `--text-body-strong` |
+| `--font-size-label` | → `--font-size-xs` · 12px | `--text-label` |
+| `--font-size-caption` | → `--font-size-xs` · 12px | `--text-caption` |
 
 ### line-height · 9
 
@@ -52,15 +52,15 @@ Each style's line-height. Each mode points the token at a primitive.
 
 | Token | Arabic · English | Used for |
 |---|---|---|
-| `--line-height-display` | → `--text-4xl--line-height` · 40px | `--text-display` |
-| `--line-height-heading` | → `--text-2xl--line-height` · 32px | `--text-heading` |
-| `--line-height-title` | → `--text-xl--line-height` · 28px | `--text-title` |
-| `--line-height-subtitle` | → `--text-lg--line-height` · 28px | `--text-subtitle` |
-| `--line-height-body-large` | → `--text-base--line-height` · 24px | `--text-body-large` |
-| `--line-height-body` | → `--text-sm--line-height` · 20px | `--text-body` |
-| `--line-height-body-strong` | → `--text-sm--line-height` · 20px | `--text-body-strong` |
-| `--line-height-label` | → `--text-xs--line-height` · 16px | `--text-label` |
-| `--line-height-caption` | → `--text-xs--line-height` · 16px | `--text-caption` |
+| `--line-height-display` | → `--line-height-4xl` · 40px | `--text-display` |
+| `--line-height-heading` | → `--line-height-2xl` · 32px | `--text-heading` |
+| `--line-height-title` | → `--line-height-xl` · 28px | `--text-title` |
+| `--line-height-subtitle` | → `--line-height-lg` · 28px | `--text-subtitle` |
+| `--line-height-body-large` | → `--line-height-base` · 24px | `--text-body-large` |
+| `--line-height-body` | → `--line-height-sm` · 20px | `--text-body` |
+| `--line-height-body-strong` | → `--line-height-sm` · 20px | `--text-body-strong` |
+| `--line-height-label` | → `--line-height-xs` · 16px | `--text-label` |
+| `--line-height-caption` | → `--line-height-xs` · 16px | `--text-caption` |
 
 ### font-weight · 9
 
@@ -80,19 +80,19 @@ Each style's weight. Each mode points the token at a primitive.
 
 ### letter-spacing · 9
 
-Each style's letter-spacing (`tracking`). The only group that changes with the language: Arabic points every style at `--tracking-normal` (0), because letter-spacing pulls joined letters apart. Each mode points the token at a primitive.
+Each style's letter-spacing. The only group that changes with the language: Arabic points every style at `--letter-spacing-normal` (0), because letter-spacing pulls joined letters apart. Each mode points the token at a primitive.
 
 | Token | Arabic | English | Used for |
 |---|---|---|---|
-| `--letter-spacing-display` | → `--tracking-normal` · 0em | → `--tracking-tight` · -0.025em | `--text-display` |
-| `--letter-spacing-heading` | → `--tracking-normal` · 0em | → `--tracking-tight` · -0.025em | `--text-heading` |
-| `--letter-spacing-title` | → `--tracking-normal` · 0em | → `--tracking-normal` · 0em | `--text-title` |
-| `--letter-spacing-subtitle` | → `--tracking-normal` · 0em | → `--tracking-normal` · 0em | `--text-subtitle` |
-| `--letter-spacing-body-large` | → `--tracking-normal` · 0em | → `--tracking-normal` · 0em | `--text-body-large` |
-| `--letter-spacing-body` | → `--tracking-normal` · 0em | → `--tracking-normal` · 0em | `--text-body` |
-| `--letter-spacing-body-strong` | → `--tracking-normal` · 0em | → `--tracking-normal` · 0em | `--text-body-strong` |
-| `--letter-spacing-label` | → `--tracking-normal` · 0em | → `--tracking-normal` · 0em | `--text-label` |
-| `--letter-spacing-caption` | → `--tracking-normal` · 0em | → `--tracking-normal` · 0em | `--text-caption` |
+| `--letter-spacing-display` | → `--letter-spacing-normal` · 0em | → `--letter-spacing-tight` · -0.025em | `--text-display` |
+| `--letter-spacing-heading` | → `--letter-spacing-normal` · 0em | → `--letter-spacing-tight` · -0.025em | `--text-heading` |
+| `--letter-spacing-title` | → `--letter-spacing-normal` · 0em | → `--letter-spacing-normal` · 0em | `--text-title` |
+| `--letter-spacing-subtitle` | → `--letter-spacing-normal` · 0em | → `--letter-spacing-normal` · 0em | `--text-subtitle` |
+| `--letter-spacing-body-large` | → `--letter-spacing-normal` · 0em | → `--letter-spacing-normal` · 0em | `--text-body-large` |
+| `--letter-spacing-body` | → `--letter-spacing-normal` · 0em | → `--letter-spacing-normal` · 0em | `--text-body` |
+| `--letter-spacing-body-strong` | → `--letter-spacing-normal` · 0em | → `--letter-spacing-normal` · 0em | `--text-body-strong` |
+| `--letter-spacing-label` | → `--letter-spacing-normal` · 0em | → `--letter-spacing-normal` · 0em | `--text-label` |
+| `--letter-spacing-caption` | → `--letter-spacing-normal` · 0em | → `--letter-spacing-normal` · 0em | `--text-caption` |
 
 ## Rules
 

@@ -49,7 +49,7 @@
 }
 
 .landing .font-display {
-  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-family: var(--font-display), var(--font-family-sans), sans-serif;
 }
 
 /* Hidden until GSAP reveals them; only when motion is allowed. */
