@@ -1,6 +1,6 @@
 /* ─────────────────────────────────────────────────────────────────────────
    Tier 2 · Typography (Figma collection "Typography", modes Arabic · English)
-   Groups: text (the text styles) · language (what each mode changes).
+   Groups: text (the text styles) · family · weight · tracking.
    Text styles: one class sets the size, line height and weight together,
    like a Figma text style: text-heading, text-body … Each aliases the
    primitives, so the language modes below change them too.

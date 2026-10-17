@@ -28,7 +28,7 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 | **Semantic** | Color | `bg` · `text` · `icon` · `border` · `chart` | Color *(Light · Dark)* | `semantic/color.css` | Foundations › Semantic › Color | [02-semantic/color.md](02-semantic/color.md) |
 | | Dimension | `spacing` · `border-radius` · `border-width` · `icon-size` · `focus` | Dimension | `semantic/dimension.css` | Foundations › Semantic › Dimension | [02-semantic/dimension.md](02-semantic/dimension.md) |
 | | Responsive | `breakpoint` · `control` · `surface` · `grid` | Responsive *(Desktop · Tablet · Mobile)* | `semantic/responsive.css` | Foundations › Semantic › Responsive | [02-semantic/responsive.md](02-semantic/responsive.md) |
-| | Typography | `text` · `language` | Typography *(Arabic · English)* | `semantic/typography.css` | Foundations › Semantic › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
+| | Typography | `text` · `family` · `weight` · `tracking` | Typography *(Arabic · English)* | `semantic/typography.css` | Foundations › Semantic › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
 | | Elevation | — | Effect styles | *planned* | — | — |
 | **Components** | map-marker | — | — | `components/map-marker.css` | Foundations › Components › map-marker | [03-components/map-marker.md](03-components/map-marker.md) |
 | | plate | — | — | `components/plate.css` | Foundations › Components › plate | [03-components/plate.md](03-components/plate.md) |

@@ -25,17 +25,6 @@ const WEIGHT_CLASS: Record<string, string> = {
   bold: "font-bold",
 };
 const WEIGHT_VALUE: Record<string, number> = { normal: 400, medium: 500, semibold: 600, bold: 700 };
-const USED_FOR: Record<string, { ar: string; en: string }> = {
-  display: { ar: "الأرقام الكبيرة وسطور الـ hero", en: "Big numbers and hero lines" },
-  heading: { ar: "عنوان الصفحة", en: "The page title" },
-  title: { ar: "عنوان قسم أو dialog", en: "A section or dialog title" },
-  subtitle: { ar: "عنوان كارت أو panel، قيمة KPI", en: "A card or panel title, a KPI value" },
-  "body-large": { ar: "نص محتاج مساحة: عناوين الكروت، تطبيق السائق", en: "Reading text that needs room: card titles, driver app" },
-  body: { ar: "الافتراضي: الفقرات، خلايا الجداول، الحقول", en: "The default: paragraphs, table cells, form fields" },
-  "body-strong": { ar: "نص لازم يبان: الأسماء، الأزرار، عناصر القوايم", en: "Body text that stands out: names, buttons, menu items" },
-  label: { ar: "labels، badges، رؤوس الجداول، tabs", en: "Labels, badges, table heads, tabs" },
-  caption: { ar: "التلميحات، الأوقات، التفاصيل الثانوية", en: "Hints, timestamps, secondary details" },
-};
 const styles = tokens.typography.styles;
 const sizeOf = (step: string) => tokens.typography.sizes.find((z) => z.step === step)!;
 const specOf = (name: string) => {
@@ -74,7 +63,7 @@ const SHORT = { ar: "مسار الأسطول", en: "Fleet route" };
 
 const scripts = tokens.typography.scripts;
 
-type Group = "text" | "language";
+type Group = "text" | "family" | "weight" | "tracking";
 type Lang = "ar" | "en";
 
 /* ── The frame: a Masar page with every text labelled by its style ───────── */
@@ -241,7 +230,7 @@ function FrameExplorer() {
   );
 }
 
-/** The 9 styles, with the sample in one language; the switch flips the direction. */
+/** The 9 styles. The switch changes the language of the examples only. */
 function StyleList() {
   const { locale } = useStoryEnv();
   const [lang, setLang] = useState<Lang>(locale);
@@ -257,23 +246,24 @@ function StyleList() {
         </div>
       </div>
       <Panel>
-        <ul lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
+        <ul>
           {styles.map((st) => {
             const sp = specOf(st.name);
             return (
               <li key={st.name} className="grid gap-3 border-b border-subtle px-4 py-4 last:border-b-0 laptop:grid-cols-[14rem_minmax(0,1fr)] laptop:items-baseline">
                 <div>
-                  <span lang="en" className={cn("rounded-md border px-1.5 font-mono text-caption", KIND_CLASS[KIND[st.name]])}>
-                    {st.utility}
+                  <span dir="ltr" className={cn("inline-block rounded-md border px-1.5 font-mono text-caption", KIND_CLASS[KIND[st.name]])}>
+                    {st.token}
                   </span>
-                  <p lang="en" dir="ltr" className="mt-1 text-start text-caption text-tertiary">
+                  <p className="mt-1 text-caption text-tertiary">
                     <Mono>
-                      {st.figma} · {sp.px}/{sp.line} · {sp.weightValue}
+                      {sp.px} / {sp.line} · {sp.weightValue}
                     </Mono>
                   </p>
-                  <p className="text-caption text-tertiary">{USED_FOR[st.name][lang]}</p>
                 </div>
-                <p className={cn(STYLE_CLASS[st.name], "truncate")}>{(st.name === "display" ? SHORT : SAMPLE)[lang]}</p>
+                <p lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={cn(STYLE_CLASS[st.name], "truncate")}>
+                  {(st.name === "display" ? SHORT : SAMPLE)[lang]}
+                </p>
               </li>
             );
           })}
@@ -283,42 +273,25 @@ function StyleList() {
   );
 }
 
+type Row = { token: string; values: string[]; use: { ar: string; en: string } };
+
+const usedBy = (weight: string) => {
+  const list = styles.filter((st) => st.weight === weight).map((st) => st.token);
+  return { ar: list.join("، "), en: list.join(", ") };
+};
 const TRACKING_USE: Record<string, { ar: string; en: string }> = {
   "--tracking-tight": { ar: "العناوين اللاتيني", en: "Latin headings" },
   "--tracking-normal": { ar: "كل الباقي", en: "Everything else" },
   "--tracking-wide": { ar: "الـ labels اللاتيني الصغيرة", en: "Latin small labels" },
 };
+// One Figma group per page; the columns are the collection's modes.
+const ROWS: Record<Exclude<Group, "text">, Row[]> = {
+  family: [{ token: "--font-sans", values: scripts.map(() => "IBM Plex Sans Arabic"), use: { ar: "كل الـ text styles", en: "Every text style" } }],
+  weight: scripts[0].weights.map((w, i) => ({ token: w.token, values: scripts.map((s) => String(s.weights[i].value)), use: usedBy(w.name) })),
+  tracking: scripts[0].tracking.map((tr, i) => ({ token: tr.token, values: scripts.map((s) => s.tracking[i].value), use: TRACKING_USE[tr.token] })),
+};
 
-/** The collection as Figma shows it: groups (family, weight, tracking), one column per mode. */
-const usedBy = (weight: string, sep: string) =>
-  styles
-    .filter((st) => st.weight === weight)
-    .map((st) => st.utility)
-    .join(sep);
-const LANGUAGE_GROUPS = [
-  { group: "family", rows: [{ token: "--font-sans", figma: "family/sans", values: scripts.map(() => "IBM Plex Sans Arabic"), use: { ar: "كل الـ text styles", en: "Every text style" } }] },
-  {
-    group: "weight",
-    rows: scripts[0].weights.map((w, i) => ({
-      token: w.token,
-      figma: `weight/${w.name}`,
-      values: scripts.map((s) => String(s.weights[i].value)),
-      use: { ar: usedBy(w.name, "، "), en: usedBy(w.name, ", ") },
-    })),
-  },
-  {
-    group: "tracking",
-    rows: scripts[0].tracking.map((tr, i) => ({
-      token: tr.token,
-      figma: tr.token.replace("--", "").replace("-", "/"),
-      values: scripts.map((s) => s.tracking[i].value),
-      use: TRACKING_USE[tr.token],
-    })),
-  },
-];
-const LANGUAGE_COUNT = LANGUAGE_GROUPS.reduce((n, g) => n + g.rows.length, 0);
-
-function LanguageTable() {
+function ModeTable({ rows }: { rows: Row[] }) {
   const t = useT();
   return (
     <Panel>
@@ -335,46 +308,47 @@ function LanguageTable() {
               <th className="px-3 py-2 text-start">{t({ ar: "بيستخدمها", en: "Used for" })}</th>
             </tr>
           </thead>
-          {LANGUAGE_GROUPS.map((g) => (
-            <tbody key={g.group}>
-              <tr className="border-t border-subtle bg-neutral-subtle/50">
-                <td colSpan={scripts.length + 2} className="px-3 py-1.5 text-label text-secondary">
-                  📁 {g.group} <span className="text-tertiary">· {g.rows.length}</span>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.token} className="border-t border-subtle align-top">
+                <td className="px-3 py-2">
+                  <Mono>{r.token}</Mono>
                 </td>
-              </tr>
-              {g.rows.map((r) => (
-                <tr key={r.token} className="border-t border-subtle align-top">
-                  <td className="px-3 py-2 ps-7">
-                    <Mono>{r.figma}</Mono>
-                    <Mono className="block text-caption text-tertiary">{r.token}</Mono>
+                {r.values.map((v, i) => (
+                  <td key={i} className="px-3 py-2 text-secondary">
+                    <Mono>{v}</Mono>
                   </td>
-                  {r.values.map((v, i) => (
-                    <td key={i} className="px-3 py-2 text-secondary">
-                      <Mono>{v}</Mono>
-                    </td>
-                  ))}
-                  <td className="px-3 py-2 text-secondary">{t(r.use)}</td>
-                </tr>
-              ))}
-            </tbody>
-          ))}
+                ))}
+                <td className="px-3 py-2 text-secondary">{t(r.use)}</td>
+              </tr>
+            ))}
+          </tbody>
         </table>
       </div>
     </Panel>
   );
 }
 
-
 const ABOUT: Record<Group, { ar: string; en: string }> = {
   text: {
     ar: "الـ text styles: كل class بيحدد الحجم وارتفاع السطر والوزن مرة واحدة، زي text style في Figma.",
     en: "The text styles: one class sets the size, line height and weight together, like a Figma text style.",
   },
-  language: {
-    ar: "الـ modes بتاعة الـ collection: عربي وإنجليزي. الـ <html lang> بيختار الـ mode، والـ text styles بتاخد قيمه لوحدها.",
-    en: "The collection's modes: Arabic and English. The <html lang> picks the mode, and the text styles take its values on their own.",
+  family: {
+    ar: "خط واحد للعربي والإنجليزي: IBM Plex Sans Arabic، فيه الحروف العربية واللاتينية.",
+    en: "One family for Arabic and English: IBM Plex Sans Arabic, which carries both Arabic and Latin letters.",
+  },
+  weight: {
+    ar: "الأوزان اللي الـ text styles بتقرا منها. نفس القيم في اللغتين.",
+    en: "The weights the text styles read. The same in both languages.",
+  },
+  tracking: {
+    ar: "الـ letter spacing. ده الـ group الوحيد اللي بيتغيّر مع اللغة: العربي ٠.",
+    en: "Letter spacing. The only group that changes with the language: Arabic is 0.",
   },
 };
+
+const tokensTitle = (n: number) => ({ ar: `${n} tokens`, en: `${n} tokens` });
 
 function TypographyPage({ group }: { group: Group }) {
   const t = useT();
@@ -389,12 +363,11 @@ function TypographyPage({ group }: { group: Group }) {
       collection={{ name: "Typography", modes: scripts.map((s) => s.mode) }}
       sources={["src/styles/tokens/semantic/typography.css", "src/app/globals.css"]}
     >
-      {group === "text" && (
+      {group === "text" ? (
         <>
           <Section
             n="01"
-            title={{ ar: "الـ styles", en: "The styles" }}
-            count={styles.length}
+            title={tokensTitle(styles.length)}
             description={{
               ar: "الوزن: ٤٠٠ للقراية، ٥٠٠ للتأكيد والـ labels، ٦٠٠ للعناوين، ٧٠٠ للـ display بس. أصغر نص ١٢px.",
               en: "Weight: 400 for reading, 500 for emphasis and labels, 600 for headings, 700 for display only. 12px is the smallest text.",
@@ -414,64 +387,64 @@ function TypographyPage({ group }: { group: Group }) {
             <FrameExplorer />
           </Section>
         </>
+      ) : (
+        <Section n="01" title={tokensTitle(ROWS[group].length)}>
+          <ModeTable rows={ROWS[group]} />
+        </Section>
       )}
 
-      {group === "language" && (
-        <>
-          <Section n="01" title={{ ar: "tokens", en: "Tokens" }} count={LANGUAGE_COUNT}>
-            <LanguageTable />
-          </Section>
+      {group === "weight" && (
+        <Section n="02" title={{ ar: "على النص", en: "On text" }}>
+          <div className="grid gap-4 tablet:grid-cols-2 laptop:grid-cols-4">
+            {scripts[0].weights.map((w) => (
+              <Panel key={w.name} className="p-4">
+                <div className="flex items-baseline justify-between text-caption text-tertiary">
+                  <Mono>{w.token}</Mono>
+                  <Mono>{w.value}</Mono>
+                </div>
+                <p lang="ar" dir="rtl" className={cn("mt-3 text-heading", WEIGHT_CLASS[w.name])}>
+                  مسار
+                </p>
+                <p lang="en" dir="ltr" className={cn("text-heading", WEIGHT_CLASS[w.name])}>
+                  Masar
+                </p>
+              </Panel>
+            ))}
+          </div>
+        </Section>
+      )}
 
-          <Section n="02" title={{ ar: "الأوزان", en: "Weights" }}>
-            <div className="grid gap-4 tablet:grid-cols-2 laptop:grid-cols-4">
-              {scripts[0].weights.map((w) => (
-                <Panel key={w.name} className="p-4">
-                  <div className="flex items-baseline justify-between text-caption text-tertiary">
-                    <Mono>{w.token}</Mono>
-                    <Mono>{w.value}</Mono>
-                  </div>
-                  <p lang="ar" dir="rtl" className={cn("mt-3 text-heading", WEIGHT_CLASS[w.name])}>
-                    مسار
-                  </p>
-                  <p lang="en" dir="ltr" className={cn("text-heading", WEIGHT_CLASS[w.name])}>
-                    Masar
-                  </p>
-                </Panel>
-              ))}
-            </div>
-          </Section>
-
-          <Section
-            n="03"
-            title={{ ar: "الـ letter spacing", en: "Letter spacing" }}
-            description={{
-              ar: "نفس الـ class ‎tracking-wide‎ على اللغتين: الإنجليزي بيتباعد، والعربي بيفضل متوصّل.",
-              en: "The same tracking-wide class in both: English spreads out, Arabic stays joined.",
-            }}
-          >
-            <div className="grid gap-4 tablet:grid-cols-2">
-              {scripts.map((s) => (
-                <Panel key={s.lang} className="p-4">
-                  <div className="flex items-baseline justify-between text-caption text-tertiary">
-                    <span>{s.mode}</span>
-                    <Mono>{s.tracking.find((x) => x.token === "--tracking-wide")?.value}</Mono>
-                  </div>
-                  <p lang={s.lang} dir={s.dir} className="mt-3 text-heading tracking-wide">
-                    {SAMPLE[s.lang as Lang]}
-                  </p>
-                </Panel>
-              ))}
-            </div>
-            <div className="mt-4">
-              <Callout title={t({ ar: "العربي مايتباعدش", en: "Arabic is never tracked" })}>
-                {t({
-                  ar: "الـ letter spacing بيفصل الحروف العربية المتوصّلة، فالـ mode العربي بيخلّيه ٠.",
-                  en: "Letter spacing pulls joined Arabic letters apart, so the Arabic mode sets it to 0.",
-                })}
-              </Callout>
-            </div>
-          </Section>
-        </>
+      {group === "tracking" && (
+        <Section
+          n="02"
+          title={{ ar: "على النص", en: "On text" }}
+          description={{
+            ar: "نفس الـ class ‎tracking-wide‎ على اللغتين: الإنجليزي بيتباعد، والعربي بيفضل متوصّل.",
+            en: "The same tracking-wide class in both: English spreads out, Arabic stays joined.",
+          }}
+        >
+          <div className="grid gap-4 tablet:grid-cols-2">
+            {scripts.map((s) => (
+              <Panel key={s.lang} className="p-4">
+                <div className="flex items-baseline justify-between text-caption text-tertiary">
+                  <span>{s.mode}</span>
+                  <Mono>{s.tracking.find((x) => x.token === "--tracking-wide")?.value}</Mono>
+                </div>
+                <p lang={s.lang} dir={s.dir} className="mt-3 text-heading tracking-wide">
+                  {SAMPLE[s.lang as Lang]}
+                </p>
+              </Panel>
+            ))}
+          </div>
+          <div className="mt-4">
+            <Callout title={t({ ar: "العربي مايتباعدش", en: "Arabic is never tracked" })}>
+              {t({
+                ar: "الـ letter spacing بيفصل الحروف العربية المتوصّلة، فالـ mode العربي بيخلّيه ٠.",
+                en: "Letter spacing pulls joined Arabic letters apart, so the Arabic mode sets it to 0.",
+              })}
+            </Callout>
+          </div>
+        </Section>
       )}
     </Page>
   );
@@ -488,7 +461,15 @@ export const Text: StoryObj = {
   name: "text",
   render: () => <TypographyPage group="text" />,
 };
-export const Language: StoryObj = {
-  name: "language",
-  render: () => <TypographyPage group="language" />,
+export const Family: StoryObj = {
+  name: "family",
+  render: () => <TypographyPage group="family" />,
+};
+export const Weight: StoryObj = {
+  name: "weight",
+  render: () => <TypographyPage group="weight" />,
+};
+export const Tracking: StoryObj = {
+  name: "tracking",
+  render: () => <TypographyPage group="tracking" />,
 };
