@@ -20,7 +20,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/[lang]/lo
 
   return (
     <AuthShell locale={locale} appName={t.app.name} languageLabel={t.nav.language} switchHref={`/${other}/login${keepNext}`}>
-      <h1 className="text-heading tracking-tight">{ta.title}</h1>
+      <h1 className="text-heading">{ta.title}</h1>
       <p className="mt-1 mb-6 text-body text-tertiary">{ta.subtitle}</p>
       {sp.reset === "1" && (
         <p role="status" className="mb-4 flex items-center gap-2 rounded-lg bg-success-solid/10 px-3 py-2 text-body text-success">

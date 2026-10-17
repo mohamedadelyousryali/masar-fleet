@@ -1,17 +1,17 @@
 /* ─────────────────────────────────────────────────────────────────────────
    Driver app languages: Urdu, Hindi, Bengali.
-   Not part of the design system yet (the DS has Arabic and English). They
-   tune the same primitives the text styles read, so the driver app keeps
-   working. If they join the DS, they move to tokens/semantic/typography.css
-   as more modes.
+   Not part of the design system yet (the DS has Arabic and English). Like
+   the DS modes, they point the semantic tokens (semantic/typography.css)
+   at other primitives and never change a primitive's value. If they join
+   the DS, these blocks move there as more modes.
    ───────────────────────────────────────────────────────────────────────── */
 
-/* Letter spacing pulls Nastaliq and the Indic conjuncts apart too. */
+/* Letter-spacing pulls Nastaliq and the Indic conjuncts apart. */
 :lang(ur),
 :lang(hi),
 :lang(bn) {
-  --tracking-tight: 0em;
-  --tracking-wide: 0em;
+  --letter-spacing-display: var(--tracking-normal);
+  --letter-spacing-heading: var(--tracking-normal);
 }
 
 :lang(hi) {
@@ -22,22 +22,29 @@
   --font-script: "Noto Sans Bengali", system-ui;
 }
 
-/* Devanagari / Bengali: no true medium, bold caps at 600 */
+/* Devanagari / Bengali: no true medium, bold caps at 600. */
 :lang(hi),
 :lang(bn) {
-  --font-weight-medium: 400;
-  --font-weight-bold: 600;
+  --font-weight-body-strong: var(--font-weight-normal);
+  --font-weight-label: var(--font-weight-normal);
+  --font-weight-display: var(--font-weight-semibold);
 }
 
-/* Nastaliq-style Urdu needs taller lines; medium has no weight there. */
+/* Nastaliq-style Urdu needs taller lines; medium has no weight there and
+   semibold renders as bold. */
 :lang(ur) {
   --font-script: "Noto Nastaliq Urdu", system-ui;
-  --text-xs--line-height: 1.5rem;
-  --text-sm--line-height: 1.75rem;
-  --text-base--line-height: 2rem;
-  --text-lg--line-height: 2.25rem;
-  --text-xl--line-height: 2.5rem;
-  --text-2xl--line-height: 3rem;
-  --font-weight-medium: 400;
-  --font-weight-semibold: 700;
+  --line-height-heading: 3rem;
+  --line-height-title: 2.5rem;
+  --line-height-subtitle: 2.25rem;
+  --line-height-body-large: 2rem;
+  --line-height-body: 1.75rem;
+  --line-height-body-strong: 1.75rem;
+  --line-height-label: 1.5rem;
+  --line-height-caption: 1.5rem;
+  --font-weight-heading: var(--font-weight-bold);
+  --font-weight-title: var(--font-weight-bold);
+  --font-weight-subtitle: var(--font-weight-bold);
+  --font-weight-body-strong: var(--font-weight-normal);
+  --font-weight-label: var(--font-weight-normal);
 }

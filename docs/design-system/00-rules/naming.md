@@ -42,16 +42,18 @@ Scale tokens have a shorter shape, `category / step`: `spacing/4`, `border-radiu
 
 **A group is named after its token word**, everywhere: the `###` in the doc, the Storybook page, the Figma group. `--spacing-*` is `spacing`, `--icon-size-*` is `icon-size`. `npm run check:names` fails when a token sits under a group whose word it doesn't carry.
 
-**Typography is the exception.** Its groups are the CSS property names, the same words as Figma's text panel. The tokens keep Tailwind's word, because the classes come from it (`leading-tight`, `tracking-wide`). Docs write the property first and Tailwind's word in brackets: letter-spacing (`tracking`).
+**Typography groups are the CSS property names**, the same words as Figma's text panel. The semantic tokens use them in full, property first, then the style: `--font-size-heading`, like `--color-bg-brand`. The primitives keep Tailwind's word, because their classes come from it, and docs write it in brackets: letter-spacing (`tracking`).
 
-| Group (CSS property) | Token word (Tailwind) | Tokens | Class |
+| Group | Semantic token | Primitive it points at | Class |
 |---|---|---|---|
-| `text-styles` | `text` | `--text-body` | `text-body` |
-| `font-family` | `font` | `--font-sans` | `font-sans` |
-| `font-size` | `text` | `--text-sm` | `text-sm` |
-| `font-weight` | `font-weight` | `--font-weight-medium` | `font-medium` |
-| `line-height` | `leading` (named), `--line-height` (a size's own) | `--leading-tight`, `--text-sm--line-height` | `leading-tight` |
-| `letter-spacing` | `tracking` | `--tracking-wide` | `tracking-wide` |
+| `text-styles` | `--text-heading` (reads the four below) | — | `text-heading` |
+| `font-size` | `--font-size-heading` | `--text-2xl` | — |
+| `line-height` | `--line-height-heading` | `--text-2xl--line-height` | — |
+| `font-weight` | `--font-weight-heading` | `--font-weight-semibold` | — |
+| `letter-spacing` | `--letter-spacing-heading` | `--tracking-tight` (English), `--tracking-normal` (Arabic) | — |
+| `font-family` (primitives only) | — | `--font-sans` | `font-sans` |
+
+Components use the text style class. The four semantic tokens make no classes of their own; a language mode points them at other primitives.
 
 ## Words
 

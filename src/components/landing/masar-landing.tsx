@@ -67,7 +67,7 @@ function Waypoint({ n, label }: { n: string; label: string }) {
       >
         {n}
       </span>
-      <span className="text-sm font-medium tracking-wide text-[var(--route)]">{label}</span>
+      <span className="text-sm font-medium [&:lang(en)]:tracking-wide text-[var(--route)]">{label}</span>
     </div>
   );
 }
@@ -396,7 +396,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
               </span>
               <span className="text-sm font-medium text-[var(--route)]">{t.hero.eyebrow}</span>
             </div>
-            <h1 className="font-display text-[2.6rem] leading-[1.15] font-semibold tracking-tight text-balance tablet:text-6xl tablet:leading-[1.1] laptop:text-[3.4rem] desktop:text-[3.75rem]">
+            <h1 className="font-display text-[2.6rem] leading-[1.15] font-semibold [&:lang(en)]:tracking-tight text-balance tablet:text-6xl tablet:leading-[1.1] laptop:text-[3.4rem] desktop:text-[3.75rem]">
               <span data-hero className="block">{t.hero.title[0]}</span>
               <span data-hero className="block"><span className="lp-grad-text">{t.hero.title[1]}</span></span>
             </h1>
@@ -434,7 +434,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
         <Container className="grid gap-16 laptop:grid-cols-2 laptop:items-center">
           <div>
             <Waypoint n="02" label={t.problem.eyebrow} />
-            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold tracking-tight text-balance tablet:text-5xl">
+            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight text-balance tablet:text-5xl">
               {t.problem.title}
             </h2>
             <p data-reveal className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--color-bg-neutral-subtle)]">{t.problem.body}</p>
@@ -474,7 +474,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
             <Waypoint n="03" label={s.eyebrow} />
             <div className="grid gap-12 laptop:grid-cols-[1fr_1.1fr] laptop:gap-16">
               <div>
-                <h2 data-reveal className="font-display text-4xl leading-tight font-semibold tracking-tight tablet:text-5xl">{s.title}</h2>
+                <h2 data-reveal className="font-display text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight tablet:text-5xl">{s.title}</h2>
                 <ol className="relative mt-10 space-y-5 laptop:space-y-4">
                   <span className="absolute inset-y-2 start-[5px] w-px bg-[var(--line-strong)]" />
                   <span data-rail className="absolute inset-y-2 start-[5px] hidden w-0.5 origin-top rounded-full bg-gradient-to-b from-(--colors-brand-800) via-(--colors-brand-600) to-(--colors-brand-500) laptop:block" />
@@ -512,7 +512,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
         <Container>
           <Waypoint n="04" label={t.modules.eyebrow} />
           <div className="max-w-2xl">
-            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold tracking-tight tablet:text-5xl">{t.modules.title}</h2>
+            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight tablet:text-5xl">{t.modules.title}</h2>
             <p data-reveal className="mt-5 text-lg leading-relaxed text-[var(--color-bg-neutral-subtle)]">{t.modules.body}</p>
           </div>
 
@@ -578,7 +578,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
         <Container className="grid items-center gap-16 laptop:grid-cols-2">
           <div>
             <Waypoint n="05" label={t.driver.eyebrow} />
-            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold tracking-tight text-balance tablet:text-5xl">{t.driver.title}</h2>
+            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight text-balance tablet:text-5xl">{t.driver.title}</h2>
             <p data-reveal className="mt-6 text-lg leading-relaxed text-[var(--color-bg-neutral-subtle)]">{t.driver.body}</p>
             <ul className="mt-8 grid gap-3 tablet:grid-cols-2">
               {t.driver.features.map((f) => (
@@ -634,7 +634,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
         <Container className="grid items-center gap-16 laptop:grid-cols-[1fr_1.1fr]">
           <div>
             <Waypoint n="06" label={t.compliance.eyebrow} />
-            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold tracking-tight text-balance tablet:text-5xl">{t.compliance.title}</h2>
+            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight text-balance tablet:text-5xl">{t.compliance.title}</h2>
             <p data-reveal className="mt-6 text-lg leading-relaxed text-[var(--color-bg-neutral-subtle)]">{t.compliance.body}</p>
           </div>
           <div data-reveal className="rounded-2xl border border-[var(--line-strong)] bg-[var(--color-bg-surface)] p-6 tablet:p-8">
@@ -699,7 +699,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
         <div className="lp-glows" style={{ "--ax": "88%", "--ay": "90%", "--bx": "8%", "--by": "6%" } as React.CSSProperties} />
         <Container>
           <Waypoint n="07" label={t.saudi.eyebrow} />
-          <h2 data-reveal className="font-display max-w-2xl text-4xl leading-tight font-semibold tracking-tight tablet:text-5xl">{t.saudi.title}</h2>
+          <h2 data-reveal className="font-display max-w-2xl text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight tablet:text-5xl">{t.saudi.title}</h2>
           <div className="mt-14 grid gap-4 tablet:grid-cols-2 laptop:grid-cols-3">
             {t.saudi.items.map((it, i) => {
               const Icon = SAUDI_ICON[i];
@@ -720,7 +720,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
         <div className="lp-glows" style={{ "--ax": "90%", "--ay": "15%", "--bx": "10%", "--by": "95%" } as React.CSSProperties} />
         <Container>
           <Waypoint n="08" label={t.who.eyebrow} />
-          <h2 data-reveal className="font-display max-w-2xl text-4xl leading-tight font-semibold tracking-tight tablet:text-5xl">{t.who.title}</h2>
+          <h2 data-reveal className="font-display max-w-2xl text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight tablet:text-5xl">{t.who.title}</h2>
           <div className="mt-14 grid gap-4 tablet:grid-cols-3">
             {t.who.items.map((it, i) => {
               const Icon = WHO_ICON[i];
@@ -742,7 +742,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
         <Container className="grid gap-12 laptop:grid-cols-[1fr_1.6fr]">
           <div>
             <Waypoint n="09" label={t.faq.eyebrow} />
-            <h2 data-reveal className="font-display text-4xl font-semibold tracking-tight">{t.faq.title}</h2>
+            <h2 data-reveal className="font-display text-4xl font-semibold [&:lang(en)]:tracking-tight">{t.faq.title}</h2>
           </div>
           <div className="divide-y divide-[var(--line-strong)] border-y border-[var(--line-strong)]">
             {t.faq.items.map((f) => (
@@ -771,7 +771,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
             </span>
             <span className="mt-3 text-sm font-medium text-[var(--route)]">{t.cta.arrived}</span>
           </div>
-          <h2 data-reveal className="font-display mt-10 text-4xl leading-tight font-semibold tracking-tight text-balance tablet:text-6xl"><span className="lp-grad-text">{t.cta.title}</span></h2>
+          <h2 data-reveal className="font-display mt-10 text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight text-balance tablet:text-6xl"><span className="lp-grad-text">{t.cta.title}</span></h2>
           <p data-reveal className="mt-5 text-lg text-[var(--color-bg-neutral-subtle)]">{t.cta.body}</p>
           <div data-reveal className="mt-10">
             <Link href={demo} className="group inline-flex items-center gap-2 rounded-xl lp-grad-bg px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-[color-mix(in_oklch,var(--colors-brand-600)_30%,transparent)] transition hover:brightness-110">

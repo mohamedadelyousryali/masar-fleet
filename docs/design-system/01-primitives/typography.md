@@ -23,17 +23,17 @@ The raw type values: font-family, font-size, font-weight, line-height and letter
 
 ### font-size · 9
 
-**font-size** (`text`). Each size carries its own line-height. *Used for* lists the text styles that alias it.
+**font-size** (`text`). Each size carries its own line-height. *Used for* lists the semantic tokens that alias it.
 
 | Token | Value | Used for |
 |---|---|---|
-| `--text-xs` | `0.75rem` · 12px · line 16px | `--text-label`, `--text-caption` |
-| `--text-sm` | `0.875rem` · 14px · line 20px | `--text-body`, `--text-body-strong` |
-| `--text-base` | `1rem` · 16px · line 24px | `--text-body-large` |
-| `--text-lg` | `1.125rem` · 18px · line 28px | `--text-subtitle` |
-| `--text-xl` | `1.25rem` · 20px · line 28px | `--text-title` |
-| `--text-2xl` | `1.5rem` · 24px · line 32px | `--text-heading` |
-| `--text-4xl` | `2.25rem` · 36px · line 40px | `--text-display` |
+| `--text-xs` | `0.75rem` · 12px · line 16px | `--font-size-label`, `--font-size-caption` |
+| `--text-sm` | `0.875rem` · 14px · line 20px | `--font-size-body`, `--font-size-body-strong` |
+| `--text-base` | `1rem` · 16px · line 24px | `--font-size-body-large` |
+| `--text-lg` | `1.125rem` · 18px · line 28px | `--font-size-subtitle` |
+| `--text-xl` | `1.25rem` · 20px · line 28px | `--font-size-title` |
+| `--text-2xl` | `1.5rem` · 24px · line 32px | `--font-size-heading` |
+| `--text-4xl` | `2.25rem` · 36px · line 40px | `--font-size-display` |
 | `--text-5xl` | `3rem` · 48px · line 48px | The driver score, the demo heading, landing |
 | `--text-6xl` | `3.75rem` · 60px · line 60px | Landing hero |
 
@@ -41,10 +41,10 @@ The raw type values: font-family, font-size, font-weight, line-height and letter
 
 | Token | Value | Used for |
 |---|---|---|
-| `--font-weight-normal` | `400` | `--text-body-large`, `--text-body`, `--text-caption` |
-| `--font-weight-medium` | `500` | `--text-body-strong`, `--text-label` |
-| `--font-weight-semibold` | `600` | `--text-heading`, `--text-title`, `--text-subtitle` |
-| `--font-weight-bold` | `700` | `--text-display` |
+| `--font-weight-normal` | `400` | `--font-weight-body-large`, `--font-weight-body`, `--font-weight-caption` |
+| `--font-weight-medium` | `500` | `--font-weight-body-strong`, `--font-weight-label` |
+| `--font-weight-semibold` | `600` | `--font-weight-heading`, `--font-weight-title`, `--font-weight-subtitle` |
+| `--font-weight-bold` | `700` | `--font-weight-display` |
 
 ### line-height · 4
 

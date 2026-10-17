@@ -61,7 +61,7 @@ export function DownloadMenu({
 export function PrintHeader({ appName, title, lines }: { appName: string; title: string; lines: string[] }) {
   return (
     <div className="mb-6 hidden border-b pb-3 print:block">
-      <p className="text-caption font-semibold tracking-wide text-tertiary uppercase">{appName}</p>
+      <p className="text-caption font-semibold [&:lang(en)]:tracking-wide text-tertiary uppercase">{appName}</p>
       <p className="mt-1 text-title">{title}</p>
       <p className="mt-1 text-caption text-tertiary">{lines.filter(Boolean).join(" · ")}</p>
     </div>

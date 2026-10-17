@@ -121,7 +121,7 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
     <>
       <PageHeader title={shipmentNo(sh.number)} parent={{ label: ts.title, href: `/${locale}/shipments` }} ownHeading />
       <header className="mb-6 flex flex-wrap items-center gap-3">
-        <h1 className="text-heading tracking-tight">
+        <h1 className="text-heading">
           <span dir="ltr">{shipmentNo(sh.number)}</span> · {locale === "ar" ? sh.customerAr : sh.customerEn}
         </h1>
         <StatusBadge tone={STATUS_TONE[st.status]}>{ts.statuses[st.status]}</StatusBadge>

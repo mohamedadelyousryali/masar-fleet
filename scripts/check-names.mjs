@@ -71,7 +71,7 @@ for (const t of TIERS) {
     // base (white, black) is the one group of words.
     for (const [g, tokens] of tokensByGroup(`${DOCS}${t.docs}/${d}.md`)) {
       if (GROUPS_OF_WORDS.has(g)) continue;
-      const words = TOKEN_WORD[g] ?? [g];
+      const words = [g, ...(TOKEN_WORD[g] ?? [])];
       const off = tokens.filter((tk) => !words.some((w) => tk.startsWith(`--${w}`) || tk.includes(`-${w}-`) || tk.endsWith(`-${w}`)));
       if (off.length) problems.push(`group: ${DOCS}${t.docs}/${d}.md › ${g} holds ${off.join(", ")}, which don't carry "${g}"`);
     }

@@ -339,7 +339,7 @@ for (const m of typoStripped.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     for (const [k, v] of decls(m[2])) langBlocks[key][k] = v;
   }
 }
-const scriptModes = [
+const typoModes = [
   { mode: "Arabic", lang: "ar", dir: "rtl" },
   { mode: "English", lang: "en", dir: "ltr" },
 ];
@@ -354,27 +354,14 @@ const typography = {
     sans: { token: "--font-sans", value: inline.find(([k]) => k === "--font-sans")?.[1] ?? null },
     mono: { token: "--font-mono", value: inline.find(([k]) => k === "--font-mono")?.[1] ?? null },
   },
-  // Text styles (semantic): one class = size + line height + weight.
-  styles: [...typoStripped.slice(typoStripped.indexOf("@theme inline static {")).matchAll(/--text-([\w-]+):\s*var\(--text-(\w+)\);/g)].map((m) => {
-    const weight = typoStripped.match(new RegExp(`--text-${m[1]}--font-weight:\\s*var\\(--font-weight-(\\w+)\\)`))[1];
-    const note = typoCss.match(new RegExp(`--text-${m[1]}:[^;]+;\\s*/\\*\\s*(.*?)\\s*\\*/`))?.[1] ?? null;
-    return { name: m[1], token: `--text-${m[1]}`, utility: `text-${m[1]}`, figma: `text/${m[1]}`, size: m[2], weight, usedFor: note };
-  }),
-  scripts: scriptModes.map((s) => {
-    const o = { ...(langBlocks.root ?? {}), ...(langBlocks[s.lang] ?? {}) };
-    return {
-      ...s,
-      overrides: Object.keys(langBlocks[s.lang] ?? {}),
-      sizes: sizeSteps.map((step) => {
-        const size = twType[`--text-${step}`];
-        const lh = o[`--text-${step}--line-height`] ?? twType[`--text-${step}--line-height`];
-        const sizePx = size ? toPx(size, {}) : null;
-        const lhVal = lh ? (lh.includes("rem") ? toPx(lh, {}) : (toPx(lh, {}) ?? 0) * sizePx) : null;
-        return { step, token: `--text-${step}`, size, sizePx, lineHeight: lh ?? null, lineHeightPx: lhVal == null ? null : Math.round(lhVal * 100) / 100, overridden: `--text-${step}--line-height` in (langBlocks[s.lang] ?? {}) };
-      }),
-      weights: weightNames.map((w) => ({ name: w, token: `--font-weight-${w}`, value: Number(o[`--font-weight-${w}`] ?? twType[`--font-weight-${w}`]), overridden: `--font-weight-${w}` in (langBlocks[s.lang] ?? {}) })),
-      tracking: Object.keys(typeDecls).filter((k) => k.startsWith("--tracking-")).map((k) => ({ token: k, value: o[k] ?? typeDecls[k], overridden: k in (langBlocks[s.lang] ?? {}) })),
-    };
+  // Text styles: one class = the four semantic tokens of its name.
+  styles: [...typoStripped.slice(typoStripped.indexOf("@theme inline static {")).matchAll(/--text-([\w-]+):\s*var\(--font-size-([\w-]+)\);/g)].map((m) => {
+    const name = m[1];
+    const root = langBlocks.root ?? {};
+    const size = root[`--font-size-${name}`]?.match(/^var\(--text-(\w+)\)$/)?.[1] ?? null;
+    const weight = root[`--font-weight-${name}`]?.match(/^var\(--font-weight-(\w+)\)$/)?.[1] ?? null;
+    const note = typoCss.match(new RegExp(`--text-${name}:[^;]+;\\s*/\\*\\s*(.*?)\\s*\\*/`))?.[1] ?? null;
+    return { name, token: `--text-${name}`, utility: `text-${name}`, figma: `text/${name}`, size, weight, usedFor: note };
   }),
   tracking: Object.entries(typeDecls).filter(([k]) => k.startsWith("--tracking-")).map(([k, v]) => ({ token: k, value: v })),
   leading: Object.entries(typeDecls).filter(([k]) => k.startsWith("--leading-")).map(([k, v]) => ({ token: k, value: v })),
@@ -388,6 +375,38 @@ const typography = {
   }),
   weights: weightNames.map((w) => ({ name: w, token: `--font-weight-${w}`, utility: `font-${w}`, value: Number(typeDecls[`--font-weight-${w}`]) })),
 };
+
+// Semantic Typography: one token per style and property; each mode points it
+// at a primitive. value is what the primitive resolves to, in px where it can.
+{
+  const SEM_PROPS = ["font-size", "line-height", "font-weight", "letter-spacing"];
+  const target = (v) => v?.match(/^var\((--[\w-]+)\)$/)?.[1] ?? null;
+  const sizeOfLh = (tk) => tk.match(/^--text-(\w+)--line-height$/)?.[1];
+  const valueOf = (prim) => {
+    const v = typeDecls[prim];
+    if (v == null) return null;
+    if (prim.startsWith("--font-weight-")) return v;
+    if (prim.startsWith("--tracking-")) return v;
+    const step = sizeOfLh(prim);
+    if (step) return `${v.includes("rem") ? toPx(v, {}) : Math.round(Number(v) * toPx(typeDecls[`--text-${step}`], {}) * 100) / 100}px`;
+    return `${toPx(v, {})}px`;
+  };
+  typography.modes = typoModes;
+  typography.semantic = SEM_PROPS.map((group) => ({
+    group,
+    tokens: typography.styles.map((st) => {
+      const token = `--${group}-${st.name}`;
+      return {
+        token,
+        style: st.name,
+        modes: typoModes.map((m) => {
+          const alias = target((langBlocks[m.lang] ?? {})[token] ?? (langBlocks.root ?? {})[token]);
+          return { lang: m.lang, alias, value: valueOf(alias), overridden: token in (langBlocks[m.lang] ?? {}) };
+        }),
+      };
+    }),
+  }));
+}
 
 // ── Dimension (spacing, border-radius, border-width, icon-size, focus) ────
 const aliasOf = (v) => v.match(/^var\((--[\w-]+)\)$/)?.[1] ?? null;
@@ -464,6 +483,7 @@ if (failing(true).length) drift.push({ level: "info", where: "semantic/color.css
 // Each `--*` token in tokens/*.css must appear on a page: list any the JSON above didn't pick up.
 const covered = new Set([...Object.keys(primitive), ...Object.keys(tokenByName), ...exposed, ...responsive.map((d) => d.name), ...Object.keys(dimScope), ...opacity.map((o) => o.token), ...Object.keys(typeDecls), "--color-*", "--spacing", "--radius-*", "--breakpoint-*", ...breakpoints.map((b) => b.token), "--text-*", "--font-weight-*", "--leading-*", "--tracking-*"]);
 for (const s of Object.values(langBlocks)) for (const k of Object.keys(s)) covered.add(k);
+for (const st of typography.styles) for (const sfx of ["", "--line-height", "--font-weight", "--letter-spacing"]) covered.add(st.token + sfx);
 for (const f of ALL_FILES) {
   for (const m of strip(raw(f)).matchAll(/(--[\w-*]+)\s*:/g)) {
     if (!covered.has(m[1])) drift.push({ level: "warn", where: f.slice(TOKENS.length), message: `${m[1]} isn't shown on any Foundations page` });
