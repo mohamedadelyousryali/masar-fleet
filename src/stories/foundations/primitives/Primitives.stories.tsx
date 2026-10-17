@@ -278,6 +278,7 @@ function TypeTable({ rows }: { rows: { token: string; value: string; use?: strin
 }
 
 function TypographyPrimitivesPage() {
+  const t = useT();
   const { sizes, weights, leading, tracking, family } = tokens.typography;
   return (
     <Page
@@ -299,13 +300,18 @@ function TypographyPrimitivesPage() {
       <Section n="03" title={{ ar: "font-weight", en: "font-weight" }}>
         <TypeTable rows={weights.map((w) => ({ token: w.token, value: String(w.value) }))} />
       </Section>
-      <Section n="04" title={{ ar: "line-height (leading)", en: "line-height (leading)" }} description={{ ar: "الأول الـ line-height بتاع كل حجم: Tailwind بيربطه بالحجم، فـ text-sm بيحط الاتنين. بعدين اللي ليهم أسامي، للنص اللي مش text style (لوحة، badge).", en: "Each size's own line-height first: Tailwind pairs it with the size, so text-sm sets both. Then the named ones, for text that isn't a text style (a plate, a badge)." }}>
-        <TypeTable
-          rows={[
-            ...sizes.map((s) => ({ token: `${s.token}--line-height`, value: `${s.lineHeight} · ${s.lineHeightPx}px`, use: s.token })),
-            ...leading.map((l) => ({ token: l.token, value: l.value })),
-          ]}
-        />
+      <Section
+        n="04"
+        title={{ ar: "line-height (leading)", en: "line-height (leading)" }}
+        description={{
+          ar: "الـ line-height بتاع النظام هو الجدول الأول: سطر ثابت لكل حجم، وكل text style بيقرا منه. الجدول التاني استثناء لمكان واحد، مش جزء من style.",
+          en: "The system's line-height is the first table: one fixed line per size, and every text style reads it. The second is an exception for a single place, not part of a style.",
+        }}
+      >
+        <p className="mb-2 text-body-strong">{t({ ar: "حسب الحجم (px): الـ text styles بتستخدمها", en: "Per size (px): the text styles use these" })}</p>
+        <TypeTable rows={sizes.map((s) => ({ token: `${s.token}--line-height`, value: `${s.lineHeight} · ${s.lineHeightPx}px`, use: s.token }))} />
+        <p className="mt-6 mb-2 text-body-strong">{t({ ar: "Overrides (× حجم الخط): لمكان واحد محتاج سطر غير الـ style بتاعه", en: "Overrides (× the font size): for one place that needs a different line than its style" })}</p>
+        <TypeTable rows={leading.map((l) => ({ token: l.token, value: `${l.value} · ${Math.round(Number(l.value) * 100)}%` }))} />
       </Section>
       <Section n="05" title={{ ar: "letter-spacing (tracking)", en: "letter-spacing (tracking)" }} description={{ ar: "للاتيني بس: الـ mode العربي بيشاور كل style على ⁦--⁠tracking-⁠normal⁩.", en: "Latin only: the Arabic mode points every style at --tracking-normal." }}>
         <TypeTable rows={tracking.map((x) => ({ token: x.token, value: x.value }))} />

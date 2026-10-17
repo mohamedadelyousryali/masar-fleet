@@ -48,7 +48,9 @@ Its line-height is in the line-height group. The text styles that use them are i
 
 ### line-height (leading) · 13
 
-Each size's own line-height first: Tailwind pairs it with the size, so `text-sm` sets both. Then the named ones, for text that isn't a text style (a plate, a badge).
+**The system's line-height is the first table**: one fixed line per size, and every text style reads it. The second table is an exception for a single place, not part of a style.
+
+**Per size (px).** The text styles use these.
 
 | Token | Value | Used for |
 |---|---|---|
@@ -61,10 +63,15 @@ Each size's own line-height first: Tailwind pairs it with the size, so `text-sm`
 | `--text-4xl--line-height` | `2.5rem` · 40px | Big numbers |
 | `--text-5xl--line-height` | `1` · 48px | The driver score, the demo heading, landing |
 | `--text-6xl--line-height` | `1` · 60px | Landing hero |
-| `--leading-none` | `1` | Plates, badges, big numbers |
-| `--leading-tight` | `1.25` | Headings that wrap |
-| `--leading-relaxed` | `1.625` | Long reading text |
-| `--leading-loose` | `2` | Urdu (Nastaliq) |
+
+**Overrides (× the font size).** For one place that needs a different line than its style: a heading that wraps, a plate. Figma: line height in %.
+
+| Token | Value | Used for |
+|---|---|---|
+| `--leading-none` | `1` · 100% | Plates, badges, big numbers |
+| `--leading-tight` | `1.25` · 125% | Headings that wrap |
+| `--leading-relaxed` | `1.625` · 163% | Long reading text |
+| `--leading-loose` | `2` · 200% | Urdu (Nastaliq) |
 
 ### letter-spacing (tracking) · 3
 

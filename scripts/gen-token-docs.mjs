@@ -311,12 +311,13 @@ writeFileSync(out + "02-semantic/responsive.md", md);
   for (const d of weights) doc += `| \`${d.token}\` | \`${d.value}\` | ${cap(d.note)} |\n`;
   // line-height: each size's own (Tailwind pairs it with the size), then the named ones.
   const leading = Object.values(prim).filter((d) => d.token.startsWith("--leading-") && !d.token.endsWith("*"));
-  doc += `\n### line-height (leading) · ${sizes.length + leading.length}\n\nEach size's own line-height first: Tailwind pairs it with the size, so \`text-sm\` sets both. Then the named ones, for text that isn't a text style (a plate, a badge).\n\n` + PRIM_TABLE;
+  doc += `\n### line-height (leading) · ${sizes.length + leading.length}\n\n**The system's line-height is the first table**: one fixed line per size, and every text style reads it. The second table is an exception for a single place, not part of a style.\n\n**Per size (px).** The text styles use these.\n\n` + PRIM_TABLE;
   for (const d of sizes) {
     const lh = prim[`${d.token}--line-height`].value;
     doc += `| \`${d.token}--line-height\` | \`${lh}\` · ${px(lh) ?? Number(lh) * px(d.value)}px | ${cap(note(d))} |\n`;
   }
-  for (const d of leading) doc += `| \`${d.token}\` | \`${d.value}\` | ${cap(d.note)} |\n`;
+  doc += `\n**Overrides (× the font size).** For one place that needs a different line than its style: a heading that wraps, a plate. Figma: line height in %.\n\n` + PRIM_TABLE;
+  for (const d of leading) doc += `| \`${d.token}\` | \`${d.value}\` · ${Math.round(Number(d.value) * 100)}% | ${cap(d.note)} |\n`;
   const tracking = Object.values(prim).filter((d) => d.token.startsWith("--tracking-") && !d.token.endsWith("*"));
   doc += `\n### letter-spacing (tracking) · ${tracking.length}\n\nLatin only: the Arabic mode points every style at \`--tracking-normal\`.\n\n` + PRIM_TABLE;
   for (const d of tracking) doc += `| \`${d.token}\` | \`${d.value}\` | ${cap(d.note)} |\n`;
