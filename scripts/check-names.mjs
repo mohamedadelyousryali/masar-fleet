@@ -46,6 +46,14 @@ const tokensByGroup = (file) =>
     .slice(1)
     .map((sec) => [sec.split("\n")[0].split(" · ")[0].trim(), [...sec.matchAll(/^\| `(--[\w-]+)`/gm)].map((m) => m[1])]);
 const GROUPS_OF_WORDS = new Set(["base"]);
+// CSS property (the group) → Tailwind's word in the token (00-rules/naming.md).
+const TOKEN_WORD = {
+  "font-family": ["font"],
+  "font-size": ["text"],
+  "line-height": ["leading", "line-height"],
+  "letter-spacing": ["tracking"],
+  "text-styles": ["text"],
+};
 const docTitle = (file) => readFileSync(join(ROOT, file), "utf8").match(/^# (.+)$/m)?.[1].trim();
 
 for (const t of TIERS) {
@@ -58,10 +66,13 @@ for (const t of TIERS) {
     const title = docTitle(`${DOCS}${t.docs}/${d}.md`);
     if (title?.toLowerCase() !== d) problems.push(`title: ${DOCS}${t.docs}/${d}.md is "# ${title}", expected "# ${d}"`);
     // A group is named after its token word (00-rules/naming.md): every token
-    // under "### tracking" carries "tracking". base (white, black) is the one group of words.
+    // under "### spacing" carries "spacing". Typography groups use the CSS
+    // property, and its tokens carry Tailwind's word for it (TOKEN_WORD).
+    // base (white, black) is the one group of words.
     for (const [g, tokens] of tokensByGroup(`${DOCS}${t.docs}/${d}.md`)) {
       if (GROUPS_OF_WORDS.has(g)) continue;
-      const off = tokens.filter((tk) => !tk.startsWith(`--${g}`) && !tk.includes(`-${g}-`) && !tk.endsWith(`-${g}`));
+      const words = TOKEN_WORD[g] ?? [g];
+      const off = tokens.filter((tk) => !words.some((w) => tk.startsWith(`--${w}`) || tk.includes(`-${w}-`) || tk.endsWith(`-${w}`)));
       if (off.length) problems.push(`group: ${DOCS}${t.docs}/${d}.md › ${g} holds ${off.join(", ")}, which don't carry "${g}"`);
     }
   }

@@ -1,7 +1,7 @@
 /* ─────────────────────────────────────────────────────────────────────────
    Tier 1 · Primitives · typography
-   Groups: text (font-size) · font-weight · leading (line-height) ·
-   tracking (letter-spacing) · font (family).
+   Groups: font-family (font) · font-size (text) · font-weight ·
+   line-height (leading) · letter-spacing (tracking).
    Our closed type scale. Tailwind's defaults are cleared, so only these
    steps get classes: `text-3xl` or `font-extrabold` produce nothing.
    Components don't use these sizes directly: they use the text styles in
@@ -12,7 +12,7 @@
    ───────────────────────────────────────────────────────────────────────── */
 
 @theme static {
-  /* text (font-size) · its line-height (px) */
+  /* font-size (text) · its line-height (px) */
   --text-*: initial;
   --text-xs: 0.75rem; /* 12 */
   --text-xs--line-height: 1rem; /* 16 */
@@ -40,14 +40,14 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
 
-  /* leading (line-height), named */
+  /* line-height (leading), named */
   --leading-*: initial;
   --leading-none: 1; /* plates, badges, big numbers */
   --leading-tight: 1.25; /* headings that wrap */
   --leading-relaxed: 1.625; /* long reading text */
   --leading-loose: 2; /* Urdu (Nastaliq) */
 
-  /* tracking (letter-spacing): Latin only (semantic/typography.css sets it to 0 for Arabic) */
+  /* letter-spacing (tracking): Latin only (semantic/typography.css sets it to 0 for Arabic) */
   --tracking-*: initial;
   --tracking-tight: -0.025em; /* Latin headings */
   --tracking-normal: 0em; /* everything else */

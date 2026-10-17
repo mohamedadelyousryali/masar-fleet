@@ -34,7 +34,7 @@ Every story is named after a Figma group, so its name is the same as the `###` s
 | Foundations/Semantic/Color | `--bg` · `--text` · `--icon` · `--border` · `--chart` · `--contrast` | `02-semantic/color.md` | Light and Dark side by side; `contrast` checks every pair |
 | Foundations/Semantic/Dimension | `--spacing` · `--border-radius` · `--border-width` · `--icon-size` · `--focus` | `02-semantic/dimension.md` | Each step and the number it aliases |
 | Foundations/Semantic/Responsive | `--breakpoint` · `--control` · `--surface` · `--grid` | `02-semantic/responsive.md` | Desktop, Tablet and Mobile side by side, the grid |
-| Foundations/Semantic/Typography | `--text` · `--font` · `--font-weight` · `--tracking` | `02-semantic/typography.md` | The text styles, then each group with an Arabic and an English column |
+| Foundations/Semantic/Typography | `--text-styles` · `--font-family` · `--font-size` · `--font-weight` · `--line-height` · `--letter-spacing` | `02-semantic/typography.md` | The text styles, then each property with an Arabic and an English column |
 | Foundations/Components | `--map-marker` · `--plate` | `03-components/<name>.md` | Component tokens, Light and Dark |
 | Foundations/Iconography | `--iconography` | `iconography.md` | The product's lucide icons by category, RTL mirroring |
 

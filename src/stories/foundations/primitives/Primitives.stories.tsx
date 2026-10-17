@@ -252,7 +252,10 @@ const LEADING_SAMPLE = {
 function TypographyPrimitivesPage() {
   const t = useT();
   const { sizes, weights, leading, tracking, family } = tokens.typography;
-  const use = (token: string) => t(TYPE_USE[token] ?? { ar: "مش مستخدم لسه", en: "Not used yet" });
+  const use = (token: string) => {
+    const u = TYPE_USE[token] ?? { ar: "مش مستخدم لسه", en: "Not used yet" };
+    return u.en.startsWith("--") ? <Mono>{u.en}</Mono> : t(u);
+  };
   const head = (cols: string[]) => (
     <thead className="bg-neutral-subtle text-tertiary">
       <tr>{cols.map((c, i) => <th key={i} className="px-3 py-2 text-start font-medium">{c}</th>)}</tr>
@@ -263,13 +266,30 @@ function TypographyPrimitivesPage() {
       kicker={{ ar: "الأسس · المستوى ١", en: "Foundations · Tier 1" }}
       title={{ ar: "typography", en: "typography" }}
       description={{
-        ar: "القيم الخام للخط: text (font-size)، وfont-weight، وleading (line-height)، وtracking (letter-spacing)، وfont (family). الـ scale مقفول: أي قيمة مش هنا مالهاش class.",
-        en: "The raw type values: text (font-size), font-weight, leading (line-height), tracking (letter-spacing) and font (family). The scale is closed: a value that isn't here has no class.",
+        ar: "القيم الخام للخط: font-family، وfont-size، وfont-weight، وline-height، وletter-spacing. الـ scale مقفول: أي قيمة مش هنا مالهاش class.",
+        en: "The raw type values: font-family, font-size, font-weight, line-height and letter-spacing. The scale is closed: a value that isn't here has no class.",
       }}
       collection={{ name: "Primitives", modes: ["Value"] }}
       sources={["src/styles/tokens/primitives/typography.css"]}
     >
-      <Section n="01" title={{ ar: "text", en: "text" }} description={{ ar: "text (font-size). كل حجم معاه الـ line-height بتاعه. 4xl وما فوق للـ display بس.", en: "text (font-size). Each size carries its own line-height. 4xl and up are display only." }}>
+      <Section n="01" title={{ ar: "font-family", en: "font-family" }} description={{ ar: "font-family (font).", en: "font-family (font)." }}>
+        <div className="overflow-hidden rounded-xl border">
+          <table className="w-full text-start text-xs">
+            {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" })])}
+            <tbody>
+              {Object.values(family).map((f) => (
+                <tr key={f.token} className="border-t">
+                  <td className="px-3 py-3 whitespace-nowrap"><Mono className="font-medium">{f.token}</Mono></td>
+                  <td className="px-3 py-3"><Mono className="text-tertiary">{f.value}</Mono></td>
+                  <td className="px-3 py-3 text-tertiary">{use(f.token)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+
+      <Section n="02" title={{ ar: "font-size", en: "font-size" }} description={{ ar: "font-size (text). كل حجم معاه الـ line-height بتاعه. 4xl وما فوق للـ display بس.", en: "font-size (text). Each size carries its own line-height. 4xl and up are display only." }}>
         <div className="overflow-hidden rounded-xl border">
           <table className="w-full text-start text-xs">
             {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" }), t({ ar: "عيّنة", en: "Sample" })])}
@@ -287,7 +307,7 @@ function TypographyPrimitivesPage() {
         </div>
       </Section>
 
-      <Section n="02" title={{ ar: "font-weight", en: "font-weight" }}>
+      <Section n="03" title={{ ar: "font-weight", en: "font-weight" }}>
         <div className="overflow-hidden rounded-xl border">
           <table className="w-full text-start text-xs">
             {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" }), t({ ar: "عيّنة", en: "Sample" })])}
@@ -305,7 +325,7 @@ function TypographyPrimitivesPage() {
         </div>
       </Section>
 
-      <Section n="03" title={{ ar: "leading", en: "leading" }} description={{ ar: "leading (line-height)، بأسامي. للنص اللي مش text style (لوحة، badge)؛ الـ text style معاه الـ line-height بتاعه.", en: "leading (line-height), named. For text that isn't a text style (a plate, a badge); a text style already carries its line-height." }}>
+      <Section n="04" title={{ ar: "line-height", en: "line-height" }} description={{ ar: "line-height (leading)، بأسامي. للنص اللي مش text style (لوحة، badge)؛ الـ text style معاه الـ line-height بتاعه.", en: "line-height (leading), named. For text that isn't a text style (a plate, a badge); a text style already carries its line-height." }}>
         <div className="overflow-hidden rounded-xl border">
           <table className="w-full text-start text-xs">
             {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" }), t({ ar: "عيّنة", en: "Sample" })])}
@@ -323,7 +343,7 @@ function TypographyPrimitivesPage() {
         </div>
       </Section>
 
-      <Section n="04" title={{ ar: "tracking", en: "tracking" }} description={{ ar: "tracking (letter-spacing). للاتيني بس. في العربي بيبقى صفر، لأنه بيفصل الحروف الموصولة.", en: "tracking (letter-spacing). Latin only. It resolves to 0 in Arabic, where it would pull joined letters apart." }}>
+      <Section n="05" title={{ ar: "letter-spacing", en: "letter-spacing" }} description={{ ar: "letter-spacing (tracking). للاتيني بس. في العربي بيبقى صفر، لأنه بيفصل الحروف الموصولة.", en: "letter-spacing (tracking). Latin only. It resolves to 0 in Arabic, where it would pull joined letters apart." }}>
         <div className="overflow-hidden rounded-xl border">
           <table className="w-full text-start text-xs">
             {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" }), "Latin", "عربي"])}
@@ -342,22 +362,6 @@ function TypographyPrimitivesPage() {
         </div>
       </Section>
 
-      <Section n="05" title={{ ar: "font", en: "font" }} description={{ ar: "font (family).", en: "font (family)." }}>
-        <div className="overflow-hidden rounded-xl border">
-          <table className="w-full text-start text-xs">
-            {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" })])}
-            <tbody>
-              {Object.values(family).map((f) => (
-                <tr key={f.token} className="border-t">
-                  <td className="px-3 py-3 whitespace-nowrap"><Mono className="font-medium">{f.token}</Mono></td>
-                  <td className="px-3 py-3"><Mono className="text-tertiary">{f.value}</Mono></td>
-                  <td className="px-3 py-3 text-tertiary">{use(f.token)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
     </Page>
   );
 }
