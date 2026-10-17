@@ -257,7 +257,7 @@ writeFileSync(out + "02-semantic/responsive.md", md);
 }
 
 // Typography: the primitives (size, weight, line-height, letter-spacing,
-// family) and the semantic text styles, family and weight per script.
+// family) and the semantic text styles and what each language mode changes.
 // "Used for" is the comment after each token, or the text styles that alias it.
 {
   const primRaw = readFileSync(dir + "primitives/typography.css", "utf8");
@@ -297,26 +297,26 @@ writeFileSync(out + "02-semantic/responsive.md", md);
   const weights = Object.values(prim).filter((d) => d.token.startsWith("--font-weight-") && !d.token.endsWith("*"));
   doc += `\n### weight · ${weights.length}\n\n` + PRIM_TABLE;
   for (const d of weights) doc += `| \`${d.token}\` | \`${d.value}\` | ${aliasedBy((s) => `--font-weight-${s.weight}` === d.token) || "Overrides only"} |\n`;
-  for (const [g, pre, what] of [["line-height", "--leading-", "Named line heights, for text that isn't a text style (a plate, a badge). A text style already carries its line height."], ["letter-spacing", "--tracking-", "Latin only: the Arabic, Urdu, Hindi and Bengali modes set it to 0."]]) {
+  for (const [g, pre, what] of [["line-height", "--leading-", "Named line heights, for text that isn't a text style (a plate, a badge). A text style already carries its line height."], ["letter-spacing", "--tracking-", "Latin only: the Arabic mode sets it to 0."]]) {
     const rows = Object.values(prim).filter((d) => d.token.startsWith(pre) && !d.token.endsWith("*"));
     doc += `\n### ${g} · ${rows.length}\n\n${what}\n\n` + PRIM_TABLE;
     for (const d of rows) doc += `| \`${d.token}\` | \`${d.value}\` | ${cap(d.note)} |\n`;
   }
   // Families are fonts loaded with next/font in app/[lang]/layout.tsx and mapped in globals.css.
   const FAMILY = [
-    ["--font-sans", "IBM Plex Sans Arabic, then `--font-script`", "All Arabic and Latin text"],
+    ["--font-sans", "IBM Plex Sans Arabic", "All Arabic and Latin text"],
     ["--font-mono", "Geist Mono", "IDs, the Latin row of a plate"],
   ];
-  doc += `\n### family · ${FAMILY.length}\n\nLoaded in \`app/[lang]/layout.tsx\` and mapped in \`globals.css\`. The font for Urdu, Hindi and Bengali is \`--font-script\` in [semantic typography](../02-semantic/typography.md).\n\n` + PRIM_TABLE;
+  doc += `\n### family · ${FAMILY.length}\n\nLoaded in \`app/[lang]/layout.tsx\` and mapped in \`globals.css\`.\n\n` + PRIM_TABLE;
   for (const [t, v, u] of FAMILY) doc += `| \`${t}\` | ${v} | ${u} |\n`;
   doc += "\n" + rules([
     "Closed: a size, weight, line height or letter spacing that isn't here has no class (`text-3xl`, `font-extrabold`, `leading-5`).",
     "Components don't use the sizes: they use a [text style](../02-semantic/typography.md). `npm run check:scales` catches a raw `text-sm` or `leading-4` outside Storybook. `text-5xl` and `text-6xl` have no style yet and pass.",
-    "Letter spacing is Latin only. In Arabic, Urdu, Hindi and Bengali it resolves to 0, because it pulls joined letters apart.",
+    "Letter spacing is Latin only. In Arabic it resolves to 0, because it pulls joined letters apart.",
   ]);
   writeFileSync(out + "01-primitives/typography.md", doc);
 
-  // Semantic: the text styles, then family and weight per script mode.
+  // Semantic: the text styles, then what each language mode changes.
   const stripped = semRaw.replace(/\/\*[\s\S]*?\*\//g, "");
   const lang = {};
   for (const m of stripped.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
@@ -326,31 +326,34 @@ writeFileSync(out + "02-semantic/responsive.md", md);
       for (const d of m[2].matchAll(/(--[\w-]+):\s*([^;]+);/g)) (lang[k] ??= {})[d[1]] = d[2].trim();
     }
   }
-  const at = (l, t) => lang[l]?.[t] ?? lang.root?.[t];
   const WEIGHT_PX = Object.fromEntries(weights.map((d) => [d.token, d.value]));
   doc = header({
     title: "Typography",
-    tier: "Semantic · Figma: Typography · Modes: Arabic · Latin · Urdu · Hindi · Bengali",
-    what: "The text styles components use, and the values that change per script. Each mode is one language; the page's `lang` picks it.",
+    tier: "Semantic · Figma: Typography · Modes: Arabic · English",
+    what: "The text styles components use, and the values that change per language. Each mode is one language; the page's `lang` picks it.",
     code: "src/styles/tokens/semantic/typography.css",
     story: "Foundations › Semantic › Typography",
   });
-  doc += `### text · ${styles.length}\n\nOne class sets the size, line height and weight together, like a Figma text style: \`text-heading\`, \`text-body\`. Figma: \`text/heading\`. Urdu gets taller lines (its mode overrides the line heights).\n\n| Token | Value | Used for |\n|---|---|---|\n`;
+  doc += `### text · ${styles.length}\n\nOne class sets the size, line height and weight together, like a Figma text style: \`text-heading\`, \`text-body\`. Figma: \`text/heading\` (a text style, not a variable).\n\n| Token | Value | Used for |\n|---|---|---|\n`;
   for (const s of styles) {
     const sz = prim[`--text-${s.size}`].value;
     const lh = prim[`--text-${s.size}--line-height`].value;
     doc += `| \`${s.token}\` | → \`text-${s.size}\` · ${px(sz)} / ${px(lh) ?? Number(lh) * px(sz)} · ${s.weight} | ${cap(s.note)} |\n`;
   }
   doc += `\n**Weight rule:** 400 for reading, 500 for emphasis and labels, 600 for headings, 700 for display only. 12px is the smallest text.\n`;
-  const MODES = [["Arabic · Latin", "ar"], ["Urdu", "ur"], ["Hindi", "hi"], ["Bengali", "bn"]];
-  doc += `\n### family · 1\n\n\`--font-sans\` is IBM Plex Sans Arabic for Arabic and Latin; scripts it doesn't cover fall back to \`--font-script\`.\n\n| Token | ${MODES.map((m) => m[0]).join(" | ")} | Used for |\n|---|${MODES.map(() => "---|").join("")}---|\n`;
-  doc += `| \`--font-script\` | ${MODES.map(([, l]) => "`" + at(l, "--font-script").split(",")[0].replace(/"/g, "") + "`").join(" | ")} | The script's own font, after Plex |\n`;
-  doc += `\n### weight · ${weights.length}\n\nA script without a weight maps it to the nearest one it has, so a style keeps working in every mode.\n\n| Token | ${MODES.map((m) => m[0]).join(" | ")} | Used for |\n|---|${MODES.map(() => "---|").join("")}---|\n`;
-  for (const d of weights) doc += `| \`${d.token}\` | ${MODES.map(([, l]) => "`" + (lang[l]?.[d.token] ?? WEIGHT_PX[d.token]) + "`").join(" | ")} | ${aliasedBy((s) => `--font-weight-${s.weight}` === d.token) || "Overrides only"} |\n`;
+  const MODES = [["Arabic", "ar"], ["English", "en"]];
+  const TRACKING = Object.values(prim).filter((d) => d.token.startsWith("--tracking-") && !d.token.endsWith("*"));
+  const LANG_ROWS = [
+    ["--font-sans", () => "IBM Plex Sans Arabic", "Every text style"],
+    ...weights.map((d) => [d.token, (l) => lang[l]?.[d.token] ?? WEIGHT_PX[d.token], aliasedBy((s) => `--font-weight-${s.weight}` === d.token) || "Overrides only"]),
+    ...TRACKING.map((d) => [d.token, (l) => lang[l]?.[d.token] ?? d.value, cap(d.note)]),
+  ];
+  doc += `\n### language · ${LANG_ROWS.length}\n\nWhat each mode gives the text styles. Only letter spacing changes today: Arabic sets it to 0. Family and weights are the same in both, and stay here so a new language is one more column. Line heights live in the text styles; no language changes them yet. The driver app's Urdu, Hindi and Bengali aren't in the DS yet (\`src/styles/driver-languages.css\`).\n\n| Token | ${MODES.map((m) => m[0]).join(" | ")} | Used for |\n|---|${MODES.map(() => "---|").join("")}---|\n`;
+  for (const [t, v, u] of LANG_ROWS) doc += `| \`${t}\` | ${MODES.map(([, l]) => "`" + v(l) + "`").join(" | ")} | ${u} |\n`;
   doc += "\n" + rules([
     "Text uses a style: `text-body`, `text-heading`, never `text-sm` or `text-2xl`. Color is separate: `text-body text-secondary`.",
     "A weight override is allowed when the style's weight is wrong for the place: `text-subtitle font-normal`, `text-body font-semibold`.",
-    "Modes switch by `lang` (`:lang(ur)`), never inside a component. Urdu (Nastaliq) needs taller lines; the Urdu mode sets them.",
+    "Modes switch by `lang` (`:lang(ar)`), never inside a component.",
     "Letter spacing is Latin only.",
   ]);
   writeFileSync(out + "02-semantic/typography.md", doc);
