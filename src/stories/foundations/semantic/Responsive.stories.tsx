@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Search, SlidersHorizontal, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -108,19 +108,31 @@ function ControlSample({ mode }: { mode: Mode }) {
 // in the real px of the tokens. Labels sit on the frame where there's room
 // (sidebar, top bar, columns); the margin and gutter are too thin, so their
 // notes sit below the frame with an arrow.
-const FRAME: Record<Mode, { w: number; h: number; sidebar: number }> = {
-  desktop: { w: 1440, h: 800, sidebar: 256 },
+type Screen = Mode | "wide";
+const SCREENS: { id: Screen; label: { ar: string; en: string } }[] = [
+  { id: "wide", label: { ar: "Wide · من 1536px", en: "Wide · 1536px and up" } },
+  { id: "desktop", label: { ar: "Desktop · 1024–1535px", en: "Desktop · 1024–1535px" } },
+  { id: "tablet", label: { ar: "Tablet · 768–1023px", en: "Tablet · 768–1023px" } },
+  { id: "mobile", label: { ar: "Mobile · أقل من 768px", en: "Mobile · below 768px" } },
+];
+// Wide has no tokens of its own: it's Desktop on a screen wider than the max width.
+const tokenMode = (s: Screen): Mode => (s === "wide" ? "desktop" : s);
+const FRAME: Record<Screen, { w: number; h: number; sidebar: number }> = {
+  wide: { w: 1920, h: 760, sidebar: 256 },
+  desktop: { w: 1440, h: 760, sidebar: 256 },
   tablet: { w: 820, h: 980, sidebar: 64 },
   mobile: { w: 390, h: 780, sidebar: 0 },
 };
 const INSET = 8; // the inset sidebar variant leaves 8px around the content area
 const TOPBAR = 44; // the office top bar (h-11)
-const FONT = 20; // label size in frame px
-const NOTES = 150; // room below the frame for the margin and gutter notes
-const px = (mode: Mode, name: string) => tokens.responsive.find((d) => d.name === name)?.[mode].px ?? 0;
+// Text and arrows are sized in screen px: the frame measures how much it's
+// scaled down and draws its labels that much bigger, so they read at any width.
+const LABEL = 15; // screen px
+const NOTES = 96; // screen px below the frame for the margin and gutter notes
+const px = (screen: Screen, name: string) => tokens.responsive.find((d) => d.name === name)?.[tokenMode(screen)].px ?? 0;
 
 type Geo = { x0: number; y0: number; cw: number; ch: number; margin: number; gutter: number; cols: number; col: number; gy: number; bottom: number };
-function geometry(mode: Mode): Geo {
+function geometry(mode: Screen): Geo {
   const f = FRAME[mode];
   const inset = f.sidebar ? INSET : 0;
   const x0 = f.sidebar + inset;
@@ -134,23 +146,38 @@ function geometry(mode: Mode): Geo {
 }
 
 /** A hand-drawn arrow: a slightly bent curve with an open head. */
-function arrowPath(fx: number, fy: number, tx: number, ty: number) {
-  const c1x = fx + (tx - fx) * 0.2 + (tx >= fx ? -50 : 50),
+function arrowPath(fx: number, fy: number, tx: number, ty: number, k = 1) {
+  const c1x = fx + (tx - fx) * 0.2 + (tx >= fx ? -35 : 35) * k,
     c1y = fy - (fy - ty) * 0.25;
   const c2x = tx + (fx - tx) * 0.15,
     c2y = ty + (fy - ty) * 0.55;
   const a = Math.atan2(ty - c2y, tx - c2x);
-  const head = (da: number) => `M ${tx} ${ty} L ${tx - 18 * Math.cos(a + da)} ${ty - 18 * Math.sin(a + da)}`;
+  const head = (da: number) => `M ${tx} ${ty} L ${tx - 12 * k * Math.cos(a + da)} ${ty - 12 * k * Math.sin(a + da)}`;
   return { line: `M ${fx} ${fy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tx} ${ty}`, head: `${head(0.45)} ${head(-0.45)}` };
 }
 
 type View = "grid" | "layouts";
 
-function LayoutFrame({ mode, view }: { mode: Mode; view: View }) {
+function LayoutFrame({ mode, view }: { mode: Screen; view: View }) {
   const t = useT();
   const { dir } = useStoryEnv();
   const f = FRAME[mode];
   const g = geometry(mode);
+  // k = frame px per screen px. Measured after layout; 1 until then.
+  const ref = useRef<SVGSVGElement>(null);
+  const [k, setK] = useState(1);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      const r = el.getBoundingClientRect();
+      if (r.width) setK(f.w / r.width);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [f.w]);
+  const FONT = LABEL * k;
+  const notesH = NOTES * k;
   // Draw in LTR coordinates and mirror the frame in RTL; every text is counter-mirrored.
   const rtl = dir === "rtl";
   const flip = rtl ? `translate(${f.w} 0) scale(-1 1)` : undefined;
@@ -175,22 +202,28 @@ function LayoutFrame({ mode, view }: { mode: Mode; view: View }) {
   const midY = (g.gy + g.bottom) / 2;
 
   // Layouts: the cards wrap 4 → 2 → 1 per row, the split panel sits beside the content from laptop and under it below.
-  const perRow = mode === "desktop" ? 4 : mode === "tablet" ? 2 : 1;
+  const side = mode === "desktop" || mode === "wide";
+  const perRow = side ? 4 : mode === "tablet" ? 2 : 1;
   const cardH = mode === "mobile" ? 64 : 120;
   const cardRows = Math.ceil(4 / perRow);
   const cardW = (inner - (perRow - 1) * g.gutter) / perRow;
   const splitY = g.gy + cardRows * cardH + cardRows * g.gutter;
   const panel = px(mode, "--grid-panel-width");
-  const side = mode === "desktop";
   const splitH = g.bottom - splitY;
 
   const notes = [
-    { name: `margin ${g.margin}px`, token: "grid/margin", nx: g.x0 + 85, tx: g.x0 + g.margin / 2 },
+    {
+      name: `margin ${g.margin}px`,
+      // On a wide screen the margin grows past the token to keep the grid at its max width.
+      token: g.margin > px(mode, "--grid-margin") ? `grid/margin ${px(mode, "--grid-margin")}px + centering` : "grid/margin",
+      nx: g.x0 + FONT * 6,
+      tx: g.x0 + g.margin / 2,
+    },
     // the last gutter, so the two notes sit at opposite ends of the frame
     {
       name: `gutter ${g.gutter}px`,
       token: "grid/gutter",
-      nx: g.x0 + g.cw - 85,
+      nx: g.x0 + g.cw - FONT * 6,
       // Grid: the last gap between columns. Layouts: the gap between the content and the panel (desktop) or two cards (tablet).
       tx: view === "grid" || mode === "mobile" ? colX(g.cols - 1) - g.gutter / 2 : side ? left + inner - panel - g.gutter / 2 : left + cardW + g.gutter / 2,
       ty: view === "layouts" && mode === "tablet" ? g.gy + cardH / 2 : undefined,
@@ -198,11 +231,11 @@ function LayoutFrame({ mode, view }: { mode: Mode; view: View }) {
   ];
 
   return (
-    <svg viewBox={`0 0 ${f.w} ${f.h + NOTES}`} className="mx-auto block h-auto w-full" style={{ maxHeight: "calc(100svh - 17rem)" }} role="img" aria-label={`${mode} ${view}`}>
+    <svg ref={ref} viewBox={`0 0 ${f.w} ${f.h + notesH}`} className="mx-auto block h-auto w-full" style={{ maxWidth: f.w }} role="img" aria-label={`${mode} ${view}`}>
       <defs>
-        <pattern id={`hatch-${mode}`} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="10" height="10" fill="var(--color-bg-neutral-subtle)" />
-          <line x1="0" y1="0" x2="0" y2="10" stroke="var(--color-border-strong)" strokeWidth="2" />
+        <pattern id={`hatch-${mode}`} width={8 * k} height={8 * k} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width={8 * k} height={8 * k} fill="var(--color-bg-neutral-subtle)" />
+          <line x1="0" y1="0" x2="0" y2={8 * k} stroke="var(--color-border-strong)" strokeWidth={1.5 * k} />
         </pattern>
       </defs>
       <g transform={flip}>
@@ -210,13 +243,13 @@ function LayoutFrame({ mode, view }: { mode: Mode; view: View }) {
         <rect width={f.w} height={f.h} rx={16} fill="var(--color-bg-sunken)" />
         {f.sidebar >= 200 && (
           <>
-            {text(f.sidebar / 2, f.h / 2 - 14, `sidebar ${f.sidebar}px`, { tone: "var(--color-text-default)" })}
-            {text(f.sidebar / 2, f.h / 2 + 14, t({ ar: "برّه الـ grid", en: "outside the grid" }), { tone: "var(--color-text-tertiary)", size: 17 })}
+            {text(f.sidebar / 2, f.h / 2 - FONT * 0.7, `sidebar ${f.sidebar}px`, { tone: "var(--color-text-default)" })}
+            {text(f.sidebar / 2, f.h / 2 + FONT * 0.7, t({ ar: "برّه الـ grid", en: "outside the grid" }), { tone: "var(--color-text-tertiary)", size: FONT * 0.85 })}
           </>
         )}
         {f.sidebar > 0 &&
           f.sidebar < 200 &&
-          text(f.sidebar / 2, f.h / 2, t({ ar: `rail ${f.sidebar}px · برّه الـ grid`, en: `icon rail ${f.sidebar}px · outside the grid` }), { tone: "var(--color-text-default)", rotate: true, size: 17 })}
+          text(f.sidebar / 2, f.h / 2, t({ ar: `rail ${f.sidebar}px · برّه الـ grid`, en: `icon rail ${f.sidebar}px · outside the grid` }), { tone: "var(--color-text-default)", rotate: true, size: FONT * 0.85 })}
 
         {/* content area and top bar */}
         <rect x={g.x0} y={g.y0} width={g.cw} height={g.ch} rx={12} fill="var(--color-bg-page)" stroke="var(--color-border-default)" />
@@ -224,7 +257,7 @@ function LayoutFrame({ mode, view }: { mode: Mode; view: View }) {
         <line x1={g.x0} x2={g.x0 + g.cw} y1={g.y0 + TOPBAR} y2={g.y0 + TOPBAR} stroke="var(--color-border-default)" />
         {text(g.x0 + g.cw / 2, g.y0 + TOPBAR / 2, mode === "mobile" ? t({ ar: "top bar 44px · فيه زرار الـ sidebar", en: "top bar 44px · opens the sidebar" }) : "top bar 44px", {
           tone: "var(--color-text-tertiary)",
-          size: 17,
+          size: FONT * 0.85,
         })}
 
         {/* margins (hatched) and columns (brand); the gaps between columns are the gutters */}
@@ -234,10 +267,19 @@ function LayoutFrame({ mode, view }: { mode: Mode; view: View }) {
           <rect key={i} x={colX(i)} y={g.gy} width={g.col} height={g.bottom - g.gy} rx={4} fill="var(--color-bg-brand-subtle)" opacity={view === "layouts" ? 0.5 : 1} />
         ))}
 
+        {mode === "wide" && view === "grid" && (
+          <>
+            <line x1={left} x2={left + inner} y1={g.gy + FONT * 1.6} y2={g.gy + FONT * 1.6} stroke="var(--color-text-brand)" strokeWidth={1.5 * k} />
+            <line x1={left} x2={left} y1={g.gy + FONT} y2={g.gy + FONT * 2.2} stroke="var(--color-text-brand)" strokeWidth={1.5 * k} />
+            <line x1={left + inner} x2={left + inner} y1={g.gy + FONT} y2={g.gy + FONT * 2.2} stroke="var(--color-text-brand)" strokeWidth={1.5 * k} />
+            <rect x={left + inner / 2 - FONT * 9.5} y={g.gy + FONT * 0.8} width={FONT * 19} height={FONT * 1.6} rx={FONT * 0.4} fill="var(--color-bg-surface)" />
+            {text(left + inner / 2, g.gy + FONT * 1.6, `max width ${px(mode, "--grid-max-width")}px · grid/max-width`, { tone: "var(--color-text-brand)", weight: 600 })}
+          </>
+        )}
         {view === "grid" && (
           <>
-            {text(g.x0 + g.cw / 2, midY - 16, `${g.cols} columns`, { tone: "var(--color-text-brand)", size: 26, weight: 600 })}
-            {text(g.x0 + g.cw / 2, midY + 18, "grid/columns", { tone: "var(--color-text-brand)", size: 18 })}
+            {text(g.x0 + g.cw / 2, midY - FONT * 0.8, `${g.cols} columns`, { tone: "var(--color-text-brand)", size: FONT * 1.3, weight: 600 })}
+            {text(g.x0 + g.cw / 2, midY + FONT * 0.9, "grid/columns", { tone: "var(--color-text-brand)", size: FONT * 0.9 })}
           </>
         )}
 
@@ -248,23 +290,23 @@ function LayoutFrame({ mode, view }: { mode: Mode; view: View }) {
                 c = i % perRow;
               return <rect key={i} x={left + c * (cardW + g.gutter)} y={g.gy + r * (cardH + g.gutter)} width={cardW} height={cardH} rx={10} fill="var(--color-bg-surface)" stroke="var(--color-border-strong)" />;
             })}
-            {text(left + cardW / 2, g.gy + cardH / 2, mode === "desktop" ? t({ ar: "layout-cards · 3 أعمدة", en: "layout-cards · 3 columns" }) : "layout-cards", { tone: "var(--color-text-default)", size: 17 })}
+            {text(left + cardW / 2, g.gy + cardH / 2, mode === "desktop" ? t({ ar: "layout-cards · 3 أعمدة", en: "layout-cards · 3 columns" }) : "layout-cards", { tone: "var(--color-text-default)", size: FONT * 0.85 })}
             {side ? (
               <>
                 <rect x={left} y={splitY} width={inner - panel - g.gutter} height={splitH} rx={10} fill="var(--color-bg-surface)" stroke="var(--color-border-strong)" />
                 <rect x={left + inner - panel} y={splitY} width={panel} height={splitH} rx={10} fill="var(--color-bg-brand-subtle)" stroke="var(--color-border-brand)" />
-                {text(left + (inner - panel - g.gutter) / 2, splitY + splitH / 2, t({ ar: "layout-split · المحتوى", en: "layout-split · content" }), { tone: "var(--color-text-default)", size: 18 })}
-                {text(left + inner - panel / 2, splitY + splitH / 2 - 14, `panel ${panel}px`, { tone: "var(--color-text-brand)", size: 18, weight: 600 })}
-                {text(left + inner - panel / 2, splitY + splitH / 2 + 14, "grid/panel-width", { tone: "var(--color-text-brand)", size: 16 })}
+                {text(left + (inner - panel - g.gutter) / 2, splitY + splitH / 2, t({ ar: "layout-split · المحتوى", en: "layout-split · content" }), { tone: "var(--color-text-default)", size: FONT * 0.9 })}
+                {text(left + inner - panel / 2, splitY + splitH / 2 - FONT * 0.7, `panel ${panel}px`, { tone: "var(--color-text-brand)", size: FONT * 0.9, weight: 600 })}
+                {text(left + inner - panel / 2, splitY + splitH / 2 + FONT * 0.7, "grid/panel-width", { tone: "var(--color-text-brand)", size: FONT * 0.8 })}
               </>
             ) : (
               <>
                 <rect x={left} y={splitY} width={inner} height={(splitH - g.gutter) * 0.6} rx={10} fill="var(--color-bg-surface)" stroke="var(--color-border-strong)" />
                 <rect x={left} y={splitY + (splitH - g.gutter) * 0.6 + g.gutter} width={inner} height={(splitH - g.gutter) * 0.4} rx={10} fill="var(--color-bg-brand-subtle)" stroke="var(--color-border-brand)" />
-                {text(left + inner / 2, splitY + (splitH - g.gutter) * 0.3, t({ ar: "layout-split · المحتوى", en: "layout-split · content" }), { tone: "var(--color-text-default)", size: 17 })}
+                {text(left + inner / 2, splitY + (splitH - g.gutter) * 0.3, t({ ar: "layout-split · المحتوى", en: "layout-split · content" }), { tone: "var(--color-text-default)", size: FONT * 0.85 })}
                 {text(left + inner / 2, splitY + (splitH - g.gutter) * 0.6 + g.gutter + (splitH - g.gutter) * 0.2, t({ ar: "الـ panel تحت المحتوى", en: "panel moves under the content" }), {
                   tone: "var(--color-text-brand)",
-                  size: 16,
+                  size: FONT * 0.8,
                 })}
               </>
             )}
@@ -273,13 +315,13 @@ function LayoutFrame({ mode, view }: { mode: Mode; view: View }) {
 
         {/* margin and gutter notes below the frame */}
         {notes.map((n) => {
-          const a = arrowPath(n.nx, f.h + 52, n.tx, ("ty" in n && n.ty) || g.bottom - 30);
+          const a = arrowPath(n.nx, f.h + notesH * 0.42, n.tx, ("ty" in n && n.ty) || g.bottom - 30, k);
           return (
             <g key={n.token}>
-              <path d={a.line} fill="none" stroke="var(--color-text-secondary)" strokeWidth={2.5} strokeLinecap="round" />
-              <path d={a.head} fill="none" stroke="var(--color-text-secondary)" strokeWidth={2.5} strokeLinecap="round" />
-              {text(n.nx, f.h + 82, n.name, { tone: "var(--color-text-default)", weight: 600 })}
-              {text(n.nx, f.h + 110, n.token, { tone: "var(--color-text-tertiary)", size: 17 })}
+              <path d={a.line} fill="none" stroke="var(--color-text-secondary)" strokeWidth={2 * k} strokeLinecap="round" />
+              <path d={a.head} fill="none" stroke="var(--color-text-secondary)" strokeWidth={2 * k} strokeLinecap="round" />
+              {text(n.nx, f.h + notesH * 0.6, n.name, { tone: "var(--color-text-default)", weight: 600 })}
+              {text(n.nx, f.h + notesH * 0.85, n.token, { tone: "var(--color-text-tertiary)", size: FONT * 0.85 })}
             </g>
           );
         })}
@@ -290,19 +332,18 @@ function LayoutFrame({ mode, view }: { mode: Mode; view: View }) {
 
 function LayoutExplorer() {
   const t = useT();
-  const [mode, setMode] = useState<Mode>("desktop");
+  const [mode, setMode] = useState<Screen>("desktop");
   const [view, setView] = useState<View>("grid");
   const views: { id: View; label: { ar: string; en: string } }[] = [
     { id: "grid", label: { ar: "الـ Grid", en: "Grid" } },
     { id: "layouts", label: { ar: "الـ Layouts", en: "Layouts" } },
   ];
-  const g = geometry(mode);
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-center gap-3">
         <div className={segmentedClass} role="group" aria-label="Mode">
-          {MODES.map((m) => (
-            <button key={m.mode} type="button" className={segmentClass(mode === m.mode)} aria-pressed={mode === m.mode} onClick={() => setMode(m.mode)}>
+          {SCREENS.map((m) => (
+            <button key={m.id} type="button" className={segmentClass(mode === m.id)} aria-pressed={mode === m.id} onClick={() => setMode(m.id)}>
               {t(m.label)}
             </button>
           ))}
@@ -316,17 +357,6 @@ function LayoutExplorer() {
         </div>
       </div>
       <LayoutFrame mode={mode} view={view} />
-      <p className="mt-3 text-center text-xs text-tertiary">
-        {view === "grid"
-          ? t({
-              ar: `المحتوى بيقف عند ${px(mode, "--grid-max-width")}px (grid/max-width)، والشاشات الأعرض بتسنتره. هنا مساحة المحتوى ${Math.round(g.cw)}px.`,
-              en: `The content stops at ${px(mode, "--grid-max-width")}px (grid/max-width) and wider screens center it. The content area here is ${Math.round(g.cw)}px.`,
-            })
-          : t({
-              ar: "الكروت: 4 في الصف من desktop، و2 على التابلت والـ laptop، وواحد على الموبايل. الـ panel جنب المحتوى من laptop، وتحته تحت laptop.",
-              en: "Cards: 4 a row from desktop, 2 on tablet and laptop, 1 on mobile. The panel sits beside the content from laptop and under it below.",
-            })}
-      </p>
     </div>
   );
 }
