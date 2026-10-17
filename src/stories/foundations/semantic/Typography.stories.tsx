@@ -343,8 +343,8 @@ const ABOUT: Record<Group, { ar: string; en: string }> = {
     en: "Each style's weight. The same in both languages.",
   },
   "letter-spacing": {
-    ar: "letter-spacing (tracking) بتاع كل style. ده الـ group الوحيد اللي بيتغيّر مع اللغة: العربي بيشاور على ⁦-⁠-⁠tracking-⁠normal⁩ (٠).",
-    en: "Each style's letter-spacing (tracking). The only group that changes with the language: Arabic points at --tracking-normal (0).",
+    ar: "الـ letter-spacing بتاع كل style. ده الـ group الوحيد اللي بيتغيّر مع اللغة: العربي بيشاور على ⁦-⁠-⁠tracking-⁠normal⁩ (٠).",
+    en: "Each style's letter-spacing. The only group that changes with the language: Arabic points at --letter-spacing-normal (0).",
   },
 };
 
@@ -442,7 +442,7 @@ function TypographyPage({ group }: { group: Group }) {
             <Callout title={t({ ar: "العربي مايتباعدش", en: "Arabic is never tracked" })}>
               {t({
                 ar: "الـ letter-spacing بيفصل الحروف العربية المتوصّلة، فالـ mode العربي بيشاور كل style على ⁦-⁠-⁠tracking-⁠normal⁩.",
-                en: "Letter-spacing pulls joined Arabic letters apart, so the Arabic mode points every style at --tracking-normal.",
+                en: "Letter-spacing pulls joined Arabic letters apart, so the Arabic mode points every style at --letter-spacing-normal.",
               })}
             </Callout>
           </div>

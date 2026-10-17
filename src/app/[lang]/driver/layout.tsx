@@ -30,8 +30,8 @@ export default async function DriverLayout({ children }: LayoutProps<"/[lang]/dr
         bengali.variable,
         "min-h-svh bg-neutral-subtle/40",
         lang === "ur" && "font-[family-name:var(--font-urdu)] leading-loose",
-        lang === "hi" && "font-[family-name:var(--font-hindi),var(--font-sans)]",
-        lang === "bn" && "font-[family-name:var(--font-bengali),var(--font-sans)]"
+        lang === "hi" && "font-[family-name:var(--font-hindi),var(--font-family-sans)]",
+        lang === "bn" && "font-[family-name:var(--font-bengali),var(--font-family-sans)]"
       )}
     >
       {/* Phone-sized column: on a desktop screen it looks like the phone app it is. */}

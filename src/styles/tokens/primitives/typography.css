@@ -1,57 +1,97 @@
 /* ─────────────────────────────────────────────────────────────────────────
    Tier 1 · Primitives · typography
-   Groups: font-family (font) · font-size (text) · font-weight ·
-   line-height (leading) · letter-spacing (tracking).
-   Our closed type scale. Tailwind's defaults are cleared, so only these
-   steps get classes: `text-3xl` or `font-extrabold` produce nothing.
-   Components don't use these sizes directly: they use the text styles in
-   semantic/typography.css (text-body, text-heading …), which alias them.
-   Fonts are set in
-   app/[lang]/layout.tsx (next/font) and mapped in globals.css.
+   Groups: font-family · font-size · font-weight · line-height · letter-spacing.
+   Each token is named after the CSS property it sets, then its step:
+   --font-size-sm, --line-height-sm, --letter-spacing-wide.
+   A closed scale: only these steps exist. Components don't use them
+   directly: they use the text styles in semantic/typography.css
+   (text-body, text-heading …), which alias them.
    These values never change with a mode: the language modes in
    semantic/typography.css point semantic tokens at them.
    ───────────────────────────────────────────────────────────────────────── */
 
-@theme static {
-  /* font-size (text) */
-  --text-*: initial;
-  --text-xs: 0.75rem; /* 12 · labels, captions */
-  --text-sm: 0.875rem; /* 14 · body text */
-  --text-base: 1rem; /* 16 · large body text */
-  --text-lg: 1.125rem; /* 18 · card titles */
-  --text-xl: 1.25rem; /* 20 · section titles */
-  --text-2xl: 1.5rem; /* 24 · page titles */
-  --text-4xl: 2.25rem; /* 36 · big numbers */
-  --text-5xl: 3rem; /* 48 · the driver score, the demo heading, landing */
-  --text-6xl: 3.75rem; /* 60 · landing hero */
+/* Plain :root, not @theme, so the names make no classes of their own. */
+:root {
+  /* font-family. The fonts come from next/font in app/[lang]/layout.tsx. */
+  --font-family-sans: var(--font-plex), var(--font-script, system-ui); /* all Arabic and Latin text */
+  --font-family-mono: var(--font-geist-mono); /* IDs, the Latin row of a plate */
 
-  /* font-weight */
+  /* font-size */
+  --font-size-xs: 0.75rem; /* 12 · labels, captions */
+  --font-size-sm: 0.875rem; /* 14 · body text */
+  --font-size-base: 1rem; /* 16 · large body text */
+  --font-size-lg: 1.125rem; /* 18 · card titles */
+  --font-size-xl: 1.25rem; /* 20 · section titles */
+  --font-size-2xl: 1.5rem; /* 24 · page titles */
+  --font-size-4xl: 2.25rem; /* 36 · big numbers */
+  --font-size-5xl: 3rem; /* 48 · the driver score, the demo heading, landing */
+  --font-size-6xl: 3.75rem; /* 60 · landing hero */
+
+  /* line-height. One per font-size (the text styles use these), then
+     overrides, × the font-size, for one place that needs another line. */
+  --line-height-xs: 1rem; /* 16 · labels, captions */
+  --line-height-sm: 1.25rem; /* 20 · body text */
+  --line-height-base: 1.5rem; /* 24 · large body text */
+  --line-height-lg: 1.75rem; /* 28 · card titles */
+  --line-height-xl: 1.75rem; /* 28 · section titles */
+  --line-height-2xl: 2rem; /* 32 · page titles */
+  --line-height-4xl: 2.5rem; /* 40 · big numbers */
+  --line-height-5xl: 1; /* the driver score, the demo heading, landing */
+  --line-height-6xl: 1; /* landing hero */
+  --line-height-none: 1; /* override · plates, badges, big numbers */
+  --line-height-tight: 1.25; /* override · headings that wrap */
+  --line-height-relaxed: 1.625; /* override · long reading text */
+  --line-height-loose: 2; /* override · Urdu (Nastaliq) */
+
+  /* letter-spacing. Latin only: Arabic text uses --letter-spacing-normal. */
+  --letter-spacing-tight: -0.025em; /* Latin headings */
+  --letter-spacing-normal: 0em; /* everything else, all Arabic text */
+  --letter-spacing-wide: 0.025em; /* Latin small labels */
+}
+
+/* font-weight: the CSS name is also Tailwind's, so these make font-medium … */
+@theme static {
   --font-weight-*: initial;
   --font-weight-normal: 400; /* reading text */
   --font-weight-medium: 500; /* emphasis, labels */
   --font-weight-semibold: 600; /* headings */
   --font-weight-bold: 700; /* display */
+}
 
-  /* line-height (leading). Each size's own line-height (Tailwind pairs it
-     with the size: text-sm sets both), then the named ones. */
-  --text-xs--line-height: 1rem; /* 16px */
-  --text-sm--line-height: 1.25rem; /* 20px */
-  --text-base--line-height: 1.5rem; /* 24px */
-  --text-lg--line-height: 1.75rem; /* 28px */
-  --text-xl--line-height: 1.75rem; /* 28px */
-  --text-2xl--line-height: 2rem; /* 32px */
-  --text-4xl--line-height: 2.5rem; /* 40px */
-  --text-5xl--line-height: 1;
-  --text-6xl--line-height: 1;
+/* Classes. Tailwind makes text-sm, leading-tight, tracking-wide and font-sans
+   from its own names; these point them at the tokens above. Tailwind's
+   defaults are cleared, so text-3xl or leading-5 produce nothing. Not
+   tokens of their own: docs and Figma use the names above. */
+@theme inline {
+  --font-*: initial;
+  --font-sans: var(--font-family-sans);
+  --font-mono: var(--font-family-mono);
+  --text-*: initial;
+  --text-xs: var(--font-size-xs);
+  --text-xs--line-height: var(--line-height-xs);
+  --text-sm: var(--font-size-sm);
+  --text-sm--line-height: var(--line-height-sm);
+  --text-base: var(--font-size-base);
+  --text-base--line-height: var(--line-height-base);
+  --text-lg: var(--font-size-lg);
+  --text-lg--line-height: var(--line-height-lg);
+  --text-xl: var(--font-size-xl);
+  --text-xl--line-height: var(--line-height-xl);
+  --text-2xl: var(--font-size-2xl);
+  --text-2xl--line-height: var(--line-height-2xl);
+  --text-4xl: var(--font-size-4xl);
+  --text-4xl--line-height: var(--line-height-4xl);
+  --text-5xl: var(--font-size-5xl);
+  --text-5xl--line-height: var(--line-height-5xl);
+  --text-6xl: var(--font-size-6xl);
+  --text-6xl--line-height: var(--line-height-6xl);
   --leading-*: initial;
-  --leading-none: 1; /* plates, badges, big numbers */
-  --leading-tight: 1.25; /* headings that wrap */
-  --leading-relaxed: 1.625; /* long reading text */
-  --leading-loose: 2; /* Urdu (Nastaliq) */
-
-  /* letter-spacing (tracking). Latin only: Arabic text uses --tracking-normal */
+  --leading-none: var(--line-height-none);
+  --leading-tight: var(--line-height-tight);
+  --leading-relaxed: var(--line-height-relaxed);
+  --leading-loose: var(--line-height-loose);
   --tracking-*: initial;
-  --tracking-tight: -0.025em; /* Latin headings */
-  --tracking-normal: 0em; /* everything else, all Arabic text */
-  --tracking-wide: 0.025em; /* Latin small labels */
+  --tracking-tight: var(--letter-spacing-tight);
+  --tracking-normal: var(--letter-spacing-normal);
+  --tracking-wide: var(--letter-spacing-wide);
 }

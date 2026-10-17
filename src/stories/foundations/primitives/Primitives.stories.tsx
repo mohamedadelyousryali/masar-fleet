@@ -219,30 +219,30 @@ function NumberPage() {
 
 // Same "Used for" as docs/design-system/01-primitives/typography.md (the CSS comments).
 const TYPE_USE: Record<string, { ar: string; en: string }> = {
-  "--font-sans": { ar: "كل النص العربي واللاتيني", en: "All Arabic and Latin text" },
-  "--font-mono": { ar: "الأرقام التعريفية، سطر اللوحة اللاتيني", en: "IDs, the Latin row of a plate" },
-  "--text-xs": { ar: "الـ labels والـ captions", en: "Labels, captions" },
-  "--text-sm": { ar: "نص الـ body", en: "Body text" },
-  "--text-base": { ar: "نص body أكبر", en: "Large body text" },
-  "--text-lg": { ar: "عناوين الكروت", en: "Card titles" },
-  "--text-xl": { ar: "عناوين الأقسام", en: "Section titles" },
-  "--text-2xl": { ar: "عناوين الصفحات", en: "Page titles" },
-  "--text-4xl": { ar: "الأرقام الكبيرة", en: "Big numbers" },
-  "--text-5xl": { ar: "رقم تقييم السائق، عنوان الديمو، الصفحة الرئيسية", en: "The driver score, the demo heading, landing" },
-  "--text-6xl": { ar: "بداية الصفحة الرئيسية", en: "Landing hero" },
+  "--font-family-sans": { ar: "كل النص العربي واللاتيني", en: "All Arabic and Latin text" },
+  "--font-family-mono": { ar: "الأرقام التعريفية، سطر اللوحة اللاتيني", en: "IDs, the Latin row of a plate" },
+  "--font-size-xs": { ar: "الـ labels والـ captions", en: "Labels, captions" },
+  "--font-size-sm": { ar: "نص الـ body", en: "Body text" },
+  "--font-size-base": { ar: "نص body أكبر", en: "Large body text" },
+  "--font-size-lg": { ar: "عناوين الكروت", en: "Card titles" },
+  "--font-size-xl": { ar: "عناوين الأقسام", en: "Section titles" },
+  "--font-size-2xl": { ar: "عناوين الصفحات", en: "Page titles" },
+  "--font-size-4xl": { ar: "الأرقام الكبيرة", en: "Big numbers" },
+  "--font-size-5xl": { ar: "رقم تقييم السائق، عنوان الديمو، الصفحة الرئيسية", en: "The driver score, the demo heading, landing" },
+  "--font-size-6xl": { ar: "بداية الصفحة الرئيسية", en: "Landing hero" },
   "--font-weight-normal": { ar: "نص القراية", en: "Reading text" },
   "--font-weight-medium": { ar: "التأكيد والـ labels", en: "Emphasis, labels" },
   "--font-weight-semibold": { ar: "العناوين", en: "Headings" },
   "--font-weight-bold": { ar: "الـ display", en: "Display" },
-  "--leading-none": { ar: "اللوحات، badges، الأرقام الكبيرة", en: "Plates, badges, big numbers" },
-  "--leading-tight": { ar: "العناوين اللي بتلف على سطرين", en: "Headings that wrap" },
-  "--leading-relaxed": { ar: "النص الطويل", en: "Long reading text" },
-  "--leading-loose": { ar: "الأوردو (نستعليق)", en: "Urdu (Nastaliq)" },
-  "--tracking-tight": { ar: "العناوين اللاتيني", en: "Latin headings" },
-  "--tracking-normal": { ar: "كل الباقي، وكل النص العربي", en: "Everything else, all Arabic text" },
-  "--tracking-wide": { ar: "الـ labels اللاتيني الصغيرة", en: "Latin small labels" },
+  "--line-height-none": { ar: "اللوحات، badges، الأرقام الكبيرة", en: "Plates, badges, big numbers" },
+  "--line-height-tight": { ar: "العناوين اللي بتلف على سطرين", en: "Headings that wrap" },
+  "--line-height-relaxed": { ar: "النص الطويل", en: "Long reading text" },
+  "--line-height-loose": { ar: "الأوردو (نستعليق)", en: "Urdu (Nastaliq)" },
+  "--letter-spacing-tight": { ar: "العناوين اللاتيني", en: "Latin headings" },
+  "--letter-spacing-normal": { ar: "كل الباقي، وكل النص العربي", en: "Everything else, all Arabic text" },
+  "--letter-spacing-wide": { ar: "الـ labels اللاتيني الصغيرة", en: "Latin small labels" },
 };
-const FAMILY_NAME: Record<string, string> = { "--font-sans": "IBM Plex Sans Arabic", "--font-mono": "Geist Mono" };
+const FAMILY_NAME: Record<string, string> = { "--font-family-sans": "IBM Plex Sans Arabic", "--font-family-mono": "Geist Mono" };
 
 /** Token | Value | Used for, the same table as the doc. */
 function TypeTable({ rows }: { rows: { token: string; value: string; use?: string }[] }) {
@@ -291,10 +291,10 @@ function TypographyPrimitivesPage() {
       collection={{ name: "Primitives", modes: ["Value"] }}
       sources={["src/styles/tokens/primitives/typography.css"]}
     >
-      <Section n="01" title={{ ar: "font-family (font)", en: "font-family (font)" }}>
+      <Section n="01" title={{ ar: "font-family", en: "font-family" }}>
         <TypeTable rows={Object.values(family).map((f) => ({ token: f.token, value: FAMILY_NAME[f.token] ?? String(f.value) }))} />
       </Section>
-      <Section n="02" title={{ ar: "font-size (text)", en: "font-size (text)" }} description={{ ar: "الـ line-height بتاع كل حجم في الـ group بتاع line-height.", en: "Each size's line-height is in the line-height group." }}>
+      <Section n="02" title={{ ar: "font-size", en: "font-size" }} description={{ ar: "الـ line-height بتاع كل حجم في الـ group بتاع line-height.", en: "Each size's line-height is in the line-height group." }}>
         <TypeTable rows={sizes.map((s) => ({ token: s.token, value: `${s.size} · ${s.sizePx}px` }))} />
       </Section>
       <Section n="03" title={{ ar: "font-weight", en: "font-weight" }}>
@@ -302,18 +302,18 @@ function TypographyPrimitivesPage() {
       </Section>
       <Section
         n="04"
-        title={{ ar: "line-height (leading)", en: "line-height (leading)" }}
+        title={{ ar: "line-height", en: "line-height" }}
         description={{
           ar: "الـ line-height بتاع النظام هو الجدول الأول: سطر ثابت لكل حجم، وكل text style بيقرا منه. الجدول التاني استثناء لمكان واحد، مش جزء من style.",
           en: "The system's line-height is the first table: one fixed line per size, and every text style reads it. The second is an exception for a single place, not part of a style.",
         }}
       >
-        <p className="mb-2 text-body-strong">{t({ ar: "حسب الحجم (px): الـ text styles بتستخدمها", en: "Per size (px): the text styles use these" })}</p>
-        <TypeTable rows={sizes.map((s) => ({ token: `${s.token}--line-height`, value: `${s.lineHeight} · ${s.lineHeightPx}px`, use: s.token }))} />
-        <p className="mt-6 mb-2 text-body-strong">{t({ ar: "Overrides (× حجم الخط): لمكان واحد محتاج سطر غير الـ style بتاعه", en: "Overrides (× the font size): for one place that needs a different line than its style" })}</p>
+        <p className="mb-2 text-body-strong">{t({ ar: "حسب الـ font-size (px): الـ text styles بتستخدمها", en: "Per font-size (px): the text styles use these" })}</p>
+        <TypeTable rows={sizes.map((s) => ({ token: s.lineHeightToken, value: `${s.lineHeight} · ${s.lineHeightPx}px`, use: s.token }))} />
+        <p className="mt-6 mb-2 text-body-strong">{t({ ar: "Overrides (× الـ font-size): لمكان واحد محتاج سطر غير الـ style بتاعه", en: "Overrides (× the font-size): for one place that needs a different line than its style" })}</p>
         <TypeTable rows={leading.map((l) => ({ token: l.token, value: `${l.value} · ${Math.round(Number(l.value) * 100)}%` }))} />
       </Section>
-      <Section n="05" title={{ ar: "letter-spacing (tracking)", en: "letter-spacing (tracking)" }} description={{ ar: "للاتيني بس: الـ mode العربي بيشاور كل style على ⁦--⁠tracking-⁠normal⁩.", en: "Latin only: the Arabic mode points every style at --tracking-normal." }}>
+      <Section n="05" title={{ ar: "letter-spacing", en: "letter-spacing" }} description={{ ar: "للاتيني بس: الـ mode العربي بيشاور كل style على ⁦--⁠letter-⁠spacing-⁠normal⁩.", en: "Latin only: the Arabic mode points every style at --letter-spacing-normal." }}>
         <TypeTable rows={tracking.map((x) => ({ token: x.token, value: x.value }))} />
       </Section>
     </Page>

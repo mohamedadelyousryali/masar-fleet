@@ -344,34 +344,35 @@ const typoModes = [
   { mode: "English", lang: "en", dir: "ltr" },
 ];
 // Tier 1 · typography primitives (our closed scale in primitives.css).
-const typeDecls = Object.fromEntries([...strip(primCss).matchAll(/(--(?:text|font-weight|leading|tracking)-[\w-]+)\s*:\s*([^;]+);/g)].filter((m) => !m[2].includes("initial")).map((m) => [m[1], m[2].trim()]));
-const sizeSteps = Object.keys(typeDecls).filter((k) => /^--text-[\w]+$/.test(k)).map((k) => k.slice("--text-".length));
+const typeDecls = Object.fromEntries([...strip(raw(TOKENS + "primitives/typography.css")).matchAll(/(--(?:font-family|font-size|font-weight|line-height|letter-spacing)-[\w-]+)\s*:\s*([^;]+);/g)].filter((m) => !m[2].includes("initial")).map((m) => [m[1], m[2].trim()]));
+const sizeSteps = Object.keys(typeDecls).filter((k) => k.startsWith("--font-size-")).map((k) => k.slice("--font-size-".length));
 const weightNames = Object.keys(typeDecls).filter((k) => k.startsWith("--font-weight-")).map((k) => k.slice("--font-weight-".length));
-const tw0 = tw;
-const twType = { ...tw0, ...typeDecls };
+// A size's own line-height, in px (a unitless one is × its font-size).
+const lineHeightPx = (step) => {
+  const lh = typeDecls[`--line-height-${step}`];
+  return lh.includes("rem") ? toPx(lh, {}) : Math.round(Number(lh) * toPx(typeDecls[`--font-size-${step}`], {}) * 100) / 100;
+};
 const typography = {
   family: {
-    sans: { token: "--font-sans", value: inline.find(([k]) => k === "--font-sans")?.[1] ?? null },
-    mono: { token: "--font-mono", value: inline.find(([k]) => k === "--font-mono")?.[1] ?? null },
+    sans: { token: "--font-family-sans", value: typeDecls["--font-family-sans"] ?? null },
+    mono: { token: "--font-family-mono", value: typeDecls["--font-family-mono"] ?? null },
   },
   // Text styles: one class = the four semantic tokens of its name.
   styles: [...typoStripped.slice(typoStripped.indexOf("@theme inline static {")).matchAll(/--text-([\w-]+):\s*var\(--font-size-([\w-]+)\);/g)].map((m) => {
     const name = m[1];
     const root = langBlocks.root ?? {};
-    const size = root[`--font-size-${name}`]?.match(/^var\(--text-(\w+)\)$/)?.[1] ?? null;
+    const size = root[`--font-size-${name}`]?.match(/^var\(--font-size-(\w+)\)$/)?.[1] ?? null;
     const weight = root[`--font-weight-${name}`]?.match(/^var\(--font-weight-(\w+)\)$/)?.[1] ?? null;
     const note = typoCss.match(new RegExp(`--text-${name}:[^;]+;\\s*/\\*\\s*(.*?)\\s*\\*/`))?.[1] ?? null;
     return { name, token: `--text-${name}`, utility: `text-${name}`, figma: `text/${name}`, size, weight, usedFor: note };
   }),
-  tracking: Object.entries(typeDecls).filter(([k]) => k.startsWith("--tracking-")).map(([k, v]) => ({ token: k, value: v })),
-  leading: Object.entries(typeDecls).filter(([k]) => k.startsWith("--leading-")).map(([k, v]) => ({ token: k, value: v })),
+  tracking: Object.entries(typeDecls).filter(([k]) => k.startsWith("--letter-spacing-")).map(([k, v]) => ({ token: k, value: v })),
+  // Line-height overrides: the named steps (× the font-size), not a size's own.
+  leading: Object.entries(typeDecls).filter(([k]) => k.startsWith("--line-height-") && !sizeSteps.includes(k.slice("--line-height-".length))).map(([k, v]) => ({ token: k, value: v })),
   // The primitive scale itself, for the Primitives › Typography page.
   sizes: sizeSteps.map((step) => {
-    const size = typeDecls[`--text-${step}`];
-    const lh = typeDecls[`--text-${step}--line-height`];
-    const sizePx = toPx(size, {});
-    const lhPx = lh.includes("rem") ? toPx(lh, {}) : Math.round(Number(lh) * sizePx * 100) / 100;
-    return { step, token: `--text-${step}`, utility: `text-${step}`, size, sizePx, lineHeight: lh, lineHeightPx: lhPx };
+    const size = typeDecls[`--font-size-${step}`];
+    return { step, token: `--font-size-${step}`, lineHeightToken: `--line-height-${step}`, utility: `text-${step}`, size, sizePx: toPx(size, {}), lineHeight: typeDecls[`--line-height-${step}`], lineHeightPx: lineHeightPx(step) };
   }),
   weights: weightNames.map((w) => ({ name: w, token: `--font-weight-${w}`, utility: `font-${w}`, value: Number(typeDecls[`--font-weight-${w}`]) })),
 };
@@ -381,14 +382,13 @@ const typography = {
 {
   const SEM_PROPS = ["font-size", "line-height", "font-weight", "letter-spacing"];
   const target = (v) => v?.match(/^var\((--[\w-]+)\)$/)?.[1] ?? null;
-  const sizeOfLh = (tk) => tk.match(/^--text-(\w+)--line-height$/)?.[1];
   const valueOf = (prim) => {
     const v = typeDecls[prim];
     if (v == null) return null;
-    if (prim.startsWith("--font-weight-")) return v;
-    if (prim.startsWith("--tracking-")) return v;
-    const step = sizeOfLh(prim);
-    if (step) return `${v.includes("rem") ? toPx(v, {}) : Math.round(Number(v) * toPx(typeDecls[`--text-${step}`], {}) * 100) / 100}px`;
+    if (prim.startsWith("--font-weight-") || prim.startsWith("--letter-spacing-")) return v;
+    const step = prim.match(/^--line-height-(\w+)$/)?.[1];
+    if (step && sizeSteps.includes(step)) return `${lineHeightPx(step)}px`;
+    if (step) return v;
     return `${toPx(v, {})}px`;
   };
   typography.modes = typoModes;
@@ -481,8 +481,10 @@ const failing = (adv) => pairs.filter((p) => p.advisory === adv).flatMap((p) => 
 if (failing(false).length) drift.push({ level: "warn", where: "semantic/color.css", message: `Contrast below AA: ${failing(false).join("; ")}` });
 if (failing(true).length) drift.push({ level: "info", where: "semantic/color.css", message: `Advisory (edges): ${failing(true).join("; ")}` });
 // Each `--*` token in tokens/*.css must appear on a page: list any the JSON above didn't pick up.
-const covered = new Set([...Object.keys(primitive), ...Object.keys(tokenByName), ...exposed, ...responsive.map((d) => d.name), ...Object.keys(dimScope), ...opacity.map((o) => o.token), ...Object.keys(typeDecls), "--color-*", "--spacing", "--radius-*", "--breakpoint-*", ...breakpoints.map((b) => b.token), "--text-*", "--font-weight-*", "--leading-*", "--tracking-*"]);
+const covered = new Set([...Object.keys(primitive), ...Object.keys(tokenByName), ...exposed, ...responsive.map((d) => d.name), ...Object.keys(dimScope), ...opacity.map((o) => o.token), ...Object.keys(typeDecls), "--color-*", "--spacing", "--radius-*", "--breakpoint-*", ...breakpoints.map((b) => b.token), "--text-*", "--font-weight-*", "--leading-*", "--tracking-*", "--font-*"]);
 for (const s of Object.values(langBlocks)) for (const k of Object.keys(s)) covered.add(k);
+// The class map in primitives/typography.css (text-sm, leading-tight …) adds no tokens.
+for (const [k] of decls(block(strip(raw(TOKENS + "primitives/typography.css")), "@theme inline"))) covered.add(k);
 for (const st of typography.styles) for (const sfx of ["", "--line-height", "--font-weight", "--letter-spacing"]) covered.add(st.token + sfx);
 for (const f of ALL_FILES) {
   for (const m of strip(raw(f)).matchAll(/(--[\w-*]+)\s*:/g)) {
