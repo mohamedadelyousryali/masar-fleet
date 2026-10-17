@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Mono, Page, Section, inkFor } from "@/stories/kit/docs";
+import { Mono, Page, Section, inkFor, Panel } from "@/stories/kit/docs";
 import { useT } from "@/stories/kit/env";
 import { tokens } from "../tokens";
 
@@ -217,151 +217,94 @@ function NumberPage() {
   );
 }
 
-// Same "Used for" as docs/design-system/01-primitives/typography.md.
+// Same "Used for" as docs/design-system/01-primitives/typography.md (the CSS comments).
 const TYPE_USE: Record<string, { ar: string; en: string }> = {
-  "--text-xs": { ar: "--font-size-label، --font-size-caption", en: "--font-size-label, --font-size-caption" },
-  "--text-sm": { ar: "--font-size-body، --font-size-body-strong", en: "--font-size-body, --font-size-body-strong" },
-  "--text-base": { ar: "--font-size-body-large", en: "--font-size-body-large" },
-  "--text-lg": { ar: "--font-size-subtitle", en: "--font-size-subtitle" },
-  "--text-xl": { ar: "--font-size-title", en: "--font-size-title" },
-  "--text-2xl": { ar: "--font-size-heading", en: "--font-size-heading" },
-  "--text-4xl": { ar: "--font-size-display", en: "--font-size-display" },
+  "--font-sans": { ar: "كل النص العربي واللاتيني", en: "All Arabic and Latin text" },
+  "--font-mono": { ar: "الأرقام التعريفية، سطر اللوحة اللاتيني", en: "IDs, the Latin row of a plate" },
+  "--text-xs": { ar: "الـ labels والـ captions", en: "Labels, captions" },
+  "--text-sm": { ar: "نص الـ body", en: "Body text" },
+  "--text-base": { ar: "نص body أكبر", en: "Large body text" },
+  "--text-lg": { ar: "عناوين الكروت", en: "Card titles" },
+  "--text-xl": { ar: "عناوين الأقسام", en: "Section titles" },
+  "--text-2xl": { ar: "عناوين الصفحات", en: "Page titles" },
+  "--text-4xl": { ar: "الأرقام الكبيرة", en: "Big numbers" },
   "--text-5xl": { ar: "رقم تقييم السائق، عنوان الديمو، الصفحة الرئيسية", en: "The driver score, the demo heading, landing" },
   "--text-6xl": { ar: "بداية الصفحة الرئيسية", en: "Landing hero" },
-  "--font-weight-normal": { ar: "--font-weight-body-large، --font-weight-body، --font-weight-caption", en: "--font-weight-body-large, --font-weight-body, --font-weight-caption" },
-  "--font-weight-medium": { ar: "--font-weight-body-strong، --font-weight-label", en: "--font-weight-body-strong, --font-weight-label" },
-  "--font-weight-semibold": { ar: "--font-weight-heading، --font-weight-title، --font-weight-subtitle", en: "--font-weight-heading, --font-weight-title, --font-weight-subtitle" },
-  "--font-weight-bold": { ar: "--font-weight-display", en: "--font-weight-display" },
+  "--font-weight-normal": { ar: "نص القراية", en: "Reading text" },
+  "--font-weight-medium": { ar: "التأكيد والـ labels", en: "Emphasis, labels" },
+  "--font-weight-semibold": { ar: "العناوين", en: "Headings" },
+  "--font-weight-bold": { ar: "الـ display", en: "Display" },
   "--leading-none": { ar: "اللوحات، badges، الأرقام الكبيرة", en: "Plates, badges, big numbers" },
   "--leading-tight": { ar: "العناوين اللي بتلف على سطرين", en: "Headings that wrap" },
   "--leading-relaxed": { ar: "النص الطويل", en: "Long reading text" },
-  "--leading-loose": { ar: "الأردو (نستعليق)", en: "Urdu (Nastaliq)" },
-  "--tracking-tight": { ar: "--letter-spacing-display، --letter-spacing-heading (English)", en: "--letter-spacing-display, --letter-spacing-heading (English)" },
-  "--tracking-normal": { ar: "كل --letter-spacing-* في العربي، والباقي في الإنجليزي", en: "Every --letter-spacing-* in Arabic, the rest in English" },
-  "--tracking-wide": { ar: "labels لاتيني صغيرة", en: "Latin small labels" },
-  "--font-sans": { ar: "كل النص العربي واللاتيني", en: "All Arabic and Latin text" },
-  "--font-mono": { ar: "الأرقام التعريفية، سطر اللوحة اللاتيني", en: "IDs, the Latin row of a plate" },
+  "--leading-loose": { ar: "الأوردو (نستعليق)", en: "Urdu (Nastaliq)" },
+  "--tracking-tight": { ar: "العناوين اللاتيني", en: "Latin headings" },
+  "--tracking-normal": { ar: "كل الباقي، وكل النص العربي", en: "Everything else, all Arabic text" },
+  "--tracking-wide": { ar: "الـ labels اللاتيني الصغيرة", en: "Latin small labels" },
 };
+const FAMILY_NAME: Record<string, string> = { "--font-sans": "IBM Plex Sans Arabic", "--font-mono": "Geist Mono" };
 
-const TYPE_SAMPLE = { ar: "المركبة ١٢٣٤ في الطريق إلى الرياض", en: "Vehicle 1234 is on the way to Riyadh" };
-const LEADING_SAMPLE = {
-  ar: "السائق وصل المستودع واستلم الشحنة، والرحلة التالية تبدأ بعد نصف ساعة من الفرع الرئيسي.",
-  en: "The driver reached the warehouse and picked up the load; the next trip starts in thirty minutes from the main branch.",
-};
+/** Token | Value | Used for, the same table as the doc. */
+function TypeTable({ rows }: { rows: { token: string; value: string }[] }) {
+  const t = useT();
+  return (
+    <Panel>
+      <div className="overflow-x-auto">
+        <table className="w-full text-body">
+          <thead className="bg-neutral-subtle text-label text-tertiary">
+            <tr>
+              <th className="px-3 py-2 text-start">Token</th>
+              <th className="px-3 py-2 text-start">Value</th>
+              <th className="px-3 py-2 text-start">{t({ ar: "بيُستخدم في", en: "Used for" })}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.token} className="border-t border-subtle">
+                <td className="px-3 py-2 whitespace-nowrap">
+                  <Mono>{r.token}</Mono>
+                </td>
+                <td className="px-3 py-2 whitespace-nowrap text-secondary">
+                  <Mono>{r.value}</Mono>
+                </td>
+                <td className="px-3 py-2 text-secondary">{t(TYPE_USE[r.token] ?? { ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
+  );
+}
 
 function TypographyPrimitivesPage() {
-  const t = useT();
   const { sizes, weights, leading, tracking, family } = tokens.typography;
-  const use = (token: string) => {
-    const u = TYPE_USE[token] ?? { ar: "مش مستخدم لسه", en: "Not used yet" };
-    return u.en.startsWith("--") ? <Mono>{u.en}</Mono> : t(u);
-  };
-  const head = (cols: string[]) => (
-    <thead className="bg-neutral-subtle text-tertiary">
-      <tr>{cols.map((c, i) => <th key={i} className="px-3 py-2 text-start font-medium">{c}</th>)}</tr>
-    </thead>
-  );
   return (
     <Page
       kicker={{ ar: "الأسس · المستوى ١", en: "Foundations · Tier 1" }}
       title={{ ar: "typography", en: "typography" }}
       description={{
-        ar: "القيم الخام للخط: font-family، وfont-size، وfont-weight، وline-height، وletter-spacing. الـ scale مقفول: أي قيمة مش هنا مالهاش class.",
-        en: "The raw type values: font-family, font-size, font-weight, line-height and letter-spacing. The scale is closed: a value that isn't here has no class.",
+        ar: "القيم الخام للخط: font-family، وfont-size، وfont-weight، وline-height، وletter-spacing. الـ scale مقفول: أي قيمة مش هنا مالهاش class. الـ text styles بتتشاف في Semantic › Typography.",
+        en: "The raw type values: font-family, font-size, font-weight, line-height and letter-spacing. The scale is closed: a value that isn't here has no class. The text styles are shown in Semantic › Typography.",
       }}
       collection={{ name: "Primitives", modes: ["Value"] }}
       sources={["src/styles/tokens/primitives/typography.css"]}
     >
       <Section n="01" title={{ ar: "font-family", en: "font-family" }} description={{ ar: "font-family (font).", en: "font-family (font)." }}>
-        <div className="overflow-hidden rounded-xl border">
-          <table className="w-full text-start text-xs">
-            {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" })])}
-            <tbody>
-              {Object.values(family).map((f) => (
-                <tr key={f.token} className="border-t">
-                  <td className="px-3 py-3 whitespace-nowrap"><Mono className="font-medium">{f.token}</Mono></td>
-                  <td className="px-3 py-3"><Mono className="text-tertiary">{f.value}</Mono></td>
-                  <td className="px-3 py-3 text-tertiary">{use(f.token)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <TypeTable rows={Object.values(family).map((f) => ({ token: f.token, value: FAMILY_NAME[f.token] ?? String(f.value) }))} />
       </Section>
-
-      <Section n="02" title={{ ar: "font-size", en: "font-size" }} description={{ ar: "font-size (text). كل حجم معاه الـ line-height بتاعه. 4xl وما فوق للـ display بس.", en: "font-size (text). Each size carries its own line-height. 4xl and up are display only." }}>
-        <div className="overflow-hidden rounded-xl border">
-          <table className="w-full text-start text-xs">
-            {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" }), t({ ar: "عيّنة", en: "Sample" })])}
-            <tbody>
-              {sizes.map((s) => (
-                <tr key={s.token} className="border-t align-middle">
-                  <td className="px-3 py-3 whitespace-nowrap"><Mono className="font-medium">{s.token}</Mono></td>
-                  <td className="px-3 py-3 whitespace-nowrap"><Mono className="text-tertiary">{s.sizePx}px · {t({ ar: "سطر", en: "line" })} {s.lineHeightPx}px</Mono></td>
-                  <td className="px-3 py-3 text-tertiary">{use(s.token)}</td>
-                  <td className="px-3 py-3"><span className="block truncate" style={{ fontSize: `var(${s.token})`, lineHeight: `var(${s.token}--line-height)` }}>{t(TYPE_SAMPLE)}</span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <Section n="02" title={{ ar: "font-size", en: "font-size" }} description={{ ar: "font-size (text). كل حجم معاه الـ line-height بتاعه.", en: "font-size (text). Each size carries its own line-height." }}>
+        <TypeTable rows={sizes.map((s) => ({ token: s.token, value: `${s.size} · ${s.sizePx}px · line ${s.lineHeightPx}px` }))} />
       </Section>
-
       <Section n="03" title={{ ar: "font-weight", en: "font-weight" }}>
-        <div className="overflow-hidden rounded-xl border">
-          <table className="w-full text-start text-xs">
-            {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" }), t({ ar: "عيّنة", en: "Sample" })])}
-            <tbody>
-              {weights.map((w) => (
-                <tr key={w.token} className="border-t">
-                  <td className="px-3 py-3 whitespace-nowrap"><Mono className="font-medium">{w.token}</Mono></td>
-                  <td className="px-3 py-3"><Mono className="text-tertiary">{w.value}</Mono></td>
-                  <td className="px-3 py-3 text-tertiary">{use(w.token)}</td>
-                  <td className="px-3 py-3 text-lg" style={{ fontWeight: `var(${w.token})` }}>{t(TYPE_SAMPLE)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <TypeTable rows={weights.map((w) => ({ token: w.token, value: String(w.value) }))} />
       </Section>
-
-      <Section n="04" title={{ ar: "line-height", en: "line-height" }} description={{ ar: "line-height (leading)، بأسامي. للنص اللي مش text style (لوحة، badge)؛ الـ text style معاه الـ line-height بتاعه.", en: "line-height (leading), named. For text that isn't a text style (a plate, a badge); a text style already carries its line-height." }}>
-        <div className="overflow-hidden rounded-xl border">
-          <table className="w-full text-start text-xs">
-            {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" }), t({ ar: "عيّنة", en: "Sample" })])}
-            <tbody>
-              {leading.map((l) => (
-                <tr key={l.token} className="border-t">
-                  <td className="px-3 py-3 whitespace-nowrap"><Mono className="font-medium">{l.token}</Mono></td>
-                  <td className="px-3 py-3"><Mono className="text-tertiary">{l.value}</Mono></td>
-                  <td className="px-3 py-3 text-tertiary">{use(l.token)}</td>
-                  <td className="px-3 py-3"><p className="max-w-80 text-sm" style={{ lineHeight: `var(${l.token})` }}>{t(LEADING_SAMPLE)}</p></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <Section n="04" title={{ ar: "line-height", en: "line-height" }} description={{ ar: "line-height (leading)، بأسامي. للنص اللي مش text style (لوحة، badge)؛ الـ text style معاه الـ line-height بتاعه.", en: "line-height (leading), named. For text that isn't a text style (a plate, a badge); a text style carries its own line-height." }}>
+        <TypeTable rows={leading.map((l) => ({ token: l.token, value: l.value }))} />
       </Section>
-
-      <Section n="05" title={{ ar: "letter-spacing", en: "letter-spacing" }} description={{ ar: "letter-spacing (tracking). للاتيني بس. في العربي بيبقى صفر، لأنه بيفصل الحروف الموصولة.", en: "letter-spacing (tracking). Latin only. It resolves to 0 in Arabic, where it would pull joined letters apart." }}>
-        <div className="overflow-hidden rounded-xl border">
-          <table className="w-full text-start text-xs">
-            {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" }), "Latin", "عربي"])}
-            <tbody>
-              {tracking.map((x) => (
-                <tr key={x.token} className="border-t">
-                  <td className="px-3 py-3 whitespace-nowrap"><Mono className="font-medium">{x.token}</Mono></td>
-                  <td className="px-3 py-3"><Mono className="text-tertiary">{x.value}</Mono></td>
-                  <td className="px-3 py-3 text-tertiary">{use(x.token)}</td>
-                  <td className="px-3 py-3 text-lg" lang="en" dir="ltr" style={{ letterSpacing: `var(${x.token})` }}>Vehicle 1234</td>
-                  <td className="px-3 py-3 text-lg" lang="ar" dir="rtl" style={{ letterSpacing: `var(${x.token})` }}>المركبة ١٢٣٤</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <Section n="05" title={{ ar: "letter-spacing", en: "letter-spacing" }} description={{ ar: "letter-spacing (tracking). للاتيني بس: الـ mode العربي بيشاور كل style على ⁦--⁠tracking-⁠normal⁩.", en: "letter-spacing (tracking). Latin only: the Arabic mode points every style at --tracking-normal." }}>
+        <TypeTable rows={tracking.map((x) => ({ token: x.token, value: x.value }))} />
       </Section>
-
     </Page>
   );
 }
