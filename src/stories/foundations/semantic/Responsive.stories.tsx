@@ -128,6 +128,9 @@ const TOPBAR = 44; // the office top bar (h-11)
 // Text and arrows are sized in screen px: the frame measures how much it's
 // scaled down and draws its labels that much bigger, so they read at any width.
 const LABEL = 15; // screen px
+// Every device is drawn at the same height on screen, so switching tabs never adds a scroll;
+// the width follows the device's proportions (a phone is narrow, a wide screen is wide).
+const FRAME_HEIGHT = "min(64svh, 600px)";
 const NOTES = 96; // screen px below the frame for the margin and gutter notes
 const px = (screen: Screen, name: string) => tokens.responsive.find((d) => d.name === name)?.[tokenMode(screen)].px ?? 0;
 
@@ -171,24 +174,26 @@ function LayoutFrame({ mode, view }: { mode: Screen; view: View }) {
     if (!el) return;
     const ro = new ResizeObserver(() => {
       const r = el.getBoundingClientRect();
-      if (r.width) setK(f.w / r.width);
+      // The drawing is scaled by whichever side is tighter (width, or the fixed height).
+      if (r.width && r.height) setK((prev) => Math.max(f.w / r.width, (f.h + NOTES * prev) / r.height));
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [f.w]);
+  }, [f.w, f.h]);
   const FONT = LABEL * k;
   const notesH = NOTES * k;
   // Draw in LTR coordinates and mirror the frame in RTL; every text is counter-mirrored.
   const rtl = dir === "rtl";
   const flip = rtl ? `translate(${f.w} 0) scale(-1 1)` : undefined;
-  const text = (x: number, y: number, s: string, o: { tone?: string; size?: number; rotate?: boolean; weight?: number } = {}) => (
+  const text = (x: number, y: number, s: string, o: { tone?: string; size?: number; rotate?: boolean; weight?: number; anchor?: "start" | "end" } = {}) => (
     <text
       x={x}
       y={y}
       fontSize={o.size ?? FONT}
       fontWeight={o.weight}
       fill={o.tone ?? "var(--color-text-secondary)"}
-      textAnchor="middle"
+      textAnchor={o.anchor ? (rtl ? (o.anchor === "start" ? "end" : "start") : o.anchor) : "middle"}
+      direction={o.anchor ? "ltr" : undefined}
       dominantBaseline="middle"
       fontFamily="var(--font-mono, monospace)"
       transform={[rtl ? `translate(${2 * x} 0) scale(-1 1)` : "", o.rotate ? `rotate(-90 ${x} ${y})` : ""].join(" ").trim() || undefined}
@@ -216,14 +221,16 @@ function LayoutFrame({ mode, view }: { mode: Screen; view: View }) {
       name: `margin ${g.margin}px`,
       // On a wide screen the margin grows past the token to keep the grid at its max width.
       token: g.margin > px(mode, "--grid-margin") ? `grid/margin ${px(mode, "--grid-margin")}px + centering` : "grid/margin",
-      nx: g.x0 + FONT * 6,
+      nx: g.x0,
+      anchor: "start" as const,
       tx: g.x0 + g.margin / 2,
     },
     // the last gutter, so the two notes sit at opposite ends of the frame
     {
       name: `gutter ${g.gutter}px`,
       token: "grid/gutter",
-      nx: g.x0 + g.cw - FONT * 6,
+      nx: g.x0 + g.cw,
+      anchor: "end" as const,
       // Grid: the last gap between columns. Layouts: the gap between the content and the panel (desktop) or two cards (tablet).
       tx: view === "grid" || mode === "mobile" ? colX(g.cols - 1) - g.gutter / 2 : side ? left + inner - panel - g.gutter / 2 : left + cardW + g.gutter / 2,
       ty: view === "layouts" && mode === "tablet" ? g.gy + cardH / 2 : undefined,
@@ -231,7 +238,7 @@ function LayoutFrame({ mode, view }: { mode: Screen; view: View }) {
   ];
 
   return (
-    <svg ref={ref} viewBox={`0 0 ${f.w} ${f.h + notesH}`} className="mx-auto block h-auto w-full" style={{ maxWidth: f.w }} role="img" aria-label={`${mode} ${view}`}>
+    <svg ref={ref} viewBox={`0 0 ${f.w} ${f.h + notesH}`} className="mx-auto block max-w-full" style={{ height: FRAME_HEIGHT, width: "auto" }} role="img" aria-label={`${mode} ${view}`}>
       <defs>
         <pattern id={`hatch-${mode}`} width={8 * k} height={8 * k} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width={8 * k} height={8 * k} fill="var(--color-bg-neutral-subtle)" />
@@ -255,7 +262,7 @@ function LayoutFrame({ mode, view }: { mode: Screen; view: View }) {
         <rect x={g.x0} y={g.y0} width={g.cw} height={g.ch} rx={12} fill="var(--color-bg-page)" stroke="var(--color-border-default)" />
         <rect x={g.x0} y={g.y0} width={g.cw} height={TOPBAR} rx={12} fill="var(--color-bg-surface)" />
         <line x1={g.x0} x2={g.x0 + g.cw} y1={g.y0 + TOPBAR} y2={g.y0 + TOPBAR} stroke="var(--color-border-default)" />
-        {text(g.x0 + g.cw / 2, g.y0 + TOPBAR / 2, mode === "mobile" ? t({ ar: "top bar 44px · فيه زرار الـ sidebar", en: "top bar 44px · opens the sidebar" }) : "top bar 44px", {
+        {text(g.x0 + g.cw / 2, g.y0 + TOPBAR / 2, "top bar 44px", {
           tone: "var(--color-text-tertiary)",
           size: FONT * 0.85,
         })}
@@ -315,13 +322,13 @@ function LayoutFrame({ mode, view }: { mode: Screen; view: View }) {
 
         {/* margin and gutter notes below the frame */}
         {notes.map((n) => {
-          const a = arrowPath(n.nx, f.h + notesH * 0.42, n.tx, ("ty" in n && n.ty) || g.bottom - 30, k);
+          const a = arrowPath(n.anchor === "start" ? n.nx + FONT * 2 : n.nx - FONT * 2, f.h + notesH * 0.42, n.tx, ("ty" in n && n.ty) || g.bottom - 30, k);
           return (
             <g key={n.token}>
               <path d={a.line} fill="none" stroke="var(--color-text-secondary)" strokeWidth={2 * k} strokeLinecap="round" />
               <path d={a.head} fill="none" stroke="var(--color-text-secondary)" strokeWidth={2 * k} strokeLinecap="round" />
-              {text(n.nx, f.h + notesH * 0.6, n.name, { tone: "var(--color-text-default)", weight: 600 })}
-              {text(n.nx, f.h + notesH * 0.85, n.token, { tone: "var(--color-text-tertiary)", size: FONT * 0.85 })}
+              {text(n.nx, f.h + notesH * 0.6, n.name, { tone: "var(--color-text-default)", weight: 600, anchor: n.anchor })}
+              {text(n.nx, f.h + notesH * 0.85, n.token, { tone: "var(--color-text-tertiary)", size: FONT * 0.85, anchor: n.anchor })}
             </g>
           );
         })}
