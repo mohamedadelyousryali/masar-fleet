@@ -281,7 +281,7 @@ writeFileSync(out + "02-semantic/responsive.md", md);
   const sem = Object.fromEntries(decl(semTheme, DECL).map((d) => [d.token, d]));
   const styles = Object.keys(sem).filter((k) => /^--text-[\w-]+$/.test(k) && !k.includes("--", 2)).map((k) => {
     const name = k.slice("--text-".length);
-    const size = target(lang.root[`--font-size-${name}`]).slice("--text-".length);
+    const size = target(lang.root[`--font-size-${name}`]).slice("--font-size-".length);
     const weight = target(lang.root[`--font-weight-${name}`]).slice("--font-weight-".length);
     return { name, token: k, size, weight, note: sem[k].note };
   });
@@ -295,36 +295,35 @@ writeFileSync(out + "02-semantic/responsive.md", md);
     code: "src/styles/tokens/primitives/typography.css",
     story: "Foundations › Primitives › typography",
   });
-  // Groups are the CSS property names, as in Figma's text panel. The token
-  // word is Tailwind's (it makes the class) and follows in brackets.
-  const FAMILY = [
-    ["--font-sans", "IBM Plex Sans Arabic", "All Arabic and Latin text"],
-    ["--font-mono", "Geist Mono", "IDs, the Latin row of a plate"],
-  ];
-  doc += `### font-family (font) · ${FAMILY.length}\n\nLoaded in \`app/[lang]/layout.tsx\` and mapped in \`globals.css\`.\n\n` + PRIM_TABLE;
-  for (const [t, v, u] of FAMILY) doc += `| \`${t}\` | ${v} | ${u} |\n`;
-  const sizes = Object.values(prim).filter((d) => /^--text-\w+$/.test(d.token));
-  doc += `\n### font-size (text) · ${sizes.length}\n\nIts line-height is in the line-height group. The text styles that use them are in [semantic typography](../02-semantic/typography.md).\n\n` + PRIM_TABLE;
+  // Each group is a CSS property, and each token is named after it: --font-size-sm.
+  const families = Object.values(prim).filter((d) => d.token.startsWith("--font-family-"));
+  const FONT_NAME = { "--font-family-sans": "IBM Plex Sans Arabic", "--font-family-mono": "Geist Mono" };
+  doc += `### font-family · ${families.length}\n\nLoaded with next/font in \`app/[lang]/layout.tsx\`.\n\n` + PRIM_TABLE;
+  for (const d of families) doc += `| \`${d.token}\` | ${FONT_NAME[d.token] ?? "`" + d.value + "`"} | ${cap(d.note)} |\n`;
+  const sizes = Object.values(prim).filter((d) => d.token.startsWith("--font-size-"));
+  const stepOf = (d) => d.token.slice("--font-size-".length);
+  doc += `\n### font-size · ${sizes.length}\n\nEach size's line-height is in the line-height group. The text styles that use them are in [semantic typography](../02-semantic/typography.md).\n\n` + PRIM_TABLE;
   for (const d of sizes) doc += `| \`${d.token}\` | \`${d.value}\` · ${px(d.value)}px | ${cap(note(d))} |\n`;
   const weights = Object.values(prim).filter((d) => d.token.startsWith("--font-weight-") && !d.token.endsWith("*"));
   doc += `\n### font-weight · ${weights.length}\n\n` + PRIM_TABLE;
   for (const d of weights) doc += `| \`${d.token}\` | \`${d.value}\` | ${cap(d.note)} |\n`;
-  // line-height: each size's own (Tailwind pairs it with the size), then the named ones.
-  const leading = Object.values(prim).filter((d) => d.token.startsWith("--leading-") && !d.token.endsWith("*"));
-  doc += `\n### line-height (leading) · ${sizes.length + leading.length}\n\n**The system's line-height is the first table**: one fixed line per size, and every text style reads it. The second table is an exception for a single place, not part of a style.\n\n**Per size (px).** The text styles use these.\n\n` + PRIM_TABLE;
+  const steps = sizes.map(stepOf);
+  const overrides = Object.values(prim).filter((d) => d.token.startsWith("--line-height-") && !steps.includes(d.token.slice("--line-height-".length)));
+  doc += `\n### line-height · ${sizes.length + overrides.length}\n\n**The system's line-height is the first table**: one fixed line per font-size, and every text style reads it. The second table is an exception for a single place, not part of a style.\n\n**Per font-size (px).** The text styles use these.\n\n` + PRIM_TABLE;
   for (const d of sizes) {
-    const lh = prim[`${d.token}--line-height`].value;
-    doc += `| \`${d.token}--line-height\` | \`${lh}\` · ${px(lh) ?? Number(lh) * px(d.value)}px | ${cap(note(d))} |\n`;
+    const lh = prim[`--line-height-${stepOf(d)}`];
+    doc += `| \`${lh.token}\` | \`${lh.value}\` · ${px(lh.value) ?? Number(lh.value) * px(d.value)}px | ${cap(note(d))} |\n`;
   }
-  doc += `\n**Overrides (× the font size).** For one place that needs a different line than its style: a heading that wraps, a plate. Figma: line height in %.\n\n` + PRIM_TABLE;
-  for (const d of leading) doc += `| \`${d.token}\` | \`${d.value}\` · ${Math.round(Number(d.value) * 100)}% | ${cap(d.note)} |\n`;
-  const tracking = Object.values(prim).filter((d) => d.token.startsWith("--tracking-") && !d.token.endsWith("*"));
-  doc += `\n### letter-spacing (tracking) · ${tracking.length}\n\nLatin only: the Arabic mode points every style at \`--tracking-normal\`.\n\n` + PRIM_TABLE;
+  doc += `\n**Overrides (× the font-size).** For one place that needs a different line than its style: a heading that wraps, a plate. Figma: line height in %.\n\n` + PRIM_TABLE;
+  for (const d of overrides) doc += `| \`${d.token}\` | \`${d.value}\` · ${Math.round(Number(d.value) * 100)}% | ${cap(d.note.replace(/^override · /, ""))} |\n`;
+  const tracking = Object.values(prim).filter((d) => d.token.startsWith("--letter-spacing-"));
+  doc += `\n### letter-spacing · ${tracking.length}\n\nLatin only: the Arabic mode points every style at \`--letter-spacing-normal\`.\n\n` + PRIM_TABLE;
   for (const d of tracking) doc += `| \`${d.token}\` | \`${d.value}\` | ${cap(d.note)} |\n`;
   doc += "\n" + rules([
     "Closed: a font-size, font-weight, line-height or letter-spacing step that isn't here has no class (`text-3xl`, `font-extrabold`, `leading-5`).",
     "Components don't use the sizes: they use a [text style](../02-semantic/typography.md). `npm run check:scales` catches a raw `text-sm` or `leading-4` outside Storybook. `text-5xl` and `text-6xl` have no style yet and pass.",
     "Letter-spacing is Latin only. In Arabic it resolves to 0, because it pulls joined letters apart.",
+    "The classes keep Tailwind's short words (`text-sm`, `leading-tight`, `tracking-wide`, `font-sans`). The `@theme inline` block at the end of the file points them at these tokens; it adds no tokens.",
   ]);
   writeFileSync(out + "01-primitives/typography.md", doc);
 
@@ -337,23 +336,23 @@ writeFileSync(out + "02-semantic/responsive.md", md);
     code: "src/styles/tokens/semantic/typography.css",
     story: "Foundations › Semantic › Typography",
   });
-  doc += `### text-styles · ${styles.length}\n\n**text-styles** (\`text\`). One class sets font-size, line-height, font-weight and letter-spacing together, like a Figma text style. Each reads the four semantic tokens of its name below.\n\n| Token | Value | Used for |\n|---|---|---|\n`;
+  doc += `### text-styles · ${styles.length}\n\nOne class sets font-size, line-height, font-weight and letter-spacing together, like a Figma text style. Each reads the four semantic tokens of its name below.\n\n| Token | Value | Used for |\n|---|---|---|\n`;
   for (const s of styles) doc += `| \`${s.token}\` | \`--font-size-${s.name}\` · \`--line-height-${s.name}\` · \`--font-weight-${s.name}\` · \`--letter-spacing-${s.name}\` | ${cap(s.note)} |\n`;
   doc += `\n**Weight rule:** 400 for reading, 500 for emphasis and labels, 600 for headings, 700 for display only. 12px is the smallest text.\n`;
   const MODES = [["Arabic", "ar"], ["English", "en"]];
   const valueOf = (t) => {
     const v = prim[t]?.value;
     if (v == null) return "";
-    if (t.startsWith("--font-weight-") || t.startsWith("--tracking-")) return v;
-    const step = t.match(/^--text-(\w+)--line-height$/)?.[1];
-    if (step) return `${px(v) ?? Number(v) * px(prim[`--text-${step}`].value)}px`;
+    if (t.startsWith("--font-weight-") || t.startsWith("--letter-spacing-")) return v;
+    const step = t.match(/^--line-height-(\w+)$/)?.[1];
+    if (step) return `${px(v) ?? Number(v) * px(prim[`--font-size-${step}`].value)}px`;
     return `${px(v)}px`;
   };
   const GROUPS = [
     ["font-size", "Each style's size."],
     ["line-height", "Each style's line-height."],
     ["font-weight", "Each style's weight."],
-    ["letter-spacing", "Each style's letter-spacing (`tracking`). The only group that changes with the language: Arabic points every style at `--tracking-normal` (0), because letter-spacing pulls joined letters apart."],
+    ["letter-spacing", "Each style's letter-spacing. The only group that changes with the language: Arabic points every style at `--letter-spacing-normal` (0), because letter-spacing pulls joined letters apart."],
   ];
   for (const [g, what] of GROUPS) {
     // Both modes share one column when they point at the same primitives.
