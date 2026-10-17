@@ -78,7 +78,7 @@ Both Typography docs are generated from the CSS like the other collections, and 
 ## Decided while building
 
 - **Nine styles, not eight.** `body-large` (16 / 24, normal) covers the `text-base` uses: card titles, the driver app.
-- **`@theme inline static`.** The class reads the primitive directly (`text-body` → `var(--text-sm)`), so the Urdu line heights and the Hindi, Bengali and Urdu weights reach it. With plain `static`, the alias was resolved once at `:root` and the Urdu link on the driver login lost its taller line.
+- **`@theme inline static`.** The class reads the primitive directly (`text-body` → `var(--text-sm)`), so a language mode that changes a line height or a weight reaches it (the driver app's Urdu needs both). With plain `static`, the alias was resolved once at `:root` and the Urdu link on the driver login lost its taller line.
 - **A weight override stays when the place needs it.** 126 files moved: `text-sm` → `text-body` (289), `text-xs` → `text-caption` (199), `text-sm font-medium` → `text-body-strong`, `text-xs font-medium` → `text-label`, and so on. Where the old code had no weight (`text-lg` in the driver app), it keeps its look with `text-subtitle font-normal`. Bold on a heading became semibold (6 places).
 - **Text inside a heavier parent.** A style sets its own weight, so text that used to inherit 500 from its parent got it back explicitly (the "of 40" on the overview, the switch count, the sidebar group labels).
 - **`leading-4` and `leading-5` are gone.** The button's small size uses `text-label`; the sidebar badge and the switch count keep their 20px height with `py-0.5`.
@@ -86,4 +86,5 @@ Both Typography docs are generated from the CSS like the other collections, and 
 - **`check:scales`** fails on a raw `text-sm` … `text-4xl` or a numbered `leading-*` outside Storybook. `text-5xl` and `text-6xl` (the driver score, the demo heading) have no style yet.
 - **The landing page** keeps its own sizes, but its 11px became 12px with the rest.
 - **Checked in the browser** on 11 pages (office in Arabic and English, driver login): the only change is 11px → 12px.
+- **Two languages in the DS: Arabic and English.** The semantic Typography is two groups: `text` (the styles, Figma Text Styles) and `language` (the collection's modes, Arabic · English: family, weights, letter spacing). Only letter spacing differs today. The driver app's Urdu, Hindi and Bengali moved to `src/styles/driver-languages.css`, outside the DS, until we decide to build them.
 - **Storybook** shows the styles on a sample Masar page, every text labelled with its style, size / line height and weight, in Arabic or English.

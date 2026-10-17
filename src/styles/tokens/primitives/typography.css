@@ -6,7 +6,7 @@
    semantic/typography.css (text-body, text-heading …), which alias them.
    Each size carries its own line height. Families are set in
    app/[lang]/layout.tsx (next/font) and mapped in globals.css.
-   Per-script weights and Urdu line heights are modes: semantic/typography.css.
+   Per-language values are modes: semantic/typography.css.
    ───────────────────────────────────────────────────────────────────────── */
 
 @theme static {

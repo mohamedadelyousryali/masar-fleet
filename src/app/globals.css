@@ -14,12 +14,14 @@
 @import "../styles/tokens/semantic/typography.css";
 @import "../styles/tokens/components/map-marker.css";
 @import "../styles/tokens/components/plate.css";
+/* Driver app only, not in the DS yet: Urdu, Hindi, Bengali. */
+@import "../styles/driver-languages.css";
 
 @custom-variant dark (&:is(.dark *));
 
 /* Fonts → utilities. Color tokens map themselves (color.css). */
 @theme inline {
-  --font-sans: var(--font-sans), var(--font-script);
+  --font-sans: var(--font-sans), var(--font-script, system-ui);
   --font-mono: var(--font-geist-mono);
 }
 

@@ -50,7 +50,7 @@ Named line heights, for text that isn't a text style (a plate, a badge). A text 
 
 ### letter-spacing · 3
 
-Latin only: the Arabic, Urdu, Hindi and Bengali modes set it to 0.
+Latin only: the Arabic mode sets it to 0.
 
 | Token | Value | Used for |
 |---|---|---|
@@ -60,15 +60,15 @@ Latin only: the Arabic, Urdu, Hindi and Bengali modes set it to 0.
 
 ### family · 2
 
-Loaded in `app/[lang]/layout.tsx` and mapped in `globals.css`. The font for Urdu, Hindi and Bengali is `--font-script` in [semantic typography](../02-semantic/typography.md).
+Loaded in `app/[lang]/layout.tsx` and mapped in `globals.css`.
 
 | Token | Value | Used for |
 |---|---|---|
-| `--font-sans` | IBM Plex Sans Arabic, then `--font-script` | All Arabic and Latin text |
+| `--font-sans` | IBM Plex Sans Arabic | All Arabic and Latin text |
 | `--font-mono` | Geist Mono | IDs, the Latin row of a plate |
 
 ## Rules
 
 1. Closed: a size, weight, line height or letter spacing that isn't here has no class (`text-3xl`, `font-extrabold`, `leading-5`).
 2. Components don't use the sizes: they use a [text style](../02-semantic/typography.md). `npm run check:scales` catches a raw `text-sm` or `leading-4` outside Storybook. `text-5xl` and `text-6xl` have no style yet and pass.
-3. Letter spacing is Latin only. In Arabic, Urdu, Hindi and Bengali it resolves to 0, because it pulls joined letters apart.
+3. Letter spacing is Latin only. In Arabic it resolves to 0, because it pulls joined letters apart.
