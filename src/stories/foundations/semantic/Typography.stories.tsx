@@ -367,7 +367,7 @@ function TypographyPage({ group }: { group: Group }) {
         <>
           <Section
             n="01"
-            title={tokensTitle(styles.length)}
+            title={{ ar: `${styles.length} styles`, en: `${styles.length} styles` }}
             description={{
               ar: "الوزن: ٤٠٠ للقراية، ٥٠٠ للتأكيد والـ labels، ٦٠٠ للعناوين، ٧٠٠ للـ display بس. أصغر نص ١٢px.",
               en: "Weight: 400 for reading, 500 for emphasis and labels, 600 for headings, 700 for display only. 12px is the smallest text.",
