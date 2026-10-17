@@ -71,10 +71,6 @@ const SAMPLE = {
 };
 // Display gets a short sample so the whole line stays visible.
 const SHORT = { ar: "مسار الأسطول", en: "Fleet route" };
-const PARAGRAPH = {
-  ar: "تتبّع مسار كل مركبة لحظة بلحظة، وراقب استهلاك الوقود ومواعيد الصيانة من لوحة واحدة.",
-  en: "Follow every vehicle as it moves, and keep fuel use and service dates on a single board.",
-};
 
 const scripts = tokens.typography.scripts;
 
@@ -245,42 +241,85 @@ function FrameExplorer() {
   );
 }
 
-function RunningText() {
+/** The 9 styles, with the sample in one language; the switch flips the direction. */
+function StyleList() {
+  const { locale } = useStoryEnv();
+  const [lang, setLang] = useState<Lang>(locale);
   return (
-    <div className="grid gap-4 tablet:grid-cols-2">
-      {scripts.map((s) => (
-        <Panel key={s.lang} className="p-5">
-          <p lang={s.lang} dir={s.dir} className="text-subtitle">
-            {SAMPLE[s.lang as "ar" | "en"]}
-          </p>
-          <p lang={s.lang} dir={s.dir} className="mt-2 text-body text-secondary">
-            {PARAGRAPH[s.lang as "ar" | "en"]}
-          </p>
-          <p dir="ltr" className="mt-3 font-mono text-body text-tertiary tabular-nums">
-            ABC-1234 · 0123456789 · 12:45
-          </p>
-        </Panel>
-      ))}
+    <div>
+      <div className="mb-4 flex justify-center">
+        <div className={segmentedClass} role="group" aria-label="Language">
+          {(["ar", "en"] as const).map((l) => (
+            <button key={l} type="button" className={segmentClass(lang === l)} aria-pressed={lang === l} onClick={() => setLang(l)}>
+              {l === "ar" ? "العربية" : "English"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <Panel>
+        <ul lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
+          {styles.map((st) => {
+            const sp = specOf(st.name);
+            return (
+              <li key={st.name} className="grid gap-3 border-b border-subtle px-4 py-4 last:border-b-0 laptop:grid-cols-[14rem_minmax(0,1fr)] laptop:items-baseline">
+                <div>
+                  <span lang="en" className={cn("rounded-md border px-1.5 font-mono text-caption", KIND_CLASS[KIND[st.name]])}>
+                    {st.utility}
+                  </span>
+                  <p lang="en" dir="ltr" className="mt-1 text-start text-caption text-tertiary">
+                    <Mono>
+                      {st.figma} · {sp.px}/{sp.line} · {sp.weightValue}
+                    </Mono>
+                  </p>
+                  <p className="text-caption text-tertiary">{USED_FOR[st.name][lang]}</p>
+                </div>
+                <p className={cn(STYLE_CLASS[st.name], "truncate")}>{(st.name === "display" ? SHORT : SAMPLE)[lang]}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </Panel>
     </div>
   );
 }
 
-/** What each language mode gives the text styles: one column per mode. */
-function LanguageTable() {
-  const t = useT();
-  const rows = [
-    { token: "--font-sans", values: scripts.map(() => "IBM Plex Sans Arabic"), use: { ar: "كل الـ text styles", en: "Every text style" } },
-    ...scripts[0].weights.map((w, i) => ({
+const TRACKING_USE: Record<string, { ar: string; en: string }> = {
+  "--tracking-tight": { ar: "العناوين اللاتيني", en: "Latin headings" },
+  "--tracking-normal": { ar: "كل الباقي", en: "Everything else" },
+  "--tracking-wide": { ar: "الـ labels اللاتيني الصغيرة", en: "Latin small labels" },
+};
+
+/** The collection as Figma shows it: groups (family, weight, tracking), one column per mode. */
+const usedBy = (weight: string, sep: string) =>
+  styles
+    .filter((st) => st.weight === weight)
+    .map((st) => st.utility)
+    .join(sep);
+const LANGUAGE_GROUPS = [
+  { group: "family", rows: [{ token: "--font-sans", figma: "family/sans", values: scripts.map(() => "IBM Plex Sans Arabic"), use: { ar: "كل الـ text styles", en: "Every text style" } }] },
+  {
+    group: "weight",
+    rows: scripts[0].weights.map((w, i) => ({
       token: w.token,
+      figma: `weight/${w.name}`,
       values: scripts.map((s) => String(s.weights[i].value)),
-      use: { ar: styles.filter((st) => st.weight === w.name).map((st) => st.utility).join("، "), en: styles.filter((st) => st.weight === w.name).map((st) => st.utility).join(", ") },
+      use: { ar: usedBy(w.name, "، "), en: usedBy(w.name, ", ") },
     })),
-    ...scripts[0].tracking.map((tr, i) => ({
+  },
+  {
+    group: "tracking",
+    rows: scripts[0].tracking.map((tr, i) => ({
       token: tr.token,
+      figma: tr.token.replace("--", "").replace("-", "/"),
       values: scripts.map((s) => s.tracking[i].value),
       use: TRACKING_USE[tr.token],
     })),
-  ];
+  },
+];
+const LANGUAGE_COUNT = LANGUAGE_GROUPS.reduce((n, g) => n + g.rows.length, 0);
+
+function LanguageTable() {
+  const t = useT();
   return (
     <Panel>
       <div className="overflow-x-auto">
@@ -290,47 +329,41 @@ function LanguageTable() {
               <th className="px-3 py-2 text-start">Token</th>
               {scripts.map((s) => (
                 <th key={s.lang} className="px-3 py-2 text-start">
-                  {s.mode} <Mono className="text-tertiary">{s.lang}</Mono>
+                  {s.mode}
                 </th>
               ))}
               <th className="px-3 py-2 text-start">{t({ ar: "بيستخدمها", en: "Used for" })}</th>
             </tr>
           </thead>
-          <tbody>
-            {rows.map((r) => {
-              const differs = new Set(r.values).size > 1;
-              return (
+          {LANGUAGE_GROUPS.map((g) => (
+            <tbody key={g.group}>
+              <tr className="border-t border-subtle bg-neutral-subtle/50">
+                <td colSpan={scripts.length + 2} className="px-3 py-1.5 text-label text-secondary">
+                  📁 {g.group} <span className="text-tertiary">· {g.rows.length}</span>
+                </td>
+              </tr>
+              {g.rows.map((r) => (
                 <tr key={r.token} className="border-t border-subtle align-top">
-                  <td className="px-3 py-2">
-                    <Mono>{r.token}</Mono>
+                  <td className="px-3 py-2 ps-7">
+                    <Mono>{r.figma}</Mono>
+                    <Mono className="block text-caption text-tertiary">{r.token}</Mono>
                   </td>
                   {r.values.map((v, i) => (
-                    <td key={i} className={cn("px-3 py-2", differs ? "text-brand" : "text-secondary")}>
-                      <Mono className={cn(differs && "font-semibold")}>{v}</Mono>
+                    <td key={i} className="px-3 py-2 text-secondary">
+                      <Mono>{v}</Mono>
                     </td>
                   ))}
                   <td className="px-3 py-2 text-secondary">{t(r.use)}</td>
                 </tr>
-              );
-            })}
-          </tbody>
+              ))}
+            </tbody>
+          ))}
         </table>
       </div>
-      <p className="px-3 pb-2 text-caption text-tertiary">
-        {t({
-          ar: "الملوّن هو اللي بيتغيّر بين اللغتين: الـ letter spacing بس.",
-          en: "Colored values change between the languages: only letter spacing.",
-        })}
-      </p>
     </Panel>
   );
 }
 
-const TRACKING_USE: Record<string, { ar: string; en: string }> = {
-  "--tracking-tight": { ar: "العناوين اللاتيني", en: "Latin headings" },
-  "--tracking-normal": { ar: "كل الباقي", en: "Everything else" },
-  "--tracking-wide": { ar: "الـ labels اللاتيني الصغيرة", en: "Latin small labels" },
-};
 
 const ABOUT: Record<Group, { ar: string; en: string }> = {
   text: {
@@ -360,6 +393,18 @@ function TypographyPage({ group }: { group: Group }) {
         <>
           <Section
             n="01"
+            title={{ ar: "الـ styles", en: "The styles" }}
+            count={styles.length}
+            description={{
+              ar: "الوزن: ٤٠٠ للقراية، ٥٠٠ للتأكيد والـ labels، ٦٠٠ للعناوين، ٧٠٠ للـ display بس. أصغر نص ١٢px.",
+              en: "Weight: 400 for reading, 500 for emphasis and labels, 600 for headings, 700 for display only. 12px is the smallest text.",
+            }}
+          >
+            <StyleList />
+          </Section>
+
+          <Section
+            n="02"
             title={{ ar: "على صفحة", en: "On a page" }}
             description={{
               ar: "صفحة من مسار، وكل نص عليه اسم الـ style بتاعه، والحجم / ارتفاع السطر، والوزن. عدّي على style في الجدول اللي جنب الصفحة يتعلّم عليه.",
@@ -368,66 +413,12 @@ function TypographyPage({ group }: { group: Group }) {
           >
             <FrameExplorer />
           </Section>
-
-          <Section
-            n="02"
-            title={{ ar: "الـ styles", en: "The styles" }}
-            count={styles.length}
-            description={{
-              ar: "كل style بالعربي واللاتيني. الوزن: ٤٠٠ للقراية، ٥٠٠ للتأكيد والـ labels، ٦٠٠ للعناوين، ٧٠٠ للـ display بس. أصغر نص ١٢px.",
-              en: "Each style in Arabic and Latin. Weight: 400 for reading, 500 for emphasis and labels, 600 for headings, 700 for display only. 12px is the smallest text.",
-            }}
-          >
-            <Panel>
-              <ul>
-                {styles.map((st) => {
-                  const sp = specOf(st.name);
-                  return (
-                    <li key={st.name} className="grid gap-3 border-b border-subtle px-4 py-4 last:border-b-0 laptop:grid-cols-[14rem_minmax(0,1fr)_minmax(0,1fr)] laptop:items-baseline">
-                      <div>
-                        <span className={cn("rounded-md border px-1.5 font-mono text-caption", KIND_CLASS[KIND[st.name]])}>{st.utility}</span>
-                        <p className="mt-1 text-caption text-tertiary">
-                          <Mono>
-                            {st.figma} · {sp.px}/{sp.line} · {sp.weightValue}
-                          </Mono>
-                        </p>
-                        <p className="text-caption text-tertiary">{t(USED_FOR[st.name])}</p>
-                      </div>
-                      {scripts.map((s) => (
-                        <p key={s.lang} lang={s.lang} dir={s.dir} className={cn(STYLE_CLASS[st.name], "truncate")}>
-                          {(st.name === "display" ? SHORT : SAMPLE)[s.lang as Lang]}
-                        </p>
-                      ))}
-                    </li>
-                  );
-                })}
-              </ul>
-            </Panel>
-          </Section>
-
-          <Section
-            n="03"
-            title={{ ar: "نص متصل", en: "Running text" }}
-            description={{
-              ar: "‎text-subtitle‎ فوق ‎text-body‎، والأرقام بـ ‎font-mono‎.",
-              en: "text-subtitle over text-body, with figures in font-mono.",
-            }}
-          >
-            <RunningText />
-          </Section>
         </>
       )}
 
       {group === "language" && (
         <>
-          <Section
-            n="01"
-            title={{ ar: "اللي بيتغيّر مع اللغة", en: "What changes per language" }}
-            description={{
-              ar: "في Figma: collection اسمها Typography، الأعمدة هي الـ modes، والصفوف هي الـ variables.",
-              en: "In Figma: a collection named Typography; the columns are its modes, the rows its variables.",
-            }}
-          >
+          <Section n="01" title={{ ar: "tokens", en: "Tokens" }} count={LANGUAGE_COUNT}>
             <LanguageTable />
           </Section>
 
