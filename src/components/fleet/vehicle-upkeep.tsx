@@ -36,9 +36,9 @@ export function FuelTab({ data, t, tm, locale, can }: Props) {
   return (
     <div className="space-y-6" data-testid="tab-fuel">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-tertiary">{tm.window}</p>
+        <p className="text-body text-tertiary">{tm.window}</p>
         {can.fuel && (
-          <Link prefetch={false} href={`/${locale}/fuel`} className="text-sm underline underline-offset-2">
+          <Link prefetch={false} href={`/${locale}/fuel`} className="text-body underline underline-offset-2">
             {tf.all}
           </Link>
         )}
@@ -50,12 +50,12 @@ export function FuelTab({ data, t, tm, locale, can }: Props) {
         <Stat icon={Gauge} label={tf.per100} value={data.fuel.per100km === null ? "—" : n(Math.round(data.fuel.per100km * 10) / 10)} hint={tf.per100Hint} />
       </div>
       {data.fills.length === 0 ? (
-        <p className="rounded-xl border border-dashed py-10 text-center text-sm text-tertiary">{tf.empty}</p>
+        <p className="rounded-xl border border-dashed py-10 text-center text-body text-tertiary">{tf.empty}</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-surface">
-          <table className="w-full text-sm">
+          <table className="w-full text-body">
             <thead className="bg-neutral-subtle text-tertiary">
-              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium">
+              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong">
                 <th>{tf.when}</th>
                 <th>{tf.driver}</th>
                 <th>{tf.station}</th>
@@ -120,11 +120,11 @@ export function MaintenanceTab({ data, vehicleId, t, tm, locale, can, woHref, ac
           <CardContent className="p-0">
             <ul className="divide-y border-t">
               {data.openIssues.map((i) => (
-                <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+                <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-body">
                   <span>
                     <span className="font-medium">{t.issueCategory[i.category]}</span>
                     {(i.descriptionAr || i.descriptionEn) && <> · {locale === "ar" ? i.descriptionAr ?? i.descriptionEn : i.descriptionEn ?? i.descriptionAr}</>}
-                    <span className="block text-xs text-tertiary">
+                    <span className="block text-caption text-tertiary">
                       {i.reporter && <>{fill(tw.reportBy, { name: name(i.reporter, locale) })} · </>}
                       {formatDate(i.createdAt, locale)}
                     </span>
@@ -144,18 +144,18 @@ export function MaintenanceTab({ data, vehicleId, t, tm, locale, can, woHref, ac
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-medium">{tw.workOrders}</h2>
         {can.maintenance && (
-          <Link prefetch={false} href={`/${locale}/maintenance`} className="text-sm underline underline-offset-2">
+          <Link prefetch={false} href={`/${locale}/maintenance`} className="text-body underline underline-offset-2">
             {tw.all}
           </Link>
         )}
       </div>
       {data.workOrders.length === 0 ? (
-        <p className="rounded-xl border border-dashed py-10 text-center text-sm text-tertiary">{tw.empty}</p>
+        <p className="rounded-xl border border-dashed py-10 text-center text-body text-tertiary">{tw.empty}</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-surface">
-          <table className="w-full text-sm">
+          <table className="w-full text-body">
             <thead className="bg-neutral-subtle text-tertiary">
-              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium">
+              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong">
                 <th>{tw.number}</th>
                 <th>{tw.title}</th>
                 <th>{tw.workshop}</th>
@@ -202,7 +202,7 @@ export function CostsTab({ data, tm, locale, can }: Props) {
   const n = (x: number) => formatNumber(x, locale);
   return (
     <div className="space-y-6" data-testid="tab-costs">
-      <p className="text-sm text-tertiary">{tm.window}</p>
+      <p className="text-body text-tertiary">{tm.window}</p>
       <div className="grid grid-cols-2 gap-3 laptop:grid-cols-4">
         <Stat icon={Fuel} label={`${tc.fuel} · ${tm.fuel.sar}`} value={sar(c.fuelSar, locale)} />
         <Stat icon={Wrench} label={`${tc.maintenance} · ${tm.fuel.sar}`} value={sar(c.maintenanceSar, locale)} hint={tc.maintenanceHint} />
@@ -222,7 +222,7 @@ export function CostsTab({ data, tm, locale, can }: Props) {
               <span className="bg-chart-1" style={{ width: `${(c.fuelSar / c.total) * 100}%` }} />
               <span className="bg-chart-2" style={{ width: `${(c.maintenanceSar / c.total) * 100}%` }} />
             </div>
-            <div className="mt-2 flex flex-wrap gap-4 text-xs text-tertiary">
+            <div className="mt-2 flex flex-wrap gap-4 text-caption text-tertiary">
               <span className="flex items-center gap-1.5">
                 <span className="size-2.5 rounded-xs bg-chart-1" />
                 {tc.fuel} · {n(Math.round((c.fuelSar / c.total) * 100))}%

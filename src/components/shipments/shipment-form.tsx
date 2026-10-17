@@ -242,7 +242,7 @@ export function ShipmentForm({
         />
       </div>
       {mode === "edit" && (
-        <p className="text-xs text-tertiary">{t.detail.editHint}</p>
+        <p className="text-caption text-tertiary">{t.detail.editHint}</p>
       )}
     </form>
   );

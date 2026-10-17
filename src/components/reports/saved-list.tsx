@@ -59,7 +59,7 @@ function Empty({ text, action }: { text: string; action?: React.ReactNode }) {
   return (
     <div className="grid place-items-center gap-3 border-t px-4 py-10 text-center">
       <FileChartColumnIncreasing className="icon-size-xl icon-tertiary" />
-      <p className="max-w-md text-sm text-tertiary">{text}</p>
+      <p className="max-w-md text-body text-tertiary">{text}</p>
       {action}
     </div>
   );
@@ -68,9 +68,9 @@ function Empty({ text, action }: { text: string; action?: React.ReactNode }) {
 function Rows({ items, owned, labels }: { items: SavedItem[]; owned?: boolean; labels: Labels }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm" data-testid={owned ? "saved-mine" : "saved-shared"}>
+      <table className="w-full text-body" data-testid={owned ? "saved-mine" : "saved-shared"}>
         <thead className="bg-neutral-subtle text-tertiary">
-          <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap">
+          <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap">
             <th>{labels.cols.name}</th>
             <th>{labels.cols.source}</th>
             {!owned && <th>{labels.cols.owner}</th>}
@@ -129,7 +129,7 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
       {!owned && <td className="whitespace-nowrap">{r.owner}</td>}
       {owned && (
         <td className="whitespace-nowrap">
-          <span className="inline-flex items-center gap-1 text-xs text-tertiary">
+          <span className="inline-flex items-center gap-1 text-caption text-tertiary">
             {r.shared ? <Users className="icon-size-sm" /> : <Lock className="icon-size-sm" />}
             {r.shared ? labels.sharedBadge : labels.private}
           </span>
@@ -139,7 +139,7 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
       <td className="whitespace-nowrap">
         {mode === "delete" ? (
           <span className="flex items-center gap-2">
-            <span className="text-xs">{fill(labels.confirmDelete, { name: r.name })}</span>
+            <span className="text-caption">{fill(labels.confirmDelete, { name: r.name })}</span>
             <Button
               size="sm"
               variant="destructive"

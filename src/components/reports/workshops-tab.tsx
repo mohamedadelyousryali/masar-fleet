@@ -134,7 +134,7 @@ export async function workshopsTab(ctx: {
     },
   ];
 
-  const th = "[&>th]:px-3 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap";
+  const th = "[&>th]:px-3 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
   const td = "[&>td]:px-3 [&>td]:py-2.5 [&>td]:whitespace-nowrap";
   const pctOf = (v: number | null, base: number, signed = false) =>
     v == null ? (
@@ -142,7 +142,7 @@ export async function workshopsTab(ctx: {
     ) : (
       <>
         {formatPct(v, locale, signed)}
-        <span className="ms-1 text-xs text-tertiary">{fill(x.base, { n: n(base) })}</span>
+        <span className="ms-1 text-caption text-tertiary">{fill(x.base, { n: n(base) })}</span>
       </>
     );
 
@@ -196,10 +196,10 @@ export async function workshopsTab(ctx: {
           </CardHeader>
           <CardContent>
             {performance.length === 0 ? (
-              <p className="py-8 text-center text-sm text-tertiary">{rb.noData}</p>
+              <p className="py-8 text-center text-body text-tertiary">{rb.noData}</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-body">
                   <thead className="text-tertiary">
                     <tr className={th}>
                       <th>{x.workshop}</th>
@@ -240,10 +240,10 @@ export async function workshopsTab(ctx: {
           </CardHeader>
           <CardContent>
             {costByMonth.length === 0 ? (
-              <p className="py-8 text-center text-sm text-tertiary">{rb.noData}</p>
+              <p className="py-8 text-center text-body text-tertiary">{rb.noData}</p>
             ) : (
-              <div className="divide-y divide-subtle text-sm">
-                <div className="flex gap-3 px-3 pb-2.5 text-sm font-medium text-tertiary">
+              <div className="divide-y divide-subtle text-body">
+                <div className="flex gap-3 px-3 pb-2.5 text-body-strong text-tertiary">
                   <span className="w-4" />
                   <span className="flex-1">{x.workshop}</span>
                   <span className="w-24">{x.month}</span>
@@ -270,7 +270,7 @@ export async function workshopsTab(ctx: {
                         <span className="w-28 text-end font-medium tabular-nums">{formatSar(m.costSar, locale)}</span>
                       </summary>
                       <div className="overflow-x-auto bg-neutral-subtle/30 px-3 pb-3">
-                        <table className="w-full text-sm">
+                        <table className="w-full text-body">
                           <thead className="text-tertiary">
                             <tr className={th}>
                               <th>{x.order}</th>

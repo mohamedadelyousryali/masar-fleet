@@ -16,9 +16,9 @@ type Labels = {
   missingPin: string;
 };
 
-const field = "h-14 w-full rounded-2xl border bg-surface px-4 text-start text-lg tracking-wide";
+const field = "h-14 w-full rounded-2xl border bg-surface px-4 text-start text-subtitle font-normal tracking-wide";
 const submit =
-  "flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand-solid text-lg font-semibold text-on-brand disabled:opacity-50";
+  "flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand-solid text-subtitle text-on-brand disabled:opacity-50";
 
 // Forgot PIN: phone number → code by SMS → code + new PIN. On success the
 // server sends the driver back to sign-in.
@@ -61,7 +61,7 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
 
   return (
     <form action={reset} className="flex flex-col gap-5">
-      <p role="status" className="rounded-2xl bg-neutral-subtle px-4 py-3 text-sm">
+      <p role="status" className="rounded-2xl bg-neutral-subtle px-4 py-3 text-body">
         {labels.codeSent} <span className="text-tertiary">{labels.noRealSms}</span>
       </p>
       <input type="hidden" name="lang" value={lang} />

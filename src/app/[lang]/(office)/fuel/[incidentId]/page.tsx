@@ -58,11 +58,11 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
     <>
       <PageHeader title={`FC-${incident.incident.number}`} parent={{ label: tf.title, href: `/${locale}/fuel` }} ownHeading />
       <header className="mb-6 flex flex-wrap items-center gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight" dir="ltr">
+        <h1 className="text-heading tracking-tight" dir="ltr">
           FC-{incident.incident.number}
         </h1>
         <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
-        <span className="text-sm text-tertiary">
+        <span className="text-body text-tertiary">
           {v.make} {v.model}
         </span>
         {decided ? (
@@ -77,14 +77,14 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
         <CardContent className="flex flex-wrap gap-x-10 gap-y-4">
           {flags.map((f) => (
             <div key={f.kind}>
-              <p className="flex items-center gap-1.5 text-xs font-medium text-warning">
+              <p className="flex items-center gap-1.5 text-label text-warning">
                 <TriangleAlert className="icon-size-sm" />
                 {tf.rules[f.kind]}
               </p>
-              <p className="text-xl font-semibold tabular-nums">{describeFlag(f, t, locale)}</p>
+              <p className="text-title tabular-nums">{describeFlag(f, t, locale)}</p>
             </div>
           ))}
-          {flags.length === 0 && <p className="text-sm text-tertiary">{t.verdict.ok}</p>}
+          {flags.length === 0 && <p className="text-body text-tertiary">{t.verdict.ok}</p>}
         </CardContent>
       </Card>
 
@@ -101,7 +101,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                   labels={{ station: `${tc.mapStation}: ${name({ nameAr: tx.stationNameAr, nameEn: tx.stationNameEn })}`, truck: tc.mapTruck }}
                 />
               </div>
-              <p className={cn("flex items-center gap-2 px-4 py-3 text-sm", gps ? !locationOk && "text-danger" : "text-tertiary")}>
+              <p className={cn("flex items-center gap-2 px-4 py-3 text-body", gps ? !locationOk && "text-danger" : "text-tertiary")}>
                 <MapPin className="icon-size-md shrink-0" />
                 {!gps
                   ? tf.state.noGpsHint
@@ -118,9 +118,9 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                   {tc.fill}
                 </CardTitle>
               </CardHeader>
-              <CardContent className="flex flex-col gap-3 text-sm">
+              <CardContent className="flex flex-col gap-3 text-body">
                 <p>
-                  <span className={cn("text-2xl font-semibold tabular-nums", flags.some((f) => f.kind === "over_tank") && "text-danger")}>
+                  <span className={cn("text-heading tabular-nums", flags.some((f) => f.kind === "over_tank") && "text-danger")}>
                     {n(Math.round(tx.liters))}
                   </span>{" "}
                   {tf.liters}
@@ -164,11 +164,11 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
             <CardHeader>
               <CardTitle className="flex flex-wrap items-baseline justify-between gap-2">
                 {tc.consumption}
-                {normal !== null && <span className="text-sm font-normal text-tertiary">{fill(tc.normal, { n: n(normal) })}</span>}
+                {normal !== null && <span className="text-body text-tertiary">{fill(tc.normal, { n: n(normal) })}</span>}
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <table className="w-full text-sm">
+              <table className="w-full text-body">
                 <tbody className="divide-y divide-subtle">
                   {recent.map((r) => (
                     <tr key={r.id} className={cn("[&>td]:px-4 [&>td]:py-3", r.id === tx.id && "bg-warning-solid/10 font-medium")}>
@@ -202,7 +202,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                 {tc.driver}
               </CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-col gap-3 text-sm">
+            <CardContent className="flex flex-col gap-3 text-body">
               {driver ? (
                 <div className="flex flex-wrap items-center gap-3">
                   <Link prefetch={false} href={`/${locale}/drivers/${driver.id}`} className="font-medium hover:underline">
@@ -221,7 +221,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                 <p className="text-tertiary">{tc.noDriver}</p>
               )}
               <div>
-                <p className="mb-1 text-xs text-tertiary">{tc.onRoute}</p>
+                <p className="mb-1 text-caption text-tertiary">{tc.onRoute}</p>
                 {onRoute.length ? (
                   <ul className="flex flex-col gap-1">
                     {onRoute.map((r) => (
@@ -252,7 +252,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                 {faultCodes.map((a) => {
                   const d = a.data as { code: string; descriptionAr: string; descriptionEn: string };
                   return (
-                    <p key={a.id} className="text-sm">
+                    <p key={a.id} className="text-body">
                       <span className="font-mono font-medium" dir="ltr">
                         {d.code}
                       </span>{" "}
@@ -274,7 +274,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                 {tc.answer}
               </CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-col gap-3 text-sm">
+            <CardContent className="flex flex-col gap-3 text-body">
               {check?.askedAt ? (
                 <p className="text-tertiary">
                   {fill(tc.asked, { when: when(check.askedAt) })} ·{" "}
@@ -304,14 +304,14 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
             <CardHeader>
               <CardTitle>{tf.verdictTitle}</CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-col gap-3 text-sm">
+            <CardContent className="flex flex-col gap-3 text-body">
               {decided && check && (
                 <div className="flex flex-col gap-1">
                   <StatusBadge tone={VERDICT_TONE[decided]} className="self-start">
                     {t.verdict[decided]}
                   </StatusBadge>
                   {check.decidedAt && (
-                    <p className="text-xs text-tertiary">
+                    <p className="text-caption text-tertiary">
                       {fill(tc.decidedBy, { actor: decider ? name(decider) : "—", when: when(check.decidedAt) })}
                     </p>
                   )}
@@ -332,7 +332,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                 <p className="text-tertiary">{tc.locked}</p>
               ) : (
                 <>
-                  {decided && reviseUntil && <p className="text-xs text-tertiary">{fill(tc.reviseUntil, { date: formatDate(reviseUntil, locale) })}</p>}
+                  {decided && reviseUntil && <p className="text-caption text-tertiary">{fill(tc.reviseUntil, { date: formatDate(reviseUntil, locale) })}</p>}
                   <VerdictForm
                     key={decided ?? "new"}
                     incidentId={incidentId}
@@ -365,7 +365,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
 
           {/* 4. Links */}
           <Card>
-            <CardContent className="flex flex-col gap-2 text-sm">
+            <CardContent className="flex flex-col gap-2 text-body">
               <Link prefetch={false} href={`/${locale}/incidents/${incidentId}`} className="flex justify-between gap-2 hover:underline">
                 <span className="text-tertiary">{tc.fromIncident}</span>
                 <span dir="ltr">INC-{incident.incident.number}</span>

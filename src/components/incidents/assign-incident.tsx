@@ -81,7 +81,7 @@ export function AssignIncident({
     });
 
   if (!canTake && !canReassign) {
-    return assigneeUserId ? <p className="text-xs text-tertiary">{labels.onlyThem}</p> : null;
+    return assigneeUserId ? <p className="text-caption text-tertiary">{labels.onlyThem}</p> : null;
   }
 
   return (
@@ -108,7 +108,7 @@ export function AssignIncident({
             if (to) assign(to);
           }}
         >
-          <div className="flex flex-col gap-1 text-sm">
+          <div className="flex flex-col gap-1 text-body">
             <span className="text-tertiary">{labels.who}</span>
             <SelectMenu
               value={to}
@@ -116,10 +116,10 @@ export function AssignIncident({
               onChange={setTo}
               ariaLabel={labels.who}
               testId="assignee-pick"
-              className="h-8 w-full justify-between text-sm"
+              className="h-8 w-full justify-between text-body"
             />
           </div>
-          {to && to !== meId && <p className="text-xs text-tertiary">{labels.fresh}</p>}
+          {to && to !== meId && <p className="text-caption text-tertiary">{labels.fresh}</p>}
           <div className="flex gap-2">
             <Button type="submit" size="sm" disabled={pending || !to}>
               {labels.confirm}

@@ -18,7 +18,7 @@ import {
 
 export { PanelClose, PanelHost, PanelShell } from "@/components/ui/side-panel";
 
-const field = "w-full rounded-lg border bg-surface px-3 py-2 text-sm";
+const field = "w-full rounded-lg border bg-surface px-3 py-2 text-body";
 
 // A flagged row opens the side panel; the URL carries it (?fill=<id>).
 export function FillRow({
@@ -231,10 +231,10 @@ function NotProblemForm({ txId, labels, pending, run, onDone }: FormProps) {
           });
       }}
     >
-      <p className="text-sm font-medium">{labels.whyNot}</p>
+      <p className="text-body-strong">{labels.whyNot}</p>
       <div role="radiogroup" className="flex flex-col gap-1.5">
         {(Object.keys(labels.reasons) as CloseReason[]).map((r) => (
-          <label key={r} className="flex items-center gap-2 text-sm">
+          <label key={r} className="flex items-center gap-2 text-body">
             <input
               type="radio"
               name="reason"
@@ -309,7 +309,7 @@ function WorkOrderForm({
         run(() => fillWorkOrderAction(txId, title), { success: "sent", onDone });
       }}
     >
-      <label className="flex flex-col gap-1.5 text-sm">
+      <label className="flex flex-col gap-1.5 text-body">
         <span className="font-medium">{labels.woTitle}</span>
         <input
           value={title}
@@ -393,7 +393,7 @@ export function FillComposer({
         className={field}
       />
       {asTemplate && preview ? (
-        <div className="rounded-lg bg-neutral-subtle/60 px-3 py-2 text-xs">
+        <div className="rounded-lg bg-neutral-subtle/60 px-3 py-2 text-caption">
           <p className="text-tertiary">{labels.theyRead}</p>
           <p dir={preview.rtl ? "rtl" : "ltr"} className="mt-1">
             {preview.text}
@@ -402,7 +402,7 @@ export function FillComposer({
       ) : (
         draft !== null &&
         text.trim() && (
-          <p className="text-xs text-tertiary">{labels.edited}</p>
+          <p className="text-caption text-tertiary">{labels.edited}</p>
         )
       )}
       <Button

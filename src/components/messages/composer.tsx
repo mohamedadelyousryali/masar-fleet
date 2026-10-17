@@ -26,7 +26,7 @@ export function Composer({
   return (
     <div className="flex flex-col gap-2 border-t bg-surface px-4 py-3">
       <div className="flex items-center gap-2">
-        <span className="shrink-0 text-xs text-tertiary">{labels.templates}</span>
+        <span className="shrink-0 text-caption text-tertiary">{labels.templates}</span>
         <div className="flex min-w-0 gap-1.5 overflow-x-auto [scrollbar-width:none]">
           {templates.map((x) => (
             <FilterChip key={x.key} active={picked === x.key} onClick={() => setPicked(picked === x.key ? null : x.key)}>
@@ -38,8 +38,8 @@ export function Composer({
       {preview && (
         <div className="flex items-end gap-3 rounded-lg border bg-neutral-subtle/40 p-3">
           <div className="min-w-0 flex-1">
-            <p className="text-xs text-tertiary">{labels.theyRead}</p>
-            <p dir={preview.rtl ? "rtl" : "ltr"} className="mt-1 text-sm leading-relaxed">
+            <p className="text-caption text-tertiary">{labels.theyRead}</p>
+            <p dir={preview.rtl ? "rtl" : "ltr"} className="mt-1 text-body leading-relaxed">
               {preview.preview}
             </p>
           </div>

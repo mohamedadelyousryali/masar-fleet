@@ -27,7 +27,7 @@ export function BottomNav({ lang, labels }: { lang: string; labels: { today: str
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex flex-col items-center gap-1 py-2 text-sm",
+              "flex flex-col items-center gap-1 py-2 text-body",
               active ? "font-semibold text-brand" : "text-tertiary",
               danger && "text-danger"
             )}

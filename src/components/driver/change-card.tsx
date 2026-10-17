@@ -47,14 +47,14 @@ export function ChangeCard({
   return (
     <div role="alertdialog" aria-modal="true" className="fixed inset-0 z-50 flex flex-col bg-brand-solid text-on-brand">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-8 p-6 text-center">
-        <p className="text-sm tracking-wide uppercase opacity-80">{labels.important}</p>
+        <p className="text-body tracking-wide uppercase opacity-80">{labels.important}</p>
         <span className="grid size-28 place-items-center rounded-full bg-(--color-text-on-brand)/20">
           <Icon className="size-14" />
         </span>
-        <p dir={rtl ? "rtl" : "ltr"} className="text-2xl leading-relaxed font-semibold">
+        <p dir={rtl ? "rtl" : "ltr"} className="text-heading leading-relaxed">
           {text}
         </p>
-        <button onClick={speak} className="flex items-center gap-2 rounded-full border border-(--color-text-on-brand)/40 px-4 py-2 text-sm">
+        <button onClick={speak} className="flex items-center gap-2 rounded-full border border-(--color-text-on-brand)/40 px-4 py-2 text-body">
           <Volume2 className="icon-size-md" />
           {labels.listen}
         </button>
@@ -63,7 +63,7 @@ export function ChangeCard({
         <button
           disabled={pending}
           onClick={() => act(() => driverAckAction(messageId))}
-          className="h-16 w-full rounded-2xl bg-(--color-text-on-brand) text-lg font-semibold text-brand disabled:opacity-60"
+          className="h-16 w-full rounded-2xl bg-(--color-text-on-brand) text-subtitle text-brand disabled:opacity-60"
         >
           {labels.understood}
         </button>

@@ -14,23 +14,23 @@ export default async function DriverMessages() {
 
   return (
     <div className="flex flex-col gap-3">
-      <h1 className="text-xl font-semibold">{t.messages}</h1>
+      <h1 className="text-title">{t.messages}</h1>
       {home.messages.length === 0 && <p className="text-tertiary">{t.noMessages}</p>}
       {home.messages.map((m) => (
         <div key={m.id} className="rounded-2xl bg-neutral-subtle p-4">
           {m.templateKey ? (
-            <p dir={isRtl(driver.language) ? "rtl" : "ltr"} className="text-lg">
+            <p dir={isRtl(driver.language) ? "rtl" : "ltr"} className="text-subtitle font-normal">
               {renderTemplate(m.templateKey as TemplateKey, driver.language, m.params)}
             </p>
           ) : (
             <>
-              <p dir="auto" className="text-lg">
+              <p dir="auto" className="text-subtitle font-normal">
                 {m.body}
               </p>
-              <p className="mt-1 text-xs text-tertiary">{t.notTranslated}</p>
+              <p className="mt-1 text-caption text-tertiary">{t.notTranslated}</p>
             </>
           )}
-          <p className="mt-2 flex items-center gap-1 text-xs text-tertiary" dir="ltr">
+          <p className="mt-2 flex items-center gap-1 text-caption text-tertiary" dir="ltr">
             {time(m.createdAt)}
             {m.acknowledgedAt && <Check className="icon-size-sm icon-success" />}
           </p>

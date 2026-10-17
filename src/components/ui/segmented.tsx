@@ -7,7 +7,7 @@ export const segmentedClass =
 
 export function segmentClass(active: boolean) {
   return cn(
- "flex h-6 items-center gap-1.5 rounded-md px-2.5 text-xs whitespace-nowrap outline-none transition-colors focus-visible:focus-ring [&_svg]:icon-size-sm",
+ "flex h-6 items-center gap-1.5 rounded-md px-2.5 text-caption whitespace-nowrap outline-none transition-colors focus-visible:focus-ring [&_svg]:icon-size-sm",
     active ? "bg-neutral-subtle font-medium text-default" : "text-tertiary hover:text-default",
   );
 }

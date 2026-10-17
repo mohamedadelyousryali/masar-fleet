@@ -28,7 +28,7 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 | **Semantic** | Color | `bg` · `text` · `icon` · `border` · `chart` | Color *(Light · Dark)* | `semantic/color.css` | Foundations › Semantic › Color | [02-semantic/color.md](02-semantic/color.md) |
 | | Dimension | `spacing` · `border-radius` · `border-width` · `icon-size` · `focus` | Dimension | `semantic/dimension.css` | Foundations › Semantic › Dimension | [02-semantic/dimension.md](02-semantic/dimension.md) |
 | | Responsive | `breakpoint` · `control` · `surface` · `grid` | Responsive *(Desktop · Tablet · Mobile)* | `semantic/responsive.css` | Foundations › Semantic › Responsive | [02-semantic/responsive.md](02-semantic/responsive.md) |
-| | Typography | `role` · `family` · `weight` | Typography *(one mode per script)* | `semantic/typography.css` | Foundations › Semantic › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
+| | Typography | `text` · `family` · `weight` | Typography *(one mode per script)* | `semantic/typography.css` | Foundations › Semantic › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
 | | Elevation | — | Effect styles | *planned* | — | — |
 | **Components** | map-marker | — | — | `components/map-marker.css` | Foundations › Components › map-marker | [03-components/map-marker.md](03-components/map-marker.md) |
 | | plate | — | — | `components/plate.css` | Foundations › Components › plate | [03-components/plate.md](03-components/plate.md) |
@@ -136,12 +136,12 @@ docs/design-system/
 │   ├── colors.md          generated from code
 │   ├── number.md
 │   ├── opacity.md
-│   └── typography.md
+│   └── typography.md      generated from code
 ├── 02-semantic/           Tier 2
 │   ├── color.md           generated from code
 │   ├── dimension.md       generated from code
 │   ├── responsive.md      generated from code
-│   └── typography.md
+│   └── typography.md      generated from code
 ├── 03-components/         Tier 3 · component tokens
 │   ├── map-marker.md      generated from code
 │   └── plate.md           generated from code
@@ -153,7 +153,8 @@ docs/design-system/
     ├── 2026-10-semantic-color.md
     ├── 2026-10-semantic-dimension.md
     ├── 2026-10-spacing-and-border-width.md
-    └── 2026-10-responsive.md
+    ├── 2026-10-responsive.md
+    └── 2026-10-typography.md
 ```
 
 **Generated** files are rewritten by `npm run tokens:docs`. Don't edit them by hand; change the CSS and regenerate.
@@ -198,7 +199,8 @@ Statuses here stay coarse (Planned · In progress · Done). Day-to-day progress 
 | Semantic Dimension: border-width, icon-size, focus | Semantic | Done | [proposals/2026-10-semantic-dimension.md](proposals/2026-10-semantic-dimension.md) |
 | Dimension: 15 spacing steps, 6 radii, thin · medium · thick | Semantic | Done | [proposals/2026-10-spacing-and-border-width.md](proposals/2026-10-spacing-and-border-width.md) |
 | Responsive: 4 breakpoints, Tablet mode, max width, 12 · 8 · 4 grid | Semantic | Done | [proposals/2026-10-responsive.md](proposals/2026-10-responsive.md) |
-| Text styles, **Elevation** (shadows + focus ring) | Semantic | Planned | — |
+| Typography: 9 text styles, 12px minimum, generated docs | Semantic | Done | [proposals/2026-10-typography.md](proposals/2026-10-typography.md) |
+| **Elevation** (shadows + focus ring) | Semantic | Planned | — |
 | **Motion** (durations, easing), **z-index** | Semantic | Planned | New files `src/styles/tokens/<name>.css` |
 | Component stories | Components | Planned | — |
 

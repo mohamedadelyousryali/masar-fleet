@@ -45,7 +45,7 @@ export function PlateNumber({
         dir="ltr"
         aria-label={`${number} ${latin}`}
         className={cn(
-          "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded-xs border border-(--plate-border) bg-(--plate-bg) text-xs leading-none font-semibold text-(--plate-text) tabular-nums",
+          "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded-xs border border-(--plate-border) bg-(--plate-bg) text-caption leading-none font-semibold text-(--plate-text) tabular-nums",
           className
         )}
       >
@@ -61,7 +61,7 @@ export function PlateNumber({
       dir="ltr"
       aria-label={`${number} ${latin}`}
       className={cn(
-        "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded-xs border border-(--plate-border) bg-(--plate-bg) text-2xs leading-none font-semibold text-(--plate-text) tabular-nums",
+        "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded-xs border border-(--plate-border) bg-(--plate-bg) text-caption leading-none font-semibold text-(--plate-text) tabular-nums",
         className
       )}
     >

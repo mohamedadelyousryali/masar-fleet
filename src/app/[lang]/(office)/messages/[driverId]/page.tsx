@@ -34,14 +34,14 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
         <header className="flex items-center gap-3 border-b px-4 py-3">
           <DriverAvatar name={driverName} />
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium">{driverName}</p>
-            <p className="text-xs text-tertiary">{t.languages[d.language]}</p>
+            <p className="truncate text-body-strong">{driverName}</p>
+            <p className="text-caption text-tertiary">{t.languages[d.language]}</p>
           </div>
         </header>
         {/* column-reverse keeps the newest message in view without any script. */}
         <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto bg-neutral-subtle/30 px-4 py-4">
           <ol className="flex flex-col gap-2">
-            {messages.length === 0 && <li className="py-10 text-center text-sm text-tertiary">{tm.empty}</li>}
+            {messages.length === 0 && <li className="py-10 text-center text-body text-tertiary">{tm.empty}</li>}
             {messages.map((m, i) => {
               const mine = !m.fromDriver;
               const office = m.templateKey ? renderTemplate(m.templateKey as TemplateKey, locale, m.params) : m.body;
@@ -51,11 +51,11 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
               return (
                 <Fragment key={m.id}>
                   {newDay && (
-                    <li className="my-2 self-center rounded-full bg-surface px-2.5 py-0.5 text-2xs text-tertiary shadow-xs">{day}</li>
+                    <li className="my-2 self-center rounded-full bg-surface px-2.5 py-0.5 text-caption text-tertiary shadow-xs">{day}</li>
                   )}
                   <li
                     className={cn(
-                      "max-w-[min(85%,32rem)] rounded-2xl px-3 py-2 text-sm shadow-xs",
+                      "max-w-[min(85%,32rem)] rounded-2xl px-3 py-2 text-body shadow-xs",
                       mine ? "self-end rounded-se-xs bg-brand-subtle" : "self-start rounded-ss-xs bg-surface",
                     )}
                   >
@@ -63,7 +63,7 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
                     {m.params.txId && (
                       <Link prefetch={false}
                         href={`/${locale}/fuel?days=90&fill=${m.params.txId}`}
-                        className="mb-1 inline-flex items-center gap-1 rounded-xs bg-surface/80 px-1.5 py-0.5 text-2xs text-brand hover:underline"
+                        className="mb-1 inline-flex items-center gap-1 rounded-xs bg-surface/80 px-1.5 py-0.5 text-caption text-brand hover:underline"
                       >
                         <Fuel className="icon-size-xs" />
                         {fill(tm.aboutFill, { date: formatDate(new Date(m.params.fillAt), locale) })}
@@ -76,7 +76,7 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
                         {theirs}
                       </p>
                     )}
-                    <p className="mt-1 flex items-center justify-end gap-1 text-2xs text-tertiary">
+                    <p className="mt-1 flex items-center justify-end gap-1 text-caption text-tertiary">
                       {!m.templateKey && m.body && <span>{tm.notTranslated} ·</span>}
                       {m.requiresAck &&
                         (m.acknowledgedAt ? (

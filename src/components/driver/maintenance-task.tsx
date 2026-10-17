@@ -81,12 +81,12 @@ export function MaintenanceTask({
 
   return (
     <section className="rounded-2xl border-medium border-brand bg-brand-subtle p-4">
-      <p className="flex items-center gap-1.5 text-xs font-semibold text-brand uppercase">
+      <p className="flex items-center gap-1.5 text-caption font-semibold text-brand uppercase">
         <Wrench className="icon-size-md" />
         {labels.title}
       </p>
-      <p className="mt-1 text-xl font-semibold">{task.kind === "dropoff" ? labels.dropoff : labels.pickup}</p>
-      <p className="mt-1 text-sm text-tertiary">
+      <p className="mt-1 text-title">{task.kind === "dropoff" ? labels.dropoff : labels.pickup}</p>
+      <p className="mt-1 text-body text-tertiary">
         <span dir="ltr">WO-{task.number}</span> · {title}
       </p>
 
@@ -96,10 +96,10 @@ export function MaintenanceTask({
             <MapPin className="icon-size-md shrink-0" />
             {workshopName}
           </p>
-          {w.address && <p className="mt-1 text-sm text-tertiary">{w.address}</p>}
+          {w.address && <p className="mt-1 text-body text-tertiary">{w.address}</p>}
         </>
       ) : (
-        <p className="mt-2 text-sm text-tertiary">{labels.noWorkshop}</p>
+        <p className="mt-2 text-body text-tertiary">{labels.noWorkshop}</p>
       )}
       {day && (
         <p className="mt-1 flex items-center gap-1.5 text-tertiary">
@@ -111,7 +111,7 @@ export function MaintenanceTask({
       {(w?.phone || map) && (
         <div className="mt-3 grid grid-cols-2 gap-2">
           {w?.phone && (
-            <a href={`tel:${w.phone}`} className="flex h-11 items-center justify-center gap-2 rounded-xl border bg-surface text-base font-medium">
+            <a href={`tel:${w.phone}`} className="flex h-11 items-center justify-center gap-2 rounded-xl border bg-surface text-body-large font-medium">
               <Phone className="icon-size-lg" />
               {labels.call}
             </a>
@@ -121,7 +121,7 @@ export function MaintenanceTask({
               href={map}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-11 items-center justify-center gap-2 rounded-xl border bg-surface text-base font-medium"
+              className="flex h-11 items-center justify-center gap-2 rounded-xl border bg-surface text-body-large font-medium"
             >
               <MapPin className="icon-size-lg" />
               {labels.map}
@@ -136,7 +136,7 @@ export function MaintenanceTask({
             <button
               disabled={pending}
               onClick={() => act(() => driverArrivedAction(task.woId))}
-              className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-solid text-lg font-semibold text-on-brand disabled:opacity-60"
+              className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-solid text-subtitle text-on-brand disabled:opacity-60"
             >
               <CircleCheck className="icon-size-lg" />
               {labels.arrived}
@@ -153,7 +153,7 @@ export function MaintenanceTask({
                   maxLength={500}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="w-full rounded-lg border bg-surface p-2 text-base"
+                  className="w-full rounded-lg border bg-surface p-2 text-body-large"
                 />
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-brand-solid px-2 font-medium text-on-brand disabled:opacity-60">
@@ -175,7 +175,7 @@ export function MaintenanceTask({
             ) : (
               <button
                 onClick={() => setDeclining(true)}
-                className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border bg-surface text-base font-medium"
+                className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border bg-surface text-body-large font-medium"
               >
                 {labels.cantMakeIt}
               </button>
@@ -199,7 +199,7 @@ export function MaintenanceTask({
                 step={1}
                 value={odometer}
                 onChange={(e) => setOdometer(e.target.value)}
-                className="h-12 w-full rounded-xl border bg-surface px-3 text-lg"
+                className="h-12 w-full rounded-xl border bg-surface px-3 text-subtitle font-normal"
               />
             </div>
             <fieldset>
@@ -233,14 +233,14 @@ export function MaintenanceTask({
                   maxLength={500}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  className="w-full rounded-lg border bg-surface p-2 text-base"
+                  className="w-full rounded-lg border bg-surface p-2 text-body-large"
                 />
               </div>
             )}
             <button
               type="submit"
               disabled={pending || ok === null}
-              className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-success-solid text-lg font-semibold text-on-success disabled:opacity-60"
+              className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-success-solid text-subtitle text-on-success disabled:opacity-60"
             >
               <CircleCheck className="icon-size-lg" />
               {labels.collected}
@@ -249,7 +249,7 @@ export function MaintenanceTask({
         )}
 
         {error && (
-          <p role="alert" className="mt-2 rounded-lg bg-danger-solid/10 p-2 text-sm text-danger">
+          <p role="alert" className="mt-2 rounded-lg bg-danger-solid/10 p-2 text-body text-danger">
             {error}
           </p>
         )}

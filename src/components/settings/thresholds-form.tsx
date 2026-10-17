@@ -87,9 +87,9 @@ export function ThresholdsForm({ initial, locale, labels }: { initial: Threshold
           const lim = THRESHOLD_LIMITS[key];
           const wrong = bad.includes(key);
           return (
-            <label key={key} className="flex flex-col gap-1.5 text-sm">
+            <label key={key} className="flex flex-col gap-1.5 text-body">
               <span className="font-medium">{f.label}</span>
-              <span className="text-xs text-tertiary">{f.hint}</span>
+              <span className="text-caption text-tertiary">{f.hint}</span>
               <span className="flex items-center gap-2">
                 <input
                   type="number"
@@ -107,11 +107,11 @@ export function ThresholdsForm({ initial, locale, labels }: { initial: Threshold
                 <span className="text-tertiary">{f.unit}</span>
               </span>
               {wrong ? (
-                <span role="alert" className="text-xs text-danger">
+                <span role="alert" className="text-caption text-danger">
                   {fill(labels.outOfRange, { min: num(lim.min), max: num(lim.max) })}
                 </span>
               ) : (
-                <span className="text-xs text-tertiary">
+                <span className="text-caption text-tertiary">
                   {fill(labels.default, { n: num(DEFAULT_THRESHOLDS[key]) })} · {fill(labels.range, { min: num(lim.min), max: num(lim.max) })}
                 </span>
               )}
@@ -121,7 +121,7 @@ export function ThresholdsForm({ initial, locale, labels }: { initial: Threshold
       </fieldset>
 
       {showPreview && (
-        <section aria-live="polite" className="rounded-lg border bg-neutral-subtle/40 p-3 text-sm">
+        <section aria-live="polite" className="rounded-lg border bg-neutral-subtle/40 p-3 text-body">
           <h3 className="mb-1.5 flex items-center gap-1.5 font-medium">
             <Gauge className="icon-size-md" />
             {labels.preview.title}
@@ -144,12 +144,12 @@ export function ThresholdsForm({ initial, locale, labels }: { initial: Threshold
               )}
             </ul>
           )}
-          <p className="mt-1.5 text-xs text-tertiary">{labels.preview.basis}</p>
+          <p className="mt-1.5 text-caption text-tertiary">{labels.preview.basis}</p>
         </section>
       )}
 
       {confirmReset && (
-        <section role="alertdialog" aria-labelledby="reset-title" className="rounded-lg border border-warning/40 bg-warning-solid/10 p-3 text-sm">
+        <section role="alertdialog" aria-labelledby="reset-title" className="rounded-lg border border-warning/40 bg-warning-solid/10 p-3 text-body">
           <h3 id="reset-title" className="font-medium">
             {labels.resetTitle}
           </h3>

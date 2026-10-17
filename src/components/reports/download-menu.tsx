@@ -40,7 +40,7 @@ export function DownloadMenu({
             <FileSpreadsheet className="mt-0.5 icon-size-md" />
             <span>
               <span className="block">{labels.excel}</span>
-              <span className="block text-xs text-tertiary">{labels.excelHint}</span>
+              <span className="block text-caption text-tertiary">{labels.excelHint}</span>
             </span>
           </DropdownMenuItem>
         )}
@@ -49,7 +49,7 @@ export function DownloadMenu({
           <Printer className="mt-0.5 icon-size-md" />
           <span>
             <span className="block">{labels.pdf}</span>
-            <span className="block text-xs text-tertiary">{labels.pdfHint}</span>
+            <span className="block text-caption text-tertiary">{labels.pdfHint}</span>
           </span>
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -61,9 +61,9 @@ export function DownloadMenu({
 export function PrintHeader({ appName, title, lines }: { appName: string; title: string; lines: string[] }) {
   return (
     <div className="mb-6 hidden border-b pb-3 print:block">
-      <p className="text-xs font-semibold tracking-wide text-tertiary uppercase">{appName}</p>
-      <p className="mt-1 text-xl font-semibold">{title}</p>
-      <p className="mt-1 text-xs text-tertiary">{lines.filter(Boolean).join(" · ")}</p>
+      <p className="text-caption font-semibold tracking-wide text-tertiary uppercase">{appName}</p>
+      <p className="mt-1 text-title">{title}</p>
+      <p className="mt-1 text-caption text-tertiary">{lines.filter(Boolean).join(" · ")}</p>
     </div>
   );
 }

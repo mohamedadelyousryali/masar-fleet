@@ -33,7 +33,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
   const size = pageSize(param(sp, "size"));
   const p = paginate(filtered, param(sp, "page"), size);
   const n = (x: number) => formatNumber(x, locale);
-  const th = "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap";
+  const th = "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
   const tdc = "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap";
   const vehicles = p.rows;
 
@@ -55,7 +55,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
             { key: "branch", label: tv.branch, options: branchOpts },
           ]}
         >
-          <table className="w-full text-sm">
+          <table className="w-full text-body">
             <thead className="bg-neutral-subtle text-tertiary">
               <tr className={th}>
                 <th>{tv.plate}</th>

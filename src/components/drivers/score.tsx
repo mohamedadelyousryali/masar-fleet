@@ -53,7 +53,7 @@ export function ScoreTrend({ current, previous, ts, locale }: { current: number;
     <span
       title={label}
       className={cn(
-        "inline-flex items-center gap-0.5 text-xs tabular-nums",
+        "inline-flex items-center gap-0.5 text-caption tabular-nums",
         diff > 0 ? "text-success" : diff < 0 ? "text-danger" : "text-tertiary"
       )}
     >
@@ -72,7 +72,7 @@ export function ScoreBreakdown({ score, ts, locale }: { score: DriverScore; ts: 
         const lost = p.max - p.points;
         return (
           <li key={p.key}>
-            <div className="flex items-baseline justify-between gap-3 text-sm">
+            <div className="flex items-baseline justify-between gap-3 text-body">
               <span className="font-medium">{ts.parts[p.key]}</span>
               <span className="text-tertiary tabular-nums">
                 {fill(ts.points, { points: formatNumber(p.points, locale), max: formatNumber(p.max, locale) })}
@@ -82,7 +82,7 @@ export function ScoreBreakdown({ score, ts, locale }: { score: DriverScore; ts: 
               <span className="bg-inverse/80" style={{ width: `${(p.points / p.max) * 100}%` }} />
               {lost > 0 && <span className="bg-danger-solid/40" style={{ width: `${(lost / p.max) * 100}%` }} />}
             </div>
-            <p className={cn("mt-1 text-xs", lost > 0 ? "text-default" : "text-tertiary")}>
+            <p className={cn("mt-1 text-caption", lost > 0 ? "text-default" : "text-tertiary")}>
               {lost > 0 && (
                 <span className="font-medium text-danger tabular-nums">
                   {new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en", { signDisplay: "always" }).format(-lost)} ·{" "}

@@ -69,8 +69,8 @@ export function EntityDocs({
       {allOk && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-success/30 bg-success-subtle px-4 py-3" data-testid="all-done">
           <CircleCheck className="icon-size-lg icon-success" />
-          <span className="flex-1 text-sm font-medium">{te.allDone}</span>
-          <Link prefetch={false} href={next.href} className="text-sm font-medium text-brand hover:underline" data-testid="next-entity">
+          <span className="flex-1 text-body-strong">{te.allDone}</span>
+          <Link prefetch={false} href={next.href} className="text-body-strong text-brand hover:underline" data-testid="next-entity">
             {next.label} {locale === "ar" ? "←" : "→"}
           </Link>
         </div>
@@ -87,7 +87,7 @@ export function EntityDocs({
             data-testid={`doc-tab-${s.type}`}
             data-ok={s.ok}
             className={cn(
-              "-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-medium px-3 py-2 text-sm whitespace-nowrap transition-colors",
+              "-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-medium px-3 py-2 text-body whitespace-nowrap transition-colors",
               s.type === active ? "border-brand font-medium text-default" : "border-transparent text-tertiary hover:text-default",
             )}
           >
@@ -201,7 +201,7 @@ function DocForm({
 
   const readTag = (on?: boolean) =>
     on ? (
-      <span className="ms-2 inline-flex items-center gap-1 rounded-full bg-info-subtle px-2 py-0.5 text-2xs font-normal text-info" data-testid="read-tag">
+      <span className="ms-2 inline-flex items-center gap-1 rounded-full bg-info-subtle px-2 py-0.5 text-caption text-info" data-testid="read-tag">
         <Sparkles className="icon-size-xs" />
         {te.read}
       </span>
@@ -222,7 +222,7 @@ function DocForm({
       {file ? (
         <div className={cn("flex items-center gap-3 rounded-lg border bg-neutral-subtle/50 px-3 py-2.5", fileErr && "border-danger/50")} data-testid="doc-file-chip">
           <FileText className="icon-size-lg shrink-0 icon-tertiary" />
-          <span className="min-w-0 flex-1 text-xs leading-tight">
+          <span className="min-w-0 flex-1 text-caption leading-tight">
             <span className="block truncate font-medium" dir="auto" title={file.name}>
               {file.name.replace(/\.pdf$/i, "")}
             </span>
@@ -253,26 +253,26 @@ function DocForm({
           }}
           data-invalid={!!fileErr || undefined}
           className={cn(
-            "flex flex-col items-center justify-center gap-2 rounded-xl border-medium border-dashed px-4 py-8 text-sm text-tertiary transition-colors hover:bg-neutral-subtle/50 data-invalid:border-danger/60",
+            "flex flex-col items-center justify-center gap-2 rounded-xl border-medium border-dashed px-4 py-8 text-body text-tertiary transition-colors hover:bg-neutral-subtle/50 data-invalid:border-danger/60",
             drag && "border-brand bg-brand-solid/5 text-brand",
           )}
           data-testid="doc-drop"
         >
           <Upload className="icon-size-xl" />
           {te.drop}
-          <span className="text-xs">{t.fileHint}</span>
+          <span className="text-caption">{t.fileHint}</span>
         </button>
       )}
       {fileErr && (
-        <p role="alert" className="-mt-3 text-xs text-danger">
+        <p role="alert" className="-mt-3 text-caption text-danger">
           {fileErr}
         </p>
       )}
       {reading ? (
-        <p className="-mt-2 text-xs text-tertiary">{te.reading}</p>
+        <p className="-mt-2 text-caption text-tertiary">{te.reading}</p>
       ) : (
         read && (
-          <p className="-mt-2 text-xs text-tertiary" data-testid="read-result">
+          <p className="-mt-2 text-caption text-tertiary" data-testid="read-result">
             {read.number || read.expiresAt ? te.readSome : te.readNone}
           </p>
         )
@@ -292,7 +292,7 @@ function DocForm({
         </Field>
       </div>
       {(read?.number || read?.expiresAt) && (
-        <p className="-mt-2 flex flex-wrap gap-2 text-xs text-tertiary">
+        <p className="-mt-2 flex flex-wrap gap-2 text-caption text-tertiary">
           {read.number && (
             <span>
               {t.number}
@@ -308,7 +308,7 @@ function DocForm({
         </p>
       )}
       {(error === "exists" || error === "failed") && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-body text-danger">
           {t.errors[error]}
         </p>
       )}
@@ -317,7 +317,7 @@ function DocForm({
         <Button type="submit" disabled={pending || reading} data-testid="doc-save">
           {pending ? t.saving : slot.doc ? t.save : t.addSave}
         </Button>
-        <a href={`/api/documents/sample?type=${slot.type}`} className="ms-auto inline-flex items-center gap-1.5 text-xs text-tertiary hover:text-default hover:underline" data-testid="doc-sample">
+        <a href={`/api/documents/sample?type=${slot.type}`} className="ms-auto inline-flex items-center gap-1.5 text-caption text-tertiary hover:text-default hover:underline" data-testid="doc-sample">
           <Download className="icon-size-sm" />
           {te.sample}
         </a>
@@ -340,13 +340,13 @@ function Current({ slot, labels, locale }: { slot: Slot; labels: Labels; locale:
   return (
     <Card data-testid="doc-current">
       <CardHeader className="flex flex-row items-center justify-between gap-3">
-        <CardTitle className="text-sm">{te.current}</CardTitle>
+        <CardTitle className="text-body">{te.current}</CardTitle>
         <StatusBadge tone={tone}>{badge}</StatusBadge>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4 text-sm">
+      <CardContent className="flex flex-col gap-4 text-body">
         {d ? (
           tone !== "ok" && (
-            <p className={cn("text-base font-semibold", tone === "danger" ? "text-danger" : "text-warning")} data-testid="doc-state">
+            <p className={cn("text-body-large font-semibold", tone === "danger" ? "text-danger" : "text-warning")} data-testid="doc-state">
               {d.days < 0 ? fill(te.expired, { days: days(-d.days) }) : fill(te.left, { days: days(d.days) })}
             </p>
           )
@@ -359,7 +359,7 @@ function Current({ slot, labels, locale }: { slot: Slot; labels: Labels; locale:
           {d && (
             <>
               <Row label={te.number}>
-                <span dir="ltr" className="font-mono text-sm">
+                <span dir="ltr" className="font-mono text-body">
                   {d.number}
                 </span>
               </Row>
@@ -379,7 +379,7 @@ function Current({ slot, labels, locale }: { slot: Slot; labels: Labels; locale:
             )}
           </Row>
         </dl>
-        {slot.holdsUp && <p className="rounded-lg bg-neutral-subtle/60 px-3 py-2 text-xs text-tertiary">{slot.holdsUp}</p>}
+        {slot.holdsUp && <p className="rounded-lg bg-neutral-subtle/60 px-3 py-2 text-caption text-tertiary">{slot.holdsUp}</p>}
         {d &&
           (d.fileId ? (
             <a href={`/api/doc-files/${d.fileId}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "self-start")} data-testid="doc-current-file">
@@ -387,7 +387,7 @@ function Current({ slot, labels, locale }: { slot: Slot; labels: Labels; locale:
               {te.download}
             </a>
           ) : (
-            <p className="text-xs text-tertiary">{te.fileNone}</p>
+            <p className="text-caption text-tertiary">{te.fileNone}</p>
           ))}
       </CardContent>
     </Card>
@@ -412,7 +412,7 @@ function History({ rows, labels: t, inForce }: { rows: Slot["history"]; labels: 
     <div className="relative min-h-64 flex-1 self-stretch max-laptop:min-h-0">
       <Card className="laptop:absolute laptop:inset-0" data-testid="doc-history">
         <CardHeader>
-          <CardTitle className="text-sm">{t.title}</CardTitle>
+          <CardTitle className="text-body">{t.title}</CardTitle>
         </CardHeader>
         <CardContent className="min-h-0 flex-1 overflow-y-auto">
           {rows.length ? (
@@ -420,13 +420,13 @@ function History({ rows, labels: t, inForce }: { rows: Slot["history"]; labels: 
               {rows.map((r, i) => (
                 <li key={i} className="relative ps-5 pb-5 last:pb-0" data-testid="history-row">
                   <span className={cn("absolute -start-[5px] top-1.5 size-2.5 rounded-full ring-thick ring-(--color-bg-surface)", i === 0 && inForce ? "bg-brand-solid" : "bg-(--color-text-tertiary)/40")} />
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body">
                     <span className="font-medium">{r.at}</span>
                     {i === 0 && inForce && <StatusBadge tone="info">{t.current}</StatusBadge>}
                     {r.kind === "added" && <StatusBadge tone="neutral">{t.added}</StatusBadge>}
                   </div>
-                  <p className="mt-0.5 text-xs text-tertiary">{fill(t.by, { name: r.by })}</p>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-tertiary">
+                  <p className="mt-0.5 text-caption text-tertiary">{fill(t.by, { name: r.by })}</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-tertiary">
                     {r.to && <span>{fill(t.until, { date: r.to })}</span>}
                     {r.number && (
                       <span dir="auto">
@@ -445,7 +445,7 @@ function History({ rows, labels: t, inForce }: { rows: Slot["history"]; labels: 
               ))}
             </ol>
           ) : (
-            <p className="text-sm text-tertiary">{t.empty}</p>
+            <p className="text-body text-tertiary">{t.empty}</p>
           )}
         </CardContent>
       </Card>

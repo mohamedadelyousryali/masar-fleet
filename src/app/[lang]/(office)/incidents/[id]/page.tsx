@@ -120,11 +120,11 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
       <PageHeader title={`INC-${i.number}`} parent={{ label: ti.title, href: `/${locale}/incidents` }} ownHeading />
       <header className="mb-6 flex flex-wrap items-start gap-4">
         <div className="min-w-0 flex-1">
-          <p className="text-sm text-tertiary">
+          <p className="text-body text-tertiary">
             <span dir="ltr">INC-{i.number}</span>
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight">{t.alertType[i.primaryType]}</h1>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+          <h1 className="text-heading tracking-tight">{t.alertType[i.primaryType]}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-body">
             <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>
             <StatusBadge tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</StatusBadge>
             {escalatedTo && <StatusBadge tone="danger">{fill(ti.escalatedTo, { role: t.roles[escalatedTo] })}</StatusBadge>}
@@ -144,7 +144,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
             )}
           </div>
           {i.status === "closed" && (
-            <p className="mt-2 text-sm text-tertiary" data-testid="close-outcome">
+            <p className="mt-2 text-body text-tertiary" data-testid="close-outcome">
               {describeClose(i, t)}
               {handedTo.map((h) => (
                 <span key={h.href}>
@@ -160,7 +160,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
         </div>
         <Link prefetch={false} href={`/${locale}/vehicles/${v.id}`} className="flex items-center gap-3 rounded-xl border bg-surface p-3">
           <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
-          <span className="text-sm">
+          <span className="text-body">
             <span className="block font-medium">
               {v.make} {v.model}
             </span>
@@ -171,18 +171,18 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
 
       {sos && (
         <section aria-labelledby="sos-title" className="mb-6 rounded-xl border-medium border-danger bg-danger-solid/5 p-4 tablet:p-5">
-          <h2 id="sos-title" className="flex flex-wrap items-center gap-2 text-lg font-semibold text-danger">
+          <h2 id="sos-title" className="flex flex-wrap items-center gap-2 text-subtitle text-danger">
             <Siren className="icon-size-lg" />
             {te.title}
             {sos.answer && sos.answer !== "ok" && <span className="font-normal text-default">· {te.answer[sos.answer]}</span>}
           </h2>
-          {sos.channel === "sms" && <p className="mt-1 text-sm text-tertiary">{te.viaSms}</p>}
+          {sos.channel === "sms" && <p className="mt-1 text-body text-tertiary">{te.viaSms}</p>}
           <div className="mt-4 grid gap-4 tablet:grid-cols-2">
             <div className="flex flex-col gap-3">
               {inc.driver ? (
                 <a
                   href={`tel:${inc.driver.phone}`}
-                  className="flex min-h-14 flex-wrap items-center justify-center gap-x-2 rounded-xl bg-danger-solid px-4 py-2 text-lg font-semibold text-on-danger hover:bg-danger-solid/90"
+                  className="flex min-h-14 flex-wrap items-center justify-center gap-x-2 rounded-xl bg-danger-solid px-4 py-2 text-subtitle text-on-danger hover:bg-danger-solid/90"
                 >
                   <Phone className="icon-size-lg" />
                   {te.callDriver}
@@ -191,27 +191,27 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                   </span>
                 </a>
               ) : (
-                <p className="text-sm text-tertiary">{te.noDriver}</p>
+                <p className="text-body text-tertiary">{te.noDriver}</p>
               )}
-              <ol className="list-decimal ps-5 text-sm">
+              <ol className="list-decimal ps-5 text-body">
                 <li>{te.step1}</li>
                 <li>{te.step2}</li>
               </ol>
-              <p className="text-xs text-tertiary">{te.never911}</p>
+              <p className="text-caption text-tertiary">{te.never911}</p>
             </div>
             {sos.live && (
               <div className="rounded-lg border bg-surface p-3">
-                <p className="flex items-center gap-1.5 text-xs font-medium text-tertiary">
+                <p className="flex items-center gap-1.5 text-label text-tertiary">
                   <MapPin className="icon-size-sm" />
                   {te.liveLocation}
                 </p>
-                <p className="mt-1 font-mono text-xl font-semibold tabular-nums" dir="ltr">
+                <p className="mt-1 font-mono text-title tabular-nums" dir="ltr">
                   {sos.live.lat.toFixed(5)}, {sos.live.lng.toFixed(5)}
                 </p>
                 {sos.live.near && (
-                  <p className="text-sm">{fill(te.near, { km: n(+sos.live.near.km.toFixed(1)), place: name(sos.live.near.place) })}</p>
+                  <p className="text-body">{fill(te.near, { km: n(+sos.live.near.km.toFixed(1)), place: name(sos.live.near.place) })}</p>
                 )}
-                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-tertiary">
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-tertiary">
                   {sos.live.lastUpdate && <span>{fill(te.updated, { ago: formatAgo(new Date(sos.live.lastUpdate), locale) })}</span>}
                   <a href={mapLink(sos.live.lat, sos.live.lng)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline">
                     {te.openMap}
@@ -219,7 +219,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                   </a>
                 </div>
                 {sos.phone && (
-                  <p className="mt-1 text-xs text-tertiary" dir="ltr">
+                  <p className="mt-1 text-caption text-tertiary" dir="ltr">
                     {fill(te.phoneGps, { lat: sos.phone.lat.toFixed(5), lng: sos.phone.lng.toFixed(5) })}
                   </p>
                 )}
@@ -241,11 +241,11 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                   <StatusBadge tone={severityTone[a.severity]} className="self-start">
                     {t.alertType[a.type]}
                   </StatusBadge>
-                  <div className="min-w-0 flex-1 text-sm">
+                  <div className="min-w-0 flex-1 text-body">
                     {describeAlert(a, t, locale).map((line) => (
                       <p key={line}>{line}</p>
                     ))}
-                    <p className="mt-1 text-xs text-tertiary">{formatTime(a.firedAt, locale)}</p>
+                    <p className="mt-1 text-caption text-tertiary">{formatTime(a.firedAt, locale)}</p>
                   </div>
                 </div>
               ))}
@@ -266,12 +266,12 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                         e.kind === "opened" ? "bg-warning-solid" : e.kind === "closed" || (e.kind === "status" && e.data.to === "resolved") ? "bg-success-solid" : "bg-brand-solid"
                       )}
                     />
-                    <p className="text-sm">{describeEvent(e, actorName(e), t, locale, userName)}</p>
-                    <time className="text-xs text-tertiary">{formatTime(e.at, locale)}</time>
+                    <p className="text-body">{describeEvent(e, actorName(e), t, locale, userName)}</p>
+                    <time className="text-caption text-tertiary">{formatTime(e.at, locale)}</time>
                   </li>
                 ))}
               </ol>
-              {mttr !== null && <p className="mt-4 text-sm font-medium text-success">{fill(ti.mttr, { min: n(mttr) })}</p>}
+              {mttr !== null && <p className="mt-4 text-body-strong text-success">{fill(ti.mttr, { min: n(mttr) })}</p>}
             </CardContent>
           </Card>
         </div>
@@ -283,7 +283,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
               {tl && (
-                <p className={cn("flex items-center gap-1.5 text-xs", tl.breached ? "text-danger" : "text-tertiary")} data-testid="time-left">
+                <p className={cn("flex items-center gap-1.5 text-caption", tl.breached ? "text-danger" : "text-tertiary")} data-testid="time-left">
                   <Clock className="icon-size-sm" />
                   {ti.timeLimit}: {describeTimeLeft(tl, t, locale)}
                 </p>
@@ -358,7 +358,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
             <CardHeader>
               <CardTitle>{ti.linked}</CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-col gap-4 text-sm">
+            <CardContent className="flex flex-col gap-4 text-body">
               {inc.investigation?.verdict && (
                 <Link prefetch={false} href={`/${locale}/fuel/${i.id}`} className="flex items-center justify-between gap-2 hover:underline">
                   <span>{t.fuel.investigation}</span>
@@ -394,7 +394,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                     return (
                       <div key={m.id}>
                         <p>{m.templateKey ? renderTemplate(m.templateKey as TemplateKey, locale, m.params) : m.body}</p>
-                        <p className="text-xs text-tertiary">
+                        <p className="text-caption text-tertiary">
                           {driver && name(driver)} ·{" "}
                           {m.requiresAck ? (m.acknowledgedAt ? `✓ ${t.messages.acked}` : t.messages.awaitingAck) : formatTime(m.createdAt, locale)}
                         </p>
@@ -429,7 +429,7 @@ function Shortcut({
     <Link prefetch={false}
       href={href}
       className={cn(
-        "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium",
+        "flex items-center gap-2 rounded-lg px-3 py-2 text-body-strong",
         primary ? "bg-brand-solid text-on-brand hover:bg-brand-solid-hover" : "border hover:bg-neutral-subtle"
       )}
     >
@@ -442,7 +442,7 @@ function Shortcut({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-xs font-medium text-tertiary">{title}</p>
+      <p className="text-label text-tertiary">{title}</p>
       {children}
     </div>
   );

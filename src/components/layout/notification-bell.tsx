@@ -51,7 +51,7 @@ export function NotificationBell({
             at 9+. Anything else unread is a quiet dot: there's something new,
             but it can wait. */}
         {unread.critical > 0 ? (
-          <span className="absolute -end-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-danger-solid px-1 text-2xs leading-none font-semibold text-on-danger tabular-nums ring-medium ring-(--color-bg-page)">
+          <span className="absolute -end-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-danger-solid px-1 text-caption leading-none font-semibold text-on-danger tabular-nums ring-medium ring-(--color-bg-page)">
             {unread.critical > 9 ? `${formatNumber(9, locale as Locale)}+` : formatNumber(unread.critical, locale as Locale)}
           </span>
         ) : (
@@ -61,7 +61,7 @@ export function NotificationBell({
       {open && (
         <div className="absolute end-0 top-10 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-xl border bg-raised shadow-xl">
           <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
-            <p className="text-sm font-medium">{labels.title}</p>
+            <p className="text-body-strong">{labels.title}</p>
             <div className="flex items-center gap-1">
               {unread.all > 0 && (
                 <Button variant="ghost" size="xs" disabled={pending} onClick={() => run(() => markAllReadAction())}>
@@ -74,7 +74,7 @@ export function NotificationBell({
             </div>
           </div>
           {items.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-tertiary">{labels.empty}</p>
+            <p className="px-3 py-6 text-center text-body text-tertiary">{labels.empty}</p>
           ) : (
             <ul className="max-h-96 divide-y overflow-y-auto">
               {items.map((n) => (
@@ -82,13 +82,13 @@ export function NotificationBell({
                   <button
                     disabled={pending}
                     onClick={() => run(() => openNotificationAction(n.target, locale), { onDone: () => setOpen(false) })}
-                    className={cn("flex w-full flex-col gap-0.5 px-3 py-2 text-start text-sm hover:bg-neutral-subtle/60", !n.read && "bg-brand-subtle")}
+                    className={cn("flex w-full flex-col gap-0.5 px-3 py-2 text-start text-body hover:bg-neutral-subtle/60", !n.read && "bg-brand-subtle")}
                   >
                     <span className="flex items-center gap-1.5">
                       {!n.read && <span className="size-1.5 shrink-0 rounded-full bg-brand-solid" aria-hidden />}
-                      <span className={cn("text-xs font-medium", n.critical ? "text-danger" : "text-tertiary")}>{n.kind}</span>
+                      <span className={cn("text-label", n.critical ? "text-danger" : "text-tertiary")}>{n.kind}</span>
                       {n.push && <Smartphone className="icon-size-xs icon-tertiary" aria-label={labels.push} />}
-                      <span className="ms-auto text-xs text-tertiary">{n.ago}</span>
+                      <span className="ms-auto text-caption text-tertiary">{n.ago}</span>
                     </span>
                     <span>{n.title}</span>
                   </button>

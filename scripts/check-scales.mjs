@@ -17,8 +17,17 @@ const SPACING = new Set(["0", "0.5", "1", "1.5", "2", "2.5", "3", "4", "5", "6",
 const COLOR_UTIL = "(?:bg|text|border(?:-[trblxyse])?|ring(?:-offset)?|outline|fill|stroke|from|via|to|shadow|divide|placeholder|decoration|caret|accent)";
 
 const rules = [
-  { name: "hand-typed font size", re: /(?<![\w-])text-\[\d+(?:\.\d+)?(?:px|rem)\]/g, fix: "use a step from --text-* (text-2xs … text-6xl)" },
+  { name: "hand-typed font size", re: /(?<![\w-])text-\[\d+(?:\.\d+)?(?:px|rem)\]/g, fix: "use a text style (text-heading, text-body …)" },
+  {
+    // Components use the text styles; the raw sizes are primitives. 5xl and 6xl
+    // have no style yet (one demo heading, the driver score), so they pass.
+    name: "raw font size",
+    re: /(?<![\w-])text-(xs|sm|base|lg|xl|[234]xl)(?=[\s"'`\]]|$)/g,
+    skip: /^src\/stories\//,
+    fix: "use a text style: display · heading · title · subtitle · body-large · body · body-strong · label · caption",
+  },
   { name: "hand-typed line height", re: /(?<![\w-])leading-\[[^\]]+\]/g, fix: "use leading-none / tight / relaxed / loose" },
+  { name: "numbered line height", re: /(?<![\w-])leading-(\d+)(?=[\s"'`\]]|$)/g, fix: "use a text style, or leading-none / tight / relaxed / loose" },
   { name: "hand-typed letter spacing", re: /(?<![\w-])tracking-\[[^\]]+\]/g, fix: "use tracking-tight / normal / wide" },
   { name: "hand-typed radius", re: /(?<![\w-])rounded(?:-[a-z]{1,2})?-\[(?!inherit\])[^\]]+\]/g, fix: "use a step from --border-radius-* (rounded-xs … rounded-full)" },
   { name: "radius off the scale", re: /(?<![\w-])rounded(?:-(?:t|b|s|e|l|r|ss|se|es|ee|tl|tr|bl|br))?-(?:2xs|sm|3xl|4xl)(?=[\s"'`]|$)/g, fix: "use xs · md · lg · xl · 2xl · full" },
@@ -61,6 +70,7 @@ for (const file of walk(join(ROOT, "src"))) {
     for (const r of rules) {
       for (const m of line.matchAll(r.re)) {
         if (r.test && !r.test(m)) continue;
+        if (r.skip && r.skip.test(rel)) continue;
         problems.push(`${rel}:${i + 1}  ${r.name}: ${m[0]}  → ${r.fix}`);
       }
     }

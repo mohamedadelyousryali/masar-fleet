@@ -59,8 +59,8 @@ export function ReportChart({
     return (
       <div className="grid place-items-center rounded-lg border border-dashed py-10 text-center" style={{ minHeight: chart === "table" ? undefined : height }}>
         <ChartColumn className="icon-size-lg icon-tertiary" />
-        <p className="mt-2 text-sm font-medium">{labels.noData}</p>
-        <p className="mt-0.5 max-w-xs text-xs text-tertiary">{labels.noDataHint}</p>
+        <p className="mt-2 text-body-strong">{labels.noData}</p>
+        <p className="mt-0.5 max-w-xs text-caption text-tertiary">{labels.noDataHint}</p>
       </div>
     );
   }
@@ -85,7 +85,7 @@ export function ReportChart({
         type="button"
         onClick={() => setShowTable((x) => !x)}
         aria-expanded={showTable}
-        className="mt-3 inline-flex items-center gap-1 text-xs text-tertiary hover:text-default print:hidden"
+        className="mt-3 inline-flex items-center gap-1 text-caption text-tertiary hover:text-default print:hidden"
       >
         <ChevronDown className={cn("icon-size-sm transition-transform", showTable && "rotate-180")} />
         {showTable ? labels.hideData : labels.showData}
@@ -319,8 +319,8 @@ function DonutChart({
       </ChartContainer>
       <div className="pointer-events-none absolute inset-x-0 top-0 grid place-items-center text-center" style={{ height: height - 36 }}>
         <div>
-          <p className="text-lg font-semibold tabular-nums">{formatUnit(total, measure.unit, locale)}</p>
-          <p className="text-xs text-tertiary">{totalLabel}</p>
+          <p className="text-subtitle tabular-nums">{formatUnit(total, measure.unit, locale)}</p>
+          <p className="text-caption text-tertiary">{totalLabel}</p>
         </div>
       </div>
     </div>
@@ -344,9 +344,9 @@ function DataTable({
   const unitAt = (i: number) => (result.series ? measures[0].unit : measures[i].unit);
   return (
     <div className="max-h-96 overflow-auto rounded-lg border print:max-h-none print:overflow-visible">
-      <table className="w-full text-sm">
+      <table className="w-full text-body">
         <thead className="sticky top-0 bg-neutral-subtle text-tertiary">
-          <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap">
+          <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-body-strong [&>th]:whitespace-nowrap">
             {t.head.map((h, i) => (
               <th key={i} className={i === 0 ? "text-start" : "text-end"}>
                 {h}

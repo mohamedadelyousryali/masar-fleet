@@ -77,7 +77,7 @@ export default async function WorkOrderPage({
         ownHeading
       />
       <header className="mb-6 min-w-0">
-        <p className="text-sm text-tertiary">
+        <p className="text-body text-tertiary">
           <span dir="ltr">WO-{wo.number}</span>
           {wo.incident && (
             <>
@@ -97,7 +97,7 @@ export default async function WorkOrderPage({
         </p>
         {/* The plate sits with the title it belongs to. */}
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-heading tracking-tight">
             {locale === "ar" ? wo.titleAr : wo.titleEn}
           </h1>
           <Link prefetch={false} href={`/${locale}/vehicles/${wo.vehicle.id}`}>
@@ -119,7 +119,7 @@ export default async function WorkOrderPage({
           there so the maintenance → dispatch handoff doesn't get lost. */}
       {offRoad &&
         (wo.releasedTrips.total > 0 ? (
-          <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-info-solid/10 px-3 py-2 text-sm text-info">
+          <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-info-solid/10 px-3 py-2 text-body text-info">
             <p>
               {fill(tm.released, {
                 n: formatNumber(wo.releasedTrips.total, locale),
@@ -140,7 +140,7 @@ export default async function WorkOrderPage({
             </Link>
           </div>
         ) : (
-          <p className="mb-6 rounded-lg bg-info-solid/10 px-3 py-2 text-sm text-info">
+          <p className="mb-6 rounded-lg bg-info-solid/10 px-3 py-2 text-body text-info">
             {tm.vehicleDown}
           </p>
         ))}
@@ -164,7 +164,7 @@ export default async function WorkOrderPage({
           <div className="order-2 flex min-w-0 flex-col gap-6">
             <Card>
               <CardContent>
-                <dl className="divide-y text-sm">
+                <dl className="divide-y text-body">
                   <Row label={tm.workshop}>
                     <WorkshopContact wo={wo} locale={locale} mt={mt} />
                   </Row>
@@ -221,7 +221,7 @@ export default async function WorkOrderPage({
                     {wo.issues.map((i) => (
                       <li
                         key={i.id}
-                        className="flex items-center gap-3 px-4 py-3 text-sm"
+                        className="flex items-center gap-3 px-4 py-3 text-body"
                       >
                         <span className="min-w-0 flex-1">
                           <span className="block font-medium">
@@ -232,7 +232,7 @@ export default async function WorkOrderPage({
                                 t.issueCategory[i.category])
                               : t.issueCategory[i.category]}
                           </span>
-                          <span className="block text-xs text-tertiary">
+                          <span className="block text-caption text-tertiary">
                             {i.source !== "inspection" &&
                               (locale === "ar"
                                 ? i.descriptionAr
@@ -255,7 +255,7 @@ export default async function WorkOrderPage({
               <Card>
                 <CardHeader>
                   <CardTitle>{tm.workshopAlerts}</CardTitle>
-                  <p className="text-xs text-tertiary">
+                  <p className="text-caption text-tertiary">
                     {tm.workshopAlertsHint}
                   </p>
                 </CardHeader>
@@ -264,13 +264,13 @@ export default async function WorkOrderPage({
                     {wo.alerts.map((a) => (
                       <li
                         key={a.id}
-                        className="flex items-center gap-3 px-4 py-3 text-sm"
+                        className="flex items-center gap-3 px-4 py-3 text-body"
                       >
                         <span className="min-w-0 flex-1">
                           <span className="block font-medium">
                             {t.alertType[a.type]}
                           </span>
-                          <span className="block text-xs text-tertiary">
+                          <span className="block text-caption text-tertiary">
                             {describeAlert(a, t, locale).join(" · ")} ·{" "}
                             {formatDate(a.firedAt, locale)}{" "}
                             {formatTime(a.firedAt, locale)}
@@ -292,7 +292,7 @@ export default async function WorkOrderPage({
               <CardContent>
                 <ol className="relative space-y-4 border-s ps-5">
                   {wo.history.map((h, idx) => (
-                    <li key={idx} className="relative text-sm">
+                    <li key={idx} className="relative text-body">
                       <span
                         className="absolute -start-[1.6rem] top-1.5 size-2.5 rounded-full border-medium border-(--color-bg-surface) bg-brand-solid"
                         aria-hidden
@@ -301,18 +301,18 @@ export default async function WorkOrderPage({
                         {historyText(h, mt, wo.workshops, locale)}
                       </span>
                       {h.cost !== undefined && (
-                        <span className="block text-xs">
+                        <span className="block text-caption">
                           {fill(mt.wo.costLine, {
                             cost: formatNumber(h.cost, locale),
                           })}
                         </span>
                       )}
                       {h.reason && (
-                        <span className="block text-xs">
+                        <span className="block text-caption">
                           {fill(mt.wo.reasonLine, { reason: h.reason })}
                         </span>
                       )}
-                      <span className="block text-xs text-tertiary">
+                      <span className="block text-caption text-tertiary">
                         {formatDate(h.at, locale)} {formatTime(h.at, locale)} ·{" "}
                         {fill(mt.wo.by, {
                           name: h.actor
@@ -338,7 +338,7 @@ export default async function WorkOrderPage({
               <CardTitle>{mt.flow.next}</CardTitle>
               {/* What has to happen next, right above the buttons that do it. */}
               {next && (
-                <p className="text-sm leading-relaxed" data-testid="wo-next">
+                <p className="text-body leading-relaxed" data-testid="wo-next">
                   {next}
                 </p>
               )}

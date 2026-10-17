@@ -73,12 +73,12 @@ function SideSheet({ open, onClose, locale, children }: { open: boolean; onClose
 function RolePicker({ value, onChange, ctx, disabled }: { value: Role; onChange: (r: Role) => void; ctx: UsersCtx; disabled?: boolean }) {
   return (
     <fieldset className="flex flex-col gap-1.5" disabled={disabled}>
-      <legend className="mb-1.5 text-sm font-medium">{ctx.t.role}</legend>
+      <legend className="mb-1.5 text-body-strong">{ctx.t.role}</legend>
       {ctx.roles.map((r) => (
         <label
           key={r}
           className={cn(
-            "flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors has-disabled:cursor-default has-disabled:opacity-60",
+            "flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-body transition-colors has-disabled:cursor-default has-disabled:opacity-60",
             value === r ? "border-brand bg-brand-subtle" : "hover:bg-neutral-subtle/60",
           )}
         >
@@ -291,15 +291,15 @@ function UserSheetBody({ row, ctx, onClose }: { row: UserRow; ctx: UsersCtx; onC
     >
       <SheetHeader className="border-b pe-12">
         <div className="flex flex-wrap items-center gap-2">
-          <SheetTitle className="text-base">{row.name}</SheetTitle>
-          {row.self && <span className="text-xs text-tertiary">({t.you})</span>}
+          <SheetTitle className="text-body-large">{row.name}</SheetTitle>
+          {row.self && <span className="text-caption text-tertiary">({t.you})</span>}
           <StatusBadge tone={STATUS_TONE[row.status]}>{statusLabel(t, row.status)}</StatusBadge>
         </div>
         <SheetDescription className="sr-only">{row.email}</SheetDescription>
       </SheetHeader>
 
       <div className="flex-1 space-y-5 overflow-y-auto p-4">
-        {!active && <p className="rounded-lg bg-neutral-subtle px-3 py-2 text-sm text-tertiary">{ts.inactiveNote}</p>}
+        {!active && <p className="rounded-lg bg-neutral-subtle px-3 py-2 text-body text-tertiary">{ts.inactiveNote}</p>}
         <NameFields
           first={v.first}
           last={v.last}
@@ -329,7 +329,7 @@ function UserSheetBody({ row, ctx, onClose }: { row: UserRow; ctx: UsersCtx; onC
         <div>
           <RolePicker value={v.role} onChange={(role) => setV((x) => ({ ...x, role }))} ctx={ctx} disabled={!active} />
           {lastAdminRole && (
-            <p role="alert" className="mt-1.5 text-xs text-danger">
+            <p role="alert" className="mt-1.5 text-caption text-danger">
               {td.lastAdmin}
             </p>
           )}
@@ -431,7 +431,7 @@ function InviteSheetBody({ row, ctx, onClose }: { row: UserRow | null; ctx: User
     >
       <SheetHeader className="border-b pe-12">
         <div className="flex flex-wrap items-center gap-2">
-          <SheetTitle className="text-base">{row ? row.name : ti.title}</SheetTitle>
+          <SheetTitle className="text-body-large">{row ? row.name : ti.title}</SheetTitle>
           {row && <StatusBadge tone={STATUS_TONE[row.status]}>{statusLabel(t, row.status)}</StatusBadge>}
         </div>
         {row && <SheetDescription>{row.inviteLine}</SheetDescription>}

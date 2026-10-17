@@ -86,7 +86,7 @@ export function AddBranchForm({ locale, t }: { locale: Locale; t: T }) {
           />
         </Field>
       </div>
-      <div className="flex flex-col gap-1.5 text-sm">
+      <div className="flex flex-col gap-1.5 text-body">
         <span className="font-medium">{tb.depot}</span>
         <div
           className={`h-64 overflow-hidden rounded-lg border ${error === "depot" || error === "depotOutside" ? "border-danger ring-medium ring-danger/20" : ""}`}
@@ -94,11 +94,11 @@ export function AddBranchForm({ locale, t }: { locale: Locale; t: T }) {
           <DepotPicker locale={locale} center={CITIES[city]} value={depot} onPick={setDepot} />
         </div>
         {error === "depot" || error === "depotOutside" ? (
-          <span role="alert" className="text-xs text-danger">
+          <span role="alert" className="text-caption text-danger">
             {tb.errors[error]}
           </span>
         ) : (
-          <span className="text-xs text-tertiary" aria-live="polite">
+          <span className="text-caption text-tertiary" aria-live="polite">
             {depot ? fill(tb.depotPicked, { lat: num(depot.lat), lng: num(depot.lng) }) : tb.depotHint}
           </span>
         )}
@@ -131,7 +131,7 @@ export function DeleteBranchButton({ branchId, name, t }: { branchId: string; na
       </Button>
     );
   return (
-    <span role="alertdialog" className="inline-flex flex-wrap items-center justify-end gap-2 text-xs">
+    <span role="alertdialog" className="inline-flex flex-wrap items-center justify-end gap-2 text-caption">
       <span>{fill(t.branches.deleteConfirm, { name })}</span>
       <Button
         size="sm"

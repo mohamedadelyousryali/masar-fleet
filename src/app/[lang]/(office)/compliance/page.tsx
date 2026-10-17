@@ -184,7 +184,7 @@ export default async function CompliancePage({
         <SwitchLabel label={cd.table.showOk} count={n(okCount)} />
       </Link>
       {rows.length > 0 && okCount === rows.length && (
-        <span className="inline-flex items-center gap-1.5 text-xs text-tertiary">
+        <span className="inline-flex items-center gap-1.5 text-caption text-tertiary">
           <CircleCheck className="icon-size-sm icon-success" />
           {cd.table.allOk}
         </span>
@@ -192,7 +192,7 @@ export default async function CompliancePage({
     </div>
   );
   const th =
-    "[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap";
+    "[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
 
   return (
     // The page never scrolls: the table takes the height left and scrolls inside.
@@ -264,7 +264,7 @@ export default async function CompliancePage({
               aria-current={tab === k ? "page" : undefined}
               data-testid={`tab-${k}`}
               className={cn(
-                "-mb-px border-b-medium px-3 py-2 text-sm transition-colors",
+                "-mb-px border-b-medium px-3 py-2 text-body transition-colors",
                 tab === k
                   ? "border-brand font-medium text-default"
                   : "border-transparent text-tertiary hover:text-default",
@@ -313,7 +313,7 @@ export default async function CompliancePage({
         labels={{ ...t.list, search: cp.search }}
       >
         <table
-          className="w-full min-w-[720px] table-fixed text-sm"
+          className="w-full min-w-[720px] table-fixed text-body"
           data-testid="compliance-table"
         >
           {/* Fixed widths: the columns stay put when a filter changes the rows. */}
@@ -356,7 +356,7 @@ export default async function CompliancePage({
                       {v ? (
                         <>
                           <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
-                          <span className="min-w-0 truncate text-xs text-tertiary" title={`${v.make} ${v.model}`}>
+                          <span className="min-w-0 truncate text-caption text-tertiary" title={`${v.make} ${v.model}`}>
                             {v.make} {v.model}
                           </span>
                         </>
@@ -370,7 +370,7 @@ export default async function CompliancePage({
                   </td>
                   <td className="whitespace-nowrap" data-testid="entity-docs">
                     {e.ok ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs">
+                      <span className="inline-flex items-center gap-1.5 text-caption">
                         <CircleCheck className="icon-size-sm icon-success" />
                         {cd.table.ok}
                       </span>
@@ -411,7 +411,7 @@ function Deadline({
 }) {
   const late = pending.length > 0;
   return (
-    <div className="ms-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1 pb-2 text-xs" data-testid="tga-readiness">
+    <div className="ms-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1 pb-2 text-caption" data-testid="tga-readiness">
       <Tooltip>
         <TooltipTrigger
           render={

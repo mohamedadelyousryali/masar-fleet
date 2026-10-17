@@ -61,7 +61,7 @@ export function ShipmentHead({ t }: { t: Dictionary }) {
   const c = t.shipments.cols;
   return (
     <thead className="bg-neutral-subtle text-tertiary">
-      <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap">
+      <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap">
         <th>{c.sh}</th>
         <th>{c.customer}</th>
         <th>{c.ref}</th>
