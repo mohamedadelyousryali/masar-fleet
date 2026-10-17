@@ -97,7 +97,7 @@ export default async function WorkOrderPage({
         </p>
         {/* The plate sits with the title it belongs to. */}
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="text-heading tracking-tight">
+          <h1 className="text-heading">
             {locale === "ar" ? wo.titleAr : wo.titleEn}
           </h1>
           <Link prefetch={false} href={`/${locale}/vehicles/${wo.vehicle.id}`}>

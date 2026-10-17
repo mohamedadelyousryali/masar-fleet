@@ -90,7 +90,7 @@ export async function ComplianceEntityPage({ kind, id, doc: initial }: { kind: C
           </Link>
         )}
         <div className="min-w-0 flex-1">
-          <h1 className="text-heading tracking-tight">
+          <h1 className="text-heading">
             {v ? `${v.make} ${v.model}` : dr && (
               <Link prefetch={false} href={`/${locale}/drivers/${dr.id}`} className="hover:underline">
                 {name(dr)}

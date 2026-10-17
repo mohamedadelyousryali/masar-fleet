@@ -322,7 +322,7 @@ function AskScreen({
   const pct = Math.max(0, Math.min(1, left / SAFETY_CHECK_SECONDS));
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <p className="flex items-center justify-center gap-2 text-body font-semibold tracking-wide uppercase opacity-90">
+      <p className="flex items-center justify-center gap-2 text-body font-semibold [&:lang(en)]:tracking-wide uppercase opacity-90">
         <Siren className="icon-size-md" />
         {trigger === "hard_impact" ? t.safety.impact : t.sos}
       </p>

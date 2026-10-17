@@ -4,7 +4,7 @@
 
 Semantic · Figma: Typography · Modes: Arabic · English
 
-The text styles components use, and the values that change per language. Each mode is one language; the page's `lang` picks it.
+The text styles components use, and the semantic tokens they read: one per style and property. Each mode is one language; the page's `lang` picks it, and it points the tokens at primitives.
 
 | Code | Storybook |
 |---|---|
@@ -14,83 +14,90 @@ The text styles components use, and the values that change per language. Each mo
 
 ### text-styles · 9
 
-**text-styles** (`text`). One class sets the font-size, line-height and font-weight together, like a Figma text style: `text-heading`, `text-body`.
+**text-styles** (`text`). One class sets font-size, line-height, font-weight and letter-spacing together, like a Figma text style. Each reads the four semantic tokens of its name below.
 
 | Token | Value | Used for |
 |---|---|---|
-| `--text-display` | → `--text-4xl` · 36 / 40 · bold | Big numbers and hero lines |
-| `--text-heading` | → `--text-2xl` · 24 / 32 · semibold | The page title |
-| `--text-title` | → `--text-xl` · 20 / 28 · semibold | A section or dialog title |
-| `--text-subtitle` | → `--text-lg` · 18 / 28 · semibold | A card or panel title, a KPI value |
-| `--text-body-large` | → `--text-base` · 16 / 24 · normal | Reading text that needs room: card titles, driver app |
-| `--text-body` | → `--text-sm` · 14 / 20 · normal | The default: paragraphs, table cells, form fields |
-| `--text-body-strong` | → `--text-sm` · 14 / 20 · medium | Body text that stands out: names, buttons, menu items |
-| `--text-label` | → `--text-xs` · 12 / 16 · medium | Labels, badges, table heads, tabs |
-| `--text-caption` | → `--text-xs` · 12 / 16 · normal | Hints, timestamps, secondary details |
+| `--text-display` | `--font-size-display` · `--line-height-display` · `--font-weight-display` · `--letter-spacing-display` | Big numbers and hero lines |
+| `--text-heading` | `--font-size-heading` · `--line-height-heading` · `--font-weight-heading` · `--letter-spacing-heading` | The page title |
+| `--text-title` | `--font-size-title` · `--line-height-title` · `--font-weight-title` · `--letter-spacing-title` | A section or dialog title |
+| `--text-subtitle` | `--font-size-subtitle` · `--line-height-subtitle` · `--font-weight-subtitle` · `--letter-spacing-subtitle` | A card or panel title, a KPI value |
+| `--text-body-large` | `--font-size-body-large` · `--line-height-body-large` · `--font-weight-body-large` · `--letter-spacing-body-large` | Reading text that needs room: card titles, driver app |
+| `--text-body` | `--font-size-body` · `--line-height-body` · `--font-weight-body` · `--letter-spacing-body` | The default: paragraphs, table cells, form fields |
+| `--text-body-strong` | `--font-size-body-strong` · `--line-height-body-strong` · `--font-weight-body-strong` · `--letter-spacing-body-strong` | Body text that stands out: names, buttons, menu items |
+| `--text-label` | `--font-size-label` · `--line-height-label` · `--font-weight-label` · `--letter-spacing-label` | Labels, badges, table heads, tabs |
+| `--text-caption` | `--font-size-caption` · `--line-height-caption` · `--font-weight-caption` · `--letter-spacing-caption` | Hints, timestamps, secondary details |
 
 **Weight rule:** 400 for reading, 500 for emphasis and labels, 600 for headings, 700 for display only. 12px is the smallest text.
 
-### font-family · 1
+### font-size · 9
 
-**font-family** (`font`). One family for Arabic and English: IBM Plex Sans Arabic carries both.
-
-| Token | Arabic | English | Used for |
-|---|---|---|---|
-| `--font-sans` | `IBM Plex Sans Arabic` | `IBM Plex Sans Arabic` | Every text style |
-
-### font-size · 7
-
-**font-size** (`text`). The sizes the text styles read. The same in both languages.
+Each style's size. Each mode points the token at a primitive.
 
 | Token | Arabic | English | Used for |
 |---|---|---|---|
-| `--text-4xl` | `36px` | `36px` | `--text-display` |
-| `--text-2xl` | `24px` | `24px` | `--text-heading` |
-| `--text-xl` | `20px` | `20px` | `--text-title` |
-| `--text-lg` | `18px` | `18px` | `--text-subtitle` |
-| `--text-base` | `16px` | `16px` | `--text-body-large` |
-| `--text-sm` | `14px` | `14px` | `--text-body`, `--text-body-strong` |
-| `--text-xs` | `12px` | `12px` | `--text-label`, `--text-caption` |
+| `--font-size-display` | → `--text-4xl` · 36px | → `--text-4xl` · 36px | `--text-display` |
+| `--font-size-heading` | → `--text-2xl` · 24px | → `--text-2xl` · 24px | `--text-heading` |
+| `--font-size-title` | → `--text-xl` · 20px | → `--text-xl` · 20px | `--text-title` |
+| `--font-size-subtitle` | → `--text-lg` · 18px | → `--text-lg` · 18px | `--text-subtitle` |
+| `--font-size-body-large` | → `--text-base` · 16px | → `--text-base` · 16px | `--text-body-large` |
+| `--font-size-body` | → `--text-sm` · 14px | → `--text-sm` · 14px | `--text-body` |
+| `--font-size-body-strong` | → `--text-sm` · 14px | → `--text-sm` · 14px | `--text-body-strong` |
+| `--font-size-label` | → `--text-xs` · 12px | → `--text-xs` · 12px | `--text-label` |
+| `--font-size-caption` | → `--text-xs` · 12px | → `--text-xs` · 12px | `--text-caption` |
 
-### font-weight · 4
+### line-height · 9
 
-The font-weights the text styles read. The same in both languages.
-
-| Token | Arabic | English | Used for |
-|---|---|---|---|
-| `--font-weight-normal` | `400` | `400` | `--text-body-large`, `--text-body`, `--text-caption` |
-| `--font-weight-medium` | `500` | `500` | `--text-body-strong`, `--text-label` |
-| `--font-weight-semibold` | `600` | `600` | `--text-heading`, `--text-title`, `--text-subtitle` |
-| `--font-weight-bold` | `700` | `700` | `--text-display` |
-
-### line-height · 7
-
-The line-height of each font-size. The same in both languages; a script with tall letters would set its own here.
+Each style's line-height. Each mode points the token at a primitive.
 
 | Token | Arabic | English | Used for |
 |---|---|---|---|
-| `--text-4xl--line-height` | `40px` | `40px` | `--text-display` |
-| `--text-2xl--line-height` | `32px` | `32px` | `--text-heading` |
-| `--text-xl--line-height` | `28px` | `28px` | `--text-title` |
-| `--text-lg--line-height` | `28px` | `28px` | `--text-subtitle` |
-| `--text-base--line-height` | `24px` | `24px` | `--text-body-large` |
-| `--text-sm--line-height` | `20px` | `20px` | `--text-body`, `--text-body-strong` |
-| `--text-xs--line-height` | `16px` | `16px` | `--text-label`, `--text-caption` |
+| `--line-height-display` | → `--text-4xl--line-height` · 40px | → `--text-4xl--line-height` · 40px | `--text-display` |
+| `--line-height-heading` | → `--text-2xl--line-height` · 32px | → `--text-2xl--line-height` · 32px | `--text-heading` |
+| `--line-height-title` | → `--text-xl--line-height` · 28px | → `--text-xl--line-height` · 28px | `--text-title` |
+| `--line-height-subtitle` | → `--text-lg--line-height` · 28px | → `--text-lg--line-height` · 28px | `--text-subtitle` |
+| `--line-height-body-large` | → `--text-base--line-height` · 24px | → `--text-base--line-height` · 24px | `--text-body-large` |
+| `--line-height-body` | → `--text-sm--line-height` · 20px | → `--text-sm--line-height` · 20px | `--text-body` |
+| `--line-height-body-strong` | → `--text-sm--line-height` · 20px | → `--text-sm--line-height` · 20px | `--text-body-strong` |
+| `--line-height-label` | → `--text-xs--line-height` · 16px | → `--text-xs--line-height` · 16px | `--text-label` |
+| `--line-height-caption` | → `--text-xs--line-height` · 16px | → `--text-xs--line-height` · 16px | `--text-caption` |
 
-### letter-spacing · 3
+### font-weight · 9
 
-**letter-spacing** (`tracking`). The only group that changes with the language: Arabic sets it to 0.
+Each style's weight. Each mode points the token at a primitive.
 
 | Token | Arabic | English | Used for |
 |---|---|---|---|
-| `--tracking-tight` | `0em` | `-0.025em` | Latin headings |
-| `--tracking-normal` | `0em` | `0em` | Everything else |
-| `--tracking-wide` | `0em` | `0.025em` | Latin small labels |
+| `--font-weight-display` | → `--font-weight-bold` · 700 | → `--font-weight-bold` · 700 | `--text-display` |
+| `--font-weight-heading` | → `--font-weight-semibold` · 600 | → `--font-weight-semibold` · 600 | `--text-heading` |
+| `--font-weight-title` | → `--font-weight-semibold` · 600 | → `--font-weight-semibold` · 600 | `--text-title` |
+| `--font-weight-subtitle` | → `--font-weight-semibold` · 600 | → `--font-weight-semibold` · 600 | `--text-subtitle` |
+| `--font-weight-body-large` | → `--font-weight-normal` · 400 | → `--font-weight-normal` · 400 | `--text-body-large` |
+| `--font-weight-body` | → `--font-weight-normal` · 400 | → `--font-weight-normal` · 400 | `--text-body` |
+| `--font-weight-body-strong` | → `--font-weight-medium` · 500 | → `--font-weight-medium` · 500 | `--text-body-strong` |
+| `--font-weight-label` | → `--font-weight-medium` · 500 | → `--font-weight-medium` · 500 | `--text-label` |
+| `--font-weight-caption` | → `--font-weight-normal` · 400 | → `--font-weight-normal` · 400 | `--text-caption` |
+
+### letter-spacing · 9
+
+Each style's letter-spacing (`tracking`). The only group that changes with the language: Arabic points every style at `--tracking-normal` (0), because letter-spacing pulls joined letters apart. Each mode points the token at a primitive.
+
+| Token | Arabic | English | Used for |
+|---|---|---|---|
+| `--letter-spacing-display` | → `--tracking-normal` · 0em | → `--tracking-tight` · -0.025em | `--text-display` |
+| `--letter-spacing-heading` | → `--tracking-normal` · 0em | → `--tracking-tight` · -0.025em | `--text-heading` |
+| `--letter-spacing-title` | → `--tracking-normal` · 0em | → `--tracking-normal` · 0em | `--text-title` |
+| `--letter-spacing-subtitle` | → `--tracking-normal` · 0em | → `--tracking-normal` · 0em | `--text-subtitle` |
+| `--letter-spacing-body-large` | → `--tracking-normal` · 0em | → `--tracking-normal` · 0em | `--text-body-large` |
+| `--letter-spacing-body` | → `--tracking-normal` · 0em | → `--tracking-normal` · 0em | `--text-body` |
+| `--letter-spacing-body-strong` | → `--tracking-normal` · 0em | → `--tracking-normal` · 0em | `--text-body-strong` |
+| `--letter-spacing-label` | → `--tracking-normal` · 0em | → `--tracking-normal` · 0em | `--text-label` |
+| `--letter-spacing-caption` | → `--tracking-normal` · 0em | → `--tracking-normal` · 0em | `--text-caption` |
 
 ## Rules
 
 1. Text uses a style: `text-body`, `text-heading`, never `text-sm` or `text-2xl`. Color is separate: `text-body text-secondary`.
-2. A font-weight override is allowed when the style's weight is wrong for the place: `text-subtitle font-normal`, `text-body font-semibold`.
-3. Modes switch by `lang` (`:lang(ar)`), never inside a component.
-4. Letter-spacing is Latin only.
-5. The driver app's Urdu, Hindi and Bengali aren't in the DS yet: `src/styles/driver-languages.css`.
+2. A mode points a semantic token at another primitive; a primitive never changes with a mode.
+3. A font-weight override is allowed when the style's weight is wrong for the place: `text-subtitle font-normal`, `text-body font-semibold`.
+4. Modes switch by `lang` (`:lang(ar)`), never inside a component. Latin text written outside a style gets its letter-spacing only in English: `[&:lang(en)]:tracking-wide`.
+5. The driver app's Urdu, Hindi and Bengali aren't in the DS yet: `src/styles/driver-languages.css` points the same semantic tokens at other primitives.

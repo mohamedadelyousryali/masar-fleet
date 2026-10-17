@@ -108,7 +108,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
               sits with its name. Movement is live telemetry and lives in the
               "Right now" card (D6: the two are never merged). */}
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-heading tracking-tight">
+            <h1 className="text-heading">
               {v.make} {v.model}
             </h1>
             <StatusBadge tone={vehicleStatusTone[v.status]}>{t.vehicleStatus[v.status]}</StatusBadge>

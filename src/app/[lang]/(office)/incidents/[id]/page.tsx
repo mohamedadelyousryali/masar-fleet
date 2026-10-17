@@ -123,7 +123,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
           <p className="text-body text-tertiary">
             <span dir="ltr">INC-{i.number}</span>
           </p>
-          <h1 className="text-heading tracking-tight">{t.alertType[i.primaryType]}</h1>
+          <h1 className="text-heading">{t.alertType[i.primaryType]}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-body">
             <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>
             <StatusBadge tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</StatusBadge>

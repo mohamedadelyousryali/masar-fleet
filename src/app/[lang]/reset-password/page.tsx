@@ -9,7 +9,7 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/[l
   const token = typeof sp.token === "string" ? sp.token : "";
   return (
     <AuthShell locale={locale} appName={t.app.name} languageLabel={t.nav.language} switchHref={`/${locale === "ar" ? "en" : "ar"}/reset-password?token=${token}`}>
-      <h1 className="mb-6 text-heading tracking-tight">{ta.resetTitle}</h1>
+      <h1 className="mb-6 text-heading">{ta.resetTitle}</h1>
       {token ? (
         <ResetForm locale={locale} token={token} labels={{ newPassword: ta.newPassword, confirmPassword: ta.confirmPassword, savePassword: ta.savePassword, errors: ta.errors }} />
       ) : (

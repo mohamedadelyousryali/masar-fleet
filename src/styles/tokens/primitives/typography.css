@@ -8,7 +8,8 @@
    semantic/typography.css (text-body, text-heading …), which alias them.
    Each size carries its own line-height. Fonts are set in
    app/[lang]/layout.tsx (next/font) and mapped in globals.css.
-   Per-language values are modes: semantic/typography.css.
+   These values never change with a mode: the language modes in
+   semantic/typography.css point semantic tokens at them.
    ───────────────────────────────────────────────────────────────────────── */
 
 @theme static {
@@ -47,7 +48,7 @@
   --leading-relaxed: 1.625; /* long reading text */
   --leading-loose: 2; /* Urdu (Nastaliq) */
 
-  /* letter-spacing (tracking): Latin only (semantic/typography.css sets it to 0 for Arabic) */
+  /* letter-spacing (tracking). Latin only: Arabic text uses --tracking-normal */
   --tracking-*: initial;
   --tracking-tight: -0.025em; /* Latin headings */
   --tracking-normal: 0em; /* everything else */

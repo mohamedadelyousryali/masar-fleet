@@ -58,7 +58,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
     <>
       <PageHeader title={`FC-${incident.incident.number}`} parent={{ label: tf.title, href: `/${locale}/fuel` }} ownHeading />
       <header className="mb-6 flex flex-wrap items-center gap-4">
-        <h1 className="text-heading tracking-tight" dir="ltr">
+        <h1 className="text-heading" dir="ltr">
           FC-{incident.incident.number}
         </h1>
         <PlateNumber letters={v.plateLetters} number={v.plateNumber} />

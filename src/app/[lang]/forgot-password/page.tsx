@@ -8,7 +8,7 @@ export default async function ForgotPasswordPage() {
   const ta = t.auth;
   return (
     <AuthShell locale={locale} appName={t.app.name} languageLabel={t.nav.language} switchHref={`/${locale === "ar" ? "en" : "ar"}/forgot-password`}>
-      <h1 className="text-heading tracking-tight">{ta.forgotTitle}</h1>
+      <h1 className="text-heading">{ta.forgotTitle}</h1>
       <p className="mt-1 mb-6 text-body text-tertiary">{ta.forgotSubtitle}</p>
       <ForgotForm locale={locale} labels={{ email: ta.email, sendLink: ta.sendLink, linkSent: ta.linkSent, demoNoEmail: ta.demoNoEmail, errors: ta.errors }} />
       <Link prefetch={false} href={`/${locale}/login`} className="mt-6 text-center text-body text-brand hover:underline">
