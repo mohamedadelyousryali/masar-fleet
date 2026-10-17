@@ -1,6 +1,6 @@
 # opacity
 
-Primitives · Figma: Primitives › `opacity/*` · Modes: Value
+Primitives · Figma: Primitives · Modes: Value
 
 How see-through something is. 0 = invisible, 100 = solid.
 

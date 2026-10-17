@@ -219,19 +219,19 @@ function NumberPage() {
 
 // Same "Used for" as docs/design-system/01-primitives/typography.md.
 const TYPE_USE: Record<string, { ar: string; en: string }> = {
-  "--text-xs": { ar: "text-label، text-caption", en: "text-label, text-caption" },
-  "--text-sm": { ar: "text-body، text-body-strong", en: "text-body, text-body-strong" },
-  "--text-base": { ar: "text-body-large", en: "text-body-large" },
-  "--text-lg": { ar: "text-subtitle", en: "text-subtitle" },
-  "--text-xl": { ar: "text-title", en: "text-title" },
-  "--text-2xl": { ar: "text-heading", en: "text-heading" },
-  "--text-4xl": { ar: "text-display", en: "text-display" },
+  "--text-xs": { ar: "--text-label، --text-caption", en: "--text-label, --text-caption" },
+  "--text-sm": { ar: "--text-body، --text-body-strong", en: "--text-body, --text-body-strong" },
+  "--text-base": { ar: "--text-body-large", en: "--text-body-large" },
+  "--text-lg": { ar: "--text-subtitle", en: "--text-subtitle" },
+  "--text-xl": { ar: "--text-title", en: "--text-title" },
+  "--text-2xl": { ar: "--text-heading", en: "--text-heading" },
+  "--text-4xl": { ar: "--text-display", en: "--text-display" },
   "--text-5xl": { ar: "رقم تقييم السائق، عنوان الديمو، الصفحة الرئيسية", en: "The driver score, the demo heading, landing" },
   "--text-6xl": { ar: "بداية الصفحة الرئيسية", en: "Landing hero" },
-  "--font-weight-normal": { ar: "text-body-large، text-body، text-caption", en: "text-body-large, text-body, text-caption" },
-  "--font-weight-medium": { ar: "text-body-strong، text-label", en: "text-body-strong, text-label" },
-  "--font-weight-semibold": { ar: "text-heading، text-title، text-subtitle", en: "text-heading, text-title, text-subtitle" },
-  "--font-weight-bold": { ar: "text-display", en: "text-display" },
+  "--font-weight-normal": { ar: "--text-body-large، --text-body، --text-caption", en: "--text-body-large, --text-body, --text-caption" },
+  "--font-weight-medium": { ar: "--text-body-strong، --text-label", en: "--text-body-strong, --text-label" },
+  "--font-weight-semibold": { ar: "--text-heading، --text-title، --text-subtitle", en: "--text-heading, --text-title, --text-subtitle" },
+  "--font-weight-bold": { ar: "--text-display", en: "--text-display" },
   "--leading-none": { ar: "اللوحات، badges، الأرقام الكبيرة", en: "Plates, badges, big numbers" },
   "--leading-tight": { ar: "العناوين اللي بتلف على سطرين", en: "Headings that wrap" },
   "--leading-relaxed": { ar: "النص الطويل", en: "Long reading text" },
@@ -263,13 +263,13 @@ function TypographyPrimitivesPage() {
       kicker={{ ar: "الأسس · المستوى ١", en: "Foundations · Tier 1" }}
       title={{ ar: "typography", en: "typography" }}
       description={{
-        ar: "القيم الخام للخط: الحجم، والوزن، وارتفاع السطر، والمسافة بين الحروف. الـ scale مقفول: أي حجم مش هنا مالهوش class.",
-        en: "The raw type values: size, weight, line height and letter spacing. The scale is closed: a size that isn't here has no class.",
+        ar: "القيم الخام للخط: text (font-size)، وfont-weight، وleading (line-height)، وtracking (letter-spacing)، وfont (family). الـ scale مقفول: أي قيمة مش هنا مالهاش class.",
+        en: "The raw type values: text (font-size), font-weight, leading (line-height), tracking (letter-spacing) and font (family). The scale is closed: a value that isn't here has no class.",
       }}
       collection={{ name: "Primitives", modes: ["Value"] }}
       sources={["src/styles/tokens/primitives/typography.css"]}
     >
-      <Section n="01" title={{ ar: "size", en: "size" }} description={{ ar: "كل حجم معاه ارتفاع السطر بتاعه. 4xl وما فوق للـ display بس.", en: "Each size carries its own line height. 4xl and up are display only." }}>
+      <Section n="01" title={{ ar: "text", en: "text" }} description={{ ar: "text (font-size). كل حجم معاه الـ line-height بتاعه. 4xl وما فوق للـ display بس.", en: "text (font-size). Each size carries its own line-height. 4xl and up are display only." }}>
         <div className="overflow-hidden rounded-xl border">
           <table className="w-full text-start text-xs">
             {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" }), t({ ar: "عيّنة", en: "Sample" })])}
@@ -287,7 +287,7 @@ function TypographyPrimitivesPage() {
         </div>
       </Section>
 
-      <Section n="02" title={{ ar: "weight", en: "weight" }}>
+      <Section n="02" title={{ ar: "font-weight", en: "font-weight" }}>
         <div className="overflow-hidden rounded-xl border">
           <table className="w-full text-start text-xs">
             {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" }), t({ ar: "عيّنة", en: "Sample" })])}
@@ -305,7 +305,7 @@ function TypographyPrimitivesPage() {
         </div>
       </Section>
 
-      <Section n="03" title={{ ar: "line-height", en: "line-height" }}>
+      <Section n="03" title={{ ar: "leading", en: "leading" }} description={{ ar: "leading (line-height)، بأسامي. للنص اللي مش text style (لوحة، badge)؛ الـ text style معاه الـ line-height بتاعه.", en: "leading (line-height), named. For text that isn't a text style (a plate, a badge); a text style already carries its line-height." }}>
         <div className="overflow-hidden rounded-xl border">
           <table className="w-full text-start text-xs">
             {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" }), t({ ar: "عيّنة", en: "Sample" })])}
@@ -323,7 +323,7 @@ function TypographyPrimitivesPage() {
         </div>
       </Section>
 
-      <Section n="04" title={{ ar: "letter-spacing", en: "letter-spacing" }} description={{ ar: "للاتيني بس. في العربي بتبقى صفر، لأنها بتفصل الحروف الموصولة.", en: "Latin only. It resolves to 0 in Arabic, where it would pull joined letters apart." }}>
+      <Section n="04" title={{ ar: "tracking", en: "tracking" }} description={{ ar: "tracking (letter-spacing). للاتيني بس. في العربي بيبقى صفر، لأنه بيفصل الحروف الموصولة.", en: "tracking (letter-spacing). Latin only. It resolves to 0 in Arabic, where it would pull joined letters apart." }}>
         <div className="overflow-hidden rounded-xl border">
           <table className="w-full text-start text-xs">
             {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" }), "Latin", "عربي"])}
@@ -342,7 +342,7 @@ function TypographyPrimitivesPage() {
         </div>
       </Section>
 
-      <Section n="05" title={{ ar: "family", en: "family" }}>
+      <Section n="05" title={{ ar: "font", en: "font" }} description={{ ar: "font (family).", en: "font (family)." }}>
         <div className="overflow-hidden rounded-xl border">
           <table className="w-full text-start text-xs">
             {head(["Token", "Value", t({ ar: "بيُستخدم في", en: "Used for" })])}
