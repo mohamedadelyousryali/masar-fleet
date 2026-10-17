@@ -86,5 +86,5 @@ Both Typography docs are generated from the CSS like the other collections, and 
 - **`check:scales`** fails on a raw `text-sm` … `text-4xl` or a numbered `leading-*` outside Storybook. `text-5xl` and `text-6xl` (the driver score, the demo heading) have no style yet.
 - **The landing page** keeps its own sizes, but its 11px became 12px with the rest.
 - **Checked in the browser** on 11 pages (office in Arabic and English, driver login): the only change is 11px → 12px.
-- **Two languages in the DS: Arabic and English.** The semantic Typography is two groups: `text` (the styles, Figma Text Styles) and `language` (the collection's modes, Arabic · English: family, weights, letter spacing). Only letter spacing differs today. The driver app's Urdu, Hindi and Bengali moved to `src/styles/driver-languages.css`, outside the DS, until we decide to build them.
+- **Two languages in the DS: Arabic and English.** The semantic Typography has four groups, one page each: `text` (the styles), `family`, `weight` and `tracking`, each with an Arabic and an English column. Only tracking differs today. The driver app's Urdu, Hindi and Bengali moved to `src/styles/driver-languages.css`, outside the DS, until we decide to build them.
 - **Storybook** shows the styles on a sample Masar page, every text labelled with its style, size / line height and weight, in Arabic or English.
