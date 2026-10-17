@@ -266,16 +266,26 @@ writeFileSync(out + "02-semantic/responsive.md", md);
   const decl = (css, re) => [...css.matchAll(re)].map((m) => ({ token: m[1], value: m[2].trim(), note: (m[3] ?? "").trim() }));
   const DECL = /(--[\w-]+):\s*([^;]+);[ \t]*(?:\/\*\s*(.*?)\s*\*\/)?/g;
   const prim = Object.fromEntries(decl(primRaw, DECL).map((d) => [d.token, d]));
-  // Text styles: --text-heading … with their line-height and font-weight.
+  // Semantic blocks: :root (both modes) and one :lang() block per mode.
+  const lang = {};
+  for (const m of semRaw.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    for (const sel of m[1].split(",").map((x) => x.trim())) {
+      const k = sel.match(/^:lang\((\w+)\)$/)?.[1] ?? (sel === ":root" ? "root" : null);
+      if (!k) continue;
+      for (const d of m[2].matchAll(/(--[\w-]+):\s*([^;]+);/g)) (lang[k] ??= {})[d[1]] = d[2].trim();
+    }
+  }
+  const target = (v) => v?.match(/^var\((--[\w-]+)\)$/)?.[1] ?? null;
+  // Text styles: --text-heading reads --font-size-heading, which aliases a primitive.
   const semTheme = semRaw.slice(semRaw.indexOf("@theme inline static {"), semRaw.indexOf("\n}", semRaw.indexOf("@theme inline static {")));
   const sem = Object.fromEntries(decl(semTheme, DECL).map((d) => [d.token, d]));
   const styles = Object.keys(sem).filter((k) => /^--text-[\w-]+$/.test(k) && !k.includes("--", 2)).map((k) => {
     const name = k.slice("--text-".length);
-    const size = sem[k].value.match(/var\(--text-(\w+)\)/)[1];
-    const weight = sem[`${k}--font-weight`].value.match(/var\(--font-weight-(\w+)\)/)[1];
+    const size = target(lang.root[`--font-size-${name}`]).slice("--text-".length);
+    const weight = target(lang.root[`--font-weight-${name}`]).slice("--font-weight-".length);
     return { name, token: k, size, weight, note: sem[k].note };
   });
-  const aliasedBy = (pred) => styles.filter(pred).map((s) => "`" + s.token + "`").join(", ");
+  const aliasedBy = (pred, prop) => styles.filter(pred).map((s) => "`--" + prop + "-" + s.name + "`").join(", ");
   const note = (d) => d.note.replace(/^[\d.]+(?:\s*·\s*)?/, "");
   const PRIM_TABLE = "| Token | Value | Used for |\n|---|---|---|\n";
 
@@ -295,16 +305,16 @@ writeFileSync(out + "02-semantic/responsive.md", md);
   doc += `### font-family · ${FAMILY.length}\n\n**font-family** (\`font\`). Loaded in \`app/[lang]/layout.tsx\` and mapped in \`globals.css\`.\n\n` + PRIM_TABLE;
   for (const [t, v, u] of FAMILY) doc += `| \`${t}\` | ${v} | ${u} |\n`;
   const sizes = Object.values(prim).filter((d) => /^--text-\w+$/.test(d.token));
-  doc += `\n### font-size · ${sizes.length}\n\n**font-size** (\`text\`). Each size carries its own line-height. *Used for* lists the text styles that alias it.\n\n` + PRIM_TABLE;
+  doc += `\n### font-size · ${sizes.length}\n\n**font-size** (\`text\`). Each size carries its own line-height. *Used for* lists the semantic tokens that alias it.\n\n` + PRIM_TABLE;
   for (const d of sizes) {
     const lh = prim[`${d.token}--line-height`].value;
     const lhPx = px(lh) ?? Number(lh) * px(d.value);
     const step = d.token.slice("--text-".length);
-    doc += `| \`${d.token}\` | \`${d.value}\` · ${px(d.value)}px · line ${lhPx}px | ${aliasedBy((s) => s.size === step) || cap(note(d))} |\n`;
+    doc += `| \`${d.token}\` | \`${d.value}\` · ${px(d.value)}px · line ${lhPx}px | ${aliasedBy((s) => s.size === step, "font-size") || cap(note(d))} |\n`;
   }
   const weights = Object.values(prim).filter((d) => d.token.startsWith("--font-weight-") && !d.token.endsWith("*"));
   doc += `\n### font-weight · ${weights.length}\n\n` + PRIM_TABLE;
-  for (const d of weights) doc += `| \`${d.token}\` | \`${d.value}\` | ${aliasedBy((s) => `--font-weight-${s.weight}` === d.token) || "Overrides only"} |\n`;
+  for (const d of weights) doc += `| \`${d.token}\` | \`${d.value}\` | ${aliasedBy((s) => `--font-weight-${s.weight}` === d.token, "font-weight") || "Overrides only"} |\n`;
   for (const [g, pre, what] of [["line-height", "--leading-", "**line-height** (`leading`), named. For text that isn't a text style (a plate, a badge); a text style carries its own line-height (font-size above)."], ["letter-spacing", "--tracking-", "**letter-spacing** (`tracking`). Latin only: the Arabic mode sets it to 0."]]) {
     const rows = Object.values(prim).filter((d) => d.token.startsWith(pre) && !d.token.endsWith("*"));
     doc += `\n### ${g} · ${rows.length}\n\n${what}\n\n` + PRIM_TABLE;
@@ -317,59 +327,50 @@ writeFileSync(out + "02-semantic/responsive.md", md);
   ]);
   writeFileSync(out + "01-primitives/typography.md", doc);
 
-  // Semantic: the text styles, then what each language mode changes.
-  const stripped = semRaw.replace(/\/\*[\s\S]*?\*\//g, "");
-  const lang = {};
-  for (const m of stripped.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    for (const sel of m[1].split(",").map((s) => s.trim())) {
-      const k = sel.match(/^:lang\((\w+)\)$/)?.[1] ?? (sel === ":root" ? "root" : null);
-      if (!k) continue;
-      for (const d of m[2].matchAll(/(--[\w-]+):\s*([^;]+);/g)) (lang[k] ??= {})[d[1]] = d[2].trim();
-    }
-  }
+  // Semantic: the text styles, then one group per property, one column per mode.
   const WEIGHT_PX = Object.fromEntries(weights.map((d) => [d.token, d.value]));
   doc = header({
     title: "Typography",
     tier: "Semantic · Figma: Typography · Modes: Arabic · English",
-    what: "The text styles components use, and the values that change per language. Each mode is one language; the page's `lang` picks it.",
+    what: "The text styles components use, and the semantic tokens they read: one per style and property. Each mode is one language; the page's `lang` picks it, and it points the tokens at primitives.",
     code: "src/styles/tokens/semantic/typography.css",
     story: "Foundations › Semantic › Typography",
   });
-  doc += `### text-styles · ${styles.length}\n\n**text-styles** (\`text\`). One class sets the font-size, line-height and font-weight together, like a Figma text style: \`text-heading\`, \`text-body\`.\n\n| Token | Value | Used for |\n|---|---|---|\n`;
-  for (const s of styles) {
-    const sz = prim[`--text-${s.size}`].value;
-    const lh = prim[`--text-${s.size}--line-height`].value;
-    doc += `| \`${s.token}\` | → \`--text-${s.size}\` · ${px(sz)} / ${px(lh) ?? Number(lh) * px(sz)} · ${s.weight} | ${cap(s.note)} |\n`;
-  }
+  doc += `### text-styles · ${styles.length}\n\n**text-styles** (\`text\`). One class sets font-size, line-height, font-weight and letter-spacing together, like a Figma text style. Each reads the four semantic tokens of its name below.\n\n| Token | Value | Used for |\n|---|---|---|\n`;
+  for (const s of styles) doc += `| \`${s.token}\` | \`--font-size-${s.name}\` · \`--line-height-${s.name}\` · \`--font-weight-${s.name}\` · \`--letter-spacing-${s.name}\` | ${cap(s.note)} |\n`;
   doc += `\n**Weight rule:** 400 for reading, 500 for emphasis and labels, 600 for headings, 700 for display only. 12px is the smallest text.\n`;
-  // What a text style is built from, one group per property, one column per mode.
   const MODES = [["Arabic", "ar"], ["English", "en"]];
-  const usedSizes = [...new Set(styles.map((s) => s.size))];
-  const stylesOf = (pred) => styles.filter(pred).map((s) => "`" + s.token + "`").join(", ");
-  const at = (l, t, fallback) => lang[l]?.[t] ?? fallback;
-  const lhOf = (step) => {
-    const v = prim[`--text-${step}--line-height`].value;
-    return `${px(v) ?? Number(v) * px(prim[`--text-${step}`].value)}px`;
+  const valueOf = (t) => {
+    const v = prim[t]?.value;
+    if (v == null) return "";
+    if (t.startsWith("--font-weight-") || t.startsWith("--tracking-")) return v;
+    const step = t.match(/^--text-(\w+)--line-height$/)?.[1];
+    if (step) return `${px(v) ?? Number(v) * px(prim[`--text-${step}`].value)}px`;
+    return `${px(v)}px`;
   };
-  const TRACKING = Object.values(prim).filter((d) => d.token.startsWith("--tracking-") && !d.token.endsWith("*"));
-  const TRACKING_USE = { "--tracking-tight": "Latin headings", "--tracking-normal": "Everything else", "--tracking-wide": "Latin small labels" };
   const GROUPS = [
-    ["font-family", "**font-family** (`font`). One family for Arabic and English: IBM Plex Sans Arabic carries both.", [["--font-sans", () => "IBM Plex Sans Arabic", "Every text style"]]],
-    ["font-size", "**font-size** (`text`). The sizes the text styles read. The same in both languages.", usedSizes.map((st) => [`--text-${st}`, () => `${px(prim[`--text-${st}`].value)}px`, stylesOf((s) => s.size === st)])],
-    ["font-weight", "The font-weights the text styles read. The same in both languages.", weights.map((d) => [d.token, (l) => at(l, d.token, WEIGHT_PX[d.token]), stylesOf((s) => `--font-weight-${s.weight}` === d.token) || "Overrides only"])],
-    ["line-height", "The line-height of each font-size. The same in both languages; a script with tall letters would set its own here.", usedSizes.map((st) => [`--text-${st}--line-height`, (l) => (lang[l]?.[`--text-${st}--line-height`] ? `${px(lang[l][`--text-${st}--line-height`])}px` : lhOf(st)), stylesOf((s) => s.size === st)])],
-    ["letter-spacing", "**letter-spacing** (`tracking`). The only group that changes with the language: Arabic sets it to 0.", TRACKING.map((d) => [d.token, (l) => at(l, d.token, d.value), TRACKING_USE[d.token] ?? cap(d.note)])],
+    ["font-size", "Each style's size."],
+    ["line-height", "Each style's line-height."],
+    ["font-weight", "Each style's weight."],
+    ["letter-spacing", "Each style's letter-spacing (`tracking`). The only group that changes with the language: Arabic points every style at `--tracking-normal` (0), because letter-spacing pulls joined letters apart."],
   ];
-  for (const [g, what, rows] of GROUPS) {
-    doc += `\n### ${g} · ${rows.length}\n\n${what}\n\n| Token | ${MODES.map((m) => m[0]).join(" | ")} | Used for |\n|---|${MODES.map(() => "---|").join("")}---|\n`;
-    for (const [t, v, u] of rows) doc += `| \`${t}\` | ${MODES.map(([, l]) => "`" + v(l) + "`").join(" | ")} | ${u} |\n`;
+  for (const [g, what] of GROUPS) {
+    doc += `\n### ${g} · ${styles.length}\n\n${what} Each mode points the token at a primitive.\n\n| Token | ${MODES.map((m) => m[0]).join(" | ")} | Used for |\n|---|${MODES.map(() => "---|").join("")}---|\n`;
+    for (const s of styles) {
+      const t = `--${g}-${s.name}`;
+      const cell = (l) => {
+        const a = target(lang[l]?.[t] ?? lang.root[t]);
+        return `→ \`${a}\` · ${valueOf(a)}`;
+      };
+      doc += `| \`${t}\` | ${MODES.map(([, l]) => cell(l)).join(" | ")} | \`${s.token}\` |\n`;
+    }
   }
   doc += "\n" + rules([
     "Text uses a style: `text-body`, `text-heading`, never `text-sm` or `text-2xl`. Color is separate: `text-body text-secondary`.",
+    "A mode points a semantic token at another primitive; a primitive never changes with a mode.",
     "A font-weight override is allowed when the style's weight is wrong for the place: `text-subtitle font-normal`, `text-body font-semibold`.",
-    "Modes switch by `lang` (`:lang(ar)`), never inside a component.",
-    "Letter-spacing is Latin only.",
-    "The driver app's Urdu, Hindi and Bengali aren't in the DS yet: `src/styles/driver-languages.css`.",
+    "Modes switch by `lang` (`:lang(ar)`), never inside a component. Latin text written outside a style gets its letter-spacing only in English: `[&:lang(en)]:tracking-wide`.",
+    "The driver app's Urdu, Hindi and Bengali aren't in the DS yet: `src/styles/driver-languages.css` points the same semantic tokens at other primitives.",
   ]);
   writeFileSync(out + "02-semantic/typography.md", doc);
 }

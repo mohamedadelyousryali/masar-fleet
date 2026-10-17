@@ -19,7 +19,7 @@ export default async function InvitePage({ searchParams }: PageProps<"/[lang]/in
       languageLabel={t.nav.language}
       switchHref={`/${locale === "ar" ? "en" : "ar"}/invite?token=${encodeURIComponent(token)}`}
     >
-      <h1 className="text-heading tracking-tight">{ti.title}</h1>
+      <h1 className="text-heading">{ti.title}</h1>
       {found ? (
         <>
           <p className="mt-1 mb-6 text-body text-tertiary">
