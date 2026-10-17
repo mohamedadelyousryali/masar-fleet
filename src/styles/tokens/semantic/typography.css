@@ -1,9 +1,48 @@
 /* ─────────────────────────────────────────────────────────────────────────
    Tier 2 · Typography (Figma collection "Typography", one mode per script)
+   Groups: text (the text styles) · family · weight.
+   Text styles: one class sets the size, line height and weight together,
+   like a Figma text style: text-heading, text-body … Each aliases the
+   primitives, so the script modes below change them too.
    Locale is a mode: the <html lang> picks it via :lang(), so components
-   keep using text-sm / font-medium and get the right script tuning.
+   keep using text-body and get the right script tuning.
    Family: IBM Plex Sans Arabic (Arabic + Latin, loaded in app/[lang]/layout).
    ───────────────────────────────────────────────────────────────────────── */
+
+/* Text styles. Weight rule: 400 reading text, 500 emphasis and labels,
+   600 headings, 700 display only. 12px is the smallest text.
+   inline: the class reads the primitive directly (text-body → var(--text-sm)),
+   so a script mode that changes --text-sm--line-height or a weight reaches
+   it. static: the variables are still written, for Figma and the docs. */
+@theme inline static {
+  --text-display: var(--text-4xl); /* big numbers and hero lines */
+  --text-display--line-height: var(--text-4xl--line-height);
+  --text-display--font-weight: var(--font-weight-bold);
+  --text-heading: var(--text-2xl); /* the page title */
+  --text-heading--line-height: var(--text-2xl--line-height);
+  --text-heading--font-weight: var(--font-weight-semibold);
+  --text-title: var(--text-xl); /* a section or dialog title */
+  --text-title--line-height: var(--text-xl--line-height);
+  --text-title--font-weight: var(--font-weight-semibold);
+  --text-subtitle: var(--text-lg); /* a card or panel title, a KPI value */
+  --text-subtitle--line-height: var(--text-lg--line-height);
+  --text-subtitle--font-weight: var(--font-weight-semibold);
+  --text-body-large: var(--text-base); /* reading text that needs room: card titles, driver app */
+  --text-body-large--line-height: var(--text-base--line-height);
+  --text-body-large--font-weight: var(--font-weight-normal);
+  --text-body: var(--text-sm); /* the default: paragraphs, table cells, form fields */
+  --text-body--line-height: var(--text-sm--line-height);
+  --text-body--font-weight: var(--font-weight-normal);
+  --text-body-strong: var(--text-sm); /* body text that stands out: names, buttons, menu items */
+  --text-body-strong--line-height: var(--text-sm--line-height);
+  --text-body-strong--font-weight: var(--font-weight-medium);
+  --text-label: var(--text-xs); /* labels, badges, table heads, tabs */
+  --text-label--line-height: var(--text-xs--line-height);
+  --text-label--font-weight: var(--font-weight-medium);
+  --text-caption: var(--text-xs); /* hints, timestamps, secondary details */
+  --text-caption--line-height: var(--text-xs--line-height);
+  --text-caption--font-weight: var(--font-weight-normal);
+}
 
 :root {
   --font-script: system-ui; /* fallback for scripts Plex doesn't cover */

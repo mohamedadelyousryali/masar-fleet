@@ -93,7 +93,7 @@ export function SaveReport({
             </SheetHeader>
             <div className="space-y-4 px-4">
               <label className="block space-y-1.5">
-                <span className="text-sm font-medium">{rb.saveDialog.name}</span>
+                <span className="text-body-strong">{rb.saveDialog.name}</span>
                 <input
                   autoFocus
                   value={name}
@@ -104,9 +104,9 @@ export function SaveReport({
                   aria-invalid={!!error}
                   data-testid="save-name"
                 />
-                {error && <span className="block text-xs text-danger">{error}</span>}
+                {error && <span className="block text-caption text-danger">{error}</span>}
               </label>
-              <label className="flex items-start gap-2 text-sm">
+              <label className="flex items-start gap-2 text-body">
                 <input type="checkbox" className="mt-0.5 size-4 accent-brand" checked={shared} onChange={(e) => setShared(e.target.checked)} />
                 <span>{rb.saveDialog.share}</span>
               </label>

@@ -29,7 +29,7 @@ export type FormVehicle = {
 // One look for every pick on the form: a chip that reads as chosen.
 const chip = (on: boolean) =>
   cn(
- "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors outline-none focus-visible:focus-ring",
+ "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-body transition-colors outline-none focus-visible:focus-ring",
     on
       ? "border-brand/40 bg-brand-solid/10 font-medium text-brand"
       : "hover:bg-neutral-subtle",
@@ -44,7 +44,7 @@ function Field({
 }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">{label}</legend>
+      <legend className="mb-2 text-body-strong">{label}</legend>
       {children}
     </fieldset>
   );
@@ -142,7 +142,7 @@ export function NewWorkOrderForm({
         />
         {vehicle?.openWo && (
           <p
-            className="flex items-start gap-2 rounded-lg bg-warning-solid/10 px-3 py-2 text-sm"
+            className="flex items-start gap-2 rounded-lg bg-warning-solid/10 px-3 py-2 text-body"
             data-testid="already-open"
           >
             <TriangleAlert className="mt-0.5 icon-size-md shrink-0 icon-warning" />
@@ -232,7 +232,7 @@ export function NewWorkOrderForm({
           ]}
           ariaLabel={mt.workshopOptional}
           disabled={!vehicle}
-          className="h-(--control-height) w-full max-w-sm justify-between ps-3 text-sm"
+          className="h-(--control-height) w-full max-w-sm justify-between ps-3 text-body"
           testId="new-wo-workshop"
         />
       </Field>
@@ -328,12 +328,12 @@ function VehiclePicker({
               number={current.plateNumber}
               row={locale}
             />
-            <span className="min-w-0 flex-1 truncate text-sm">
+            <span className="min-w-0 flex-1 truncate text-body">
               {current.model}
             </span>
           </>
         ) : (
-          <span className="flex-1 text-sm text-tertiary">
+          <span className="flex-1 text-body text-tertiary">
             {mt.choose}
           </span>
         )}
@@ -355,13 +355,13 @@ function VehiclePicker({
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={mt.searchPlate}
-              className="h-10 w-full bg-transparent text-sm outline-none"
+              className="h-10 w-full bg-transparent text-body outline-none"
               data-testid="vehicle-search"
             />
           </div>
           <ul role="listbox" className="max-h-72 overflow-y-auto p-1">
             {shown.length === 0 && (
-              <li className="px-3 py-6 text-center text-sm text-tertiary">
+              <li className="px-3 py-6 text-center text-body text-tertiary">
                 {mt.noVehicles}
               </li>
             )}
@@ -377,7 +377,7 @@ function VehiclePicker({
                     setQ("");
                   }}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-start text-sm hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none",
+                    "flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-start text-body hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none",
                     v.id === value && "bg-brand-solid/5",
                   )}
                 >

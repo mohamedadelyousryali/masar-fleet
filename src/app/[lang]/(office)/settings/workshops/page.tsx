@@ -34,9 +34,9 @@ export default async function WorkshopsPage() {
       </CardHeader>
       <CardContent className="space-y-4 p-0">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm" data-testid="workshops-table">
+          <table className="w-full text-body" data-testid="workshops-table">
             <thead className="bg-neutral-subtle text-tertiary">
-              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium">
+              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong">
                 <th>{tw.name}</th>
                 <th>{tw.branch}</th>
                 <th>{tw.type}</th>
@@ -60,7 +60,7 @@ export default async function WorkshopsPage() {
                   <td>{w.branch}</td>
                   <td>
                     {w.internal ? tw.internal : tw.external}
-                    {w.dealer && <span className="ms-2 rounded-full bg-brand-solid/10 px-2 py-0.5 text-xs text-brand">{tw.dealer}</span>}
+                    {w.dealer && <span className="ms-2 rounded-full bg-brand-solid/10 px-2 py-0.5 text-caption text-brand">{tw.dealer}</span>}
                   </td>
                   <td>{w.brands?.length ? w.brands.join(ar ? "، " : ", ") : "—"}</td>
                   <td dir="ltr" className="text-start tabular-nums">

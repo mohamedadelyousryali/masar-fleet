@@ -213,7 +213,7 @@ export function DataTable({
           <div className="absolute inset-x-0 top-0 z-20 h-0.5 animate-pulse bg-brand-solid" />
         )}
         {empty ? (
-          <div className="py-16 text-center text-sm text-tertiary">
+          <div className="py-16 text-center text-body text-tertiary">
             {labels.noResults}
           </div>
         ) : (

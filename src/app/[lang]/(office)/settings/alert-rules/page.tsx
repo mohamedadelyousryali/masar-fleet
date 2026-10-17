@@ -51,9 +51,9 @@ export default async function AlertRulesPage() {
         </CardHeader>
         <CardContent className="space-y-5 p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-body">
               <thead className="bg-neutral-subtle text-tertiary">
-                <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium">
+                <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong">
                   <th>{how.type}</th>
                   <th>{how.goesTo}</th>
                   <th>{how.alsoTold}</th>
@@ -73,7 +73,7 @@ export default async function AlertRulesPage() {
                         {t.alertType[type]}
                         {/* Driver reports: the team depends on the category picked in the app. */}
                         {type === "driver_issue" && (
-                          <ul className="mt-1 space-y-0.5 text-xs font-normal text-tertiary">
+                          <ul className="mt-1 space-y-0.5 text-caption text-tertiary">
                             {(Object.keys(DRIVER_REPORT_ROUTES) as IssueCategory[]).map((c) => (
                               <li key={c}>
                                 {t.issueCategory[c]}: {t.roles[DRIVER_REPORT_ROUTES[c].owner]} · {t.severity[DRIVER_REPORT_ROUTES[c].severity]}
@@ -82,7 +82,7 @@ export default async function AlertRulesPage() {
                           </ul>
                         )}
                         {(type === "fault_code" || type === "tracker_offline" || type === "wasl_not_transmitting") && (
-                          <p className="mt-1 text-xs font-normal text-tertiary">{how.raised[type]}</p>
+                          <p className="mt-1 text-caption text-tertiary">{how.raised[type]}</p>
                         )}
                       </td>
                       <td>{t.roles[d.owner]}</td>
@@ -99,7 +99,7 @@ export default async function AlertRulesPage() {
             </table>
           </div>
 
-          <dl className="grid gap-4 px-4 pb-1 text-sm tablet:grid-cols-3">
+          <dl className="grid gap-4 px-4 pb-1 text-body tablet:grid-cols-3">
             <div>
               <dt className="font-medium">{how.ladder}</dt>
               <dd className="mt-1 text-tertiary">{how.ladderBody}</dd>

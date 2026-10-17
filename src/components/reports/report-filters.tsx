@@ -65,7 +65,7 @@ export function ReportFilters({
 
   // Same controls as the DataTable toolbar, with a brand border once a
   // filter narrows the data.
-  const dateLabel = "flex items-center gap-1.5 text-xs text-tertiary";
+  const dateLabel = "flex items-center gap-1.5 text-caption text-tertiary";
   return (
     <div className="flex flex-wrap items-center gap-3" aria-busy={pending}>
       {only !== "branch" && (

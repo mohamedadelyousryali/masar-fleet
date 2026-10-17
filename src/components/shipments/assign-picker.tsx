@@ -72,11 +72,11 @@ export function AssignPicker({
                   <Badge variant="secondary">{labels.suggested}</Badge>
                 )}
               </span>
-              <span className="block text-xs text-tertiary">
+              <span className="block text-caption text-tertiary">
                 {o.why.join(" · ")}
               </span>
             </span>
-            <span className="shrink-0 text-xs text-tertiary tabular-nums">
+            <span className="shrink-0 text-caption text-tertiary tabular-nums">
               {o.extra}
             </span>
           </DropdownMenuItem>

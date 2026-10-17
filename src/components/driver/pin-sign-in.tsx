@@ -50,7 +50,7 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
             autoComplete="tel"
             dir="ltr"
             placeholder="05x xxx xxxx"
-            className="h-14 w-full rounded-2xl border bg-surface ps-12 pe-3 text-start text-lg tracking-wide"
+            className="h-14 w-full rounded-2xl border bg-surface ps-12 pe-3 text-start text-subtitle font-normal tracking-wide"
           />
         </span>
       </label>
@@ -58,7 +58,7 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
       <div>
         <p className="mb-2 flex items-center justify-between font-medium">
           {labels.pin}
-          <Link prefetch={false} href={`/${lang}/driver/forgot-pin`} className="text-sm font-normal text-brand hover:underline">
+          <Link prefetch={false} href={`/${lang}/driver/forgot-pin`} className="text-body text-brand hover:underline">
             {labels.forgotPin}
           </Link>
         </p>
@@ -70,12 +70,12 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
         {/* Always laid out like a phone keypad, left to right. */}
         <div dir="ltr" className="grid grid-cols-3 gap-2">
           {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
-            <button key={d} type="button" onClick={() => press(d)} className="h-14 rounded-2xl border bg-surface text-2xl font-semibold active:bg-neutral-subtle">
+            <button key={d} type="button" onClick={() => press(d)} className="h-14 rounded-2xl border bg-surface text-heading active:bg-neutral-subtle">
               {d}
             </button>
           ))}
           <span />
-          <button type="button" onClick={() => press("0")} className="h-14 rounded-2xl border bg-surface text-2xl font-semibold active:bg-neutral-subtle">
+          <button type="button" onClick={() => press("0")} className="h-14 rounded-2xl border bg-surface text-heading active:bg-neutral-subtle">
             0
           </button>
           <button
@@ -97,7 +97,7 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
       <button
         type="submit"
         disabled={pending || pin.length !== 4}
-        className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand-solid text-lg font-semibold text-on-brand disabled:opacity-50"
+        className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand-solid text-subtitle text-on-brand disabled:opacity-50"
       >
         {pending && <LoaderCircle className="icon-size-lg animate-spin" />}
         {labels.signInButton}

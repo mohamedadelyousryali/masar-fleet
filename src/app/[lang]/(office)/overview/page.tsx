@@ -132,10 +132,10 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
       {/* 1 · The fleet now */}
       <section aria-labelledby="now-title" data-testid="fleet-now">
         <div className="mb-2 flex items-center gap-2">
-          <h2 id="now-title" className="text-sm font-semibold">
+          <h2 id="now-title" className="text-body font-semibold">
             {o.now}
           </h2>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-success-solid/10 px-2 py-0.5 text-xs font-medium text-success">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-success-solid/10 px-2 py-0.5 text-label text-success">
             <span className="size-1.5 animate-pulse rounded-full bg-success-solid motion-reduce:animate-none" aria-hidden />
             {o.nowBadge}
           </span>
@@ -154,7 +154,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
                 className="absolute inset-0 flex items-start justify-end p-2"
                 aria-label={o.mapOpen}
               >
-                <span className="inline-flex items-center gap-1 rounded-md bg-surface/90 px-2 py-1 text-xs shadow-sm hover:underline">
+                <span className="inline-flex items-center gap-1 rounded-md bg-surface/90 px-2 py-1 text-caption shadow-sm hover:underline">
                   {o.mapOpen}
                   <ArrowUpRight className="icon-size-sm rtl:-scale-x-100" aria-hidden />
                 </span>
@@ -164,10 +164,10 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
               data-testid="vehicles-now"
               className="border-t p-4 laptop:absolute laptop:start-3 laptop:bottom-3 laptop:w-72 laptop:rounded-lg laptop:border laptop:bg-surface/90 laptop:shadow-md laptop:backdrop-blur-sm"
             >
-              <p className="text-xs text-tertiary">{o.available}</p>
-              <p className="text-2xl leading-tight font-medium tabular-nums">
+              <p className="text-caption text-tertiary">{o.available}</p>
+              <p className="text-heading leading-tight font-medium tabular-nums">
                 <Figure value={n(fleet.active)} />
-                <span className="ms-1.5 text-sm text-tertiary">{fill(o.ofTotal, { n: n(fleet.total) })}</span>
+                <span className="ms-1.5 text-body-strong text-tertiary">{fill(o.ofTotal, { n: n(fleet.total) })}</span>
               </p>
               <StatusBar
                 total={fleet.total}
@@ -178,7 +178,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
                   { value: other, className: "bg-(--color-text-tertiary)/40" },
                 ]}
               />
-              <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+              <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-body">
                 <StatusKey href={`/${locale}/vehicles`} dot="bg-success-solid" label={o.fleet.active} value={n(fleet.active)} />
                 <StatusKey href={`/${locale}/maintenance`} dot="bg-warning-solid" label={o.fleet.maintenance} value={n(fleet.maintenance)} />
                 <StatusKey href={`/${locale}/compliance`} dot="bg-danger-solid" label={o.fleet.blocked} value={n(fleet.blocked)} />
@@ -214,7 +214,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
       {/* 2 · This period */}
       <section aria-labelledby="period-title" className="mt-8" data-testid="period">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <h2 id="period-title" className="text-sm font-semibold">
+          <h2 id="period-title" className="text-body font-semibold">
             {o.period}
           </h2>
           <PeriodBar only="period" period={period} branch={branch} branches={branchOpts} earliest={earliest} now={now} tr={tr} className="mb-0" />
@@ -271,7 +271,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
             labels={{ sar: o.sar, all: c.all, current: c.current, previous: c.previous, fuel: c.fuel, maintenance: c.maintenance, renewals: c.renewals }}
           />
           {!comparable && earliest && (
-            <p className="mt-2 text-xs text-tertiary">{fill(c.noPrevious, { date: formatDate(earliest, locale) })}</p>
+            <p className="mt-2 text-caption text-tertiary">{fill(c.noPrevious, { date: formatDate(earliest, locale) })}</p>
           )}
         </ChartCard>
         <div className="mt-3 grid gap-3 laptop:grid-cols-2">
@@ -306,8 +306,8 @@ function ChartCard({
     <Card size="sm" className={className} data-testid={testId}>
       <CardContent>
         <div className="mb-2 flex items-baseline justify-between gap-3">
-          <h3 className="text-sm font-medium">{title}</h3>
-          <Link prefetch={false} href={href} className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-brand hover:underline">
+          <h3 className="text-body-strong">{title}</h3>
+          <Link prefetch={false} href={href} className="inline-flex shrink-0 items-center gap-0.5 text-label text-brand hover:underline">
             {more}
             <ArrowUpRight className="icon-size-sm rtl:-scale-x-100" aria-hidden />
           </Link>

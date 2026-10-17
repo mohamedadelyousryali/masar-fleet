@@ -278,7 +278,7 @@ export default async function ShipmentsPage({
           ]}
           actions={actions}
         >
-          <table className="w-full text-sm">
+          <table className="w-full text-body">
             <ShipmentHead t={t} />
             {view === "list" ? (
               <tbody className="divide-y divide-subtle">
@@ -312,7 +312,7 @@ export default async function ShipmentsPage({
                             <PlateNumber letters={g.vehicle.plateLetters} number={g.vehicle.plateNumber} row={locale} />
                           </Link>
                           <span>{g.driver ? name(g.driver) : "—"}</span>
-                          <span className="text-xs text-tertiary">
+                          <span className="text-caption text-tertiary">
                             {fill(ts.groupMeta, {
                               n: n(g.stops),
                               d: n(g.delivered),

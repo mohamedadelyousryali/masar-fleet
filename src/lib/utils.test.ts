@@ -24,6 +24,12 @@ describe("cn", () => {
     expect(cn("icon-brand", "text-default")).toBe("text-default");
   });
 
+  it("treats a text style as a size, not a color", () => {
+    expect(cn("text-body", "text-caption")).toBe("text-caption");
+    expect(cn("text-body-strong text-secondary", "text-label")).toBe("text-secondary text-label");
+    expect(cn("text-heading", "text-default")).toBe("text-heading text-default");
+  });
+
   it("keeps one focus ring", () => {
     expect(cn("focus-visible:focus-ring", "focus-visible:focus-ring-inset")).toBe("focus-visible:focus-ring-inset");
   });

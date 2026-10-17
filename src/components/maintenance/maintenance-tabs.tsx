@@ -24,14 +24,14 @@ export function MaintenanceTabs({ current, locale, mt, due }: { current: Mainten
           scroll={false}
           aria-current={current === tab.key ? "page" : undefined}
           className={cn(
-            "-mb-px border-b-medium px-3 py-2 text-sm transition-colors",
+            "-mb-px border-b-medium px-3 py-2 text-body transition-colors",
             current === tab.key ? "border-brand font-medium text-default" : "border-transparent text-tertiary hover:text-default"
           )}
           data-testid={`tab-${tab.key}`}
         >
           {mt.board.tabs[tab.key]}
           {tab.key === "schedule" && due > 0 && (
-            <span className="ms-1.5 rounded-full bg-warning-solid/20 px-1.5 text-xs font-medium text-warning tabular-nums">{formatNumber(due, locale)}</span>
+            <span className="ms-1.5 rounded-full bg-warning-solid/20 px-1.5 text-label text-warning tabular-nums">{formatNumber(due, locale)}</span>
           )}
         </Link>
       ))}

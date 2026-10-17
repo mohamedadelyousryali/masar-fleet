@@ -82,7 +82,7 @@ export function NoteComposer({
         rows={3}
         required={required}
         placeholder={over ? labels.drop : labels.placeholder}
-        className="block w-full resize-none bg-transparent px-3 pt-2.5 pb-1 text-sm outline-none placeholder:text-tertiary"
+        className="block w-full resize-none bg-transparent px-3 pt-2.5 pb-1 text-body outline-none placeholder:text-tertiary"
         data-testid="new-wo-note"
       />
 
@@ -127,12 +127,12 @@ export function NoteComposer({
           {labels.attach}
         </Button>
         {refused && (
-          <span className="text-xs text-danger" role="status">
+          <span className="text-caption text-danger" role="status">
             {labels.limit}
           </span>
         )}
         <span
-          className="ms-auto pe-2 text-xs text-tertiary tabular-nums"
+          className="ms-auto pe-2 text-caption text-tertiary tabular-nums"
           dir="ltr"
         >
           {files.length} / {MAX_FILES}
@@ -175,7 +175,7 @@ function FileTile({
       ) : (
         <div className="flex h-14 w-36 items-center gap-2 rounded-md border bg-neutral-subtle/50 px-2">
           <Icon className="icon-size-lg shrink-0 icon-tertiary" />
-          <span className="min-w-0 text-xs leading-tight">
+          <span className="min-w-0 text-caption leading-tight">
             <span className="block truncate font-medium" dir="auto">
               {file.name.slice(0, dot > 0 ? dot : undefined)}
             </span>

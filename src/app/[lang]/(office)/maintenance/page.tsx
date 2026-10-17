@@ -94,7 +94,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
       .filter((w) => matches(q, `WO-${w.number}`, w.number, w.titleAr, w.titleEn, ...plateSearchText(w.vehicle.plateLetters, w.vehicle.plateNumber)))
       .sort((a, b) => +endedAt(b) - +endedAt(a));
     const p = paginate(rows, param(sp, "page"), size);
-    const th = "[&>th]:px-3 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap";
+    const th = "[&>th]:px-3 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
     const td = "[&>td]:px-3 [&>td]:py-2 [&>td]:whitespace-nowrap";
     // WO and vehicle stay put when the table scrolls sideways. Solid
     // backgrounds so the cells sliding under them don't show through; the
@@ -125,7 +125,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
             empty={p.total === 0}
             labels={{ ...t.list, search: mb.historySearch }}
           >
-            <table className="w-full text-sm" data-testid="wo-history-table">
+            <table className="w-full text-body" data-testid="wo-history-table">
               <thead className="bg-neutral-subtle text-tertiary">
                 <tr className={th}>
                   <th className={cn(pinHead, "start-0 w-24 min-w-24")}>{mb.cols.wo}</th>
@@ -212,7 +212,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
         <div className="flex min-w-0 flex-1 gap-3 overflow-x-auto pb-1" data-testid="board">
           <Column title={mt.reports.title} count={reports.length} accent="bg-warning-solid" testid="col-reports" locale={locale}>
             {reports.length === 0 ? (
-              <p className="flex items-center gap-2 p-2 text-xs text-tertiary">
+              <p className="flex items-center gap-2 p-2 text-caption text-tertiary">
                 <CircleCheck className="icon-size-md icon-success" />
                 {mb.reportsEmpty}
               </p>
@@ -232,8 +232,8 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                     {(i.severity === "critical" || i.severity === "high") && <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>}
                   </div>
                   <p className="mt-1 line-clamp-2 font-medium">{shortTitle(reportTitle(i, t, locale))}</p>
-                  {i.source !== "inspection" && !i.canContinue && <p className="text-xs text-danger">{tm.cannotContinue}</p>}
-                  <p className="mt-2 flex items-center gap-1.5 text-xs text-tertiary">
+                  {i.source !== "inspection" && !i.canContinue && <p className="text-caption text-danger">{tm.cannotContinue}</p>}
+                  <p className="mt-2 flex items-center gap-1.5 text-caption text-tertiary">
                     {i.source === "inspection" ? <CalendarCheck className="icon-size-sm" /> : i.source === "alert" ? <Bell className="icon-size-sm" /> : i.source === "fuel" ? <Fuel className="icon-size-sm" /> : <User className="icon-size-sm" />}
                     <span className="min-w-0 truncate">{source(i)}</span>
                     <span className="ms-auto shrink-0">{formatAgo(i.createdAt, locale, now)}</span>
@@ -247,7 +247,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
             return (
               <Column key={st} title={mt.stages[st]} count={wos.length} accent={ACCENT[st]} testid={`col-${st}`} locale={locale}>
                 {wos.length === 0 ? (
-                  <p className="p-2 text-xs text-tertiary">{mb.empty}</p>
+                  <p className="p-2 text-caption text-tertiary">{mb.empty}</p>
                 ) : (
                   wos.map((w) => <WoCard key={w.id} w={w} type={typeOf(w)} href={href({ wo: w.id })} active={w.id === openWo?.id} locale={locale} now={now} mt={mt} sar={t.fuel.sar} />)
                 )}
@@ -283,7 +283,7 @@ function since(w: Wo) {
 const shortTitle = (title: string) => title.replace(/^(Scheduled service|صيانة دورية):\s*/, "");
 
 function CardPlate({ letters, number, locale }: { letters: string; number: string; locale: Locale }) {
-  return <span className="shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums">{plateText(letters, number, locale)}</span>;
+  return <span className="shrink-0 whitespace-nowrap text-body font-semibold tabular-nums">{plateText(letters, number, locale)}</span>;
 }
 
 // rest · hover (stronger edge + lift) · pressed (tint) · selected (petrol
@@ -291,7 +291,7 @@ function CardPlate({ letters, number, locale }: { letters: string; number: strin
 // Nothing changes size, so cards never shift.
 const card = () =>
   cn(
-    "block rounded-lg border bg-surface p-3 text-sm shadow-xs transition-[border-color,background-color,box-shadow]",
+    "block rounded-lg border bg-surface p-3 text-body shadow-xs transition-[border-color,background-color,box-shadow]",
     "hover:border-strong hover:shadow-sm active:bg-neutral-subtle/60",
     "data-selected:border-brand data-selected:bg-brand-solid/5 data-selected:shadow-none data-selected:ring-thin data-selected:ring-brand"
   );
@@ -299,10 +299,10 @@ const card = () =>
 function Column({ title, count, accent, testid, locale, children }: { title: string; count: number; accent: string; testid: string; locale: Locale; children: React.ReactNode }) {
   return (
     <section className="flex min-h-0 min-w-64 flex-1 basis-0 flex-col rounded-xl transition-colors hover:bg-neutral-subtle/40" data-testid={testid}>
-      <h2 className="flex shrink-0 items-center gap-2 px-3 pt-3 pb-2 text-sm font-medium">
+      <h2 className="flex shrink-0 items-center gap-2 px-3 pt-3 pb-2 text-body-strong">
         <span className={cn("size-2 rounded-full", accent)} aria-hidden />
         {title}
-        <span className="ms-auto rounded-full bg-neutral-subtle px-1.5 text-xs font-normal text-tertiary tabular-nums">{formatNumber(count, locale)}</span>
+        <span className="ms-auto rounded-full bg-neutral-subtle px-1.5 text-caption text-tertiary tabular-nums">{formatNumber(count, locale)}</span>
       </h2>
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">{children}</div>
     </section>
@@ -346,7 +346,7 @@ function WoCard({
           {parts && <StatusBadge tone="warn">{mt.board.waitingParts}</StatusBadge>}
         </div>
       )}
-      <p className="mt-2 flex items-center gap-1.5 text-xs text-tertiary">
+      <p className="mt-2 flex items-center gap-1.5 text-caption text-tertiary">
         <span dir="ltr" className="shrink-0 tabular-nums">
           WO-{w.number}
         </span>

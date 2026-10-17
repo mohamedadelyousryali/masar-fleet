@@ -135,7 +135,7 @@ export function UsersView({
     );
   };
 
-  const th = "[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap";
+  const th = "[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
   const td = "[&>td]:px-4 [&>td]:py-3";
 
   return (
@@ -147,7 +147,7 @@ export function UsersView({
         </Button>
       </HeaderActions>
       <DataTable {...table}>
-        <table className="w-full min-w-[56rem] table-fixed text-sm">
+        <table className="w-full min-w-[56rem] table-fixed text-body">
           <thead className="text-tertiary">
             <tr className={th}>
               {/* Fixed shares so no column hogs the row: name and email get the
@@ -183,7 +183,7 @@ export function UsersView({
                 >
                   <td className="truncate" title={r.name}>
                     <span className="font-medium">{r.name}</span>
-                    {r.self && <span className="ms-1.5 text-sm text-default/60">({t.you})</span>}
+                    {r.self && <span className="ms-1.5 text-body text-default/60">({t.you})</span>}
                   </td>
                   <td className="truncate text-default/60" title={r.email ?? undefined}>
                     <bdi dir="ltr">{r.email ?? "—"}</bdi>

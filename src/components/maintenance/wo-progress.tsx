@@ -76,7 +76,7 @@ export function WoProgress({ wo, limits, mt, locale, hideNext }: { wo: WorkOrder
             >
               <span
                 className={cn(
-                  "relative flex size-6 shrink-0 items-center justify-center rounded-full border bg-surface text-xs tabular-nums",
+                  "relative flex size-6 shrink-0 items-center justify-center rounded-full border bg-surface text-caption tabular-nums",
                   done && "border-brand bg-brand-solid text-on-brand",
                   now && "border-brand bg-[color-mix(in_oklab,var(--color-bg-brand-solid)_10%,var(--color-bg-surface))] font-semibold text-brand ring-medium ring-brand/20",
                   !done && !now && "text-tertiary"
@@ -84,7 +84,7 @@ export function WoProgress({ wo, limits, mt, locale, hideNext }: { wo: WorkOrder
               >
                 {done ? <Check className="icon-size-sm" /> : idx + 1}
               </span>
-              <span className={cn("text-center text-sm leading-tight text-balance [overflow-wrap:anywhere]", now ? "font-medium text-default" : "text-tertiary")}>{mt.flow.steps[st]}</span>
+              <span className={cn("text-center text-body leading-tight text-balance [overflow-wrap:anywhere]", now ? "font-medium text-default" : "text-tertiary")}>{mt.flow.steps[st]}</span>
             </li>
           );
         })}
@@ -92,7 +92,7 @@ export function WoProgress({ wo, limits, mt, locale, hideNext }: { wo: WorkOrder
       </div>
       {next && (
         <p
-          className={cn("rounded-lg px-3 py-2 text-sm", cancelled ? "bg-neutral-subtle text-tertiary" : waiting ? "bg-warning-solid/10" : "bg-brand-solid/5")}
+          className={cn("rounded-lg px-3 py-2 text-body", cancelled ? "bg-neutral-subtle text-tertiary" : waiting ? "bg-warning-solid/10" : "bg-brand-solid/5")}
           data-testid="wo-next"
         >
           {!cancelled && <span className="me-1 font-medium">{mt.flow.next}:</span>}

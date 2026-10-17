@@ -18,9 +18,9 @@ export function PageError({ error, retry }: { error: Error & { digest?: string }
     <div role="alert" className="grid place-items-center rounded-xl border border-dashed py-20 text-center">
       <TriangleAlert className="icon-size-xl icon-danger" />
       <p className="mt-3 font-medium">{t.errorTitle}</p>
-      <p className="mt-1 max-w-sm text-sm text-tertiary">{t.errorBody}</p>
+      <p className="mt-1 max-w-sm text-body text-tertiary">{t.errorBody}</p>
       {error.digest && (
-        <p className="mt-2 font-mono text-xs text-tertiary" dir="ltr">
+        <p className="mt-2 font-mono text-caption text-tertiary" dir="ltr">
           {error.digest}
         </p>
       )}

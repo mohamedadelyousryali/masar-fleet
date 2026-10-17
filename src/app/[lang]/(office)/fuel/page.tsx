@@ -125,7 +125,7 @@ export default async function FuelPage({
     );
 
   const th =
-    "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap";
+    "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
   const td = "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap";
 
   return (
@@ -225,7 +225,7 @@ export default async function FuelPage({
                 },
               ]}
             >
-              <table className="w-full min-w-[calc(100cqw-2px)] text-sm">
+              <table className="w-full min-w-[calc(100cqw-2px)] text-body">
                 <thead className="bg-neutral-subtle text-tertiary">
                   <tr className={th}>
                     <th>{tf.cols.date}</th>
