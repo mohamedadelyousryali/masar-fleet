@@ -34,49 +34,49 @@ The text styles components use, and the semantic tokens they read: one per style
 
 Each style's size. Each mode points the token at a primitive.
 
-| Token | Arabic | English | Used for |
-|---|---|---|---|
-| `--font-size-display` | → `--text-4xl` · 36px | → `--text-4xl` · 36px | `--text-display` |
-| `--font-size-heading` | → `--text-2xl` · 24px | → `--text-2xl` · 24px | `--text-heading` |
-| `--font-size-title` | → `--text-xl` · 20px | → `--text-xl` · 20px | `--text-title` |
-| `--font-size-subtitle` | → `--text-lg` · 18px | → `--text-lg` · 18px | `--text-subtitle` |
-| `--font-size-body-large` | → `--text-base` · 16px | → `--text-base` · 16px | `--text-body-large` |
-| `--font-size-body` | → `--text-sm` · 14px | → `--text-sm` · 14px | `--text-body` |
-| `--font-size-body-strong` | → `--text-sm` · 14px | → `--text-sm` · 14px | `--text-body-strong` |
-| `--font-size-label` | → `--text-xs` · 12px | → `--text-xs` · 12px | `--text-label` |
-| `--font-size-caption` | → `--text-xs` · 12px | → `--text-xs` · 12px | `--text-caption` |
+| Token | Arabic · English | Used for |
+|---|---|---|
+| `--font-size-display` | → `--text-4xl` · 36px | `--text-display` |
+| `--font-size-heading` | → `--text-2xl` · 24px | `--text-heading` |
+| `--font-size-title` | → `--text-xl` · 20px | `--text-title` |
+| `--font-size-subtitle` | → `--text-lg` · 18px | `--text-subtitle` |
+| `--font-size-body-large` | → `--text-base` · 16px | `--text-body-large` |
+| `--font-size-body` | → `--text-sm` · 14px | `--text-body` |
+| `--font-size-body-strong` | → `--text-sm` · 14px | `--text-body-strong` |
+| `--font-size-label` | → `--text-xs` · 12px | `--text-label` |
+| `--font-size-caption` | → `--text-xs` · 12px | `--text-caption` |
 
 ### line-height · 9
 
 Each style's line-height. Each mode points the token at a primitive.
 
-| Token | Arabic | English | Used for |
-|---|---|---|---|
-| `--line-height-display` | → `--text-4xl--line-height` · 40px | → `--text-4xl--line-height` · 40px | `--text-display` |
-| `--line-height-heading` | → `--text-2xl--line-height` · 32px | → `--text-2xl--line-height` · 32px | `--text-heading` |
-| `--line-height-title` | → `--text-xl--line-height` · 28px | → `--text-xl--line-height` · 28px | `--text-title` |
-| `--line-height-subtitle` | → `--text-lg--line-height` · 28px | → `--text-lg--line-height` · 28px | `--text-subtitle` |
-| `--line-height-body-large` | → `--text-base--line-height` · 24px | → `--text-base--line-height` · 24px | `--text-body-large` |
-| `--line-height-body` | → `--text-sm--line-height` · 20px | → `--text-sm--line-height` · 20px | `--text-body` |
-| `--line-height-body-strong` | → `--text-sm--line-height` · 20px | → `--text-sm--line-height` · 20px | `--text-body-strong` |
-| `--line-height-label` | → `--text-xs--line-height` · 16px | → `--text-xs--line-height` · 16px | `--text-label` |
-| `--line-height-caption` | → `--text-xs--line-height` · 16px | → `--text-xs--line-height` · 16px | `--text-caption` |
+| Token | Arabic · English | Used for |
+|---|---|---|
+| `--line-height-display` | → `--text-4xl--line-height` · 40px | `--text-display` |
+| `--line-height-heading` | → `--text-2xl--line-height` · 32px | `--text-heading` |
+| `--line-height-title` | → `--text-xl--line-height` · 28px | `--text-title` |
+| `--line-height-subtitle` | → `--text-lg--line-height` · 28px | `--text-subtitle` |
+| `--line-height-body-large` | → `--text-base--line-height` · 24px | `--text-body-large` |
+| `--line-height-body` | → `--text-sm--line-height` · 20px | `--text-body` |
+| `--line-height-body-strong` | → `--text-sm--line-height` · 20px | `--text-body-strong` |
+| `--line-height-label` | → `--text-xs--line-height` · 16px | `--text-label` |
+| `--line-height-caption` | → `--text-xs--line-height` · 16px | `--text-caption` |
 
 ### font-weight · 9
 
 Each style's weight. Each mode points the token at a primitive.
 
-| Token | Arabic | English | Used for |
-|---|---|---|---|
-| `--font-weight-display` | → `--font-weight-bold` · 700 | → `--font-weight-bold` · 700 | `--text-display` |
-| `--font-weight-heading` | → `--font-weight-semibold` · 600 | → `--font-weight-semibold` · 600 | `--text-heading` |
-| `--font-weight-title` | → `--font-weight-semibold` · 600 | → `--font-weight-semibold` · 600 | `--text-title` |
-| `--font-weight-subtitle` | → `--font-weight-semibold` · 600 | → `--font-weight-semibold` · 600 | `--text-subtitle` |
-| `--font-weight-body-large` | → `--font-weight-normal` · 400 | → `--font-weight-normal` · 400 | `--text-body-large` |
-| `--font-weight-body` | → `--font-weight-normal` · 400 | → `--font-weight-normal` · 400 | `--text-body` |
-| `--font-weight-body-strong` | → `--font-weight-medium` · 500 | → `--font-weight-medium` · 500 | `--text-body-strong` |
-| `--font-weight-label` | → `--font-weight-medium` · 500 | → `--font-weight-medium` · 500 | `--text-label` |
-| `--font-weight-caption` | → `--font-weight-normal` · 400 | → `--font-weight-normal` · 400 | `--text-caption` |
+| Token | Arabic · English | Used for |
+|---|---|---|
+| `--font-weight-display` | → `--font-weight-bold` · 700 | `--text-display` |
+| `--font-weight-heading` | → `--font-weight-semibold` · 600 | `--text-heading` |
+| `--font-weight-title` | → `--font-weight-semibold` · 600 | `--text-title` |
+| `--font-weight-subtitle` | → `--font-weight-semibold` · 600 | `--text-subtitle` |
+| `--font-weight-body-large` | → `--font-weight-normal` · 400 | `--text-body-large` |
+| `--font-weight-body` | → `--font-weight-normal` · 400 | `--text-body` |
+| `--font-weight-body-strong` | → `--font-weight-medium` · 500 | `--text-body-strong` |
+| `--font-weight-label` | → `--font-weight-medium` · 500 | `--text-label` |
+| `--font-weight-caption` | → `--font-weight-normal` · 400 | `--text-caption` |
 
 ### letter-spacing · 9
 

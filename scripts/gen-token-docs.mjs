@@ -285,7 +285,6 @@ writeFileSync(out + "02-semantic/responsive.md", md);
     const weight = target(lang.root[`--font-weight-${name}`]).slice("--font-weight-".length);
     return { name, token: k, size, weight, note: sem[k].note };
   });
-  const aliasedBy = (pred, prop) => styles.filter(pred).map((s) => "`--" + prop + "-" + s.name + "`").join(", ");
   const note = (d) => d.note.replace(/^[\d.]+(?:\s*·\s*)?/, "");
   const PRIM_TABLE = "| Token | Value | Used for |\n|---|---|---|\n";
 
@@ -305,16 +304,16 @@ writeFileSync(out + "02-semantic/responsive.md", md);
   doc += `### font-family · ${FAMILY.length}\n\n**font-family** (\`font\`). Loaded in \`app/[lang]/layout.tsx\` and mapped in \`globals.css\`.\n\n` + PRIM_TABLE;
   for (const [t, v, u] of FAMILY) doc += `| \`${t}\` | ${v} | ${u} |\n`;
   const sizes = Object.values(prim).filter((d) => /^--text-\w+$/.test(d.token));
-  doc += `\n### font-size · ${sizes.length}\n\n**font-size** (\`text\`). Each size carries its own line-height. *Used for* lists the semantic tokens that alias it.\n\n` + PRIM_TABLE;
+  doc += `\n### font-size · ${sizes.length}\n\n**font-size** (\`text\`). Each size carries its own line-height. The text styles that use them are in [semantic typography](../02-semantic/typography.md).\n\n` + PRIM_TABLE;
   for (const d of sizes) {
     const lh = prim[`${d.token}--line-height`].value;
     const lhPx = px(lh) ?? Number(lh) * px(d.value);
     const step = d.token.slice("--text-".length);
-    doc += `| \`${d.token}\` | \`${d.value}\` · ${px(d.value)}px · line ${lhPx}px | ${aliasedBy((s) => s.size === step, "font-size") || cap(note(d))} |\n`;
+    doc += `| \`${d.token}\` | \`${d.value}\` · ${px(d.value)}px · line ${lhPx}px | ${cap(note(d))} |\n`;
   }
   const weights = Object.values(prim).filter((d) => d.token.startsWith("--font-weight-") && !d.token.endsWith("*"));
   doc += `\n### font-weight · ${weights.length}\n\n` + PRIM_TABLE;
-  for (const d of weights) doc += `| \`${d.token}\` | \`${d.value}\` | ${aliasedBy((s) => `--font-weight-${s.weight}` === d.token, "font-weight") || "Overrides only"} |\n`;
+  for (const d of weights) doc += `| \`${d.token}\` | \`${d.value}\` | ${cap(d.note)} |\n`;
   for (const [g, pre, what] of [["line-height", "--leading-", "**line-height** (`leading`), named. For text that isn't a text style (a plate, a badge); a text style carries its own line-height (font-size above)."], ["letter-spacing", "--tracking-", "**letter-spacing** (`tracking`). Latin only: the Arabic mode sets it to 0."]]) {
     const rows = Object.values(prim).filter((d) => d.token.startsWith(pre) && !d.token.endsWith("*"));
     doc += `\n### ${g} · ${rows.length}\n\n${what}\n\n` + PRIM_TABLE;
@@ -355,14 +354,16 @@ writeFileSync(out + "02-semantic/responsive.md", md);
     ["letter-spacing", "Each style's letter-spacing (`tracking`). The only group that changes with the language: Arabic points every style at `--tracking-normal` (0), because letter-spacing pulls joined letters apart."],
   ];
   for (const [g, what] of GROUPS) {
-    doc += `\n### ${g} · ${styles.length}\n\n${what} Each mode points the token at a primitive.\n\n| Token | ${MODES.map((m) => m[0]).join(" | ")} | Used for |\n|---|${MODES.map(() => "---|").join("")}---|\n`;
+    // Both modes share one column when they point at the same primitives.
+    const aliasIn = (l, t) => target(lang[l]?.[t] ?? lang.root[t]);
+    const cell = (a) => `→ \`${a}\` · ${valueOf(a)}`;
+    const split = styles.some((s) => new Set(MODES.map(([, l]) => aliasIn(l, `--${g}-${s.name}`))).size > 1);
+    const cols = split ? MODES.map((m) => m[0]) : [MODES.map((m) => m[0]).join(" · ")];
+    doc += `\n### ${g} · ${styles.length}\n\n${what} Each mode points the token at a primitive.\n\n| Token | ${cols.join(" | ")} | Used for |\n|---|${cols.map(() => "---|").join("")}---|\n`;
     for (const s of styles) {
       const t = `--${g}-${s.name}`;
-      const cell = (l) => {
-        const a = target(lang[l]?.[t] ?? lang.root[t]);
-        return `→ \`${a}\` · ${valueOf(a)}`;
-      };
-      doc += `| \`${t}\` | ${MODES.map(([, l]) => cell(l)).join(" | ")} | \`${s.token}\` |\n`;
+      const cells = split ? MODES.map(([, l]) => cell(aliasIn(l, t))) : [cell(aliasIn("ar", t))];
+      doc += `| \`${t}\` | ${cells.join(" | ")} | \`${s.token}\` |\n`;
     }
   }
   doc += "\n" + rules([
