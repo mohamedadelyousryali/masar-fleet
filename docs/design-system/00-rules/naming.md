@@ -42,15 +42,16 @@ Scale tokens have a shorter shape, `category / step`: `spacing/4`, `border-radiu
 
 **A group is named after its token word**, everywhere: the `###` in the doc, the Storybook page, the Figma group. `--spacing-*` is `spacing`, `--icon-size-*` is `icon-size`. `npm run check:names` fails when a token sits under a group whose word it doesn't carry.
 
-Typography keeps Tailwind's words, because the classes come from them (`leading-tight`, `tracking-wide`). Docs write the token word first and the common name in brackets, once per section:
+**Typography is the exception.** Its groups are the CSS property names, the same words as Figma's text panel. The tokens keep Tailwind's word, because the classes come from it (`leading-tight`, `tracking-wide`). Docs write the property first and Tailwind's word in brackets: letter-spacing (`tracking`).
 
-| Token word | Common name | Tokens | Class |
+| Group (CSS property) | Token word (Tailwind) | Tokens | Class |
 |---|---|---|---|
-| `text` | font-size (primitives), text style (semantic) | `--text-sm`, `--text-body` | `text-sm`, `text-body` |
-| `font-weight` | weight | `--font-weight-medium` | `font-medium` |
-| `leading` | line-height | `--leading-tight` | `leading-tight` |
-| `tracking` | letter-spacing | `--tracking-wide` | `tracking-wide` |
-| `font` | family | `--font-sans` | `font-sans` |
+| `text-styles` | `text` | `--text-body` | `text-body` |
+| `font-family` | `font` | `--font-sans` | `font-sans` |
+| `font-size` | `text` | `--text-sm` | `text-sm` |
+| `font-weight` | `font-weight` | `--font-weight-medium` | `font-medium` |
+| `line-height` | `leading` (named), `--line-height` (a size's own) | `--leading-tight`, `--text-sm--line-height` | `leading-tight` |
+| `letter-spacing` | `tracking` | `--tracking-wide` | `tracking-wide` |
 
 ## Words
 

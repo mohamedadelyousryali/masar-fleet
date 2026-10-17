@@ -12,9 +12,9 @@ The text styles components use, and the values that change per language. Each mo
 
 ## Tokens
 
-### text · 9
+### text-styles · 9
 
-**text** (text styles). One class sets the font-size, line-height and font-weight together, like a Figma text style: `text-heading`, `text-body`.
+**text-styles** (`text`). One class sets the font-size, line-height and font-weight together, like a Figma text style: `text-heading`, `text-body`.
 
 | Token | Value | Used for |
 |---|---|---|
@@ -30,13 +30,27 @@ The text styles components use, and the values that change per language. Each mo
 
 **Weight rule:** 400 for reading, 500 for emphasis and labels, 600 for headings, 700 for display only. 12px is the smallest text.
 
-### font · 1
+### font-family · 1
 
-**font** (family). One family for Arabic and English: IBM Plex Sans Arabic carries both.
+**font-family** (`font`). One family for Arabic and English: IBM Plex Sans Arabic carries both.
 
 | Token | Arabic | English | Used for |
 |---|---|---|---|
 | `--font-sans` | `IBM Plex Sans Arabic` | `IBM Plex Sans Arabic` | Every text style |
+
+### font-size · 7
+
+**font-size** (`text`). The sizes the text styles read. The same in both languages.
+
+| Token | Arabic | English | Used for |
+|---|---|---|---|
+| `--text-4xl` | `36px` | `36px` | `--text-display` |
+| `--text-2xl` | `24px` | `24px` | `--text-heading` |
+| `--text-xl` | `20px` | `20px` | `--text-title` |
+| `--text-lg` | `18px` | `18px` | `--text-subtitle` |
+| `--text-base` | `16px` | `16px` | `--text-body-large` |
+| `--text-sm` | `14px` | `14px` | `--text-body`, `--text-body-strong` |
+| `--text-xs` | `12px` | `12px` | `--text-label`, `--text-caption` |
 
 ### font-weight · 4
 
@@ -49,9 +63,23 @@ The font-weights the text styles read. The same in both languages.
 | `--font-weight-semibold` | `600` | `600` | `--text-heading`, `--text-title`, `--text-subtitle` |
 | `--font-weight-bold` | `700` | `700` | `--text-display` |
 
-### tracking · 3
+### line-height · 7
 
-**tracking** (letter-spacing). The only group that changes with the language: Arabic sets it to 0.
+The line-height of each font-size. The same in both languages; a script with tall letters would set its own here.
+
+| Token | Arabic | English | Used for |
+|---|---|---|---|
+| `--text-4xl--line-height` | `40px` | `40px` | `--text-display` |
+| `--text-2xl--line-height` | `32px` | `32px` | `--text-heading` |
+| `--text-xl--line-height` | `28px` | `28px` | `--text-title` |
+| `--text-lg--line-height` | `28px` | `28px` | `--text-subtitle` |
+| `--text-base--line-height` | `24px` | `24px` | `--text-body-large` |
+| `--text-sm--line-height` | `20px` | `20px` | `--text-body`, `--text-body-strong` |
+| `--text-xs--line-height` | `16px` | `16px` | `--text-label`, `--text-caption` |
+
+### letter-spacing · 3
+
+**letter-spacing** (`tracking`). The only group that changes with the language: Arabic sets it to 0.
 
 | Token | Arabic | English | Used for |
 |---|---|---|---|
@@ -64,5 +92,5 @@ The font-weights the text styles read. The same in both languages.
 1. Text uses a style: `text-body`, `text-heading`, never `text-sm` or `text-2xl`. Color is separate: `text-body text-secondary`.
 2. A font-weight override is allowed when the style's weight is wrong for the place: `text-subtitle font-normal`, `text-body font-semibold`.
 3. Modes switch by `lang` (`:lang(ar)`), never inside a component.
-4. Tracking is Latin only.
+4. Letter-spacing is Latin only.
 5. The driver app's Urdu, Hindi and Bengali aren't in the DS yet: `src/styles/driver-languages.css`.

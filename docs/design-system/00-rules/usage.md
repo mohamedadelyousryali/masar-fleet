@@ -19,7 +19,7 @@ How tokens are used and changed. Names follow [naming](naming.md).
 | 5 | **Modes switch values, never components.** Components don't check the theme, the screen width or the language. | Dark = `.dark`, Mobile = `@media (width < 64rem)`, Arabic = `:lang(ar)` |
 | 6 | **Component tokens are the exception** ([naming](naming.md) rule 10). Never copy a semantic token 1:1. | `--control-height` changes per screen width; `--button-bg` would only copy the brand fill |
 | 7 | **Every text and UI pair passes WCAG AA**, in Light and Dark: 4.5:1 for text, 3:1 for icons and UI. `npm run tokens:json` measures every pair. | Secondary text on a card, in both modes |
-| 8 | **A rename happens in all three places in one commit**: the CSS file, the doc and the Storybook story. Collections are capitalized (`Color`), files and groups use small letters (`colors`, `bg`), and a group is named after its token word (`--tracking-*` → `tracking`). `npm run check:names` fails when they differ. | Renaming `space` to `spacing` changes `dimension.md`'s `### spacing` and the `spacing` story together |
+| 8 | **A rename happens in all three places in one commit**: the CSS file, the doc and the Storybook story. Collections are capitalized (`Color`), files and groups use small letters (`colors`, `bg`), and a group is named after its token word (`--spacing-*` → `spacing`; typography uses the CSS property, see [naming](naming.md)). `npm run check:names` fails when they differ. | Renaming `space` to `spacing` changes `dimension.md`'s `### spacing` and the `spacing` story together |
 
 ## Changing a token
 
