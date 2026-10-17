@@ -334,7 +334,7 @@ writeFileSync(out + "02-semantic/responsive.md", md);
     code: "src/styles/tokens/semantic/typography.css",
     story: "Foundations › Semantic › Typography",
   });
-  doc += `### text · ${styles.length}\n\nOne class sets the size, line height and weight together, like a Figma text style: \`text-heading\`, \`text-body\`. Figma: \`text/heading\` (a text style, not a variable).\n\n| Token | Value | Used for |\n|---|---|---|\n`;
+  doc += `### text · ${styles.length}\n\nOne class sets the size, line height and weight together, like a Figma text style: \`text-heading\`, \`text-body\`.\n\n| Token | Value | Used for |\n|---|---|---|\n`;
   for (const s of styles) {
     const sz = prim[`--text-${s.size}`].value;
     const lh = prim[`--text-${s.size}--line-height`].value;
@@ -343,18 +343,22 @@ writeFileSync(out + "02-semantic/responsive.md", md);
   doc += `\n**Weight rule:** 400 for reading, 500 for emphasis and labels, 600 for headings, 700 for display only. 12px is the smallest text.\n`;
   const MODES = [["Arabic", "ar"], ["English", "en"]];
   const TRACKING = Object.values(prim).filter((d) => d.token.startsWith("--tracking-") && !d.token.endsWith("*"));
-  const LANG_ROWS = [
-    ["--font-sans", () => "IBM Plex Sans Arabic", "Every text style"],
-    ...weights.map((d) => [d.token, (l) => lang[l]?.[d.token] ?? WEIGHT_PX[d.token], aliasedBy((s) => `--font-weight-${s.weight}` === d.token) || "Overrides only"]),
-    ...TRACKING.map((d) => [d.token, (l) => lang[l]?.[d.token] ?? d.value, cap(d.note)]),
+  const TRACKING_USE = { "--tracking-tight": "Latin headings", "--tracking-normal": "Everything else", "--tracking-wide": "Latin small labels" };
+  const GROUPS = [
+    ["family", "One family for Arabic and English: IBM Plex Sans Arabic carries both.", [["--font-sans", () => "IBM Plex Sans Arabic", "Every text style"]]],
+    ["weight", "The weights the text styles read. The same in both languages.", weights.map((d) => [d.token, (l) => lang[l]?.[d.token] ?? WEIGHT_PX[d.token], styles.filter((s) => `--font-weight-${s.weight}` === d.token).map((s) => "`" + s.token + "`").join(", ") || "Overrides only"])],
+    ["tracking", "Letter spacing. The only group that changes with the language: Arabic sets it to 0.", TRACKING.map((d) => [d.token, (l) => lang[l]?.[d.token] ?? d.value, TRACKING_USE[d.token] ?? cap(d.note)])],
   ];
-  doc += `\n### language · ${LANG_ROWS.length}\n\nWhat each mode gives the text styles. Only letter spacing changes today: Arabic sets it to 0. Family and weights are the same in both, and stay here so a new language is one more column. Line heights live in the text styles; no language changes them yet. The driver app's Urdu, Hindi and Bengali aren't in the DS yet (\`src/styles/driver-languages.css\`).\n\n| Token | ${MODES.map((m) => m[0]).join(" | ")} | Used for |\n|---|${MODES.map(() => "---|").join("")}---|\n`;
-  for (const [t, v, u] of LANG_ROWS) doc += `| \`${t}\` | ${MODES.map(([, l]) => "`" + v(l) + "`").join(" | ")} | ${u} |\n`;
+  for (const [g, what, rows] of GROUPS) {
+    doc += `\n### ${g} · ${rows.length}\n\n${what}\n\n| Token | ${MODES.map((m) => m[0]).join(" | ")} | Used for |\n|---|${MODES.map(() => "---|").join("")}---|\n`;
+    for (const [t, v, u] of rows) doc += `| \`${t}\` | ${MODES.map(([, l]) => "`" + v(l) + "`").join(" | ")} | ${u} |\n`;
+  }
   doc += "\n" + rules([
     "Text uses a style: `text-body`, `text-heading`, never `text-sm` or `text-2xl`. Color is separate: `text-body text-secondary`.",
     "A weight override is allowed when the style's weight is wrong for the place: `text-subtitle font-normal`, `text-body font-semibold`.",
     "Modes switch by `lang` (`:lang(ar)`), never inside a component.",
     "Letter spacing is Latin only.",
+    "The driver app's Urdu, Hindi and Bengali aren't in the DS yet: `src/styles/driver-languages.css`.",
   ]);
   writeFileSync(out + "02-semantic/typography.md", doc);
 }

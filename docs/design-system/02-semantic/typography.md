@@ -14,7 +14,7 @@ The text styles components use, and the values that change per language. Each mo
 
 ### text · 9
 
-One class sets the size, line height and weight together, like a Figma text style: `text-heading`, `text-body`. Figma: `text/heading` (a text style, not a variable).
+One class sets the size, line height and weight together, like a Figma text style: `text-heading`, `text-body`.
 
 | Token | Value | Used for |
 |---|---|---|
@@ -30,17 +30,31 @@ One class sets the size, line height and weight together, like a Figma text styl
 
 **Weight rule:** 400 for reading, 500 for emphasis and labels, 600 for headings, 700 for display only. 12px is the smallest text.
 
-### language · 8
+### family · 1
 
-What each mode gives the text styles. Only letter spacing changes today: Arabic sets it to 0. Family and weights are the same in both, and stay here so a new language is one more column. Line heights live in the text styles; no language changes them yet. The driver app's Urdu, Hindi and Bengali aren't in the DS yet (`src/styles/driver-languages.css`).
+One family for Arabic and English: IBM Plex Sans Arabic carries both.
 
 | Token | Arabic | English | Used for |
 |---|---|---|---|
 | `--font-sans` | `IBM Plex Sans Arabic` | `IBM Plex Sans Arabic` | Every text style |
-| `--font-weight-normal` | `400` | `400` | `text-body-large`, `text-body`, `text-caption` |
-| `--font-weight-medium` | `500` | `500` | `text-body-strong`, `text-label` |
-| `--font-weight-semibold` | `600` | `600` | `text-heading`, `text-title`, `text-subtitle` |
-| `--font-weight-bold` | `700` | `700` | `text-display` |
+
+### weight · 4
+
+The weights the text styles read. The same in both languages.
+
+| Token | Arabic | English | Used for |
+|---|---|---|---|
+| `--font-weight-normal` | `400` | `400` | `--text-body-large`, `--text-body`, `--text-caption` |
+| `--font-weight-medium` | `500` | `500` | `--text-body-strong`, `--text-label` |
+| `--font-weight-semibold` | `600` | `600` | `--text-heading`, `--text-title`, `--text-subtitle` |
+| `--font-weight-bold` | `700` | `700` | `--text-display` |
+
+### tracking · 3
+
+Letter spacing. The only group that changes with the language: Arabic sets it to 0.
+
+| Token | Arabic | English | Used for |
+|---|---|---|---|
 | `--tracking-tight` | `0em` | `-0.025em` | Latin headings |
 | `--tracking-normal` | `0em` | `0em` | Everything else |
 | `--tracking-wide` | `0em` | `0.025em` | Latin small labels |
@@ -51,3 +65,4 @@ What each mode gives the text styles. Only letter spacing changes today: Arabic 
 2. A weight override is allowed when the style's weight is wrong for the place: `text-subtitle font-normal`, `text-body font-semibold`.
 3. Modes switch by `lang` (`:lang(ar)`), never inside a component.
 4. Letter spacing is Latin only.
+5. The driver app's Urdu, Hindi and Bengali aren't in the DS yet: `src/styles/driver-languages.css`.
