@@ -245,7 +245,7 @@ const TYPE_USE: Record<string, { ar: string; en: string }> = {
 const FAMILY_NAME: Record<string, string> = { "--font-sans": "IBM Plex Sans Arabic", "--font-mono": "Geist Mono" };
 
 /** Token | Value | Used for, the same table as the doc. */
-function TypeTable({ rows }: { rows: { token: string; value: string }[] }) {
+function TypeTable({ rows }: { rows: { token: string; value: string; use?: string }[] }) {
   const t = useT();
   return (
     <Panel>
@@ -267,7 +267,7 @@ function TypeTable({ rows }: { rows: { token: string; value: string }[] }) {
                 <td className="px-3 py-2 whitespace-nowrap text-secondary">
                   <Mono>{r.value}</Mono>
                 </td>
-                <td className="px-3 py-2 text-secondary">{t(TYPE_USE[r.token] ?? { ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
+                <td className="px-3 py-2 text-secondary">{t(TYPE_USE[r.use ?? r.token] ?? { ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
               </tr>
             ))}
           </tbody>
@@ -290,19 +290,24 @@ function TypographyPrimitivesPage() {
       collection={{ name: "Primitives", modes: ["Value"] }}
       sources={["src/styles/tokens/primitives/typography.css"]}
     >
-      <Section n="01" title={{ ar: "font-family", en: "font-family" }} description={{ ar: "font-family (font).", en: "font-family (font)." }}>
+      <Section n="01" title={{ ar: "font-family (font)", en: "font-family (font)" }}>
         <TypeTable rows={Object.values(family).map((f) => ({ token: f.token, value: FAMILY_NAME[f.token] ?? String(f.value) }))} />
       </Section>
-      <Section n="02" title={{ ar: "font-size", en: "font-size" }} description={{ ar: "font-size (text). كل حجم معاه الـ line-height بتاعه.", en: "font-size (text). Each size carries its own line-height." }}>
-        <TypeTable rows={sizes.map((s) => ({ token: s.token, value: `${s.size} · ${s.sizePx}px · line ${s.lineHeightPx}px` }))} />
+      <Section n="02" title={{ ar: "font-size (text)", en: "font-size (text)" }} description={{ ar: "الـ line-height بتاع كل حجم في الـ group بتاع line-height.", en: "Each size's line-height is in the line-height group." }}>
+        <TypeTable rows={sizes.map((s) => ({ token: s.token, value: `${s.size} · ${s.sizePx}px` }))} />
       </Section>
       <Section n="03" title={{ ar: "font-weight", en: "font-weight" }}>
         <TypeTable rows={weights.map((w) => ({ token: w.token, value: String(w.value) }))} />
       </Section>
-      <Section n="04" title={{ ar: "line-height", en: "line-height" }} description={{ ar: "line-height (leading)، بأسامي. للنص اللي مش text style (لوحة، badge)؛ الـ text style معاه الـ line-height بتاعه.", en: "line-height (leading), named. For text that isn't a text style (a plate, a badge); a text style carries its own line-height." }}>
-        <TypeTable rows={leading.map((l) => ({ token: l.token, value: l.value }))} />
+      <Section n="04" title={{ ar: "line-height (leading)", en: "line-height (leading)" }} description={{ ar: "الأول الـ line-height بتاع كل حجم: Tailwind بيربطه بالحجم، فـ text-sm بيحط الاتنين. بعدين اللي ليهم أسامي، للنص اللي مش text style (لوحة، badge).", en: "Each size's own line-height first: Tailwind pairs it with the size, so text-sm sets both. Then the named ones, for text that isn't a text style (a plate, a badge)." }}>
+        <TypeTable
+          rows={[
+            ...sizes.map((s) => ({ token: `${s.token}--line-height`, value: `${s.lineHeight} · ${s.lineHeightPx}px`, use: s.token })),
+            ...leading.map((l) => ({ token: l.token, value: l.value })),
+          ]}
+        />
       </Section>
-      <Section n="05" title={{ ar: "letter-spacing", en: "letter-spacing" }} description={{ ar: "letter-spacing (tracking). للاتيني بس: الـ mode العربي بيشاور كل style على ⁦--⁠tracking-⁠normal⁩.", en: "letter-spacing (tracking). Latin only: the Arabic mode points every style at --tracking-normal." }}>
+      <Section n="05" title={{ ar: "letter-spacing (tracking)", en: "letter-spacing (tracking)" }} description={{ ar: "للاتيني بس: الـ mode العربي بيشاور كل style على ⁦--⁠tracking-⁠normal⁩.", en: "Latin only: the Arabic mode points every style at --tracking-normal." }}>
         <TypeTable rows={tracking.map((x) => ({ token: x.token, value: x.value }))} />
       </Section>
     </Page>

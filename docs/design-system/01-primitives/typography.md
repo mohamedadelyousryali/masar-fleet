@@ -12,30 +12,30 @@ The raw type values: font-family, font-size, font-weight, line-height and letter
 
 ## Tokens
 
-### font-family · 2
+### font-family (font) · 2
 
-**font-family** (`font`). Loaded in `app/[lang]/layout.tsx` and mapped in `globals.css`.
+Loaded in `app/[lang]/layout.tsx` and mapped in `globals.css`.
 
 | Token | Value | Used for |
 |---|---|---|
 | `--font-sans` | IBM Plex Sans Arabic | All Arabic and Latin text |
 | `--font-mono` | Geist Mono | IDs, the Latin row of a plate |
 
-### font-size · 9
+### font-size (text) · 9
 
-**font-size** (`text`). Each size carries its own line-height. The text styles that use them are in [semantic typography](../02-semantic/typography.md).
+Its line-height is in the line-height group. The text styles that use them are in [semantic typography](../02-semantic/typography.md).
 
 | Token | Value | Used for |
 |---|---|---|
-| `--text-xs` | `0.75rem` · 12px · line 16px | Labels, captions |
-| `--text-sm` | `0.875rem` · 14px · line 20px | Body text |
-| `--text-base` | `1rem` · 16px · line 24px | Large body text |
-| `--text-lg` | `1.125rem` · 18px · line 28px | Card titles |
-| `--text-xl` | `1.25rem` · 20px · line 28px | Section titles |
-| `--text-2xl` | `1.5rem` · 24px · line 32px | Page titles |
-| `--text-4xl` | `2.25rem` · 36px · line 40px | Big numbers |
-| `--text-5xl` | `3rem` · 48px · line 48px | The driver score, the demo heading, landing |
-| `--text-6xl` | `3.75rem` · 60px · line 60px | Landing hero |
+| `--text-xs` | `0.75rem` · 12px | Labels, captions |
+| `--text-sm` | `0.875rem` · 14px | Body text |
+| `--text-base` | `1rem` · 16px | Large body text |
+| `--text-lg` | `1.125rem` · 18px | Card titles |
+| `--text-xl` | `1.25rem` · 20px | Section titles |
+| `--text-2xl` | `1.5rem` · 24px | Page titles |
+| `--text-4xl` | `2.25rem` · 36px | Big numbers |
+| `--text-5xl` | `3rem` · 48px | The driver score, the demo heading, landing |
+| `--text-6xl` | `3.75rem` · 60px | Landing hero |
 
 ### font-weight · 4
 
@@ -46,20 +46,29 @@ The raw type values: font-family, font-size, font-weight, line-height and letter
 | `--font-weight-semibold` | `600` | Headings |
 | `--font-weight-bold` | `700` | Display |
 
-### line-height · 4
+### line-height (leading) · 13
 
-**line-height** (`leading`), named. For text that isn't a text style (a plate, a badge); a text style carries its own line-height (font-size above).
+Each size's own line-height first: Tailwind pairs it with the size, so `text-sm` sets both. Then the named ones, for text that isn't a text style (a plate, a badge).
 
 | Token | Value | Used for |
 |---|---|---|
+| `--text-xs--line-height` | `1rem` · 16px | Labels, captions |
+| `--text-sm--line-height` | `1.25rem` · 20px | Body text |
+| `--text-base--line-height` | `1.5rem` · 24px | Large body text |
+| `--text-lg--line-height` | `1.75rem` · 28px | Card titles |
+| `--text-xl--line-height` | `1.75rem` · 28px | Section titles |
+| `--text-2xl--line-height` | `2rem` · 32px | Page titles |
+| `--text-4xl--line-height` | `2.5rem` · 40px | Big numbers |
+| `--text-5xl--line-height` | `1` · 48px | The driver score, the demo heading, landing |
+| `--text-6xl--line-height` | `1` · 60px | Landing hero |
 | `--leading-none` | `1` | Plates, badges, big numbers |
 | `--leading-tight` | `1.25` | Headings that wrap |
 | `--leading-relaxed` | `1.625` | Long reading text |
 | `--leading-loose` | `2` | Urdu (Nastaliq) |
 
-### letter-spacing · 3
+### letter-spacing (tracking) · 3
 
-**letter-spacing** (`tracking`). Latin only: the Arabic mode sets it to 0.
+Latin only: the Arabic mode points every style at `--tracking-normal`.
 
 | Token | Value | Used for |
 |---|---|---|

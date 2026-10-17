@@ -301,24 +301,25 @@ writeFileSync(out + "02-semantic/responsive.md", md);
     ["--font-sans", "IBM Plex Sans Arabic", "All Arabic and Latin text"],
     ["--font-mono", "Geist Mono", "IDs, the Latin row of a plate"],
   ];
-  doc += `### font-family · ${FAMILY.length}\n\n**font-family** (\`font\`). Loaded in \`app/[lang]/layout.tsx\` and mapped in \`globals.css\`.\n\n` + PRIM_TABLE;
+  doc += `### font-family (font) · ${FAMILY.length}\n\nLoaded in \`app/[lang]/layout.tsx\` and mapped in \`globals.css\`.\n\n` + PRIM_TABLE;
   for (const [t, v, u] of FAMILY) doc += `| \`${t}\` | ${v} | ${u} |\n`;
   const sizes = Object.values(prim).filter((d) => /^--text-\w+$/.test(d.token));
-  doc += `\n### font-size · ${sizes.length}\n\n**font-size** (\`text\`). Each size carries its own line-height. The text styles that use them are in [semantic typography](../02-semantic/typography.md).\n\n` + PRIM_TABLE;
-  for (const d of sizes) {
-    const lh = prim[`${d.token}--line-height`].value;
-    const lhPx = px(lh) ?? Number(lh) * px(d.value);
-    const step = d.token.slice("--text-".length);
-    doc += `| \`${d.token}\` | \`${d.value}\` · ${px(d.value)}px · line ${lhPx}px | ${cap(note(d))} |\n`;
-  }
+  doc += `\n### font-size (text) · ${sizes.length}\n\nIts line-height is in the line-height group. The text styles that use them are in [semantic typography](../02-semantic/typography.md).\n\n` + PRIM_TABLE;
+  for (const d of sizes) doc += `| \`${d.token}\` | \`${d.value}\` · ${px(d.value)}px | ${cap(note(d))} |\n`;
   const weights = Object.values(prim).filter((d) => d.token.startsWith("--font-weight-") && !d.token.endsWith("*"));
   doc += `\n### font-weight · ${weights.length}\n\n` + PRIM_TABLE;
   for (const d of weights) doc += `| \`${d.token}\` | \`${d.value}\` | ${cap(d.note)} |\n`;
-  for (const [g, pre, what] of [["line-height", "--leading-", "**line-height** (`leading`), named. For text that isn't a text style (a plate, a badge); a text style carries its own line-height (font-size above)."], ["letter-spacing", "--tracking-", "**letter-spacing** (`tracking`). Latin only: the Arabic mode sets it to 0."]]) {
-    const rows = Object.values(prim).filter((d) => d.token.startsWith(pre) && !d.token.endsWith("*"));
-    doc += `\n### ${g} · ${rows.length}\n\n${what}\n\n` + PRIM_TABLE;
-    for (const d of rows) doc += `| \`${d.token}\` | \`${d.value}\` | ${cap(d.note)} |\n`;
+  // line-height: each size's own (Tailwind pairs it with the size), then the named ones.
+  const leading = Object.values(prim).filter((d) => d.token.startsWith("--leading-") && !d.token.endsWith("*"));
+  doc += `\n### line-height (leading) · ${sizes.length + leading.length}\n\nEach size's own line-height first: Tailwind pairs it with the size, so \`text-sm\` sets both. Then the named ones, for text that isn't a text style (a plate, a badge).\n\n` + PRIM_TABLE;
+  for (const d of sizes) {
+    const lh = prim[`${d.token}--line-height`].value;
+    doc += `| \`${d.token}--line-height\` | \`${lh}\` · ${px(lh) ?? Number(lh) * px(d.value)}px | ${cap(note(d))} |\n`;
   }
+  for (const d of leading) doc += `| \`${d.token}\` | \`${d.value}\` | ${cap(d.note)} |\n`;
+  const tracking = Object.values(prim).filter((d) => d.token.startsWith("--tracking-") && !d.token.endsWith("*"));
+  doc += `\n### letter-spacing (tracking) · ${tracking.length}\n\nLatin only: the Arabic mode points every style at \`--tracking-normal\`.\n\n` + PRIM_TABLE;
+  for (const d of tracking) doc += `| \`${d.token}\` | \`${d.value}\` | ${cap(d.note)} |\n`;
   doc += "\n" + rules([
     "Closed: a font-size, font-weight, line-height or letter-spacing step that isn't here has no class (`text-3xl`, `font-extrabold`, `leading-5`).",
     "Components don't use the sizes: they use a [text style](../02-semantic/typography.md). `npm run check:scales` catches a raw `text-sm` or `leading-4` outside Storybook. `text-5xl` and `text-6xl` have no style yet and pass.",

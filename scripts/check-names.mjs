@@ -36,15 +36,17 @@ function stories(dir) {
     };
   });
 }
+/** A ### heading without its count or bracketed word ("line-height (leading) · 13" → "line-height"). */
+const groupName = (h) => h.split(" · ")[0].replace(/\s*\(.*\)$/, "").trim();
 /** The ### group headings of a doc, without counts ("bg · 21" → "bg"). */
 const groupsIn = (file) =>
-  [...readFileSync(join(ROOT, file), "utf8").matchAll(/^### (.+)$/gm)].map((m) => m[1].split(" · ")[0].trim());
+  [...readFileSync(join(ROOT, file), "utf8").matchAll(/^### (.+)$/gm)].map((m) => groupName(m[1]));
 /** [group, tokens] for every ### group: the first column of its tables. */
 const tokensByGroup = (file) =>
   readFileSync(join(ROOT, file), "utf8")
     .split(/^### /m)
     .slice(1)
-    .map((sec) => [sec.split("\n")[0].split(" · ")[0].trim(), [...sec.matchAll(/^\| `(--[\w-]+)`/gm)].map((m) => m[1])]);
+    .map((sec) => [groupName(sec.split("\n")[0]), [...sec.matchAll(/^\| `(--[\w-]+)`/gm)].map((m) => m[1])]);
 const GROUPS_OF_WORDS = new Set(["base"]);
 // CSS property (the group) → Tailwind's word in the token (00-rules/naming.md).
 const TOKEN_WORD = {
