@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Search, SlidersHorizontal, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -128,9 +128,9 @@ const TOPBAR = 44; // the office top bar (h-11)
 // Text and arrows are sized in screen px: the frame measures how much it's
 // scaled down and draws its labels that much bigger, so they read at any width.
 const LABEL = 15; // screen px
-// Every device is drawn at the same height on screen, so switching tabs never adds a scroll;
-// the width follows the device's proportions (a phone is narrow, a wide screen is wide).
-const FRAME_HEIGHT = "min(64svh, 600px)";
+// The frame is as wide as the page and never taller than the screen minus the controls,
+// so a tall device (phone, tablet) shrinks to fit instead of adding a scroll.
+const FRAME_MAX_HEIGHT = "calc(100svh - 17rem)";
 const NOTES = 96; // screen px below the frame for the margin and gutter notes
 const px = (screen: Screen, name: string) => tokens.responsive.find((d) => d.name === name)?.[tokenMode(screen)].px ?? 0;
 
@@ -168,20 +168,29 @@ function LayoutFrame({ mode, view }: { mode: Screen; view: View }) {
   const g = geometry(mode);
   // k = frame px per screen px. Measured after layout; 1 until then.
   const ref = useRef<SVGSVGElement>(null);
-  const [k, setK] = useState(1);
+  // The svg's box on screen, measured; the scale is worked out from it on every render.
+  const [box, setBox] = useState({ w: 0, h: 0 });
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // An <svg> reports its drawing's bbox to ResizeObserver, not its CSS box, so read the box directly.
     const ro = new ResizeObserver(() => {
       const r = el.getBoundingClientRect();
-      // The drawing is scaled by whichever side is tighter (width, or the fixed height).
-      if (r.width && r.height) setK((prev) => Math.max(f.w / r.width, (f.h + NOTES * prev) / r.height));
+      setBox({ w: r.width, h: r.height });
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [f.w, f.h]);
+  }, []);
+  // Also measure after every frame change: ResizeObserver doesn't fire while the page is hidden.
+  useLayoutEffect(() => {
+    const r = ref.current?.getBoundingClientRect();
+    if (r && (Math.abs(r.width - box.w) > 0.5 || Math.abs(r.height - box.h) > 0.5)) setBox({ w: r.width, h: r.height });
+  }, [f.w, f.h, box.w, box.h]);
+  // k = frame px per screen px: whichever side is tighter (the width, or the max height).
+  const kw = box.w ? f.w / box.w : 1;
+  const notesH = NOTES * kw;
+  const k = box.h ? Math.max(kw, (f.h + notesH) / box.h) : kw;
   const FONT = LABEL * k;
-  const notesH = NOTES * k;
   // Draw in LTR coordinates and mirror the frame in RTL; every text is counter-mirrored.
   const rtl = dir === "rtl";
   const flip = rtl ? `translate(${f.w} 0) scale(-1 1)` : undefined;
@@ -238,7 +247,7 @@ function LayoutFrame({ mode, view }: { mode: Screen; view: View }) {
   ];
 
   return (
-    <svg ref={ref} viewBox={`0 0 ${f.w} ${f.h + notesH}`} className="mx-auto block max-w-full" style={{ height: FRAME_HEIGHT, width: "auto" }} role="img" aria-label={`${mode} ${view}`}>
+    <svg ref={ref} viewBox={`0 0 ${f.w} ${f.h + notesH}`} className="mx-auto block h-auto w-full" style={{ maxHeight: FRAME_MAX_HEIGHT }} role="img" aria-label={`${mode} ${view}`}>
       <defs>
         <pattern id={`hatch-${mode}`} width={8 * k} height={8 * k} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width={8 * k} height={8 * k} fill="var(--color-bg-neutral-subtle)" />
