@@ -63,7 +63,7 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
             <form key={u.id} action={demoSignInAction.bind(null, u.id, locale, next)}>
               <button
                 type="submit"
-                className="group flex w-full items-start justify-between gap-4 rounded-xl border bg-surface p-4 text-start transition hover:border-brand/50 hover:shadow-sm"
+                className="group flex w-full items-start justify-between gap-4 rounded-xl border bg-surface p-4 text-start transition hover:border-brand/50 hover:shadow-surface-hover"
               >
                 <span>
                   <span className="block font-medium">{t.roles[u.role]}</span>
@@ -80,7 +80,7 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
           ))}
           <Link prefetch={false}
             href={`/${locale}/driver/login`}
-            className="group flex w-full items-start justify-between gap-4 rounded-xl border border-dashed bg-surface p-4 text-start transition hover:border-brand/50 hover:shadow-sm"
+            className="group flex w-full items-start justify-between gap-4 rounded-xl border border-dashed bg-surface p-4 text-start transition hover:border-brand/50 hover:shadow-surface-hover"
           >
             <span>
               <span className="block font-medium">{locale === "ar" ? "السائق (تطبيق الجوال)" : "Driver (mobile app)"}</span>

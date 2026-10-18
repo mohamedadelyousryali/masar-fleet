@@ -29,7 +29,7 @@ export function SosButton({ label }: { label: string }) {
     <button
       type="button"
       onClick={openSafetyCheck}
-      className="flex min-h-12 items-center gap-2 rounded-full bg-danger-solid px-5 text-body-large font-semibold text-on-danger shadow-sm"
+      className="flex min-h-12 items-center gap-2 rounded-full bg-danger-solid px-5 text-body-large font-semibold text-on-danger shadow-control"
     >
       <Siren className="icon-size-lg" />
       {label}

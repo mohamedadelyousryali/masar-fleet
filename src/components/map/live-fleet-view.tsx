@@ -210,7 +210,7 @@ export function LiveFleetView({
             labelFor={labelFor}
           />
           {selected && (
-            <aside className="absolute inset-y-3 end-3 flex w-[min(340px,calc(100%-1.5rem))] flex-col overflow-y-auto rounded-xl border border-default bg-surface shadow-lg">
+            <aside className="absolute inset-y-3 end-3 flex w-[min(340px,calc(100%-1.5rem))] flex-col overflow-y-auto rounded-xl border border-default bg-surface shadow-raised">
               <div className="flex items-start justify-between gap-3 p-4 pb-3">
                 <div className="flex min-w-0 flex-col items-start gap-2.5">
                   <PlateNumber letters={selected.plateLetters} number={selected.plateNumber} />

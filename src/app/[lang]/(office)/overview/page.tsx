@@ -154,7 +154,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
                 className="absolute inset-0 flex items-start justify-end p-2"
                 aria-label={o.mapOpen}
               >
-                <span className="inline-flex items-center gap-1 rounded-md bg-surface/90 px-2 py-1 text-caption shadow-sm hover:underline">
+                <span className="inline-flex items-center gap-1 rounded-md bg-surface/90 px-2 py-1 text-caption shadow-control hover:underline">
                   {o.mapOpen}
                   <ArrowUpRight className="icon-size-sm rtl:-scale-x-100" aria-hidden />
                 </span>
@@ -162,7 +162,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
             </div>
             <div
               data-testid="vehicles-now"
-              className="border-t p-4 laptop:absolute laptop:start-3 laptop:bottom-3 laptop:w-72 laptop:rounded-lg laptop:border laptop:bg-surface/90 laptop:shadow-md laptop:backdrop-blur-sm"
+              className="border-t p-4 laptop:absolute laptop:start-3 laptop:bottom-3 laptop:w-72 laptop:rounded-lg laptop:border laptop:bg-surface/90 laptop:shadow-raised laptop:backdrop-blur-sm"
             >
               <p className="text-caption text-tertiary">{o.available}</p>
               <p className="text-heading leading-tight font-medium tabular-nums">

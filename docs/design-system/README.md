@@ -25,11 +25,12 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 | | number | — | Primitives | `primitives/number.css` | Foundations › Primitives › number | [01-primitives/number.md](01-primitives/number.md) |
 | | opacity | — | Primitives | `primitives/opacity.css` | Foundations › Primitives › opacity | [01-primitives/opacity.md](01-primitives/opacity.md) |
 | | typography | `font-family` · `font-size` · `font-weight` · `line-height` · `letter-spacing` | Primitives | `primitives/typography.css` | Foundations › Primitives › typography | [01-primitives/typography.md](01-primitives/typography.md) |
+| | box-shadow | — | Primitives *(effect styles)* | `primitives/box-shadow.css` | Foundations › Primitives › box-shadow | [01-primitives/box-shadow.md](01-primitives/box-shadow.md) |
 | **Semantic** | Color | `bg` · `text` · `icon` · `border` · `chart` | Color *(Light · Dark)* | `semantic/color.css` | Foundations › Semantic › Color | [02-semantic/color.md](02-semantic/color.md) |
 | | Dimension | `spacing` · `border-radius` · `border-width` · `icon-size` · `focus` | Dimension | `semantic/dimension.css` | Foundations › Semantic › Dimension | [02-semantic/dimension.md](02-semantic/dimension.md) |
 | | Responsive | `breakpoint` · `control` · `surface` · `grid` | Responsive *(Desktop · Tablet · Mobile)* | `semantic/responsive.css` | Foundations › Semantic › Responsive | [02-semantic/responsive.md](02-semantic/responsive.md) |
 | | Typography | `text-styles` · `font-size` · `line-height` · `font-weight` · `letter-spacing` | Typography *(Arabic · English)* | `semantic/typography.css` | Foundations › Semantic › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
-| | Elevation | — | Effect styles | *planned* | — | — |
+| | Elevation | `box-shadow` | Effect styles *(Light · Dark)* | `semantic/elevation.css` | Foundations › Semantic › Elevation | [02-semantic/elevation.md](02-semantic/elevation.md) |
 | **Components** | map-marker | — | — | `components/map-marker.css` | Foundations › Components › map-marker | [03-components/map-marker.md](03-components/map-marker.md) |
 | | plate | — | — | `components/plate.css` | Foundations › Components › plate | [03-components/plate.md](03-components/plate.md) |
 | | Atoms · Molecules · Organisms | — | Pages 10–59 | `src/components/` | *planned* | — |
@@ -37,7 +38,7 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 
 **Known gaps** (to close as we go):
 
-- Elevation (shadows) isn't in code yet. Components use Tailwind's default `shadow-*`.
+- Map markers draw their ring and drop shadow inline (`fleet-map.tsx`, `fill-map.tsx`), outside Elevation. Pinned table columns draw a scroll shadow with a gradient. Both are listed in [proposals/2026-10-elevation.md](proposals/2026-10-elevation.md).
 - Figma has `layout/*` tokens (sidebar and panel widths) with no CSS variable yet. They become component tokens with the Sidebar component.
 
 ---
@@ -57,10 +58,11 @@ A Figma collection has **one set of modes**, so tokens that switch on different 
 
 ```
 Tier 1 · Primitives   1 collection, no modes
-                      groups: colors · number · opacity · typography
+                      groups: colors · number · opacity · typography · box-shadow
 
-Tier 2 · Semantic     4 collections, each with its own modes
+Tier 2 · Semantic     5 collections, each with its own modes
                       Color        Light · Dark
+                      Elevation    Light · Dark
                       Typography   Arabic · English
                       Responsive   Desktop · Tablet · Mobile
                       Dimension    one mode (Value)
@@ -79,6 +81,7 @@ In code, each collection is one CSS file, and each mode is one CSS selector or m
  --number-16        ──►  --spacing-4                    ──►  <Card>    p-4
  --number-14        ──►  --border-radius-xl             ──►  <Card>    rounded-xl
  --text-sm          ──►  --text-body                    ──►  <p>       text-body
+ --box-shadow-lg    ──►  --box-shadow-raised            ──►  <Menu>    shadow-raised
 ```
 
 | Tier | What it holds | Has modes? | Who uses it |
@@ -102,20 +105,22 @@ src/
 │   │   ├── colors.css
 │   │   ├── number.css
 │   │   ├── opacity.css
-│   │   └── typography.css
+│   │   ├── typography.css
+│   │   └── box-shadow.css
 │   ├── semantic/          Tier 2
 │   │   ├── color.css      Light · Dark: bg · text · icon · border · chart
 │   │   ├── dimension.css  spacing, border-radius, border-width, icon-size, focus
 │   │   ├── responsive.css Desktop · Tablet · Mobile, breakpoints, layouts
-│   │   └── typography.css Arabic · English: text-styles and the tokens they read
+│   │   ├── typography.css Arabic · English: text-styles and the tokens they read
+│   │   └── elevation.css  Light · Dark: box-shadow by role
 │   └── components/        Tier 3 · component tokens
 │       ├── map-marker.css
 │       └── plate.css
 ├── app/globals.css        imports the token files
 ├── components/            Tier 3 · components
 └── stories/foundations/   Storybook pages, same tree
-    ├── primitives/        Primitives.stories.tsx (colors · number · opacity · typography)
-    ├── semantic/          Color · Dimension · Responsive · Typography
+    ├── primitives/        Primitives.stories.tsx (colors · number · opacity · typography · box-shadow)
+    ├── semantic/          Color · Dimension · Responsive · Typography · Elevation
     ├── components/        Components.stories.tsx (map-marker · plate)
     ├── color-table.tsx    the Light/Dark token table shared by Color and Components
     ├── Iconography.stories.tsx  + icon-categories.ts (the groups)
@@ -137,12 +142,14 @@ docs/design-system/
 │   ├── colors.md          generated from code
 │   ├── number.md
 │   ├── opacity.md
-│   └── typography.md      generated from code
+│   ├── typography.md      generated from code
+│   └── box-shadow.md      generated from code
 ├── 02-semantic/           Tier 2
 │   ├── color.md           generated from code
 │   ├── dimension.md       generated from code
 │   ├── responsive.md      generated from code
-│   └── typography.md      generated from code
+│   ├── typography.md      generated from code
+│   └── elevation.md       generated from code
 ├── 03-components/         Tier 3 · component tokens
 │   ├── map-marker.md      generated from code
 │   └── plate.md           generated from code
@@ -155,7 +162,8 @@ docs/design-system/
     ├── 2026-10-semantic-dimension.md
     ├── 2026-10-spacing-and-border-width.md
     ├── 2026-10-responsive.md
-    └── 2026-10-typography.md
+    ├── 2026-10-typography.md
+    └── 2026-10-elevation.md
 ```
 
 **Generated** files are rewritten by `npm run tokens:docs`. Don't edit them by hand; change the CSS and regenerate.
@@ -201,7 +209,7 @@ Statuses here stay coarse (Planned · In progress · Done). Day-to-day progress 
 | Dimension: 15 spacing steps, 6 radii, thin · medium · thick | Semantic | Done | [proposals/2026-10-spacing-and-border-width.md](proposals/2026-10-spacing-and-border-width.md) |
 | Responsive: 4 breakpoints, Tablet mode, max width, 12 · 8 · 4 grid | Semantic | Done | [proposals/2026-10-responsive.md](proposals/2026-10-responsive.md) |
 | Typography: 9 text styles, 12px minimum, generated docs | Semantic | Done | [proposals/2026-10-typography.md](proposals/2026-10-typography.md) |
-| **Elevation** (shadows + focus ring) | Semantic | Planned | — |
+| Elevation: 5 shadow roles (surface · surface-hover · control · raised · modal), Dark drops card shadows | Semantic | Done | [proposals/2026-10-elevation.md](proposals/2026-10-elevation.md) |
 | **Motion** (durations, easing), **z-index** | Semantic | Planned | New files `src/styles/tokens/<name>.css` |
 | Component stories | Components | Planned | — |
 
@@ -210,7 +218,7 @@ Statuses here stay coarse (Planned · In progress · Done). Day-to-day progress 
 | Idea | When |
 |---|---|
 | Named **size** tokens (`--size-avatar-sm`, `--size-control-sm` …) instead of plain layout numbers (`h-7`, `w-64`) | When we build the components that repeat those sizes: Button, Avatar, Sidebar |
-| Whether **focus** keeps its own tokens (`--focus-width`, `--focus-offset`) or the ring uses `--border-width-medium` directly | With Elevation, where the focus ring becomes a Figma effect style |
+| Whether **focus** keeps its own tokens (`--focus-width`, `--focus-offset`) or the ring uses `--border-width-medium` directly | Kept in Dimension when Elevation was built: the ring is an `outline`, not a shadow. Revisit with the Figma sync, where it becomes an effect style |
 
 ---
 

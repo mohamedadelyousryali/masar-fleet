@@ -35,7 +35,7 @@ export default async function DriverLayout({ children }: LayoutProps<"/[lang]/dr
       )}
     >
       {/* Phone-sized column: on a desktop screen it looks like the phone app it is. */}
-      <div className="mx-auto flex min-h-svh max-w-md flex-col bg-surface shadow-sm">{children}</div>
+      <div className="mx-auto flex min-h-svh max-w-md flex-col bg-surface shadow-surface">{children}</div>
     </div>
   );
 }

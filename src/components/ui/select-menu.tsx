@@ -62,7 +62,7 @@ export function SelectMenu({
         <span className="truncate">{current}</span>
         <ChevronDown className="icon-size-xs shrink-0 icon-tertiary transition-transform group-data-popup-open:rotate-180" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-auto min-w-(--anchor-width) rounded-xl p-1.5 shadow-lg">
+      <DropdownMenuContent className="w-auto min-w-(--anchor-width) rounded-xl p-1.5">
         <DropdownMenuRadioGroup value={value} onValueChange={(v) => onChange(String(v))}>
           {options.map((o) => (
             <DropdownMenuRadioItem

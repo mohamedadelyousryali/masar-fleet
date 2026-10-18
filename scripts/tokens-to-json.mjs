@@ -18,8 +18,8 @@ const check = process.argv.includes("--check");
 const raw = (f) => readFileSync(join(ROOT, f), "utf8");
 // Same tree as docs/design-system: one folder per tier, one file per group.
 const FILES = {
-  primitives: ["colors", "number", "opacity", "typography"].map((f) => `${TOKENS}primitives/${f}.css`),
-  semantic: ["color", "dimension", "responsive", "typography"].map((f) => `${TOKENS}semantic/${f}.css`),
+  primitives: ["colors", "number", "opacity", "typography", "box-shadow"].map((f) => `${TOKENS}primitives/${f}.css`),
+  semantic: ["color", "dimension", "responsive", "typography", "elevation"].map((f) => `${TOKENS}semantic/${f}.css`),
   components: ["map-marker", "plate"].map((f) => `${TOKENS}components/${f}.css`),
 };
 const ALL_FILES = [...FILES.primitives, ...FILES.semantic, ...FILES.components];
@@ -159,7 +159,7 @@ for (const g of grouped(primBody)) {
 const colorCss = raw(TOKENS + "semantic/color.css");
 const lightGroups = grouped(block(colorCss, ":root"));
 // Connection lines (@theme inline): they link tokens to Tailwind classes and add no tokens.
-const exposed = [colorCss, primCss, raw(TOKENS + "semantic/dimension.css")].flatMap((css) => decls(block(strip(css), "@theme inline"))).map(([k]) => k);
+const exposed = [colorCss, primCss, raw(TOKENS + "semantic/dimension.css"), raw(TOKENS + "semantic/elevation.css")].flatMap((css) => decls(block(strip(css), "@theme inline"))).map(([k]) => k);
 const darkDecls = Object.fromEntries(decls(block(colorCss, ".dark")).map(([k, v]) => [k, v]));
 const lightDecls = Object.fromEntries(lightGroups.flatMap((g) => g.tokens.map((t) => [t.name, t.value])));
 // Tier 3 · component tokens (components/*.css), resolved the same way.
@@ -459,12 +459,33 @@ const dimension = {
       .filter(([k]) => k.startsWith("--border-width-"))
       .map(([k, v]) => step(k, v, null)), // no class name here: Tailwind would scan it and emit border-0/1/3
   },
-  // No Masar elevation tokens yet (planned: tokens/elevation.css). These
-  // are the Tailwind defaults the app's shadow-* utilities resolve to today.
-  shadow: {
-    source: Object.keys(lightDecls).some((k) => k.startsWith("--elevation")) ? "masar" : "tailwind-default",
-    steps: ["2xs", "xs", "sm", "md", "lg", "xl", "2xl"].filter((s) => tw[`--shadow-${s}`]).map((s) => ({ token: `--shadow-${s}`, utility: `shadow-${s}`, value: tw[`--shadow-${s}`] })),
-  },
+};
+
+// ── Tier 1 · box-shadow + Tier 2 · Elevation (Light · Dark) ──────────────
+// primitives/box-shadow.css holds the raw steps; semantic/elevation.css points
+// each role at a step in :root (Light) and .dark. The @theme inline block
+// only connects the roles to Tailwind's shadow-* classes.
+const shadowPrimCss = raw(TOKENS + "primitives/box-shadow.css");
+const shadowPrim = decls(block(shadowPrimCss, ":root")).map(([k, v, c]) => ({ token: k, figma: "box-shadow/" + k.slice("--box-shadow-".length), value: v, usedFor: c ?? null }));
+const elevCss = raw(TOKENS + "semantic/elevation.css");
+const elevLight = grouped(block(elevCss, ":root"));
+const elevDark = Object.fromEntries(decls(block(elevCss, ".dark")).map(([k, v]) => [k, v]));
+const shadowValue = Object.fromEntries(shadowPrim.map((p) => [p.token, p.value]));
+const elevMode = (v) => ({ alias: aliasOf(v), value: shadowValue[aliasOf(v)] ?? v });
+const elevation = {
+  primitives: shadowPrim.map((p) => ({ ...p, aliasedBy: elevLight.flatMap((g) => g.tokens).flatMap((t) => [[t.name, t.value, ""], [t.name, elevDark[t.name], " (Dark)"]]).filter(([, v]) => v && aliasOf(v) === p.token).map(([n, , m]) => n + m) })),
+  groups: elevLight.map((g) => ({
+    group: g.title,
+    tokens: g.tokens.map((t) => ({
+      token: t.name,
+      figma: "box-shadow/" + t.name.slice("--box-shadow-".length),
+      utility: "shadow-" + t.name.slice("--box-shadow-".length),
+      usedFor: t.comment ?? null,
+      overridesInDark: t.name in elevDark,
+      light: elevMode(t.value),
+      dark: elevMode(elevDark[t.name] ?? t.value),
+    })),
+  })),
 };
 
 // ── Drift checks (reported, never auto-fixed) ────────────────────────────
@@ -481,7 +502,7 @@ const failing = (adv) => pairs.filter((p) => p.advisory === adv).flatMap((p) => 
 if (failing(false).length) drift.push({ level: "warn", where: "semantic/color.css", message: `Contrast below AA: ${failing(false).join("; ")}` });
 if (failing(true).length) drift.push({ level: "info", where: "semantic/color.css", message: `Advisory (edges): ${failing(true).join("; ")}` });
 // Each `--*` token in tokens/*.css must appear on a page: list any the JSON above didn't pick up.
-const covered = new Set([...Object.keys(primitive), ...Object.keys(tokenByName), ...exposed, ...responsive.map((d) => d.name), ...Object.keys(dimScope), ...opacity.map((o) => o.token), ...Object.keys(typeDecls), "--color-*", "--spacing", "--radius-*", "--breakpoint-*", ...breakpoints.map((b) => b.token), "--text-*", "--font-weight-*", "--leading-*", "--tracking-*", "--font-*"]);
+const covered = new Set([...Object.keys(primitive), ...Object.keys(tokenByName), ...exposed, ...responsive.map((d) => d.name), ...Object.keys(dimScope), ...opacity.map((o) => o.token), ...Object.keys(typeDecls), ...shadowPrim.map((p) => p.token), ...elevation.groups.flatMap((g) => g.tokens.map((t) => t.token)), "--color-*", "--spacing", "--radius-*", "--breakpoint-*", ...breakpoints.map((b) => b.token), "--text-*", "--font-weight-*", "--leading-*", "--tracking-*", "--font-*"]);
 for (const s of Object.values(langBlocks)) for (const k of Object.keys(s)) covered.add(k);
 // The class map in primitives/typography.css (text-sm, leading-tight …) adds no tokens.
 for (const [k] of decls(block(strip(raw(TOKENS + "primitives/typography.css")), "@theme inline"))) covered.add(k);
@@ -537,6 +558,7 @@ const tokens = {
   breakpoints,
   typography,
   dimension,
+  elevation,
   icons,
   drift,
 };

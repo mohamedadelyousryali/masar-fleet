@@ -20,7 +20,7 @@ export type DataTableFilter =
 // The scrolling box around a list table (also used by lists that keep their
 // state locally, like the Live map): only it scrolls, the header row sticks.
 export const tableBox =
-  "group/box relative min-h-0 shrink overflow-auto rounded-xl border border-default bg-surface shadow-xs dark:shadow-none [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-neutral-subtle";
+  "group/box relative min-h-0 shrink overflow-auto rounded-xl border border-default bg-surface shadow-surface [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-neutral-subtle";
 
 type Labels = PaginationLabels & {
   search: string;

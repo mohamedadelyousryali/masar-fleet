@@ -347,7 +347,7 @@ function VehiclePicker({
         )}
       </button>
       {open && (
-        <div className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-xl border bg-raised shadow-lg">
+        <div className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-xl border bg-raised shadow-raised">
           <div className="flex items-center gap-2 border-b px-3">
             <Search className="icon-size-md shrink-0 icon-tertiary" />
             <input
