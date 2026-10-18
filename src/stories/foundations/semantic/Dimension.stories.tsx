@@ -107,8 +107,8 @@ function DimensionPage({ group }: { group: Group }) {
         )}
         {group === "focus" && (
           <>
-            <TokenTable rows={list} preview={() => <span className="inline-flex h-8 items-center rounded-lg border border-default bg-surface px-3 text-sm focus-ring">Button</span>} />
-            <p className="mt-3 text-xs text-tertiary">
+            <TokenTable rows={list} preview={() => <span className="inline-flex h-8 items-center rounded-lg border border-default bg-surface px-3 text-body focus-ring">Button</span>} />
+            <p className="mt-3 text-caption text-tertiary">
               <Mono>focus-visible:focus-ring</Mono> · <Mono>focus-visible:focus-ring-inset</Mono>
             </p>
           </>

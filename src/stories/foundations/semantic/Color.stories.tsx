@@ -82,8 +82,8 @@ function PairCell({ pair, mode }: { pair: ContrastPair; mode: "light" | "dark" }
   if (!p) return <span className="text-tertiary">—</span>;
   return (
     <div className="flex items-center gap-3">
-      <span className="grid h-8 w-14 shrink-0 place-items-center rounded-md shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]" style={{ background: p.bgHex ?? undefined, color: p.fgHex ?? undefined }}>
-        {pair.kind === "text" ? <span className="text-sm font-semibold">Aa</span> : <Truck className="icon-size-md" />}
+      <span className="grid h-8 w-14 shrink-0 place-items-center rounded-md ring-thin ring-default ring-inset" style={{ background: p.bgHex ?? undefined, color: p.fgHex ?? undefined }}>
+        {pair.kind === "text" ? <span className="text-body font-semibold">Aa</span> : <Truck className="icon-size-md" />}
       </span>
       <ContrastBadge ratio={p.ratio} min={pair.min} advisory={pair.advisory} />
     </div>
@@ -120,8 +120,8 @@ function ContrastPage() {
         <dl className="grid grid-cols-2 gap-3 tablet:grid-cols-4">
           {stats.map((x) => (
             <div key={x.label} className="min-w-28 rounded-xl border px-4 py-3">
-              <dt className="text-xs text-tertiary">{x.label}</dt>
-              <dd className={cn("mt-1 text-2xl font-semibold tabular-nums", x.tone)}>{x.value}</dd>
+              <dt className="text-caption text-tertiary">{x.label}</dt>
+              <dd className={cn("mt-1 text-heading tabular-nums", x.tone)}>{x.value}</dd>
             </div>
           ))}
         </dl>
@@ -140,7 +140,7 @@ function ContrastPage() {
         return (
           <Section key={g} n={String(i + 1).padStart(2, "0")} title={SECTIONS[g] ?? { ar: g, en: g }} description={{ ar: `${rows.length} أزواج · الحد الأدنى ${min}:1`, en: `${rows.length} pairs · minimum ${min}:1` }}>
             <div className="overflow-x-auto rounded-xl border">
-              <table className="w-full min-w-[48rem] table-fixed text-start text-xs">
+              <table className="w-full min-w-[48rem] table-fixed text-start text-caption">
                 <thead className="bg-neutral-subtle text-tertiary">
                   <tr>
                     <th className="w-[30%] px-3 py-2 text-start font-medium">{t({ ar: "اللون", en: "Foreground" })}</th>
