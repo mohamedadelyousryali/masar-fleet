@@ -35,6 +35,7 @@ import { Logo } from "@/components/brand/logo";
 import { HeroJourney } from "./hero-journey";
 import { DispatchCard, EvidenceCard, FuelCard, GroupedCard, MessageCard, ResolvedCard } from "./story-cards";
 import "./landing.css";
+import { from as fromBreakpoint } from "@/lib/breakpoints";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 // Dev only: lets the browser tools fast-forward animations in a hidden tab.
@@ -53,7 +54,7 @@ const SAUDI_ICON = [Languages, ShieldCheck, Clock3, Globe2, Building2, Receipt];
 const WHO_ICON = [Package, Warehouse, HardHat];
 
 const Container = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
-  <div className={`relative z-[2] mx-auto w-full max-w-6xl ps-14 pe-5 sm:ps-20 sm:pe-8 ${className}`}>{children}</div>
+  <div className={`relative z-[2] mx-auto w-full max-w-6xl ps-14 pe-5 tablet:ps-20 tablet:pe-8 ${className}`}>{children}</div>
 );
 
 // The waypoint on the route spine for each section, sitting in the gutter.
@@ -62,11 +63,11 @@ function Waypoint({ n, label }: { n: string; label: string }) {
     <div className="relative mb-8 flex items-center gap-3">
       <span
         data-wp
-        className="absolute -start-[42px] grid size-7 place-items-center rounded-full border border-[var(--route)] bg-[var(--bg)] font-mono text-2xs font-semibold text-[var(--route)] sm:-start-[58px]"
+        className="absolute -start-[42px] grid size-7 place-items-center rounded-full border border-[var(--route)] bg-[var(--bg)] font-mono text-caption font-semibold text-[var(--route)] tablet:-start-[58px]"
       >
         {n}
       </span>
-      <span className="text-sm font-medium tracking-wide text-[var(--route)]">{label}</span>
+      <span className="text-sm font-medium [&:lang(en)]:tracking-wide text-[var(--route)]">{label}</span>
     </div>
   );
 }
@@ -188,7 +189,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
       });
 
       // ——— The story: pinned and scrubbed on desktop, a plain timeline on mobile.
-      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      mm.add(`${fromBreakpoint("laptop")} and (prefers-reduced-motion: no-preference)`, () => {
         const steps = q("[data-step]");
         const cards = q("[data-card]");
         const n = steps.length;
@@ -337,9 +338,9 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
         <path data-spine-track fill="none" stroke="var(--route)" strokeOpacity="0.28" strokeWidth="1.5" strokeDasharray="2 8" strokeLinecap="round" />
         <defs>
           <linearGradient id="spine-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100%">
-            <stop offset="0" stopColor="var(--color-brand-800)" />
-            <stop offset="0.5" stopColor="var(--color-brand-600)" />
-            <stop offset="1" stopColor="var(--color-brand-500)" />
+            <stop offset="0" stopColor="var(--colors-brand-800)" />
+            <stop offset="0.5" stopColor="var(--colors-brand-600)" />
+            <stop offset="1" stopColor="var(--colors-brand-500)" />
           </linearGradient>
         </defs>
         <path data-spine-line fill="none" stroke="url(#spine-grad)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -354,11 +355,11 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
         data-nav
         className="group/nav fixed inset-x-0 top-0 z-50 text-[var(--fg-nav)] transition-colors duration-300 data-[solid]:border-b data-[solid]:border-[var(--ink)]/5 data-[solid]:bg-[var(--fg)]/80 data-[solid]:backdrop-blur-xl"
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 tablet:px-8">
           <Link href={`/${locale}`} aria-label={appName}>
             <Logo name={appName} className="font-display text-xl" markClassName="size-8" />
           </Link>
-          <nav className="hidden items-center gap-7 text-sm text-[var(--fg-nav)]/80 lg:flex">
+          <nav className="hidden items-center gap-7 text-sm text-[var(--fg-nav)]/80 laptop:flex">
             {(["story", "modules", "driver", "compliance", "faq"] as const).map((k) => (
               <a key={k} href={`#${k}`} className="transition hover:text-[var(--fg-nav)]">
                 {t.nav[k]}
@@ -382,28 +383,28 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
       </header>
 
       {/* 01 · Hero */}
-      <section data-section="hero" className="t-dark relative overflow-hidden pt-28 pb-24 sm:pt-36 sm:pb-32">
+      <section data-section="hero" className="t-dark relative overflow-hidden pt-28 pb-24 tablet:pt-36 tablet:pb-32">
         {/* Soft light from the brand gradient. */}
         <div className="pointer-events-none absolute -top-48 end-[8%] size-[560px] rounded-full bg-[var(--aqua)]/20 blur-[120px]" />
         <div className="pointer-events-none absolute -bottom-40 start-[10%] size-[480px] rounded-full bg-[var(--cyan)]/20 blur-[120px]" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[var(--bg)] to-transparent" />
-        <Container className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
+        <Container className="grid items-center gap-10 laptop:grid-cols-[1.1fr_1fr]">
           <div>
             <div data-hero className="relative mb-7 flex items-center gap-3">
-              <span data-wp className="absolute -start-[42px] grid size-7 place-items-center rounded-full border border-[var(--route)] bg-[var(--bg)] font-mono text-2xs font-semibold text-[var(--route)] sm:-start-[58px]">
+              <span data-wp className="absolute -start-[42px] grid size-7 place-items-center rounded-full border border-[var(--route)] bg-[var(--bg)] font-mono text-caption font-semibold text-[var(--route)] tablet:-start-[58px]">
                 01
               </span>
               <span className="text-sm font-medium text-[var(--route)]">{t.hero.eyebrow}</span>
             </div>
-            <h1 className="font-display text-[2.6rem] leading-[1.15] font-semibold tracking-tight text-balance sm:text-6xl sm:leading-[1.1] lg:text-[3.4rem] xl:text-[3.75rem]">
+            <h1 className="font-display text-[2.6rem] leading-[1.15] font-semibold [&:lang(en)]:tracking-tight text-balance tablet:text-6xl tablet:leading-[1.1] laptop:text-[3.4rem] desktop:text-[3.75rem]">
               <span data-hero className="block">{t.hero.title[0]}</span>
               <span data-hero className="block"><span className="lp-grad-text">{t.hero.title[1]}</span></span>
             </h1>
-            <p data-hero className="mt-7 max-w-xl text-lg leading-relaxed text-pretty text-[var(--muted)]">
+            <p data-hero className="mt-7 max-w-xl text-lg leading-relaxed text-pretty text-[var(--color-bg-neutral-subtle)]">
               {t.hero.subtitle}
             </p>
             <div data-hero className="mt-9 flex flex-wrap items-center gap-3">
-              <Link href={demo} className="group flex items-center gap-2 rounded-xl lp-grad-bg px-6 py-3.5 font-semibold text-white shadow-lg shadow-[color-mix(in_oklch,var(--color-brand-600)_30%,transparent)] transition hover:brightness-110">
+              <Link href={demo} className="group flex items-center gap-2 rounded-xl lp-grad-bg px-6 py-3.5 font-semibold text-white shadow-lg shadow-[color-mix(in_oklch,var(--colors-brand-600)_30%,transparent)] transition hover:brightness-110">
                 {t.hero.primary}
                 <Arrow className="size-4 transition group-hover:-translate-x-1 ltr:group-hover:translate-x-1" />
               </Link>
@@ -411,7 +412,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
                 {t.hero.secondary}
               </a>
             </div>
-            <ul data-hero className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-[var(--muted)]">
+            <ul data-hero className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-[var(--color-bg-neutral-subtle)]">
               {t.hero.chips.map((c) => (
                 <li key={c} className="flex items-center gap-2">
                   <span className="size-1.5 rotate-45 lp-grad-bg" /> {c}
@@ -421,29 +422,29 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
           </div>
 
           {/* The journey: one road, one truck, every step to "resolved". */}
-          <div data-hero className="lg:-my-16">
+          <div data-hero className="laptop:-my-16">
             <HeroJourney stops={t.hero.journey} rtl={locale === "ar"} />
           </div>
         </Container>
       </section>
 
       {/* 02 · Problem */}
-      <section data-section="problem" className="t-light relative overflow-hidden py-28 sm:py-36">
+      <section data-section="problem" className="t-light relative overflow-hidden py-28 tablet:py-36">
         <div className="lp-glows" style={{ "--ax": "10%", "--ay": "20%", "--bx": "95%", "--by": "85%" } as React.CSSProperties} />
-        <Container className="grid gap-16 lg:grid-cols-2 lg:items-center">
+        <Container className="grid gap-16 laptop:grid-cols-2 laptop:items-center">
           <div>
             <Waypoint n="02" label={t.problem.eyebrow} />
-            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
+            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight text-balance tablet:text-5xl">
               {t.problem.title}
             </h2>
-            <p data-reveal className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--muted)]">{t.problem.body}</p>
+            <p data-reveal className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--color-bg-neutral-subtle)]">{t.problem.body}</p>
           </div>
-          <div className="relative h-72 sm:h-80" aria-hidden>
+          <div className="relative h-72 tablet:h-80" aria-hidden>
             {t.problem.fragments.map((f, i) => (
               <span
                 key={f}
                 data-fragment
-                className="absolute rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-4 py-2.5 text-sm font-medium shadow-lg shadow-[color-mix(in_oklch,var(--ink)_6%,transparent)]"
+                className="absolute rounded-xl border border-[var(--line-strong)] bg-[var(--color-bg-surface)] px-4 py-2.5 text-sm font-medium shadow-lg shadow-[color-mix(in_oklch,var(--ink)_6%,transparent)]"
                 style={{ top: `${[6, 22, 44, 60, 78, 36][i]}%`, insetInlineStart: `${[8, 52, 22, 62, 12, 70][i]}%` }}
               >
                 <span className="me-2 inline-block size-2 rounded-full lp-grad-bg align-middle" />
@@ -453,30 +454,30 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
           </div>
         </Container>
         <Container className="mt-20">
-          <div className="grid gap-px overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--line-strong)] sm:grid-cols-3">
+          <div className="grid gap-px overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--line-strong)] tablet:grid-cols-3">
             {t.problem.stats.map((st) => (
-              <div key={st.n} data-reveal className="bg-[var(--card)] p-7">
+              <div key={st.n} data-reveal className="bg-[var(--color-bg-surface)] p-7">
                 <div className="font-display w-fit text-4xl font-semibold lp-grad-text" dir="ltr">{st.n}</div>
-                <div className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{st.l}</div>
+                <div className="mt-2 text-sm leading-relaxed text-[var(--color-bg-neutral-subtle)]">{st.l}</div>
               </div>
             ))}
           </div>
-          <p className="mt-4 text-xs text-[var(--muted)]">{t.problem.source}</p>
+          <p className="mt-4 text-xs text-[var(--color-bg-neutral-subtle)]">{t.problem.source}</p>
         </Container>
       </section>
 
       {/* 03 · Story (pinned) */}
       <section id="story" data-section="story" className="t-dark relative z-[3]">
-        <div data-story-pin className="relative overflow-hidden py-24 lg:flex lg:h-svh lg:items-center lg:py-0">
+        <div data-story-pin className="relative overflow-hidden py-24 laptop:flex laptop:h-svh laptop:items-center laptop:py-0">
           <div className="lp-glows" style={{ "--ax": "90%", "--ay": "8%", "--bx": "6%", "--by": "92%" } as React.CSSProperties} />
           <Container>
             <Waypoint n="03" label={s.eyebrow} />
-            <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+            <div className="grid gap-12 laptop:grid-cols-[1fr_1.1fr] laptop:gap-16">
               <div>
-                <h2 data-reveal className="font-display text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">{s.title}</h2>
-                <ol className="relative mt-10 space-y-5 lg:space-y-4">
+                <h2 data-reveal className="font-display text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight tablet:text-5xl">{s.title}</h2>
+                <ol className="relative mt-10 space-y-5 laptop:space-y-4">
                   <span className="absolute inset-y-2 start-[5px] w-px bg-[var(--line-strong)]" />
-                  <span data-rail className="absolute inset-y-2 start-[5px] hidden w-0.5 origin-top rounded-full bg-gradient-to-b from-(--color-brand-800) via-(--color-brand-600) to-(--color-brand-500) lg:block" />
+                  <span data-rail className="absolute inset-y-2 start-[5px] hidden w-0.5 origin-top rounded-full bg-gradient-to-b from-(--colors-brand-800) via-(--colors-brand-600) to-(--colors-brand-500) laptop:block" />
                   {s.steps.map((st, i) => (
                     <li key={st.t} data-step className="relative ps-8">
                       <span data-step-dot className="absolute start-0 top-1.5 size-[11px] rotate-45 rounded-2xs border border-[var(--route)] bg-[var(--bg)] transition" />
@@ -484,14 +485,14 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
                         <span className="font-mono text-xs text-[var(--route)]" dir="ltr">{st.t}</span>
                         <span className="font-semibold">{st.title}</span>
                       </div>
-                      <p className="mt-1 text-sm leading-relaxed text-[var(--muted)] lg:max-w-md">{st.body}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-[var(--color-bg-neutral-subtle)] laptop:max-w-md">{st.body}</p>
                       {/* On mobile each card sits under its step. */}
-                      <div data-reveal className="mt-4 lg:hidden">{storyCards[i]}</div>
+                      <div data-reveal className="mt-4 laptop:hidden">{storyCards[i]}</div>
                     </li>
                   ))}
                 </ol>
               </div>
-              <div className="relative hidden lg:block">
+              <div className="relative hidden laptop:block">
                 <div className="relative mx-auto h-[420px] max-w-md">
                   {storyCards.map((c, i) => (
                     <div key={i} data-card={i} className="absolute inset-x-0 top-1/2 -translate-y-1/2">
@@ -506,23 +507,23 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
       </section>
 
       {/* 04 · Modules */}
-      <section id="modules" data-section="modules" className="t-light relative overflow-hidden py-28 sm:py-36">
+      <section id="modules" data-section="modules" className="t-light relative overflow-hidden py-28 tablet:py-36">
         <div className="lp-glows" style={{ "--ax": "50%", "--ay": "60%", "--bx": "95%", "--by": "5%" } as React.CSSProperties} />
         <Container>
           <Waypoint n="04" label={t.modules.eyebrow} />
           <div className="max-w-2xl">
-            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">{t.modules.title}</h2>
-            <p data-reveal className="mt-5 text-lg leading-relaxed text-[var(--muted)]">{t.modules.body}</p>
+            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight tablet:text-5xl">{t.modules.title}</h2>
+            <p data-reveal className="mt-5 text-lg leading-relaxed text-[var(--color-bg-neutral-subtle)]">{t.modules.body}</p>
           </div>
 
           <div className="relative mt-16">
             {/* Desktop: hub with route lines out to each module. */}
-            <svg viewBox="0 0 1000 520" className="absolute inset-0 hidden h-full w-full lg:block" aria-hidden preserveAspectRatio="none">
+            <svg viewBox="0 0 1000 520" className="absolute inset-0 hidden h-full w-full laptop:block" aria-hidden preserveAspectRatio="none">
               <defs>
                 <linearGradient id="hub-grad" gradientUnits="userSpaceOnUse" x1="180" y1="0" x2="820" y2="520">
-                  <stop offset="0" stopColor="var(--color-brand-800)" />
-                  <stop offset="0.5" stopColor="var(--color-brand-600)" />
-                  <stop offset="1" stopColor="var(--color-brand-500)" />
+                  <stop offset="0" stopColor="var(--colors-brand-800)" />
+                  <stop offset="0.5" stopColor="var(--colors-brand-600)" />
+                  <stop offset="1" stopColor="var(--colors-brand-500)" />
                 </linearGradient>
               </defs>
               {[
@@ -534,12 +535,12 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
               ].map((d) => (
                 <g key={d}>
                   <path data-hub-line d={d} fill="none" stroke="url(#hub-grad)" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-                  <path d={d} fill="none" stroke="var(--color-white)" strokeOpacity="0.9" strokeWidth="2" strokeDasharray="3 11" className="lp-flow" vectorEffect="non-scaling-stroke" />
+                  <path d={d} fill="none" stroke="var(--colors-white)" strokeOpacity="0.9" strokeWidth="2" strokeDasharray="3 11" className="lp-flow" vectorEffect="non-scaling-stroke" />
                 </g>
               ))}
             </svg>
-            <div className="relative grid gap-4 sm:grid-cols-2 lg:block lg:h-[520px]">
-              <div data-hub className="order-first mx-auto grid size-28 place-items-center rounded-2xl lp-grad-bg text-white shadow-2xl sm:col-span-2 lg:absolute lg:start-1/2 lg:top-1/2 lg:-translate-y-1/2 lg:ltr:-translate-x-1/2 lg:rtl:translate-x-1/2">
+            <div className="relative grid gap-4 tablet:grid-cols-2 laptop:block laptop:h-[520px]">
+              <div data-hub className="order-first mx-auto grid size-28 place-items-center rounded-2xl lp-grad-bg text-white shadow-2xl tablet:col-span-2 laptop:absolute laptop:start-1/2 laptop:top-1/2 laptop:-translate-y-1/2 laptop:ltr:-translate-x-1/2 laptop:rtl:translate-x-1/2">
                 <div className="text-center">
                   <Route className="mx-auto size-7" />
                   <div className="font-display mt-1.5 text-lg font-semibold">{t.modules.hub}</div>
@@ -548,21 +549,21 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
               {t.modules.items.map((m, i) => {
                 const Icon = MODULE_ICON[m.k as keyof typeof MODULE_ICON];
                 const pos = [
-                  "lg:top-[8%] lg:start-[2%]",
-                  "lg:top-[8%] lg:end-[2%]",
-                  "lg:top-[64%] lg:start-[2%]",
-                  "lg:top-[64%] lg:end-[2%]",
-                  "lg:bottom-0 lg:start-1/2 lg:ltr:-translate-x-1/2 lg:rtl:translate-x-1/2",
+                  "laptop:top-[8%] laptop:start-[2%]",
+                  "laptop:top-[8%] laptop:end-[2%]",
+                  "laptop:top-[64%] laptop:start-[2%]",
+                  "laptop:top-[64%] laptop:end-[2%]",
+                  "laptop:bottom-0 laptop:start-1/2 laptop:ltr:-translate-x-1/2 laptop:rtl:translate-x-1/2",
                 ][i];
                 return (
-                  <div key={m.k} data-module className={`rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] p-5 lg:absolute lg:w-[300px] ${pos}`}>
+                  <div key={m.k} data-module className={`rounded-2xl border border-[var(--line-strong)] bg-[var(--color-bg-surface)] p-5 laptop:absolute laptop:w-[300px] ${pos}`}>
                     <div className="flex items-center gap-3">
                       <span className="lp-icon size-10 rounded-xl">
-                        <Icon className="size-5" />
+                        <Icon className="icon-size-lg" />
                       </span>
                       <span className="font-display text-lg font-semibold">{m.title}</span>
                     </div>
-                    <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">{m.body}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-[var(--color-bg-neutral-subtle)]">{m.body}</p>
                   </div>
                 );
               })}
@@ -572,14 +573,14 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
       </section>
 
       {/* 05 · Driver app */}
-      <section id="driver" data-section="driver" className="t-dark relative overflow-hidden py-28 sm:py-36">
+      <section id="driver" data-section="driver" className="t-dark relative overflow-hidden py-28 tablet:py-36">
         <div className="lp-glows" style={{ "--ax": "12%", "--ay": "12%", "--bx": "88%", "--by": "88%" } as React.CSSProperties} />
-        <Container className="grid items-center gap-16 lg:grid-cols-2">
+        <Container className="grid items-center gap-16 laptop:grid-cols-2">
           <div>
             <Waypoint n="05" label={t.driver.eyebrow} />
-            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">{t.driver.title}</h2>
-            <p data-reveal className="mt-6 text-lg leading-relaxed text-[var(--muted)]">{t.driver.body}</p>
-            <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight text-balance tablet:text-5xl">{t.driver.title}</h2>
+            <p data-reveal className="mt-6 text-lg leading-relaxed text-[var(--color-bg-neutral-subtle)]">{t.driver.body}</p>
+            <ul className="mt-8 grid gap-3 tablet:grid-cols-2">
               {t.driver.features.map((f) => (
                 <li key={f} data-reveal className="flex items-center gap-3 rounded-xl border border-[var(--line-strong)] px-4 py-3 text-sm">
                   <span className="size-1.5 rotate-45 lp-grad-bg" /> {f}
@@ -594,31 +595,31 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
                   key={l.code}
                   type="button"
                   onClick={() => setLangIdx(i)}
-                  className={`rounded-full border px-3.5 py-1.5 text-sm transition ${i === langIdx ? "border-transparent lp-grad-bg text-white" : "border-[var(--line-strong)] text-[var(--muted)] hover:text-[var(--fg)]"}`}
+                  className={`rounded-full border px-3.5 py-1.5 text-sm transition ${i === langIdx ? "border-transparent lp-grad-bg text-white" : "border-[var(--line-strong)] text-[var(--color-bg-neutral-subtle)] hover:text-[var(--fg)]"}`}
                 >
                   {l.label}
                 </button>
               ))}
             </div>
-            <div className="w-[290px] rounded-[2.6rem] border border-[var(--line-strong)] bg-(--color-brand-950) p-3 shadow-[0_40px_100px_-30px_color-mix(in_oklch,var(--color-brand-600)_35%,transparent)]">
-              <div className="flex h-[520px] flex-col rounded-[2rem] bg-[var(--card)] p-5">
+            <div className="w-[290px] rounded-[2.6rem] border border-[var(--line-strong)] bg-(--colors-brand-950) p-3 shadow-[0_40px_100px_-30px_color-mix(in_oklch,var(--colors-brand-600)_35%,transparent)]">
+              <div className="flex h-[520px] flex-col rounded-[2rem] bg-[var(--color-bg-surface)] p-5">
                 <div className="mx-auto h-1.5 w-16 rounded-full bg-[var(--fg)]/20" />
-                <div className="mt-6 text-xs text-[var(--muted)]">{t.driver.phoneTitle}</div>
+                <div className="mt-6 text-xs text-[var(--color-bg-neutral-subtle)]">{t.driver.phoneTitle}</div>
                 <div key={lang.code} className="animate-in fade-in slide-in-from-bottom-3 mt-4 flex-1 duration-500" dir={lang.code === "ar" || lang.code === "ur" ? "rtl" : "ltr"} lang={lang.code}>
                   <span className="lp-icon size-16 rounded-2xl">
                     <Wrench className="size-8" />
                   </span>
                   <p className="mt-5 text-2xl leading-relaxed font-semibold">{driverText}</p>
-                  <div className="mt-4 flex items-center gap-2 text-sm text-[var(--muted)]">
-                    <MapPin className="size-4" /> 4.2 km
+                  <div className="mt-4 flex items-center gap-2 text-sm text-[var(--color-bg-neutral-subtle)]">
+                    <MapPin className="icon-size-md" /> 4.2 km
                   </div>
                 </div>
                 <div className="flex gap-2">
                   <span className="grid size-14 place-items-center rounded-2xl bg-[var(--fg)]/10" aria-label={t.driver.listen}>
-                    <Volume2 className="size-6" />
+                    <Volume2 className="icon-size-xl" />
                   </span>
                   <span className="flex flex-1 items-center justify-center gap-2 rounded-2xl lp-grad-bg text-lg font-semibold text-white">
-                    <Check className="size-5" /> {t.driver.ack}
+                    <Check className="icon-size-lg" /> {t.driver.ack}
                   </span>
                 </div>
               </div>
@@ -628,23 +629,23 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
       </section>
 
       {/* 06 · Compliance */}
-      <section id="compliance" data-section="compliance" className="t-light relative overflow-hidden py-28 sm:py-36">
+      <section id="compliance" data-section="compliance" className="t-light relative overflow-hidden py-28 tablet:py-36">
         <div className="lp-glows" style={{ "--ax": "15%", "--ay": "30%", "--bx": "90%", "--by": "90%" } as React.CSSProperties} />
-        <Container className="grid items-center gap-16 lg:grid-cols-[1fr_1.1fr]">
+        <Container className="grid items-center gap-16 laptop:grid-cols-[1fr_1.1fr]">
           <div>
             <Waypoint n="06" label={t.compliance.eyebrow} />
-            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">{t.compliance.title}</h2>
-            <p data-reveal className="mt-6 text-lg leading-relaxed text-[var(--muted)]">{t.compliance.body}</p>
+            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight text-balance tablet:text-5xl">{t.compliance.title}</h2>
+            <p data-reveal className="mt-6 text-lg leading-relaxed text-[var(--color-bg-neutral-subtle)]">{t.compliance.body}</p>
           </div>
-          <div data-reveal className="rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] p-6 sm:p-8">
-            <div className="flex flex-col items-center gap-8 sm:flex-row">
+          <div data-reveal className="rounded-2xl border border-[var(--line-strong)] bg-[var(--color-bg-surface)] p-6 tablet:p-8">
+            <div className="flex flex-col items-center gap-8 tablet:flex-row">
               <div className="relative size-40 shrink-0">
                 <svg viewBox="0 0 160 160" className="size-full -rotate-90">
                   <defs>
                     <linearGradient id="gauge-grad" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stopColor="var(--color-brand-800)" />
-                      <stop offset="0.5" stopColor="var(--color-brand-600)" />
-                      <stop offset="1" stopColor="var(--color-brand-500)" />
+                      <stop offset="0" stopColor="var(--colors-brand-800)" />
+                      <stop offset="0.5" stopColor="var(--colors-brand-600)" />
+                      <stop offset="1" stopColor="var(--colors-brand-500)" />
                     </linearGradient>
                   </defs>
                   <circle cx="80" cy="80" r="70" fill="none" stroke="var(--fg)" strokeOpacity=".08" strokeWidth="12" />
@@ -653,13 +654,13 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
                 <div className="absolute inset-0 grid place-items-center text-center">
                   <div>
                     <div className="font-display text-4xl font-semibold" dir="ltr"><span data-score>92</span>%</div>
-                    <div className="text-xs text-[var(--muted)]">{t.compliance.score}</div>
+                    <div className="text-xs text-[var(--color-bg-neutral-subtle)]">{t.compliance.score}</div>
                   </div>
                 </div>
               </div>
               <ul className="w-full space-y-3.5">
                 {t.compliance.docs.map((d) => {
-                  const color = d.state === "danger" ? "var(--danger)" : d.state === "warn" ? "var(--route)" : "var(--brand)";
+                  const color = d.state === "danger" ? "var(--color-bg-danger-solid)" : d.state === "warn" ? "var(--route)" : "var(--brand)";
                   const pct = d.days < 0 ? 100 : Math.max(8, 100 - (d.days / 60) * 100);
                   return (
                     <li key={d.name}>
@@ -677,16 +678,16 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
                 })}
               </ul>
             </div>
-            <div data-blocked className="mt-7 flex items-start gap-3 rounded-2xl border border-[var(--danger)]/30 bg-[var(--danger)]/10 p-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--danger)] text-white">
-                <Ban className="size-5" />
+            <div data-blocked className="mt-7 flex items-start gap-3 rounded-2xl border border-[var(--color-bg-danger-solid)]/30 bg-[var(--color-bg-danger-solid)]/10 p-4">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--color-bg-danger-solid)] text-white">
+                <Ban className="icon-size-lg" />
               </span>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-md border border-[var(--fg)]/20 bg-white px-2 py-0.5 font-mono text-xs font-semibold text-[var(--fg)]" dir="ltr">{t.compliance.blocked.plate}</span>
-                  <span className="text-sm font-semibold text-[var(--danger)]">{t.compliance.blocked.reason}</span>
+                  <span className="text-sm font-semibold text-[var(--color-bg-danger-solid)]">{t.compliance.blocked.reason}</span>
                 </div>
-                <p className="mt-1 text-sm text-[var(--muted)]">{t.compliance.blocked.note}</p>
+                <p className="mt-1 text-sm text-[var(--color-bg-neutral-subtle)]">{t.compliance.blocked.note}</p>
               </div>
             </div>
           </div>
@@ -694,19 +695,19 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
       </section>
 
       {/* 07 · Built for Saudi */}
-      <section data-section="saudi" className="t-dark relative overflow-hidden py-28 sm:py-36">
+      <section data-section="saudi" className="t-dark relative overflow-hidden py-28 tablet:py-36">
         <div className="lp-glows" style={{ "--ax": "88%", "--ay": "90%", "--bx": "8%", "--by": "6%" } as React.CSSProperties} />
         <Container>
           <Waypoint n="07" label={t.saudi.eyebrow} />
-          <h2 data-reveal className="font-display max-w-2xl text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">{t.saudi.title}</h2>
-          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <h2 data-reveal className="font-display max-w-2xl text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight tablet:text-5xl">{t.saudi.title}</h2>
+          <div className="mt-14 grid gap-4 tablet:grid-cols-2 laptop:grid-cols-3">
             {t.saudi.items.map((it, i) => {
               const Icon = SAUDI_ICON[i];
               return (
-                <div key={it.title} data-reveal className="group rounded-2xl border border-[var(--line-strong)] bg-[var(--card)]/80 p-6 backdrop-blur transition hover:border-[var(--route)]/50">
-                  <span className="lp-icon size-11 rounded-xl"><Icon className="size-5" /></span>
+                <div key={it.title} data-reveal className="group rounded-2xl border border-[var(--line-strong)] bg-[var(--color-bg-surface)]/80 p-6 backdrop-blur transition hover:border-[var(--route)]/50">
+                  <span className="lp-icon size-11 rounded-xl"><Icon className="icon-size-lg" /></span>
                   <div className="font-display mt-5 text-lg font-semibold">{it.title}</div>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{it.body}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--color-bg-neutral-subtle)]">{it.body}</p>
                 </div>
               );
             })}
@@ -715,20 +716,20 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
       </section>
 
       {/* 08 · Who */}
-      <section data-section="who" className="t-light relative overflow-hidden py-28 sm:py-36">
+      <section data-section="who" className="t-light relative overflow-hidden py-28 tablet:py-36">
         <div className="lp-glows" style={{ "--ax": "90%", "--ay": "15%", "--bx": "10%", "--by": "95%" } as React.CSSProperties} />
         <Container>
           <Waypoint n="08" label={t.who.eyebrow} />
-          <h2 data-reveal className="font-display max-w-2xl text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">{t.who.title}</h2>
-          <div className="mt-14 grid gap-4 md:grid-cols-3">
+          <h2 data-reveal className="font-display max-w-2xl text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight tablet:text-5xl">{t.who.title}</h2>
+          <div className="mt-14 grid gap-4 tablet:grid-cols-3">
             {t.who.items.map((it, i) => {
               const Icon = WHO_ICON[i];
               return (
-                <div key={it.title} data-reveal className="relative overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] p-7">
+                <div key={it.title} data-reveal className="relative overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--color-bg-surface)] p-7">
                   <div className="pointer-events-none absolute -end-10 -top-10 size-36 rounded-full bg-[var(--route)]/20 blur-2xl" />
-                  <span className="lp-icon relative size-12 rounded-2xl"><Icon className="size-6" /></span>
+                  <span className="lp-icon relative size-12 rounded-2xl"><Icon className="icon-size-xl" /></span>
                   <div className="font-display relative mt-6 text-xl font-semibold">{it.title}</div>
-                  <p className="relative mt-2 text-sm leading-relaxed text-[var(--muted)]">{it.body}</p>
+                  <p className="relative mt-2 text-sm leading-relaxed text-[var(--color-bg-neutral-subtle)]">{it.body}</p>
                 </div>
               );
             })}
@@ -737,20 +738,20 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
       </section>
 
       {/* 09 · FAQ */}
-      <section id="faq" data-section="faq" className="t-light relative border-t border-[var(--line-strong)] py-28 sm:py-32">
-        <Container className="grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <section id="faq" data-section="faq" className="t-light relative border-t border-[var(--line-strong)] py-28 tablet:py-32">
+        <Container className="grid gap-12 laptop:grid-cols-[1fr_1.6fr]">
           <div>
             <Waypoint n="09" label={t.faq.eyebrow} />
-            <h2 data-reveal className="font-display text-4xl font-semibold tracking-tight">{t.faq.title}</h2>
+            <h2 data-reveal className="font-display text-4xl font-semibold [&:lang(en)]:tracking-tight">{t.faq.title}</h2>
           </div>
           <div className="divide-y divide-[var(--line-strong)] border-y border-[var(--line-strong)]">
             {t.faq.items.map((f) => (
               <details key={f.q} data-reveal className="group py-5">
                 <summary className="flex cursor-pointer items-center justify-between gap-6 text-lg font-semibold">
                   {f.q}
-                  <Plus data-chevron className="size-5 shrink-0 text-[var(--route)] transition-transform duration-300" />
+                  <Plus data-chevron className="icon-size-lg shrink-0 text-[var(--route)] transition-transform duration-300" />
                 </summary>
-                <p className="mt-3 max-w-2xl leading-relaxed text-[var(--muted)]">{f.a}</p>
+                <p className="mt-3 max-w-2xl leading-relaxed text-[var(--color-bg-neutral-subtle)]">{f.a}</p>
               </details>
             ))}
           </div>
@@ -765,25 +766,25 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
             <span className="relative grid size-16 place-items-center">
               <span className="absolute inset-0 animate-ping rounded-full bg-[var(--aqua)]/30" />
               <span data-pin-anchor className="lp-icon relative size-12 rounded-full">
-                <MapPin className="size-6" />
+                <MapPin className="icon-size-xl" />
               </span>
             </span>
             <span className="mt-3 text-sm font-medium text-[var(--route)]">{t.cta.arrived}</span>
           </div>
-          <h2 data-reveal className="font-display mt-10 text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-6xl"><span className="lp-grad-text">{t.cta.title}</span></h2>
-          <p data-reveal className="mt-5 text-lg text-[var(--muted)]">{t.cta.body}</p>
+          <h2 data-reveal className="font-display mt-10 text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight text-balance tablet:text-6xl"><span className="lp-grad-text">{t.cta.title}</span></h2>
+          <p data-reveal className="mt-5 text-lg text-[var(--color-bg-neutral-subtle)]">{t.cta.body}</p>
           <div data-reveal className="mt-10">
-            <Link href={demo} className="group inline-flex items-center gap-2 rounded-xl lp-grad-bg px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-[color-mix(in_oklch,var(--color-brand-600)_30%,transparent)] transition hover:brightness-110">
+            <Link href={demo} className="group inline-flex items-center gap-2 rounded-xl lp-grad-bg px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-[color-mix(in_oklch,var(--colors-brand-600)_30%,transparent)] transition hover:brightness-110">
               {t.cta.primary}
               <Arrow className="size-5 transition group-hover:-translate-x-1 ltr:group-hover:translate-x-1" />
             </Link>
           </div>
         </div>
 
-        <footer className="relative z-[2] mx-auto mt-32 flex max-w-6xl flex-col items-center justify-between gap-6 border-t border-[var(--line)] px-5 pt-8 text-sm text-[var(--muted)] sm:flex-row sm:px-8">
+        <footer className="relative z-[2] mx-auto mt-32 flex max-w-6xl flex-col items-center justify-between gap-6 border-t border-[var(--line)] px-5 pt-8 text-sm text-[var(--color-bg-neutral-subtle)] tablet:flex-row tablet:px-8">
           <div className="flex items-center gap-4">
             <Logo name={appName} className="font-display text-xl" markClassName="size-8" />
-            <span className="hidden sm:inline">{t.footer.tagline}</span>
+            <span className="hidden tablet:inline">{t.footer.tagline}</span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-5">
             {demoMode && <Link href={demo} className="hover:text-[var(--fg)]">{t.footer.demo}</Link>}
@@ -791,7 +792,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
             <span>{t.footer.madeBy}</span>
           </div>
         </footer>
-        <p className="relative z-[2] mt-6 text-xs text-[var(--muted)]">{t.footer.note}</p>
+        <p className="relative z-[2] mt-6 text-xs text-[var(--color-bg-neutral-subtle)]">{t.footer.note}</p>
       </section>
     </div>
   );

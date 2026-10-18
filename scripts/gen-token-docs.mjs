@@ -1,4 +1,5 @@
-// Regenerates the token tables in docs/design-system/ from src/styles/tokens/*.css,
+// Regenerates the token tables in docs/design-system/ from src/styles/tokens/,
+// which has the same tree: primitives/, semantic/, components/, one file per group,
 // so the docs can never drift from the code. Run: npm run tokens:docs
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -11,7 +12,7 @@ const block = (css, sel) => {
   const body = css.slice(css.indexOf("{", i) + 1, css.indexOf("}", i));
   return Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 };
-const ref = (v) => v.replace(/var\(--color-([\w-]+)\)/g, "`$1`").replace(/var\(--([\w-]+)\)/g, "→ `$1`");
+const ref = (v) => v.replace(/var\((--[\w-]+)\)/g, "→ `$1`");
 // Every group doc has the same shape: title, tier line, one sentence,
 // where it lives, Tokens, Rules (see docs/design-system/README.md).
 // The "generated" note is an HTML comment: invisible in the preview, seen when editing.
@@ -25,8 +26,6 @@ const rules = (list) => "## Rules\n\n" + list.map((r, i) => `${i + 1}. ${r}`).jo
 const primTable = (rows) =>
   "| Token | Value | Used for |\n|---|---|---|\n" +
   rows.map((r) => `| \`${r.css}\` | ${r.value} | ${r.usedFor.length ? r.usedFor.join(", ") : "Not used yet"} |`).join("\n") + "\n\n";
-// `brand-subtle-foreground` → "Brand subtle foreground"
-const words = (name) => name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, " ");
 
 // OKLCH → sRGB hex (clipped to sRGB), so the value can be pasted into Figma.
 const oklchHex = (v) => {
@@ -43,30 +42,31 @@ const oklchHex = (v) => {
   return "#" + lin.map((c) => Math.round(Math.min(1, Math.max(0, enc(c))) * 255).toString(16).padStart(2, "0")).join("");
 };
 
+
 // Which semantic tokens alias a primitive (Light and Dark).
-const colorCss = read("color.css");
+const colorCss = read("semantic/color.css");
 const usedBy = {};
 for (const [mode, sel] of [["", ":root"], [" (Dark)", ".dark"]]) {
   for (const [k, v] of Object.entries(block(colorCss, sel))) {
-    for (const m of v.matchAll(/var\(--(color-[\w-]+)\)/g)) (usedBy[m[1]] ??= []).push(words(k.slice(2)) + mode);
+    for (const m of v.matchAll(/var\(--(colors-[\w-]+)\)/g)) (usedBy[m[1]] ??= []).push("`" + k + "`" + mode);
   }
 }
 
 // Primitives · color
-const prim = block(read("primitives.css"), "@theme static");
+const prim = block(read("primitives/colors.css"), ":root");
 const ramps = {};
 for (const [k, v] of Object.entries(prim)) {
-  const m = k.match(/^--color-([a-z]+)(?:-(\d+))?$/);
+  const m = k.match(/^--colors-([a-z]+)(?:-(\d+))?$/);
   if (!m) continue;
   const hue = m[2] ? m[1] : "base";
-  (ramps[hue] ??= []).push({ figma: m[2] ? `color/${m[1]}/${m[2]}` : `color/${m[1]}`, css: k, value: `\`${v}\` · \`${oklchHex(v)}\``, usedFor: usedBy[k.slice(2)] ?? [] });
+  (ramps[hue] ??= []).push({ figma: m[2] ? `colors/${m[1]}/${m[2]}` : `colors/${m[1]}`, css: k, value: `\`${v}\` · \`${oklchHex(v)}\``, usedFor: usedBy[k.slice(2)] ?? [] });
 }
 let md = header({
-  title: "Color",
-  tier: "Primitives · Figma: Primitives › `color/*` · Modes: Value",
+  title: "colors",
+  tier: "Primitives · Figma: Primitives · Modes: Value",
   what: "The color ramps, one per hue. Semantic color aliases them.",
-  code: "src/styles/tokens/primitives.css",
-  story: "Foundations › Primitives › Colors",
+  code: "src/styles/tokens/primitives/colors.css",
+  story: "Foundations › Primitives › colors",
 });
 md += "Value is OKLCH, then the sRGB hex to use in Figma. *Used for* lists the semantic colors that alias the step.\n\n";
 for (const [hue, rows] of Object.entries(ramps)) md += `### ${hue} · ${rows.length} steps\n\n` + primTable(rows);
@@ -76,14 +76,23 @@ md += rules([
   "Every hue has the same 12 steps: 25 · 50 · 100 · 200 … 900 · 950. Neutral adds 850, 875 and 925 so dark mode can layer its surfaces.",
   "Every hue except neutral shares one lightness curve (OKLCH), so a step is equally dark across hues: 700 is L 0.48. Neutral has its own curve for surfaces and text.",
 ]);
-writeFileSync(out + "01-primitives/color.md", md);
+writeFileSync(out + "01-primitives/colors.md", md);
 
-// Primitives · number (aliased by dimension.css as space/* and radius/*)
-const primAll = read("primitives.css");
-const dimCss = read("dimension.css");
+// Primitives · number. "Used for" lists the tokens that alias each step
+// (dimension.css and responsive.css), then the layout sizes whose class
+// reads it directly (the @theme inline lines in dimension.css).
+const primAll = read("primitives/number.css");
+const dimCss = read("semantic/dimension.css");
+const dimTokens = dimCss.slice(dimCss.indexOf("@theme static {"), dimCss.indexOf("@theme inline {"));
+const dimLayout = dimCss.slice(dimCss.indexOf("@theme inline {"));
 const numUsed = {};
-for (const m of dimCss.matchAll(/--(spacing|radius)-([\w]+):\s*var\(--(number-\d+)\)/g)) {
-  (numUsed[m[3]] ??= []).push(m[1] === "spacing" ? `Spacing ${m[2].replace("_", ".")}` : `Radius ${m[2]}`);
+for (const css of [dimTokens, read("semantic/responsive.css")]) {
+  for (const m of css.matchAll(/(--[\w-]+):\s*var\(--(number-\d+)\)/g)) {
+    if (!(numUsed[m[2]] ??= []).includes("`" + m[1] + "`")) numUsed[m[2]].push("`" + m[1] + "`");
+  }
+}
+for (const m of dimLayout.matchAll(/--spacing-([\w]+):\s*var\(--(number-\d+)\)/g)) {
+  (numUsed[m[2]] ??= []).push(`layout size \`*-${m[1].replace("_", ".")}\``);
 }
 const numbers = [...primAll.matchAll(/(--number-(\d+)):\s*([^;]+);/g)].map((m) => ({
   figma: `number/${m[2]}`,
@@ -92,13 +101,13 @@ const numbers = [...primAll.matchAll(/(--number-(\d+)):\s*([^;]+);/g)].map((m) =
   usedFor: numUsed[m[1].slice(2)] ?? [],
 }));
 md = header({
-  title: "Number",
-  tier: "Primitives · Figma: Primitives › `number/*` · Modes: Value",
-  what: "The raw sizes. Spacing and radius alias them; nothing else uses them directly.",
-  code: "src/styles/tokens/primitives.css",
-  story: "Foundations › Primitives › Number",
+  title: "number",
+  tier: "Primitives · Figma: Primitives · Modes: Value",
+  what: "The raw sizes. The Dimension and Responsive tokens alias them; nothing else uses them directly.",
+  code: "src/styles/tokens/primitives/number.css",
+  story: "Foundations › Primitives › number",
 });
-md += "The name is the px value; the value is in rem. *Used for* lists the spacing and radius steps that alias it.\n\n";
+md += "The name is the px value; the value is in rem. *Used for* lists the spacing, border-radius and border-width steps that alias it.\n\n";
 md += primTable(numbers);
 md += rules([
   "Closed: a size that isn't here doesn't exist. Add it here first, then alias it in [dimension](../02-semantic/dimension.md).",
@@ -107,45 +116,376 @@ md += rules([
 ]);
 writeFileSync(out + "01-primitives/number.md", md);
 
-// Semantic color
-const color = colorCss;
-const light = block(color, ":root");
-const dark = block(color, ".dark");
+// Semantic color: one table per Figma group, Token | Light | Dark | Used for.
+const colorRaw = readFileSync(dir + "semantic/color.css", "utf8");
+const colorTheme = colorRaw.slice(colorRaw.indexOf(":root {"), colorRaw.indexOf("\n}", colorRaw.indexOf(":root {")));
+const colorDark = block(colorCss, ".dark");
+const colorGroups = [];
+for (const line of colorTheme.split("\n")) {
+  const g = line.match(/^\s*\/\*\s*(bg|text|icon|border|chart)\s*\*\/\s*$/);
+  if (g) { colorGroups.push({ name: g[1], rows: [] }); continue; }
+  const d = line.match(/^\s*(--[\w-]+):\s*([^;]+);\s*(?:\/\*\s*(.*?)\s*\*\/)?/);
+  if (d && colorGroups.length) colorGroups.at(-1).rows.push({ css: d[1], light: d[2].trim(), dark: colorDark[d[1]], use: d[3] });
+}
+const swatch = (v) => {
+  const mix = v.match(/color-mix\(in \w+, var\(--colors-([\w-]+)\) var\(--opacity-(\d+)\)/);
+  return mix ? `→ \`--colors-${mix[1]}\` at ${mix[2]}%` : ref(v);
+};
+const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "Not used yet");
 md = header({
   title: "Color",
   tier: "Semantic · Figma: Color · Modes: Light · Dark",
-  what: "Colors with a meaning. Each one aliases a [color primitive](../01-primitives/color.md).",
-  code: "src/styles/tokens/color.css",
-  story: "Foundations › Color",
+  what: "Colors with a meaning, named `property / role / emphasis / state` ([naming](../00-rules/naming.md)). Each one aliases a [color primitive](../01-primitives/colors.md).",
+  code: "src/styles/tokens/semantic/color.css",
+  story: "Foundations › Semantic › Color",
 });
-md += "| CSS | Light | Dark |\n|---|---|---|\n";
-for (const [k, v] of Object.entries(light)) md += `| \`${k}\` | ${ref(v)} | ${dark[k] ? ref(dark[k]) : "="} |\n`;
-md += "\n`=` means Dark uses the same alias as Light.\n\n";
+const GROUP_WHAT = {
+  bg: "Backgrounds. Surfaces from lowest to highest: `sunken` → `page` → `surface` → `raised`.",
+  text: "Text colors. `on-<role>` is text on that role's solid fill.",
+  icon: "Icon colors, through Masar's `icon-*` utility. It sets `color`, which lucide icons draw with (`currentColor`). Icons need 3:1, not 4.5:1.",
+  border: "Borders, dividers and the focus ring. `ring-*`, `outline-*` and `divide-*` read the same tokens.",
+  chart: "Data marks, in a fixed order. Status hues are left out. Not scoped to one property: `bg-chart-1`, `fill-chart-1`, `stroke-chart-1`.",
+};
+for (const g of colorGroups) {
+  md += `### ${g.name} · ${g.rows.length}\n\n${GROUP_WHAT[g.name]}\n\n| Token | Light | Dark | Used for |\n|---|---|---|---|\n`;
+  for (const r of g.rows) md += `| \`${r.css}\` | ${swatch(r.light)} | ${r.dark ? swatch(r.dark) : "="} | ${cap(r.use)} |\n`;
+  md += "\n";
+}
+md += "`=` means Dark uses the same value as Light.\n\n";
 md += rules([
-  "Components use only these (`bg-primary`, `text-danger`).",
-  "Status colors come in four parts: fill, `-foreground`, `-subtle`, `-subtle-foreground`.",
+  "Components use only these. Primitive classes (`bg-brand-700`) are for brand art only.",
+  "Each token works only on its own property: `bg-surface` exists, `text-surface` doesn't. A cross use is written out: `border-(--color-bg-surface)`.",
+  "The token name is `color` (the collection) + the Figma path, with `/` written as `-`: Color › `bg/brand/solid` = `--color-bg-brand-solid`. It is the variable's code syntax in Figma.",
+  "Text on a solid fill uses `text/on-<role>`. Text on a subtle fill uses `text/<role>`.",
   "Dark mode switches with the `.dark` class, never inside a component.",
+  "Component tokens (number plate, map markers) live in [components](../03-components/), not here.",
 ]);
 writeFileSync(out + "02-semantic/color.md", md);
 
-// Density
-const dens = read("density.css");
-const compact = block(dens, ":root");
-const touch = block(dens, '[data-density="touch"]');
+// Responsive: breakpoints, then one table per group (control, surface, grid)
+// with Desktop · Tablet · Mobile. "Used for" is the comment on the
+// Desktop token in the CSS.
+const resp = read("semantic/responsive.css");
+const respRaw = readFileSync(dir + "semantic/responsive.css", "utf8");
+const desktop = block(resp, ":root");
+const tablet = block(resp, "@media (width < 64rem)");
+const mobile = { ...tablet, ...block(resp, "@media (width < 48rem)") };
+const respUse = Object.fromEntries([...respRaw.slice(respRaw.indexOf(":root {"), respRaw.indexOf("}", respRaw.indexOf(":root {"))).matchAll(/(--[\w-]+):[^;]+;\s*\/\*\s*(.*?)\s*\*\//g)].map((m) => [m[1], cap(m[2])]));
+const bps = [...respRaw.matchAll(/(--breakpoint-(\w+)):\s*([\d.]+rem);\s*\/\*\s*(.*?)\s*\*\//g)];
 md = header({
-  title: "Density",
-  tier: "Semantic · Figma: Density · Modes: Compact · Touch",
-  what: "Sizes that change with the app: Compact for the office, Touch for the driver.",
-  code: "src/styles/tokens/density.css",
-  story: "Foundations › Density",
+  title: "Responsive",
+  tier: "Semantic · Figma: Responsive · Modes: Desktop · Tablet · Mobile",
+  what: "Sizes that change with the screen width, for the office app: Desktop from 1024px, Tablet from 768px, Mobile below. The driver app is phone-only.",
+  code: "src/styles/tokens/semantic/responsive.css",
+  story: "Foundations › Semantic › Responsive",
 });
-md += "| CSS | Compact | Touch |\n|---|---|---|\n";
-for (const [k, v] of Object.entries(compact)) md += `| \`${k}\` | \`${v}\` | ${touch[k] ? "`" + touch[k] + "`" : "="} |\n`;
-md += "\n";
+md += `### breakpoint · ${bps.length}\n\nWhere the layout changes, named after the device. The class prefix is the same word: \`laptop:grid-cols-2\`. Below \`tablet\` is a phone (mobile first), so it needs no breakpoint.\n\n| Token | Value | Prefix | Used for |\n|---|---|---|---|\n`;
+for (const m of bps) md += `| \`${m[1]}\` | \`${m[3]}\` · ${Math.round(parseFloat(m[3]) * 16)}px | \`${m[2]}:\` | ${cap(m[4])} |\n`;
+const RESP_GROUPS = {
+  control: "Buttons, inputs and selects. Mobile and Tablet get a 44px touch target.",
+  surface: "Cards and panels.",
+  grid: "Everything a Figma layout grid needs, in one group: `columns`, `gutter` and `margin` (the same three fields as Figma's Layout grid), plus `max-width` and the side `panel-width`. `layout-page` applies the margin and max width; the named layouts below use the gutter.",
+};
+const show = (v) => (v == null ? "=" : /^\d+$/.test(v.trim()) ? `\`${v.trim()}\`` : ref(v));
+for (const [g, what] of Object.entries(RESP_GROUPS)) {
+  const keys = Object.keys(desktop).filter((k) => k.startsWith(`--${g}-`));
+  md += `\n### ${g} · ${keys.length}\n\n${what}\n\n| Token | Desktop | Tablet | Mobile | Used for |\n|---|---|---|---|---|\n`;
+  for (const k of keys) md += `| \`${k}\` | ${show(desktop[k])} | ${tablet[k] ? show(tablet[k]) : "="} | ${mobile[k] ? show(mobile[k]) : "="} | ${respUse[k] ?? "Not used yet"} |\n`;
+}
+md += "\n`=` means the same value as the mode before it.\n\n";
+md += "**Layouts** (`responsive.css`): `layout-page` (padding, max width) · `layout-grid` (the 12 · 8 · 4 column grid) · `layout-cards` (1 → 2 → 4 from desktop) · `layout-split` (content + a `--grid-panel-width` panel from laptop) · `layout-form` (1 → 2 from tablet).\n\n";
 md += rules([
-  "Compact is the default. The driver app opts in with `data-density=\"touch\"`.",
-  "Every value aliases [dimension](dimension.md) (spacing or radius).",
-  "Density follows the app, not the screen width.",
+  "Desktop is the default. Tablet switches on below `laptop` (`@media (width < 64rem)`) and Mobile below `tablet` (`@media (width < 48rem)`).",
+  "Classes use the device prefixes: `tablet:`, `laptop:`, `desktop:`, `wide:`. Tailwind's `sm:` `md:` `lg:` `xl:` `2xl:` don't exist here.",
+  "Code that needs a breakpoint in JS imports it from `src/lib/breakpoints.ts`; a test keeps it equal to these tokens.",
+  "Every value aliases [dimension](dimension.md) or [number](../01-primitives/number.md).",
+  "Components read the tokens and never pick a mode themselves. There are no tablet or mobile variants.",
+  "In Figma, set the mode on the frame (Desktop 1440, Tablet 820, Mobile 390) and use the layout grid style of the same mode.",
 ]);
-writeFileSync(out + "02-semantic/density.md", md);
+writeFileSync(out + "02-semantic/responsive.md", md);
+
+// Semantic · Dimension: one table per group, Token | Value | Used for.
+// "Used for" is the comment after each token; spacing steps use their section's comment.
+{
+  const css = readFileSync(dir + "semantic/dimension.css", "utf8");
+  const body = css.slice(css.indexOf("@theme static {"), css.indexOf("\n}", css.indexOf("@theme static {"))); // the tokens, not the @theme inline connection
+  const groups = { spacing: [], "border-radius": [], "border-width": [], "icon-size": [], focus: [] };
+  let section = "";
+  for (const line of body.split("\n")) {
+    const c = line.match(/^\s*\/\*\s*([A-Za-z][\w -]*)/);
+    if (c && !line.includes("--")) section = c[1];
+    const d = line.match(/^\s*(--[\w-]+):\s*([^;]+);\s*(?:\/\*\s*(.*?)\s*\*\/)?/);
+    if (!d || d[1].endsWith("*") || d[1] === "--spacing") continue;
+    const g = Object.keys(groups).find((k) => d[1].startsWith(`--${k}-`));
+    if (!g) continue;
+    const use = d[3] ?? (g === "spacing" ? (section.startsWith("Layout") ? "sizes only: sidebar, panels, empty states" : "padding, margin, gap and sizes") : null);
+    const px = d[2].match(/var\(--number-(\d+)\)/)?.[1] ?? null;
+    const alias = d[2].match(/^var\((--[\w-]+)\)$/)?.[1];
+    groups[g].push({ css: d[1], value: (alias ? "→ `" + alias + "`" : "`" + d[2].trim() + "`") + (px != null && px !== "9999" ? ` · ${px}px` : ""), use });
+  }
+  // icon-size and focus alias other dimension tokens: show their px too.
+  const PX = { "--border-width-medium": 2 };
+  for (const g of ["icon-size", "focus"]) for (const r of groups[g]) r.value = r.value.replace(/`(--[\w-]+)`$/, (m, a) => (PX[a] != null ? `${m} · ${PX[a]}px` : m));
+  const WHAT = {
+    spacing: "The space between and inside things: padding, margin, gap. The class is the step: `--spacing-4` = `p-4`, `gap-4`. Step × 4 = px. Width and height can use these steps too.",
+    "border-radius": "Corners. The class is `rounded-` and the step: `--border-radius-lg` = `rounded-lg`.",
+    "border-width": "Line widths: borders, dividers, rings and outlines. `thin` · `medium` · `thick` are the words CSS uses for border width. The class is the name: `border-medium`, `border-b-thick`, `ring-medium`, `outline-medium`. Plain `border` is thin.",
+    "icon-size": "Width and height of an icon: `icon-size-md`. Controls use `--control-icon-size` from [responsive](responsive.md) instead.",
+    focus: "The keyboard focus ring. One utility draws it: `focus-visible:focus-ring` (or `focus-ring-inset` for rows). Its color is `--color-border-focus`.",
+  };
+  let doc = header({
+    title: "Dimension",
+    tier: "Semantic · Figma: Dimension · Modes: Value",
+    what: "Sizes that don't change with the screen. Every step aliases a [number](../01-primitives/number.md) or another step on this page. Sizes that do change are in [responsive](responsive.md).",
+    code: "src/styles/tokens/semantic/dimension.css",
+    story: "Foundations › Semantic › Dimension",
+  });
+  for (const [g, rows] of Object.entries(groups)) {
+    doc += `### ${g} · ${rows.length}\n\n${WHAT[g]}\n\n| Token | Value | Used for |\n|---|---|---|\n`;
+    for (const r of rows) doc += `| \`${r.css}\` | ${r.value} | ${cap(r.use)} |\n`;
+    doc += "\n";
+  }
+  doc += rules([
+    "The scales are closed: `rounded-3xl` produces nothing, and `npm run check:scales` catches what Tailwind would still accept: spacing steps on padding, margin or gap that aren't on this page (`p-7`), and numbered widths (`border-2`).",
+    "Widths and heights that aren't spacing (`h-7`, `h-11`, `w-64`, `h-72` …) are layout sizes. Their class works, but they aren't tokens and aren't in Figma. A size that means something gets a named token: `icon-size`, `--control-height` in [responsive](responsive.md), or a component token.",
+    "A half step is `_` in CSS and Figma, and `.` in the class: `--spacing-1_5` = `spacing/1_5` = `p-1.5`. A CSS variable name can't hold a `.`, so Tailwind reads `p-1.5` as `--spacing-1_5`.",
+    "Every icon uses `icon-size-*`. Large illustration icons (28px and up, in the driver app's result screens) are sized with spacing instead.",
+    "Every focusable element uses `focus-visible:focus-ring`. Don't draw focus with `ring-*`.",
+    "Control height, padding and corners change with the screen width. See [responsive](responsive.md).",
+  ]);
+  writeFileSync(out + "02-semantic/dimension.md", doc);
+}
+
+// Typography: the primitives (font-family, font-size, font-weight, line-height,
+// letter-spacing) and the semantic text styles, with what each mode gives them.
+// "Used for" is the comment after each token, or the text styles that alias it.
+{
+  const primRaw = readFileSync(dir + "primitives/typography.css", "utf8");
+  const semRaw = readFileSync(dir + "semantic/typography.css", "utf8");
+  const px = (v) => (v.endsWith("rem") ? parseFloat(v) * 16 : null);
+  const decl = (css, re) => [...css.matchAll(re)].map((m) => ({ token: m[1], value: m[2].trim(), note: (m[3] ?? "").trim() }));
+  const DECL = /(--[\w-]+):\s*([^;]+);[ \t]*(?:\/\*\s*(.*?)\s*\*\/)?/g;
+  const prim = Object.fromEntries(decl(primRaw, DECL).map((d) => [d.token, d]));
+  // Semantic blocks: :root (both modes) and one :lang() block per mode.
+  const lang = {};
+  for (const m of semRaw.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    for (const sel of m[1].split(",").map((x) => x.trim())) {
+      const k = sel.match(/^:lang\((\w+)\)$/)?.[1] ?? (sel === ":root" ? "root" : null);
+      if (!k) continue;
+      for (const d of m[2].matchAll(/(--[\w-]+):\s*([^;]+);/g)) (lang[k] ??= {})[d[1]] = d[2].trim();
+    }
+  }
+  const target = (v) => v?.match(/^var\((--[\w-]+)\)$/)?.[1] ?? null;
+  // Text styles: --text-heading reads --font-size-heading, which aliases a primitive.
+  const semTheme = semRaw.slice(semRaw.indexOf("@theme inline static {"), semRaw.indexOf("\n}", semRaw.indexOf("@theme inline static {")));
+  const sem = Object.fromEntries(decl(semTheme, DECL).map((d) => [d.token, d]));
+  const styles = Object.keys(sem).filter((k) => /^--text-[\w-]+$/.test(k) && !k.includes("--", 2)).map((k) => {
+    const name = k.slice("--text-".length);
+    const size = target(lang.root[`--font-size-${name}`]).slice("--font-size-".length);
+    const weight = target(lang.root[`--font-weight-${name}`]).slice("--font-weight-".length);
+    return { name, token: k, size, weight, note: sem[k].note };
+  });
+  const note = (d) => d.note.replace(/^[\d.]+(?:\s*·\s*)?/, "");
+  const PRIM_TABLE = "| Token | Value | Used for |\n|---|---|---|\n";
+
+  let doc = header({
+    title: "typography",
+    tier: "Primitives · Figma: Primitives · Modes: Value",
+    what: "The raw type values: font-family, font-size, font-weight, line-height and letter-spacing. Components use the [text styles](../02-semantic/typography.md), which alias these.",
+    code: "src/styles/tokens/primitives/typography.css",
+    story: "Foundations › Primitives › typography",
+  });
+  // Each group is a CSS property, and each token is named after it: --font-size-sm.
+  const families = Object.values(prim).filter((d) => d.token.startsWith("--font-family-"));
+  const FONT_NAME = { "--font-family-sans": "IBM Plex Sans Arabic", "--font-family-mono": "Geist Mono" };
+  doc += `### font-family · ${families.length}\n\nLoaded with next/font in \`app/[lang]/layout.tsx\`.\n\n` + PRIM_TABLE;
+  for (const d of families) doc += `| \`${d.token}\` | ${FONT_NAME[d.token] ?? "`" + d.value + "`"} | ${cap(d.note)} |\n`;
+  const sizes = Object.values(prim).filter((d) => d.token.startsWith("--font-size-"));
+  const stepOf = (d) => d.token.slice("--font-size-".length);
+  doc += `\n### font-size · ${sizes.length}\n\nEach size's line-height is in the line-height group. The text styles that use them are in [semantic typography](../02-semantic/typography.md).\n\n` + PRIM_TABLE;
+  for (const d of sizes) doc += `| \`${d.token}\` | \`${d.value}\` · ${px(d.value)}px | ${cap(note(d))} |\n`;
+  const weights = Object.values(prim).filter((d) => d.token.startsWith("--font-weight-") && !d.token.endsWith("*"));
+  doc += `\n### font-weight · ${weights.length}\n\n` + PRIM_TABLE;
+  for (const d of weights) doc += `| \`${d.token}\` | \`${d.value}\` | ${cap(d.note)} |\n`;
+  const steps = sizes.map(stepOf);
+  const overrides = Object.values(prim).filter((d) => d.token.startsWith("--line-height-") && !steps.includes(d.token.slice("--line-height-".length)));
+  doc += `\n### line-height · ${sizes.length + overrides.length}\n\n**The system's line-height is the first table**: one fixed line per font-size, and every text style reads it. The second table is an exception for a single place, not part of a style.\n\n**Per font-size (px).** The text styles use these.\n\n` + PRIM_TABLE;
+  for (const d of sizes) {
+    const lh = prim[`--line-height-${stepOf(d)}`];
+    doc += `| \`${lh.token}\` | \`${lh.value}\` · ${px(lh.value) ?? Number(lh.value) * px(d.value)}px | ${cap(note(d))} |\n`;
+  }
+  doc += `\n**Overrides (× the font-size).** For one place that needs a different line than its style: a heading that wraps, a plate. Figma: line height in %.\n\n` + PRIM_TABLE;
+  for (const d of overrides) doc += `| \`${d.token}\` | \`${d.value}\` · ${Math.round(Number(d.value) * 100)}% | ${cap(d.note.replace(/^override · /, ""))} |\n`;
+  const tracking = Object.values(prim).filter((d) => d.token.startsWith("--letter-spacing-"));
+  doc += `\n### letter-spacing · ${tracking.length}\n\nLatin only: the Arabic mode points every style at \`--letter-spacing-normal\`.\n\n` + PRIM_TABLE;
+  for (const d of tracking) doc += `| \`${d.token}\` | \`${d.value}\` | ${cap(d.note)} |\n`;
+  doc += "\n" + rules([
+    "Closed: a font-size, font-weight, line-height or letter-spacing step that isn't here has no class (`text-3xl`, `font-extrabold`, `leading-5`).",
+    "Components don't use the sizes: they use a [text style](../02-semantic/typography.md). `npm run check:scales` catches a raw `text-sm` or `leading-4` outside Storybook. `text-5xl` and `text-6xl` have no style yet and pass.",
+    "Letter-spacing is Latin only: the Arabic mode points every style's letter-spacing at `--letter-spacing-normal` (0), because it pulls joined letters apart. A `tracking-*` class written outside a style isn't switched by the mode: use it only on Latin or digits, or as `[&:lang(en)]:tracking-wide`.",
+    "The classes keep Tailwind's short words (`text-sm`, `leading-tight`, `tracking-wide`, `font-sans`). The `@theme inline` block at the end of the file points them at these tokens; it adds no tokens.",
+  ]);
+  writeFileSync(out + "01-primitives/typography.md", doc);
+
+  // Semantic: the text styles, then one group per property, one column per mode.
+  const WEIGHT_PX = Object.fromEntries(weights.map((d) => [d.token, d.value]));
+  doc = header({
+    title: "Typography",
+    tier: "Semantic · Figma: Typography · Modes: Arabic · English",
+    what: "The text styles components use, and the semantic tokens they read: one per style and property. Each mode is one language; the page's `lang` picks it, and it points the tokens at primitives.",
+    code: "src/styles/tokens/semantic/typography.css",
+    story: "Foundations › Semantic › Typography",
+  });
+  doc += `### text-styles · ${styles.length}\n\nOne class sets font-size, line-height, font-weight and letter-spacing together, like a Figma text style. Each reads the four semantic tokens of its name below.\n\n| Token | Value | Used for |\n|---|---|---|\n`;
+  for (const s of styles) doc += `| \`${s.token}\` | \`--font-size-${s.name}\` · \`--line-height-${s.name}\` · \`--font-weight-${s.name}\` · \`--letter-spacing-${s.name}\` | ${cap(s.note)} |\n`;
+  doc += `\n**Weight rule:** 400 for reading, 500 for emphasis and labels, 600 for headings, 700 for display only. 12px is the smallest text.\n`;
+  const MODES = [["Arabic", "ar"], ["English", "en"]];
+  const valueOf = (t) => {
+    const v = prim[t]?.value;
+    if (v == null) return "";
+    if (t.startsWith("--font-weight-") || t.startsWith("--letter-spacing-")) return v;
+    const step = t.match(/^--line-height-(\w+)$/)?.[1];
+    if (step) return `${px(v) ?? Number(v) * px(prim[`--font-size-${step}`].value)}px`;
+    return `${px(v)}px`;
+  };
+  const GROUPS = [
+    ["font-size", "Each style's size."],
+    ["line-height", "Each style's line-height."],
+    ["font-weight", "Each style's weight."],
+    ["letter-spacing", "Each style's letter-spacing. The only group that changes with the language: Arabic points every style at `--letter-spacing-normal` (0), because letter-spacing pulls joined letters apart."],
+  ];
+  for (const [g, what] of GROUPS) {
+    // Both modes share one column when they point at the same primitives.
+    const aliasIn = (l, t) => target(lang[l]?.[t] ?? lang.root[t]);
+    const cell = (a) => `→ \`${a}\` · ${valueOf(a)}`;
+    const split = styles.some((s) => new Set(MODES.map(([, l]) => aliasIn(l, `--${g}-${s.name}`))).size > 1);
+    const cols = split ? MODES.map((m) => m[0]) : [MODES.map((m) => m[0]).join(" · ")];
+    doc += `\n### ${g} · ${styles.length}\n\n${what} Each mode points the token at a primitive.\n\n| Token | ${cols.join(" | ")} | Used for |\n|---|${cols.map(() => "---|").join("")}---|\n`;
+    for (const s of styles) {
+      const t = `--${g}-${s.name}`;
+      const cells = split ? MODES.map(([, l]) => cell(aliasIn(l, t))) : [cell(aliasIn("ar", t))];
+      doc += `| \`${t}\` | ${cells.join(" | ")} | \`${s.token}\` |\n`;
+    }
+  }
+  doc += "\n" + rules([
+    "Text uses a style: `text-body`, `text-heading`, never `text-sm` or `text-2xl`. Color is separate: `text-body text-secondary`.",
+    "A mode points a semantic token at another primitive; a primitive never changes with a mode.",
+    "A font-weight override is allowed when the style's weight is wrong for the place: `text-subtitle font-normal`, `text-body font-semibold`.",
+    "Modes switch by `lang` (`:lang(ar)`), never inside a component. Latin text written outside a style gets its letter-spacing only in English: `[&:lang(en)]:tracking-wide`.",
+    "The driver app's Urdu, Hindi and Bengali aren't in the DS yet: `src/styles/driver-languages.css` points the same semantic tokens at other primitives, except Urdu's line-heights, which are raw rem values until Urdu joins the DS.",
+  ]);
+  writeFileSync(out + "02-semantic/typography.md", doc);
+}
+
+// box-shadow primitives and semantic Elevation. "Used for" on a primitive is
+// the roles that alias it; on a role it's the comment after the token.
+{
+  const primRaw = readFileSync(dir + "primitives/box-shadow.css", "utf8");
+  const semRaw = readFileSync(dir + "semantic/elevation.css", "utf8");
+  const DECL = /(--[\w-]+):\s*([^;]+);[ \t]*(?:\/\*\s*(.*?)\s*\*\/)?/g;
+  const prims = [...primRaw.slice(primRaw.indexOf(":root {")).matchAll(DECL)].map((m) => ({ token: m[1], value: m[2].trim(), note: m[3] ?? "" }));
+  const light = [...semRaw.slice(semRaw.indexOf(":root {"), semRaw.indexOf("\n}", semRaw.indexOf(":root {"))).matchAll(DECL)].map((m) => ({ token: m[1], value: m[2].trim(), note: m[3] ?? "" }));
+  const dark = block(read("semantic/elevation.css"), ".dark");
+  const alias = (v) => v.match(/^var\((--[\w-]+)\)$/)?.[1];
+  const aliasedBy = (p) => light.flatMap((r) => [[r.token, r.value, ""], [r.token, dark[r.token], " (Dark)"]]).filter(([, v]) => v && alias(v) === p).map(([t, , m]) => "`" + t + "`" + m);
+
+  let doc = header({
+    title: "box-shadow",
+    tier: "Primitives · Figma: Primitives (effect styles) · Modes: Value",
+    what: "The raw shadows, from a 1px lift to a dialog. Components use the [Elevation](../02-semantic/elevation.md) roles, which alias these.",
+    code: "src/styles/tokens/primitives/box-shadow.css",
+    story: "Foundations › Primitives › box-shadow",
+  });
+  doc += "*Used for* says where the step shows up, then the Elevation roles that alias it.\n\n";
+  doc += primTable(prims.map((p) => ({ css: p.token, value: "`" + p.value + "`", usedFor: [cap(p.note.replace(/;.*$/, "")) + (aliasedBy(p.token).length ? " (" + aliasedBy(p.token).map((t) => t.replace("`--box-shadow-", "`").replace(" (Dark)", " in Dark")).join(", ") + ")" : "")] })));
+  doc += rules([
+    "Closed: a shadow that isn't here doesn't exist. Add it here first, then alias it in [Elevation](../02-semantic/elevation.md).",
+    "Components never use these or Tailwind's `shadow-xs` … `shadow-2xl`. `npm run check:scales` catches a raw step or a hand-typed `shadow-[…]` outside Storybook and brand art.",
+    "`--box-shadow-none` is a zero layer (`0 0 #0000`), not `none`: Tailwind draws `ring-*` in the same `box-shadow`, and `none` inside it would drop the ring too.",
+    "The values are Tailwind's own steps, black at 5–10%. `md` and `2xl` aren't used by the product, so they aren't here; brand art keeps Tailwind's classes.",
+  ]);
+  writeFileSync(out + "01-primitives/box-shadow.md", doc);
+
+  doc = header({
+    title: "Elevation",
+    tier: "Semantic · Figma: effect styles · Modes: Light · Dark",
+    what: "How far a box sits above what's beneath it, by role. Each role aliases a [box-shadow primitive](../01-primitives/box-shadow.md); in Dark, `surface` points at `--box-shadow-none`.",
+    code: "src/styles/tokens/semantic/elevation.css",
+    story: "Foundations › Semantic › Elevation",
+  });
+  const cell = (v) => (alias(v) ? "→ `" + alias(v) + "`" : "`" + v + "`");
+  doc += `### box-shadow · ${light.length}\n\nFrom lowest to highest: \`surface\` → \`control\` → \`raised\` → \`modal\`. The roles follow the [surfaces](color.md): a \`bg-surface\` card takes \`shadow-surface\`, a \`bg-raised\` menu takes \`shadow-raised\`. The class is \`shadow-\` and the role: \`--box-shadow-raised\` = \`shadow-raised\`.\n\n| Token | Light | Dark | Used for |\n|---|---|---|---|\n`;
+  for (const r of light) doc += `| \`${r.token}\` | ${cell(r.value)} | ${dark[r.token] ? cell(dark[r.token]) : "="} | ${cap(r.note)} |\n`;
+  doc += "\n`=` means Dark uses the same value as Light.\n\n";
+  doc += rules([
+    "Components use only these: `shadow-surface`, `shadow-surface-hover`, `shadow-control`, `shadow-raised`, `shadow-modal`. `shadow-none` turns a shadow off for one state (a selected card).",
+    "Pick the role by what the box is, not by how strong it should look. A menu is `raised` even when it opens inside a dialog.",
+    "Dark switches with the `.dark` class, never inside a component. Cards lose their shadow in Dark: the surface color already rises (see [color](color.md)), and a 5% black shadow can't be seen on a dark page.",
+    "A 1px outline is `ring-thin`, not a shadow, and the keyboard focus ring is `focus-ring` in [dimension](dimension.md).",
+  ]);
+  writeFileSync(out + "02-semantic/elevation.md", doc);
+}
+
+// Components: one doc per file in components/, Token | Light | Dark | Used for.
+const COMPONENTS = {
+  "map-marker": {
+    title: "map-marker",
+    what: "Fleet markers on the map. The basemap is light in both themes, so the values don't change in Dark on purpose.",
+  },
+  plate: {
+    title: "plate",
+    what: "The vehicle number plate. It follows the theme, so a column of plates reads as data in Dark too.",
+  },
+};
+for (const [file, c] of Object.entries(COMPONENTS)) {
+  const css = read(`components/${file}.css`);
+  const light = block(css, ":root");
+  // "Used for" is the comment after each token in the CSS, the same text Storybook shows.
+  const use = Object.fromEntries([...readFileSync(dir + `components/${file}.css`, "utf8").matchAll(/(--[\w-]+):[^;]+;\s*\/\*\s*(.*?)\s*\*\//g)].map((m) => [m[1], cap(m[2])]));
+  const dark = block(css, ".dark");
+  md = header({
+    title: c.title,
+    tier: "Components · Modes: Light · Dark",
+    what: c.what + " Only for values no [semantic color](../02-semantic/color.md) covers ([naming rule 10](../00-rules/naming.md)).",
+    code: `src/styles/tokens/components/${file}.css`,
+    story: `Foundations › Components › ${file}`,
+  });
+  md += "| Token | Light | Dark | Used for |\n|---|---|---|---|\n";
+  for (const [k, v] of Object.entries(light)) md += `| \`${k}\` | ${ref(v)} | ${dark[k] ? ref(dark[k]) : "="} | ${use[k] ?? "Not used yet"} |\n`;
+  md += Object.keys(light).some((k) => !dark[k]) ? "\n`=` means Dark uses the same value as Light.\n\n" : "\n";
+  md += rules([
+    "Only this component uses these tokens, through `var(--" + Object.keys(light)[0].slice(2) + ")`.",
+    "Each value aliases a [color primitive](../01-primitives/colors.md).",
+  ]);
+  writeFileSync(out + `03-components/${file}.md`, md);
+}
+// Iconography (a foundation page, not a tier): generated from the categories
+// the Storybook page uses, so the doc and the page list the same icons.
+{
+  const src = readFileSync("src/stories/foundations/icon-categories.ts", "utf8");
+  const cats = [...src.matchAll(/id: "([\w-]+)",\s*title: \{ ar: "([^"]+)", en: "([^"]+)" \},\s*icons: \[([^\]]*)\]/g)].map((m) => ({ id: m[1], ar: m[2], en: m[3], icons: [...m[4].matchAll(/"(\w+)"/g)].map((x) => x[1]) }));
+  const total = cats.reduce((n, c) => n + c.icons.length, 0);
+  // lucide's own names (chart-column), as on lucide.dev, read from the rendered SVG class.
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const lucide = await import("lucide-react");
+  const slug = (n) => (lucide[n] ? renderToStaticMarkup(createElement(lucide[n])).match(/lucide-(?!lucide)([a-z0-9-]+)/)?.[1] ?? n : n);
+  let doc =
+    "<!-- Generated by `npm run tokens:docs` from src/stories/foundations/icon-categories.ts. Don't edit by hand. -->\n\n" +
+    "# Iconography\n\nFoundation page · Figma: page 07 · Library: [lucide](https://lucide.dev)\n\n" +
+    `The ${total} lucide icons the product uses, grouped by what they mean in Masar. One meaning, one icon. Names are lucide's own, as on lucide.dev; in code the same name is PascalCase: \`chart-column\` → \`import { ChartColumn } from "lucide-react"\`.\n\n` +
+    "| Code | Storybook |\n|---|---|\n| [`src/stories/foundations/icon-categories.ts`](../../src/stories/foundations/icon-categories.ts) | Foundations › Iconography |\n\n## Icons\n\n";
+  doc += "| # | Category | Count | Icons |\n|---|---|---|---|\n";
+  cats.forEach((c, i) => (doc += `| ${String(i + 1).padStart(2, "0")} | ${c.en} · ${c.ar} | ${c.icons.length} | ${c.icons.map((n) => "`" + slug(n) + "`").join(" ")} |\n`));
+  doc += "\n" + rules([
+    "Only lucide icons, called by their lucide.dev name (`truck`, `chart-column`). Import the PascalCase form: `import { Truck } from \"lucide-react\"`.",
+    "**One meaning, one icon.** Before adding an icon, look for one that already means the same thing here (messages are `MessageSquare`, a place is `MapPin`, a vehicle is `Truck`). Use the current lucide name, not an old alias (`TriangleAlert`, not `AlertTriangle`).",
+    "A new icon goes into `icon-categories.ts` in the same commit. Until then it shows under *Uncategorized* in Storybook.",
+    "Size with [`icon-size-*`](02-semantic/dimension.md) (xs 12 · sm 14 · md 16 · lg 20 · xl 24). Illustration icons of 28px and up use spacing.",
+    "Color with [`icon-*`](02-semantic/color.md) (`icon-default`, `icon-brand` …), never `text-*`.",
+    "Icons that point a way (arrows, chevrons, send) mirror in RTL: `rtl:-scale-x-100` or `rtl:rotate-180`.",
+    "The landing page and the logo are brand art: their icons aren't listed here.",
+  ]);
+  writeFileSync(out + "iconography.md", doc);
+}
 console.log("token docs regenerated");

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarCheck, Loader2 } from "lucide-react";
+import { CalendarCheck, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createServiceWorkOrderAction } from "@/server/planning-actions";
 import { useAction } from "@/lib/use-action";
@@ -31,7 +31,7 @@ export function ServiceDueButton({
         min={min}
         onChange={(e) => setDay(e.target.value)}
         aria-label={labels.day}
-        className="h-7 rounded-lg border bg-background px-2 text-xs tabular-nums"
+        className="h-7 rounded-lg border bg-surface px-2 text-caption tabular-nums"
         data-testid="service-day"
       />
       <Button
@@ -41,7 +41,7 @@ export function ServiceDueButton({
         onClick={() => act(() => createServiceWorkOrderAction(vehicleId, serviceKey, day), { success: "saved", failure: () => labels.badDay })}
         data-testid="service-book"
       >
-        {pending ? <Loader2 className="size-3.5 animate-spin" /> : <CalendarCheck className="size-3.5" />}
+        {pending ? <LoaderCircle className="icon-size-sm animate-spin" /> : <CalendarCheck className="icon-size-sm" />}
         {pending ? labels.booking : labels.book}
       </Button>
     </span>

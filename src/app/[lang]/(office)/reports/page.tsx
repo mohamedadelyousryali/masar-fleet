@@ -90,12 +90,12 @@ export default async function ReportsPage({ searchParams }: PageProps<"/[lang]/r
           />
         )}
         <Link prefetch={false} href={builderHref()} className={buttonVariants({ size: "sm" })} data-testid="new-report">
-          <Plus className="size-4" />
+          <Plus className="icon-size-md" />
           {rb.newReport}
         </Link>
       </HeaderActions>
 
-      <div className="mb-5 border-b border-border print:hidden">
+      <div className="mb-5 border-b border-default print:hidden">
         <nav className="-mb-px flex min-w-0 gap-1 overflow-x-auto" aria-label={tr.title}>
           {TABS.map((k) => (
             <Link prefetch={false}
@@ -103,8 +103,8 @@ export default async function ReportsPage({ searchParams }: PageProps<"/[lang]/r
               href={tabHref(k)}
               aria-current={k === tab ? "page" : undefined}
               className={cn(
-                "-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap transition-colors",
-                k === tab ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+                "-mb-px border-b-medium px-3 py-2 text-body whitespace-nowrap transition-colors",
+                k === tab ? "border-brand font-medium text-default" : "border-transparent text-tertiary hover:text-default"
               )}
             >
               {rb.tabs[k]}

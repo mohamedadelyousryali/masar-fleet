@@ -8,15 +8,15 @@ export function PageSkeleton({ kpis = 6, panels = 3 }: { kpis?: number; panels?:
       <Skeleton className="h-8 w-48" />
       <Skeleton className="mt-2 mb-6 h-4 w-80 max-w-full" />
       {kpis > 0 && (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 tablet:grid-cols-3 desktop:grid-cols-6">
           {Array.from({ length: kpis }, (_, i) => (
             <Skeleton key={i} className="h-20 rounded-xl" />
           ))}
         </div>
       )}
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
+      <div className="mt-6 grid gap-6 desktop:grid-cols-3">
         {Array.from({ length: panels }, (_, i) => (
-          <Skeleton key={i} className={i === 0 ? "h-72 rounded-xl xl:col-span-2" : "h-72 rounded-xl"} />
+          <Skeleton key={i} className={i === 0 ? "h-72 rounded-xl desktop:col-span-2" : "h-72 rounded-xl"} />
         ))}
       </div>
     </div>
@@ -42,7 +42,7 @@ export function ListSkeleton({ rows = 8, toolbar = true }: { rows?: number; tool
           <div key={i} className="flex items-center gap-4 border-t px-4 py-3">
             <Skeleton className="h-6 w-20" />
             <Skeleton className="h-4 flex-1" />
-            <Skeleton className="hidden h-4 w-32 sm:block" />
+            <Skeleton className="hidden h-4 w-32 tablet:block" />
             <Skeleton className="h-5 w-16 rounded-full" />
           </div>
         ))}
@@ -63,7 +63,7 @@ export function DetailSkeleton() {
         </div>
         <Skeleton className="h-9 w-24 rounded-lg" />
       </div>
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="layout-split">
         <div className="space-y-6">
           <Skeleton className="h-48 rounded-xl" />
           <Skeleton className="h-64 rounded-xl" />

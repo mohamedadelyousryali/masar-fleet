@@ -5,11 +5,10 @@ import { createContext, useContext } from "react";
 export type StoryEnv = {
   theme: "light" | "dark";
   locale: "ar" | "en";
-  density: "compact" | "touch";
   dir: "rtl" | "ltr";
 };
 
-export const StoryEnvContext = createContext<StoryEnv>({ theme: "light", locale: "ar", density: "compact", dir: "rtl" });
+export const StoryEnvContext = createContext<StoryEnv>({ theme: "light", locale: "ar", dir: "rtl" });
 
 export const useStoryEnv = () => useContext(StoryEnvContext);
 

@@ -149,9 +149,9 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
   if (sent) {
     return (
       <div className="flex flex-col items-center gap-4 py-16 text-center">
-        <CircleCheck className="size-16 text-success" />
-        <p className="text-xl font-semibold">{tf.sent}</p>
-        <Link prefetch={false} href={`/${lang}/driver`} className="text-primary underline">
+        <CircleCheck className="size-16 icon-success" />
+        <p className="text-title">{tf.sent}</p>
+        <Link prefetch={false} href={`/${lang}/driver`} className="text-brand underline">
           {t.today}
         </Link>
       </div>
@@ -162,7 +162,7 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
   const num = (n: number, digits = 2) => new Intl.NumberFormat(lang, { maximumFractionDigits: digits }).format(n);
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{tf.title}</h1>
+      <h1 className="text-title">{tf.title}</h1>
 
       <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-black">
         {shot ? (
@@ -174,10 +174,10 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
             {camera === "on" && (
               <div aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
                 <div className="relative size-56">
-                  {["start-0 top-0 border-s-4 border-t-4 rounded-ss-2xl", "end-0 top-0 border-e-4 border-t-4 rounded-se-2xl", "start-0 bottom-0 border-s-4 border-b-4 rounded-es-2xl", "end-0 bottom-0 border-e-4 border-b-4 rounded-ee-2xl"].map((c) => (
+                  {["start-0 top-0 border-s-thick border-t-thick rounded-ss-2xl", "end-0 top-0 border-e-thick border-t-thick rounded-se-2xl", "start-0 bottom-0 border-s-thick border-b-thick rounded-es-2xl", "end-0 bottom-0 border-e-thick border-b-thick rounded-ee-2xl"].map((c) => (
                     <span key={c} className={cn("absolute size-10 border-white", c)} />
                   ))}
-                  <span className="absolute inset-x-4 top-1/2 h-0.5 animate-pulse bg-primary/80" />
+                  <span className="absolute inset-x-4 top-1/2 h-0.5 animate-pulse bg-brand-solid/80" />
                 </div>
               </div>
             )}
@@ -194,10 +194,10 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
 
       {!shot && (
         <>
-          <p className={cn("text-center", wrongQr ? "text-destructive" : "text-muted-foreground")}>{wrongQr ? tf.badQr : tf.scanHint}</p>
+          <p className={cn("text-center", wrongQr ? "text-danger" : "text-tertiary")}>{wrongQr ? tf.badQr : tf.scanHint}</p>
           <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => fromFile(e.target.files?.[0])} />
-          <button onClick={photoOnly} className="flex h-14 items-center justify-center gap-2 rounded-2xl border-2 text-base font-medium">
-            <Camera className="size-5" />
+          <button onClick={photoOnly} className="flex h-14 items-center justify-center gap-2 rounded-2xl border-medium text-body-large font-medium">
+            <Camera className="icon-size-lg" />
             {tf.photoOnly}
           </button>
         </>
@@ -206,29 +206,29 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
       {shot && (
         <>
           {inv ? (
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-2xl border-2 p-4 text-lg">
-              <dt className="text-muted-foreground">{tf.station}</dt>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-2xl border-medium p-4 text-subtitle font-normal">
+              <dt className="text-tertiary">{tf.station}</dt>
               <dd className="truncate font-medium">{inv.seller}</dd>
-              <dt className="text-muted-foreground">{tf.amount}</dt>
+              <dt className="text-tertiary">{tf.amount}</dt>
               <dd className="font-semibold tabular-nums">{num(inv.totalSar)} SAR</dd>
-              <dt className="text-muted-foreground">{tf.time}</dt>
+              <dt className="text-tertiary">{tf.time}</dt>
               <dd className="tabular-nums">{new Intl.DateTimeFormat(lang, { timeStyle: "short" }).format(inv.at)}</dd>
-              <dd className="col-span-2 text-2xl font-semibold tabular-nums text-primary">
+              <dd className="col-span-2 text-heading tabular-nums text-brand">
                 {fill(tf.liters, { n: num(inv.totalSar / OFFICIAL_PRICE_SAR[fuelType], 0) })}
               </dd>
             </dl>
           ) : (
-            <p className="rounded-2xl border-2 p-4 text-center">{tf.photoReady}</p>
+            <p className="rounded-2xl border-medium p-4 text-center">{tf.photoReady}</p>
           )}
-          <p className={cn("flex items-center gap-1.5 text-sm", pos ? "text-success" : "text-muted-foreground")}>
-            <MapPin className="size-4" />
+          <p className={cn("flex items-center gap-1.5 text-body", pos ? "text-success" : "text-tertiary")}>
+            <MapPin className="icon-size-md" />
             {pos ? tf.located : tf.noLocation}
           </p>
           <div className="grid grid-cols-[auto_1fr] gap-3">
-            <button onClick={rescan} aria-label={tf.rescan} title={tf.rescan} className="grid size-14 place-items-center rounded-2xl border-2">
-              <RotateCcw className="size-6" />
+            <button onClick={rescan} aria-label={tf.rescan} title={tf.rescan} className="grid size-14 place-items-center rounded-2xl border-medium">
+              <RotateCcw className="icon-size-xl" />
             </button>
-            <button onClick={send} disabled={pending} className="h-14 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground disabled:opacity-50">
+            <button onClick={send} disabled={pending} className="h-14 rounded-2xl bg-brand-solid text-subtitle text-on-brand disabled:opacity-50">
               {tf.send}
             </button>
           </div>

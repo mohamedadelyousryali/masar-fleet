@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { AlertTriangle, Fuel, Gauge, List, Map as MapIcon, MapPin, MessageSquare, User, X } from "lucide-react";
+import { TriangleAlert, Fuel, Gauge, List, Map as MapIcon, MapPin, MessageSquare, User, X } from "lucide-react";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, vehicleStatusTone, type Tone } from "@/components/fleet/status-badge";
 import { MOVEMENTS, movementIcon, movementTone } from "@/components/fleet/movement";
@@ -25,7 +25,7 @@ import { segmentClass, segmentedClass } from "@/components/ui/segmented";
 // MapLibre touches `window`, so it only loads in the browser.
 const FleetMap = dynamic(() => import("./fleet-map").then((m) => m.FleetMap), {
   ssr: false,
-  loading: () => <div className="size-full animate-pulse bg-muted" />,
+  loading: () => <div className="size-full animate-pulse bg-neutral-subtle" />,
 });
 
 const POLL_MS = 4000; // P2-1: at least every 5 s
@@ -169,7 +169,7 @@ export function LiveFleetView({
                   setPage(1);
                 }}
               >
-                <Icon className={cn("size-3", toneText[movementTone[m]])} aria-hidden />
+                <Icon className={cn("icon-size-xs", toneText[movementTone[m]])} aria-hidden />
                 {t.movement[m]}
                 <span className="tabular-nums">{n(counts[m])}</span>
               </FilterChip>
@@ -181,14 +181,14 @@ export function LiveFleetView({
           <Button
             variant="ghost"
             size="sm"
-            className="text-muted-foreground hover:text-foreground"
+            className="text-tertiary hover:text-default"
             onClick={() => {
               setBranch("all");
               setMovement("all");
               setPage(1);
             }}
           >
-            <X className="size-4" />
+            <X className="icon-size-md" />
             {t.list.clear}
           </Button>
         )}
@@ -200,7 +200,7 @@ export function LiveFleetView({
       </div>
 
       {view === "map" ? (
-        <div className="relative min-h-[420px] flex-1 overflow-hidden rounded-xl border border-border">
+        <div className="relative min-h-[420px] flex-1 overflow-hidden rounded-xl border border-default">
           <FleetMap
             vehicles={visible}
             selectedId={selected?.id ?? null}
@@ -210,46 +210,46 @@ export function LiveFleetView({
             labelFor={labelFor}
           />
           {selected && (
-            <aside className="absolute inset-y-3 end-3 flex w-[min(340px,calc(100%-1.5rem))] flex-col overflow-y-auto rounded-xl border border-border bg-card shadow-lg">
+            <aside className="absolute inset-y-3 end-3 flex w-[min(340px,calc(100%-1.5rem))] flex-col overflow-y-auto rounded-xl border border-default bg-surface shadow-raised">
               <div className="flex items-start justify-between gap-3 p-4 pb-3">
                 <div className="flex min-w-0 flex-col items-start gap-2.5">
                   <PlateNumber letters={selected.plateLetters} number={selected.plateNumber} />
-                  <p className="truncate text-base font-semibold">
+                  <p className="truncate text-body-large font-semibold">
                     {selected.make} {selected.model}
                   </p>
                 </div>
-                <Button variant="ghost" size="icon-sm" className="-me-1.5 -mt-1 text-muted-foreground" onClick={() => setSelectedId(null)} aria-label={t.map.close}>
-                  <X className="size-4" />
+                <Button variant="ghost" size="icon-sm" className="-me-1.5 -mt-1 text-tertiary" onClick={() => setSelectedId(null)} aria-label={t.map.close}>
+                  <X className="icon-size-md" />
                 </Button>
               </div>
 
               {/* One status: what the vehicle is doing now. */}
               <div className="flex flex-col items-start gap-1.5 px-4 pb-4" data-testid="panel-badges">
                 <StatusBadge tone={movementTone[selected.live.movement]}>{t.movement[selected.live.movement]}</StatusBadge>
-                <p className="text-sm text-muted-foreground">{phaseText(selected)}</p>
+                <p className="text-body text-tertiary">{phaseText(selected)}</p>
                 {selected.live.movement === "offline" && (
-                  <p className="mt-1 w-full rounded-md bg-danger-subtle px-2.5 py-2 text-xs text-danger-subtle-foreground">{t.map.offlineWarning}</p>
+                  <p className="mt-1 w-full rounded-md bg-danger-subtle px-2.5 py-2 text-caption text-danger">{t.map.offlineWarning}</p>
                 )}
               </div>
 
-              <dl className="divide-y divide-border-subtle border-t border-border-subtle px-4 text-sm">
+              <dl className="divide-y divide-subtle border-t border-subtle px-4 text-body">
                 <Row icon={User} label={t.map.driver}>
-                  {selected.driver ? name(selected.driver) : <span className="font-normal text-muted-foreground">{t.map.noDriver}</span>}
+                  {selected.driver ? name(selected.driver) : <span className="font-normal text-tertiary">{t.map.noDriver}</span>}
                 </Row>
                 {/* Availability only when it differs from the norm, so it never competes with the movement badge. */}
                 {selected.status !== "active" && (
-                  <Row icon={AlertTriangle} label={tm.vehicleState}>
+                  <Row icon={TriangleAlert} label={tm.vehicleState}>
                     <StatusBadge tone={vehicleStatusTone[selected.status]}>{t.vehicleStatus[selected.status]}</StatusBadge>
                   </Row>
                 )}
                 <Row icon={Gauge} label={t.map.speed}>
-                  <span className="tabular-nums">{n(selected.live.speedKmh)}</span> <span className="font-normal text-muted-foreground">{t.map.kmh}</span>
+                  <span className="tabular-nums">{n(selected.live.speedKmh)}</span> <span className="font-normal text-tertiary">{t.map.kmh}</span>
                 </Row>
                 <Row icon={Fuel} label={t.map.fuel}>
                   <span className="flex items-center gap-2">
-                    <span className="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
+                    <span className="h-1.5 w-20 overflow-hidden rounded-full bg-neutral-subtle">
                       <span
-                        className={cn("block h-full rounded-full", selected.live.fuelPct < 30 ? "bg-warning" : "bg-success")}
+                        className={cn("block h-full rounded-full", selected.live.fuelPct < 30 ? "bg-warning-solid" : "bg-success-solid")}
                         style={{ width: `${selected.live.fuelPct}%` }}
                       />
                     </span>
@@ -261,17 +261,17 @@ export function LiveFleetView({
                 </Row>
               </dl>
 
-              <div className="mt-auto flex flex-col gap-2 border-t border-border-subtle p-4">
+              <div className="mt-auto flex flex-col gap-2 border-t border-subtle p-4">
                 {incident && (
                   <Link
                     prefetch={false}
                     href={`/${locale}/incidents/${incident.id}`}
                     data-testid="panel-incident"
-                    className="flex items-center gap-2 rounded-lg border border-danger/30 bg-danger-subtle px-3 py-2 text-sm text-danger-subtle-foreground hover:bg-danger-subtle/80"
+                    className="flex items-center gap-2 rounded-lg border border-danger/30 bg-danger-subtle px-3 py-2 text-body text-danger hover:bg-danger-subtle/80"
                   >
-                    <AlertTriangle className="size-4 shrink-0 text-danger" />
+                    <TriangleAlert className="icon-size-md shrink-0 icon-danger" />
                     <span className="min-w-0">
-                      <span className="block text-xs opacity-80">{tm.openIncident}</span>
+                      <span className="block text-caption opacity-80">{tm.openIncident}</span>
                       <span className="block truncate font-medium">
                         <bdi dir="ltr">INC-{incident.number}</bdi> · {t.alertType[incident.type]}
                       </span>
@@ -288,7 +288,7 @@ export function LiveFleetView({
                     data-testid="panel-message"
                     className={buttonVariants({ variant: "outline" })}
                   >
-                    <MessageSquare className="size-4" />
+                    <MessageSquare className="icon-size-md" />
                     {tm.messageDriver}
                   </Link>
                 )}
@@ -300,10 +300,10 @@ export function LiveFleetView({
         <div className="flex min-h-0 flex-1 flex-col">
           <div className={tableBox}>
             {visible.length === 0 ? (
-              <div className="py-16 text-center text-sm text-muted-foreground">{t.list.noResults}</div>
+              <div className="py-16 text-center text-body text-tertiary">{t.list.noResults}</div>
             ) : (
               // Fixed column widths: changing a filter swaps rows, never moves columns.
-              <table className="w-full min-w-[820px] table-fixed text-sm">
+              <table className="w-full min-w-[820px] table-fixed text-body">
                 <colgroup>
                   <col className="w-[30%]" />
                   <col className="w-[20%]" />
@@ -311,8 +311,8 @@ export function LiveFleetView({
                   <col className="w-[12%]" />
                   <col className="w-[14%]" />
                 </colgroup>
-                <thead className="bg-muted text-muted-foreground">
-                  <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap">
+                <thead className="bg-neutral-subtle text-tertiary">
+                  <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap">
                     <th>{t.map.vehicle}</th>
                     <th>{t.map.driver}</th>
                     <th>{t.map.activity}</th>
@@ -322,22 +322,22 @@ export function LiveFleetView({
                     <th>{t.map.lastUpdate}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border-subtle">
+                <tbody className="divide-y divide-subtle">
                   {paged.rows.map((v) => (
-                    <tr key={v.id} className="transition-colors hover:bg-muted/50 [&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap">
+                    <tr key={v.id} className="transition-colors hover:bg-neutral-subtle/50 [&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap">
                       <td>
                         {/* Only the plate and the name open the vehicle, not the whole row. */}
-                        <Link href={`/${locale}/vehicles/${v.id}`} prefetch={false} className="inline-flex items-center gap-3 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/40">
+ <Link href={`/${locale}/vehicles/${v.id}`} prefetch={false} className="inline-flex items-center gap-3 rounded-md outline-none focus-visible:focus-ring">
                           <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
                           <span className="font-medium">
                             {v.make} {v.model}
                           </span>
                         </Link>
                       </td>
-                      <td className="truncate">{v.driver ? name(v.driver) : <span className="text-muted-foreground">{t.map.noDriver}</span>}</td>
+                      <td className="truncate">{v.driver ? name(v.driver) : <span className="text-tertiary">{t.map.noDriver}</span>}</td>
                       <td>
                         <StatusBadge tone={movementTone[v.live.movement]}>{t.movement[v.live.movement]}</StatusBadge>
-                        <div className="mt-1 truncate text-xs text-muted-foreground">{phaseText(v)}</div>
+                        <div className="mt-1 truncate text-caption text-tertiary">{phaseText(v)}</div>
                       </td>
                       <td className="tabular-nums">{n(v.live.speedKmh)}</td>
                       <td className={cn(v.live.movement === "offline" && "text-danger")}>{ago(v.live.lastUpdate)}</td>
@@ -372,9 +372,9 @@ export function LiveFleetView({
 const toneText: Record<Tone, string> = {
   ok: "text-success",
   info: "text-info",
-  warn: "text-warning-text",
+  warn: "text-warning",
   danger: "text-danger",
-  neutral: "text-muted-foreground",
+  neutral: "text-tertiary",
 };
 
 function ViewButton({
@@ -412,8 +412,8 @@ function Row({
 }) {
   return (
     <div className="flex min-h-11 items-center justify-between gap-3 py-2.5">
-      <dt className="flex shrink-0 items-center gap-2 text-muted-foreground">
-        <Icon className="size-4" />
+      <dt className="flex shrink-0 items-center gap-2 text-tertiary">
+        <Icon className="icon-size-md" />
         {label}
       </dt>
       <dd className="min-w-0 truncate text-end font-medium">{children}</dd>

@@ -45,11 +45,11 @@ export function PlateNumber({
         dir="ltr"
         aria-label={`${number} ${latin}`}
         className={cn(
-          "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded-xs border border-plate-border bg-plate text-xs leading-none font-semibold text-plate-foreground tabular-nums",
+          "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded-xs border border-(--plate-border) bg-(--plate-bg) text-caption leading-none font-semibold text-(--plate-text) tabular-nums",
           className
         )}
       >
-        <span className={cn("border-e border-plate-divider px-2 py-1.5 text-center", !arabic && "font-mono")}>{arabic ? toArabicDigits(number) : number}</span>
+        <span className={cn("border-e border-(--plate-divider) px-2 py-1.5 text-center", !arabic && "font-mono")}>{arabic ? toArabicDigits(number) : number}</span>
         <span dir={arabic ? "rtl" : undefined} className={cn("px-2 py-1.5 text-center", !arabic && "font-mono")}>
           {arabic ? ar.join(" ") : latin}
         </span>
@@ -61,17 +61,17 @@ export function PlateNumber({
       dir="ltr"
       aria-label={`${number} ${latin}`}
       className={cn(
-        "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded-sm border border-plate-border bg-plate text-2xs leading-none font-semibold text-plate-foreground tabular-nums",
+        "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded-xs border border-(--plate-border) bg-(--plate-bg) text-caption leading-none font-semibold text-(--plate-text) tabular-nums",
         className
       )}
     >
-      <span className="border-e border-b border-plate-divider px-1.5 py-1 text-center">
+      <span className="border-e border-b border-(--plate-divider) px-1.5 py-1 text-center">
         {toArabicDigits(number)}
       </span>
-      <span dir="rtl" className="border-b border-plate-divider px-1.5 py-1 text-center">
+      <span dir="rtl" className="border-b border-(--plate-divider) px-1.5 py-1 text-center">
         {ar.join(" ")}
       </span>
-      <span className="border-e border-plate-divider px-1.5 py-1 text-center font-mono">
+      <span className="border-e border-(--plate-divider) px-1.5 py-1 text-center font-mono">
         {number}
       </span>
       <span className="px-1.5 py-1 text-center font-mono">{latin}</span>

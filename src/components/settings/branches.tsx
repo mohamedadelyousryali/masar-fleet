@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
 import { CITIES, CITY_KEYS, type CityKey } from "@/domain/settings/cities";
@@ -16,7 +16,7 @@ import { Field, FormStatus, inputClass } from "./field";
 // MapLibre touches `window`, so it only loads in the browser.
 const DepotPicker = dynamic(() => import("./depot-picker").then((m) => m.DepotPicker), {
   ssr: false,
-  loading: () => <div className="size-full animate-pulse bg-muted" />,
+  loading: () => <div className="size-full animate-pulse bg-neutral-subtle" />,
 });
 
 type T = Dictionary["settings"];
@@ -40,7 +40,7 @@ export function AddBranchForm({ locale, t }: { locale: Locale; t: T }) {
     return (
       <div className="flex flex-wrap items-center gap-3">
         <Button onClick={() => setOpen(true)}>
-          <Plus className="size-4" />
+          <Plus className="icon-size-md" />
           {tb.add}
         </Button>
         <FormStatus ok={added ? fill(tb.added, { name: added }) : null} />
@@ -66,7 +66,7 @@ export function AddBranchForm({ locale, t }: { locale: Locale; t: T }) {
       }}
     >
       <h3 className="font-medium">{tb.addTitle}</h3>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="layout-form">
         <Field label={tb.nameField} error={error === "name" || error === "nameTaken" ? tb.errors[error] : null}>
           <input
             value={name}
@@ -86,19 +86,19 @@ export function AddBranchForm({ locale, t }: { locale: Locale; t: T }) {
           />
         </Field>
       </div>
-      <div className="flex flex-col gap-1.5 text-sm">
+      <div className="flex flex-col gap-1.5 text-body">
         <span className="font-medium">{tb.depot}</span>
         <div
-          className={`h-64 overflow-hidden rounded-lg border ${error === "depot" || error === "depotOutside" ? "border-danger ring-2 ring-danger/20" : ""}`}
+          className={`h-64 overflow-hidden rounded-lg border ${error === "depot" || error === "depotOutside" ? "border-danger ring-medium ring-danger/20" : ""}`}
         >
           <DepotPicker locale={locale} center={CITIES[city]} value={depot} onPick={setDepot} />
         </div>
         {error === "depot" || error === "depotOutside" ? (
-          <span role="alert" className="text-xs text-danger">
+          <span role="alert" className="text-caption text-danger">
             {tb.errors[error]}
           </span>
         ) : (
-          <span className="text-xs text-muted-foreground" aria-live="polite">
+          <span className="text-caption text-tertiary" aria-live="polite">
             {depot ? fill(tb.depotPicked, { lat: num(depot.lat), lng: num(depot.lng) }) : tb.depotHint}
           </span>
         )}
@@ -126,12 +126,12 @@ export function DeleteBranchButton({ branchId, name, t }: { branchId: string; na
   if (!confirming)
     return (
       <Button size="sm" variant="ghost" onClick={() => setConfirming(true)} aria-label={`${t.branches.delete} ${name}`}>
-        <Trash2 className="size-4" />
+        <Trash className="icon-size-md" />
         {t.branches.delete}
       </Button>
     );
   return (
-    <span role="alertdialog" className="inline-flex flex-wrap items-center justify-end gap-2 text-xs">
+    <span role="alertdialog" className="inline-flex flex-wrap items-center justify-end gap-2 text-caption">
       <span>{fill(t.branches.deleteConfirm, { name })}</span>
       <Button
         size="sm"

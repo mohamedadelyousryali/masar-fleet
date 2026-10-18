@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Send } from "lucide-react";
+import { SendHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -61,7 +61,7 @@ function SideSheet({ open, onClose, locale, children }: { open: boolean; onClose
     <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
       <SheetContent
         side={locale === "ar" ? "left" : "right"}
-        className="w-full gap-0 data-[side=left]:sm:max-w-md data-[side=right]:sm:max-w-md"
+        className="w-full gap-0 data-[side=left]:tablet:max-w-md data-[side=right]:tablet:max-w-md"
       >
         {children}
       </SheetContent>
@@ -73,16 +73,16 @@ function SideSheet({ open, onClose, locale, children }: { open: boolean; onClose
 function RolePicker({ value, onChange, ctx, disabled }: { value: Role; onChange: (r: Role) => void; ctx: UsersCtx; disabled?: boolean }) {
   return (
     <fieldset className="flex flex-col gap-1.5" disabled={disabled}>
-      <legend className="mb-1.5 text-sm font-medium">{ctx.t.role}</legend>
+      <legend className="mb-1.5 text-body-strong">{ctx.t.role}</legend>
       {ctx.roles.map((r) => (
         <label
           key={r}
           className={cn(
-            "flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors has-disabled:cursor-default has-disabled:opacity-60",
-            value === r ? "border-primary bg-brand-subtle" : "hover:bg-muted/60",
+            "flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-body transition-colors has-disabled:cursor-default has-disabled:opacity-60",
+            value === r ? "border-brand bg-brand-subtle" : "hover:bg-neutral-subtle/60",
           )}
         >
-          <input type="radio" name="role" value={r} checked={value === r} onChange={() => onChange(r)} className="accent-primary" />
+          <input type="radio" name="role" value={r} checked={value === r} onChange={() => onChange(r)} className="accent-brand" />
           <span className="font-medium">{ctx.roleLabels[r]}</span>
         </label>
       ))}
@@ -100,7 +100,7 @@ const joinName = (first: string, last: string) => `${first} ${last}`.trim().repl
 function NameFields({ first, last, onChange, ctx, disabled, error }: { first: string; last: string; onChange: (k: "first" | "last", v: string) => void; ctx: UsersCtx; disabled?: boolean; error?: string | null }) {
   const ts = ctx.t.sheet;
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-3 tablet:grid-cols-2">
       <Field label={ts.firstName} error={error}>
         <input value={first} disabled={disabled} onChange={(e) => onChange("first", e.target.value)} aria-invalid={!!error} autoComplete="off" className={inputClass} />
       </Field>
@@ -179,7 +179,7 @@ export function DeactivateDialog({ row, ctx, onClose }: { row: UserRow | null; c
       onConfirm={confirm}
     >
       {row && kinds.length > 0 && (
-        <div className="space-y-3 rounded-lg bg-muted/60 p-3">
+        <div className="space-y-3 rounded-lg bg-neutral-subtle/60 p-3">
           <p>{fill(t.act.handoverBody, { name: row.name })}</p>
           <HandOverField candidates={candidates} picked={picked} onPick={setHandOverTo} ctx={ctx} />
         </div>
@@ -291,15 +291,15 @@ function UserSheetBody({ row, ctx, onClose }: { row: UserRow; ctx: UsersCtx; onC
     >
       <SheetHeader className="border-b pe-12">
         <div className="flex flex-wrap items-center gap-2">
-          <SheetTitle className="text-base">{row.name}</SheetTitle>
-          {row.self && <span className="text-xs text-muted-foreground">({t.you})</span>}
+          <SheetTitle className="text-body-large">{row.name}</SheetTitle>
+          {row.self && <span className="text-caption text-tertiary">({t.you})</span>}
           <StatusBadge tone={STATUS_TONE[row.status]}>{statusLabel(t, row.status)}</StatusBadge>
         </div>
         <SheetDescription className="sr-only">{row.email}</SheetDescription>
       </SheetHeader>
 
       <div className="flex-1 space-y-5 overflow-y-auto p-4">
-        {!active && <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">{ts.inactiveNote}</p>}
+        {!active && <p className="rounded-lg bg-neutral-subtle px-3 py-2 text-body text-tertiary">{ts.inactiveNote}</p>}
         <NameFields
           first={v.first}
           last={v.last}
@@ -329,7 +329,7 @@ function UserSheetBody({ row, ctx, onClose }: { row: UserRow; ctx: UsersCtx; onC
         <div>
           <RolePicker value={v.role} onChange={(role) => setV((x) => ({ ...x, role }))} ctx={ctx} disabled={!active} />
           {lastAdminRole && (
-            <p role="alert" className="mt-1.5 text-xs text-danger">
+            <p role="alert" className="mt-1.5 text-caption text-danger">
               {td.lastAdmin}
             </p>
           )}
@@ -431,7 +431,7 @@ function InviteSheetBody({ row, ctx, onClose }: { row: UserRow | null; ctx: User
     >
       <SheetHeader className="border-b pe-12">
         <div className="flex flex-wrap items-center gap-2">
-          <SheetTitle className="text-base">{row ? row.name : ti.title}</SheetTitle>
+          <SheetTitle className="text-body-large">{row ? row.name : ti.title}</SheetTitle>
           {row && <StatusBadge tone={STATUS_TONE[row.status]}>{statusLabel(t, row.status)}</StatusBadge>}
         </div>
         {row && <SheetDescription>{row.inviteLine}</SheetDescription>}
@@ -482,7 +482,7 @@ function InviteSheetBody({ row, ctx, onClose }: { row: UserRow | null; ctx: User
 
       <SheetFooter className="flex-row border-t">
         <Button type="submit" disabled={pending}>
-          {!row && <Send className="size-4" />}
+          {!row && <SendHorizontal className="icon-size-md rtl:rotate-180" />}
           {row ? (pending ? ts.saving : emailChanged ? ti.submit : ts.save) : pending ? ti.sending : ti.submit}
         </Button>
         <Button type="button" variant="ghost" onClick={onClose}>

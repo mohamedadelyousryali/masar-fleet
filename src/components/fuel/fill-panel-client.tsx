@@ -2,13 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  Download,
-  MessageCircle,
-  StickyNote,
-  Wrench,
-  CircleCheck,
-} from "lucide-react";
+import { CircleCheck, Download, MessageSquare, StickyNote, Wrench } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { CloseReason } from "@/db/schema";
 import { buildXlsx, saveBlob, type Cell } from "@/lib/xlsx";
@@ -24,7 +18,7 @@ import {
 
 export { PanelClose, PanelHost, PanelShell } from "@/components/ui/side-panel";
 
-const field = "w-full rounded-lg border bg-background px-3 py-2 text-sm";
+const field = "w-full rounded-lg border bg-surface px-3 py-2 text-body";
 
 // A flagged row opens the side panel; the URL carries it (?fill=<id>).
 export function FillRow({
@@ -57,9 +51,9 @@ export function FillRow({
         if (e.key === "Enter") open();
       }}
       className={cn(
-        "cursor-pointer outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+ "cursor-pointer outline-none hover:bg-neutral-subtle/50 focus-visible:bg-neutral-subtle/50 focus-visible:focus-ring-inset",
         className,
-        active && "bg-muted hover:bg-muted",
+        active && "bg-neutral-subtle hover:bg-neutral-subtle",
       )}
     >
       {children}
@@ -89,7 +83,7 @@ export function ExportButton({
         )
       }
     >
-      <Download className="size-4" />
+      <Download className="icon-size-md" />
       {label}
     </Button>
   );
@@ -144,12 +138,12 @@ export function FillActions({
             scroll={false}
             className={buttonVariants({ size: "sm" })}
           >
-            <MessageCircle className="size-4" />
+            <MessageSquare className="icon-size-md" />
             {labels.contact}
           </Link>
         ) : (
           <Button size="sm" disabled>
-            <MessageCircle className="size-4" />
+            <MessageSquare className="icon-size-md" />
             {labels.contact}
           </Button>
         )}
@@ -159,7 +153,7 @@ export function FillActions({
           disabled={!canClose}
           onClick={() => toggle("workOrder")}
         >
-          <Wrench className="size-4" />
+          <Wrench className="icon-size-md" />
           {labels.workOrder}
         </Button>
         <Button
@@ -168,7 +162,7 @@ export function FillActions({
           disabled={!canClose}
           onClick={() => toggle("notProblem")}
         >
-          <CircleCheck className="size-4" />
+          <CircleCheck className="icon-size-md" />
           {labels.notProblem}
         </Button>
         <Button
@@ -176,7 +170,7 @@ export function FillActions({
           variant={form === "note" ? "secondary" : "outline"}
           onClick={() => toggle("note")}
         >
-          <StickyNote className="size-4" />
+          <StickyNote className="icon-size-md" />
           {labels.note}
         </Button>
       </div>
@@ -237,16 +231,16 @@ function NotProblemForm({ txId, labels, pending, run, onDone }: FormProps) {
           });
       }}
     >
-      <p className="text-sm font-medium">{labels.whyNot}</p>
+      <p className="text-body-strong">{labels.whyNot}</p>
       <div role="radiogroup" className="flex flex-col gap-1.5">
         {(Object.keys(labels.reasons) as CloseReason[]).map((r) => (
-          <label key={r} className="flex items-center gap-2 text-sm">
+          <label key={r} className="flex items-center gap-2 text-body">
             <input
               type="radio"
               name="reason"
               checked={reason === r}
               onChange={() => setReason(r)}
-              className="accent-primary"
+              className="accent-brand"
             />
             {labels.reasons[r]}
           </label>
@@ -315,7 +309,7 @@ function WorkOrderForm({
         run(() => fillWorkOrderAction(txId, title), { success: "sent", onDone });
       }}
     >
-      <label className="flex flex-col gap-1.5 text-sm">
+      <label className="flex flex-col gap-1.5 text-body">
         <span className="font-medium">{labels.woTitle}</span>
         <input
           value={title}
@@ -399,8 +393,8 @@ export function FillComposer({
         className={field}
       />
       {asTemplate && preview ? (
-        <div className="rounded-lg bg-muted/60 px-3 py-2 text-xs">
-          <p className="text-muted-foreground">{labels.theyRead}</p>
+        <div className="rounded-lg bg-neutral-subtle/60 px-3 py-2 text-caption">
+          <p className="text-tertiary">{labels.theyRead}</p>
           <p dir={preview.rtl ? "rtl" : "ltr"} className="mt-1">
             {preview.text}
           </p>
@@ -408,7 +402,7 @@ export function FillComposer({
       ) : (
         draft !== null &&
         text.trim() && (
-          <p className="text-xs text-muted-foreground">{labels.edited}</p>
+          <p className="text-caption text-tertiary">{labels.edited}</p>
         )
       )}
       <Button

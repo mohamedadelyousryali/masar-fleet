@@ -1,14 +1,7 @@
 import Link from "next/link";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { complianceEntities, type ComplianceEntity, type ComplianceKind } from "@/components/compliance/entities";
-import {
-  CheckCircle2,
-  ChevronRight,
-  Hourglass,
-  ShieldCheck,
-  Truck,
-  UserX,
-} from "lucide-react";
+import { CircleCheck, ChevronRight, Hourglass, ShieldCheck, Truck, UserX } from "lucide-react";
 import { DataTable } from "@/components/ui/data-table";
 import { SwitchLabel, switchClass } from "@/components/ui/switch";
 import { PageHeader } from "@/components/fleet/page-header";
@@ -191,15 +184,15 @@ export default async function CompliancePage({
         <SwitchLabel label={cd.table.showOk} count={n(okCount)} />
       </Link>
       {rows.length > 0 && okCount === rows.length && (
-        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-          <CheckCircle2 className="size-3.5 text-success" />
+        <span className="inline-flex items-center gap-1.5 text-caption text-tertiary">
+          <CircleCheck className="icon-size-sm icon-success" />
           {cd.table.allOk}
         </span>
       )}
     </div>
   );
   const th =
-    "[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap";
+    "[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
 
   return (
     // The page never scrolls: the table takes the height left and scrolls inside.
@@ -223,8 +216,8 @@ export default async function CompliancePage({
 
       <div
         className={cn(
-          "grid shrink-0 gap-3 sm:grid-cols-2",
-          showDrivers ? "lg:grid-cols-3" : "lg:grid-cols-2",
+          "grid shrink-0 gap-3 tablet:grid-cols-2",
+          showDrivers ? "laptop:grid-cols-3" : "laptop:grid-cols-2",
         )}
         data-testid="compliance-overview"
       >
@@ -271,10 +264,10 @@ export default async function CompliancePage({
               aria-current={tab === k ? "page" : undefined}
               data-testid={`tab-${k}`}
               className={cn(
-                "-mb-px border-b-2 px-3 py-2 text-sm transition-colors",
+                "-mb-px border-b-medium px-3 py-2 text-body transition-colors",
                 tab === k
-                  ? "border-primary font-medium text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground",
+                  ? "border-brand font-medium text-default"
+                  : "border-transparent text-tertiary hover:text-default",
               )}
             >
               {cp.tabs[k]}
@@ -302,7 +295,7 @@ export default async function CompliancePage({
       </div>
 
       {/* On a phone the tiles stack, so the table keeps a usable height and the page scrolls to it. */}
-      <div className="flex min-h-[70svh] flex-1 flex-col lg:min-h-0">
+      <div className="flex min-h-[70svh] flex-1 flex-col laptop:min-h-0">
       <DataTable
         filters={[
           { key: "branch", label: cp.filters.branch, options: branchOpts },
@@ -320,7 +313,7 @@ export default async function CompliancePage({
         labels={{ ...t.list, search: cp.search }}
       >
         <table
-          className="w-full min-w-[720px] table-fixed text-sm"
+          className="w-full min-w-[720px] table-fixed text-body"
           data-testid="compliance-table"
         >
           {/* Fixed widths: the columns stay put when a filter changes the rows. */}
@@ -330,7 +323,7 @@ export default async function CompliancePage({
             <col />
             <col className="w-12" />
           </colgroup>
-          <thead className="bg-muted text-muted-foreground">
+          <thead className="bg-neutral-subtle text-tertiary">
             <tr className={th}>
               <th>{tab === "vehicles" ? cp.vehicle : cp.driver}</th>
               <th>{cp.filters.branch}</th>
@@ -338,7 +331,7 @@ export default async function CompliancePage({
               <th />
             </tr>
           </thead>
-          <tbody className="divide-y divide-border-subtle">
+          <tbody className="divide-y divide-subtle">
             {p.rows.map((e) => {
               const v = e.vehicle;
               const dr = e.driver;
@@ -348,8 +341,8 @@ export default async function CompliancePage({
                 <tr
                   key={e.id}
                   className={cn(
-                    "relative align-middle transition-colors hover:bg-muted/60 focus-within:bg-muted/60 [&>td]:px-4 [&>td]:py-3",
-                    e.ok && "text-muted-foreground",
+                    "relative align-middle transition-colors hover:bg-neutral-subtle/60 focus-within:bg-neutral-subtle/60 [&>td]:px-4 [&>td]:py-3",
+                    e.ok && "text-tertiary",
                   )}
                   data-testid="entity-row"
                 >
@@ -363,7 +356,7 @@ export default async function CompliancePage({
                       {v ? (
                         <>
                           <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
-                          <span className="min-w-0 truncate text-xs text-muted-foreground" title={`${v.make} ${v.model}`}>
+                          <span className="min-w-0 truncate text-caption text-tertiary" title={`${v.make} ${v.model}`}>
                             {v.make} {v.model}
                           </span>
                         </>
@@ -377,8 +370,8 @@ export default async function CompliancePage({
                   </td>
                   <td className="whitespace-nowrap" data-testid="entity-docs">
                     {e.ok ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs">
-                        <CheckCircle2 className="size-3.5 text-success" />
+                      <span className="inline-flex items-center gap-1.5 text-caption">
+                        <CircleCheck className="icon-size-sm icon-success" />
                         {cd.table.ok}
                       </span>
                     ) : (
@@ -388,7 +381,7 @@ export default async function CompliancePage({
                     )}
                   </td>
                   <td className="text-end">
-                    <ChevronRight className="inline size-4 text-muted-foreground rtl:rotate-180" aria-hidden />
+                    <ChevronRight className="inline icon-size-md icon-tertiary rtl:rotate-180" aria-hidden />
                   </td>
                 </tr>
               );
@@ -418,28 +411,28 @@ function Deadline({
 }) {
   const late = pending.length > 0;
   return (
-    <div className="ms-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1 pb-2 text-xs" data-testid="tga-readiness">
+    <div className="ms-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1 pb-2 text-caption" data-testid="tga-readiness">
       <Tooltip>
         <TooltipTrigger
           render={
             <span
               className={cn(
                 "inline-flex cursor-default items-center gap-1.5",
-                late ? "text-warning-text" : "text-muted-foreground",
+                late ? "text-warning" : "text-tertiary",
               )}
             />
           }
         >
-          <Hourglass className="size-3.5" aria-hidden />
+          <Hourglass className="icon-size-sm" aria-hidden />
           {title}
-          <span className="text-muted-foreground">· {days}</span>
+          <span className="text-tertiary">· {days}</span>
         </TooltipTrigger>
         <TooltipContent className="max-w-64">
           {body} {late ? "" : done}
         </TooltipContent>
       </Tooltip>
       {pending.map((x) => (
-        <Link key={x.href} prefetch={false} href={x.href} className="text-warning-text underline underline-offset-2">
+        <Link key={x.href} prefetch={false} href={x.href} className="text-warning underline underline-offset-2">
           {x.text}
         </Link>
       ))}

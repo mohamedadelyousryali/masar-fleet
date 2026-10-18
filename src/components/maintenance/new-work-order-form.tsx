@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Check, ChevronDown, Search } from "lucide-react";
+import { TriangleAlert, Check, ChevronDown, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { PlateNumber, plateText } from "@/components/fleet/plate-number";
@@ -29,10 +29,10 @@ export type FormVehicle = {
 // One look for every pick on the form: a chip that reads as chosen.
 const chip = (on: boolean) =>
   cn(
-    "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
+ "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-body transition-colors outline-none focus-visible:focus-ring",
     on
-      ? "border-primary/40 bg-primary/10 font-medium text-primary"
-      : "hover:bg-muted",
+      ? "border-brand/40 bg-brand-solid/10 font-medium text-brand"
+      : "hover:bg-neutral-subtle",
   );
 
 function Field({
@@ -44,7 +44,7 @@ function Field({
 }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">{label}</legend>
+      <legend className="mb-2 text-body-strong">{label}</legend>
       {children}
     </fieldset>
   );
@@ -105,7 +105,7 @@ export function NewWorkOrderForm({
 
   return (
     <form
-      className="flex max-w-2xl flex-col gap-7 pb-10"
+      className="flex max-w-2xl flex-col gap-8 pb-10"
       onSubmit={(e) => {
         e.preventDefault();
         if (!ready) return;
@@ -142,15 +142,15 @@ export function NewWorkOrderForm({
         />
         {vehicle?.openWo && (
           <p
-            className="flex items-start gap-2 rounded-lg bg-warning/10 px-3 py-2 text-sm"
+            className="flex items-start gap-2 rounded-lg bg-warning-solid/10 px-3 py-2 text-body"
             data-testid="already-open"
           >
-            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-text" />
+            <TriangleAlert className="mt-0.5 icon-size-md shrink-0 icon-warning" />
             <span>
               <span className="font-medium">
                 {fill(mt.alreadyOpen, { n: String(vehicle.openWo) })}
               </span>{" "}
-              <span className="text-muted-foreground">{mt.secondOk}</span>
+              <span className="text-tertiary">{mt.secondOk}</span>
             </span>
           </p>
         )}
@@ -211,7 +211,7 @@ export function NewWorkOrderForm({
             className={cn(
               chip(canContinue === false),
               canContinue === false &&
-                "border-destructive/40 bg-destructive/10 text-destructive",
+                "border-danger/40 bg-danger-solid/10 text-danger",
             )}
           >
             {mt.no}
@@ -232,7 +232,7 @@ export function NewWorkOrderForm({
           ]}
           ariaLabel={mt.workshopOptional}
           disabled={!vehicle}
-          className="h-(--control-height) w-full max-w-sm justify-between ps-3 text-sm"
+          className="h-(--control-height) w-full max-w-sm justify-between ps-3 text-body"
           testId="new-wo-workshop"
         />
       </Field>
@@ -328,40 +328,40 @@ function VehiclePicker({
               number={current.plateNumber}
               row={locale}
             />
-            <span className="min-w-0 flex-1 truncate text-sm">
+            <span className="min-w-0 flex-1 truncate text-body">
               {current.model}
             </span>
           </>
         ) : (
-          <span className="flex-1 text-sm text-muted-foreground">
+          <span className="flex-1 text-body text-tertiary">
             {mt.choose}
           </span>
         )}
         {!locked && (
           <ChevronDown
             className={cn(
-              "size-4 shrink-0 text-muted-foreground transition-transform",
+              "icon-size-md shrink-0 icon-tertiary transition-transform",
               open && "rotate-180",
             )}
           />
         )}
       </button>
       {open && (
-        <div className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-xl border bg-popover shadow-lg">
+        <div className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-xl border bg-raised shadow-raised">
           <div className="flex items-center gap-2 border-b px-3">
-            <Search className="size-4 shrink-0 text-muted-foreground" />
+            <Search className="icon-size-md shrink-0 icon-tertiary" />
             <input
               autoFocus
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={mt.searchPlate}
-              className="h-10 w-full bg-transparent text-sm outline-none"
+              className="h-10 w-full bg-transparent text-body outline-none"
               data-testid="vehicle-search"
             />
           </div>
           <ul role="listbox" className="max-h-72 overflow-y-auto p-1">
             {shown.length === 0 && (
-              <li className="px-3 py-6 text-center text-sm text-muted-foreground">
+              <li className="px-3 py-6 text-center text-body text-tertiary">
                 {mt.noVehicles}
               </li>
             )}
@@ -377,8 +377,8 @@ function VehiclePicker({
                     setQ("");
                   }}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-start text-sm hover:bg-accent focus-visible:bg-accent focus-visible:outline-none",
-                    v.id === value && "bg-primary/5",
+                    "flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-start text-body hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none",
+                    v.id === value && "bg-brand-solid/5",
                   )}
                 >
                   <PlateNumber
@@ -388,7 +388,7 @@ function VehiclePicker({
                   />
                   <span className="min-w-0 flex-1 truncate">{v.model}</span>
                   {v.id === value && (
-                    <Check className="size-4 shrink-0 text-primary" />
+                    <Check className="icon-size-md shrink-0 icon-brand" />
                   )}
                 </button>
               </li>

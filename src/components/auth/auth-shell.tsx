@@ -23,8 +23,8 @@ export function AuthShell({
           <LogoMark />
           {appName}
         </Link>
-        <Link href={switchHref} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-          <Languages className="size-4" />
+        <Link href={switchHref} className="flex items-center gap-1.5 text-body text-tertiary hover:text-default">
+          <Languages className="icon-size-md" />
           {languageLabel}
         </Link>
       </header>

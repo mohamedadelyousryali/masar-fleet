@@ -34,14 +34,14 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
         <header className="flex items-center gap-3 border-b px-4 py-3">
           <DriverAvatar name={driverName} />
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium">{driverName}</p>
-            <p className="text-xs text-muted-foreground">{t.languages[d.language]}</p>
+            <p className="truncate text-body-strong">{driverName}</p>
+            <p className="text-caption text-tertiary">{t.languages[d.language]}</p>
           </div>
         </header>
         {/* column-reverse keeps the newest message in view without any script. */}
-        <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto bg-muted/30 px-4 py-4">
+        <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto bg-neutral-subtle/30 px-4 py-4">
           <ol className="flex flex-col gap-2">
-            {messages.length === 0 && <li className="py-10 text-center text-sm text-muted-foreground">{tm.empty}</li>}
+            {messages.length === 0 && <li className="py-10 text-center text-body text-tertiary">{tm.empty}</li>}
             {messages.map((m, i) => {
               const mine = !m.fromDriver;
               const office = m.templateKey ? renderTemplate(m.templateKey as TemplateKey, locale, m.params) : m.body;
@@ -51,41 +51,41 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
               return (
                 <Fragment key={m.id}>
                   {newDay && (
-                    <li className="my-2 self-center rounded-full bg-card px-2.5 py-0.5 text-2xs text-muted-foreground shadow-xs">{day}</li>
+                    <li className="my-2 self-center rounded-full bg-surface px-2.5 py-0.5 text-caption text-tertiary shadow-surface">{day}</li>
                   )}
                   <li
                     className={cn(
-                      "max-w-[min(85%,32rem)] rounded-2xl px-3 py-2 text-sm shadow-xs",
-                      mine ? "self-end rounded-se-sm bg-brand-subtle" : "self-start rounded-ss-sm bg-card",
+                      "max-w-[min(85%,32rem)] rounded-2xl px-3 py-2 text-body shadow-surface",
+                      mine ? "self-end rounded-se-xs bg-brand-subtle" : "self-start rounded-ss-xs bg-surface",
                     )}
                   >
                     {/* A message about a fill links back to it on the Fuel page. */}
                     {m.params.txId && (
                       <Link prefetch={false}
                         href={`/${locale}/fuel?days=90&fill=${m.params.txId}`}
-                        className="mb-1 inline-flex items-center gap-1 rounded-xs bg-background/80 px-1.5 py-0.5 text-2xs text-brand-text hover:underline"
+                        className="mb-1 inline-flex items-center gap-1 rounded-xs bg-surface/80 px-1.5 py-0.5 text-caption text-brand hover:underline"
                       >
-                        <Fuel className="size-3" />
+                        <Fuel className="icon-size-xs" />
                         {fill(tm.aboutFill, { date: formatDate(new Date(m.params.fillAt), locale) })}
                       </Link>
                     )}
                     <p className="leading-relaxed">{office}</p>
                     {/* Show the office exactly what the driver sees */}
                     {theirs && d.language !== locale && (
-                      <p dir={isRtl(d.language) ? "rtl" : "ltr"} className="mt-1 border-t border-foreground/10 pt-1 text-muted-foreground">
+                      <p dir={isRtl(d.language) ? "rtl" : "ltr"} className="mt-1 border-t border-(--color-text-default)/10 pt-1 text-tertiary">
                         {theirs}
                       </p>
                     )}
-                    <p className="mt-1 flex items-center justify-end gap-1 text-2xs text-muted-foreground">
+                    <p className="mt-1 flex items-center justify-end gap-1 text-caption text-tertiary">
                       {!m.templateKey && m.body && <span>{tm.notTranslated} ·</span>}
                       {m.requiresAck &&
                         (m.acknowledgedAt ? (
                           <span className="inline-flex items-center gap-0.5 text-success">
-                            <CheckCheck className="size-3.5" />
+                            <CheckCheck className="icon-size-sm" />
                             {tm.acked} ·
                           </span>
                         ) : (
-                          <span className="text-warning-text">{tm.awaitingAck} ·</span>
+                          <span className="text-warning">{tm.awaitingAck} ·</span>
                         ))}
                       <span className="tabular-nums">{formatTime(m.createdAt, locale)}</span>
                     </p>

@@ -25,9 +25,9 @@ export function PendingImportNotice({
   return (
     <div
       role="status"
-      className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-warning/50 bg-warning/10 px-4 py-2.5 text-sm"
+      className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-warning/50 bg-warning-solid/10 px-4 py-2.5 text-body"
     >
-      <TriangleAlert className="size-4 shrink-0 text-warning-text" />
+      <TriangleAlert className="icon-size-md shrink-0 icon-warning" />
       <span className="me-auto font-medium">
         {fill(t.notice, { n: String(count) })}
       </span>

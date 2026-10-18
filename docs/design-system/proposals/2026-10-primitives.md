@@ -2,10 +2,9 @@
 
 | | |
 |---|---|
-| **Status** | Draft, waiting for review |
+| **Status** | Done. [01-primitives/](../01-primitives/) describes the result. Later changes: [2026-10-spacing-and-border-width.md](2026-10-spacing-and-border-width.md) (`number/3` and radius `2xs`/`sm` removed), [2026-10-typography.md](2026-10-typography.md) (property names, Urdu/Hindi/Bengali moved out, `2xs` removed), [2026-10-elevation.md](2026-10-elevation.md) (`box-shadow` added). Where this page and the docs disagree, the docs are current |
 | **Branch** | `ds/primitives` |
 | **Tier** | 01 · Primitives |
-| **Rule** | Nothing gets committed until it has been reviewed in Storybook |
 
 ---
 
@@ -41,7 +40,7 @@ Primitives are the raw values of the system, like the **Primitives** collection 
 
 ## 1. Color
 
-**Built.** Reference: [01-primitives/color.md](../01-primitives/color.md).
+**Built.** Reference: [01-primitives/colors.md](../01-primitives/colors.md).
 
 - Every hue has the same 12 steps: `25 · 50 · 100 · 200 · 300 · 400 · 500 · 600 · 700 · 800 · 900 · 950`.
 - Every hue uses brand's lightness at each step, so `700` is L 0.48 in every hue.
@@ -227,5 +226,5 @@ They get their own file, `src/styles/tokens/elevation.css`, and doc, `02-semanti
 
 When the proposal is agreed and merged:
 
-1. The final values move into the tier docs (`01-primitives/color.md`, `number.md`, `typography.md`). Those become the reference.
+1. The final values move into the tier docs (`01-primitives/colors.md`, `number.md`, `typography.md`). Those become the reference.
 2. This file becomes a short **decision record**: what was decided and why. It stays, so in a year you can still see why radius is 18 and not 22.

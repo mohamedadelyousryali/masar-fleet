@@ -29,7 +29,7 @@ export function EmergencyBanner({
 }) {
   if (!items.length) return null;
   return (
-    <div role="alert" className="flex flex-col divide-y divide-danger-foreground/20 bg-danger text-danger-foreground">
+    <div role="alert" className="flex flex-col divide-y divide-(--color-text-on-danger)/20 bg-danger-solid text-on-danger">
       {items.map((e) => (
         <Row key={`${e.id}:${e.secondsLeft}`} locale={locale} meId={meId} item={e} labels={labels} />
       ))}
@@ -48,15 +48,15 @@ function Row({ locale, meId, item, labels }: { locale: "ar" | "en"; meId: string
   }, [item.secondsLeft]);
   const mmss = `${Math.floor(Math.max(left, 0) / 60)}:${String(Math.max(left, 0) % 60).padStart(2, "0")}`;
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 text-sm">
-      <Siren className="size-5 shrink-0 animate-pulse" />
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 text-body">
+      <Siren className="icon-size-lg shrink-0 animate-pulse" />
       <span className="font-semibold">{item.title}</span>
       <span className="opacity-90">{item.detail}</span>
       <span className="font-medium tabular-nums">{left > 0 ? fill(labels.takeWithin, { time: mmss }) : labels.overdue}</span>
       <span className="ms-auto flex gap-2">
         <Button
           size="sm"
-          className="bg-danger-foreground text-danger hover:bg-danger-foreground/90"
+          className="bg-(--color-text-on-danger) text-danger hover:bg-(--color-text-on-danger)/90"
           disabled={pending}
           onClick={() =>
             // "Assign to me", expecting nobody on it: if a colleague was faster,
@@ -73,7 +73,7 @@ function Row({ locale, meId, item, labels }: { locale: "ar" | "en"; meId: string
         >
           {labels.take}
         </Button>
-        <Link prefetch={false} href={`/${locale}/incidents/${item.id}`} className="inline-flex h-7 items-center rounded-lg border border-danger-foreground/60 px-2.5 text-sm font-medium hover:bg-danger-foreground/10">
+        <Link prefetch={false} href={`/${locale}/incidents/${item.id}`} className="inline-flex h-7 items-center rounded-lg border border-(--color-text-on-danger)/60 px-2.5 text-body-strong hover:bg-(--color-text-on-danger)/10">
           {labels.open}
         </Link>
       </span>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CarFront, FlaskConical, Play, RadioTower, RotateCcw, Signal, Smartphone } from "lucide-react";
+import { FlaskConical, Play, RadioTower, RotateCcw, Signal, Smartphone, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { cutWaslAction, hardImpactAction, playHeroAction, resetDemoAction, restoreWaslAction } from "@/server/actions";
 import {
@@ -55,7 +55,7 @@ export function DemoMenu({ locale, labels }: { locale: string; labels: Dictionar
             })
           }
         >
-          <CarFront />
+          <Truck />
           {labels.hardImpact}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
