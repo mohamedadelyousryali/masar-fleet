@@ -86,6 +86,6 @@ Latin only: the Arabic mode points every style at `--letter-spacing-normal`.
 ## Rules
 
 1. Closed: a font-size, font-weight, line-height or letter-spacing step that isn't here has no class (`text-3xl`, `font-extrabold`, `leading-5`).
-2. Components don't use the sizes: they use a [text style](../02-semantic/typography.md). `npm run check:scales` catches a raw `text-sm` or `leading-4` outside Storybook. `text-5xl` and `text-6xl` have no style yet and pass.
+2. Components don't use the sizes: they use a [text style](../02-semantic/typography.md). `npm run check:scales` catches a raw `text-sm` or `leading-4` outside brand art, Storybook included. `text-5xl` and `text-6xl` have no style yet and pass.
 3. Letter-spacing is Latin only: the Arabic mode points every style's letter-spacing at `--letter-spacing-normal` (0), because it pulls joined letters apart. A `tracking-*` class written outside a style isn't switched by the mode: use it only on Latin or digits, or as `[&:lang(en)]:tracking-wide`.
 4. The classes keep Tailwind's short words (`text-sm`, `leading-tight`, `tracking-wide`, `font-sans`). The `@theme inline` block at the end of the file points them at these tokens; it adds no tokens.

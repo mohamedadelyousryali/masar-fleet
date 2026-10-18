@@ -83,7 +83,7 @@ Both Typography docs are generated from the CSS like the other collections, and 
 - **Text inside a heavier parent.** A style sets its own weight, so text that used to inherit 500 from its parent got it back explicitly (the "of 40" on the overview, the switch count, the sidebar group labels).
 - **`leading-4` and `leading-5` are gone.** The button's small size uses `text-label`; the sidebar badge and the switch count keep their 20px height with `py-0.5`.
 - **`cn` knows the styles**, so `cn("text-body", "text-caption")` keeps the second and `text-body text-secondary` keeps both.
-- **`check:scales`** fails on a raw `text-sm` … `text-4xl` or a numbered `leading-*` outside Storybook. `text-5xl` and `text-6xl` (the driver score, the demo heading) have no style yet.
+- **`check:scales`** fails on a raw `text-sm` … `text-4xl` or a numbered `leading-*` outside brand art (Storybook included). `text-5xl` and `text-6xl` (the driver score, the demo heading) have no style yet.
 - **The landing page** keeps its own sizes, but its 11px became 12px with the rest.
 - **Checked in the browser** on 11 pages (office in Arabic and English, driver login): the only change is 11px → 12px.
 - **Two languages in the DS: Arabic and English.** The semantic Typography has one page per group: `text-styles`, then what a style is built from, named after the CSS property (`font-family`, `font-size`, `font-weight`, `line-height`, `letter-spacing`), each with an Arabic and an English column. Only letter-spacing differs today. The driver app's Urdu, Hindi and Bengali moved to `src/styles/driver-languages.css`, outside the DS, until we decide to build them.

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Mono, Page, Section, inkFor, Panel, UsedFor, TABLE_HEAD, tokensTitle, Rich } from "@/stories/kit/docs";
+import { Mono, Page, Section, inkFor, Panel, UsedFor, TABLE_HEAD, tokensTitle } from "@/stories/kit/docs";
 import { useT } from "@/stories/kit/env";
 import { tokens } from "../tokens";
 
@@ -44,15 +44,15 @@ function Ramps() {
               return (
                 <div key={hue}>
                   <div className="mb-2 flex items-baseline justify-between gap-4">
-                    <h3 className="text-sm font-semibold">{t(HUE_LABEL[hue] ?? { ar: hue, en: hue })}</h3>
-                    <Mono className="text-xs text-tertiary">{hue === "base" ? "--colors-white · --colors-black" : `--colors-${hue}-*`}</Mono>
+                    <h3 className="text-body font-semibold">{t(HUE_LABEL[hue] ?? { ar: hue, en: hue })}</h3>
+                    <Mono className="text-caption text-tertiary">{hue === "base" ? "--colors-white · --colors-black" : `--colors-${hue}-*`}</Mono>
                   </div>
                   <ol className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] overflow-hidden rounded-xl border border-default">
                     {ramp.steps.map((s) => (
                       <li key={s.name} title={`${s.name}: ${s.value}`} className="flex min-h-24 flex-col justify-between p-2.5" style={{ background: s.hex, color: inkFor(s.luminance) }}>
-                        <Mono className="text-sm font-semibold">{s.step}</Mono>
+                        <Mono className="text-body font-semibold">{s.step}</Mono>
                         <span className="space-y-0.5">
-                          <Mono className="block text-xs uppercase opacity-90">{s.hex}</Mono>
+                          <Mono className="block text-caption uppercase opacity-90">{s.hex}</Mono>
                           {!s.inGamut && <span className="block text-caption opacity-80">{t({ ar: "خارج sRGB", en: "outside sRGB" })}</span>}
                         </span>
                       </li>
@@ -66,8 +66,8 @@ function Ramps() {
       ))}
       <Section n="04" title={{ ar: "كل الدرجات", en: "Every step" }} description={{ ar: "كل درجة بقيمتها، وفين بتتستخدم.", en: "Every step with its value and where it's used." }}>
         <div className="overflow-x-auto rounded-xl border border-default bg-surface">
-          <table className="w-full text-sm">
-            <thead className="bg-neutral-subtle text-xs text-tertiary">
+          <table className="w-full text-body">
+            <thead className="bg-neutral-subtle text-caption text-tertiary">
               <tr>
                 <th className="w-px px-4 py-2.5 text-start font-medium">Token</th>
                 <th className="w-px px-4 py-2.5 text-start font-medium">Value</th>
@@ -78,8 +78,8 @@ function Ramps() {
               <tbody key={r.hue}>
                 <tr className="border-t border-default bg-neutral-subtle/50">
                   <th colSpan={3} className="px-4 py-2.5 text-start">
-                    <span className="text-sm font-semibold">{t(HUE_LABEL[r.hue] ?? { ar: r.hue, en: r.hue })}</span>
-                    <Mono className="ms-2 text-xs font-normal text-tertiary">{r.steps.length} {t({ ar: "درجة", en: "steps" })}</Mono>
+                    <span className="text-body font-semibold">{t(HUE_LABEL[r.hue] ?? { ar: r.hue, en: r.hue })}</span>
+                    <Mono className="ms-2 text-caption font-normal text-tertiary">{r.steps.length} {t({ ar: "درجة", en: "steps" })}</Mono>
                   </th>
                 </tr>
                 {r.steps.map((s) => (
@@ -92,7 +92,7 @@ function Ramps() {
                     </td>
                     <td className="px-4 py-3 text-secondary">
                       <Mono className="block whitespace-nowrap">{s.value}</Mono>
-                      <Mono className="block text-xs uppercase text-tertiary">{s.hex}</Mono>
+                      <Mono className="block text-caption uppercase text-tertiary">{s.hex}</Mono>
                     </td>
                     <td className="px-4 py-3 text-secondary">{s.usedFor?.join(", ") ?? t({ ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
                   </tr>
@@ -121,7 +121,7 @@ function OpacityPage() {
     >
       <Section n="01" title={tokensTitle(tokens.opacity.length)} description={{ ar: "على الأبيض وعلى سطح غامق، بلون الـ primary.", en: "On white and on a dark surface, in the primary color." }}>
         <div className="overflow-hidden rounded-xl border">
-          <table className="w-full text-start text-xs">
+          <table className="w-full text-start text-caption">
             <thead className="bg-neutral-subtle text-tertiary">
               <tr>
                 <th className="px-3 py-2 text-start font-medium">Token</th>
@@ -179,7 +179,7 @@ function NumberPage() {
     >
       <Section n="01" title={tokensTitle(tokens.dimension.number.length)} description={{ ar: "الاسم هو القيمة بالـ px، والقيمة نفسها بالـ rem.", en: "The name is the px value; the value itself is rem." }}>
         <div className="overflow-hidden rounded-xl border">
-          <table className="w-full text-start text-xs">
+          <table className="w-full text-start text-caption">
             <thead className="bg-neutral-subtle text-tertiary">
               <tr>
                 <th className="px-3 py-2 text-start font-medium">Token</th>
