@@ -19,10 +19,10 @@ export default async function InvitePage({ searchParams }: PageProps<"/[lang]/in
       languageLabel={t.nav.language}
       switchHref={`/${locale === "ar" ? "en" : "ar"}/invite?token=${encodeURIComponent(token)}`}
     >
-      <h1 className="text-2xl font-semibold tracking-tight">{ti.title}</h1>
+      <h1 className="text-heading">{ti.title}</h1>
       {found ? (
         <>
-          <p className="mt-1 mb-6 text-sm text-muted-foreground">
+          <p className="mt-1 mb-6 text-body text-tertiary">
             {fill(ti.subtitle, {
               inviter: (locale === "ar" ? found.inviterAr : found.inviterEn) ?? t.app.name,
               role: t.roles[found.invite.role],
@@ -42,11 +42,11 @@ export default async function InvitePage({ searchParams }: PageProps<"/[lang]/in
           />
         </>
       ) : (
-        <p role="alert" className="mt-6 rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="mt-6 rounded-lg bg-danger-solid/10 px-3 py-2 text-body text-danger">
           {ti.expired}
         </p>
       )}
-      <Link prefetch={false} href={`/${locale}/login`} className="mt-6 text-center text-sm text-brand-text hover:underline">
+      <Link prefetch={false} href={`/${locale}/login`} className="mt-6 text-center text-body text-brand hover:underline">
         {ta.backToSignIn}
       </Link>
     </AuthShell>

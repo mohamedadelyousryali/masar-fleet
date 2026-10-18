@@ -34,7 +34,7 @@ export function IssueActions({
   if (dismissing)
     return (
       <form
-        className="flex w-full flex-col gap-2 sm:flex-row sm:items-start"
+        className="flex w-full flex-col gap-2 tablet:flex-row tablet:items-start"
         onSubmit={(e) => {
           e.preventDefault();
           if (!note.trim()) return setError(errors.reason_required);
@@ -53,7 +53,7 @@ export function IssueActions({
             aria-invalid={!!error}
             data-testid="dismiss-note"
           />
-          {error && <span className="mt-1 block text-xs text-destructive">{error}</span>}
+          {error && <span className="mt-1 block text-caption text-danger">{error}</span>}
         </label>
         <div className="flex gap-2">
           <Button type="submit" size="sm" disabled={pending} data-testid="dismiss-submit">

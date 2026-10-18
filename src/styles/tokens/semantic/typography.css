@@ -1,0 +1,119 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Tier 2 · Typography (Figma collection "Typography", modes Arabic · English)
+   Groups: text-styles · font-size · line-height · font-weight · letter-spacing.
+
+   Three steps, like Color:
+     primitive (fixed)  →  semantic, per style (modes switch the alias)  →  text style
+     --font-size-2xl       --font-size-heading                              text-heading
+     --letter-spacing-tight  --letter-spacing-heading (Arabic: normal, English: tight)
+   Primitives never change with a mode. A language mode only points a
+   semantic token at another primitive.
+   The driver app's Urdu, Hindi and Bengali aren't in the DS yet:
+   styles/driver-languages.css.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* text-styles: one class sets font-size, line-height, font-weight and
+   letter-spacing together, like a Figma text style bound to the variables
+   below. Weight rule: 400 reading text, 500 emphasis and labels, 600
+   headings, 700 display only. 12px is the smallest text.
+   inline: the class reads the semantic token directly
+   (text-heading → var(--font-size-heading)), so a language mode reaches it.
+   static: the variables are still written, for Figma and the docs. */
+@theme inline static {
+  --text-display: var(--font-size-display); /* big numbers and hero lines */
+  --text-display--line-height: var(--line-height-display);
+  --text-display--font-weight: var(--font-weight-display);
+  --text-display--letter-spacing: var(--letter-spacing-display);
+  --text-heading: var(--font-size-heading); /* the page title */
+  --text-heading--line-height: var(--line-height-heading);
+  --text-heading--font-weight: var(--font-weight-heading);
+  --text-heading--letter-spacing: var(--letter-spacing-heading);
+  --text-title: var(--font-size-title); /* a section or dialog title */
+  --text-title--line-height: var(--line-height-title);
+  --text-title--font-weight: var(--font-weight-title);
+  --text-title--letter-spacing: var(--letter-spacing-title);
+  --text-subtitle: var(--font-size-subtitle); /* a card or panel title, a KPI value */
+  --text-subtitle--line-height: var(--line-height-subtitle);
+  --text-subtitle--font-weight: var(--font-weight-subtitle);
+  --text-subtitle--letter-spacing: var(--letter-spacing-subtitle);
+  --text-body-large: var(--font-size-body-large); /* reading text that needs room: card titles, driver app */
+  --text-body-large--line-height: var(--line-height-body-large);
+  --text-body-large--font-weight: var(--font-weight-body-large);
+  --text-body-large--letter-spacing: var(--letter-spacing-body-large);
+  --text-body: var(--font-size-body); /* the default: paragraphs, table cells, form fields */
+  --text-body--line-height: var(--line-height-body);
+  --text-body--font-weight: var(--font-weight-body);
+  --text-body--letter-spacing: var(--letter-spacing-body);
+  --text-body-strong: var(--font-size-body-strong); /* body text that stands out: names, buttons, menu items */
+  --text-body-strong--line-height: var(--line-height-body-strong);
+  --text-body-strong--font-weight: var(--font-weight-body-strong);
+  --text-body-strong--letter-spacing: var(--letter-spacing-body-strong);
+  --text-label: var(--font-size-label); /* labels, badges, table heads, tabs */
+  --text-label--line-height: var(--line-height-label);
+  --text-label--font-weight: var(--font-weight-label);
+  --text-label--letter-spacing: var(--letter-spacing-label);
+  --text-caption: var(--font-size-caption); /* hints, timestamps, secondary details */
+  --text-caption--line-height: var(--line-height-caption);
+  --text-caption--font-weight: var(--font-weight-caption);
+  --text-caption--letter-spacing: var(--letter-spacing-caption);
+}
+
+/* The same in both languages. Plain :root, not @theme, so they make no
+   classes of their own: components use the text styles. */
+:root {
+  /* font-size */
+  --font-size-display: var(--font-size-4xl);
+  --font-size-heading: var(--font-size-2xl);
+  --font-size-title: var(--font-size-xl);
+  --font-size-subtitle: var(--font-size-lg);
+  --font-size-body-large: var(--font-size-base);
+  --font-size-body: var(--font-size-sm);
+  --font-size-body-strong: var(--font-size-sm);
+  --font-size-label: var(--font-size-xs);
+  --font-size-caption: var(--font-size-xs);
+
+  /* line-height */
+  --line-height-display: var(--line-height-4xl);
+  --line-height-heading: var(--line-height-2xl);
+  --line-height-title: var(--line-height-xl);
+  --line-height-subtitle: var(--line-height-lg);
+  --line-height-body-large: var(--line-height-base);
+  --line-height-body: var(--line-height-sm);
+  --line-height-body-strong: var(--line-height-sm);
+  --line-height-label: var(--line-height-xs);
+  --line-height-caption: var(--line-height-xs);
+
+  /* font-weight */
+  --font-weight-display: var(--font-weight-bold);
+  --font-weight-heading: var(--font-weight-semibold);
+  --font-weight-title: var(--font-weight-semibold);
+  --font-weight-subtitle: var(--font-weight-semibold);
+  --font-weight-body-large: var(--font-weight-normal);
+  --font-weight-body: var(--font-weight-normal);
+  --font-weight-body-strong: var(--font-weight-medium);
+  --font-weight-label: var(--font-weight-medium);
+  --font-weight-caption: var(--font-weight-normal);
+
+  /* letter-spacing */
+  --letter-spacing-title: var(--letter-spacing-normal);
+  --letter-spacing-subtitle: var(--letter-spacing-normal);
+  --letter-spacing-body-large: var(--letter-spacing-normal);
+  --letter-spacing-body: var(--letter-spacing-normal);
+  --letter-spacing-body-strong: var(--letter-spacing-normal);
+  --letter-spacing-label: var(--letter-spacing-normal);
+  --letter-spacing-caption: var(--letter-spacing-normal);
+}
+
+/* Mode Arabic: letter-spacing pulls joined Arabic letters apart, so no
+   style tracks. */
+:lang(ar) {
+  --letter-spacing-display: var(--letter-spacing-normal);
+  --letter-spacing-heading: var(--letter-spacing-normal);
+}
+
+/* Mode English: big Latin headings sit a little tighter. Latin text inside
+   an Arabic page gets this mode through its own lang="en". */
+:lang(en) {
+  --letter-spacing-display: var(--letter-spacing-tight);
+  --letter-spacing-heading: var(--letter-spacing-tight);
+}

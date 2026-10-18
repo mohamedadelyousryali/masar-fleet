@@ -89,12 +89,12 @@ export function WorkshopSheet({
     <>
       {workshop ? (
         <Button size="sm" variant="ghost" onClick={start} aria-label={`${tw.edit} ${workshop.nameEn}`} data-testid="workshop-edit">
-          <Pencil className="size-4" />
+          <Pencil className="icon-size-md" />
           {tw.edit}
         </Button>
       ) : (
         <Button onClick={start} data-testid="workshop-add">
-          <Plus className="size-4" />
+          <Plus className="icon-size-md" />
           {tw.add}
         </Button>
       )}
@@ -134,12 +134,12 @@ export function WorkshopSheet({
                 <SelectMenu value={form.branchId} options={branches} onChange={(v) => set("branchId", v)} ariaLabel={tw.branch} className={fieldSelect} />
               </Field>
               <Check label={tw.internalField} hint={tw.internalHint} checked={form.internal} onChange={(v) => set("internal", v)} />
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="layout-form">
                 <Field label={tw.phoneField}>{text("phone", { type: "tel", dir: "ltr", inputMode: "tel" })}</Field>
                 <Field label={tw.whatsapp}>{text("whatsapp", { type: "tel", dir: "ltr", inputMode: "tel" })}</Field>
               </div>
               <Field label={tw.address}>{text("address")}</Field>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="layout-form">
                 <Field label={tw.lat} error={err("location", "locationOutside")} hint={tw.latLngHint}>
                   {text("lat", { dir: "ltr", inputMode: "decimal", "aria-invalid": error === "location" || error === "locationOutside" })}
                 </Field>
@@ -169,11 +169,11 @@ export function WorkshopSheet({
 
 function Check({ label, hint, checked, onChange }: { label: string; hint: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 text-sm">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-4 accent-primary" />
+    <label className="flex cursor-pointer items-start gap-3 text-body">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-4 accent-brand" />
       <span className="flex flex-col gap-0.5">
         <span className="font-medium">{label}</span>
-        <span className="text-xs text-muted-foreground">{hint}</span>
+        <span className="text-caption text-tertiary">{hint}</span>
       </span>
     </label>
   );

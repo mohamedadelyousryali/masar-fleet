@@ -20,7 +20,7 @@ export type DataTableFilter =
 // The scrolling box around a list table (also used by lists that keep their
 // state locally, like the Live map): only it scrolls, the header row sticks.
 export const tableBox =
-  "group/box relative min-h-0 shrink overflow-auto rounded-xl border border-border bg-card shadow-xs dark:shadow-none [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-muted";
+  "group/box relative min-h-0 shrink overflow-auto rounded-xl border border-default bg-surface shadow-surface [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-neutral-subtle";
 
 type Labels = PaginationLabels & {
   search: string;
@@ -138,15 +138,15 @@ export function DataTable({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className={cn("mb-3 flex flex-wrap items-center gap-2", classNames?.toolbar)}>
-        <label className="relative min-w-0 flex-1 basis-56 sm:max-w-xs">
+        <label className="relative min-w-0 flex-1 basis-56 tablet:max-w-xs">
           <span className="sr-only">{labels.search}</span>
-          <Search className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute start-2.5 top-1/2 icon-size-md -translate-y-1/2 icon-tertiary" />
           <input
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={labels.search}
-            className={cn(control, "w-full ps-8 pe-3 placeholder:text-muted-foreground")}
+            className={cn(control, "w-full ps-8 pe-3 placeholder:text-tertiary")}
           />
         </label>
         {filters.map((f) =>
@@ -177,7 +177,7 @@ export function DataTable({
           <Button
             variant="ghost"
             size="sm"
-            className="text-muted-foreground hover:text-foreground"
+            className="text-tertiary hover:text-default"
             onClick={() => {
               setQ("");
               go(
@@ -188,7 +188,7 @@ export function DataTable({
               );
             }}
           >
-            <X className="size-4" />
+            <X className="icon-size-md" />
             {labels.clear}
           </Button>
         )}
@@ -210,10 +210,10 @@ export function DataTable({
         )}
       >
         {pending && (
-          <div className="absolute inset-x-0 top-0 z-20 h-0.5 animate-pulse bg-primary" />
+          <div className="absolute inset-x-0 top-0 z-20 h-0.5 animate-pulse bg-brand-solid" />
         )}
         {empty ? (
-          <div className="py-16 text-center text-sm text-muted-foreground">
+          <div className="py-16 text-center text-body text-tertiary">
             {labels.noResults}
           </div>
         ) : (

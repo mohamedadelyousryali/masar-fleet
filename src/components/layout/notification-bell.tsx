@@ -51,30 +51,30 @@ export function NotificationBell({
             at 9+. Anything else unread is a quiet dot: there's something new,
             but it can wait. */}
         {unread.critical > 0 ? (
-          <span className="absolute -end-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-2xs leading-none font-semibold text-danger-foreground tabular-nums ring-2 ring-canvas">
+          <span className="absolute -end-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-danger-solid px-1 text-caption leading-none font-semibold text-on-danger tabular-nums ring-medium ring-(--color-bg-page)">
             {unread.critical > 9 ? `${formatNumber(9, locale as Locale)}+` : formatNumber(unread.critical, locale as Locale)}
           </span>
         ) : (
-          unread.all > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-primary ring-2 ring-canvas" aria-hidden />
+          unread.all > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-brand-solid ring-medium ring-(--color-bg-page)" aria-hidden />
         )}
       </Button>
       {open && (
-        <div className="absolute end-0 top-10 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-xl border bg-popover shadow-xl">
+        <div className="absolute end-0 top-10 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-xl border bg-raised shadow-raised">
           <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
-            <p className="text-sm font-medium">{labels.title}</p>
+            <p className="text-body-strong">{labels.title}</p>
             <div className="flex items-center gap-1">
               {unread.all > 0 && (
                 <Button variant="ghost" size="xs" disabled={pending} onClick={() => run(() => markAllReadAction())}>
                   {labels.markAll}
                 </Button>
               )}
-              <button onClick={() => setOpen(false)} className="rounded-md p-0.5 outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/40" aria-label="close">
-                <X className="size-4" />
+ <button onClick={() => setOpen(false)} className="rounded-md p-0.5 outline-none transition-colors hover:bg-surface-hover focus-visible:focus-ring" aria-label="close">
+                <X className="icon-size-md" />
               </button>
             </div>
           </div>
           {items.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-muted-foreground">{labels.empty}</p>
+            <p className="px-3 py-6 text-center text-body text-tertiary">{labels.empty}</p>
           ) : (
             <ul className="max-h-96 divide-y overflow-y-auto">
               {items.map((n) => (
@@ -82,13 +82,13 @@ export function NotificationBell({
                   <button
                     disabled={pending}
                     onClick={() => run(() => openNotificationAction(n.target, locale), { onDone: () => setOpen(false) })}
-                    className={cn("flex w-full flex-col gap-0.5 px-3 py-2 text-start text-sm hover:bg-muted/60", !n.read && "bg-brand-subtle")}
+                    className={cn("flex w-full flex-col gap-0.5 px-3 py-2 text-start text-body hover:bg-neutral-subtle/60", !n.read && "bg-brand-subtle")}
                   >
                     <span className="flex items-center gap-1.5">
-                      {!n.read && <span className="size-1.5 shrink-0 rounded-full bg-primary" aria-hidden />}
-                      <span className={cn("text-xs font-medium", n.critical ? "text-danger" : "text-muted-foreground")}>{n.kind}</span>
-                      {n.push && <Smartphone className="size-3 text-muted-foreground" aria-label={labels.push} />}
-                      <span className="ms-auto text-xs text-muted-foreground">{n.ago}</span>
+                      {!n.read && <span className="size-1.5 shrink-0 rounded-full bg-brand-solid" aria-hidden />}
+                      <span className={cn("text-label", n.critical ? "text-danger" : "text-tertiary")}>{n.kind}</span>
+                      {n.push && <Smartphone className="icon-size-xs icon-tertiary" aria-label={labels.push} />}
+                      <span className="ms-auto text-caption text-tertiary">{n.ago}</span>
                     </span>
                     <span>{n.title}</span>
                   </button>

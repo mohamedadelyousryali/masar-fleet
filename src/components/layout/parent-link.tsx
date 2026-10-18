@@ -7,7 +7,7 @@ import { setPendingTitle } from "@/components/layout/header-actions";
 // parent page loads (see PendingTitle).
 export function ParentLink({ href, label }: { href: string; label: string }) {
   return (
-    <Link prefetch={false} href={href} onClick={(e) => !(e.metaKey || e.ctrlKey || e.shiftKey) && setPendingTitle(label)} className="shrink-0 text-muted-foreground hover:text-foreground">
+    <Link prefetch={false} href={href} onClick={(e) => !(e.metaKey || e.ctrlKey || e.shiftKey) && setPendingTitle(label)} className="shrink-0 text-tertiary hover:text-default">
       {label}
     </Link>
   );

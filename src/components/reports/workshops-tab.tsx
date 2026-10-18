@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle2, ChevronDown, FileWarning, Timer, TriangleAlert, Wallet } from "lucide-react";
+import { CircleCheck, ChevronDown, FileExclamationPoint, Timer, TriangleAlert, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TitleWithInfo } from "@/components/ui/info-tip";
@@ -134,7 +134,7 @@ export async function workshopsTab(ctx: {
     },
   ];
 
-  const th = "[&>th]:px-3 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap";
+  const th = "[&>th]:px-3 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
   const td = "[&>td]:px-3 [&>td]:py-2.5 [&>td]:whitespace-nowrap";
   const pctOf = (v: number | null, base: number, signed = false) =>
     v == null ? (
@@ -142,15 +142,15 @@ export async function workshopsTab(ctx: {
     ) : (
       <>
         {formatPct(v, locale, signed)}
-        <span className="ms-1 text-xs text-muted-foreground">{fill(x.base, { n: n(base) })}</span>
+        <span className="ms-1 text-caption text-tertiary">{fill(x.base, { n: n(base) })}</span>
       </>
     );
 
   const content = (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="layout-cards">
         <Kpi icon={Wallet} label={x.cost} value={formatSar(totalCost, locale)} info={{ text: how.cost, label: rb.howTitle }} locale={locale} labels={ctx.kpiLabels} />
-        <Kpi icon={CheckCircle2} label={x.completed} value={n(allOrders.length)} info={{ text: how.cost, label: rb.howTitle }} locale={locale} labels={ctx.kpiLabels} />
+        <Kpi icon={CircleCheck} label={x.completed} value={n(allOrders.length)} info={{ text: how.cost, label: rb.howTitle }} locale={locale} labels={ctx.kpiLabels} />
         <Kpi
           icon={Timer}
           label={x.turnaround}
@@ -159,10 +159,10 @@ export async function workshopsTab(ctx: {
           locale={locale}
           labels={ctx.kpiLabels}
         />
-        <Kpi icon={FileWarning} label={x.missingInvoice} value={n(missing)} info={{ text: how.cost, label: rb.howTitle }} locale={locale} labels={ctx.kpiLabels} />
+        <Kpi icon={FileExclamationPoint} label={x.missingInvoice} value={n(missing)} info={{ text: how.cost, label: rb.howTitle }} locale={locale} labels={ctx.kpiLabels} />
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+      <div className="mt-6 grid gap-6 desktop:grid-cols-2">
         <Card className="break-inside-avoid" data-testid="report-card">
           <CardHeader>
             <CardTitle>
@@ -187,7 +187,7 @@ export async function workshopsTab(ctx: {
         </Card>
 
         {/* Performance: one row per workshop. */}
-        <Card className="break-inside-avoid xl:col-span-2" data-testid="report-card">
+        <Card className="break-inside-avoid desktop:col-span-2" data-testid="report-card">
           <CardHeader>
             <CardTitle>
               <TitleWithInfo title={x.perf} info={how.perf} label={rb.howTitle} />
@@ -196,11 +196,11 @@ export async function workshopsTab(ctx: {
           </CardHeader>
           <CardContent>
             {performance.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">{rb.noData}</p>
+              <p className="py-8 text-center text-body text-tertiary">{rb.noData}</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="text-muted-foreground">
+                <table className="w-full text-body">
+                  <thead className="text-tertiary">
                     <tr className={th}>
                       <th>{x.workshop}</th>
                       <th className="text-end!">{x.orders}</th>
@@ -211,7 +211,7 @@ export async function workshopsTab(ctx: {
                       <th className="text-end!">{x.missingInvoice}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border-subtle">
+                  <tbody className="divide-y divide-subtle">
                     {performance.map((p) => (
                       <tr key={p.workshopId} className={td}>
                         <td className="font-medium">{workshopName(p.workshopId)}</td>
@@ -231,7 +231,7 @@ export async function workshopsTab(ctx: {
         </Card>
 
         {/* Cost per workshop per month; each row opens its orders. */}
-        <Card className="xl:col-span-2" data-testid="report-card">
+        <Card className="desktop:col-span-2" data-testid="report-card">
           <CardHeader>
             <CardTitle>
               <TitleWithInfo title={x.costTable} info={how.cost} label={rb.howTitle} />
@@ -240,10 +240,10 @@ export async function workshopsTab(ctx: {
           </CardHeader>
           <CardContent>
             {costByMonth.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">{rb.noData}</p>
+              <p className="py-8 text-center text-body text-tertiary">{rb.noData}</p>
             ) : (
-              <div className="divide-y divide-border-subtle text-sm">
-                <div className="flex gap-3 px-3 pb-2.5 text-sm font-medium text-muted-foreground">
+              <div className="divide-y divide-subtle text-body">
+                <div className="flex gap-3 px-3 pb-2.5 text-body-strong text-tertiary">
                   <span className="w-4" />
                   <span className="flex-1">{x.workshop}</span>
                   <span className="w-24">{x.month}</span>
@@ -254,13 +254,13 @@ export async function workshopsTab(ctx: {
                   const flagged = m.orders.filter((o) => o.missingInvoice).length;
                   return (
                     <details key={`${m.workshopId}|${m.month}`} className="group">
-                      <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2.5 hover:bg-muted/50 [&::-webkit-details-marker]:hidden">
-                        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+                      <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2.5 hover:bg-neutral-subtle/50 [&::-webkit-details-marker]:hidden">
+                        <ChevronDown className="icon-size-md shrink-0 icon-tertiary transition-transform group-open:rotate-180" />
                         <span className="flex min-w-0 flex-1 items-center gap-2">
                           <span className="truncate font-medium">{workshopName(m.workshopId)}</span>
                           {flagged > 0 && (
                             <Badge variant="destructive" className="shrink-0">
-                              <TriangleAlert className="size-3" />
+                              <TriangleAlert className="icon-size-xs" />
                               {n(flagged)} {x.noInvoice}
                             </Badge>
                           )}
@@ -269,9 +269,9 @@ export async function workshopsTab(ctx: {
                         <span className="w-16 text-end tabular-nums">{n(m.orders.length)}</span>
                         <span className="w-28 text-end font-medium tabular-nums">{formatSar(m.costSar, locale)}</span>
                       </summary>
-                      <div className="overflow-x-auto bg-muted/30 px-3 pb-3">
-                        <table className="w-full text-sm">
-                          <thead className="text-muted-foreground">
+                      <div className="overflow-x-auto bg-neutral-subtle/30 px-3 pb-3">
+                        <table className="w-full text-body">
+                          <thead className="text-tertiary">
                             <tr className={th}>
                               <th>{x.order}</th>
                               <th>{x.plate}</th>
@@ -280,7 +280,7 @@ export async function workshopsTab(ctx: {
                               <th>{x.invoice}</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-border-subtle">
+                          <tbody className="divide-y divide-subtle">
                             {m.orders.map((o) => {
                               const v = vehicleById.get(o.vehicleId);
                               return (

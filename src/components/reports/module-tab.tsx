@@ -1,23 +1,5 @@
 import Link from "next/link";
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  Droplet,
-  Fuel,
-  Gauge,
-  PackageCheck,
-  PackageX,
-  Receipt,
-  ShieldAlert,
-  SlidersHorizontal,
-  Siren,
-  Timer,
-  Truck,
-  Wallet,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
+import { TriangleAlert, CircleCheck, Clock, Droplet, Fuel, Gauge, PackageCheck, PackageX, Receipt, ShieldAlert, SlidersHorizontal, Siren, Timer, Truck, Wallet, Wrench, type LucideIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Kpi, type KpiLabels } from "@/components/reports/kpi";
@@ -111,8 +93,8 @@ function presets(tab: ModuleTabKey, rb: ReportBuilderDictionary): { kpis: KpiDef
     kpis: [
       { icon: Siren, label: x.count, source: "incidents", measure: "incidents", goodWhenDown: true, how: h.scope },
       { icon: Gauge, label: x.mttr, source: "incidents", measure: "mttr", goodWhenDown: true, how: h.mttr },
-      { icon: CheckCircle2, label: x.slaMet, source: "incidents", measure: "slaMet", how: h.sla },
-      { icon: AlertTriangle, label: x.escalated, source: "incidents", measure: "escalated", goodWhenDown: true, how: h.sla },
+      { icon: CircleCheck, label: x.slaMet, source: "incidents", measure: "slaMet", how: h.sla },
+      { icon: TriangleAlert, label: x.escalated, source: "incidents", measure: "escalated", goodWhenDown: true, how: h.sla },
     ],
     charts: [
       { title: x.byWeek, desc: x.byWeekDesc, q: "src=incidents&by=week&m=incidents&split=severity&chart=bar", wide: true, how: h.scope },
@@ -184,15 +166,15 @@ export async function moduleTab(
 
   const content = (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="layout-cards">
         {kpis.map((k) => (
           <Kpi key={k.label} icon={k.icon} label={k.label} value={k.value} change={k.change} goodWhenDown={k.goodWhenDown} info={k.how ? { text: k.how, label: rb.howTitle } : undefined} locale={locale} labels={ctx.kpiLabels} />
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+      <div className="mt-6 grid gap-6 desktop:grid-cols-2">
         {cards.map((c) => (
-          <Card key={c.title} className={cn("break-inside-avoid", c.wide && "xl:col-span-2")} data-testid="report-card">
+          <Card key={c.title} className={cn("break-inside-avoid", c.wide && "desktop:col-span-2")} data-testid="report-card">
             <CardHeader>
               <CardTitle>
                 <TitleWithInfo title={c.title} info={c.how} label={rb.howTitle} />
@@ -201,9 +183,9 @@ export async function moduleTab(
               <CardAction>
                 <Link prefetch={false}
                   href={ctx.builderHref(c.config)}
-                  className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "text-muted-foreground print:hidden")}
+                  className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "text-tertiary print:hidden")}
                 >
-                  <SlidersHorizontal className="size-3.5" />
+                  <SlidersHorizontal className="icon-size-sm" />
                   {rb.customize}
                 </Link>
               </CardAction>

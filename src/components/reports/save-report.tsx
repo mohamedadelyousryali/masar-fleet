@@ -64,7 +64,7 @@ export function SaveReport({
       {saved?.mine ? (
         <>
           <Button size="sm" disabled={pending} onClick={() => run(() => updateReportAction({ id: saved.id, query: query().toString() }), { success: "saved", failure })} data-testid="report-update">
-            <Save className="size-4" />
+            <Save className="icon-size-md" />
             {rb.builder.update}
           </Button>
           <Button size="sm" variant="outline" onClick={start}>
@@ -73,7 +73,7 @@ export function SaveReport({
         </>
       ) : (
         <Button size="sm" onClick={start} data-testid="report-save">
-          <Save className="size-4" />
+          <Save className="icon-size-md" />
           {saved ? rb.builder.saveAsNew : rb.builder.save}
         </Button>
       )}
@@ -93,7 +93,7 @@ export function SaveReport({
             </SheetHeader>
             <div className="space-y-4 px-4">
               <label className="block space-y-1.5">
-                <span className="text-sm font-medium">{rb.saveDialog.name}</span>
+                <span className="text-body-strong">{rb.saveDialog.name}</span>
                 <input
                   autoFocus
                   value={name}
@@ -104,10 +104,10 @@ export function SaveReport({
                   aria-invalid={!!error}
                   data-testid="save-name"
                 />
-                {error && <span className="block text-xs text-destructive">{error}</span>}
+                {error && <span className="block text-caption text-danger">{error}</span>}
               </label>
-              <label className="flex items-start gap-2 text-sm">
-                <input type="checkbox" className="mt-0.5 size-4 accent-primary" checked={shared} onChange={(e) => setShared(e.target.checked)} />
+              <label className="flex items-start gap-2 text-body">
+                <input type="checkbox" className="mt-0.5 size-4 accent-brand" checked={shared} onChange={(e) => setShared(e.target.checked)} />
                 <span>{rb.saveDialog.share}</span>
               </label>
             </div>

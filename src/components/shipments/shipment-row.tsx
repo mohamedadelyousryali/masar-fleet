@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 // Reason lines under a suggestion: "On the way to Granada Mall at 13:00 · 2,500 kg spare".
 // The action column sticks to the end edge, so Assign stays in reach when the
 // table is wider than the screen and scrolls sideways.
-const ACTION_CELL = "sticky end-0 bg-card text-end";
+const ACTION_CELL = "sticky end-0 bg-surface text-end";
 
 export function reasonText(r: Reason, t: Dictionary, locale: Locale) {
   const name = (x: { nameAr: string; nameEn: string }) =>
@@ -60,8 +60,8 @@ const riyadhTime = (d: Date) =>
 export function ShipmentHead({ t }: { t: Dictionary }) {
   const c = t.shipments.cols;
   return (
-    <thead className="bg-muted text-muted-foreground">
-      <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap">
+    <thead className="bg-neutral-subtle text-tertiary">
+      <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap">
         <th>{c.sh}</th>
         <th>{c.customer}</th>
         <th>{c.ref}</th>
@@ -70,7 +70,7 @@ export function ShipmentHead({ t }: { t: Dictionary }) {
         <th className="text-end!">{c.weight}</th>
         <th>{c.vehicle}</th>
         <th>{c.status}</th>
-        <th className="sticky end-0 bg-muted">
+        <th className="sticky end-0 bg-neutral-subtle">
           <span className="sr-only">{c.action}</span>
         </th>
       </tr>
@@ -116,7 +116,7 @@ export function ShipmentRow({
       data-shipment={row.number}
       className={cn(
         "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap",
-        st.status === "vehicle_down" && "bg-danger/5",
+        st.status === "vehicle_down" && "bg-danger-solid/5",
       )}
     >
       <td>
@@ -146,11 +146,11 @@ export function ShipmentRow({
         ) : row.customerRef ? (
           <span dir="ltr">{row.customerRef}</span>
         ) : (
-          <span className="text-muted-foreground">—</span>
+          <span className="text-tertiary">—</span>
         )}
       </td>
       <td
-        className="w-[32%] max-w-0 truncate text-muted-foreground"
+        className="w-[32%] max-w-0 truncate text-tertiary"
         title={`${row.pickup ? name(row.pickup) : ""} → ${row.place ? name(row.place) : ""}`}
       >
         {row.pickup && name(row.pickup)} {locale === "ar" ? "←" : "→"}{" "}
@@ -219,12 +219,12 @@ export function ShipmentRow({
         ) : row.vehicle ? (
           <span className="flex items-center gap-2">
             <PlateNumber letters={row.vehicle.plateLetters} number={row.vehicle.plateNumber} row={locale} />
-            <span className="truncate text-muted-foreground">
+            <span className="truncate text-tertiary">
               {row.driver && name(row.driver)}
             </span>
           </span>
         ) : (
-          <span className="text-muted-foreground">—</span>
+          <span className="text-tertiary">—</span>
         )}
       </td>
       <td>{status}</td>
@@ -232,9 +232,9 @@ export function ShipmentRow({
         <Link prefetch={false}
           href={href}
           aria-label={shipmentNo(row.number)}
-          className="inline-flex rounded-xs p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="inline-flex rounded-xs p-1 text-tertiary hover:bg-neutral-subtle hover:text-default"
         >
-          <ChevronRight className="size-4 rtl:rotate-180" />
+          <ChevronRight className="icon-size-md rtl:rotate-180" />
         </Link>
       </td>
     </tr>

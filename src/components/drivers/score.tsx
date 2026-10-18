@@ -34,7 +34,7 @@ export function ScoreNumber({ score, locale, className }: { score: DriverScore; 
       className={cn(
         "font-semibold tabular-nums",
         score.band === "coach" && "text-danger",
-        score.band === "fair" && "text-warning-text",
+        score.band === "fair" && "text-warning",
         score.band === "good" && "text-success",
         className
       )}
@@ -53,11 +53,11 @@ export function ScoreTrend({ current, previous, ts, locale }: { current: number;
     <span
       title={label}
       className={cn(
-        "inline-flex items-center gap-0.5 text-xs tabular-nums",
-        diff > 0 ? "text-success" : diff < 0 ? "text-danger" : "text-muted-foreground"
+        "inline-flex items-center gap-0.5 text-caption tabular-nums",
+        diff > 0 ? "text-success" : diff < 0 ? "text-danger" : "text-tertiary"
       )}
     >
-      <Icon className="size-3.5 rtl:-scale-x-100" aria-hidden />
+      <Icon className="icon-size-sm rtl:-scale-x-100" aria-hidden />
       {diff !== 0 && formatNumber(Math.abs(diff), locale)}
       <span className="sr-only">{label}</span>
     </span>
@@ -72,17 +72,17 @@ export function ScoreBreakdown({ score, ts, locale }: { score: DriverScore; ts: 
         const lost = p.max - p.points;
         return (
           <li key={p.key}>
-            <div className="flex items-baseline justify-between gap-3 text-sm">
+            <div className="flex items-baseline justify-between gap-3 text-body">
               <span className="font-medium">{ts.parts[p.key]}</span>
-              <span className="text-muted-foreground tabular-nums">
+              <span className="text-tertiary tabular-nums">
                 {fill(ts.points, { points: formatNumber(p.points, locale), max: formatNumber(p.max, locale) })}
               </span>
             </div>
-            <div className="mt-1.5 flex h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
-              <span className="bg-foreground/80" style={{ width: `${(p.points / p.max) * 100}%` }} />
-              {lost > 0 && <span className="bg-danger/40" style={{ width: `${(lost / p.max) * 100}%` }} />}
+            <div className="mt-1.5 flex h-2 overflow-hidden rounded-full bg-neutral-subtle" aria-hidden>
+              <span className="bg-inverse/80" style={{ width: `${(p.points / p.max) * 100}%` }} />
+              {lost > 0 && <span className="bg-danger-solid/40" style={{ width: `${(lost / p.max) * 100}%` }} />}
             </div>
-            <p className={cn("mt-1 text-xs", lost > 0 ? "text-foreground" : "text-muted-foreground")}>
+            <p className={cn("mt-1 text-caption", lost > 0 ? "text-default" : "text-tertiary")}>
               {lost > 0 && (
                 <span className="font-medium text-danger tabular-nums">
                   {new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en", { signDisplay: "always" }).format(-lost)} ·{" "}

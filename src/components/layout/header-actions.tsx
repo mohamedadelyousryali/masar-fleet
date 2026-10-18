@@ -41,7 +41,7 @@ const subscribe = (l: () => void) => (listeners.add(l), () => listeners.delete(l
 // Sits right after the title slot (a `peer`) and shows only while it's empty.
 export function PendingTitle() {
   const label = useSyncExternalStore(subscribe, () => pending, () => null);
-  return label ? <span className="hidden truncate text-sm font-semibold peer-empty:inline">{label}</span> : null;
+  return label ? <span className="hidden truncate text-body font-semibold peer-empty:inline">{label}</span> : null;
 }
 
 export function HeaderActions({ children }: { children: ReactNode }) {

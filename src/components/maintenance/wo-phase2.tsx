@@ -40,16 +40,16 @@ export function WoPlanning({ wo, canAct, canApprove, limits, mt, locale }: Props
   return (
     <div className="space-y-4" data-testid="wo-planning">
       {deciding && (
-        <div className="space-y-2 rounded-lg bg-warning/10 p-3" data-testid="wo-approval">
-          <p className="text-sm font-medium">{mt.phase2.levels[quoteLevel(wo, limits)]}</p>
-          <p className="text-xs text-muted-foreground">
+        <div className="space-y-2 rounded-lg bg-warning-solid/10 p-3" data-testid="wo-approval">
+          <p className="text-body-strong">{mt.phase2.levels[quoteLevel(wo, limits)]}</p>
+          <p className="text-caption text-tertiary">
             {mt.phase2.total}: {formatNumber((wo.quotePartsSar ?? 0) + (wo.quoteLaborSar ?? 0), locale)} {mt.phase2.sar}
           </p>
           <ApprovalButtons id={wo.id} mt={mt} />
         </div>
       )}
       {canAct && planning && wo.approval === "rejected" && (
-        <p className="rounded-lg bg-destructive/10 p-3 text-sm" data-testid="wo-rejected">
+        <p className="rounded-lg bg-danger-solid/10 p-3 text-body" data-testid="wo-rejected">
           {mt.phase2.rejectedNext}
         </p>
       )}
@@ -116,12 +116,12 @@ export function WorkshopContact({ wo, locale, mt }: Pick<Props, "wo" | "locale" 
   const w = wo.workshop;
   if (!w) return <>—</>;
   const map = w.lat !== null && w.lng !== null ? `https://maps.google.com/?q=${w.lat},${w.lng}` : w.address ? `https://maps.google.com/?q=${encodeURIComponent(w.address)}` : null;
-  const link = "text-brand-text hover:underline";
+  const link = "text-brand hover:underline";
   return (
     <span className="inline-flex flex-col items-end gap-0.5">
       {locale === "ar" ? w.nameAr : w.nameEn}
       {(w.phone || map) && (
-        <span className="inline-flex flex-wrap justify-end gap-x-3 text-xs" data-testid="wo-workshop-contact">
+        <span className="inline-flex flex-wrap justify-end gap-x-3 text-caption" data-testid="wo-workshop-contact">
           {w.phone && (
             <a href={`tel:${w.phone}`} className={link} dir="ltr" aria-label={`${mt.wo.phone} ${w.phone}`}>
               {w.phone}
@@ -155,7 +155,7 @@ export function WoTimelineRows({ wo, mt, locale, Row }: Pick<Props, "wo" | "mt" 
         d ? (
           <Row key={label} label={label}>
             {at(d)}
-            {who && <span className="block text-xs text-muted-foreground">{who}</span>}
+            {who && <span className="block text-caption text-tertiary">{who}</span>}
           </Row>
         ) : null
       )}
@@ -168,14 +168,14 @@ export function WoInsurance({ wo, canAct, mt }: Pick<Props, "wo" | "canAct" | "m
   if (!wo.incidentId) return null;
   if (!canAct || wo.status === "cancelled")
     return wo.najmReportNo || wo.insurer || wo.claimNo ? (
-      <dl className="grid gap-1 text-sm sm:grid-cols-3">
+      <dl className="grid gap-1 text-body tablet:grid-cols-3">
         {[
           [mt.phase2.najm, wo.najmReportNo],
           [mt.phase2.insurer, wo.insurer],
           [mt.phase2.claim, wo.claimNo],
         ].map(([l, v]) => (
           <div key={l}>
-            <dt className="text-xs text-muted-foreground">{l}</dt>
+            <dt className="text-caption text-tertiary">{l}</dt>
             <dd dir="auto">{v || "—"}</dd>
           </div>
         ))}

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { BarChart3, BarChartHorizontal, LineChart, Loader2, PieChart, RotateCcw, Table2, X } from "lucide-react";
+import { ChartColumn, ChartBar, ChartLine, LoaderCircle, ChartPie, RotateCcw, Table2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
 import {
@@ -23,7 +23,7 @@ import {
 import type { ReportBuilderDictionary } from "@/i18n/report-builder-dictionary";
 import { cn } from "@/lib/utils";
 
-const CHART_ICONS: Record<ChartKind, typeof BarChart3> = { bar: BarChart3, hbar: BarChartHorizontal, line: LineChart, donut: PieChart, table: Table2 };
+const CHART_ICONS: Record<ChartKind, typeof ChartColumn> = { bar: ChartColumn, hbar: ChartBar, line: ChartLine, donut: ChartPie, table: Table2 };
 // Params that aren't the report itself: period, branch, the saved report.
 const KEEP = ["range", "from", "to", "branch", "saved"];
 
@@ -69,7 +69,7 @@ export function BuilderControls({
   const donutOk = canDonut(config);
 
   return (
-    <div className="space-y-5 text-sm" data-testid="builder-controls">
+    <div className="space-y-5 text-body" data-testid="builder-controls">
       <Section label={b.source} hint={rb.sourceHints[config.source]}>
         <SelectMenu
           value={config.source}
@@ -95,16 +95,16 @@ export function BuilderControls({
       <Section label={b.measures} hint={b.measuresHint}>
         <ul className="space-y-1.5">
           {config.measures.map((m) => (
-            <li key={m} className="flex items-center justify-between gap-2 rounded-lg border bg-muted/40 px-2.5 py-1">
+            <li key={m} className="flex items-center justify-between gap-2 rounded-lg border bg-neutral-subtle/40 px-2.5 py-1">
               <span>{measureName(m)}</span>
               {config.measures.length > 1 && (
                 <button
                   type="button"
                   onClick={() => go({ measures: config.measures.filter((x) => x !== m) })}
-                  className="rounded-md p-0.5 text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
+ className="rounded-md p-0.5 text-tertiary outline-none transition-colors hover:bg-surface-hover hover:text-default focus-visible:focus-ring"
                   aria-label={`${b.remove} ${measureName(m)}`}
                 >
-                  <X className="size-3.5" />
+                  <X className="icon-size-sm" />
                 </button>
               )}
             </li>
@@ -117,7 +117,7 @@ export function BuilderControls({
             onChange={(v) => v && go({ measures: [...config.measures, v] })}
             ariaLabel={b.addMeasure}
             testId="b-add-measure"
-            className={cn(fieldSelect, "mt-1.5 text-muted-foreground")}
+            className={cn(fieldSelect, "mt-1.5 text-tertiary")}
           />
         )}
       </Section>
@@ -153,10 +153,10 @@ export function BuilderControls({
                 data-testid={`b-chart-${k}`}
                 className={cn(
                   "grid h-9 place-items-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-                  config.chart === k ? "border-primary/40 bg-brand-subtle text-brand-subtle-foreground" : "hover:bg-accent"
+                  config.chart === k ? "border-brand/40 bg-brand-subtle text-brand" : "hover:bg-surface-hover"
                 )}
               >
-                <Icon className={cn("size-4", k === "hbar" && "rtl:-scale-x-100")} />
+                <Icon className={cn("icon-size-md", k === "hbar" && "rtl:-scale-x-100")} />
                 <span className="sr-only">{rb.charts[k]}</span>
               </button>
             );
@@ -168,16 +168,16 @@ export function BuilderControls({
         {config.filters.length > 0 && (
           <ul className="mb-1.5 flex flex-wrap gap-1.5">
             {config.filters.map((f, i) => (
-              <li key={`${f.dim}:${f.value}`} className="inline-flex items-center gap-1 rounded-full border bg-muted/40 py-0.5 ps-2.5 pe-1 text-xs">
-                <span className="text-muted-foreground">{dimName(f.dim)}:</span>
+              <li key={`${f.dim}:${f.value}`} className="inline-flex items-center gap-1 rounded-full border bg-neutral-subtle/40 py-0.5 ps-2.5 pe-1 text-caption">
+                <span className="text-tertiary">{dimName(f.dim)}:</span>
                 <span>{options[f.dim]?.find((o) => o.k === f.value)?.l ?? f.value}</span>
                 <button
                   type="button"
                   onClick={() => go({ filters: config.filters.filter((_, j) => j !== i) })}
-                  className="rounded-full p-0.5 text-muted-foreground outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/40 hover:bg-accent hover:text-foreground"
+ className="rounded-full p-0.5 text-tertiary outline-none transition-colors focus-visible:focus-ring hover:bg-surface-hover hover:text-default"
                   aria-label={b.remove}
                 >
-                  <X className="size-3" />
+                  <X className="icon-size-xs" />
                 </button>
               </li>
             ))}
@@ -190,7 +190,7 @@ export function BuilderControls({
             onChange={setFilterDim}
             ariaLabel={b.addFilter}
             testId="b-filter-dim"
-            className={cn(fieldSelect, !filterDim && "text-muted-foreground")}
+            className={cn(fieldSelect, !filterDim && "text-tertiary")}
           />
           <SelectMenu
             value=""
@@ -234,10 +234,10 @@ export function BuilderControls({
 
       <div className="flex items-center justify-between border-t pt-3">
         <Button type="button" size="sm" variant="ghost" onClick={() => changeSource(config.source)}>
-          <RotateCcw className="size-3.5" />
+          <RotateCcw className="icon-size-sm" />
           {b.reset}
         </Button>
-        {pending && <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden />}
+        {pending && <LoaderCircle className="icon-size-md animate-spin icon-tertiary" aria-hidden />}
       </div>
     </div>
   );
@@ -246,9 +246,9 @@ export function BuilderControls({
 function Section({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-1.5 text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="mb-1.5 text-label text-tertiary">{label}</p>
       {children}
-      {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+      {hint && <p className="mt-1 text-caption text-tertiary">{hint}</p>}
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 // The one Masar mark, used everywhere: office app, demo picker, landing.
 // A route glyph in a rounded square filled with the brand gradient
 // (Petrol brand-800 → brand-600 → brand-500; same in both themes).
-const BRAND_GRADIENT = "linear-gradient(135deg, var(--color-brand-800) 0%, var(--color-brand-600) 50%, var(--color-brand-500) 100%)";
+const BRAND_GRADIENT = "linear-gradient(135deg, var(--colors-brand-800) 0%, var(--colors-brand-600) 50%, var(--colors-brand-500) 100%)";
 export function LogoMark({ className }: { className?: string }) {
   return (
     <span

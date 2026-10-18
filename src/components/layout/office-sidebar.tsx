@@ -3,22 +3,7 @@
 import { LogoMark } from "@/components/brand/logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  BarChart3,
-  Fuel,
-  Gauge,
-  House,
-  Map,
-  MessageSquare,
-  Route,
-  ShieldCheck,
-  Siren,
-  Truck,
-  UserCog,
-  Users,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
+import { ChartColumn, Fuel, Gauge, House, Map, MessageSquare, Route, ShieldCheck, Siren, Truck, UserCog, Users, Wrench, type LucideIcon } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -80,7 +65,7 @@ const NAV: { group: NavKey; items: NavItem[] }[] = [
   {
     group: "analyze",
     items: [
-      { key: "reports", href: "reports", icon: BarChart3 },
+      { key: "reports", href: "reports", icon: ChartColumn },
     ],
   },
   // Settings is no longer a sidebar item: it opens from the name menu.
@@ -124,7 +109,7 @@ export function OfficeSidebar({
     <Sidebar side={locale === "ar" ? "right" : "left"} collapsible="icon" variant="inset">
       {/* Inset shell: the sidebar sits on the backdrop, no lines; the page is the raised panel. */}
       <SidebarHeader className="h-11 shrink-0 justify-center py-0">
-        <div className="flex items-center gap-2 px-2 text-sm font-semibold">
+        <div className="flex items-center gap-2 px-2 text-body font-semibold">
           <LogoMark className="size-6" />
           <span className="truncate group-data-[collapsible=icon]:hidden">{appName}</span>
         </div>
@@ -137,7 +122,7 @@ export function OfficeSidebar({
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
-                className="h-7 text-sm"
+                className="h-7 text-body"
                 isActive={isAt(home) && !modules.includes(home as Module)}
                 tooltip={labels.home}
                 render={<Link href={`/${locale}/${home}`} prefetch={false} />}
@@ -151,14 +136,14 @@ export function OfficeSidebar({
         </SidebarGroup>
         {groups.map(({ group, items }) => (
           <SidebarGroup key={group} className="py-1">
-            <SidebarGroupLabel className="h-7 text-2xs">{labels[group]}</SidebarGroupLabel>
+            <SidebarGroupLabel className="h-7">{labels[group]}</SidebarGroupLabel>
             <SidebarMenu>
               {items.map(({ key, href, icon: Icon }) => {
                 const full = `/${locale}/${href}`;
                 return (
                   <SidebarMenuItem key={key}>
                     <SidebarMenuButton
-                      className="h-7 text-sm"
+                      className="h-7 text-body"
                       isActive={isAt(href)}
                       tooltip={labels[key]}
                       render={<Link href={full} prefetch={false} />}
@@ -167,7 +152,7 @@ export function OfficeSidebar({
                       <span>{labels[key]}</span>
                       <LinkPending className="group-data-[collapsible=icon]:hidden" />
                       {key in counts && counts[key as keyof typeof counts] > 0 && (
-                        <span className="ms-auto min-w-5 rounded-full bg-danger px-1 text-center text-2xs leading-5 font-medium text-danger-foreground tabular-nums group-data-[collapsible=icon]:hidden">
+                        <span className="ms-auto min-w-5 rounded-full bg-danger-solid px-1 text-center py-0.5 text-label text-on-danger tabular-nums group-data-[collapsible=icon]:hidden">
                           {new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en").format(counts[key as keyof typeof counts])}
                         </span>
                       )}

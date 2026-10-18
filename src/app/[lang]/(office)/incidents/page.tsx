@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { PageHeader } from "@/components/fleet/page-header";
 import { PlateNumber } from "@/components/fleet/plate-number";
 import { StatusBadge, incidentTone, severityTone } from "@/components/fleet/status-badge";
@@ -50,13 +50,13 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
             key={v}
             href={`?view=${v}`}
             className={cn(
-              "-mb-px border-b-2 px-3 py-2 text-sm",
-              v === view ? "border-primary font-medium" : "border-transparent text-muted-foreground hover:text-foreground"
+              "-mb-px border-b-medium px-3 py-2 text-body",
+              v === view ? "border-brand font-medium" : "border-transparent text-tertiary hover:text-default"
             )}
           >
             {ti[v]}
             {v !== "all" && (
-              <span className="ms-1.5 rounded-full bg-muted px-1.5 text-xs tabular-nums">
+              <span className="ms-1.5 rounded-full bg-neutral-subtle px-1.5 text-caption tabular-nums">
                 {formatNumber(v === "mine" ? mine.length : rows.length, locale)}
               </span>
             )}
@@ -66,14 +66,14 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
 
       {visible.length === 0 ? (
         <div className="grid place-items-center rounded-xl border border-dashed py-16 text-center">
-          <CheckCircle2 className="size-6 text-success" />
-          <p className="mt-3 text-sm text-muted-foreground">{ti.empty}</p>
+          <CircleCheck className="icon-size-xl icon-success" />
+          <p className="mt-3 text-body text-tertiary">{ti.empty}</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full text-sm">
-            <thead className="bg-muted text-muted-foreground">
-              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium">
+        <div className="overflow-x-auto rounded-xl border bg-surface">
+          <table className="w-full text-body">
+            <thead className="bg-neutral-subtle text-tertiary">
+              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong">
                 <th>{ti.number}</th>
                 <th>{ti.type}</th>
                 <th>{ti.vehicle}</th>
@@ -83,12 +83,12 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
                 <th>{ti.status}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-subtle">
+            <tbody className="divide-y divide-subtle">
               {visible.map(({ incident: i, vehicle: v, assignee, alertCount }) => {
                 // Time limit with office hours (low / medium wait for the morning).
                 const tl = timeLeft(i, nowDate);
                 return (
-                  <tr key={i.id} className="hover:bg-muted/50 [&>td]:px-4 [&>td]:py-3">
+                  <tr key={i.id} className="hover:bg-neutral-subtle/50 [&>td]:px-4 [&>td]:py-3">
                     <td>
                       <Link prefetch={false} href={`/${locale}/incidents/${i.id}`} className="font-medium hover:underline" dir="ltr">
                         INC-{i.number}
@@ -102,7 +102,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
                         {t.alertType[i.primaryType]}
                       </Link>
                       {alertCount > 1 && (
-                        <div className="text-xs text-muted-foreground">{fill(ti.alerts, { count: formatNumber(alertCount, locale) })}</div>
+                        <div className="text-caption text-tertiary">{fill(ti.alerts, { count: formatNumber(alertCount, locale) })}</div>
                       )}
                     </td>
                     <td>
@@ -110,23 +110,23 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
                     </td>
                     <td className="whitespace-nowrap">
                       {t.roles[i.ownerRole]}
-                      {i.ownerRole === user?.role && <span className="ms-1 text-xs text-muted-foreground">{ti.you}</span>}
+                      {i.ownerRole === user?.role && <span className="ms-1 text-caption text-tertiary">{ti.you}</span>}
                     </td>
                     <td className="whitespace-nowrap">
                       {assignee ? (
                         <>
                           {locale === "ar" ? assignee.nameAr : assignee.nameEn}
-                          {assignee.id === user?.id && <span className="ms-1 text-xs text-muted-foreground">{ti.you}</span>}
+                          {assignee.id === user?.id && <span className="ms-1 text-caption text-tertiary">{ti.you}</span>}
                         </>
                       ) : (
-                        <span className="text-muted-foreground">{ti.nobody}</span>
+                        <span className="text-tertiary">{ti.nobody}</span>
                       )}
                     </td>
-                    <td className="whitespace-nowrap text-muted-foreground">{formatAgo(i.openedAt, locale, now)}</td>
+                    <td className="whitespace-nowrap text-tertiary">{formatAgo(i.openedAt, locale, now)}</td>
                     <td>
                       <StatusBadge tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</StatusBadge>
                       {tl && (
-                        <div className={cn("mt-1 text-xs whitespace-nowrap", tl.breached ? "text-danger" : "text-muted-foreground")}>
+                        <div className={cn("mt-1 text-caption whitespace-nowrap", tl.breached ? "text-danger" : "text-tertiary")}>
                           {tl.breached ? ti.slaBreached : describeTimeLeft(tl, t, locale)}
                         </div>
                       )}

@@ -12,7 +12,7 @@ export function LinkPending({ className }: { className?: string }) {
     <span
       aria-hidden
       className={cn(
-        "size-1.5 shrink-0 rounded-full bg-primary opacity-0 transition-opacity",
+        "size-1.5 shrink-0 rounded-full bg-brand-solid opacity-0 transition-opacity",
         pending && "animate-pulse opacity-100 delay-100",
         className
       )}

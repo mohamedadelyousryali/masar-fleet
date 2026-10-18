@@ -33,7 +33,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
   const size = pageSize(param(sp, "size"));
   const p = paginate(filtered, param(sp, "page"), size);
   const n = (x: number) => formatNumber(x, locale);
-  const th = "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap";
+  const th = "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
   const tdc = "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap";
   const vehicles = p.rows;
 
@@ -55,8 +55,8 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
             { key: "branch", label: tv.branch, options: branchOpts },
           ]}
         >
-          <table className="w-full text-sm">
-            <thead className="bg-muted text-muted-foreground">
+          <table className="w-full text-body">
+            <thead className="bg-neutral-subtle text-tertiary">
               <tr className={th}>
                 <th>{tv.plate}</th>
                 <th>{tv.vehicle}</th>
@@ -66,10 +66,10 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
                 <th>{tv.odometer}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-subtle">
+            <tbody className="divide-y divide-subtle">
               {vehicles.map((v) => (
                 // The whole row opens the vehicle: one link stretched over the row.
-                <tr key={v.id} className={cn(tdc, "relative cursor-pointer transition-colors hover:bg-muted/50 has-[a:focus-visible]:bg-muted/50")}>
+                <tr key={v.id} className={cn(tdc, "relative cursor-pointer transition-colors hover:bg-neutral-subtle/50 has-[a:focus-visible]:bg-neutral-subtle/50")}>
                   <td>
                     <PlateNumber letters={v.plateLetters} number={v.plateNumber} row={locale} />
                   </td>
@@ -77,7 +77,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
                     <Link href={`/${locale}/vehicles/${v.id}`} prefetch={false} className="font-medium outline-none after:absolute after:inset-0">
                       {v.make} {v.model}
                     </Link>
-                    <span className="ms-2 text-muted-foreground">
+                    <span className="ms-2 text-tertiary">
                       {t.vehicleType[v.type]} · {formatNumber(v.year, locale).replace(/[٬,]/g, "")}
                     </span>
                   </td>
@@ -88,7 +88,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
                     {v.driver ? (
                       locale === "ar" ? v.driver.nameAr : v.driver.nameEn
                     ) : (
-                      <span className="text-muted-foreground">{tv.unassigned}</span>
+                      <span className="text-tertiary">{tv.unassigned}</span>
                     )}
                   </td>
                   <td>{locale === "ar" ? v.branch.nameAr : v.branch.nameEn}</td>

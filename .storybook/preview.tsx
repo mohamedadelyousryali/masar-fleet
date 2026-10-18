@@ -15,12 +15,12 @@ import "./storybook.css";
 
 // Same switches the app uses: theme = `.dark` + data-theme on <html>
 // (lib/theme.ts), locale = <html lang dir> + DirectionProvider
-// (app/[lang]/layout.tsx), density = data-density="touch" (tokens/density.css).
+// (app/[lang]/layout.tsx). Responsive (tokens/semantic/responsive.css) follows the
+// width, so pick a viewport to see Tablet or Mobile.
 const withMasar: Decorator = (Story, ctx) => {
   const env: StoryEnv = {
     theme: ctx.globals.theme === "dark" ? "dark" : "light",
     locale: ctx.globals.locale === "en" ? "en" : "ar",
-    density: ctx.globals.density === "touch" ? "touch" : "compact",
     dir: ctx.globals.locale === "en" ? "ltr" : "rtl",
   };
   const root = document.documentElement;
@@ -28,8 +28,6 @@ const withMasar: Decorator = (Story, ctx) => {
   root.dataset.theme = env.theme;
   root.lang = env.locale;
   root.dir = env.dir;
-  if (env.density === "touch") root.dataset.density = "touch";
-  else delete root.dataset.density;
   return (
     <StoryEnvContext.Provider value={env}>
       <DirectionProvider direction={env.dir}>
@@ -68,20 +66,8 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
-    density: {
-      description: "Density (Figma collection Density)",
-      toolbar: {
-        title: "Density",
-        icon: "component",
-        items: [
-          { value: "compact", title: "Compact" },
-          { value: "touch", title: "Touch" },
-        ],
-        dynamicTitle: true,
-      },
-    },
   },
-  initialGlobals: { theme: "light", locale: "ar", density: "compact" },
+  initialGlobals: { theme: "light", locale: "ar" },
   parameters: {
     layout: "fullscreen",
     design: { type: "figma", url: FIGMA_FILE },
@@ -90,15 +76,16 @@ const preview: Preview = {
     backgrounds: { disable: true },
     viewport: {
       options: {
-        driver360: { name: "Driver phone · 360", styles: { width: "360px", height: "780px" }, type: "mobile" },
-        tablet768: { name: "Tablet · 768", styles: { width: "768px", height: "1024px" }, type: "tablet" },
+        // The Responsive modes, at the Figma frame widths: Mobile 390, Tablet 820, Desktop 1440.
+        mobile390: { name: "Mobile · 390", styles: { width: "390px", height: "844px" }, type: "mobile" },
+        tablet820: { name: "Tablet · 820", styles: { width: "820px", height: "1180px" }, type: "tablet" },
         laptop1280: { name: "Laptop · 1280", styles: { width: "1280px", height: "800px" }, type: "desktop" },
         desktop1440: { name: "Desktop · 1440", styles: { width: "1440px", height: "900px" }, type: "desktop" },
       },
     },
     options: {
       storySort: {
-        order: ["Introduction", "Foundations", ["Primitives", "Color", "Typography", "Dimension", "Density", "Iconography"], "*"],
+        order: ["Introduction", "Foundations", ["Rules", "Primitives", "Semantic", ["Color", "Dimension", "Responsive", "Typography", "Elevation"], "Components", "Iconography"], "*"],
       },
     },
   },

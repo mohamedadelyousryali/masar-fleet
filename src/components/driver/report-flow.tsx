@@ -1,23 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import {
-  Camera,
-  Car,
-  CircleCheck,
-  CircleDot,
-  Fuel,
-  HeartPulse,
-  HelpCircle,
-  Mic,
-  OctagonAlert,
-  Package,
-  Siren,
-  ThumbsDown,
-  ThumbsUp,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
+import { Camera, CircleCheck, CircleDot, Fuel, HeartPulse, CircleQuestionMark, Mic, OctagonAlert, Package, Siren, ThumbsDown, ThumbsUp, Truck, type LucideIcon, Wrench } from "lucide-react";
 import { driverReportAction } from "@/server/actions";
 import type { IssueCategory } from "@/db/schema";
 import type { DriverDictionary } from "@/i18n/driver-dictionary";
@@ -35,8 +19,8 @@ const CATEGORIES: { key: IssueCategory; icon: LucideIcon }[] = [
   { key: "delivery", icon: Package },
   { key: "police", icon: Siren },
   { key: "medical", icon: HeartPulse },
-  { key: "accident", icon: Car },
-  { key: "other", icon: HelpCircle },
+  { key: "accident", icon: Truck },
+  { key: "other", icon: CircleQuestionMark },
 ];
 const URGENT: IssueCategory[] = ["police", "medical", "accident"];
 
@@ -93,8 +77,8 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
   if (step === "sent") {
     return (
       <div className="flex flex-col items-center gap-4 py-16 text-center">
-        <CircleCheck className="size-16 text-success" />
-        <p className="text-xl font-semibold">{t.sent}</p>
+        <CircleCheck className="size-16 icon-success" />
+        <p className="text-title">{t.sent}</p>
       </div>
     );
   }
@@ -102,15 +86,15 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
   if (step === "category") {
     return (
       <div className="flex flex-col gap-4">
-        <h1 className="text-xl font-semibold">{t.whatsWrong}</h1>
+        <h1 className="text-title">{t.whatsWrong}</h1>
         <div className="grid grid-cols-2 gap-3">
           {CATEGORIES.map(({ key, icon: Icon }) => (
             <button
               key={key}
               onClick={() => pick(key)}
               className={cn(
-                "flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-2 text-lg font-medium",
-                URGENT.includes(key) ? "border-danger/40 text-danger" : "hover:border-primary"
+                "flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-medium text-subtitle font-medium",
+                URGENT.includes(key) ? "border-danger/40 text-danger" : "hover:border-brand"
               )}
             >
               <Icon className="size-12" />
@@ -125,11 +109,11 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
   if (step === "details") {
     return (
       <div className="flex flex-col gap-4">
-        <h1 className="text-xl font-semibold">{category && t.categories[category]}</h1>
+        <h1 className="text-title">{category && t.categories[category]}</h1>
         <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={() => setPhoto(true)} />
         <button
           onClick={() => fileRef.current?.click()}
-          className={cn("flex h-20 items-center justify-center gap-3 rounded-2xl border-2 text-lg", photo && "border-success text-success")}
+          className={cn("flex h-20 items-center justify-center gap-3 rounded-2xl border-medium text-subtitle font-normal", photo && "border-success text-success")}
         >
           {photo ? <CircleCheck className="size-7" /> : <Camera className="size-7" />}
           {photo ? t.photoTaken : t.photo}
@@ -139,15 +123,15 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
           onPointerUp={stopRec}
           onPointerLeave={() => recording && stopRec()}
           className={cn(
-            "flex h-24 touch-none items-center justify-center gap-3 rounded-2xl border-2 text-lg select-none",
-            recording && "animate-pulse border-danger bg-danger/10 text-danger",
+            "flex h-24 touch-none items-center justify-center gap-3 rounded-2xl border-medium text-subtitle font-normal select-none",
+            recording && "animate-pulse border-danger bg-danger-solid/10 text-danger",
             voice && !recording && "border-success text-success"
           )}
         >
           {voice && !recording ? <CircleCheck className="size-7" /> : <Mic className="size-7" />}
           {recording ? t.recording : voice ? t.voiceSaved : t.voice}
         </button>
-        <button onClick={() => setStep("continue")} className="h-14 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground">
+        <button onClick={() => setStep("continue")} className="h-14 rounded-2xl bg-brand-solid text-subtitle text-on-brand">
           {photo || voice ? t.send : t.skip}
         </button>
       </div>
@@ -156,12 +140,12 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-center text-2xl font-semibold">{t.canContinue}</h1>
+      <h1 className="text-center text-heading">{t.canContinue}</h1>
       <div className="grid grid-cols-2 gap-3">
         <button
           disabled={pending}
           onClick={() => send(true)}
-          className="flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-2 border-success text-xl font-semibold text-success"
+          className="flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-medium border-success text-title text-success"
         >
           <ThumbsUp className="size-14" />
           {t.yes}
@@ -169,7 +153,7 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
         <button
           disabled={pending}
           onClick={() => send(false)}
-          className="flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-2 border-danger text-xl font-semibold text-danger"
+          className="flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-medium border-danger text-title text-danger"
         >
           <ThumbsDown className="size-14" />
           {t.no}

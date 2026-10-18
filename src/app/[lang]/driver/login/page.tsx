@@ -28,9 +28,9 @@ export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/d
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-5">
-      <div className="flex items-center gap-2 pt-4 text-lg font-semibold">
-        <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground">
-          <Truck className="size-5" />
+      <div className="flex items-center gap-2 pt-4 text-subtitle">
+        <span className="grid size-9 place-items-center rounded-xl bg-brand-solid text-on-brand">
+          <Truck className="icon-size-lg" />
         </span>
         {t.appName}
       </div>
@@ -43,17 +43,17 @@ export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/d
             href={`/${l}/driver/login`}
             lang={l}
             aria-current={l === lang ? "true" : undefined}
-            className={cn("rounded-full border px-3 py-1.5 text-sm", l === lang ? "border-primary bg-primary text-primary-foreground" : "bg-card")}
+            className={cn("rounded-full border px-3 py-1.5 text-body", l === lang ? "border-brand bg-brand-solid text-on-brand" : "bg-surface")}
           >
             {LANGUAGE_NAMES[l]}
           </Link>
         ))}
       </nav>
 
-      <h1 className="text-2xl font-semibold">{t.signIn}</h1>
+      <h1 className="text-heading">{t.signIn}</h1>
       {sp.reset === "1" && (
-        <p role="status" className="flex items-center gap-2 rounded-2xl bg-success/10 px-4 py-3 text-success">
-          <CircleCheck className="size-5 shrink-0" />
+        <p role="status" className="flex items-center gap-2 rounded-2xl bg-success-solid/10 px-4 py-3 text-success">
+          <CircleCheck className="icon-size-lg shrink-0" />
           {t.pinSaved}
         </p>
       )}
@@ -74,9 +74,9 @@ export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/d
 
       {/* Portfolio demo: open the app as any demo driver without a PIN. */}
       {demo && (
-        <details className="rounded-2xl border bg-card p-4">
+        <details className="rounded-2xl border bg-surface p-4">
           <summary className="cursor-pointer font-medium">{t.orDemo}</summary>
-          <p className="mt-1 mb-3 text-sm text-muted-foreground">
+          <p className="mt-1 mb-3 text-body text-tertiary">
             {t.demoHint} {t.pin}: <span dir="ltr" className="font-mono">{DEMO_PIN}</span>
           </p>
           <ul className="flex flex-col gap-2">
@@ -86,17 +86,17 @@ export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/d
                   <button
                     type="submit"
                     className={cn(
-                      "flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-start transition hover:border-primary/50",
-                      d.id === hero?.driver.id ? "border-primary bg-brand-subtle" : "bg-background"
+                      "flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-start transition hover:border-brand/50",
+                      d.id === hero?.driver.id ? "border-brand bg-brand-subtle" : "bg-surface"
                     )}
                   >
                     <span>
                       <span className="block font-medium">{lang === "ar" || lang === "ur" ? d.nameAr : d.nameEn}</span>
-                      <span className="text-sm text-muted-foreground">
+                      <span className="text-body text-tertiary">
                         {LANGUAGE_NAMES[d.language]} · <span dir="ltr">{d.phone}</span>
                       </span>
                     </span>
-                    {d.id === hero?.driver.id && <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">★</span>}
+                    {d.id === hero?.driver.id && <span className="rounded-full bg-brand-solid px-2 py-0.5 text-caption text-on-brand">★</span>}
                   </button>
                 </form>
               </li>
