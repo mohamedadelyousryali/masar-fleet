@@ -45,6 +45,21 @@ const rules = [
     fix: "use 0 · 5 · 10 · 20 · 30 · 40 · 50 · 60 · 80 · 90 · 100",
   },
   {
+    // Elevation (semantic/elevation.css): components use a role. Tailwind's
+    // steps stay for brand art only, like the raw font sizes.
+    name: "raw shadow step",
+    re: /(?<![\w-])(?:drop-|inset-)?shadow(?:-(?:2xs|xs|sm|md|lg|xl|2xl))?(?=[\s"'`]|$)/g,
+    skip: /^src\/stories\//,
+    fix: "use an Elevation role: shadow-surface · shadow-surface-hover · shadow-control · shadow-raised · shadow-modal",
+  },
+  {
+    // An inset 1px line (a sticky table head's bottom edge) is a border, not elevation.
+    name: "hand-typed shadow",
+    re: /(?<![\w-])(?:drop-|inset-)?shadow-\[(?!inset_0_-?1px_0_var\(--color-border-)[^\]]+\]/g,
+    skip: /^src\/stories\//,
+    fix: "use an Elevation role (shadow-raised …); a 1px outline is ring-thin",
+  },
+  {
     name: "numbered border width",
     re: /(?<![\w-])(?:border(?:-[trblxyse])?|ring|outline|divide-[xy])-(\d+)(?=[\s"'`]|$)/g,
     test: (m) => Number(m[1]) !== 0,

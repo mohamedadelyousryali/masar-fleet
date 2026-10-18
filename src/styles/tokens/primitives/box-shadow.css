@@ -1,0 +1,22 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Tier 1 · Primitives · box-shadow
+   The raw shadows, named after the CSS property, then the step, like
+   --font-size-sm: --box-shadow-xs … --box-shadow-xl. Each step lifts a
+   box further off what's beneath it. The values are Tailwind's own steps
+   (black at 5–10%), so nothing changed when the product moved onto them.
+   A closed scale: only these steps exist. Components don't use them:
+   they use the Elevation roles in semantic/elevation.css (shadow-surface,
+   shadow-raised …), which alias them.
+   These values never change with a mode: Dark points a role at another step.
+   Brand art (the landing page) keeps Tailwind's shadow-* classes and
+   their color modifiers; check:scales keeps them out of the product.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* Plain :root, not @theme, so the names make no classes of their own. */
+:root {
+  --box-shadow-none: 0 0 #0000; /* no shadow; a zero layer, not `none`, so a ring drawn in the same box-shadow stays */
+  --box-shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05); /* 1px lift: cards at rest */
+  --box-shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1); /* a small control on a surface, a hovered card */
+  --box-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); /* menus and popovers */
+  --box-shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); /* dialogs and sheets */
+}

@@ -51,11 +51,11 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
               return (
                 <Fragment key={m.id}>
                   {newDay && (
-                    <li className="my-2 self-center rounded-full bg-surface px-2.5 py-0.5 text-caption text-tertiary shadow-xs">{day}</li>
+                    <li className="my-2 self-center rounded-full bg-surface px-2.5 py-0.5 text-caption text-tertiary shadow-surface">{day}</li>
                   )}
                   <li
                     className={cn(
-                      "max-w-[min(85%,32rem)] rounded-2xl px-3 py-2 text-body shadow-xs",
+                      "max-w-[min(85%,32rem)] rounded-2xl px-3 py-2 text-body shadow-surface",
                       mine ? "self-end rounded-se-xs bg-brand-subtle" : "self-start rounded-ss-xs bg-surface",
                     )}
                   >

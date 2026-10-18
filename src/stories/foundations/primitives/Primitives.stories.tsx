@@ -320,16 +320,73 @@ function TypographyPrimitivesPage() {
   );
 }
 
+// "Used for" on each box-shadow step, in both languages (the CSS comment is English only).
+const SHADOW_USE: Record<string, { ar: string; en: string }> = {
+  "--box-shadow-none": { ar: "من غير shadow: ‎surface‎ في الـ Dark", en: "No shadow: surface in Dark" },
+  "--box-shadow-xs": { ar: "رفعة 1px: الكروت وهي ثابتة (‎surface‎)", en: "1px lift: cards at rest (surface)" },
+  "--box-shadow-sm": { ar: "control صغير فوق surface، وكارت تحت الماوس (‎control‎، ‎surface-hover‎)", en: "A small control on a surface, a hovered card (control, surface-hover)" },
+  "--box-shadow-lg": { ar: "القوايم والـ popovers (‎raised‎)", en: "Menus and popovers (raised)" },
+  "--box-shadow-xl": { ar: "الـ dialogs والـ sheets (‎modal‎)", en: "Dialogs and sheets (modal)" },
+};
+
+function BoxShadowPrimitivesPage() {
+  const t = useT();
+  return (
+    <Page
+      kicker={{ ar: "الأسس · المستوى ١", en: "Foundations · Tier 1" }}
+      title={{ ar: "box-shadow", en: "box-shadow" }}
+      description={{
+        ar: "الـ shadows الخام، من رفعة 1px لحد الـ dialog. الـ scale مقفول، والـ components مابتستخدمهاش مباشرة: بتستخدم أدوار Elevation (‎shadow-surface‎، ‎shadow-raised‎ …) اللي بتشاور عليها.",
+        en: "The raw shadows, from a 1px lift to a dialog. The scale is closed, and components don't use these directly: they use the Elevation roles (shadow-surface, shadow-raised …), which alias them.",
+      }}
+      collection={{ name: "Primitives", modes: ["Value"] }}
+      sources={["src/styles/tokens/primitives/box-shadow.css", "docs/design-system/01-primitives/box-shadow.md"]}
+    >
+      <Section n="01" title={{ ar: "الخطوات", en: "The steps" }} count={tokens.elevation.primitives.length} description={{ ar: "كل خطوة على كارت أبيض فوق خلفية الصفحة.", en: "Each step on a white card over the page backdrop." }}>
+        <Panel>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[40rem] text-body">
+              <thead className="bg-neutral-subtle text-label text-tertiary">
+                <tr>
+                  <th className="px-3 py-2 text-start">Token</th>
+                  <th className="px-3 py-2 text-start">{t({ ar: "معاينة", en: "Preview" })}</th>
+                  <th className="px-3 py-2 text-start">Value</th>
+                  <th className="px-3 py-2 text-start">{t({ ar: "بيُستخدم في", en: "Used for" })}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tokens.elevation.primitives.map((p) => (
+                  <tr key={p.token} className="border-t border-subtle">
+                    <td className="px-3 py-3 whitespace-nowrap"><Mono>{p.token}</Mono></td>
+                    <td className="px-3 py-3">
+                      <div className="grid h-16 w-28 place-items-center rounded-lg bg-neutral-100 p-3">
+                        <div className="size-full rounded-md bg-white" style={{ boxShadow: `var(${p.token})` }} />
+                      </div>
+                    </td>
+                    <td className="px-3 py-3 text-secondary"><span dir="ltr" className="inline-block"><Mono>{p.value}</Mono></span></td>
+                    <td className="px-3 py-3 text-secondary">{t(SHADOW_USE[p.token] ?? { ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      </Section>
+    </Page>
+  );
+}
+
 const meta = {
   title: "Foundations/Primitives",
   tags: ["!autodocs"],
 } satisfies Meta;
 export default meta;
 
-// Sidebar order matches docs/design-system/01-primitives/: color, number, opacity, typography.
+// Sidebar order matches docs/design-system/01-primitives/: color, number, opacity, typography, box-shadow.
 // Story names = the Figma groups = the files in primitives/ and 01-primitives/.
 export const Colors: StoryObj = { name: "colors", render: () => <Ramps /> };
 // Number_ so the global Number isn't shadowed; the id is still "number".
 export const Number_: StoryObj = { name: "number", render: () => <NumberPage /> };
 export const Opacity: StoryObj = { name: "opacity", render: () => <OpacityPage /> };
 export const Typography: StoryObj = { name: "typography", render: () => <TypographyPrimitivesPage /> };
+export const BoxShadow: StoryObj = { name: "box-shadow", render: () => <BoxShadowPrimitivesPage /> };

@@ -16,7 +16,7 @@ export function SwitchTrack({ className }: { className?: string }) {
         className,
       )}
     >
-      <span className="absolute start-0.5 top-0.5 size-3.5 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-transform duration-200 ease-[cubic-bezier(.3,1.4,.6,1)] group-active/switch:scale-90 group-aria-checked/switch:translate-x-3.5 rtl:group-aria-checked/switch:-translate-x-3.5" />
+      <span className="absolute start-0.5 top-0.5 size-3.5 rounded-full bg-white shadow-control transition-transform duration-200 ease-[cubic-bezier(.3,1.4,.6,1)] group-active/switch:scale-90 group-aria-checked/switch:translate-x-3.5 rtl:group-aria-checked/switch:-translate-x-3.5" />
     </span>
   );
 }

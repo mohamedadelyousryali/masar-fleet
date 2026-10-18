@@ -377,6 +377,55 @@ writeFileSync(out + "02-semantic/responsive.md", md);
   writeFileSync(out + "02-semantic/typography.md", doc);
 }
 
+// box-shadow primitives and semantic Elevation. "Used for" on a primitive is
+// the roles that alias it; on a role it's the comment after the token.
+{
+  const primRaw = readFileSync(dir + "primitives/box-shadow.css", "utf8");
+  const semRaw = readFileSync(dir + "semantic/elevation.css", "utf8");
+  const DECL = /(--[\w-]+):\s*([^;]+);[ \t]*(?:\/\*\s*(.*?)\s*\*\/)?/g;
+  const prims = [...primRaw.slice(primRaw.indexOf(":root {")).matchAll(DECL)].map((m) => ({ token: m[1], value: m[2].trim(), note: m[3] ?? "" }));
+  const light = [...semRaw.slice(semRaw.indexOf(":root {"), semRaw.indexOf("\n}", semRaw.indexOf(":root {"))).matchAll(DECL)].map((m) => ({ token: m[1], value: m[2].trim(), note: m[3] ?? "" }));
+  const dark = block(read("semantic/elevation.css"), ".dark");
+  const alias = (v) => v.match(/^var\((--[\w-]+)\)$/)?.[1];
+  const aliasedBy = (p) => light.flatMap((r) => [[r.token, r.value, ""], [r.token, dark[r.token], " (Dark)"]]).filter(([, v]) => v && alias(v) === p).map(([t, , m]) => "`" + t + "`" + m);
+
+  let doc = header({
+    title: "box-shadow",
+    tier: "Primitives · Figma: Primitives (effect styles) · Modes: Value",
+    what: "The raw shadows, from a 1px lift to a dialog. Components use the [Elevation](../02-semantic/elevation.md) roles, which alias these.",
+    code: "src/styles/tokens/primitives/box-shadow.css",
+    story: "Foundations › Primitives › box-shadow",
+  });
+  doc += "*Used for* says where the step shows up, then the Elevation roles that alias it.\n\n";
+  doc += primTable(prims.map((p) => ({ css: p.token, value: "`" + p.value + "`", usedFor: [cap(p.note.replace(/;.*$/, "")) + (aliasedBy(p.token).length ? " (" + aliasedBy(p.token).map((t) => t.replace("`--box-shadow-", "`").replace(" (Dark)", " in Dark")).join(", ") + ")" : "")] })));
+  doc += rules([
+    "Closed: a shadow that isn't here doesn't exist. Add it here first, then alias it in [Elevation](../02-semantic/elevation.md).",
+    "Components never use these or Tailwind's `shadow-xs` … `shadow-2xl`. `npm run check:scales` catches a raw step or a hand-typed `shadow-[…]` outside Storybook and brand art.",
+    "`--box-shadow-none` is a zero layer (`0 0 #0000`), not `none`: Tailwind draws `ring-*` in the same `box-shadow`, and `none` inside it would drop the ring too.",
+    "The values are Tailwind's own steps, black at 5–10%. `md` and `2xl` aren't used by the product, so they aren't here; brand art keeps Tailwind's classes.",
+  ]);
+  writeFileSync(out + "01-primitives/box-shadow.md", doc);
+
+  doc = header({
+    title: "Elevation",
+    tier: "Semantic · Figma: effect styles · Modes: Light · Dark",
+    what: "How far a box sits above what's beneath it, by role. Each role aliases a [box-shadow primitive](../01-primitives/box-shadow.md); Dark points some roles at another step.",
+    code: "src/styles/tokens/semantic/elevation.css",
+    story: "Foundations › Semantic › Elevation",
+  });
+  const cell = (v) => (alias(v) ? "→ `" + alias(v) + "`" : "`" + v + "`");
+  doc += `### box-shadow · ${light.length}\n\nFrom lowest to highest: \`surface\` → \`control\` → \`raised\` → \`modal\`. The roles follow the [surfaces](color.md): a \`bg-surface\` card takes \`shadow-surface\`, a \`bg-raised\` menu takes \`shadow-raised\`. The class is \`shadow-\` and the role: \`--box-shadow-raised\` = \`shadow-raised\`.\n\n| Token | Light | Dark | Used for |\n|---|---|---|---|\n`;
+  for (const r of light) doc += `| \`${r.token}\` | ${cell(r.value)} | ${dark[r.token] ? cell(dark[r.token]) : "="} | ${cap(r.note)} |\n`;
+  doc += "\n`=` means Dark uses the same value as Light.\n\n";
+  doc += rules([
+    "Components use only these: `shadow-surface`, `shadow-surface-hover`, `shadow-control`, `shadow-raised`, `shadow-modal`. `shadow-none` turns a shadow off for one state (a selected card).",
+    "Pick the role by what the box is, not by how strong it should look. A menu is `raised` even when it opens inside a dialog.",
+    "Dark switches with the `.dark` class, never inside a component. Cards lose their shadow in Dark: the surface color already rises (see [color](color.md)), and a 5% black shadow can't be seen on a dark page.",
+    "A 1px outline is `ring-thin`, not a shadow, and the keyboard focus ring is `focus-ring` in [dimension](dimension.md).",
+  ]);
+  writeFileSync(out + "02-semantic/elevation.md", doc);
+}
+
 // Components: one doc per file in components/, Token | Light | Dark | Used for.
 const COMPONENTS = {
   "map-marker": {
