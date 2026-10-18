@@ -1,5 +1,5 @@
 import { Truck } from "lucide-react";
-import { TokenName, Mono } from "@/stories/kit/docs";
+import { Mono, TABLE_HEAD, TokenName, UsedFor } from "@/stories/kit/docs";
 import { useT } from "@/stories/kit/env";
 import { tokens, type SemanticToken } from "./tokens";
 
@@ -13,7 +13,7 @@ const all = tokens.color.groups.flatMap((g) => g.tokens as SemanticToken[]);
 const find = (name: string) => all.find((t) => t.name === name);
 const SURFACE = { light: find("--color-bg-surface")?.light.hex ?? "#ffffff", dark: find("--color-bg-surface")?.dark.hex ?? "#000000" };
 const INK = { light: find("--color-text-default")?.light.hex ?? "#000000", dark: find("--color-text-default")?.dark.hex ?? "#ffffff" };
-const step = (v: SemanticToken["light"]) => (v.primitive?.replace("--colors-", "") ?? v.value) + (v.alpha != null ? ` · ${Math.round(v.alpha * 100)}%` : "");
+const step = (v: SemanticToken["light"]) => (v.primitive ?? v.value) + (v.alpha != null ? ` · ${Math.round(v.alpha * 100)}%` : "");
 
 /** One mode's preview: the token used the way its group is used. */
 function Swatch({ group, token, mode }: { group: Sample; token: SemanticToken; mode: "light" | "dark" }) {
@@ -23,7 +23,7 @@ function Swatch({ group, token, mode }: { group: Sample; token: SemanticToken; m
   return (
     <div className="flex items-center gap-3 rounded-lg p-1.5 pe-3" style={{ background: SURFACE[mode], color: INK[mode] }}>
       {group === "text" ? (
-        <span className="grid size-9 shrink-0 place-items-center text-lg font-semibold" style={{ color }}>
+        <span className="grid size-9 shrink-0 place-items-center text-subtitle" style={{ color }}>
           Aa
         </span>
       ) : group === "icon" ? (
@@ -36,8 +36,8 @@ function Swatch({ group, token, mode }: { group: Sample; token: SemanticToken; m
         <span className="size-9 shrink-0 rounded-md" style={{ background: fill, boxShadow: `inset 0 0 0 1px ${mode === "light" ? "rgb(0 0 0 / 0.08)" : "rgb(255 255 255 / 0.1)"}` }} />
       )}
       <span className="min-w-0 leading-tight">
-        <Mono className="block truncate text-xs font-medium">{step(v)}</Mono>
-        <Mono className="block text-2xs uppercase opacity-60">{v.hex ?? "—"}</Mono>
+        <Mono className="block truncate text-label">{step(v)}</Mono>
+        <Mono className="block text-caption uppercase opacity-60">{v.hex ?? "—"}</Mono>
       </span>
     </div>
   );
@@ -47,11 +47,11 @@ export function GroupTable({ sample, list }: { sample: (token: SemanticToken) =>
   const t = useT();
   return (
     <div className="overflow-x-auto rounded-xl border">
-      <table className="w-full min-w-[44rem] text-start text-xs">
-        <thead className="bg-neutral-subtle text-tertiary">
+      <table className="w-full min-w-[48rem] text-start text-body">
+        <thead className={TABLE_HEAD}>
           <tr>
             {["Token", t({ ar: "فاتح", en: "Light" }), t({ ar: "داكن", en: "Dark" }), t({ ar: "بيُستخدم في", en: "Used for" })].map((c) => (
-              <th key={c} className="px-3 py-2 text-start font-medium">
+              <th key={c} className="px-3 py-2 text-start">
                 {c}
               </th>
             ))}
@@ -61,7 +61,7 @@ export function GroupTable({ sample, list }: { sample: (token: SemanticToken) =>
           {list.map((tok) => (
             <tr key={tok.name} className="border-t">
               <td className="w-px px-3 py-3 whitespace-nowrap">
-                <TokenName name={tok.name} className="text-sm" />
+                <TokenName name={tok.name} className="text-body" />
               </td>
               <td className="w-px px-3 py-3">
                 <Swatch group={sample(tok)} token={tok} mode="light" />
@@ -69,7 +69,9 @@ export function GroupTable({ sample, list }: { sample: (token: SemanticToken) =>
               <td className="w-px px-3 py-3">
                 <Swatch group={sample(tok)} token={tok} mode="dark" />
               </td>
-              <td className="px-3 py-3 text-tertiary">{tok.comment ? tok.comment.charAt(0).toUpperCase() + tok.comment.slice(1) : t({ ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
+              <td className="px-3 py-3 text-secondary">
+                <UsedFor text={tok.comment} />
+              </td>
             </tr>
           ))}
         </tbody>

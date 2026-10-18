@@ -29,15 +29,15 @@ function IconGrid() {
     const needle = q.trim().toLowerCase();
     const used = tokens.icons.map((i) => i.name).filter((n) => usedIcons[n]);
     const placed = new Set(ICON_CATEGORIES.flatMap((c) => c.icons));
-    const all = [...ICON_CATEGORIES, { id: "other", title: { ar: "بدون تصنيف", en: "Uncategorized" }, icons: used.filter((n) => !placed.has(n)) }];
+    const all = [...ICON_CATEGORIES, { id: "other", title: { ar: "من غير تصنيف", en: "Uncategorized" }, icons: used.filter((n) => !placed.has(n)) }];
     return all.map((c) => ({ ...c, icons: c.icons.filter((n) => usedIcons[n] && (!needle || n.toLowerCase().includes(needle) || LUCIDE[n].includes(needle) || c.title.en.toLowerCase().includes(needle))) })).filter((c) => c.icons.length);
   }, [q]);
   const directional = tokens.icons.filter((i) => DIRECTIONAL.test(i.name)).length;
 
   return (
     <Page
-      kicker={{ ar: "الأسس · الأيقونات", en: "Foundations · Icons" }}
-      title={{ ar: "الأيقونات", en: "Iconography" }}
+      kicker={{ ar: "الأسس · Iconography", en: "Foundations · Iconography" }}
+      title={{ ar: "Iconography", en: "Iconography" }}
       description={{
         ar: `أيقونات lucide اللي التطبيق بيستخدمها فعلًا (${tokens.icons.length})، متقسمة حسب معناها في مسار، وبنفس أساميها على lucide.dev. دوس على أيقونة عشان تنسخ سطر الـ import.`,
         en: `The lucide icons the app uses (${tokens.icons.length}), grouped by what they mean in Masar, with the same names as on lucide.dev. Click one to copy its import.`,
@@ -62,13 +62,13 @@ function IconGrid() {
       <div className="mb-8">
         <Callout title={t({ ar: "الاتجاه", en: "Direction" })}>
           {t({
-            ar: `${directional} أيقونة اتجاهية معلّمة بنقطة. تُعكس في RTL بـ ‎rtl:-scale-x-100‎، وهي معروضة هنا معكوسة حين يكون الاتجاه RTL.`,
+            ar: `${directional} أيقونة ليها اتجاه، وعليها نقطة. بتتقلب في RTL بـ \`rtl:-scale-x-100\`، وانت شايفها هنا مقلوبة لما الاتجاه RTL.`,
             en: `${directional} directional icons carry a dot. They mirror in RTL with rtl:-scale-x-100, and show mirrored here when the direction is RTL.`,
           })}
         </Callout>
       </div>
       {groups.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-default p-10 text-center text-sm text-tertiary">{t({ ar: "لا نتائج", en: "No matches" })}</p>
+        <p className="rounded-xl border border-dashed border-default p-10 text-center text-sm text-tertiary">{t({ ar: "مفيش نتايج", en: "No matches" })}</p>
       ) : (
         groups.map((c, gi) => (
           <Section key={c.id} n={String(gi + 1).padStart(2, "0")} title={c.title} count={c.icons.length}>
@@ -91,7 +91,7 @@ function IconGrid() {
                       <span className="flex h-12 items-center justify-center">
                         <Icon style={{ width: size, height: size }} className={cn("icon-default", dirl && dir === "rtl" && "-scale-x-100")} strokeWidth={size <= 14 ? 2.25 : 2} />
                       </span>
-                      <Mono className="w-full truncate text-2xs font-medium">{copied === name ? <Check className="mx-auto icon-size-sm icon-success" /> : LUCIDE[name]}</Mono>
+                      <Mono className="w-full truncate text-label">{copied === name ? <Check className="mx-auto icon-size-sm icon-success" /> : LUCIDE[name]}</Mono>
                     </button>
                   </li>
                 );

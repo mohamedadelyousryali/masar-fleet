@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState, type ReactNode } from "react";
 import { segmentClass, segmentedClass } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
-import { Callout, Mono, Page, Panel, Section } from "@/stories/kit/docs";
+import { Callout, Mono, Page, Panel, Section, tokensTitle, UsedFor, TABLE_HEAD } from "@/stories/kit/docs";
 import { useStoryEnv, useT } from "@/stories/kit/env";
 import { tokens } from "../tokens";
 
@@ -24,7 +24,7 @@ const WEIGHT_CLASS: Record<string, string> = {
   semibold: "font-semibold",
   bold: "font-bold",
 };
-const WEIGHT_VALUE: Record<string, number> = { normal: 400, medium: 500, semibold: 600, bold: 700 };
+const WEIGHT_VALUE = Object.fromEntries(tokens.typography.weights.map((w) => [w.name, w.value])) as Record<string, number>;
 const styles = tokens.typography.styles;
 const sizeOf = (step: string) => tokens.typography.sizes.find((z) => z.step === step)!;
 const specOf = (name: string) => {
@@ -98,7 +98,7 @@ function Spec({ name, show, active, onHover, below, end, as: Tag = "span", class
       {show && (
         // The outer span takes the page's side (start), the tag itself reads left to right.
         <span className={cn("pointer-events-none absolute z-10", end ? "end-0" : "start-0", below ? "top-full mt-2" : "-top-2 -translate-y-full", lit && "z-20")}>
-          <span lang="en" dir="ltr" className={cn("block rounded-md border px-1.5 font-mono text-caption whitespace-nowrap", KIND_CLASS[kind], lit && "shadow-md")}>
+          <span lang="en" dir="ltr" className={cn("block rounded-md border px-1.5 font-mono text-caption whitespace-nowrap", KIND_CLASS[kind], lit && "shadow-raised")}>
             {name} <span className="opacity-80">{sp.px}/{sp.line} · {sp.weightValue}</span>
           </span>
         </span>
@@ -226,7 +226,12 @@ function FrameExplorer() {
           ))}
         </div>
       </div>
-      <TypeFrame lang={lang} show={show} />
+      {/* On a phone the labelled page scrolls inside its own box, so the tags don't pile up. */}
+      <div className="overflow-x-auto">
+        <div className="min-w-[44rem]">
+          <TypeFrame lang={lang} show={show} />
+        </div>
+      </div>
     </div>
   );
 }
@@ -291,7 +296,7 @@ function ModeTable({ group }: { group: Exclude<Group, "text-styles"> }) {
     <Panel>
       <div className="overflow-x-auto">
         <table className="w-full text-body">
-          <thead className="bg-neutral-subtle text-label text-tertiary">
+          <thead className={TABLE_HEAD}>
             <tr>
               <th className="px-3 py-2 text-start">Token</th>
               {split ? (
@@ -313,8 +318,8 @@ function ModeTable({ group }: { group: Exclude<Group, "text-styles"> }) {
                   <Mono>{r.token}</Mono>
                 </td>
                 {same(r) ? <Cell m={r.modes[0]} span={split ? modes.length : undefined} /> : r.modes.map((m) => <Cell key={m.lang} m={m} />)}
-                <td className="px-3 py-2 whitespace-nowrap text-secondary">
-                  <Mono>--text-{r.style}</Mono>
+                <td className="px-3 py-2 text-secondary">
+                  <UsedFor text={styles.find((st) => st.name === r.style)?.usedFor} />
                 </td>
               </tr>
             ))}
@@ -343,12 +348,10 @@ const ABOUT: Record<Group, { ar: string; en: string }> = {
     en: "Each style's weight. The same in both languages.",
   },
   "letter-spacing": {
-    ar: "الـ letter-spacing بتاع كل style. ده الـ group الوحيد اللي بيتغيّر مع اللغة: العربي بيشاور على ⁦-⁠-⁠tracking-⁠normal⁩ (٠).",
+    ar: "الـ letter-spacing بتاع كل style. ده الـ group الوحيد اللي بيتغيّر مع اللغة: العربي بيشاور على `--letter-spacing-normal` (٠).",
     en: "Each style's letter-spacing. The only group that changes with the language: Arabic points at --letter-spacing-normal (0).",
   },
 };
-
-const tokensTitle = (n: number) => ({ ar: `${n} tokens`, en: `${n} tokens` });
 
 function TypographyPage({ group }: { group: Group }) {
   const t = useT();
@@ -361,13 +364,13 @@ function TypographyPage({ group }: { group: Group }) {
       title={{ ar: group, en: group }}
       description={ABOUT[group]}
       collection={{ name: "Typography", modes: modes.map((m) => m.mode) }}
-      sources={["src/styles/tokens/semantic/typography.css", "src/app/globals.css"]}
+      sources={["src/styles/tokens/semantic/typography.css", "docs/design-system/02-semantic/typography.md"]}
     >
       {group === "text-styles" ? (
         <>
           <Section
             n="01"
-            title={{ ar: `${styles.length} styles`, en: `${styles.length} styles` }}
+            title={tokensTitle(styles.length, "styles")}
             description={{
               ar: "الـ font-weight: ٤٠٠ للقراية، ٥٠٠ للتأكيد والـ labels، ٦٠٠ للعناوين، ٧٠٠ للـ display بس. أصغر نص ١٢px.",
               en: "font-weight: 400 for reading, 500 for emphasis and labels, 600 for headings, 700 for display only. 12px is the smallest text.",
@@ -380,7 +383,7 @@ function TypographyPage({ group }: { group: Group }) {
             n="02"
             title={{ ar: "على صفحة", en: "On a page" }}
             description={{
-              ar: "صفحة من مسار، وكل نص عليه اسم الـ style بتاعه، والـ font-size / line-height، والـ font-weight. عدّي على style في الجدول اللي جنب الصفحة يتعلّم عليه.",
+              ar: "صفحة من مسار، وكل نص عليه اسم الـ style بتاعه، والـ font-size / line-height، والـ font-weight. عدّي على style في الـ list اللي جنب الصفحة يتعلّم عليه.",
               en: "A Masar page with every text labelled by its style, font-size / line-height and font-weight. Hover a style in the list to find it on the page.",
             }}
           >
@@ -419,7 +422,7 @@ function TypographyPage({ group }: { group: Group }) {
           n="02"
           title={{ ar: "على النص", en: "On text" }}
           description={{
-            ar: "نفس الـ class ‎text-heading‎ على اللغتين: الإنجليزي بيتلم شوية، والعربي بيفضل متوصّل.",
+            ar: "نفس الـ class `text-heading` على اللغتين: الإنجليزي بيتلم شوية، والعربي بيفضل متوصّل.",
             en: "The same text-heading class in both: English sits a little tighter, Arabic stays joined.",
           }}
         >
@@ -441,7 +444,7 @@ function TypographyPage({ group }: { group: Group }) {
           <div className="mt-4">
             <Callout title={t({ ar: "العربي مايتباعدش", en: "Arabic is never tracked" })}>
               {t({
-                ar: "الـ letter-spacing بيفصل الحروف العربية المتوصّلة، فالـ mode العربي بيشاور كل style على ⁦-⁠-⁠tracking-⁠normal⁩.",
+                ar: "الـ letter-spacing بيفصل الحروف العربية المتوصّلة، فالـ mode العربي بيشاور كل style على `--letter-spacing-normal`.",
                 en: "Letter-spacing pulls joined Arabic letters apart, so the Arabic mode points every style at --letter-spacing-normal.",
               })}
             </Callout>

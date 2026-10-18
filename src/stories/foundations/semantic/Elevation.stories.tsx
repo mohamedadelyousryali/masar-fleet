@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Mono, Page, Panel, Section } from "@/stories/kit/docs";
+import { Mono, Page, Panel, Section, tokensTitle, UsedFor } from "@/stories/kit/docs";
 import { useT } from "@/stories/kit/env";
 import { tokens } from "../tokens";
 
@@ -18,14 +18,6 @@ const overlay = (mode: Mode) => {
   return v?.hex ? `color-mix(in oklab, ${v.hex} ${(v.alpha ?? 1) * 100}%, transparent)` : "transparent";
 };
 const name = (r: Role) => r.token.slice("--box-shadow-".length);
-
-const USE: Record<string, { ar: string; en: string }> = {
-  surface: { ar: "الكروت، صناديق الجداول، عناصر القوايم، فقاعات الشات، والـ panel الرئيسي للتطبيق", en: "Cards, table boxes, list items, chat bubbles, the app's main panel" },
-  "surface-hover": { ar: "كارت بيتداس عليه وهو تحت الماوس", en: "A clickable card under the pointer" },
-  control: { ar: "control صغير فوق surface أو الخريطة: زرار الحذف، الـ segment المختار، الـ switch thumb، زرار الـ SOS", en: "A small control on a surface or the map: remove button, selected segment, switch thumb, SOS button" },
-  raised: { ar: "القوايم، الـ popovers، الـ tooltips بتاعة الـ charts، والـ panels اللي فوق الخريطة", en: "Menus, popovers, chart tooltips, panels over the map" },
-  modal: { ar: "الـ dialogs والـ sheets، فوق الـ overlay", en: "Dialogs and sheets, above the overlay" },
-};
 
 /** One role on its own surface, drawn with the mode's colors and shadow. */
 function Tile({ role, mode }: { role: Role; mode: Mode }) {
@@ -85,7 +77,7 @@ function Scene({ mode }: { mode: Mode }) {
 function ValueCell({ role, mode }: { role: Role; mode: Mode }) {
   if (mode === "dark" && !role.overridesInDark) return <Mono className="text-tertiary">=</Mono>;
   const v = role[mode];
-  return <Mono className="text-secondary">{v.alias ? v.alias.slice(2) : v.value}</Mono>;
+  return <Mono className="text-secondary">{v.alias ? `→ ${v.alias}` : v.value}</Mono>;
 }
 
 function ElevationPage() {
@@ -95,7 +87,7 @@ function ElevationPage() {
       kicker={{ ar: "الأسس · المستوى ٢ · Elevation", en: "Foundations · Tier 2 · Elevation" }}
       title={{ ar: "box-shadow", en: "box-shadow" }}
       description={{
-        ar: "الصندوق عالي قد إيه عن اللي تحته، حسب دوره: ‎surface‎ ← ‎control‎ ← ‎raised‎ ← ‎modal‎. الأدوار ماشية مع الأسطح: كارت ‎bg-surface‎ ياخد ‎shadow-surface‎، وقايمة ‎bg-raised‎ تاخد ‎shadow-raised‎. الـ class هو ‎shadow-‎ والدور.",
+        ar: "الصندوق عالي قد إيه عن اللي تحته، حسب دوره: `surface` ← `control` ← `raised` ← `modal`. الأدوار ماشية مع الأسطح: كارت `bg-surface` ياخد `shadow-surface`، وقايمة `bg-raised` تاخد `shadow-raised`. الـ class هو `shadow-` والدور.",
         en: "How far a box sits above what's beneath it, by role: surface → control → raised → modal. The roles follow the surfaces: a bg-surface card takes shadow-surface, a bg-raised menu takes shadow-raised. The class is shadow- and the role.",
       }}
       collection={{ name: "Elevation", modes: ["Light", "Dark"] }}
@@ -114,7 +106,7 @@ function ElevationPage() {
           <Scene mode="dark" />
         </div>
       </Section>
-      <Section n="02" title={{ ar: "الـ tokens", en: "Tokens" }} count={roles.length} description={{ ar: "‎=‎ يعني الـ Dark نفس قيمة الـ Light.", en: "= means Dark uses the same value as Light." }}>
+      <Section n="02" title={tokensTitle(roles.length)} description={{ ar: "`=` يعني الـ Dark نفس قيمة الـ Light.", en: "= means Dark uses the same value as Light." }}>
         <Panel>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[40rem] text-body">
@@ -135,7 +127,9 @@ function ElevationPage() {
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap"><ValueCell role={r} mode="light" /></td>
                     <td className="px-3 py-2.5 whitespace-nowrap"><ValueCell role={r} mode="dark" /></td>
-                    <td className="px-3 py-2.5 text-secondary">{t(USE[name(r)] ?? { ar: r.usedFor ?? "مش مستخدم لسه", en: r.usedFor ?? "Not used yet" })}</td>
+                    <td className="px-3 py-2.5 text-secondary">
+                      <UsedFor text={r.usedFor} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
