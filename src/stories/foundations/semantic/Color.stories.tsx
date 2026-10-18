@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { segmentClass, segmentedClass } from "@/components/ui/segmented";
-import { ContrastBadge, Mono, Page, Section } from "@/stories/kit/docs";
+import { ContrastBadge, Mono, Page, Section, tokensTitle } from "@/stories/kit/docs";
 import { useT } from "@/stories/kit/env";
 import { GroupTable } from "../color-table";
 import { tokens, type ContrastPair, type SemanticToken } from "../tokens";
@@ -59,7 +59,7 @@ function GroupPage({ group }: { group: Group }) {
       collection={{ name: "Color", modes: ["Light", "Dark"] }}
       sources={["src/styles/tokens/semantic/color.css", "docs/design-system/02-semantic/color.md"]}
     >
-      <Section n="01" title={{ ar: `${g?.tokens.length ?? 0} tokens`, en: `${g?.tokens.length ?? 0} tokens` }}>
+      <Section n="01" title={tokensTitle(g?.tokens.length ?? 0)}>
         <GroupTable sample={() => group} list={(g?.tokens ?? []) as SemanticToken[]} />
       </Section>
     </Page>
@@ -110,7 +110,7 @@ function ContrastPage() {
       kicker={{ ar: "الأسس · المستوى ٢ · Color", en: "Foundations · Tier 2 · Color" }}
       title={{ ar: "contrast", en: "contrast" }}
       description={{
-        ar: "الـ contrast صفة لزوج ألوان، مش للون لوحده، عشان كده بيتقاس هنا في الـ semantic. كل زوج في الوضعين وفق WCAG 2.2: ‎4.5:1‎ للنص و‎3:1‎ للأيقونات وعناصر الواجهة. «إرشادي» يعني حدود مش بتحمل المعنى لوحدها.",
+        ar: "الـ contrast صفة لزوج ألوان، مش للون لوحده، عشان كده بيتقاس هنا في الـ semantic. كل زوج في الوضعين وفق WCAG 2.2: `4.5:1` للنص و`3:1` للأيقونات وعناصر الواجهة. «إرشادي» يعني حدود مش بتحمل المعنى لوحدها.",
         en: "Contrast belongs to a pair of colors, not to one color, so it's measured here in the semantic tier. Every pair, in both modes, with WCAG 2.2: 4.5:1 for text, 3:1 for icons and UI parts. “Advisory” means an edge that doesn't carry meaning alone.",
       }}
       collection={{ name: "Color", modes: ["Light", "Dark"] }}

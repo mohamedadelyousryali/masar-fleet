@@ -280,7 +280,9 @@ const numberDecls = Object.fromEntries([...strip(primCss).matchAll(/(--number-\d
 const dimDecls = Object.fromEntries(decls(block(strip(raw(TOKENS + "semantic/dimension.css")), "@theme static")).map(([k, v]) => [k, v]));
 const dimScope = { ...numberDecls, ...dimDecls };
 // Tier 1 · opacity: the closed list (Figma `opacity/*`).
-const opacity = [...strip(primCss).matchAll(/(--opacity-(\d+))\s*:\s*([^;]+);/g)].map((m) => ({ token: m[1], figma: "opacity/" + m[2], value: m[3].trim(), percent: +m[2] }));
+/** The comment after a token in its CSS file: its "Used for" (a leading "12 · " or "override · " dropped). */
+const commentOf = (css, token) => css.match(new RegExp(`${token}:[^;]+;[ \\t]*/\\*\\s*(.*?)\\s*\\*/`))?.[1].replace(/^(?:[\d.]+|override)\s*·\s*/, "") ?? null;
+const opacity = [...strip(primCss).matchAll(/(--opacity-(\d+))\s*:\s*([^;]+);/g)].map((m) => ({ token: m[1], figma: "opacity/" + m[2], value: m[3].trim(), percent: +m[2], usedFor: commentOf(primCss, m[1]) }));
 
 // ── Tier 2 · Responsive (Desktop · Tablet · Mobile, switched at the breakpoints) ─
 const TABLET_QUERY = "@media (width < 64rem)";
@@ -290,7 +292,7 @@ const desktopGroups = grouped(block(respCss, ":root"));
 const tabletDecls = Object.fromEntries(decls(block(respCss, TABLET_QUERY)).map(([k, v]) => [k, v]));
 // Below 48rem both media blocks apply, so a phone gets the tablet value unless Mobile sets its own.
 const mobileDecls = { ...tabletDecls, ...Object.fromEntries(decls(block(respCss, MOBILE_QUERY)).map(([k, v]) => [k, v])) };
-const breakpoints = decls(block(strip(respCss), "@theme static")).filter(([k]) => !k.endsWith("*")).map(([k, v]) => ({ token: k, name: k.slice("--breakpoint-".length), value: v, px: Math.round(parseFloat(v) * 16) }));
+const breakpoints = decls(block(strip(respCss), "@theme static")).filter(([k]) => !k.endsWith("*")).map(([k, v]) => ({ token: k, name: k.slice("--breakpoint-".length), value: v, px: Math.round(parseFloat(v) * 16), usedFor: commentOf(respCss, k) }));
 const desktopDecls = { ...dimScope, ...Object.fromEntries(desktopGroups.flatMap((g) => g.tokens.map((t) => [t.name, t.value]))) };
 /** Evaluate rem / var() / calc() arithmetic to px. */
 function toPx(v, scope, depth = 0) {
@@ -344,7 +346,8 @@ const typoModes = [
   { mode: "English", lang: "en", dir: "ltr" },
 ];
 // Tier 1 · typography primitives (our closed scale in primitives.css).
-const typeDecls = Object.fromEntries([...strip(raw(TOKENS + "primitives/typography.css")).matchAll(/(--(?:font-family|font-size|font-weight|line-height|letter-spacing)-[\w-]+)\s*:\s*([^;]+);/g)].filter((m) => !m[2].includes("initial")).map((m) => [m[1], m[2].trim()]));
+const typoPrim = raw(TOKENS + "primitives/typography.css");
+const typeDecls = Object.fromEntries([...strip(typoPrim).matchAll(/(--(?:font-family|font-size|font-weight|line-height|letter-spacing)-[\w-]+)\s*:\s*([^;]+);/g)].filter((m) => !m[2].includes("initial")).map((m) => [m[1], m[2].trim()]));
 const sizeSteps = Object.keys(typeDecls).filter((k) => k.startsWith("--font-size-")).map((k) => k.slice("--font-size-".length));
 const weightNames = Object.keys(typeDecls).filter((k) => k.startsWith("--font-weight-")).map((k) => k.slice("--font-weight-".length));
 // A size's own line-height, in px (a unitless one is × its font-size).
@@ -354,8 +357,8 @@ const lineHeightPx = (step) => {
 };
 const typography = {
   family: {
-    sans: { token: "--font-family-sans", value: typeDecls["--font-family-sans"] ?? null },
-    mono: { token: "--font-family-mono", value: typeDecls["--font-family-mono"] ?? null },
+    sans: { token: "--font-family-sans", value: typeDecls["--font-family-sans"] ?? null, usedFor: commentOf(typoPrim, "--font-family-sans") },
+    mono: { token: "--font-family-mono", value: typeDecls["--font-family-mono"] ?? null, usedFor: commentOf(typoPrim, "--font-family-mono") },
   },
   // Text styles: one class = the four semantic tokens of its name.
   styles: [...typoStripped.slice(typoStripped.indexOf("@theme inline static {")).matchAll(/--text-([\w-]+):\s*var\(--font-size-([\w-]+)\);/g)].map((m) => {
@@ -366,15 +369,15 @@ const typography = {
     const note = typoCss.match(new RegExp(`--text-${name}:[^;]+;\\s*/\\*\\s*(.*?)\\s*\\*/`))?.[1] ?? null;
     return { name, token: `--text-${name}`, utility: `text-${name}`, figma: `text/${name}`, size, weight, usedFor: note };
   }),
-  tracking: Object.entries(typeDecls).filter(([k]) => k.startsWith("--letter-spacing-")).map(([k, v]) => ({ token: k, value: v })),
+  tracking: Object.entries(typeDecls).filter(([k]) => k.startsWith("--letter-spacing-")).map(([k, v]) => ({ token: k, value: v, usedFor: commentOf(typoPrim, k) })),
   // Line-height overrides: the named steps (× the font-size), not a size's own.
-  leading: Object.entries(typeDecls).filter(([k]) => k.startsWith("--line-height-") && !sizeSteps.includes(k.slice("--line-height-".length))).map(([k, v]) => ({ token: k, value: v })),
+  leading: Object.entries(typeDecls).filter(([k]) => k.startsWith("--line-height-") && !sizeSteps.includes(k.slice("--line-height-".length))).map(([k, v]) => ({ token: k, value: v, usedFor: commentOf(typoPrim, k) })),
   // The primitive scale itself, for the Primitives › Typography page.
   sizes: sizeSteps.map((step) => {
     const size = typeDecls[`--font-size-${step}`];
-    return { step, token: `--font-size-${step}`, lineHeightToken: `--line-height-${step}`, utility: `text-${step}`, size, sizePx: toPx(size, {}), lineHeight: typeDecls[`--line-height-${step}`], lineHeightPx: lineHeightPx(step) };
+    return { step, token: `--font-size-${step}`, lineHeightToken: `--line-height-${step}`, utility: `text-${step}`, size, sizePx: toPx(size, {}), lineHeight: typeDecls[`--line-height-${step}`], lineHeightPx: lineHeightPx(step), usedFor: commentOf(typoPrim, `--font-size-${step}`) };
   }),
-  weights: weightNames.map((w) => ({ name: w, token: `--font-weight-${w}`, utility: `font-${w}`, value: Number(typeDecls[`--font-weight-${w}`]) })),
+  weights: weightNames.map((w) => ({ name: w, token: `--font-weight-${w}`, utility: `font-${w}`, value: Number(typeDecls[`--font-weight-${w}`]), usedFor: commentOf(typoPrim, `--font-weight-${w}`) })),
 };
 
 // Semantic Typography: one token per style and property; each mode points it

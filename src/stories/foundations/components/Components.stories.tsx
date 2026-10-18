@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Page, Section } from "@/stories/kit/docs";
+import { Page, Section, tokensTitle } from "@/stories/kit/docs";
 import { GroupTable, type Sample } from "../color-table";
 import { tokens, type SemanticToken } from "../tokens";
 
@@ -14,7 +14,7 @@ const ABOUT: Record<Name, { ar: string; en: string }> = {
     en: "Fleet markers on the map. The basemap is light in both themes, so the values don't change in Dark on purpose.",
   },
   plate: {
-    ar: "لوحة أرقام العربية. بتتبع الـ theme، فعمود اللوح بيتقري كبيانات في Dark كمان.",
+    ar: "لوحة أرقام العربية. بتتبع الـ theme، فعمود اللوحات بيتقري كبيانات في Dark كمان.",
     en: "The vehicle number plate. It follows the theme, so a column of plates reads as data in Dark too.",
   },
 };
@@ -34,7 +34,7 @@ function ComponentPage({ name }: { name: Name }) {
       collection={{ name: "Components", modes: ["Light", "Dark"] }}
       sources={[`src/styles/tokens/components/${name}.css`, `docs/design-system/03-components/${name}.md`]}
     >
-      <Section n="01" title={{ ar: `${list.length} tokens`, en: `${list.length} tokens` }}>
+      <Section n="01" title={tokensTitle(list.length)}>
         <GroupTable sample={sample} list={list} />
       </Section>
     </Page>

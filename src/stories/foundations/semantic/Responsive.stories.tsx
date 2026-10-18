@@ -2,26 +2,29 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Search, SlidersHorizontal, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { segmentClass, segmentedClass } from "@/components/ui/segmented";
 import { Input } from "@/components/ui/input";
-import { Mono, Page, Panel, Section } from "@/stories/kit/docs";
+import { Mono, Page, Panel, Section, tokensTitle, UsedFor, TABLE_HEAD } from "@/stories/kit/docs";
 import { useStoryEnv, useT } from "@/stories/kit/env";
 import { tokens } from "../tokens";
 
 // Each sample sets the responsive variables inline from the generated values,
 // so the three modes render side by side whatever the viewport is.
 type Mode = "desktop" | "tablet" | "mobile";
+// The mode switches, read from the breakpoints: Tablet below laptop, Mobile below tablet.
+const BP = Object.fromEntries(tokens.breakpoints.map((b) => [b.name, b.px])) as Record<string, number>;
 const MODES: { mode: Mode; label: { ar: string; en: string } }[] = [
-  { mode: "desktop", label: { ar: "Desktop · من 1024px", en: "Desktop · 1024px and up" } },
-  { mode: "tablet", label: { ar: "Tablet · 768–1023px", en: "Tablet · 768–1023px" } },
-  { mode: "mobile", label: { ar: "Mobile · أقل من 768px", en: "Mobile · below 768px" } },
+  { mode: "desktop", label: { ar: `Desktop · من ${BP.laptop}px`, en: `Desktop · ${BP.laptop}px and up` } },
+  { mode: "tablet", label: { ar: `Tablet · ${BP.tablet}–${BP.laptop - 1}px`, en: `Tablet · ${BP.tablet}–${BP.laptop - 1}px` } },
+  { mode: "mobile", label: { ar: `Mobile · أقل من ${BP.tablet}px`, en: `Mobile · below ${BP.tablet}px` } },
 ];
 const varsFor = (mode: Mode) => Object.fromEntries(tokens.responsive.map((d) => [d.name, d[mode].value])) as CSSProperties;
 
 type Group = "breakpoint" | "control" | "surface" | "grid";
 const ABOUT: Record<Group, { ar: string; en: string }> = {
   breakpoint: {
-    ar: "النقط اللي الـ layout بيتغير عندها، بأسامي الأجهزة. الـ class prefix هو نفس الكلمة: ‎laptop:grid-cols-2‎. أقل من tablet يبقى موبايل.",
+    ar: "النقط اللي الـ layout بيتغير عندها، بأسامي الأجهزة. الـ class prefix هو نفس الكلمة: `laptop:grid-cols-2`. أقل من tablet يبقى موبايل.",
     en: "Where the layout changes, named after the device. The class prefix is the same word: laptop:grid-cols-2. Below tablet is a phone.",
   },
   control: {
@@ -33,25 +36,24 @@ const ABOUT: Record<Group, { ar: string; en: string }> = {
     en: "Corners of cards and panels.",
   },
   grid: {
-    ar: "الـ layout grid: 12 عمود على الـ desktop، و8 على التابلت، و4 على الموبايل. الـ gutter هو ‎--grid-gutter‎ والـ margin هو ‎--grid-margin‎.",
+    ar: "الـ layout grid: 12 عمود على الـ desktop، و8 على التابلت، و4 على الموبايل. الـ gutter هو `--grid-gutter` والـ margin هو `--grid-margin`.",
     en: "The layout grid: 12 columns on desktop, 8 on tablet, 4 on mobile. The gutter is --grid-gutter and the margin --grid-margin.",
   },
 };
 const inGroup = (g: Group) => tokens.responsive.filter((d) => d.name.startsWith(`--${g}-`));
-/** The token a value aliases (spacing-6), or the raw value (12). */
-const aliasOf = (v: string) => v.match(/^var\(--([\w-]+)\)$/)?.[1] ?? v.trim();
-const cap = (s: string | null | undefined) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : null);
+/** The token a value aliases (--spacing-6), or the raw value (12). */
+const aliasOf = (v: string) => v.match(/^var\((--[\w-]+)\)$/)?.[1] ?? v.trim();
 
 /** Token | Desktop | Tablet | Mobile | Used for */
 function ModeTable({ rows }: { rows: typeof tokens.responsive }) {
   const t = useT();
   return (
     <div className="overflow-x-auto rounded-xl border">
-      <table className="w-full min-w-[40rem] text-start text-xs">
-        <thead className="bg-neutral-subtle text-tertiary">
+      <table className="w-full min-w-[40rem] text-start text-body">
+        <thead className={TABLE_HEAD}>
           <tr>
             {["Token", "Desktop", "Tablet", "Mobile", t({ ar: "بيُستخدم في", en: "Used for" })].map((c) => (
-              <th key={c} className="px-3 py-2 text-start font-medium">
+              <th key={c} className="px-3 py-2 text-start">
                 {c}
               </th>
             ))}
@@ -61,17 +63,19 @@ function ModeTable({ rows }: { rows: typeof tokens.responsive }) {
           {rows.map((d) => (
             <tr key={d.name} className="border-t">
               <td className="px-3 py-3 whitespace-nowrap">
-                <Mono className="font-medium">{d.name}</Mono>
+                <Mono>{d.name}</Mono>
               </td>
               {(["desktop", "tablet", "mobile"] as const).map((m) => (
                 <td key={m} className="px-3 py-3 whitespace-nowrap">
-                  <Mono className={m !== "desktop" && d[m].overridden ? "font-semibold text-brand" : "text-tertiary"}>
-                    {aliasOf(d[m].value)}
+                  <Mono className={m !== "desktop" && d[m].overridden ? "text-brand" : "text-secondary"}>
+                    → {aliasOf(d[m].value)}
                     {d.name === "--grid-columns" ? "" : ` · ${d[m].px}px`}
                   </Mono>
                 </td>
               ))}
-              <td className="px-3 py-3 text-tertiary">{cap(d.comment) ?? t({ ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
+              <td className="px-3 py-3 text-secondary">
+                <UsedFor text={d.comment} />
+              </td>
             </tr>
           ))}
         </tbody>
@@ -110,10 +114,10 @@ function ControlSample({ mode }: { mode: Mode }) {
 // notes sit below the frame with an arrow.
 type Screen = Mode | "wide";
 const SCREENS: { id: Screen; label: { ar: string; en: string } }[] = [
-  { id: "wide", label: { ar: "Wide · من 1536px", en: "Wide · 1536px and up" } },
-  { id: "desktop", label: { ar: "Desktop · 1024–1535px", en: "Desktop · 1024–1535px" } },
-  { id: "tablet", label: { ar: "Tablet · 768–1023px", en: "Tablet · 768–1023px" } },
-  { id: "mobile", label: { ar: "Mobile · أقل من 768px", en: "Mobile · below 768px" } },
+  { id: "wide", label: { ar: `Wide · من ${BP.wide}px`, en: `Wide · ${BP.wide}px and up` } },
+  { id: "desktop", label: { ar: `Desktop · ${BP.laptop}–${BP.wide - 1}px`, en: `Desktop · ${BP.laptop}–${BP.wide - 1}px` } },
+  { id: "tablet", label: { ar: `Tablet · ${BP.tablet}–${BP.laptop - 1}px`, en: `Tablet · ${BP.tablet}–${BP.laptop - 1}px` } },
+  { id: "mobile", label: { ar: `Mobile · أقل من ${BP.tablet}px`, en: `Mobile · below ${BP.tablet}px` } },
 ];
 // Wide has no tokens of its own: it's Desktop on a screen wider than the max width.
 const tokenMode = (s: Screen): Mode => (s === "wide" ? "desktop" : s);
@@ -128,6 +132,8 @@ const TOPBAR = 44; // the office top bar (h-11)
 // Text and arrows are sized in screen px: the frame measures how much it's
 // scaled down and draws its labels that much bigger, so they read at any width.
 const LABEL = 15; // screen px
+// Arabic labels need the sans font (Geist Mono has no Arabic) and RTL order.
+const ARABIC = /[\u0600-\u06FF]/;
 // The frame is as wide as the page and never taller than the screen minus the controls,
 // so a tall device (phone, tablet) shrinks to fit instead of adding a scroll.
 const FRAME_MAX_HEIGHT = "calc(100svh - 17rem)";
@@ -202,9 +208,9 @@ function LayoutFrame({ mode, view }: { mode: Screen; view: View }) {
       fontWeight={o.weight}
       fill={o.tone ?? "var(--color-text-secondary)"}
       textAnchor={o.anchor ? (rtl ? (o.anchor === "start" ? "end" : "start") : o.anchor) : "middle"}
-      direction={o.anchor ? "ltr" : undefined}
+      direction={o.anchor || !ARABIC.test(s) ? "ltr" : "rtl"}
       dominantBaseline="middle"
-      fontFamily="var(--font-mono, monospace)"
+      fontFamily={ARABIC.test(s) ? "var(--font-sans)" : "var(--font-mono, monospace)"}
       transform={[rtl ? `translate(${2 * x} 0) scale(-1 1)` : "", o.rotate ? `rotate(-90 ${x} ${y})` : ""].join(" ").trim() || undefined}
     >
       {s}
@@ -229,7 +235,7 @@ function LayoutFrame({ mode, view }: { mode: Screen; view: View }) {
     {
       name: `margin ${g.margin}px`,
       // On a wide screen the margin grows past the token to keep the grid at its max width.
-      token: g.margin > px(mode, "--grid-margin") ? `grid/margin ${px(mode, "--grid-margin")}px + centering` : "grid/margin",
+      token: g.margin > px(mode, "--grid-margin") ? `--grid-margin ${px(mode, "--grid-margin")}px + centering` : "--grid-margin",
       nx: g.x0,
       anchor: "start" as const,
       tx: g.x0 + g.margin / 2,
@@ -237,7 +243,7 @@ function LayoutFrame({ mode, view }: { mode: Screen; view: View }) {
     // the last gutter, so the two notes sit at opposite ends of the frame
     {
       name: `gutter ${g.gutter}px`,
-      token: "grid/gutter",
+      token: "--grid-gutter",
       nx: g.x0 + g.cw,
       anchor: "end" as const,
       // Grid: the last gap between columns. Layouts: the gap between the content and the panel (desktop) or two cards (tablet).
@@ -289,13 +295,13 @@ function LayoutFrame({ mode, view }: { mode: Screen; view: View }) {
             <line x1={left} x2={left} y1={g.gy + FONT} y2={g.gy + FONT * 2.2} stroke="var(--color-text-brand)" strokeWidth={1.5 * k} />
             <line x1={left + inner} x2={left + inner} y1={g.gy + FONT} y2={g.gy + FONT * 2.2} stroke="var(--color-text-brand)" strokeWidth={1.5 * k} />
             <rect x={left + inner / 2 - FONT * 9.5} y={g.gy + FONT * 0.8} width={FONT * 19} height={FONT * 1.6} rx={FONT * 0.4} fill="var(--color-bg-surface)" />
-            {text(left + inner / 2, g.gy + FONT * 1.6, `max width ${px(mode, "--grid-max-width")}px · grid/max-width`, { tone: "var(--color-text-brand)", weight: 600 })}
+            {text(left + inner / 2, g.gy + FONT * 1.6, `max width ${px(mode, "--grid-max-width")}px · --grid-max-width`, { tone: "var(--color-text-brand)", weight: 600 })}
           </>
         )}
         {view === "grid" && (
           <>
             {text(g.x0 + g.cw / 2, midY - FONT * 0.8, `${g.cols} columns`, { tone: "var(--color-text-brand)", size: FONT * 1.3, weight: 600 })}
-            {text(g.x0 + g.cw / 2, midY + FONT * 0.9, "grid/columns", { tone: "var(--color-text-brand)", size: FONT * 0.9 })}
+            {text(g.x0 + g.cw / 2, midY + FONT * 0.9, "--grid-columns", { tone: "var(--color-text-brand)", size: FONT * 0.9 })}
           </>
         )}
 
@@ -306,14 +312,14 @@ function LayoutFrame({ mode, view }: { mode: Screen; view: View }) {
                 c = i % perRow;
               return <rect key={i} x={left + c * (cardW + g.gutter)} y={g.gy + r * (cardH + g.gutter)} width={cardW} height={cardH} rx={10} fill="var(--color-bg-surface)" stroke="var(--color-border-strong)" />;
             })}
-            {text(left + cardW / 2, g.gy + cardH / 2, mode === "desktop" ? t({ ar: "layout-cards · 3 أعمدة", en: "layout-cards · 3 columns" }) : "layout-cards", { tone: "var(--color-text-default)", size: FONT * 0.85 })}
+            {text(left + cardW / 2, g.gy + cardH / 2, "layout-cards", { tone: "var(--color-text-default)", size: FONT * 0.85 })}
             {side ? (
               <>
                 <rect x={left} y={splitY} width={inner - panel - g.gutter} height={splitH} rx={10} fill="var(--color-bg-surface)" stroke="var(--color-border-strong)" />
                 <rect x={left + inner - panel} y={splitY} width={panel} height={splitH} rx={10} fill="var(--color-bg-brand-subtle)" stroke="var(--color-border-brand)" />
                 {text(left + (inner - panel - g.gutter) / 2, splitY + splitH / 2, t({ ar: "layout-split · المحتوى", en: "layout-split · content" }), { tone: "var(--color-text-default)", size: FONT * 0.9 })}
                 {text(left + inner - panel / 2, splitY + splitH / 2 - FONT * 0.7, `panel ${panel}px`, { tone: "var(--color-text-brand)", size: FONT * 0.9, weight: 600 })}
-                {text(left + inner - panel / 2, splitY + splitH / 2 + FONT * 0.7, "grid/panel-width", { tone: "var(--color-text-brand)", size: FONT * 0.8 })}
+                {text(left + inner - panel / 2, splitY + splitH / 2 + FONT * 0.7, "--grid-panel-width", { tone: "var(--color-text-brand)", size: FONT * 0.8 })}
               </>
             ) : (
               <>
@@ -357,7 +363,8 @@ function LayoutExplorer() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-center gap-3">
-        <div className={segmentedClass} role="group" aria-label="Mode">
+        {/* Four long labels: on a phone the tabs scroll inside their own box, not the page. */}
+        <div className={cn(segmentedClass, "max-w-full overflow-x-auto")} role="group" aria-label="Mode">
           {SCREENS.map((m) => (
             <button key={m.id} type="button" className={segmentClass(mode === m.id)} aria-pressed={mode === m.id} onClick={() => setMode(m.id)}>
               {t(m.label)}
@@ -388,13 +395,13 @@ function ResponsivePage({ group }: { group: Group }) {
       sources={["src/styles/tokens/semantic/responsive.css", "docs/design-system/02-semantic/responsive.md"]}
     >
       {group === "breakpoint" ? (
-        <Section n="01" title={{ ar: "tokens", en: "tokens" }} count={tokens.breakpoints.length}>
+        <Section n="01" title={tokensTitle(tokens.breakpoints.length)}>
           <div className="overflow-x-auto rounded-xl border">
-            <table className="w-full min-w-[36rem] text-start text-xs">
-              <thead className="bg-neutral-subtle text-tertiary">
+            <table className="w-full min-w-[36rem] text-start text-body">
+              <thead className={TABLE_HEAD}>
                 <tr>
-                  {["Token", "Value", "Prefix", t({ ar: "الجهاز", en: "Device" })].map((c) => (
-                    <th key={c} className="px-3 py-2 text-start font-medium">
+                  {["Token", "Value", "Prefix", t({ ar: "بيُستخدم في", en: "Used for" })].map((c) => (
+                    <th key={c} className="px-3 py-2 text-start">
                       {c}
                     </th>
                   ))}
@@ -404,17 +411,19 @@ function ResponsivePage({ group }: { group: Group }) {
                 {tokens.breakpoints.map((b) => (
                   <tr key={b.token} className="border-t">
                     <td className="px-3 py-3">
-                      <Mono className="font-medium">{b.token}</Mono>
+                      <Mono>{b.token}</Mono>
                     </td>
                     <td className="px-3 py-3">
-                      <Mono className="text-tertiary">
+                      <Mono className="text-secondary">
                         {b.value} · {b.px}px
                       </Mono>
                     </td>
                     <td className="px-3 py-3">
                       <Mono>{b.name}:</Mono>
                     </td>
-                    <td className="px-3 py-3 text-tertiary">{b.name}</td>
+                    <td className="px-3 py-3 text-secondary">
+                      <UsedFor text={b.usedFor} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -423,7 +432,7 @@ function ResponsivePage({ group }: { group: Group }) {
         </Section>
       ) : (
         <>
-          <Section n="01" title={{ ar: "tokens", en: "tokens" }} count={inGroup(group).length}>
+          <Section n="01" title={tokensTitle(inGroup(group).length)}>
             <ModeTable rows={inGroup(group)} />
           </Section>
           {group === "control" && (
@@ -431,7 +440,7 @@ function ResponsivePage({ group }: { group: Group }) {
               <div className="grid gap-6 laptop:grid-cols-3">
                 {MODES.map((m) => (
                   <Panel key={m.mode} className="flex flex-col">
-                    <div className="border-b border-default bg-neutral-subtle px-4 py-2 text-xs font-semibold">{t(m.label)}</div>
+                    <div className="border-b border-default bg-neutral-subtle px-4 py-2 text-label">{t(m.label)}</div>
                     <div className="p-4">
                       <ControlSample mode={m.mode} />
                     </div>
