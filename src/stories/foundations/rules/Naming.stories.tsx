@@ -248,7 +248,7 @@ function Tiers() {
       name: { ar: "Components", en: "Components" },
       holds: { ar: "الاستثناء: token لمكوّن معيّن، بس لما مفيش semantic token ينفع (rule 10).", en: "The exception: a token for one component, only where no semantic token fits (rule 10)." },
       modes: { ar: "بياخد الـ modes من الـ semantic tier", en: "Inherits the semantic tier's modes" },
-      names: ["--plate-bg", "--plate-border", "--map-marker-ok", "--map-marker-ring-selected"],
+      names: ["--plate-bg", "--plate-border", "--map-marker-success", "--map-marker-ring-selected"],
       shape: "component / part",
       who: { ar: "الشاشات بتستخدم الـ components", en: "Screens use the components" },
     },

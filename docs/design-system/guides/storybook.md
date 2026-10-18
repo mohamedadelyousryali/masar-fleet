@@ -1,6 +1,6 @@
 # Storybook
 
-Code and Storybook are the source of truth for the design system. Figma ([MxGb4AJrLqp2iw87yhY3Yt](https://www.figma.com/design/MxGb4AJrLqp2iw87yhY3Yt)) mirrors the same collections under the same names. It is linked from every story through `parameters.design`, in place of Code Connect.
+Code and Storybook are the source of truth for the design system. Figma ([MxGb4AJrLqp2iw87yhY3Yt](https://www.figma.com/design/MxGb4AJrLqp2iw87yhY3Yt)) gets the same collections under the same names at the next sync (it is out of date today, see [README › Figma](../README.md#6-figma)). It is linked from every story through `parameters.design`, in place of Code Connect.
 
 ## Run it
 
@@ -30,11 +30,13 @@ Every story is named after a Figma group, so its name is the same as the `###` s
 | Page | Story ids | Doc | Shows |
 |---|---|---|---|
 | Introduction | `introduction--welcome` | `README.md` | Toolbar, page links, token sources, drift notes |
-| Foundations/Primitives | `--colors` · `--number` · `--opacity` · `--typography` | `01-primitives/<group>.md` | One page per group |
+| Foundations/Rules/Naming | `foundations-rules-naming--naming` | `00-rules/naming.md` | The tiers, the anatomy of a name, the words, the rules, a name checker |
+| Foundations/Primitives | `--colors` · `--number` · `--opacity` · `--typography` · `--box-shadow` | `01-primitives/<group>.md` | One page per group |
 | Foundations/Semantic/Color | `--bg` · `--text` · `--icon` · `--border` · `--chart` · `--contrast` | `02-semantic/color.md` | Light and Dark side by side; `contrast` checks every pair |
 | Foundations/Semantic/Dimension | `--spacing` · `--border-radius` · `--border-width` · `--icon-size` · `--focus` | `02-semantic/dimension.md` | Each step and the number it aliases |
 | Foundations/Semantic/Responsive | `--breakpoint` · `--control` · `--surface` · `--grid` | `02-semantic/responsive.md` | Desktop, Tablet and Mobile side by side, the grid |
 | Foundations/Semantic/Typography | `--text-styles` · `--font-size` · `--line-height` · `--font-weight` · `--letter-spacing` | `02-semantic/typography.md` | The text styles, then one token per style for each property, with the primitive each mode points at |
+| Foundations/Semantic/Elevation | `--box-shadow` | `02-semantic/elevation.md` | Each role on its surface, Light and Dark side by side |
 | Foundations/Components | `--map-marker` · `--plate` | `03-components/<name>.md` | Component tokens, Light and Dark |
 | Foundations/Iconography | `--iconography` | `iconography.md` | The product's lucide icons by category, RTL mirroring |
 

@@ -2,7 +2,9 @@
    Driver app languages: Urdu, Hindi, Bengali.
    Not part of the design system yet (the DS has Arabic and English). Like
    the DS modes, they point the semantic tokens (semantic/typography.css)
-   at other primitives and never change a primitive's value. If they join
+   at other primitives and never change a primitive's value. Exception:
+   Urdu's line-heights are raw rem values (3rem, 2.25rem … aren't on the
+   line-height scale) until Urdu joins the DS. If they join
    the DS, these blocks move there as more modes.
    ───────────────────────────────────────────────────────────────────────── */
 

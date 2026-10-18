@@ -158,7 +158,7 @@ One commit on `ds/semantic`, after this file is reviewed:
 | **#2 Page** | `canvas` is the page: the office layout paints the main area with it. So `canvas` → `bg/page` and `background`/`card` → `bg/surface`, as proposed |
 | **#4 Overlay** | `bg/overlay` = `neutral-950` at `opacity/20` (Light) and `opacity/40` (Dark), built with `color-mix()` from two primitives, so no new primitive was needed. Dialogs and sheets use it instead of `bg-black/20` and `bg-black/10` |
 | **Tooltip** | `bg/inverse` + `text/on-inverse` replace `bg-foreground` + `text-background` |
-| **Cross uses** | A token used on another property is written out, e.g. `border-(--background-color-surface)` for a ring that matches the card |
+| **Cross uses** | A token used on another property is written out, e.g. `border-(--color-bg-surface)` for a ring that matches the card (also `ring-(--color-bg-*)`, `fill-(--color-bg-*)`) |
 | **Totals** | bg 21 · text 18 · icon 10 · border 8 · chart 6 = **63**, plus 13 component tokens |
 | **Check** | Every element's colors on 14 app pages, Light and Dark, were compared before and after. Only text colors moved, one step, as listed in [Visible changes](#visible-changes). No background or border changed |
 

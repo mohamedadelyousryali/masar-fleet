@@ -1,9 +1,9 @@
 /* ─────────────────────────────────────────────────────────────────────────
-   Tier 1 · Primitives · number (Figma group `number/*`)
+   Tier 1 · Primitives · number
    One closed scale of raw sizes. The name is the px value; the value is in
    rem so spacing and radius follow the user's browser font size.
-   Nothing uses these directly: semantic/dimension.css aliases them as spacing and
-   radius. `number` is not a Tailwind namespace, so no utilities are made.
+   Nothing uses these directly: the Dimension and Responsive tokens alias
+   them (spacing, border radius, border width, icon size, control, grid). `number` is not a Tailwind namespace, so no utilities are made.
    ───────────────────────────────────────────────────────────────────────── */
 
 @theme static {

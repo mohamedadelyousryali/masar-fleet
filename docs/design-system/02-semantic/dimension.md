@@ -18,21 +18,21 @@ The space between and inside things: padding, margin, gap. The class is the step
 
 | Token | Value | Used for |
 |---|---|---|
-| `--spacing-0` | `number-0` · 0px | No space |
-| `--spacing-0_5` | `number-2` · 2px | Hairline gaps: badge padding, stacked lines |
-| `--spacing-1` | `number-4` · 4px | Icon to text in small controls |
-| `--spacing-1_5` | `number-6` · 6px | Icon to text in controls, tight lists |
-| `--spacing-2` | `number-8` · 8px | The most used gap: inside rows, between controls |
-| `--spacing-2_5` | `number-10` · 10px | Control padding on desktop |
-| `--spacing-3` | `number-12` · 12px | Card and table cell padding, form gaps |
-| `--spacing-4` | `number-16` · 16px | Card padding, section gaps |
-| `--spacing-5` | `number-20` · 20px | Detail-page indents, driver app gaps |
-| `--spacing-6` | `number-24` · 24px | Page padding on desktop, gaps between cards |
-| `--spacing-8` | `number-32` · 32px | Gaps between page sections |
-| `--spacing-10` | `number-40` · 40px | Empty and loading states |
-| `--spacing-12` | `number-48` · 48px | Room for a button inside an input |
-| `--spacing-16` | `number-64` · 64px | Empty states inside a page |
-| `--spacing-20` | `number-80` · 80px | Full-page messages: not found, no access |
+| `--spacing-0` | → `--number-0` · 0px | No space |
+| `--spacing-0_5` | → `--number-2` · 2px | Hairline gaps: badge padding, stacked lines |
+| `--spacing-1` | → `--number-4` · 4px | Icon to text in small controls |
+| `--spacing-1_5` | → `--number-6` · 6px | Icon to text in controls, tight lists |
+| `--spacing-2` | → `--number-8` · 8px | The most used gap: inside rows, between controls |
+| `--spacing-2_5` | → `--number-10` · 10px | Control padding on desktop |
+| `--spacing-3` | → `--number-12` · 12px | Card and table cell padding, form gaps |
+| `--spacing-4` | → `--number-16` · 16px | Card padding, section gaps |
+| `--spacing-5` | → `--number-20` · 20px | Detail-page indents, driver app gaps |
+| `--spacing-6` | → `--number-24` · 24px | Page padding on desktop, gaps between cards |
+| `--spacing-8` | → `--number-32` · 32px | Gaps between page sections |
+| `--spacing-10` | → `--number-40` · 40px | Empty and loading states |
+| `--spacing-12` | → `--number-48` · 48px | Room for a button inside an input |
+| `--spacing-16` | → `--number-64` · 64px | Empty states inside a page |
+| `--spacing-20` | → `--number-80` · 80px | Full-page messages: not found, no access |
 
 ### border-radius · 6
 
@@ -40,12 +40,12 @@ Corners. The class is `rounded-` and the step: `--border-radius-lg` = `rounded-l
 
 | Token | Value | Used for |
 |---|---|---|
-| `--border-radius-xs` | `number-4` · 4px | Inline chips, code, the number plate, chart marks |
-| `--border-radius-md` | `number-8` · 8px | Menu items, small buttons, tooltips |
-| `--border-radius-lg` | `number-10` · 10px | Controls on desktop |
-| `--border-radius-xl` | `number-14` · 14px | Cards and panels |
-| `--border-radius-2xl` | `number-18` · 18px | Cards on mobile |
-| `--border-radius-full` | `number-9999` | Badges, avatars, dots |
+| `--border-radius-xs` | → `--number-4` · 4px | Inline chips, code, the number plate, chart marks |
+| `--border-radius-md` | → `--number-8` · 8px | Menu items, small buttons, tooltips |
+| `--border-radius-lg` | → `--number-10` · 10px | Controls on desktop |
+| `--border-radius-xl` | → `--number-14` · 14px | Cards and panels |
+| `--border-radius-2xl` | → `--number-18` · 18px | Cards on mobile |
+| `--border-radius-full` | → `--number-9999` | Badges, avatars, dots |
 
 ### border-width · 3
 
@@ -53,9 +53,9 @@ Line widths: borders, dividers, rings and outlines. `thin` · `medium` · `thick
 
 | Token | Value | Used for |
 |---|---|---|
-| `--border-width-thin` | `number-1` · 1px | Every default border and divider |
-| `--border-width-medium` | `number-2` · 2px | Selected tab underline, strong outline, focus, invalid input |
-| `--border-width-thick` | `number-4` · 4px | Colored edge stripe on alerts and cards |
+| `--border-width-thin` | → `--number-1` · 1px | Every default border and divider |
+| `--border-width-medium` | → `--number-2` · 2px | Selected tab underline, strong outline, focus, invalid input |
+| `--border-width-thick` | → `--number-4` · 4px | Colored edge stripe on alerts and cards |
 
 ### icon-size · 5
 
@@ -63,11 +63,11 @@ Width and height of an icon: `icon-size-md`. Controls use `--control-icon-size` 
 
 | Token | Value | Used for |
 |---|---|---|
-| `--icon-size-xs` | `number-12` · 12px | Inside badges and chips |
-| `--icon-size-sm` | `number-14` · 14px | Next to small text: table cells, captions |
-| `--icon-size-md` | `number-16` · 16px | The default: buttons, menus, inputs, sidebar |
-| `--icon-size-lg` | `number-20` · 20px | Page headers, empty states, driver app |
-| `--icon-size-xl` | `number-24` · 24px | Feature tiles, large empty states |
+| `--icon-size-xs` | → `--number-12` · 12px | Inside badges and chips |
+| `--icon-size-sm` | → `--number-14` · 14px | Next to small text: table cells, captions |
+| `--icon-size-md` | → `--number-16` · 16px | The default: buttons, menus, inputs, sidebar |
+| `--icon-size-lg` | → `--number-20` · 20px | Page headers, empty states, driver app |
+| `--icon-size-xl` | → `--number-24` · 24px | Feature tiles, large empty states |
 
 ### focus · 2
 
@@ -75,8 +75,8 @@ The keyboard focus ring. One utility draws it: `focus-visible:focus-ring` (or `f
 
 | Token | Value | Used for |
 |---|---|---|
-| `--focus-width` | `border-width-medium` · 2px | Thickness of the ring |
-| `--focus-offset` | `border-width-medium` · 2px | Gap between the control and its ring |
+| `--focus-width` | → `--border-width-medium` · 2px | Thickness of the ring |
+| `--focus-offset` | → `--border-width-medium` · 2px | Gap between the control and its ring |
 
 ## Rules
 

@@ -78,7 +78,7 @@ Both Typography docs are generated from the CSS like the other collections, and 
 ## Decided while building
 
 - **Nine styles, not eight.** `body-large` (16 / 24, normal) covers the `text-base` uses: card titles, the driver app.
-- **`@theme inline static`.** The class reads the primitive directly (`text-body` → `var(--text-sm)`), so a language mode that changes a line height or a weight reaches it (the driver app's Urdu needs both). With plain `static`, the alias was resolved once at `:root` and the Urdu link on the driver login lost its taller line.
+- **`@theme inline static`.** The class reads its token directly, not a value resolved once at `:root` (today `text-body` → `var(--font-size-body)`, see below), so a language mode that changes a line height or a weight reaches it (the driver app's Urdu needs both). With plain `static`, the alias was resolved once at `:root` and the Urdu link on the driver login lost its taller line.
 - **A weight override stays when the place needs it.** 126 files moved: `text-sm` → `text-body` (289), `text-xs` → `text-caption` (199), `text-sm font-medium` → `text-body-strong`, `text-xs font-medium` → `text-label`, and so on. Where the old code had no weight (`text-lg` in the driver app), it keeps its look with `text-subtitle font-normal`. Bold on a heading became semibold (6 places).
 - **Text inside a heavier parent.** A style sets its own weight, so text that used to inherit 500 from its parent got it back explicitly (the "of 40" on the overview, the switch count, the sidebar group labels).
 - **`leading-4` and `leading-5` are gone.** The button's small size uses `text-label`; the sidebar badge and the switch count keep their 20px height with `py-0.5`.

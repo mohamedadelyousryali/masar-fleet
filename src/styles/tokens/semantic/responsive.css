@@ -1,7 +1,8 @@
 /* ─────────────────────────────────────────────────────────────────────────
    Tier 2 · Responsive (Figma collection "Responsive", modes Desktop · Tablet · Mobile)
-   Sizes that change with the screen width, for the office app. Desktop is
-   the default (1024px and up); Tablet takes over below the laptop
+   Sizes that change with the screen width, for the office app. The Desktop
+   mode is the default (from the laptop breakpoint, 1024px, up: it covers
+   the laptop, desktop and wide screens); Tablet takes over below the laptop
    breakpoint and Mobile below the tablet one. Components read these tokens,
    so there are no separate tablet or mobile variants.
    Groups: breakpoint · control · surface · grid. The grid group holds

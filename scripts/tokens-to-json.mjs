@@ -272,7 +272,7 @@ G = "Charts";
 for (let i = 1; i <= 6; i++) addPair(`--color-chart-${i}`, `${BGC}surface`, "ui", "chart mark on a card");
 G = "Component tokens";
 addPair("--plate-text", "--plate-bg", "text", "number plate");
-for (const s of ["ok", "warn", "neutral", "danger", "brand"]) addPair("--map-marker-glyph", `--map-marker-${s}`, "text", "glyph on a map marker");
+for (const s of ["success", "warning", "neutral", "danger", "brand"]) addPair("--map-marker-glyph", `--map-marker-${s}`, "text", "glyph on a map marker");
 
 // ── Tier 1 · Number + Tier 2 · Dimension (spacing, radius) ──────────────
 // Responsive values alias these, so they're parsed first to resolve px.
