@@ -1,8 +1,8 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { SelectMenu } from "@/components/ui/select-menu";
+import { Button } from "@/components/atoms/button";
+import { SelectMenu } from "@/components/molecules/select-menu";
 import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/config";
 import { formatNumber } from "@/lib/format";

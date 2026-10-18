@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, SearchX } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/atoms/button";
 import { getFeedback } from "@/i18n/feedback";
 
 // A missing vehicle, incident or work order: say so in the user's language,

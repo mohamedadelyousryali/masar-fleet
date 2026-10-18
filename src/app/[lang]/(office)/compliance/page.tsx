@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/atoms/tooltip";
 import { complianceEntities, type ComplianceEntity, type ComplianceKind } from "@/components/compliance/entities";
 import { CircleCheck, ChevronRight, Hourglass, ShieldCheck, Truck, UserX } from "lucide-react";
-import { DataTable } from "@/components/ui/data-table";
-import { SwitchLabel, switchClass } from "@/components/ui/switch";
-import { PageHeader } from "@/components/fleet/page-header";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatCard, type StatTone } from "@/components/ui/stat-card";
+import { DataTable } from "@/components/organisms/data-table";
+import { SwitchLabel, switchClass } from "@/components/atoms/switch";
+import { PageHeader } from "@/components/organisms/page-header";
+import { PlateNumber } from "@/components/atoms/plate-number";
+import { StatCard, type StatTone } from "@/components/molecules/stat-card";
 import { complianceSnapshot } from "@/db/queries/compliance";
 import { DownloadMenu } from "@/components/reports/download-menu";
 import { getReportBuilderDictionary } from "@/i18n/report-builder-dictionary";
@@ -27,7 +27,7 @@ import type { DocumentType, Role } from "@/db/schema";
 import { formatNumber, requestNow } from "@/lib/format";
 import { pct } from "@/components/compliance/describe";
 import { cn } from "@/lib/utils";
-import { NoAccess } from "@/components/fleet/no-access";
+import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { branchOptions } from "@/db/queries/branches";
 

@@ -4,7 +4,7 @@ import * as React from "react"
 import { AlertDialog as AlertPrimitive } from "@base-ui/react/alert-dialog"
 import { cn } from "@/lib/utils"
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/atoms/button"
 
 // A centered confirm for actions that need a second look (deactivate,
 // revoke). Esc and Cancel close it; it never closes on an outside click.

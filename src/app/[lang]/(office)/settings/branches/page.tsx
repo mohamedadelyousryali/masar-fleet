@@ -1,5 +1,5 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { NoAccess } from "@/components/fleet/no-access";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
+import { NoAccess } from "@/components/molecules/no-access";
 import { AddBranchForm, DeleteBranchButton } from "@/components/settings/branches";
 import { branchName, branchUsage, listBranches } from "@/db/queries/branches";
 import { isCity } from "@/domain/settings/cities";

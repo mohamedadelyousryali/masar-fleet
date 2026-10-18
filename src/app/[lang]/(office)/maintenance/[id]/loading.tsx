@@ -1,4 +1,4 @@
-import { DetailSkeleton } from "@/components/fleet/page-skeleton";
+import { DetailSkeleton } from "@/components/organisms/page-skeleton";
 
 export default function Loading() {
   return <DetailSkeleton />;

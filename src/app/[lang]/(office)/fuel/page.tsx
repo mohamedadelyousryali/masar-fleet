@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Flame, Route, TrendingUp, Truck, Upload, Wallet } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { StatCard } from "@/components/ui/stat-card";
-import { PageHeader } from "@/components/fleet/page-header";
-import { PlateNumber, plateText } from "@/components/fleet/plate-number";
-import { StatusBadge } from "@/components/fleet/status-badge";
-import { DataTable } from "@/components/ui/data-table";
+import { buttonVariants } from "@/components/atoms/button";
+import { StatCard } from "@/components/molecules/stat-card";
+import { PageHeader } from "@/components/organisms/page-header";
+import { PlateNumber, plateText } from "@/components/atoms/plate-number";
+import { StatusBadge } from "@/components/atoms/status-badge";
+import { DataTable } from "@/components/organisms/data-table";
 import { describeFlag } from "@/components/incidents/describe";
 import { fuelFillExtras, listFuel, type FuelRow } from "@/db/queries/ops";
 import { FillPanel } from "@/components/fuel/fill-panel";
@@ -20,7 +20,7 @@ import {
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatDate, formatNumber, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
+import { NoAccess, ViewOnlyNote } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 
 const PERIODS = ["7", "30", "90"] as const;

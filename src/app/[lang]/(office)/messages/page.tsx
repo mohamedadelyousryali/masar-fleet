@@ -1,10 +1,10 @@
 import { MessagesSquare } from "lucide-react";
-import { PageHeader } from "@/components/fleet/page-header";
+import { PageHeader } from "@/components/organisms/page-header";
 import { Inbox } from "@/components/messages/inbox";
 import { ThreadList } from "@/components/messages/thread-list";
 import { listThreads } from "@/db/queries/ops";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
-import { NoAccess } from "@/components/fleet/no-access";
+import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 
 export default async function MessagesPage() {

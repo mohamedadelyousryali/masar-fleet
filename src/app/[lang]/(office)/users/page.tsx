@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { NoAccess } from "@/components/fleet/no-access";
-import { PageHeader } from "@/components/fleet/page-header";
+import { NoAccess } from "@/components/molecules/no-access";
+import { PageHeader } from "@/components/organisms/page-header";
 import { UsersView } from "@/components/users/users-view";
 import type { Status, UserRow } from "@/components/users/user-sheets";
 import * as s from "@/db/schema";

@@ -1,5 +1,5 @@
 import { and, asc, eq, ne, notInArray } from "drizzle-orm";
-import { PageHeader } from "@/components/fleet/page-header";
+import { PageHeader } from "@/components/organisms/page-header";
 import {
   NewWorkOrderForm,
   type FormVehicle,
@@ -9,7 +9,7 @@ import * as s from "@/db/schema";
 import { getIncident } from "@/db/queries/ops";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
-import { NoAccess } from "@/components/fleet/no-access";
+import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { workOrderPrefill } from "@/domain/incident/next-step";
 import { SYSTEM_OF_CATEGORY } from "@/domain/maintenance/faults";

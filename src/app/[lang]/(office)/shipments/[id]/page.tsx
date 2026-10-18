@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { PageHeader } from "@/components/fleet/page-header";
+import { PageHeader } from "@/components/organisms/page-header";
 import { notFound } from "next/navigation";
 import { ChevronDown, TriangleAlert } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge } from "@/components/fleet/status-badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/card";
+import { PlateNumber } from "@/components/atoms/plate-number";
+import { StatusBadge } from "@/components/atoms/status-badge";
 import { AssignButton } from "@/components/shipments/assign-button";
 import { ManualAssign } from "@/components/shipments/manual-assign";
 import { ShipmentForm } from "@/components/shipments/shipment-form";
@@ -18,7 +18,7 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatDate, formatNumber, formatTime } from "@/lib/format";
 import { getCurrentUser } from "@/lib/session";
 import { canAct } from "@/lib/auth/permissions";
-import { NoAccess } from "@/components/fleet/no-access";
+import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { formPlaces, riyadhParts } from "../form-data";
 

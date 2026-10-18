@@ -3,12 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CircleCheck, Download, MessageSquare, StickyNote, Wrench } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/atoms/button";
 import type { CloseReason } from "@/db/schema";
 import { buildXlsx, saveBlob, type Cell } from "@/lib/xlsx";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
-import { usePanelOpen } from "@/components/ui/side-panel";
+import { usePanelOpen } from "@/components/organisms/side-panel";
 import {
   askDriverAboutFillAction,
   fillNoteAction,
@@ -16,7 +16,7 @@ import {
   fillWorkOrderAction,
 } from "@/server/fuel-panel-actions";
 
-export { PanelClose, PanelHost, PanelShell } from "@/components/ui/side-panel";
+export { PanelClose, PanelHost, PanelShell } from "@/components/organisms/side-panel";
 
 const field = "w-full rounded-lg border bg-surface px-3 py-2 text-body";
 

@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { NoAccess } from "@/components/fleet/no-access";
-import { StatusBadge, severityTone } from "@/components/fleet/status-badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
+import { NoAccess } from "@/components/molecules/no-access";
+import { StatusBadge, severityTone } from "@/components/atoms/status-badge";
 import { ThresholdsForm } from "@/components/settings/thresholds-form";
 import type { AlertType, IssueCategory, Severity } from "@/db/schema";
 import { ALERT_DEFAULTS, ALSO_NOTIFY, DRIVER_REPORT_ROUTES, ESCALATION_LADDER, RUNS_24_7, SLA_MINUTES, slaMinutesFor } from "@/domain/incident/routing";

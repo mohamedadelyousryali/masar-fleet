@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarCheck, MessageSquare, TriangleAlert, User } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { LinkPending } from "@/components/layout/link-pending";
+import { LinkPending } from "@/components/atoms/link-pending";
 
 // Thumb-reachable tabs. "Report" is always one tap away and always red; the
 // active tab gets a filled pill so it still stands out when it's "Report".

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CalendarCheck, LoaderCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { createServiceWorkOrderAction } from "@/server/planning-actions";
 import { useAction } from "@/lib/use-action";
 

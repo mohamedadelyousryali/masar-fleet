@@ -1,11 +1,11 @@
 import { ChartColumn, Clock, Gauge, Route, Wallet } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlateNumber } from "@/components/fleet/plate-number";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/card";
+import { PlateNumber } from "@/components/atoms/plate-number";
 import { CostPerKmChart, UtilizationChart, type WeekPoint } from "@/components/reports/charts";
 import { Kpi } from "@/components/reports/kpi";
-import { DataTable } from "@/components/ui/data-table";
+import { DataTable } from "@/components/organisms/data-table";
 import { matches, pageSize, paginate, param, plateSearchText } from "@/domain/list/query";
-import { TitleWithInfo } from "@/components/ui/info-tip";
+import { TitleWithInfo } from "@/components/molecules/info-tip";
 import { getFleetReport } from "@/db/queries/reports";
 import { fill, type Dictionary } from "@/i18n/dictionary";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";

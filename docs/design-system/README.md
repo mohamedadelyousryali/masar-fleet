@@ -31,9 +31,9 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 | | Responsive | `breakpoint` · `control` · `surface` · `grid` | Responsive *(Desktop · Tablet · Mobile)* | `semantic/responsive.css` | Foundations › Semantic › Responsive | [02-semantic/responsive.md](02-semantic/responsive.md) |
 | | Typography | `text-styles` · `font-size` · `line-height` · `font-weight` · `letter-spacing` | Typography *(Arabic · English)* | `semantic/typography.css` | Foundations › Semantic › Typography | [02-semantic/typography.md](02-semantic/typography.md) |
 | | Elevation | `box-shadow` | Effect styles *(Light · Dark)* | `semantic/elevation.css` | Foundations › Semantic › Elevation | [02-semantic/elevation.md](02-semantic/elevation.md) |
-| **Components** | map-marker | — | — | `components/map-marker.css` | Foundations › Components › map-marker | [03-components/map-marker.md](03-components/map-marker.md) |
-| | plate | — | — | `components/plate.css` | Foundations › Components › plate | [03-components/plate.md](03-components/plate.md) |
-| | Atoms · Molecules · Organisms | — | Pages 10–59 | `src/components/` | *planned* | — |
+| **Components** | Atoms · Molecules · Organisms | one folder per level | Pages 10–59 | `src/components/<level>/` | Components › Atoms · Molecules · Organisms | [03-components/README.md](03-components/README.md) |
+| | map-marker *(component tokens)* | — | — | `components/atoms/map-marker.css` | Foundations › Component tokens › map-marker | [03-components/atoms/map-marker.md](03-components/atoms/map-marker.md) |
+| | plate *(component tokens)* | — | — | `components/atoms/plate.css` | Foundations › Component tokens › plate | [03-components/atoms/plate.md](03-components/atoms/plate.md) |
 | *(foundation page)* | Iconography | 13 categories (fleet, tracking, shipments …) | Page 07 | `lucide-react` · `stories/foundations/icon-categories.ts` | Foundations › Iconography | [iconography.md](iconography.md) |
 
 **Known gaps** (to close as we go):
@@ -89,9 +89,9 @@ In code, each collection is one CSS file, and each mode is one CSS selector or m
 |---|---|---|---|
 | **Primitives** | Raw values with no meaning: a color step, a number, a font size | No | Only the semantic tier |
 | **Semantic** | Meaning: `--color-bg-brand-solid`, `--color-text-danger`, `--spacing-4`, `--text-body`. Each value aliases a primitive | Yes: Light/Dark, Desktop/Tablet/Mobile, Arabic/English | Components |
-| **Components** | Buttons, cards, tables, built from semantic tokens | Inherited from the semantic tier | Screens |
+| **Components** | Buttons, cards, tables, built from semantic tokens, sorted into atoms, molecules and organisms ([03-components/](03-components/README.md)) | Inherited from the semantic tier | Screens |
 
-A few **component tokens** exist where no semantic token fits: the number plate and the map markers (`components/`). See [naming](00-rules/naming.md) rule 10. (`--control-*` is a semantic group in Responsive, not a component token.)
+A few **component tokens** exist where no semantic token fits: the number plate and the map markers (`components/atoms/`). See [naming](00-rules/naming.md) rule 10. (`--control-*` is a semantic group in Responsive, not a component token.)
 
 ---
 
@@ -114,24 +114,37 @@ src/
 │   │   ├── responsive.css Desktop · Tablet · Mobile, breakpoints, layouts
 │   │   ├── typography.css Arabic · English: text-styles and the tokens they read
 │   │   └── elevation.css  Light · Dark: box-shadow by role
-│   └── components/        Tier 3 · component tokens
-│       ├── map-marker.css
-│       └── plate.css
+│   └── components/        Tier 3 · component tokens, in their component's level
+│       └── atoms/
+│           ├── map-marker.css
+│           └── plate.css
 ├── app/globals.css        imports the token files
 ├── components/            Tier 3 · components
-└── stories/foundations/   Storybook pages, same tree
-    ├── rules/             Naming.stories.tsx (00-rules/naming.md)
-    ├── primitives/        Primitives.stories.tsx (colors · number · opacity · typography · box-shadow)
-    ├── semantic/          Color · Dimension · Responsive · Typography · Elevation
-    ├── components/        Components.stories.tsx (map-marker · plate)
-    ├── color-table.tsx    the Light/Dark token table shared by Color and Components
-    ├── Iconography.stories.tsx  + icon-categories.ts (the groups)
-    └── tokens.ts, generated/   data the pages read
+│   ├── atoms/             one element or one control
+│   ├── molecules/         a few atoms, one job
+│   ├── organisms/         a section of a screen
+│   ├── providers/         direction.tsx (not a level)
+│   └── auth/, fleet/, fuel/ …  product code, by feature
+└── stories/
+    ├── Introduction.stories.tsx
+    ├── foundations/       token pages, same tree
+    │   ├── rules/         Naming.stories.tsx (00-rules/naming.md)
+    │   ├── primitives/    Primitives.stories.tsx (colors · number · opacity · typography · box-shadow)
+    │   ├── semantic/      Color · Dimension · Responsive · Typography · Elevation
+    │   ├── component-tokens/  ComponentTokens.stories.tsx (map-marker · plate)
+    │   ├── color-table.tsx    the Light/Dark token table shared by Color and Component tokens
+    │   ├── Iconography.stories.tsx  + icon-categories.ts (the groups)
+    │   └── tokens.ts, generated/   data the pages read
+    └── components/        component pages, same tree as src/components
+        ├── atoms/         Atoms.stories.tsx (the overview), then <name>.stories.tsx
+        ├── molecules/     Molecules.stories.tsx
+        ├── organisms/     Organisms.stories.tsx
+        └── level-page.tsx the overview page, read from the folders
 ```
 
 ### Docs (this folder)
 
-One folder for the rules, then one folder per tier and one file per collection or group, the same as the table in section 1.
+One folder for the rules, then one folder per tier and one file per collection or group, the same as the table in section 1. Tier 3 adds one folder per atomic level.
 
 ```
 docs/design-system/
@@ -152,9 +165,16 @@ docs/design-system/
 │   ├── responsive.md      generated from code
 │   ├── typography.md      generated from code
 │   └── elevation.md       generated from code
-├── 03-components/         Tier 3 · component tokens
-│   ├── map-marker.md      generated from code
-│   └── plate.md           generated from code
+├── 03-components/         Tier 3 · components
+│   ├── README.md          the levels, the rule for picking one, every component
+│   ├── atoms/
+│   │   ├── README.md
+│   │   ├── map-marker.md  component tokens, generated from code
+│   │   └── plate.md       component tokens, generated from code
+│   ├── molecules/
+│   │   └── README.md
+│   └── organisms/
+│       └── README.md
 ├── guides/                how to work with the system
 │   ├── storybook.md       running and writing stories
 │   └── figma-sync-colors.js
@@ -213,6 +233,7 @@ Statuses here stay coarse (Planned · In progress · Done). Day-to-day progress 
 | Typography: 9 text styles, 12px minimum, generated docs | Semantic | Done | [proposals/2026-10-typography.md](proposals/2026-10-typography.md) |
 | Elevation: 5 shadow roles (surface · surface-hover · control · raised · modal), Dark drops card shadows | Semantic | Done | [proposals/2026-10-elevation.md](proposals/2026-10-elevation.md) |
 | **Motion** (durations, easing), **z-index** | Semantic | Planned | New files `src/styles/tokens/semantic/<name>.css`, each with a doc in `02-semantic/` |
+| Components sorted into atoms · molecules · organisms | Components | Done | [03-components/README.md](03-components/README.md) |
 | Component stories | Components | Planned | — |
 
 **Parked** (decided to think about later):

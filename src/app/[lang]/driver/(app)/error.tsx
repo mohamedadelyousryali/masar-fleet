@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useParams } from "next/navigation";
 import { TriangleAlert, RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { getFeedback } from "@/i18n/feedback";
 
 // The driver's own language, a big retry button, and no technical details.

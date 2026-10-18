@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Search, SlidersHorizontal, Truck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { cn } from "@/lib/utils";
-import { segmentClass, segmentedClass } from "@/components/ui/segmented";
-import { Input } from "@/components/ui/input";
+import { segmentClass, segmentedClass } from "@/components/atoms/segmented";
+import { Input } from "@/components/atoms/input";
 import { Mono, Page, Panel, Section, tokensTitle, UsedFor, TABLE_HEAD } from "@/stories/kit/docs";
 import { useStoryEnv, useT } from "@/stories/kit/env";
 import { tokens } from "../tokens";

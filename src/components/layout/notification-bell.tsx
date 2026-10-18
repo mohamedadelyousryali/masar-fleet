@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Bell, Smartphone, X } from "lucide-react";
 import { markAllReadAction, openNotificationAction } from "@/server/actions";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { formatNumber } from "@/lib/format";
 import { useAction } from "@/lib/use-action";
 import type { Locale } from "@/i18n/config";

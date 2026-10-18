@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { TrendingDown, TrendingUp, type LucideIcon } from "lucide-react";
-import { StatCard } from "@/components/ui/stat-card";
+import { StatCard } from "@/components/molecules/stat-card";
 import { formatPct } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";

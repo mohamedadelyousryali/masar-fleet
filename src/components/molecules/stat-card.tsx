@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Figure } from "@/components/ui/figure";
-import { InfoTip } from "@/components/ui/info-tip";
+import { Card, CardContent } from "@/components/atoms/card";
+import { Figure } from "@/components/atoms/figure";
+import { InfoTip } from "@/components/molecules/info-tip";
 import { cn } from "@/lib/utils";
 
 export type StatTone = "ok" | "warn" | "danger" | "info" | "muted";

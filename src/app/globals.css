@@ -14,8 +14,8 @@
 @import "../styles/tokens/semantic/responsive.css";
 @import "../styles/tokens/semantic/typography.css";
 @import "../styles/tokens/semantic/elevation.css";
-@import "../styles/tokens/components/map-marker.css";
-@import "../styles/tokens/components/plate.css";
+@import "../styles/tokens/components/atoms/map-marker.css";
+@import "../styles/tokens/components/atoms/plate.css";
 /* Driver app only, not in the DS yet: Urdu, Hindi, Bengali. */
 @import "../styles/driver-languages.css";
 

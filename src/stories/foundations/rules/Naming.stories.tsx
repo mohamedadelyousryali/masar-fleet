@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ArrowDown, ArrowRight, Check, CircleAlert, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Input } from "@/components/ui/input";
+import { Input } from "@/components/atoms/input";
 import { Callout, Mono, Page, Panel, Section, Rich, TABLE_HEAD } from "@/stories/kit/docs";
 import { useT } from "@/stories/kit/env";
 import { tokens } from "../tokens";
@@ -718,7 +718,7 @@ const RULES: { n: number; rule: L; yes: string[]; no: string[]; yesNote?: L; noN
   { n: 7, rule: { ar: "الكود = Figma: الـ collection وبعده المسار، والـ / بتبقى -", en: "Code = Figma: the collection, then the path, with / as -" }, yes: ["--color-bg-brand-solid"], yesNote: { ar: "= `Color › bg/brand/solid` في Figma", en: "= `Color › bg/brand/solid` in Figma" }, no: [], noNote: { ar: "اسم مختلف في كل مكان", en: "A different name in each place" } },
   { n: 8, rule: { ar: "أي كلمة جديدة بتدخل naming.md الأول، ومعاها معناها", en: "A new word goes into naming.md first, with what it means" }, yes: [], yesNote: { ar: "الكلمة في اللستة قبل أول token", en: "The word is in the list before the first token" }, no: [], noNote: { ar: "كلمة موجودة في token واحد بس", en: "A word that appears in one token only" } },
   { n: 9, rule: { ar: "الحالة العادية مالهاش كلمة", en: "The resting state has no word" }, yes: ["--color-bg-brand-solid", "--color-bg-brand-solid-hover"], no: ["--color-bg-brand-solid-default"] },
-  { n: 10, rule: { ar: "الـ component tokens استثناء: بس لما مفيش semantic token يغطّي القيمة. مكانها `components/`، وبتبدأ باسم الـ component", en: "Component tokens are the exception: only when no semantic token covers the value. They live in `components/` and start with the component name" }, yes: ["--plate-bg"], yesNote: { ar: "في `components/plate.css`", en: "in `components/plate.css`" }, no: ["--plate-bg"], noNote: { ar: "في `semantic/color.css`", en: "in `semantic/color.css`" } },
+  { n: 10, rule: { ar: "الـ component tokens استثناء: بس لما مفيش semantic token يغطّي القيمة. مكانها `components/<level>/`، وبتبدأ باسم الـ component", en: "Component tokens are the exception: only when no semantic token covers the value. They live in `components/<level>/` and start with the component name" }, yes: ["--plate-bg"], yesNote: { ar: "في `components/atoms/plate.css`", en: "in `components/atoms/plate.css`" }, no: ["--plate-bg"], noNote: { ar: "في `semantic/color.css`", en: "in `semantic/color.css`" } },
   { n: 11, rule: { ar: "حروف صغيرة، والكلمات جوه الـ level الواحد بينها -", en: "Lowercase, words joined by - inside one level" }, yes: ["on-brand"], no: ["onBrand", "On_Brand"] },
 ];
 

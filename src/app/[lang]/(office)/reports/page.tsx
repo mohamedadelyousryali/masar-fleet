@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { NoAccess } from "@/components/fleet/no-access";
-import { PageHeader } from "@/components/fleet/page-header";
+import { buttonVariants } from "@/components/atoms/button";
+import { NoAccess } from "@/components/molecules/no-access";
+import { PageHeader } from "@/components/organisms/page-header";
 import { DownloadMenu, PrintHeader } from "@/components/reports/download-menu";
 import { fleetTab } from "@/components/reports/fleet-tab";
 import { moduleTab, type ModuleTabKey } from "@/components/reports/module-tab";
@@ -20,7 +20,7 @@ import { pageAccess } from "@/lib/auth/guard";
 import { formatDate, requestNow } from "@/lib/format";
 import { fileTag, periodParams, resolvePeriod } from "@/lib/report-period";
 import { cn } from "@/lib/utils";
-import { HeaderActions } from "@/components/layout/header-actions";
+import { HeaderActions } from "@/components/atoms/header-actions";
 import type { Sheet } from "@/lib/xlsx";
 
 const TABS = ["fleet", "fuel", "maintenance", "workshops", "shipments", "incidents", "saved"] as const;

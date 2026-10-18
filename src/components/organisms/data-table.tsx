@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Pagination, type PaginationLabels } from "@/components/ui/pagination";
-import { control, SelectMenu } from "@/components/ui/select-menu";
+import { Button } from "@/components/atoms/button";
+import { Pagination, type PaginationLabels } from "@/components/molecules/pagination";
+import { control, SelectMenu } from "@/components/molecules/select-menu";
 import { PAGE_SIZES } from "@/domain/list/query";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
-import { SwitchLabel, switchClass } from "@/components/ui/switch";
+import { SwitchLabel, switchClass } from "@/components/atoms/switch";
 
 // `emptyLabel` names the no-choice option when it isn't "all" (e.g. a day filter defaulting to today).
 // A `toggle` filter is an on/off switch beside the dropdowns (?key=1 when on).

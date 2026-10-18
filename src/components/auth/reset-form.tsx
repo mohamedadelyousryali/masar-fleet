@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { LoaderCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { resetPasswordAction } from "@/server/auth-actions";
 
 export function ResetForm({

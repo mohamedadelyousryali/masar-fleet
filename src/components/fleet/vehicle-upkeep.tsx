@@ -1,16 +1,16 @@
 import Link from "next/link";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { buttonVariants } from "@/components/ui/button";
-import { StatusBadge, workOrderTone } from "@/components/fleet/status-badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
+import { buttonVariants } from "@/components/atoms/button";
+import { StatusBadge, workOrderTone } from "@/components/atoms/status-badge";
 import type { VehicleUpkeep } from "@/db/queries/vehicle-upkeep";
 import type { Dictionary } from "@/i18n/dictionary";
 import { fill } from "@/i18n/dictionary";
 import type { MonitoringDictionary } from "@/i18n/monitoring-dictionary";
 import type { Locale } from "@/i18n/config";
 import { formatDate, formatNumber, formatTime } from "@/lib/format";
-import { StatCard } from "@/components/ui/stat-card";
+import { StatCard } from "@/components/molecules/stat-card";
 import { Droplet, Fuel, Gauge, Receipt, Wallet, Wrench, type LucideIcon } from "lucide-react";
-import { PanelLink } from "@/components/ui/side-panel";
+import { PanelLink } from "@/components/organisms/side-panel";
 
 // The vehicle profile's Fuel, Maintenance and Costs tabs
 // (docs/ux/monitoring.md). Read only: each row links to where the work is done.

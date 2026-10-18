@@ -4,11 +4,11 @@
 
 Components · Modes: Light · Dark
 
-Fleet markers on the map. The basemap is light in both themes, so the values don't change in Dark on purpose. Only for values no [semantic color](../02-semantic/color.md) covers ([naming rule 10](../00-rules/naming.md)).
+Fleet markers on the map. The basemap is light in both themes, so the values don't change in Dark on purpose. Only for values no [semantic color](../../02-semantic/color.md) covers ([naming rule 10](../../00-rules/naming.md)).
 
 | Code | Storybook |
 |---|---|
-| [`src/styles/tokens/components/map-marker.css`](../../../src/styles/tokens/components/map-marker.css) | Foundations › Components › map-marker |
+| [`src/styles/tokens/components/atoms/map-marker.css`](../../../../src/styles/tokens/components/atoms/map-marker.css) | Foundations › Component tokens › map-marker |
 
 ## Tokens
 
@@ -29,4 +29,4 @@ Fleet markers on the map. The basemap is light in both themes, so the values don
 ## Rules
 
 1. Only this component uses these tokens, through `var(--map-marker-success)`.
-2. Each value aliases a [color primitive](../01-primitives/colors.md).
+2. Each value aliases a [color primitive](../../01-primitives/colors.md).
