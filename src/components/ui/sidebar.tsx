@@ -242,7 +242,7 @@ function Sidebar({
         <div
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
-          className="flex size-full flex-col bg-sunken group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:shadow-sm group-data-[variant=floating]:ring-thin group-data-[variant=floating]:ring-default"
+          className="flex size-full flex-col bg-sunken group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:shadow-surface group-data-[variant=floating]:ring-thin group-data-[variant=floating]:ring-default"
         >
           {children}
         </div>
@@ -307,7 +307,7 @@ function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
     <main
       data-slot="sidebar-inset"
       className={cn(
-        "relative flex w-full flex-1 flex-col bg-surface tablet:peer-data-[variant=inset]:m-2 tablet:peer-data-[variant=inset]:ms-0 tablet:peer-data-[variant=inset]:rounded-xl tablet:peer-data-[variant=inset]:shadow-sm tablet:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2",
+        "relative flex w-full flex-1 flex-col bg-surface tablet:peer-data-[variant=inset]:m-2 tablet:peer-data-[variant=inset]:ms-0 tablet:peer-data-[variant=inset]:rounded-xl tablet:peer-data-[variant=inset]:shadow-surface tablet:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2",
         className
       )}
       {...props}
@@ -481,7 +481,7 @@ const sidebarMenuButtonVariants = cva(
       variant: {
         default: "hover:bg-sunken-hover hover:text-default",
         outline:
-          "bg-surface shadow-[0_0_0_1px_var(--color-border-default)] hover:bg-sunken-hover hover:text-default hover:shadow-[0_0_0_1px_var(--color-bg-sunken-hover)]",
+          "bg-surface ring-thin ring-default hover:bg-sunken-hover hover:text-default hover:ring-(--color-bg-sunken-hover)",
       },
       size: {
         default: "h-8 text-body",

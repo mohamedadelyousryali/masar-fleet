@@ -8,10 +8,12 @@
 @import "../styles/tokens/primitives/number.css";
 @import "../styles/tokens/primitives/opacity.css";
 @import "../styles/tokens/primitives/typography.css";
+@import "../styles/tokens/primitives/box-shadow.css";
 @import "../styles/tokens/semantic/color.css";
 @import "../styles/tokens/semantic/dimension.css";
 @import "../styles/tokens/semantic/responsive.css";
 @import "../styles/tokens/semantic/typography.css";
+@import "../styles/tokens/semantic/elevation.css";
 @import "../styles/tokens/components/map-marker.css";
 @import "../styles/tokens/components/plate.css";
 /* Driver app only, not in the DS yet: Urdu, Hindi, Bengali. */

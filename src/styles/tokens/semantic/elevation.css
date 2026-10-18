@@ -1,0 +1,38 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Tier 2 · Elevation (Figma: effect styles, modes Light · Dark)
+   Group: box-shadow. How far a box sits above what's beneath it, by role,
+   from lowest to highest: surface → control → raised → modal. The roles
+   follow the surfaces in color.css: a bg-surface card takes
+   shadow-surface, a bg-raised menu takes shadow-raised.
+   Naming: Figma `box-shadow/raised` ↔ CSS `--box-shadow-raised` ↔ class
+           `shadow-raised` (Tailwind's word, like rounded-* for border-radius).
+   Light values in :root, Dark in .dark. Every value aliases a
+   primitives/box-shadow.css step. The @theme inline block at the end only
+   connects the tokens to Tailwind's shadow-* classes; it adds no tokens.
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* box-shadow */
+  --box-shadow-surface: var(--box-shadow-xs); /* cards, table boxes, list items, chat bubbles, the app's main panel */
+  --box-shadow-surface-hover: var(--box-shadow-sm); /* a clickable card under the pointer */
+  --box-shadow-control: var(--box-shadow-sm); /* a small control on a surface or the map: remove button, selected segment, switch thumb, SOS button */
+  --box-shadow-raised: var(--box-shadow-lg); /* menus, popovers, chart tooltips, panels over the map */
+  --box-shadow-modal: var(--box-shadow-xl); /* dialogs and sheets, above the overlay */
+}
+
+/* Dark: surfaces get lighter as they rise (color.css), so cards drop their
+   shadow. A 5% black shadow on a dark page can't be seen anyway. */
+.dark {
+  --box-shadow-surface: var(--box-shadow-none);
+}
+
+@theme inline {
+  /* shadow-surface reads --box-shadow-surface. Tailwind's own steps
+     (shadow-xs … shadow-2xl) stay for brand art; check:scales keeps them
+     out of the product. */
+  --shadow-surface: var(--box-shadow-surface);
+  --shadow-surface-hover: var(--box-shadow-surface-hover);
+  --shadow-control: var(--box-shadow-control);
+  --shadow-raised: var(--box-shadow-raised);
+  --shadow-modal: var(--box-shadow-modal);
+}

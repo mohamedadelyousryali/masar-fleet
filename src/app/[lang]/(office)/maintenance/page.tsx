@@ -291,8 +291,8 @@ function CardPlate({ letters, number, locale }: { letters: string; number: strin
 // Nothing changes size, so cards never shift.
 const card = () =>
   cn(
-    "block rounded-lg border bg-surface p-3 text-body shadow-xs transition-[border-color,background-color,box-shadow]",
-    "hover:border-strong hover:shadow-sm active:bg-neutral-subtle/60",
+    "block rounded-lg border bg-surface p-3 text-body shadow-surface transition-[border-color,background-color,box-shadow]",
+    "hover:border-strong hover:shadow-surface-hover active:bg-neutral-subtle/60",
     "data-selected:border-brand data-selected:bg-brand-solid/5 data-selected:shadow-none data-selected:ring-thin data-selected:ring-brand"
   );
 

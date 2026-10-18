@@ -148,7 +148,7 @@ export function IncidentActions(p: HandleProps) {
                   role="radio"
                   aria-checked={need === n}
                   onClick={() => setNeed(need === n ? null : n)}
-                  className={cn("rounded-md px-2 py-1.5 font-medium", need === n ? "bg-surface shadow-sm" : "text-tertiary hover:text-default")}
+                  className={cn("rounded-md px-2 py-1.5 font-medium", need === n ? "bg-surface shadow-control" : "text-tertiary hover:text-default")}
                 >
                   {n === "nothing" ? L.nothing : n === "quick_fix" ? L.quickFix : L.handOff}
                 </button>
