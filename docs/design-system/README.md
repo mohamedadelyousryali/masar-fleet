@@ -20,7 +20,7 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 
 | Tier | Name | Groups inside | Figma | Code | Storybook | Doc |
 |---|---|---|---|---|---|---|
-| **Rules** | naming · usage | — | — | — | — | [00-rules/](00-rules/naming.md) |
+| **Rules** | naming · usage | — | — | — | Foundations › Rules › Naming | [00-rules/](00-rules/naming.md) |
 | **Primitives** | colors | one per hue: `brand`, `neutral` … | Primitives | `primitives/colors.css` | Foundations › Primitives › colors | [01-primitives/colors.md](01-primitives/colors.md) |
 | | number | — | Primitives | `primitives/number.css` | Foundations › Primitives › number | [01-primitives/number.md](01-primitives/number.md) |
 | | opacity | — | Primitives | `primitives/opacity.css` | Foundations › Primitives › opacity | [01-primitives/opacity.md](01-primitives/opacity.md) |
@@ -80,7 +80,7 @@ In code, each collection is one CSS file, and each mode is one CSS selector or m
  --colors-brand-400 ──►  --color-bg-brand-solid (Dark)
  --number-16        ──►  --spacing-4                    ──►  <Card>    p-4
  --number-14        ──►  --border-radius-xl             ──►  <Card>    rounded-xl
- --text-sm          ──►  --text-body                    ──►  <p>       text-body
+ --font-size-sm     ──►  --font-size-body               ──►  <p>       text-body
  --box-shadow-lg    ──►  --box-shadow-raised            ──►  <Menu>    shadow-raised
 ```
 
@@ -119,6 +119,7 @@ src/
 ├── app/globals.css        imports the token files
 ├── components/            Tier 3 · components
 └── stories/foundations/   Storybook pages, same tree
+    ├── rules/             Naming.stories.tsx (00-rules/naming.md)
     ├── primitives/        Primitives.stories.tsx (colors · number · opacity · typography · box-shadow)
     ├── semantic/          Color · Dimension · Responsive · Typography · Elevation
     ├── components/        Components.stories.tsx (map-marker · plate)

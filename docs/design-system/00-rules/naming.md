@@ -32,7 +32,7 @@ category / property / role / emphasis / state
 
 In Figma the category is the collection, so the variable's name starts at the property. The code has no collections, so the category is written into the CSS variable. Each Figma variable's code syntax is set to its CSS variable, so Dev Mode shows the same name.
 
-The category also keeps tokens apart where the property word repeats: `--color-text-secondary` is a color, `--text-sm` is a font size.
+The category also keeps tokens apart where the property word repeats: `--color-text-secondary` is a color, `--text-body` is a text style.
 
 Primitive colors use the plural, `--colors-<hue>-<step>` (`--colors-brand-700`; Figma Primitives › `colors/brand/700`), so a primitive and a semantic color never share a prefix.
 
@@ -76,6 +76,7 @@ Icons need 3:1, not 4.5:1, so `icon/*` can use a lighter step than `text/*` for 
 | Group | Words | Used with |
 |---|---|---|
 | **Surfaces** | `sunken` · `page` · `surface` · `raised` · `inverse` · `overlay` | `bg` |
+| **Elevation** | `surface` · `raised` (the same surfaces) · `control` (a small control lifted off its surface) · `modal` (dialogs and sheets) | `box-shadow` |
 | **Hierarchy** | `default` · `secondary` · `tertiary` · `placeholder` · `disabled` | `text` · `icon` (no `placeholder`) |
 | **Lines** | `default` · `subtle` · `strong` · `focus` | `border` |
 | **Brand** | `brand` | `bg` · `text` · `icon` · `border` |
