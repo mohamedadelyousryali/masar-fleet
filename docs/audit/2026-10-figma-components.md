@@ -1,6 +1,6 @@
 # Masar DS — Figma components vs code (read-only audit, 2026-10-19)
 
-**Sources:** Figma `MxGb4AJrLqp2iw87yhY3Yt` read with the official Figma MCP (`get_metadata`, `get_variable_defs`; it worked and needed no extra sign-in). Code: `src/components/**` on branch `ds/components`, including the **uncommitted** move of `ui/`, `fleet/` and `layout/` into `atoms/`, `molecules/` and `organisms/`. Nothing was written anywhere.
+**Sources:** Figma `MxGb4AJrLqp2iw87yhY3Yt` read with the official Figma MCP (`get_metadata`, `get_variable_defs`; it worked and needed no extra sign-in). Code: `src/components/**` on branch `ds/components`. Nothing was written anywhere.
 
 > **Big finding: the component pages are still in Figma.** If you list pages without a node ID, you only get the 3 pages that are loaded (Cover, 07 Iconography, 19 Logo Mark). That is why `docs/audit/design-system.md` §1.2 says "only 3 pages, no UI components". That is **wrong**. Asking for each page ID directly (10:2 … 10:51) shows the full file: every component page is there and untouched since v1.5.
 
