@@ -6,13 +6,13 @@ import { tokens } from "./tokens";
 
 // Literal class names so Tailwind's scanner sees every one of them.
 const SIZE_CLASS: Record<string, string> = {
+  "2xs": "text-2xs",
   xs: "text-xs",
   sm: "text-sm",
   base: "text-base",
   lg: "text-lg",
   xl: "text-xl",
   "2xl": "text-2xl",
-  "3xl": "text-3xl",
   "4xl": "text-4xl",
   "5xl": "text-5xl",
   "6xl": "text-6xl",
@@ -23,7 +23,7 @@ const WEIGHT_CLASS: Record<string, string> = {
   semibold: "font-semibold",
   bold: "font-bold",
 };
-// Role names from docs/design-system/typography.md.
+// Role names from docs/design-system/02-semantic/typography.md.
 const ROLE: Record<string, { ar: string; en: string }> = {
   xs: { ar: "تسمية توضيحية", en: "Caption" },
   sm: { ar: "النص الأساسي", en: "Body" },
@@ -38,7 +38,7 @@ const SAMPLE = {
 };
 // Display steps get a short sample so the full glyph run stays visible.
 const SHORT = { ar: "مسار الأسطول", en: "Fleet route" };
-const DISPLAY = new Set(["3xl", "4xl", "5xl", "6xl"]);
+const DISPLAY = new Set(["4xl", "5xl", "6xl"]);
 const PARAGRAPH = {
   ar: "تتبّع مسار كل مركبة لحظة بلحظة، وراقب استهلاك الوقود ومواعيد الصيانة من لوحة واحدة.",
   en: "Follow every vehicle as it moves, and keep fuel use and service dates on a single board.",
@@ -73,7 +73,7 @@ function Scale() {
               <ul lang={s.lang} dir={s.dir}>
                 {s.sizes.map((z) => (
                   <li key={z.step} className="border-b border-border-subtle px-4 py-3 last:border-b-0">
-                    <div lang="en" dir="ltr" className="mb-1 flex items-center justify-between gap-3 text-[11px] text-muted-foreground">
+                    <div lang="en" dir="ltr" className="mb-1 flex items-center justify-between gap-3 text-2xs text-muted-foreground">
                       <Mono>
                         {z.token} · {z.sizePx}/{Math.round(z.lineHeightPx)}
                       </Mono>

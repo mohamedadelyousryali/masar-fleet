@@ -31,7 +31,7 @@ The groups match the Figma variable collections:
 | Page | Story id | Shows |
 |---|---|---|
 | Introduction | `introduction--welcome` | Toolbar, page links, token sources, drift notes |
-| Foundations/Primitives | `foundations-primitives--color-ramps` | oklch ramps with their hex values |
+| Foundations/Primitives | `foundations-primitives--colors` | oklch ramps with their hex values |
 | Foundations/Color | `foundations-color--semantic-tokens` | Every semantic token, Light and Dark side by side |
 | Foundations/Color | `foundations-color--contrast-pairs` | WCAG ratios for 49 fg/bg pairs, with a failures filter |
 | Foundations/Typography | `foundations-typography--type-scale` | Arabic and Latin scale, weights, per-language overrides |

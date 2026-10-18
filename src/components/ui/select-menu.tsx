@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 // The shared look for every toolbar control: white, a thin gray border, 32px.
 export const control =
-  "h-7 rounded-lg border border-border bg-card text-xs transition-[color,background-color,border-color,box-shadow] outline-none hover:border-border-strong focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/35 disabled:pointer-events-none disabled:opacity-50 dark:bg-transparent";
+  "h-7 rounded-lg border border-border bg-card text-xs transition-[color,background-color,border-color,box-shadow] outline-none hover:border-border-strong focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 dark:bg-transparent";
 
 // The same select sized to sit with a form's 36px inputs.
 export const fieldSelect = "h-9 w-full justify-between text-sm";
@@ -69,7 +69,7 @@ export function SelectMenu({
               key={o.value}
               value={o.value}
               closeOnClick
-              className="rounded-md py-1.5 text-[13px] data-checked:font-medium"
+              className="rounded-md py-1.5 text-sm data-checked:font-medium"
             >
               {o.label}
             </DropdownMenuRadioItem>

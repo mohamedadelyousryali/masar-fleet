@@ -39,6 +39,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Primitive scales (no hand-typed values)
+        run: npm run check:scales
+
       - name: Test
         run: npm test
 

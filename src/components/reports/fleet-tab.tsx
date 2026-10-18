@@ -196,7 +196,7 @@ export async function fleetTab(ctx: {
                 [
                   [tr.fuel, sum.fuelSar, "bg-chart-1"],
                   [tr.preventive, sum.preventiveSar, "bg-chart-2"],
-                  [tr.reactive, sum.reactiveSar, "bg-chart-2/55"],
+                  [tr.reactive, sum.reactiveSar, "bg-chart-2/60"],
                 ] as const
               ).map(([label, value, color]) => {
                 const share = sum.totalSar ? (value / sum.totalSar) * 100 : 0;
@@ -248,7 +248,7 @@ export async function fleetTab(ctx: {
           >
             <table className="w-full text-sm">
               <thead className="text-muted-foreground">
-                <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap">
+                <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap">
                   <th>{tr.vehicle}</th>
                   <th>{tr.branch}</th>
                   <th className="text-end!">{tr.distance}</th>

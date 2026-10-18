@@ -38,7 +38,7 @@ function ModeChip({ mode, token }: { mode: "light" | "dark"; token: SemanticToke
       />
       <span className="min-w-0 leading-tight">
         <Mono className="block text-xs font-medium uppercase">{v.hex ?? "—"}</Mono>
-        <Mono className="block truncate text-[11px] opacity-65">{v.primitive?.replace("--color-", "") ?? v.value}</Mono>
+        <Mono className="block truncate text-2xs opacity-60">{v.primitive?.replace("--color-", "") ?? v.value}</Mono>
       </span>
     </div>
   );
@@ -75,14 +75,14 @@ function SemanticColors() {
                     <div className="mt-0.5 flex flex-wrap gap-1">
                       {tok.utility.length ? (
                         tok.utility.map((u) => (
-                          <Mono key={u} className="rounded-sm bg-muted px-1 py-px text-[11px] text-muted-foreground">
+                          <Mono key={u} className="rounded-sm bg-muted px-1 py-px text-2xs text-muted-foreground">
                             {u}
                           </Mono>
                         ))
                       ) : (
-                        <span className="text-[11px] text-muted-foreground">{t({ ar: "بدون أداة Tailwind", en: "no Tailwind utility" })}</span>
+                        <span className="text-2xs text-muted-foreground">{t({ ar: "بدون أداة Tailwind", en: "no Tailwind utility" })}</span>
                       )}
-                      {!tok.overridesInDark && <span className="text-[11px] text-muted-foreground">· {t({ ar: "يتبع رمزاً آخر في الداكن", en: "follows its alias in Dark" })}</span>}
+                      {!tok.overridesInDark && <span className="text-2xs text-muted-foreground">· {t({ ar: "يتبع رمزاً آخر في الداكن", en: "follows its alias in Dark" })}</span>}
                     </div>
                   </div>
                   <ModeChip mode="light" token={tok} />

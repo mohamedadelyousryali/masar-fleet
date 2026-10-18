@@ -267,7 +267,7 @@ export function LiveFleetView({
                     prefetch={false}
                     href={`/${locale}/incidents/${incident.id}`}
                     data-testid="panel-incident"
-                    className="flex items-center gap-2 rounded-lg border border-danger/30 bg-danger-subtle px-3 py-2 text-sm text-danger-subtle-foreground hover:bg-danger-subtle/70"
+                    className="flex items-center gap-2 rounded-lg border border-danger/30 bg-danger-subtle px-3 py-2 text-sm text-danger-subtle-foreground hover:bg-danger-subtle/80"
                   >
                     <AlertTriangle className="size-4 shrink-0 text-danger" />
                     <span className="min-w-0">
@@ -312,7 +312,7 @@ export function LiveFleetView({
                   <col className="w-[14%]" />
                 </colgroup>
                 <thead className="bg-muted text-muted-foreground">
-                  <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap">
+                  <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap">
                     <th>{t.map.vehicle}</th>
                     <th>{t.map.driver}</th>
                     <th>{t.map.activity}</th>
@@ -327,7 +327,7 @@ export function LiveFleetView({
                     <tr key={v.id} className="transition-colors hover:bg-muted/50 [&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap">
                       <td>
                         {/* Only the plate and the name open the vehicle, not the whole row. */}
-                        <Link href={`/${locale}/vehicles/${v.id}`} prefetch={false} className="inline-flex items-center gap-3 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/35">
+                        <Link href={`/${locale}/vehicles/${v.id}`} prefetch={false} className="inline-flex items-center gap-3 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/40">
                           <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
                           <span className="font-medium">
                             {v.make} {v.model}

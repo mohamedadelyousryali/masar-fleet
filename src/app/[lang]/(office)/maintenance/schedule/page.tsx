@@ -187,7 +187,7 @@ export default async function ServiceSchedulePage({
           >
             <table className="w-full text-sm" data-testid="schedule-table">
               <thead className="bg-muted text-muted-foreground">
-                <tr className="[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap">
+                <tr className="[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap">
                   {/* The plate keeps its own width; the rest share what's left. */}
                   <th className="w-px">{t.vehicles.vehicle}</th>
                   <th>{tp.interval}</th>

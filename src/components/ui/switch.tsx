@@ -12,7 +12,7 @@ export function SwitchTrack({ className }: { className?: string }) {
     <span
       aria-hidden
       className={cn(
-        "relative h-[18px] w-8 shrink-0 rounded-full bg-muted-foreground/30 transition-colors duration-200 group-hover/switch:bg-muted-foreground/45 group-aria-checked/switch:bg-primary group-hover/switch:group-aria-checked/switch:bg-primary/90",
+        "relative h-[18px] w-8 shrink-0 rounded-full bg-muted-foreground/30 transition-colors duration-200 group-hover/switch:bg-muted-foreground/50 group-aria-checked/switch:bg-primary group-hover/switch:group-aria-checked/switch:bg-primary/90",
         className,
       )}
     >
@@ -27,7 +27,7 @@ export function SwitchLabel({ label, count }: { label: string; count?: string })
       <SwitchTrack />
       <span>{label}</span>
       {count != null && (
-        <span className="-ms-1 rounded-full bg-muted px-1.5 text-[11px] leading-5 tabular-nums text-muted-foreground group-aria-checked/switch:bg-primary/10 group-aria-checked/switch:text-brand-text">
+        <span className="-ms-1 rounded-full bg-muted px-1.5 text-2xs leading-5 tabular-nums text-muted-foreground group-aria-checked/switch:bg-primary/10 group-aria-checked/switch:text-brand-text">
           {count}
         </span>
       )}

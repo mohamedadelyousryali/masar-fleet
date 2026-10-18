@@ -4,6 +4,7 @@
 /* Design tokens — structure & rules: docs/design-system/README.md */
 @import "../styles/tokens/primitives.css";
 @import "../styles/tokens/color.css";
+@import "../styles/tokens/dimension.css";
 @import "../styles/tokens/density.css";
 @import "../styles/tokens/typography.css";
 
@@ -84,14 +85,6 @@
   --font-sans: var(--font-sans), var(--font-script);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans), var(--font-script);
-
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 @layer base {

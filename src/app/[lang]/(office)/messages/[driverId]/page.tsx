@@ -51,7 +51,7 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
               return (
                 <Fragment key={m.id}>
                   {newDay && (
-                    <li className="my-2 self-center rounded-full bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground shadow-xs">{day}</li>
+                    <li className="my-2 self-center rounded-full bg-card px-2.5 py-0.5 text-2xs text-muted-foreground shadow-xs">{day}</li>
                   )}
                   <li
                     className={cn(
@@ -63,7 +63,7 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
                     {m.params.txId && (
                       <Link prefetch={false}
                         href={`/${locale}/fuel?days=90&fill=${m.params.txId}`}
-                        className="mb-1 inline-flex items-center gap-1 rounded bg-background/70 px-1.5 py-0.5 text-[11px] text-brand-text hover:underline"
+                        className="mb-1 inline-flex items-center gap-1 rounded-xs bg-background/80 px-1.5 py-0.5 text-2xs text-brand-text hover:underline"
                       >
                         <Fuel className="size-3" />
                         {fill(tm.aboutFill, { date: formatDate(new Date(m.params.fillAt), locale) })}
@@ -76,7 +76,7 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
                         {theirs}
                       </p>
                     )}
-                    <p className="mt-1 flex items-center justify-end gap-1 text-[11px] text-muted-foreground">
+                    <p className="mt-1 flex items-center justify-end gap-1 text-2xs text-muted-foreground">
                       {!m.templateKey && m.body && <span>{tm.notTranslated} ·</span>}
                       {m.requiresAck &&
                         (m.acknowledgedAt ? (

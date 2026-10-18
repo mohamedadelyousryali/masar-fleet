@@ -134,7 +134,7 @@ export async function workshopsTab(ctx: {
     },
   ];
 
-  const th = "[&>th]:px-3 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap";
+  const th = "[&>th]:px-3 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap";
   const td = "[&>td]:px-3 [&>td]:py-2.5 [&>td]:whitespace-nowrap";
   const pctOf = (v: number | null, base: number, signed = false) =>
     v == null ? (
@@ -243,7 +243,7 @@ export async function workshopsTab(ctx: {
               <p className="py-8 text-center text-sm text-muted-foreground">{rb.noData}</p>
             ) : (
               <div className="divide-y divide-border-subtle text-sm">
-                <div className="flex gap-3 px-3 pb-2.5 text-[13px] font-medium text-muted-foreground">
+                <div className="flex gap-3 px-3 pb-2.5 text-sm font-medium text-muted-foreground">
                   <span className="w-4" />
                   <span className="flex-1">{x.workshop}</span>
                   <span className="w-24">{x.month}</span>

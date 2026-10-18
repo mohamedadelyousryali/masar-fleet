@@ -45,12 +45,12 @@ export function PlateNumber({
         dir="ltr"
         aria-label={`${number} ${latin}`}
         className={cn(
-          "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded border border-plate-border bg-plate text-[12px] leading-none font-semibold text-plate-foreground tabular-nums",
+          "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded-xs border border-plate-border bg-plate text-xs leading-none font-semibold text-plate-foreground tabular-nums",
           className
         )}
       >
-        <span className={cn("border-e border-plate-divider px-2 py-[5px] text-center", !arabic && "font-mono")}>{arabic ? toArabicDigits(number) : number}</span>
-        <span dir={arabic ? "rtl" : undefined} className={cn("px-2 py-[5px] text-center", !arabic && "font-mono")}>
+        <span className={cn("border-e border-plate-divider px-2 py-1.5 text-center", !arabic && "font-mono")}>{arabic ? toArabicDigits(number) : number}</span>
+        <span dir={arabic ? "rtl" : undefined} className={cn("px-2 py-1.5 text-center", !arabic && "font-mono")}>
           {arabic ? ar.join(" ") : latin}
         </span>
       </span>
@@ -61,7 +61,7 @@ export function PlateNumber({
       dir="ltr"
       aria-label={`${number} ${latin}`}
       className={cn(
-        "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded-sm border border-plate-border bg-plate text-[11px] leading-none font-semibold text-plate-foreground tabular-nums",
+        "inline-grid w-max shrink-0 grid-cols-2 overflow-hidden whitespace-nowrap rounded-sm border border-plate-border bg-plate text-2xs leading-none font-semibold text-plate-foreground tabular-nums",
         className
       )}
     >

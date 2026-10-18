@@ -61,7 +61,7 @@ export function ShipmentHead({ t }: { t: Dictionary }) {
   const c = t.shipments.cols;
   return (
     <thead className="bg-muted text-muted-foreground">
-      <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap">
+      <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap">
         <th>{c.sh}</th>
         <th>{c.customer}</th>
         <th>{c.ref}</th>
@@ -185,7 +185,7 @@ export function ShipmentRow({
           weightLabel
         )}
       </td>
-      <td className="max-w-52">
+      <td className="max-w-56">
         {st.needsVehicle && editable && best ? (
           <AssignPicker
             key={row.suggestions.map((sg) => sg.vehicleId).join()}
@@ -232,7 +232,7 @@ export function ShipmentRow({
         <Link prefetch={false}
           href={href}
           aria-label={shipmentNo(row.number)}
-          className="inline-flex rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="inline-flex rounded-xs p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
         >
           <ChevronRight className="size-4 rtl:rotate-180" />
         </Link>

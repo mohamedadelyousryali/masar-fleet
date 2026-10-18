@@ -135,7 +135,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
           <h2 id="now-title" className="text-sm font-semibold">
             {o.now}
           </h2>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-success/12 px-2 py-0.5 text-xs font-medium text-success">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
             <span className="size-1.5 animate-pulse rounded-full bg-success motion-reduce:animate-none" aria-hidden />
             {o.nowBadge}
           </span>
@@ -162,7 +162,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
             </div>
             <div
               data-testid="vehicles-now"
-              className="border-t p-4 lg:absolute lg:start-3 lg:bottom-3 lg:w-72 lg:rounded-lg lg:border lg:bg-card/95 lg:shadow-md lg:backdrop-blur-sm"
+              className="border-t p-4 lg:absolute lg:start-3 lg:bottom-3 lg:w-72 lg:rounded-lg lg:border lg:bg-card/90 lg:shadow-md lg:backdrop-blur-sm"
             >
               <p className="text-xs text-muted-foreground">{o.available}</p>
               <p className="text-2xl leading-tight font-medium tabular-nums">

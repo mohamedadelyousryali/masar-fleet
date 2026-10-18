@@ -125,7 +125,7 @@ export default async function FuelPage({
     );
 
   const th =
-    "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap";
+    "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap";
   const td = "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap";
 
   return (

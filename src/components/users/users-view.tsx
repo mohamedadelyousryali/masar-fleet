@@ -135,7 +135,7 @@ export function UsersView({
     );
   };
 
-  const th = "[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap";
+  const th = "[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap";
   const td = "[&>td]:px-4 [&>td]:py-3";
 
   return (
@@ -183,7 +183,7 @@ export function UsersView({
                 >
                   <td className="truncate" title={r.name}>
                     <span className="font-medium">{r.name}</span>
-                    {r.self && <span className="ms-1.5 text-[13px] text-foreground/60">({t.you})</span>}
+                    {r.self && <span className="ms-1.5 text-sm text-foreground/60">({t.you})</span>}
                   </td>
                   <td className="truncate text-foreground/60" title={r.email ?? undefined}>
                     <bdi dir="ltr">{r.email ?? "—"}</bdi>

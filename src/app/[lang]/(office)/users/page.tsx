@@ -162,7 +162,7 @@ function RolesMatrix({ t }: { t: Dict }) {
       <div className="min-h-0 shrink overflow-auto rounded-xl border border-border bg-card shadow-xs dark:shadow-none">
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-10 bg-muted text-foreground/60 shadow-[inset_0_-1px_0_var(--border)]">
-            <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-center [&>th]:text-[13px] [&>th]:font-medium">
+            <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-center [&>th]:text-sm [&>th]:font-medium">
               <th className="text-start!">{tr.module}</th>
               {ROLES.map((r) => (
                 <th key={r} className="whitespace-nowrap text-foreground">
@@ -202,7 +202,7 @@ function RolesMatrix({ t }: { t: Dict }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-4 text-[13px] text-foreground/60">* {tr.scope}</p>
+      <p className="mt-4 text-sm text-foreground/60">* {tr.scope}</p>
     </div>
   );
 }
