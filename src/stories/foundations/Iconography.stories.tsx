@@ -68,7 +68,7 @@ function IconGrid() {
         </Callout>
       </div>
       {groups.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-default p-10 text-center text-sm text-tertiary">{t({ ar: "مفيش نتايج", en: "No matches" })}</p>
+        <p className="rounded-xl border border-dashed border-default p-10 text-center text-body text-tertiary">{t({ ar: "مفيش نتايج", en: "No matches" })}</p>
       ) : (
         groups.map((c, gi) => (
           <Section key={c.id} n={String(gi + 1).padStart(2, "0")} title={c.title} count={c.icons.length}>

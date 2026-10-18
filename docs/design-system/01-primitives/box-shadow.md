@@ -25,6 +25,6 @@ The raw shadows, from a 1px lift to a dialog. Components use the [Elevation](../
 ## Rules
 
 1. Closed: a shadow that isn't here doesn't exist. Add it here first, then alias it in [Elevation](../02-semantic/elevation.md).
-2. Components never use these or Tailwind's `shadow-xs` … `shadow-2xl`. `npm run check:scales` catches a raw step or a hand-typed `shadow-[…]` outside Storybook and brand art.
+2. Components never use these or Tailwind's `shadow-xs` … `shadow-2xl`. `npm run check:scales` catches a raw step or a hand-typed `shadow-[…]` outside brand art, Storybook included.
 3. `--box-shadow-none` is a zero layer (`0 0 #0000`), not `none`: Tailwind draws `ring-*` in the same `box-shadow`, and `none` inside it would drop the ring too.
 4. The values are Tailwind's own steps, black at 5–10%. `md` and `2xl` aren't used by the product, so they aren't here; brand art keeps Tailwind's classes.

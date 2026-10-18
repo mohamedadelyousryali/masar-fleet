@@ -26,7 +26,7 @@ function Tile({ role, mode }: { role: Role; mode: Mode }) {
   const surface = hex("--color-bg-surface", mode);
   const raised = hex("--color-bg-raised", mode);
   const line = hex("--color-border-default", mode);
-  const shadow = role[mode].value;
+  const roleShadow = role[mode].value;
   const label = (
     <span className="flex flex-col gap-0.5">
       <span className="text-label" style={{ color: ink }}>{name(role)}</span>
@@ -34,13 +34,13 @@ function Tile({ role, mode }: { role: Role; mode: Mode }) {
     </span>
   );
   // Cards, menus and dialogs carry a 1px ring-default edge in the app; the tiles do too.
-  const box: CSSProperties = { boxShadow: `0 0 0 1px ${line}, ${shadow}`, color: ink };
+  const box: CSSProperties = { boxShadow: `0 0 0 1px ${line}, ${roleShadow}`, color: ink };
   const n = name(role);
   if (n === "control")
     return (
       <div className="flex h-28 flex-col justify-between rounded-xl p-3" style={{ background: surface, boxShadow: `0 0 0 1px ${line}` }}>
         {label}
-        <span className="self-start rounded-full px-3 py-1 text-caption" style={{ boxShadow: shadow, color: ink, background: surface }}>
+        <span className="self-start rounded-full px-3 py-1 text-caption" style={{ boxShadow: roleShadow, color: ink, background: surface }}>
           Button
         </span>
       </div>
