@@ -23,9 +23,9 @@ export default async function BranchesPage() {
       </CardHeader>
       <CardContent className="space-y-4 p-0">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-muted text-muted-foreground">
-              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium">
+          <table className="w-full text-body">
+            <thead className="bg-neutral-subtle text-tertiary">
+              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong">
                 <th>{tb.name}</th>
                 <th>{tb.city}</th>
                 <th className="text-end!">{tb.vehicles}</th>
@@ -35,7 +35,7 @@ export default async function BranchesPage() {
                 <th />
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-subtle">
+            <tbody className="divide-y divide-subtle">
               {branches.map((b) => {
                 const u = usage(b.id);
                 const inUse = u.vehicles + u.drivers + u.users + u.invites > 0;
@@ -49,7 +49,7 @@ export default async function BranchesPage() {
                     <td className="text-end tabular-nums">{n(u.workshops)}</td>
                     <td className="text-end">
                       {inUse ? (
-                        <span className="text-xs text-muted-foreground" title={tb.inUse}>
+                        <span className="text-caption text-tertiary" title={tb.inUse}>
                           —
                         </span>
                       ) : (

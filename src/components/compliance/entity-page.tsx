@@ -86,23 +86,23 @@ export async function ComplianceEntityPage({ kind, id, doc: initial }: { kind: C
       <header className="mb-6 flex flex-wrap items-center gap-4" data-testid="entity-header">
         {v && (
           <Link prefetch={false} href={`/${locale}/vehicles/${v.id}`}>
-            <PlateNumber letters={v.plateLetters} number={v.plateNumber} className="text-sm" />
+            <PlateNumber letters={v.plateLetters} number={v.plateNumber} className="text-body" />
           </Link>
         )}
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-heading">
             {v ? `${v.make} ${v.model}` : dr && (
               <Link prefetch={false} href={`/${locale}/drivers/${dr.id}`} className="hover:underline">
                 {name(dr)}
               </Link>
             )}
           </h1>
-          <p className="text-sm text-muted-foreground">{branch}</p>
+          <p className="text-body text-tertiary">{branch}</p>
         </div>
         <span
           className={cn(
-            "inline-flex h-8 items-center rounded-full px-3 text-sm font-medium",
-            e.ok ? "bg-success-subtle text-success" : "bg-danger/10 text-danger",
+            "inline-flex h-8 items-center rounded-full px-3 text-body-strong",
+            e.ok ? "bg-success-subtle text-success" : "bg-danger-solid/10 text-danger",
           )}
           data-testid="entity-status"
         >

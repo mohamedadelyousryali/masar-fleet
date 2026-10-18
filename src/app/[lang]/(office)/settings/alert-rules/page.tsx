@@ -51,9 +51,9 @@ export default async function AlertRulesPage() {
         </CardHeader>
         <CardContent className="space-y-5 p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-muted text-muted-foreground">
-                <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium">
+            <table className="w-full text-body">
+              <thead className="bg-neutral-subtle text-tertiary">
+                <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong">
                   <th>{how.type}</th>
                   <th>{how.goesTo}</th>
                   <th>{how.alsoTold}</th>
@@ -62,7 +62,7 @@ export default async function AlertRulesPage() {
                   <th>{how.escalatesTo}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border-subtle">
+              <tbody className="divide-y divide-subtle">
                 {(Object.keys(ALERT_DEFAULTS) as AlertType[]).map((type) => {
                   const d = ALERT_DEFAULTS[type];
                   // The first step up the ladder when nobody acts in time.
@@ -73,7 +73,7 @@ export default async function AlertRulesPage() {
                         {t.alertType[type]}
                         {/* Driver reports: the team depends on the category picked in the app. */}
                         {type === "driver_issue" && (
-                          <ul className="mt-1 space-y-0.5 text-xs font-normal text-muted-foreground">
+                          <ul className="mt-1 space-y-0.5 text-caption text-tertiary">
                             {(Object.keys(DRIVER_REPORT_ROUTES) as IssueCategory[]).map((c) => (
                               <li key={c}>
                                 {t.issueCategory[c]}: {t.roles[DRIVER_REPORT_ROUTES[c].owner]} · {t.severity[DRIVER_REPORT_ROUTES[c].severity]}
@@ -82,7 +82,7 @@ export default async function AlertRulesPage() {
                           </ul>
                         )}
                         {(type === "fault_code" || type === "tracker_offline" || type === "wasl_not_transmitting") && (
-                          <p className="mt-1 text-xs font-normal text-muted-foreground">{how.raised[type]}</p>
+                          <p className="mt-1 text-caption text-tertiary">{how.raised[type]}</p>
                         )}
                       </td>
                       <td>{t.roles[d.owner]}</td>
@@ -99,14 +99,14 @@ export default async function AlertRulesPage() {
             </table>
           </div>
 
-          <dl className="grid gap-4 px-4 pb-1 text-sm sm:grid-cols-3">
+          <dl className="grid gap-4 px-4 pb-1 text-body tablet:grid-cols-3">
             <div>
               <dt className="font-medium">{how.ladder}</dt>
-              <dd className="mt-1 text-muted-foreground">{how.ladderBody}</dd>
+              <dd className="mt-1 text-tertiary">{how.ladderBody}</dd>
               <dd className="mt-1.5 flex flex-wrap items-center gap-1">
                 {ESCALATION_LADDER.map((step, i) => (
                   <span key={step} className="flex items-center gap-1">
-                    {i > 0 && <Arrow className="size-3.5 text-muted-foreground" />}
+                    {i > 0 && <Arrow className="size-3.5 text-tertiary" />}
                     <StatusBadge tone="neutral">{step === "assignee" ? how.assignee : t.roles[step]}</StatusBadge>
                   </span>
                 ))}
@@ -120,7 +120,7 @@ export default async function AlertRulesPage() {
                     <li key={sev} className="flex flex-wrap gap-x-1.5">
                       <span>{t.severity[sev]}</span>
                       <span className="tabular-nums">{fill(how.minutes, { n: n(SLA_MINUTES[sev]) })}</span>
-                      <span className="text-muted-foreground">· {RUNS_24_7[sev] ? how.always : how.officeOnly}</span>
+                      <span className="text-tertiary">· {RUNS_24_7[sev] ? how.always : how.officeOnly}</span>
                     </li>
                   ))}
                 </ul>
@@ -128,7 +128,7 @@ export default async function AlertRulesPage() {
             </div>
             <div>
               <dt className="font-medium">{how.officeHours}</dt>
-              <dd className="mt-1 text-muted-foreground">
+              <dd className="mt-1 text-tertiary">
                 {fill(how.officeHoursValue, {
                   days: dayNames,
                   from: hhmm(OFFICE_HOURS.startMin),

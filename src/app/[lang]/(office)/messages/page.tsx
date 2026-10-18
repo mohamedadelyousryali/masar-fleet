@@ -16,9 +16,9 @@ export default async function MessagesPage() {
       <PageHeader title={t.messages.title} />
       <Inbox open={false} list={<ThreadList threads={threads} locale={locale} t={t} />}>
         <div className="grid flex-1 place-items-center p-6 text-center">
-          <div className="flex flex-col items-center gap-3 text-sm text-muted-foreground">
-            <span className="grid size-12 place-items-center rounded-full bg-muted">
-              <MessagesSquare className="size-5" />
+          <div className="flex flex-col items-center gap-3 text-body text-tertiary">
+            <span className="grid size-12 place-items-center rounded-full bg-neutral-subtle">
+              <MessagesSquare className="icon-size-lg" />
             </span>
             <p className="max-w-56">{t.messages.pickHint}</p>
           </div>

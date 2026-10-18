@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { CircleAlert, CircleCheck, Fuel, MessageCircle, Route, Wrench } from "lucide-react";
+import { CircleAlert, CircleCheck, Fuel, MessageSquare, Route, Wrench } from "lucide-react";
 import type { LandingCopy } from "@/i18n/landing";
 
 // The hero's story as a journey on the ground: a winding road laid on a
@@ -14,7 +14,7 @@ import type { LandingCopy } from "@/i18n/landing";
 
 type Stop = LandingCopy["hero"]["journey"][number];
 
-const ICON = { fuel: Fuel, incident: CircleAlert, workorder: Wrench, dispatch: Route, driver: MessageCircle, resolved: CircleCheck } as const;
+const ICON = { fuel: Fuel, incident: CircleAlert, workorder: Wrench, dispatch: Route, driver: MessageSquare, resolved: CircleCheck } as const;
 
 // The ground plane, in its own pixels (the road is drawn 1:1 on it).
 const W = 520;
@@ -36,15 +36,15 @@ function StopCard({ s, last }: { s: Stop; last: boolean }) {
   const Icon = ICON[s.k as keyof typeof ICON];
   return (
     <div
-      className={`flex items-center gap-2.5 rounded-xl border bg-[var(--card)] px-3 py-2.5 shadow-lg shadow-[color-mix(in_oklch,var(--ink)_10%,transparent)] ${
-        last ? "border-[var(--route)]/40 shadow-[0_10px_40px_-10px_color-mix(in_oklch,var(--color-brand-600)_50%,transparent)]" : "border-[var(--line-strong)]"
+      className={`flex items-center gap-2.5 rounded-xl border bg-[var(--color-bg-surface)] px-3 py-2.5 shadow-lg shadow-[color-mix(in_oklch,var(--ink)_10%,transparent)] ${
+        last ? "border-[var(--route)]/40 shadow-[0_10px_40px_-10px_color-mix(in_oklch,var(--colors-brand-600)_50%,transparent)]" : "border-[var(--line-strong)]"
       }`}
     >
       <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${last ? "lp-grad-bg text-white" : "bg-[var(--route)]/10 text-[var(--route)]"}`}>
-        <Icon className="size-4" />
+        <Icon className="icon-size-md" />
       </span>
       <span className="min-w-0">
-        <span className="block font-mono text-2xs text-[var(--muted)]" dir="ltr">{s.t}</span>
+        <span className="block font-mono text-caption text-[var(--color-bg-neutral-subtle)]" dir="ltr">{s.t}</span>
         <span className="block text-sm leading-tight font-semibold whitespace-nowrap">{s.label}</span>
       </span>
     </div>
@@ -63,9 +63,9 @@ function Box({ x, y, z, l, w, h, c, stripe, cab }: {
 }) {
   const face = "absolute left-0 top-0 [backface-visibility:visible]";
   const side = stripe
-    ? `linear-gradient(to top, transparent 22%, var(--color-brand-600) 22%, var(--color-brand-500) 38%, transparent 38%), ${c[1]}`
+    ? `linear-gradient(to top, transparent 22%, var(--colors-brand-600) 22%, var(--colors-brand-500) 38%, transparent 38%), ${c[1]}`
     : cab
-      ? `linear-gradient(to right, transparent 55%, var(--color-brand-100) 55%, var(--color-brand-100) 85%, transparent 85%) top 3px left 0 / 100% 45% no-repeat, ${c[1]}`
+      ? `linear-gradient(to right, transparent 55%, var(--colors-brand-100) 55%, var(--colors-brand-100) 85%, transparent 85%) top 3px left 0 / 100% 45% no-repeat, ${c[1]}`
       : c[1];
   return (
     <div
@@ -86,7 +86,7 @@ function Box({ x, y, z, l, w, h, c, stripe, cab }: {
             height: w,
             background:
               cab && t === l
-                ? `linear-gradient(to right, transparent 45%, var(--color-brand-100) 45%, var(--color-brand-100) 85%, transparent 85%) left 0 top 3px / 100% calc(100% - 6px) no-repeat, ${c[2]}`
+                ? `linear-gradient(to right, transparent 45%, var(--colors-brand-100) 45%, var(--colors-brand-100) 85%, transparent 85%) left 0 top 3px / 100% calc(100% - 6px) no-repeat, ${c[2]}`
                 : c[2],
             transform: "rotateY(-90deg)",
             transformOrigin: "0 0",
@@ -180,43 +180,43 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
   return (
     <div ref={root}>
       {/* Desktop: the road on a tilted ground plane. */}
-      <div className="relative hidden h-[600px] [perspective:1500px] lg:block" aria-hidden>
+      <div className="relative hidden h-[600px] [perspective:1500px] laptop:block" aria-hidden>
         <div
           // Pushed away from the copy into the open space: more on wide
           // screens, less on laptops so the first card stays on screen.
-          className={`absolute top-1/2 left-1/2 [transform-style:preserve-3d] ${rtl ? "[--shift:-25px] 2xl:[--shift:-70px]" : "[--shift:25px] 2xl:[--shift:70px]"}`}
+          className={`absolute top-1/2 left-1/2 [transform-style:preserve-3d] ${rtl ? "[--shift:-25px] wide:[--shift:-70px]" : "[--shift:25px] wide:[--shift:70px]"}`}
           style={{ width: W, height: H, marginLeft: `calc(${-W / 2}px + var(--shift))`, marginTop: -H / 2 - 40, transform: ground }}
         >
           {/* The ground: a soft mint field with a street grid and blocks, fading at the edges. */}
-          <div className="absolute -inset-24 rounded-[48px] bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--color-brand-400)_16%,transparent),color-mix(in_oklch,var(--color-brand-500)_6%,transparent)_60%,transparent)]" />
+          <div className="absolute -inset-24 rounded-[48px] bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--colors-brand-400)_16%,transparent),color-mix(in_oklch,var(--colors-brand-500)_6%,transparent)_60%,transparent)]" />
           <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 overflow-visible">
             <defs>
               <pattern id="hj-streets" width="40" height="40" patternUnits="userSpaceOnUse">
                 <path d="M0 0H40M0 0V40" stroke="var(--route)" strokeOpacity="0.1" strokeWidth="1" fill="none" />
               </pattern>
               <radialGradient id="hj-fade" cx="50%" cy="50%" r="55%">
-                <stop offset="0.55" stopColor="var(--color-white)" />
-                <stop offset="1" stopColor="var(--color-white)" stopOpacity="0" />
+                <stop offset="0.55" stopColor="var(--colors-white)" />
+                <stop offset="1" stopColor="var(--colors-white)" stopOpacity="0" />
               </radialGradient>
               <mask id="hj-mask">
                 <rect x="-80" y="-80" width={W + 160} height={H + 160} fill="url(#hj-fade)" />
               </mask>
               <linearGradient id="hj-grad" x1="0" x2="0" y1="1" y2="0">
-                <stop offset="0" stopColor="var(--color-brand-800)" />
-                <stop offset="0.5" stopColor="var(--color-brand-600)" />
-                <stop offset="1" stopColor="var(--color-brand-500)" />
+                <stop offset="0" stopColor="var(--colors-brand-800)" />
+                <stop offset="0.5" stopColor="var(--colors-brand-600)" />
+                <stop offset="1" stopColor="var(--colors-brand-500)" />
               </linearGradient>
             </defs>
             <g mask="url(#hj-mask)">
               <rect x="-80" y="-80" width={W + 160} height={H + 160} fill="url(#hj-streets)" />
               {BLOCKS.map(([x, y, w, h]) => (
-                <rect key={`${x}-${y}`} x={x} y={y} width={w} height={h} rx="10" fill="var(--color-white)" stroke="var(--route)" strokeOpacity="0.12" />
+                <rect key={`${x}-${y}`} x={x} y={y} width={w} height={h} rx="10" fill="var(--colors-white)" stroke="var(--route)" strokeOpacity="0.12" />
               ))}
             </g>
             {/* The road: asphalt band, kerbs, centre dashes, then the driven part. */}
-            <path d={ROAD} fill="none" stroke="var(--color-white)" strokeWidth="52" strokeLinecap="round" />
+            <path d={ROAD} fill="none" stroke="var(--colors-white)" strokeWidth="52" strokeLinecap="round" />
             <path d={ROAD} fill="none" stroke="var(--route)" strokeOpacity="0.14" strokeWidth="52" strokeLinecap="round" />
-            <path d={ROAD} fill="none" stroke="var(--color-white)" strokeWidth="44" strokeLinecap="round" />
+            <path d={ROAD} fill="none" stroke="var(--colors-white)" strokeWidth="44" strokeLinecap="round" />
             <path d={ROAD} fill="none" stroke="var(--route)" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="12 12" />
             <path data-road d={ROAD} fill="none" stroke="none" />
             <path data-road-done d={ROAD} fill="none" stroke="url(#hj-grad)" strokeWidth="8" strokeLinecap="round" strokeOpacity="0.9" />
@@ -227,7 +227,7 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
               {/* On the ground. */}
               <span
                 data-stop-dot
-                className="absolute -top-3 -left-3 size-6 rounded-full border-[3px] border-[var(--route)] bg-white transition-all duration-300 [&.is-reached]:bg-[var(--route)] [&.is-reached]:shadow-[0_0_0_10px_color-mix(in_oklch,var(--color-brand-600)_18%,transparent)]"
+                className="absolute -top-3 -left-3 size-6 rounded-full border-[3px] border-[var(--route)] bg-white transition-all duration-300 [&.is-reached]:bg-[var(--route)] [&.is-reached]:shadow-[0_0_0_10px_color-mix(in_oklch,var(--colors-brand-600)_18%,transparent)]"
               />
             </div>
           ))}
@@ -238,11 +238,11 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
             <div data-truck-car className="absolute top-0 left-0 size-0 [transform-style:preserve-3d]">
               <span className="absolute -top-4 -left-8 h-8 w-16 rounded-full bg-[color-mix(in_oklch,var(--ink)_28%,transparent)] blur-[6px]" />
               {WHEELS.map(([x, y]) => (
-                <Box key={`${x}${y}`} x={x} y={y} z={0} l={9} w={4} h={9} c={["var(--color-brand-950)", "var(--color-brand-900)", "var(--color-brand-950)"]} />
+                <Box key={`${x}${y}`} x={x} y={y} z={0} l={9} w={4} h={9} c={["var(--colors-brand-950)", "var(--colors-brand-900)", "var(--colors-brand-950)"]} />
               ))}
-              <Box x={-28} y={-11} z={4} l={56} w={22} h={4} c={["var(--color-brand-900)", "var(--color-brand-950)", "var(--color-brand-900)"]} />
-              <Box x={-28} y={-12} z={8} l={38} w={24} h={26} c={["var(--color-white)", "var(--color-brand-100)", "var(--color-brand-200)"]} stripe />
-              <Box x={12} y={-12} z={8} l={16} w={24} h={19} c={["var(--color-brand-400)", "var(--color-brand-600)", "var(--color-brand-800)"]} cab />
+              <Box x={-28} y={-11} z={4} l={56} w={22} h={4} c={["var(--colors-brand-900)", "var(--colors-brand-950)", "var(--colors-brand-900)"]} />
+              <Box x={-28} y={-12} z={8} l={38} w={24} h={26} c={["var(--colors-white)", "var(--colors-brand-100)", "var(--colors-brand-200)"]} stripe />
+              <Box x={12} y={-12} z={8} l={16} w={24} h={19} c={["var(--colors-brand-400)", "var(--colors-brand-600)", "var(--colors-brand-800)"]} cab />
             </div>
             <div className="absolute top-0 left-0" style={{ transform: billboard, transformOrigin: "0 0" }}>
               {/* The current step, standing beside the truck and travelling with it. */}
@@ -260,8 +260,8 @@ export function HeroJourney({ stops, rtl }: { stops: Stop[]; rtl: boolean }) {
       </div>
 
       {/* Mobile: the same journey as a vertical timeline. */}
-      <ol className="relative space-y-3 lg:hidden">
-        <span className="absolute inset-y-4 start-[15px] w-0.5 rounded-full bg-gradient-to-b from-(--color-brand-800) via-(--color-brand-600) to-(--color-brand-500)" />
+      <ol className="relative space-y-3 laptop:hidden">
+        <span className="absolute inset-y-4 start-[15px] w-0.5 rounded-full bg-gradient-to-b from-(--colors-brand-800) via-(--colors-brand-600) to-(--colors-brand-500)" />
         {stops.map((s, i) => (
           <li key={s.t} data-reveal className="relative flex items-center gap-3">
             <span className="relative z-[1] ms-[9px] size-4 shrink-0 rounded-full border-2 border-[var(--route)] bg-[var(--route)]" />

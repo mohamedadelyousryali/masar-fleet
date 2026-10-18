@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FileAudio, FileText, Paperclip, X } from "lucide-react";
+import { FileHeadphone, FileText, Paperclip, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ACCEPT_FILES as ACCEPT, fileSize, fileTypeOk, fitsUpload } from "@/lib/wo-upload";
@@ -51,8 +51,8 @@ export function NoteComposer({
   return (
     <div
       className={cn(
-        "rounded-lg border bg-background transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/40",
-        over && "border-ring bg-primary/5 ring-3 ring-ring/40",
+ "rounded-lg border bg-surface transition-[border-color,box-shadow] focus-within:border-focus focus-within:focus-ring",
+        over && "border-focus bg-brand-solid/5 ring-medium ring-focus/40",
       )}
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes("Files") || full) return;
@@ -82,7 +82,7 @@ export function NoteComposer({
         rows={3}
         required={required}
         placeholder={over ? labels.drop : labels.placeholder}
-        className="block w-full resize-none bg-transparent px-3 pt-2.5 pb-1 text-sm outline-none placeholder:text-muted-foreground"
+        className="block w-full resize-none bg-transparent px-3 pt-2.5 pb-1 text-body outline-none placeholder:text-tertiary"
         data-testid="new-wo-note"
       />
 
@@ -120,19 +120,19 @@ export function NoteComposer({
           size="sm"
           disabled={full}
           onClick={() => fileRef.current?.click()}
-          className="text-muted-foreground"
+          className="text-tertiary"
           data-testid="note-attach"
         >
-          <Paperclip className="size-4" />
+          <Paperclip className="icon-size-md" />
           {labels.attach}
         </Button>
         {refused && (
-          <span className="text-xs text-danger" role="status">
+          <span className="text-caption text-danger" role="status">
             {labels.limit}
           </span>
         )}
         <span
-          className="ms-auto pe-2 text-xs text-muted-foreground tabular-nums"
+          className="ms-auto pe-2 text-caption text-tertiary tabular-nums"
           dir="ltr"
         >
           {files.length} / {MAX_FILES}
@@ -158,7 +158,7 @@ function FileTile({
     [file, isImage],
   );
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
-  const Icon = file.type.startsWith("audio/") ? FileAudio : FileText;
+  const Icon = file.type.startsWith("audio/") ? FileHeadphone : FileText;
   const dot = file.name.lastIndexOf(".");
   const ext = dot > 0 ? file.name.slice(dot + 1).toUpperCase() : "";
   const size = fileSize(file.size);
@@ -173,13 +173,13 @@ function FileTile({
           className="size-14 rounded-md border object-cover"
         />
       ) : (
-        <div className="flex h-14 w-36 items-center gap-2 rounded-md border bg-muted/50 px-2">
-          <Icon className="size-5 shrink-0 text-muted-foreground" />
-          <span className="min-w-0 text-xs leading-tight">
+        <div className="flex h-14 w-36 items-center gap-2 rounded-md border bg-neutral-subtle/50 px-2">
+          <Icon className="icon-size-lg shrink-0 icon-tertiary" />
+          <span className="min-w-0 text-caption leading-tight">
             <span className="block truncate font-medium" dir="auto">
               {file.name.slice(0, dot > 0 ? dot : undefined)}
             </span>
-            <span className="block text-muted-foreground" dir="ltr">
+            <span className="block text-tertiary" dir="ltr">
               {[ext, size].filter(Boolean).join(" · ")}
             </span>
           </span>
@@ -189,9 +189,9 @@ function FileTile({
         type="button"
         aria-label={`${remove} ${file.name}`}
         onClick={onRemove}
-        className="absolute -end-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full border bg-card text-muted-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100 hover:text-foreground focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+        className="absolute -end-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full border bg-surface text-tertiary opacity-0 shadow-control transition-opacity group-hover:opacity-100 hover:text-default focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
       >
-        <X className="size-3" />
+        <X className="icon-size-xs" />
       </button>
     </li>
   );

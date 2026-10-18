@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, CircleCheck, MapPin, MapPinned, Phone, Wrench, X } from "lucide-react";
+import { CalendarDays, CircleCheck, MapPin, Phone, Wrench, X } from "lucide-react";
 import { driverArrivedAction, driverCollectedAction, driverDeclineAction } from "@/server/driver-maintenance";
 import type { DriverMaintenanceTask } from "@/db/queries/ops";
 import type { DriverDictionary } from "@/i18n/driver-dictionary";
@@ -80,30 +80,30 @@ export function MaintenanceTask({
   const map = w ? mapUrl(w) : null;
 
   return (
-    <section className="rounded-2xl border-2 border-primary bg-brand-subtle p-4">
-      <p className="flex items-center gap-1.5 text-xs font-semibold text-brand-text uppercase">
-        <Wrench className="size-4" />
+    <section className="rounded-2xl border-medium border-brand bg-brand-subtle p-4">
+      <p className="flex items-center gap-1.5 text-caption font-semibold text-brand uppercase">
+        <Wrench className="icon-size-md" />
         {labels.title}
       </p>
-      <p className="mt-1 text-xl font-semibold">{task.kind === "dropoff" ? labels.dropoff : labels.pickup}</p>
-      <p className="mt-1 text-sm text-muted-foreground">
+      <p className="mt-1 text-title">{task.kind === "dropoff" ? labels.dropoff : labels.pickup}</p>
+      <p className="mt-1 text-body text-tertiary">
         <span dir="ltr">WO-{task.number}</span> · {title}
       </p>
 
       {w ? (
         <>
           <p className="mt-2 flex items-center gap-1.5 font-medium">
-            <MapPin className="size-4 shrink-0" />
+            <MapPin className="icon-size-md shrink-0" />
             {workshopName}
           </p>
-          {w.address && <p className="mt-1 text-sm text-muted-foreground">{w.address}</p>}
+          {w.address && <p className="mt-1 text-body text-tertiary">{w.address}</p>}
         </>
       ) : (
-        <p className="mt-2 text-sm text-muted-foreground">{labels.noWorkshop}</p>
+        <p className="mt-2 text-body text-tertiary">{labels.noWorkshop}</p>
       )}
       {day && (
-        <p className="mt-1 flex items-center gap-1.5 text-muted-foreground">
-          <CalendarDays className="size-4 shrink-0" />
+        <p className="mt-1 flex items-center gap-1.5 text-tertiary">
+          <CalendarDays className="icon-size-md shrink-0" />
           {day}
         </p>
       )}
@@ -111,8 +111,8 @@ export function MaintenanceTask({
       {(w?.phone || map) && (
         <div className="mt-3 grid grid-cols-2 gap-2">
           {w?.phone && (
-            <a href={`tel:${w.phone}`} className="flex h-11 items-center justify-center gap-2 rounded-xl border bg-card text-base font-medium">
-              <Phone className="size-5" />
+            <a href={`tel:${w.phone}`} className="flex h-11 items-center justify-center gap-2 rounded-xl border bg-surface text-body-large font-medium">
+              <Phone className="icon-size-lg" />
               {labels.call}
             </a>
           )}
@@ -121,9 +121,9 @@ export function MaintenanceTask({
               href={map}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-11 items-center justify-center gap-2 rounded-xl border bg-card text-base font-medium"
+              className="flex h-11 items-center justify-center gap-2 rounded-xl border bg-surface text-body-large font-medium"
             >
-              <MapPinned className="size-5" />
+              <MapPin className="icon-size-lg" />
               {labels.map}
             </a>
           )}
@@ -136,13 +136,13 @@ export function MaintenanceTask({
             <button
               disabled={pending}
               onClick={() => act(() => driverArrivedAction(task.woId))}
-              className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-primary text-lg font-semibold text-primary-foreground disabled:opacity-60"
+              className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-solid text-subtitle text-on-brand disabled:opacity-60"
             >
-              <CircleCheck className="size-5" />
+              <CircleCheck className="icon-size-lg" />
               {labels.arrived}
             </button>
             {declining ? (
-              <form onSubmit={decline} className="mt-2 rounded-xl border bg-card p-3">
+              <form onSubmit={decline} className="mt-2 rounded-xl border bg-surface p-3">
                 <label htmlFor="wo-reason" className="mb-2 block font-medium">
                   {labels.reason}
                 </label>
@@ -153,10 +153,10 @@ export function MaintenanceTask({
                   maxLength={500}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="w-full rounded-lg border bg-background p-2 text-base"
+                  className="w-full rounded-lg border bg-surface p-2 text-body-large"
                 />
                 <div className="mt-2 grid grid-cols-2 gap-2">
-                  <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-primary px-2 font-medium text-primary-foreground disabled:opacity-60">
+                  <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-brand-solid px-2 font-medium text-on-brand disabled:opacity-60">
                     {labels.send}
                   </button>
                   <button
@@ -165,9 +165,9 @@ export function MaintenanceTask({
                       setDeclining(false);
                       setError(null);
                     }}
-                    className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-muted px-2 font-medium"
+                    className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-neutral-subtle px-2 font-medium"
                   >
-                    <X className="size-4" />
+                    <X className="icon-size-md" />
                     {labels.cancel}
                   </button>
                 </div>
@@ -175,7 +175,7 @@ export function MaintenanceTask({
             ) : (
               <button
                 onClick={() => setDeclining(true)}
-                className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border bg-card text-base font-medium"
+                className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border bg-surface text-body-large font-medium"
               >
                 {labels.cantMakeIt}
               </button>
@@ -199,7 +199,7 @@ export function MaintenanceTask({
                 step={1}
                 value={odometer}
                 onChange={(e) => setOdometer(e.target.value)}
-                className="h-12 w-full rounded-xl border bg-background px-3 text-lg"
+                className="h-12 w-full rounded-xl border bg-surface px-3 text-subtitle font-normal"
               />
             </div>
             <fieldset>
@@ -212,8 +212,8 @@ export function MaintenanceTask({
                     aria-pressed={ok === v}
                     onClick={() => setOk(v)}
                     className={cn(
-                      "min-h-11 rounded-xl border-2 bg-card font-medium",
-                      ok === v && (v ? "border-success bg-success/10" : "border-destructive bg-destructive/10")
+                      "min-h-11 rounded-xl border-medium bg-surface font-medium",
+                      ok === v && (v ? "border-success bg-success-solid/10" : "border-danger bg-danger-solid/10")
                     )}
                   >
                     {v ? labels.yes : labels.no}
@@ -233,23 +233,23 @@ export function MaintenanceTask({
                   maxLength={500}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  className="w-full rounded-lg border bg-background p-2 text-base"
+                  className="w-full rounded-lg border bg-surface p-2 text-body-large"
                 />
               </div>
             )}
             <button
               type="submit"
               disabled={pending || ok === null}
-              className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-success text-lg font-semibold text-success-foreground disabled:opacity-60"
+              className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-success-solid text-subtitle text-on-success disabled:opacity-60"
             >
-              <CircleCheck className="size-5" />
+              <CircleCheck className="icon-size-lg" />
               {labels.collected}
             </button>
           </form>
         )}
 
         {error && (
-          <p role="alert" className="mt-2 rounded-lg bg-destructive/10 p-2 text-sm text-destructive">
+          <p role="alert" className="mt-2 rounded-lg bg-danger-solid/10 p-2 text-body text-danger">
             {error}
           </p>
         )}

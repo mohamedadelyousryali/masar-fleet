@@ -30,26 +30,26 @@ export function DownloadMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className={cn(buttonVariants({ size: "sm", variant: "outline" }), "print:hidden")} data-testid="report-download">
-        <Download className="size-4" />
+        <Download className="icon-size-md" />
         {labels.download}
-        <ChevronDown data-icon="inline-end" className="size-3.5 text-muted-foreground" />
+        <ChevronDown data-icon="inline-end" className="icon-size-sm icon-tertiary" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-64">
         {sheets.length > 0 && (
           <DropdownMenuItem onClick={() => saveBlob(buildXlsx(sheets, { rtl }), `${fileBase}.xlsx`)} className="items-start py-1.5">
-            <FileSpreadsheet className="mt-0.5 size-4" />
+            <FileSpreadsheet className="mt-0.5 icon-size-md" />
             <span>
               <span className="block">{labels.excel}</span>
-              <span className="block text-xs text-muted-foreground">{labels.excelHint}</span>
+              <span className="block text-caption text-tertiary">{labels.excelHint}</span>
             </span>
           </DropdownMenuItem>
         )}
         {sheets.length > 0 && <DropdownMenuSeparator />}
         <DropdownMenuItem onClick={() => setTimeout(() => window.print(), 50)} className="items-start py-1.5">
-          <Printer className="mt-0.5 size-4" />
+          <Printer className="mt-0.5 icon-size-md" />
           <span>
             <span className="block">{labels.pdf}</span>
-            <span className="block text-xs text-muted-foreground">{labels.pdfHint}</span>
+            <span className="block text-caption text-tertiary">{labels.pdfHint}</span>
           </span>
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -61,9 +61,9 @@ export function DownloadMenu({
 export function PrintHeader({ appName, title, lines }: { appName: string; title: string; lines: string[] }) {
   return (
     <div className="mb-6 hidden border-b pb-3 print:block">
-      <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{appName}</p>
-      <p className="mt-1 text-xl font-semibold">{title}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{lines.filter(Boolean).join(" · ")}</p>
+      <p className="text-caption font-semibold [&:lang(en)]:tracking-wide text-tertiary uppercase">{appName}</p>
+      <p className="mt-1 text-title">{title}</p>
+      <p className="mt-1 text-caption text-tertiary">{lines.filter(Boolean).join(" · ")}</p>
     </div>
   );
 }

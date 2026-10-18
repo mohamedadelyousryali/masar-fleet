@@ -35,7 +35,7 @@ export default async function SettingsLayout({ children }: LayoutProps<"/[lang]/
   return (
     <>
       <PageHeader title={ts.title} />
-      <div className="grid gap-6 md:grid-cols-[12rem_minmax(0,1fr)]">
+      <div className="grid gap-6 tablet:grid-cols-[12rem_minmax(0,1fr)]">
         <SettingsNav locale={locale} groups={groups} />
         <div className="min-w-0">{children}</div>
       </div>

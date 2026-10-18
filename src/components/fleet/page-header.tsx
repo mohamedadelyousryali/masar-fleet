@@ -20,7 +20,7 @@ export function PageHeader({
 }) {
   const Heading = ownHeading ? "span" : "h1";
   const h1 = (
-    <Heading className="truncate text-sm font-semibold" aria-current={parent ? "page" : undefined}>
+    <Heading className="truncate text-body font-semibold" aria-current={parent ? "page" : undefined}>
       {title}
     </Heading>
   );
@@ -28,9 +28,9 @@ export function PageHeader({
     <>
       <HeaderTitle>
         {parent ? (
-          <nav aria-label="breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
+          <nav aria-label="breadcrumb" className="flex min-w-0 items-center gap-1.5 text-body">
             <ParentLink href={parent.href} label={parent.label} />
-            <ChevronRight className="size-3.5 shrink-0 text-muted-foreground rtl:rotate-180" aria-hidden />
+            <ChevronRight className="icon-size-sm shrink-0 icon-tertiary rtl:rotate-180" aria-hidden />
             {h1}
           </nav>
         ) : (

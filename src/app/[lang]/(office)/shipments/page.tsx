@@ -212,14 +212,14 @@ export default async function ShipmentsPage({
               href={`/${locale}/shipments/import`}
               className={cn(buttonVariants({ size: "sm", variant: "outline" }))}
             >
-              <Upload className="size-4" />
+              <Upload className="icon-size-md" />
               {ts.import.button}
             </Link>
             <Link prefetch={false}
               href={`/${locale}/shipments/new`}
               className={buttonVariants({ size: "sm" })}
             >
-              <Plus className="size-4" />
+              <Plus className="icon-size-md" />
               {ts.new}
             </Link>
           </>
@@ -234,7 +234,7 @@ export default async function ShipmentsPage({
         />
       )}
 
-      <div className="grid shrink-0 grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid shrink-0 grid-cols-2 gap-3 tablet:grid-cols-4">
         {tiles.map((tile) => (
           <StatCard
             key={tile.key}
@@ -278,10 +278,10 @@ export default async function ShipmentsPage({
           ]}
           actions={actions}
         >
-          <table className="w-full text-sm">
+          <table className="w-full text-body">
             <ShipmentHead t={t} />
             {view === "list" ? (
-              <tbody className="divide-y divide-border-subtle">
+              <tbody className="divide-y divide-subtle">
                 {p.rows.map((r) => (
                   <ShipmentRow
                     key={r.id}
@@ -296,9 +296,9 @@ export default async function ShipmentsPage({
               groups.map((g) => (
                 <tbody
                   key={g.vehicleId || "none"}
-                  className="divide-y divide-border-subtle border-t-4 border-border-subtle"
+                  className="divide-y divide-subtle border-t-thick border-subtle"
                 >
-                  <tr className="bg-muted/40">
+                  <tr className="bg-neutral-subtle/40">
                     <th
                       colSpan={9}
                       className="px-3 py-2 text-start font-normal"
@@ -312,7 +312,7 @@ export default async function ShipmentsPage({
                             <PlateNumber letters={g.vehicle.plateLetters} number={g.vehicle.plateNumber} row={locale} />
                           </Link>
                           <span>{g.driver ? name(g.driver) : "—"}</span>
-                          <span className="text-xs text-muted-foreground">
+                          <span className="text-caption text-tertiary">
                             {fill(ts.groupMeta, {
                               n: n(g.stops),
                               d: n(g.delivered),
@@ -322,7 +322,7 @@ export default async function ShipmentsPage({
                       ) : (
                         <span className="font-medium">
                           {ts.noVehicleGroup}{" "}
-                          <span className="text-muted-foreground tabular-nums">
+                          <span className="text-tertiary tabular-nums">
                             ({n(g.rows.length)})
                           </span>
                         </span>

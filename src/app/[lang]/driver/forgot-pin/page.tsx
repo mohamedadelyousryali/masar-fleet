@@ -11,15 +11,15 @@ export default async function ForgotPin() {
   const t = driverDictionaries[lang];
   return (
     <main className="flex flex-1 flex-col gap-6 p-5">
-      <div className="flex items-center gap-2 pt-4 text-lg font-semibold">
-        <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground">
-          <Truck className="size-5" />
+      <div className="flex items-center gap-2 pt-4 text-subtitle">
+        <span className="grid size-9 place-items-center rounded-xl bg-brand-solid text-on-brand">
+          <Truck className="icon-size-lg" />
         </span>
         {t.appName}
       </div>
       <div>
-        <h1 className="text-2xl font-semibold">{t.forgotTitle}</h1>
-        <p className="mt-1 text-muted-foreground">{t.forgotHint}</p>
+        <h1 className="text-heading">{t.forgotTitle}</h1>
+        <p className="mt-1 text-tertiary">{t.forgotHint}</p>
       </div>
       <PinReset
         lang={lang}
@@ -35,8 +35,8 @@ export default async function ForgotPin() {
           missingPin: t.missingPin,
         }}
       />
-      <Link prefetch={false} href={`/${lang}/driver/login`} className="flex items-center gap-2 self-start text-brand-text hover:underline">
-        <ArrowLeft className="size-4 rtl:rotate-180" />
+      <Link prefetch={false} href={`/${lang}/driver/login`} className="flex items-center gap-2 self-start text-brand hover:underline">
+        <ArrowLeft className="icon-size-md rtl:rotate-180" />
         {t.backToSignIn}
       </Link>
     </main>

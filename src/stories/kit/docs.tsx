@@ -6,7 +6,7 @@ import { useT } from "./env";
 // Building blocks for the Foundations pages. They mirror the Figma page
 // template (Kicker · Title · Description, then sections) and use only the
 // app's semantic utilities, so the docs themselves follow theme, locale
-// and density like the product does.
+// and screen width like the product does.
 
 export const FIGMA_FILE = "https://www.figma.com/design/MxGb4AJrLqp2iw87yhY3Yt";
 
@@ -30,26 +30,28 @@ export function Page({
 }) {
   const t = useT();
   return (
-    <div className="min-h-screen bg-canvas text-foreground">
-      <div className="mx-auto max-w-6xl px-4 pt-10 pb-20 sm:px-8 lg:px-12">
-        <header className="relative border-b border-border pb-8">
-          <div className="flex items-center gap-2 text-xs font-medium text-brand-text">
-            <span aria-hidden className="size-2 rounded-2xs bg-primary" />
+    <div className="min-h-screen bg-page text-default">
+      <div className="mx-auto max-w-6xl px-4 pt-10 pb-20 tablet:px-8 laptop:px-12">
+        <header className="relative border-b border-default pb-8">
+          <div className="flex items-center gap-2 text-label text-brand">
+            <span aria-hidden className="size-2 rounded-xs bg-brand-solid" />
             {t(kicker)}
           </div>
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-balance sm:text-4xl">{t(title)}</h1>
-          <p className="mt-3 max-w-2xl text-base text-pretty text-foreground-secondary">{t(description)}</p>
-          <div className="mt-6 flex flex-wrap items-center gap-2 text-xs">
+          <h1 className="mt-3 text-heading text-balance tablet:text-display">{t(title)}</h1>
+          <p className="mt-3 max-w-2xl text-body-large text-pretty text-secondary">
+            <Rich s={t(description)} />
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-2 text-caption">
             {collection && (
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1">
-                <span className="text-muted-foreground">{t({ ar: "مجموعة Figma", en: "Figma collection" })}</span>
-                <span className="font-medium">{collection.name}</span>
-                <span className="text-muted-foreground">· {collection.modes.join(" · ")}</span>
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-default bg-surface px-2 py-1">
+                <span className="text-tertiary">{t({ ar: "مجموعة Figma", en: "Figma collection" })}</span>
+                <span className="text-label">{collection.name}</span>
+                <span className="text-tertiary">· {collection.modes.join(" · ")}</span>
               </span>
             )}
             {sources.map((s) => (
-              <span key={s} className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 text-foreground-secondary">
-                <FileCode2 className="size-3.5 text-muted-foreground" />
+              <span key={s} className="inline-flex items-center gap-1.5 rounded-md border border-default bg-surface px-2 py-1 text-secondary">
+                <FileCode2 className="icon-size-sm icon-tertiary" />
                 <Mono>{s}</Mono>
               </span>
             ))}
@@ -57,36 +59,51 @@ export function Page({
               href={FIGMA_FILE}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 font-medium text-brand-text outline-none hover:border-border-strong focus-visible:ring-3 focus-visible:ring-ring/40"
+ className="inline-flex items-center gap-1.5 rounded-md border border-default bg-surface px-2 py-1 text-label text-brand outline-none hover:border-strong focus-visible:focus-ring"
             >
               {t({ ar: "افتح في Figma", en: "Open in Figma" })}
-              <ExternalLink className="size-3.5 rtl:-scale-x-100" />
+              <ExternalLink className="icon-size-sm rtl:-scale-x-100" />
             </a>
           </div>
         </header>
-        <div className="mt-10 space-y-14">{children}</div>
+        <div className="mt-10 space-y-12">{children}</div>
       </div>
     </div>
   );
 }
 
-export function Section({ n, title, description, aside, children }: { n: string; title: L; description?: L; aside?: ReactNode; children: ReactNode }) {
+/** count: a number shown next to the title (how many tokens or icons the section holds). */
+export function Section({ n, title, count, description, aside, children }: { n: string; title: L; count?: number; description?: L; aside?: ReactNode; children: ReactNode }) {
   const t = useT();
   return (
     <section>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="max-w-3xl">
-          <h2 className="flex items-baseline gap-3 text-xl font-semibold">
-            <span className="font-mono text-xs font-medium text-muted-foreground tabular-nums">{n}</span>
-            {t(title)}
+          <h2 className="flex items-baseline gap-3 text-title">
+            <span className="font-mono text-label text-tertiary tabular-nums">{n}</span>
+            {/* dir=auto: a Latin title such as "9 tokens" keeps its order in RTL. */}
+            <span dir="auto">
+              <Rich s={t(title)} />
+            </span>
+            {count != null && <span className="rounded-full bg-neutral-subtle px-2 py-0.5 font-mono text-label text-secondary tabular-nums">{count}</span>}
           </h2>
-          {description && <p className="mt-1.5 text-sm text-pretty text-muted-foreground">{t(description)}</p>}
+          {description && (
+            <p className="mt-1.5 text-body text-pretty text-tertiary">
+              <Rich s={t(description)} />
+            </p>
+          )}
         </div>
         {aside}
       </div>
       {children}
     </section>
   );
+}
+
+/** Text with `code` in backticks: each code part is drawn as Mono, so a token
+ *  name inside Arabic copy stays whole and left to right. */
+export function Rich({ s }: { s: string }) {
+  return <>{s.split(/`([^`]+)`/).map((x, i) => (i % 2 ? <Mono key={i}>{x}</Mono> : x))}</>;
 }
 
 /** Token names, hex and code: always LTR, isolated from the RTL text around it. */
@@ -111,18 +128,32 @@ export function TokenName({ name, className }: { name: string; className?: strin
         setTimeout(() => setDone(false), 1200);
       }}
       className={cn(
-        "group/token inline-flex max-w-full items-center gap-1 rounded-sm text-start font-medium text-foreground outline-none hover:text-brand-text focus-visible:ring-3 focus-visible:ring-ring/40",
+ "group/token inline-flex max-w-full items-center gap-1 rounded-xs text-start font-medium text-default outline-none hover:text-brand focus-visible:focus-ring",
         className
       )}
     >
       <Mono className="truncate">{name}</Mono>
-      {done ? <Check className="size-3 shrink-0 text-success" /> : <Copy className="size-3 shrink-0 opacity-0 transition-opacity group-hover/token:opacity-60" />}
+      {done ? <Check className="icon-size-xs shrink-0 icon-success" /> : <Copy className="icon-size-xs shrink-0 opacity-0 transition-opacity group-hover/token:opacity-60" />}
     </button>
   );
 }
 
+/** "Used for": the comment after the token in its CSS file, the same words as
+ *  the doc. English in both locales, so the two never drift apart. */
+export function UsedFor({ text }: { text?: string | null }) {
+  const t = useT();
+  if (!text) return <>{t({ ar: "مش مستخدم لسه", en: "Not used yet" })}</>;
+  return <Rich s={text[0].toUpperCase() + text.slice(1)} />;
+}
+
+/** Section title for a token list: "9 tokens". */
+export const tokensTitle = (n: number, word = "tokens") => ({ ar: `${n} ${word}`, en: `${n} ${word}` });
+
+/** The one table head style every token table uses. */
+export const TABLE_HEAD = "bg-neutral-subtle text-label text-tertiary";
+
 export function Panel({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn("overflow-hidden rounded-xl border border-border bg-card", className)}>{children}</div>;
+  return <div className={cn("overflow-hidden rounded-xl border border-default bg-surface", className)}>{children}</div>;
 }
 
 /** Readable ink for a swatch label, from the color's relative luminance. */
@@ -134,8 +165,8 @@ export function ContrastBadge({ ratio, min, advisory }: { ratio: number; min: nu
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap tabular-nums",
-        pass ? "bg-success-subtle text-success-subtle-foreground" : advisory ? "bg-neutral-subtle text-neutral-subtle-foreground" : "bg-danger-subtle text-danger-subtle-foreground"
+        "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-label whitespace-nowrap tabular-nums",
+        pass ? "bg-success-subtle text-success" : advisory ? "bg-neutral-subtle text-neutral" : "bg-danger-subtle text-danger"
       )}
     >
       <Mono>{ratio.toFixed(2)}</Mono>
@@ -148,12 +179,12 @@ export function Callout({ tone = "info", title, children }: { tone?: "info" | "w
   return (
     <div
       className={cn(
-        "rounded-xl border px-4 py-3 text-sm",
-        tone === "warning" ? "border-transparent bg-warning-subtle text-warning-subtle-foreground" : "border-transparent bg-info-subtle text-info-subtle-foreground"
+        "rounded-xl border px-4 py-3 text-body",
+        tone === "warning" ? "border-transparent bg-warning-subtle text-warning" : "border-transparent bg-info-subtle text-info"
       )}
     >
-      <div className="font-semibold">{title}</div>
-      <div className="mt-1 text-pretty opacity-90">{children}</div>
+      <div className="text-body-strong">{typeof title === "string" ? <Rich s={title} /> : title}</div>
+      <div className="mt-1 text-pretty opacity-90">{typeof children === "string" ? <Rich s={children} /> : children}</div>
     </div>
   );
 }

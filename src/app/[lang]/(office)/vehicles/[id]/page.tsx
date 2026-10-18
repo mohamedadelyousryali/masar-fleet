@@ -64,23 +64,23 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
   const tr = t.shipments.route;
   const stageTone = { delivered: "ok", on_the_way: "info", next: "warn", later: "neutral", failed: "danger" } as const;
   const routeCard = (
-    <Card className="lg:col-span-2">
+    <Card className="laptop:col-span-2">
       <CardHeader>
         <CardTitle>{tr.title}</CardTitle>
       </CardHeader>
       <CardContent>
         {route.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{tr.empty}</p>
+          <p className="text-body text-tertiary">{tr.empty}</p>
         ) : (
           <ol className="divide-y">
             {route.map((stop, i) => (
-              <li key={stop.id} className="flex flex-wrap items-center gap-3 py-2 text-sm">
-                <span className="w-5 text-xs font-semibold text-muted-foreground tabular-nums">{n(i + 1)}</span>
+              <li key={stop.id} className="flex flex-wrap items-center gap-3 py-2 text-body">
+                <span className="w-5 text-caption font-semibold text-tertiary tabular-nums">{n(i + 1)}</span>
                 <span className="min-w-0 flex-1">
                   <Link prefetch={false} href={`/${locale}/shipments/${stop.id}`} className="block truncate hover:underline">
                     {locale === "ar" ? stop.customerAr : stop.customerEn} · {stop.pickup && name(stop.pickup)} {locale === "ar" ? "←" : "→"} {stop.place && name(stop.place)}
                   </Link>
-                  <span className="block text-xs text-muted-foreground">
+                  <span className="block text-caption text-tertiary">
                     <span dir="ltr">{shipmentNo(stop.number)}</span> · {formatTime(stop.windowStart, locale)} – {formatTime(stop.windowEnd, locale)}
                     {stop.plannedAt && <> · {fill(tr.planned, { time: formatTime(stop.plannedAt, locale) })}</>}
                   </span>
@@ -102,18 +102,18 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
       />
 
       <header className="mb-6 flex flex-wrap items-center gap-4">
-        <PlateNumber letters={v.plateLetters} number={v.plateNumber} className="text-sm" />
+        <PlateNumber letters={v.plateLetters} number={v.plateNumber} className="text-body" />
         <div>
           {/* Availability is the business decision about this vehicle, so it
               sits with its name. Movement is live telemetry and lives in the
               "Right now" card (D6: the two are never merged). */}
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">
+            <h1 className="text-heading">
               {v.make} {v.model}
             </h1>
             <StatusBadge tone={vehicleStatusTone[v.status]}>{t.vehicleStatus[v.status]}</StatusBadge>
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-body text-tertiary">
             {t.vehicleType[v.type]} · {name(v.branch)}
           </p>
         </div>
@@ -128,8 +128,8 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
             href={`?tab=${key}`}
             scroll={false}
             className={cn(
-              "-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap",
-              key === tab ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+              "-mb-px border-b-medium px-3 py-2 text-body whitespace-nowrap",
+              key === tab ? "border-brand font-medium text-default" : "border-transparent text-tertiary hover:text-default"
             )}
           >
             {tp.tabs[key]}
@@ -138,7 +138,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
       </nav>
 
       {tab === "overview" && (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-6 laptop:grid-cols-2">
           <Card>
             <CardHeader>
               <CardTitle>{tp.liveNow}</CardTitle>
@@ -147,7 +147,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
               </CardAction>
             </CardHeader>
             <CardContent>
-              <p className="mb-4 text-sm">{t.phase[v.live.phase].replace("{place}", place)}</p>
+              <p className="mb-4 text-body">{t.phase[v.live.phase].replace("{place}", place)}</p>
               <Specs
                 rows={[
                   [t.map.driver, v.driver ? name(v.driver) : t.map.noDriver],
@@ -183,30 +183,30 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
       {tab === "trips" && routeCard}
 
       {tab === "documents" && (
-        <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full text-sm">
-            <thead className="bg-muted text-muted-foreground">
-              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium">
+        <div className="overflow-x-auto rounded-xl border bg-surface">
+          <table className="w-full text-body">
+            <thead className="bg-neutral-subtle text-tertiary">
+              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong">
                 <th>{t.vehicles.documents}</th>
                 <th>{tp.documentNumber}</th>
                 <th>{tp.expires}</th>
                 <th>{tp.docStatus}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-subtle">
+            <tbody className="divide-y divide-subtle">
               {v.documents.map((d) => (
                 <tr key={d.id} className="[&>td]:px-4 [&>td]:py-3">
                   <td className="font-medium">{t.documentType[d.type]}</td>
-                  <td dir="ltr" className="text-start font-mono text-xs">
+                  <td dir="ltr" className="text-start font-mono text-caption">
                     {d.number}
                   </td>
                   <td className="whitespace-nowrap">{formatDate(d.expiresAt, locale)}</td>
                   <td>
                     <StatusBadge tone={expiryTone[d.status]}>{t.expiry[d.status]}</StatusBadge>
-                    <div className="mt-1 text-xs text-muted-foreground">
+                    <div className="mt-1 text-caption text-tertiary">
                       {d.days >= 0 ? fill(tp.daysLeft, { days: n(d.days) }) : fill(tp.daysAgo, { days: n(-d.days) })}
                       {d.status !== "valid" && (
-                        <Link prefetch={false} href={`/${locale}/compliance/documents/${d.id}`} className="ms-2 text-foreground underline underline-offset-2">
+                        <Link prefetch={false} href={`/${locale}/compliance/documents/${d.id}`} className="ms-2 text-default underline underline-offset-2">
                           {t.compliance.renew}
                         </Link>
                       )}
@@ -223,18 +223,18 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
         <Card>
           <CardContent>
             {v.activity.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{tp.activityEmpty}</p>
+              <p className="text-body text-tertiary">{tp.activityEmpty}</p>
             ) : (
               <>
-                <p className="mb-4 text-xs text-muted-foreground">{tp.activityHint}</p>
+                <p className="mb-4 text-caption text-tertiary">{tp.activityHint}</p>
                 <ol className="relative border-s ps-5">
                   {v.activity.map((e) => (
                     <li key={e.at} className="mb-4 last:mb-0">
-                      <span className="absolute -start-1.5 mt-1.5 size-3 rounded-full border-2 border-background bg-primary" />
-                      <p className="text-sm">
+                      <span className="absolute -start-1.5 mt-1.5 size-3 rounded-full border-medium border-(--color-bg-surface) bg-brand-solid" />
+                      <p className="text-body">
                         {t.phase[e.phase].replace("{place}", e.destination ? name(e.destination) : "")}
                       </p>
-                      <time className="text-xs text-muted-foreground">{time(e.at)}</time>
+                      <time className="text-caption text-tertiary">{time(e.at)}</time>
                     </li>
                   ))}
                 </ol>
@@ -271,11 +271,11 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
 
 function Specs({ rows }: { rows: [string, string, boolean?][] }) {
   return (
-    <dl className="divide-y text-sm">
+    <dl className="divide-y text-body">
       {rows.map(([label, value, ltr]) => (
         <div key={label} className="flex justify-between gap-4 py-2">
-          <dt className="text-muted-foreground">{label}</dt>
-          <dd dir={ltr ? "ltr" : undefined} className={cn("text-end", ltr && "font-mono text-xs")}>
+          <dt className="text-tertiary">{label}</dt>
+          <dd dir={ltr ? "ltr" : undefined} className={cn("text-end", ltr && "font-mono text-caption")}>
             {value}
           </dd>
         </div>

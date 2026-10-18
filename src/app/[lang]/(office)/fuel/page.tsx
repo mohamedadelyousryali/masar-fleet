@@ -53,7 +53,7 @@ export default async function FuelPage({
   const when = (d: Date) => (
     <>
       {formatDate(d, locale)}{" "}
-      <span className="text-muted-foreground">{formatTime(d, locale)}</span>
+      <span className="text-tertiary">{formatTime(d, locale)}</span>
     </>
   );
   const q = param(sp, "q");
@@ -125,7 +125,7 @@ export default async function FuelPage({
     );
 
   const th =
-    "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap";
+    "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
   const td = "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap";
 
   return (
@@ -136,7 +136,7 @@ export default async function FuelPage({
           href={`/${locale}/reports?tab=fuel`}
           className={buttonVariants({ size: "sm", variant: "outline" })}
         >
-          <TrendingUp className="size-4 rtl:-scale-x-100" />
+          <TrendingUp className="icon-size-md rtl:-scale-x-100" />
           {tf.trends}
         </Link>
         {gate.canAct && (
@@ -144,7 +144,7 @@ export default async function FuelPage({
             href={`/${locale}/fuel/import`}
             className={buttonVariants({ size: "sm" })}
           >
-            <Upload className="size-4" />
+            <Upload className="icon-size-md" />
             {tf.import.button}
           </Link>
         )}
@@ -153,7 +153,7 @@ export default async function FuelPage({
 
       <PanelHost hasPanel={Boolean(open && extras)}>
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="mb-4 grid grid-cols-2 gap-3 tablet:grid-cols-4">
             <StatCard
               icon={Wallet}
               label={tf.cards.spend}
@@ -225,8 +225,8 @@ export default async function FuelPage({
                 },
               ]}
             >
-              <table className="w-full min-w-[calc(100cqw-2px)] text-sm">
-                <thead className="bg-muted text-muted-foreground">
+              <table className="w-full min-w-[calc(100cqw-2px)] text-body">
+                <thead className="bg-neutral-subtle text-tertiary">
                   <tr className={th}>
                     <th>{tf.cols.date}</th>
                     <th>{tf.cols.vehicle}</th>
@@ -238,7 +238,7 @@ export default async function FuelPage({
                     <th>{tf.cols.status}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border-subtle">
+                <tbody className="divide-y divide-subtle">
                   {p.rows.map((r) => {
                     const flaggedRow = r.flags.length > 0;
                     const cells = (
@@ -284,14 +284,14 @@ export default async function FuelPage({
                               ))}
                             </span>
                           ) : (
-                            <span className="text-muted-foreground">—</span>
+                            <span className="text-tertiary">—</span>
                           )}
                         </td>
                         <td>
                           {flaggedRow ? (
                             state(r)
                           ) : (
-                            <span className="text-muted-foreground">—</span>
+                            <span className="text-tertiary">—</span>
                           )}
                         </td>
                       </>
@@ -302,7 +302,7 @@ export default async function FuelPage({
                         href={href({ fill: r.id })}
                         active={r.id === open?.id}
                         label={`${plate(r.vehicle)} · ${formatDate(r.at, locale)}`}
-                        className={cn(td, r.attention && "bg-warning/5")}
+                        className={cn(td, r.attention && "bg-warning-solid/5")}
                       >
                         {cells}
                       </FillRow>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useSidebar } from "@/components/ui/sidebar";
+import { below } from "@/lib/breakpoints";
 
 // On a tablet (768–1023 px) the open sidebar left too little room for tables,
 // so it folds to its icon rail there and opens again on wider screens. It only
@@ -14,7 +15,7 @@ export function SidebarAutoCollapse() {
     setOpenRef.current = setOpen;
   }, [setOpen]);
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 1023px)");
+    const mq = window.matchMedia(below("laptop"));
     const apply = () => setOpenRef.current(!mq.matches);
     if (mq.matches) apply();
     mq.addEventListener("change", apply);

@@ -60,7 +60,7 @@ export function FillPanel(props: Props) {
     <PanelShell>
       <aside
         aria-label={tp.reason}
-        className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-background lg:static lg:z-auto lg:ms-4 lg:h-full lg:w-[420px] lg:rounded-xl lg:border"
+        className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface laptop:static laptop:z-auto laptop:ms-4 laptop:h-full laptop:w-[420px] laptop:rounded-xl laptop:border"
       >
         {props.view === "chat" && name ? (
           <Chat {...props} name={name} />
@@ -73,10 +73,10 @@ export function FillPanel(props: Props) {
           aria-label={tp.close}
           className={cn(
             buttonVariants({ size: "icon-sm", variant: "ghost" }),
-            "absolute end-3 top-3 lg:hidden",
+            "absolute end-3 top-3 laptop:hidden",
           )}
         >
-          <X className="size-4" />
+          <X className="icon-size-md" />
         </PanelClose>
       </aside>
     </PanelShell>
@@ -97,14 +97,14 @@ function Header({
       <div className="min-w-0">
         <p className="font-semibold">
           <PlateNumber row={locale} letters={row.vehicle.plateLetters} number={row.vehicle.plateNumber} className="align-middle" />
-          {name && <span className="text-muted-foreground"> · {name}</span>}
+          {name && <span className="text-tertiary"> · {name}</span>}
         </p>
-        <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+        <p className="mt-1 text-body text-tertiary tabular-nums">
           {formatDate(row.at, locale)} {formatTime(row.at, locale)} ·{" "}
           {fill(t.fuel.cards.liters, { n: n(Math.round(row.liters)) })} ·{" "}
           {fill(t.fuel.cards.sar, { n: n(Math.round(row.amountSar)) })}
         </p>
-        <p className="mt-0.5 truncate text-sm text-muted-foreground">
+        <p className="mt-0.5 truncate text-body text-tertiary">
           {locale === "ar" ? row.stationNameAr : row.stationNameEn}
         </p>
       </div>
@@ -114,10 +114,10 @@ function Header({
         aria-label={tp.close}
         className={cn(
           buttonVariants({ size: "icon-sm", variant: "ghost" }),
-          "hidden shrink-0 lg:inline-flex",
+          "hidden shrink-0 laptop:inline-flex",
         )}
       >
-        <X className="size-4" />
+        <X className="icon-size-md" />
       </PanelClose>
     </header>
   );
@@ -132,7 +132,7 @@ function StateBadge({ row, t }: { row: FuelRow; t: Dictionary }) {
 }
 
 const section = "border-b p-4";
-const heading = "mb-2 text-xs font-medium text-muted-foreground";
+const heading = "mb-2 text-label text-tertiary";
 
 function Details(props: Props & { name: string | null }) {
   const { row, extras, rows, hrefs, canAct, t, locale, name } = props;
@@ -216,34 +216,34 @@ function Details(props: Props & { name: string | null }) {
 
       <section className={section}>
         <div className="mb-2 flex items-center justify-between gap-2">
-          <h3 className="text-xs font-medium text-muted-foreground">
+          <h3 className="text-label text-tertiary">
             {tp.reason}
           </h3>
           <StateBadge row={row} t={t} />
         </div>
-        <ul className="flex flex-col gap-1.5 text-sm">
+        <ul className="flex flex-col gap-1.5 text-body">
           {row.flags.map((f) => (
             <li key={f.kind} className="flex gap-2">
-              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-warning" />
+              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-warning-solid" />
               {describeFlag(f, t, locale)}
             </li>
           ))}
         </ul>
         {row.reply && (
-          <p className="mt-3 rounded-lg bg-muted px-3 py-2 text-sm">
+          <p className="mt-3 rounded-lg bg-neutral-subtle px-3 py-2 text-body">
             {fill(tp.driverReply, { text: row.reply })}
           </p>
         )}
         {closed && (
-          <p className="mt-3 text-sm text-muted-foreground">{closedText}</p>
+          <p className="mt-3 text-body text-tertiary">{closedText}</p>
         )}
         {row.check && (
           <Link prefetch={false}
             href={`/${locale}/fuel/${row.check.incidentId}`}
-            className="mt-3 inline-flex items-center gap-1 text-sm text-brand-text hover:underline"
+            className="mt-3 inline-flex items-center gap-1 text-body text-brand hover:underline"
           >
             {tp.openCheck}
-            <ExternalLink className="size-3.5" />
+            <ExternalLink className="icon-size-sm" />
           </Link>
         )}
       </section>
@@ -273,7 +273,7 @@ function Details(props: Props & { name: string | null }) {
             }}
           />
           {!row.driver && (
-            <p className="mt-2 text-xs text-muted-foreground">{tp.noDriver}</p>
+            <p className="mt-2 text-caption text-tertiary">{tp.noDriver}</p>
           )}
         </section>
       )}
@@ -281,11 +281,11 @@ function Details(props: Props & { name: string | null }) {
       {extras.notes.length > 0 && (
         <section className={section}>
           <h3 className={heading}>{tp.notes}</h3>
-          <ul className="flex flex-col gap-2 text-sm">
+          <ul className="flex flex-col gap-2 text-body">
             {extras.notes.map((x) => (
               <li key={x.id}>
                 <p className="whitespace-pre-wrap">{x.note}</p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-caption text-tertiary">
                   {(locale === "ar" ? x.nameAr : x.nameEn) ?? ""} ·{" "}
                   {formatDate(x.at, locale)} {formatTime(x.at, locale)}
                 </p>
@@ -297,7 +297,7 @@ function Details(props: Props & { name: string | null }) {
 
       <section className="p-4">
         <div className="mb-2 flex items-center justify-between gap-2">
-          <h3 className="text-xs font-medium text-muted-foreground">
+          <h3 className="text-label text-tertiary">
             {tp.record} · {fill(tp.fills, { n: n(mine.length) })}
           </h3>
           <ExportButton
@@ -307,28 +307,28 @@ function Details(props: Props & { name: string | null }) {
             label={tp.export}
           />
         </div>
-        <p className="text-sm">
+        <p className="text-body">
           {now === null ? tp.noKm : fill(tp.perKm, { n: money(now) })}
         </p>
         {versus && (
           <p
             className={cn(
-              "text-xs",
+              "text-caption",
               pct !== null && pct > 0
-                ? "text-warning-text"
-                : "text-muted-foreground",
+                ? "text-warning"
+                : "text-tertiary",
             )}
           >
             {versus}
           </p>
         )}
-        <ul className="mt-3 divide-y divide-border-subtle text-sm">
+        <ul className="mt-3 divide-y divide-subtle text-body">
           {mine.map((r) => (
             <li
               key={r.id}
               className={cn(
                 "flex items-center gap-3 px-2 py-2",
-                r.id === row.id && "rounded-md bg-muted",
+                r.id === row.id && "rounded-md bg-neutral-subtle",
               )}
             >
               <span className="w-24 shrink-0 tabular-nums">
@@ -340,7 +340,7 @@ function Details(props: Props & { name: string | null }) {
               <span className="w-16 shrink-0 text-end tabular-nums">
                 {n(Math.round(r.amountSar))}
               </span>
-              <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+              <span className="min-w-0 flex-1 truncate text-caption text-tertiary">
                 {r.id === row.id ? tp.thisFill : reasonText(r)}
               </span>
             </li>
@@ -375,7 +375,7 @@ function Chat(props: Props & { name: string }) {
           aria-label={tp.back}
           className={buttonVariants({ size: "icon-sm", variant: "ghost" })}
         >
-          <ArrowLeft className="size-4 rtl:-scale-x-100" />
+          <ArrowLeft className="icon-size-md rtl:-scale-x-100" />
         </Link>
         <p className="min-w-0 flex-1 truncate font-medium">
           {fill(tp.chatTitle, { name })}
@@ -383,21 +383,21 @@ function Chat(props: Props & { name: string }) {
         {row.driver && (
           <Link prefetch={false}
             href={`/${locale}/messages/${row.driver.id}`}
-            className="me-8 inline-flex shrink-0 items-center gap-1 text-xs text-brand-text hover:underline lg:me-0"
+            className="me-8 inline-flex shrink-0 items-center gap-1 text-caption text-brand hover:underline laptop:me-0"
           >
             {tp.openInMessages}
-            <ExternalLink className="size-3.5" />
+            <ExternalLink className="icon-size-sm" />
           </Link>
         )}
       </header>
 
       {/* The fill this conversation is about, pinned on top. */}
-      <div className="m-3 rounded-lg border bg-muted/40 p-3 text-sm">
+      <div className="m-3 rounded-lg border bg-neutral-subtle/40 p-3 text-body">
         <p className="tabular-nums">
           <PlateNumber row={locale} letters={row.vehicle.plateLetters} number={row.vehicle.plateNumber} className="align-middle" />{" "}
           · {formatDate(row.at, locale)} {formatTime(row.at, locale)}
         </p>
-        <p className="text-muted-foreground tabular-nums">
+        <p className="text-tertiary tabular-nums">
           {locale === "ar" ? row.stationNameAr : row.stationNameEn} ·{" "}
           {fill(t.fuel.cards.liters, { n: n(Math.round(row.liters)) })} ·{" "}
           {fill(t.fuel.cards.sar, { n: n(Math.round(row.amountSar)) })}
@@ -413,7 +413,7 @@ function Chat(props: Props & { name: string }) {
 
       <ol className="flex flex-1 flex-col gap-3 px-3 pb-3">
         {extras.messages.length === 0 && (
-          <li className="text-sm text-muted-foreground">{tp.chatEmpty}</li>
+          <li className="text-body text-tertiary">{tp.chatEmpty}</li>
         )}
         {extras.messages.map((m) => {
           const office = m.templateKey
@@ -426,9 +426,9 @@ function Chat(props: Props & { name: string }) {
             <li
               key={m.id}
               className={cn(
-                "max-w-[85%] rounded-2xl px-3 py-2 text-sm",
+                "max-w-[85%] rounded-2xl px-3 py-2 text-body",
                 m.fromDriver
-                  ? "self-start bg-muted"
+                  ? "self-start bg-neutral-subtle"
                   : "self-end bg-brand-subtle",
               )}
             >
@@ -436,12 +436,12 @@ function Chat(props: Props & { name: string }) {
               {theirs && lang !== locale && (
                 <p
                   dir={isRtl(lang) ? "rtl" : "ltr"}
-                  className="mt-1 border-t pt-1 text-muted-foreground"
+                  className="mt-1 border-t pt-1 text-tertiary"
                 >
                   {theirs}
                 </p>
               )}
-              <p className="mt-1 text-2xs text-muted-foreground">
+              <p className="mt-1 text-caption text-tertiary">
                 {formatTime(m.createdAt, locale)}
                 {!m.fromDriver &&
                   !m.templateKey &&
@@ -454,7 +454,7 @@ function Chat(props: Props & { name: string }) {
       </ol>
 
       {canAct && (
-        <div className="sticky bottom-0 bg-background px-3 pb-3">
+        <div className="sticky bottom-0 bg-surface px-3 pb-3">
           <FillComposer
             key={draft ?? "free"}
             txId={row.id}

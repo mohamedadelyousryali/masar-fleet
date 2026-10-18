@@ -1,0 +1,123 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Tier 2 · Dimension (Figma collection "Dimension", mode: Value)
+   Sizes that don't change with the screen (those that do: responsive.css).
+   Groups: spacing · border-radius · border-width · icon-size · focus.
+   Every value aliases a number primitive or another step here. The scales
+   are closed: only the steps below get classes, and `npm run check:scales`
+   catches the numbers Tailwind would still accept (`p-7`, `border-2`).
+   Naming: Figma `spacing/4` ↔ CSS `--spacing-4` ↔ class `p-4`
+           (a half step: `spacing/1_5` ↔ `--spacing-1_5` ↔ `p-1.5`).
+           Figma `border-radius/lg` ↔ CSS `--border-radius-lg` ↔ class `rounded-lg`.
+           Figma `border-width/thin` ↔ CSS `--border-width-thin` ↔ class `border-thin`.
+           Figma `icon-size/md` ↔ CSS `--icon-size-md` ↔ class `icon-size-md`.
+           Figma `focus/width` ↔ CSS `--focus-width` ↔ class `focus-ring`.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@theme static {
+  /* Spacing: the space between and inside things (padding, margin, gap).
+     Dense steps from 2 to 24px for the UI, then a few for page rhythm.
+     Step × 4 = px. Width and height can use these steps too. */
+  --spacing: initial;
+  --spacing-0: var(--number-0); /* no space */
+  --spacing-0_5: var(--number-2); /* hairline gaps: badge padding, stacked lines */
+  --spacing-1: var(--number-4); /* icon to text in small controls */
+  --spacing-1_5: var(--number-6); /* icon to text in controls, tight lists */
+  --spacing-2: var(--number-8); /* the most used gap: inside rows, between controls */
+  --spacing-2_5: var(--number-10); /* control padding on desktop */
+  --spacing-3: var(--number-12); /* card and table cell padding, form gaps */
+  --spacing-4: var(--number-16); /* card padding, section gaps */
+  --spacing-5: var(--number-20); /* detail-page indents, driver app gaps */
+  --spacing-6: var(--number-24); /* page padding on desktop, gaps between cards */
+  --spacing-8: var(--number-32); /* gaps between page sections */
+  --spacing-10: var(--number-40); /* empty and loading states */
+  --spacing-12: var(--number-48); /* room for a button inside an input */
+  --spacing-16: var(--number-64); /* empty states inside a page */
+  --spacing-20: var(--number-80); /* full-page messages: not found, no access */
+
+  /* Border radius: corners. The @theme inline block below connects them
+     to Tailwind's rounded-* classes. rounded-none needs no token. */
+  --border-radius-xs: var(--number-4); /* inline chips, code, the number plate, chart marks */
+  --border-radius-md: var(--number-8); /* menu items, small buttons, tooltips */
+  --border-radius-lg: var(--number-10); /* controls on desktop */
+  --border-radius-xl: var(--number-14); /* cards and panels */
+  --border-radius-2xl: var(--number-18); /* cards on mobile */
+  --border-radius-full: var(--number-9999); /* badges, avatars, dots */
+
+  /* Border width: borders, dividers, rings and outlines. thin · medium ·
+     thick are the words CSS itself uses. border-thin reads
+     --border-width-thin; plain `border` is thin too. */
+  --border-width-thin: var(--number-1); /* every default border and divider */
+  --border-width-medium: var(--number-2); /* selected tab underline, strong outline, focus, invalid input */
+  --border-width-thick: var(--number-4); /* colored edge stripe on alerts and cards */
+
+  /* Icon size: width and height of an icon (lucide). Controls use
+     --control-icon-size from responsive.css instead. */
+  --icon-size-xs: var(--number-12); /* inside badges and chips */
+  --icon-size-sm: var(--number-14); /* next to small text: table cells, captions */
+  --icon-size-md: var(--number-16); /* the default: buttons, menus, inputs, sidebar */
+  --icon-size-lg: var(--number-20); /* page headers, empty states, driver app */
+  --icon-size-xl: var(--number-24); /* feature tiles, large empty states */
+
+  /* Focus: the keyboard focus ring, drawn by focus-ring in border/focus. */
+  --focus-width: var(--border-width-medium); /* thickness of the ring */
+  --focus-offset: var(--border-width-medium); /* gap between the control and its ring */
+}
+
+/* Connection lines: they link the tokens above to Tailwind's classes and
+   add no tokens. Not in Figma, not in the docs as tokens.
+   - rounded-lg reads --border-radius-lg; --radius-*: initial keeps it closed.
+   - ring-medium, outline-medium and divide-y-thin read the border widths.
+   - Layout sizes: widths and heights that aren't spacing (h-7, h-11, w-64,
+     h-72 …). The class works; a meaningful size gets a named token instead
+     (icon-size, --control-height, component tokens). */
+@theme inline {
+  --radius-*: initial;
+  --radius-xs: var(--border-radius-xs);
+  --radius-md: var(--border-radius-md);
+  --radius-lg: var(--border-radius-lg);
+  --radius-xl: var(--border-radius-xl);
+  --radius-2xl: var(--border-radius-2xl);
+  --radius-full: var(--border-radius-full);
+
+  --ring-width-thin: var(--border-width-thin);
+  --ring-width-medium: var(--border-width-medium);
+  --ring-width-thick: var(--border-width-thick);
+  --outline-width-thin: var(--border-width-thin);
+  --outline-width-medium: var(--border-width-medium);
+  --divide-width-thin: var(--border-width-thin);
+  --divide-width-medium: var(--border-width-medium);
+
+  --spacing-3_5: var(--number-14);
+  --spacing-7: var(--number-28);
+  --spacing-9: var(--number-36);
+  --spacing-11: var(--number-44);
+  --spacing-14: var(--number-56);
+  --spacing-24: var(--number-96);
+  --spacing-28: var(--number-112);
+  --spacing-32: var(--number-128);
+  --spacing-36: var(--number-144);
+  --spacing-40: var(--number-160);
+  --spacing-48: var(--number-192);
+  --spacing-56: var(--number-224);
+  --spacing-64: var(--number-256);
+  --spacing-72: var(--number-288);
+  --spacing-80: var(--number-320);
+  --spacing-96: var(--number-384);
+}
+
+/* icon-size-md → width and height 16px. */
+@utility icon-size-* {
+  width: --value(--icon-size-*);
+  height: --value(--icon-size-*);
+}
+
+/* One focus style for every control: focus-visible:focus-ring.
+   focus-ring-inset draws it inside, for table rows and full-width items. */
+@utility focus-ring {
+  outline: var(--focus-width) solid var(--color-border-focus);
+  outline-offset: var(--focus-offset);
+}
+@utility focus-ring-inset {
+  outline: var(--focus-width) solid var(--color-border-focus);
+  outline-offset: calc(var(--focus-width) * -1);
+}

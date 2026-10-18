@@ -135,7 +135,7 @@ export default async function ServiceSchedulePage({
           className={chipClass(x.key === service)}
         >
           {tp.services[x.key]}
-          {x.heat && <Sun className="size-3" aria-label={tp.heat} />}
+          {x.heat && <Sun className="icon-size-xs" aria-label={tp.heat} />}
           <span className="tabular-nums">{n(count(x.key))}</span>
         </Link>
       ))}
@@ -152,7 +152,7 @@ export default async function ServiceSchedulePage({
             className={buttonVariants({ size: "sm" })}
             data-testid="new-wo"
           >
-            <Plus className="size-4" />
+            <Plus className="icon-size-md" />
             {mt.newWorkOrder}
           </Link>
         )}
@@ -185,16 +185,16 @@ export default async function ServiceSchedulePage({
               noResults: q ? tp.noMatch : tp.dueEmpty,
             }}
           >
-            <table className="w-full text-sm" data-testid="schedule-table">
-              <thead className="bg-muted text-muted-foreground">
-                <tr className="[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap">
+            <table className="w-full text-body" data-testid="schedule-table">
+              <thead className="bg-neutral-subtle text-tertiary">
+                <tr className="[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap">
                   {/* The plate keeps its own width; the rest share what's left. */}
                   <th className="w-px">{t.vehicles.vehicle}</th>
                   <th>{tp.interval}</th>
                   <th>{tp.lastService}</th>
                   <th>{tp.next}</th>
                   <th
-                    className={cn("sticky end-0 z-[11] w-px bg-muted", pinEdge)}
+                    className={cn("sticky end-0 z-[11] w-px bg-neutral-subtle", pinEdge)}
                   >
                     {gate.canAct && (
                       <span
@@ -214,11 +214,11 @@ export default async function ServiceSchedulePage({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border-subtle">
+              <tbody className="divide-y divide-subtle">
                 {p.rows.map((r) => (
                   <tr
                     key={`${r.vehicle.id}-${r.service.key}`}
-                    className="group hover:bg-muted/50 [&>td]:px-4 [&>td]:py-1.5"
+                    className="group hover:bg-neutral-subtle/50 [&>td]:px-4 [&>td]:py-1.5"
                   >
                     <td className="whitespace-nowrap">
                       <Link
@@ -231,15 +231,15 @@ export default async function ServiceSchedulePage({
                           number={r.vehicle.plateNumber}
                           row={locale}
                         />
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-caption text-tertiary">
                           {t.vehicleType[r.vehicle.type]}
                         </span>
                       </Link>
                     </td>
-                    <td className="text-xs whitespace-nowrap text-muted-foreground">
+                    <td className="text-caption whitespace-nowrap text-tertiary">
                       {intervalText(r, tp, locale)}
                     </td>
-                    <td className="text-xs whitespace-nowrap text-muted-foreground">
+                    <td className="text-caption whitespace-nowrap text-tertiary">
                       {lastDoneText(r, tp, locale)}
                     </td>
                     <td className="whitespace-nowrap">
@@ -250,7 +250,7 @@ export default async function ServiceSchedulePage({
                     {/* The action stays in view when a narrow screen scrolls the table. */}
                     <td
                       className={cn(
-                        "sticky end-0 z-[1] bg-card text-end whitespace-nowrap group-hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]",
+                        "sticky end-0 z-[1] bg-surface text-end whitespace-nowrap group-hover:bg-[color-mix(in_oklab,var(--color-bg-neutral-subtle)_50%,var(--color-bg-surface))]",
                         pinEdge,
                       )}
                     >
@@ -260,7 +260,7 @@ export default async function ServiceSchedulePage({
                           aria-current={
                             r.openWorkOrder.id === openWo?.id || undefined
                           }
-                          className="inline-flex items-center gap-1.5 rounded-md text-xs hover:underline aria-[current]:font-medium aria-[current]:text-brand-text"
+                          className="inline-flex items-center gap-1.5 rounded-md text-caption hover:underline aria-[current]:font-medium aria-[current]:text-brand"
                         >
                           <span dir="ltr">
                             {fill(tp.booked, { n: r.openWorkOrder.number })}

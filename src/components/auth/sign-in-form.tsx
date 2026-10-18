@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { signInAction } from "@/server/auth-actions";
 
@@ -24,7 +24,7 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
     <form action={action} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="locale" value={locale} />
       {next && <input type="hidden" name="next" value={next} />}
-      <label className="flex flex-col gap-1.5 text-sm">
+      <label className="flex flex-col gap-1.5 text-body">
         <span className="font-medium">{labels.email}</span>
         <input
           key={state?.email ?? ""}
@@ -36,13 +36,13 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
           required
           aria-invalid={!!error}
           aria-describedby={error ? "signin-error" : undefined}
-          className="h-11 rounded-lg border bg-background px-3 text-start"
+          className="h-11 rounded-lg border bg-surface px-3 text-start"
         />
       </label>
-      <label className="flex flex-col gap-1.5 text-sm">
+      <label className="flex flex-col gap-1.5 text-body">
         <span className="flex items-center justify-between font-medium">
           {labels.password}
-          <Link href={`/${locale}/forgot-password`} className="text-xs font-normal text-brand-text hover:underline">
+          <Link href={`/${locale}/forgot-password`} className="text-caption text-brand hover:underline">
             {labels.forgot}
           </Link>
         </span>
@@ -55,25 +55,25 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
             required
             aria-invalid={!!error}
             aria-describedby={error ? "signin-error" : undefined}
-            className="h-11 w-full rounded-lg border bg-background ps-3 pe-11 text-start"
+            className="h-11 w-full rounded-lg border bg-surface ps-3 pe-12 text-start"
           />
           <button
             type="button"
             onClick={() => setShow(!show)}
             aria-label={show ? labels.hidePassword : labels.showPassword}
-            className="absolute inset-y-0 end-0 grid w-11 place-items-center text-muted-foreground hover:text-foreground"
+            className="absolute inset-y-0 end-0 grid w-11 place-items-center text-tertiary hover:text-default"
           >
-            {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            {show ? <EyeOff className="icon-size-md" /> : <Eye className="icon-size-md" />}
           </button>
         </span>
       </label>
       {error && (
-        <p id="signin-error" role="alert" className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
+        <p id="signin-error" role="alert" className="rounded-lg bg-danger-solid/10 px-3 py-2 text-body text-danger">
           {error}
         </p>
       )}
       <Button type="submit" size="lg" className="h-11" disabled={pending}>
-        {pending && <Loader2 className="size-4 animate-spin" />}
+        {pending && <LoaderCircle className="icon-size-md animate-spin" />}
         {labels.submit}
       </Button>
     </form>

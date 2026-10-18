@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, FileBarChart, Lock, MoreHorizontal, Users, X } from "lucide-react";
+import { Check, FileChartColumnIncreasing, Lock, Ellipsis, Users, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -58,8 +58,8 @@ export function SavedList({ mine, shared, newHref, labels }: { mine: SavedItem[]
 function Empty({ text, action }: { text: string; action?: React.ReactNode }) {
   return (
     <div className="grid place-items-center gap-3 border-t px-4 py-10 text-center">
-      <FileBarChart className="size-6 text-muted-foreground" />
-      <p className="max-w-md text-sm text-muted-foreground">{text}</p>
+      <FileChartColumnIncreasing className="icon-size-xl icon-tertiary" />
+      <p className="max-w-md text-body text-tertiary">{text}</p>
       {action}
     </div>
   );
@@ -68,9 +68,9 @@ function Empty({ text, action }: { text: string; action?: React.ReactNode }) {
 function Rows({ items, owned, labels }: { items: SavedItem[]; owned?: boolean; labels: Labels }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm" data-testid={owned ? "saved-mine" : "saved-shared"}>
-        <thead className="bg-muted text-muted-foreground">
-          <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap">
+      <table className="w-full text-body" data-testid={owned ? "saved-mine" : "saved-shared"}>
+        <thead className="bg-neutral-subtle text-tertiary">
+          <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap">
             <th>{labels.cols.name}</th>
             <th>{labels.cols.source}</th>
             {!owned && <th>{labels.cols.owner}</th>}
@@ -79,7 +79,7 @@ function Rows({ items, owned, labels }: { items: SavedItem[]; owned?: boolean; l
             <th className="w-0" />
           </tr>
         </thead>
-        <tbody className="divide-y divide-border-subtle">
+        <tbody className="divide-y divide-subtle">
           {items.map((r) => (
             <Row key={r.id} r={r} owned={owned} labels={labels} />
           ))}
@@ -101,7 +101,7 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
   };
 
   return (
-    <tr className="hover:bg-muted/50 [&>td]:px-4 [&>td]:py-3">
+    <tr className="hover:bg-neutral-subtle/50 [&>td]:px-4 [&>td]:py-3">
       <td className="min-w-48">
         {mode === "rename" ? (
           <form
@@ -113,10 +113,10 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
           >
             <input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={120} className={cn(inputClass, "h-8")} aria-label={labels.cols.name} />
             <Button type="submit" size="icon-sm" variant="ghost" disabled={pending || !name.trim()} aria-label={labels.rename}>
-              <Check className="size-4" />
+              <Check className="icon-size-md" />
             </Button>
             <Button type="button" size="icon-sm" variant="ghost" onClick={() => (setName(r.name), setMode("view"))} aria-label={labels.cancel}>
-              <X className="size-4" />
+              <X className="icon-size-md" />
             </Button>
           </form>
         ) : (
@@ -125,21 +125,21 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
           </Link>
         )}
       </td>
-      <td className="whitespace-nowrap text-muted-foreground">{r.source}</td>
+      <td className="whitespace-nowrap text-tertiary">{r.source}</td>
       {!owned && <td className="whitespace-nowrap">{r.owner}</td>}
       {owned && (
         <td className="whitespace-nowrap">
-          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-            {r.shared ? <Users className="size-3.5" /> : <Lock className="size-3.5" />}
+          <span className="inline-flex items-center gap-1 text-caption text-tertiary">
+            {r.shared ? <Users className="icon-size-sm" /> : <Lock className="icon-size-sm" />}
             {r.shared ? labels.sharedBadge : labels.private}
           </span>
         </td>
       )}
-      <td className="whitespace-nowrap text-muted-foreground tabular-nums">{r.updated}</td>
+      <td className="whitespace-nowrap text-tertiary tabular-nums">{r.updated}</td>
       <td className="whitespace-nowrap">
         {mode === "delete" ? (
           <span className="flex items-center gap-2">
-            <span className="text-xs">{fill(labels.confirmDelete, { name: r.name })}</span>
+            <span className="text-caption">{fill(labels.confirmDelete, { name: r.name })}</span>
             <Button
               size="sm"
               variant="destructive"
@@ -160,7 +160,7 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
             {(owned || r.canDelete) && (
               <DropdownMenu>
                 <DropdownMenuTrigger className={buttonVariants({ size: "icon-sm", variant: "ghost" })} aria-label={`${labels.more} ${r.name}`}>
-                  <MoreHorizontal className="size-4" />
+                  <Ellipsis className="icon-size-md" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   {owned && (

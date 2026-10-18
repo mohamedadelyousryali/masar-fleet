@@ -6,11 +6,11 @@ import { cn } from "@/lib/utils";
 export type Tone = "ok" | "info" | "warn" | "danger" | "neutral";
 
 const TONE: Record<Tone, string> = {
-  ok: "bg-success-subtle text-success-subtle-foreground",
-  info: "bg-info-subtle text-info-subtle-foreground",
-  warn: "bg-warning-subtle text-warning-subtle-foreground",
-  danger: "bg-danger-subtle text-danger-subtle-foreground",
-  neutral: "bg-muted text-muted-foreground",
+  ok: "bg-success-subtle text-success",
+  info: "bg-info-subtle text-info",
+  warn: "bg-warning-subtle text-warning",
+  danger: "bg-danger-subtle text-danger",
+  neutral: "bg-neutral-subtle text-tertiary",
 };
 
 export function StatusBadge({
@@ -25,7 +25,7 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-label whitespace-nowrap",
         TONE[tone],
         className
       )}

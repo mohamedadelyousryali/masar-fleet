@@ -93,7 +93,7 @@ export function ShipmentForm({
         });
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="layout-form">
         {mode === "create" && (
           <>
             <Field label={tf.customer} error={err(["customer"])}>
@@ -150,7 +150,7 @@ export function ShipmentForm({
             ]}
             onChange={pick("destinationId")}
             ariaLabel={tf.destination}
-            className={`${fieldSelect} ${error === "place" ? "border-danger ring-2 ring-danger/20" : ""}`}
+            className={`${fieldSelect} ${error === "place" ? "border-danger ring-medium ring-danger/20" : ""}`}
           />
         </Field>
         <Field label={tf.addressNote}>
@@ -161,7 +161,7 @@ export function ShipmentForm({
             autoComplete="off"
           />
         </Field>
-        <div className="grid grid-cols-3 gap-2 sm:col-span-2">
+        <div className="grid grid-cols-3 gap-2 tablet:col-span-2">
           <Field label={tf.day} error={err(["window"])}>
             <input
               type="date"
@@ -242,7 +242,7 @@ export function ShipmentForm({
         />
       </div>
       {mode === "edit" && (
-        <p className="text-xs text-muted-foreground">{t.detail.editHint}</p>
+        <p className="text-caption text-tertiary">{t.detail.editHint}</p>
       )}
     </form>
   );
