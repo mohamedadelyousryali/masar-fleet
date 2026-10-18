@@ -31,7 +31,7 @@ export function MaintenanceTabs({ current, locale, mt, due }: { current: Mainten
         >
           {mt.board.tabs[tab.key]}
           {tab.key === "schedule" && due > 0 && (
-            <span className="ms-1.5 rounded-full bg-warning/15 px-1.5 text-xs font-medium text-warning-text tabular-nums">{formatNumber(due, locale)}</span>
+            <span className="ms-1.5 rounded-full bg-warning/20 px-1.5 text-xs font-medium text-warning-text tabular-nums">{formatNumber(due, locale)}</span>
           )}
         </Link>
       ))}

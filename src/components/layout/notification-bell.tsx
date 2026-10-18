@@ -51,7 +51,7 @@ export function NotificationBell({
             at 9+. Anything else unread is a quiet dot: there's something new,
             but it can wait. */}
         {unread.critical > 0 ? (
-          <span className="absolute -end-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] leading-none font-semibold text-danger-foreground tabular-nums ring-2 ring-canvas">
+          <span className="absolute -end-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-2xs leading-none font-semibold text-danger-foreground tabular-nums ring-2 ring-canvas">
             {unread.critical > 9 ? `${formatNumber(9, locale as Locale)}+` : formatNumber(unread.critical, locale as Locale)}
           </span>
         ) : (
@@ -68,7 +68,7 @@ export function NotificationBell({
                   {labels.markAll}
                 </Button>
               )}
-              <button onClick={() => setOpen(false)} className="rounded-md p-0.5 outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/35" aria-label="close">
+              <button onClick={() => setOpen(false)} className="rounded-md p-0.5 outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/40" aria-label="close">
                 <X className="size-4" />
               </button>
             </div>

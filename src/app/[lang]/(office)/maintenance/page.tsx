@@ -94,7 +94,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
       .filter((w) => matches(q, `WO-${w.number}`, w.number, w.titleAr, w.titleEn, ...plateSearchText(w.vehicle.plateLetters, w.vehicle.plateNumber)))
       .sort((a, b) => +endedAt(b) - +endedAt(a));
     const p = paginate(rows, param(sp, "page"), size);
-    const th = "[&>th]:px-3 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap";
+    const th = "[&>th]:px-3 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap";
     const td = "[&>td]:px-3 [&>td]:py-2 [&>td]:whitespace-nowrap";
     // WO and vehicle stay put when the table scrolls sideways. Solid
     // backgrounds so the cells sliding under them don't show through; the
@@ -283,7 +283,7 @@ function since(w: Wo) {
 const shortTitle = (title: string) => title.replace(/^(Scheduled service|صيانة دورية):\s*/, "");
 
 function CardPlate({ letters, number, locale }: { letters: string; number: string; locale: Locale }) {
-  return <span className="shrink-0 whitespace-nowrap text-[13px] font-semibold tabular-nums">{plateText(letters, number, locale)}</span>;
+  return <span className="shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums">{plateText(letters, number, locale)}</span>;
 }
 
 // rest · hover (stronger edge + lift) · pressed (tint) · selected (petrol
@@ -299,7 +299,7 @@ const card = () =>
 function Column({ title, count, accent, testid, locale, children }: { title: string; count: number; accent: string; testid: string; locale: Locale; children: React.ReactNode }) {
   return (
     <section className="flex min-h-0 min-w-64 flex-1 basis-0 flex-col rounded-xl transition-colors hover:bg-muted/40" data-testid={testid}>
-      <h2 className="flex shrink-0 items-center gap-2 px-3 pt-3 pb-2 text-[13px] font-medium">
+      <h2 className="flex shrink-0 items-center gap-2 px-3 pt-3 pb-2 text-sm font-medium">
         <span className={cn("size-2 rounded-full", accent)} aria-hidden />
         {title}
         <span className="ms-auto rounded-full bg-muted px-1.5 text-xs font-normal text-muted-foreground tabular-nums">{formatNumber(count, locale)}</span>

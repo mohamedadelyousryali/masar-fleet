@@ -73,7 +73,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
             <thead className="bg-muted text-muted-foreground">
-              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium">
+              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium">
                 <th>{ti.number}</th>
                 <th>{ti.type}</th>
                 <th>{ti.vehicle}</th>

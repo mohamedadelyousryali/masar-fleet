@@ -6,7 +6,7 @@ import { useStoryEnv, useT } from "@/stories/kit/env";
 import { tokens } from "@/stories/foundations/tokens";
 
 const PAGES = [
-  { id: "foundations-primitives--color-ramps", icon: Palette, title: { ar: "الألوان الأولية", en: "Primitives" }, body: { ar: "سلالم oklch مع القيمة الست عشرية.", en: "oklch ramps with their hex." } },
+  { id: "foundations-primitives--colors", icon: Palette, title: { ar: "الألوان الأولية", en: "Primitives" }, body: { ar: "سلالم oklch مع القيمة الست عشرية.", en: "oklch ramps with their hex." } },
   { id: "foundations-color--semantic-tokens", icon: SunMoon, title: { ar: "الألوان الدلالية", en: "Color" }, body: { ar: "الفاتح والداكن معاً، مع التباين.", en: "Light and Dark side by side, plus contrast." } },
   { id: "foundations-typography--type-scale", icon: Type, title: { ar: "الطباعة", en: "Typography" }, body: { ar: "السلّم بالعربية واللاتينية وتعديلات اللغات.", en: "The scale in Arabic and Latin, and language overrides." } },
   { id: "foundations-dimension--spacing-radius-shadow", icon: Ruler, title: { ar: "الأبعاد", en: "Dimension" }, body: { ar: "المسافات والزوايا والظلال.", en: "Spacing, radius and shadows." } },
@@ -40,7 +40,7 @@ function Intro() {
               <x.icon className="size-5 text-brand-text" />
               <div className="mt-3 text-sm font-semibold">{t(x.name)}</div>
               <Mono className="mt-0.5 block text-sm text-brand-text">{x.value}</Mono>
-              <Mono className="mt-2 block text-[11px] text-muted-foreground">{x.how}</Mono>
+              <Mono className="mt-2 block text-2xs text-muted-foreground">{x.how}</Mono>
             </Panel>
           ))}
         </div>
@@ -53,7 +53,7 @@ function Intro() {
               key={p.id}
               href={`?path=/story/${p.id}`}
               target="_top"
-              className="group rounded-xl border border-border bg-card p-4 outline-none hover:border-border-strong hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/35"
+              className="group rounded-xl border border-border bg-card p-4 outline-none hover:border-border-strong hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/40"
             >
               <p.icon className="size-5 text-muted-foreground group-hover:text-brand-text" />
               <div className="mt-3 text-sm font-semibold">{t(p.title)}</div>

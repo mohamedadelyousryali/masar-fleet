@@ -106,7 +106,7 @@ export function SpendChart({
         {(["all", ...SPEND_KINDS] as const).map((k) => (
           <FilterChip key={k} active={kind === k} onClick={() => setKind(k)} data-testid={`spend-${k}`}>
             {labels[k]}
-            <span className="tabular-nums opacity-75">{compact(k === "all" ? totals.fuel + totals.maintenance + totals.renewals : totals[k])}</span>
+            <span className="tabular-nums opacity-80">{compact(k === "all" ? totals.fuel + totals.maintenance + totals.renewals : totals[k])}</span>
           </FilterChip>
         ))}
       </div>

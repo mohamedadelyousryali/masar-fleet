@@ -83,8 +83,8 @@ export function PanelHost({
               aria-busy
               className="fixed inset-0 z-40 flex flex-col gap-3 bg-background p-4 lg:static lg:z-auto lg:ms-4 lg:h-full lg:w-(--panel-w) lg:rounded-xl lg:border"
             >
-              <div className="h-5 w-40 animate-pulse rounded bg-muted" />
-              <div className="h-4 w-56 animate-pulse rounded bg-muted" />
+              <div className="h-5 w-40 animate-pulse rounded-xs bg-muted" />
+              <div className="h-4 w-56 animate-pulse rounded-xs bg-muted" />
               <div className="mt-4 h-24 animate-pulse rounded-lg bg-muted" />
             </aside>
           </PanelShell>

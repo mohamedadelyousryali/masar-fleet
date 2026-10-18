@@ -29,7 +29,7 @@ export type FormVehicle = {
 // One look for every pick on the form: a chip that reads as chosen.
 const chip = (on: boolean) =>
   cn(
-    "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/35",
+    "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
     on
       ? "border-primary/40 bg-primary/10 font-medium text-primary"
       : "hover:bg-muted",

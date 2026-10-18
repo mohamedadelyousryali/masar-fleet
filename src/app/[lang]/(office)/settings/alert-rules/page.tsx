@@ -53,7 +53,7 @@ export default async function AlertRulesPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-muted text-muted-foreground">
-                <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium">
+                <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium">
                   <th>{how.type}</th>
                   <th>{how.goesTo}</th>
                   <th>{how.alsoTold}</th>

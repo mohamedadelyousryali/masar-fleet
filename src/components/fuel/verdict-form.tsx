@@ -101,7 +101,7 @@ export function VerdictForm({
             <span>
               <span className="font-medium">
                 {labels.verdict[v]}
-                {v === suggested && <span className="ms-2 rounded bg-brand-subtle px-1.5 py-0.5 text-xs text-brand-text">{labels.suggestedTag}</span>}
+                {v === suggested && <span className="ms-2 rounded-xs bg-brand-subtle px-1.5 py-0.5 text-xs text-brand-text">{labels.suggestedTag}</span>}
               </span>
               <span className="block text-xs text-muted-foreground">{labels.hint[v]}</span>
               <span className="mt-1 block text-xs">→ {labels.effect[v]}</span>

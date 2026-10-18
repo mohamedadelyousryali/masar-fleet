@@ -346,7 +346,7 @@ function DataTable({
     <div className="max-h-96 overflow-auto rounded-lg border print:max-h-none print:overflow-visible">
       <table className="w-full text-sm">
         <thead className="sticky top-0 bg-muted text-muted-foreground">
-          <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-[13px] [&>th]:font-medium [&>th]:whitespace-nowrap">
+          <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-sm [&>th]:font-medium [&>th]:whitespace-nowrap">
             {t.head.map((h, i) => (
               <th key={i} className={i === 0 ? "text-start" : "text-end"}>
                 {h}

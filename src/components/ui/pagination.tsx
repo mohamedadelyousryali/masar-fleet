@@ -53,7 +53,7 @@ export function Pagination({
   return (
     <nav
       aria-label={labels.pagination}
-      className={cn("flex items-center justify-between gap-3 text-[13px]", className)}
+      className={cn("flex items-center justify-between gap-3 text-sm", className)}
     >
       <div className="flex shrink-0 items-center gap-2 text-muted-foreground">
         <span className="hidden sm:inline" aria-hidden>{labels.rows}</span>
@@ -98,7 +98,7 @@ export function Pagination({
                     disabled={disabled}
                     onClick={() => p !== page && onPage(p)}
                     className={cn(
-                      "h-7 min-w-7 rounded-lg px-1.5 text-xs tabular-nums transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/35 disabled:pointer-events-none disabled:opacity-50",
+                      "h-7 min-w-7 rounded-lg px-1.5 text-xs tabular-nums transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50",
                       p === page
                         ? "bg-primary font-semibold text-primary-foreground"
                         : "text-muted-foreground hover:bg-accent hover:text-foreground active:bg-accent",

@@ -63,7 +63,7 @@ export function ThreadList({
                 <span className="flex items-baseline gap-2">
                   <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
                   {last && (
-                    <span className="shrink-0 text-[11px] text-muted-foreground">{formatAgo(last.createdAt, locale)}</span>
+                    <span className="shrink-0 text-2xs text-muted-foreground">{formatAgo(last.createdAt, locale)}</span>
                   )}
                 </span>
                 <span className="flex items-center gap-2">

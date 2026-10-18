@@ -27,7 +27,7 @@ export function DemoMenu({ locale, labels }: { locale: string; labels: Dictionar
         <FlaskConical />
         {labels.title}
       </DropdownMenuSubTrigger>
-      <DropdownMenuSubContent className="w-60">
+      <DropdownMenuSubContent className="w-64">
         <DropdownMenuItem title={labels.playHint} disabled={pending} onClick={() => run(() => playHeroAction(locale), { success: "done" })}>
           <Play />
           {labels.play.replace(/^▶\s*/, "")}

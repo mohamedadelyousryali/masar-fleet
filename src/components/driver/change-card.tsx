@@ -48,7 +48,7 @@ export function ChangeCard({
     <div role="alertdialog" aria-modal="true" className="fixed inset-0 z-50 flex flex-col bg-primary text-primary-foreground">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-8 p-6 text-center">
         <p className="text-sm tracking-wide uppercase opacity-80">{labels.important}</p>
-        <span className="grid size-28 place-items-center rounded-full bg-primary-foreground/15">
+        <span className="grid size-28 place-items-center rounded-full bg-primary-foreground/20">
           <Icon className="size-14" />
         </span>
         <p dir={rtl ? "rtl" : "ltr"} className="text-2xl leading-relaxed font-semibold">

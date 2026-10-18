@@ -14,7 +14,7 @@ export function Figure({ value, className }: { value: string; className?: string
         part === "" ? null : i % 2 === 1 ? (
           part
         ) : (
-          <span key={i} className={cn("text-[0.6em] font-medium opacity-75", className)}>
+          <span key={i} className={cn("text-[0.6em] font-medium opacity-80", className)}>
             {part}
           </span>
         ),

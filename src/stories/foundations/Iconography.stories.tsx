@@ -79,14 +79,14 @@ function IconGrid() {
                       setCopied(i.name);
                       setTimeout(() => setCopied((c) => (c === i.name ? null : c)), 1200);
                     }}
-                    className="group relative flex h-full w-full flex-col items-center gap-2 rounded-xl border border-border bg-card px-2 pt-5 pb-3 text-center outline-none hover:border-border-strong hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/35"
+                    className="group relative flex h-full w-full flex-col items-center gap-2 rounded-xl border border-border bg-card px-2 pt-5 pb-3 text-center outline-none hover:border-border-strong hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/40"
                   >
                     {dirl && <span aria-label="directional" className="absolute top-2 start-2 size-1.5 rounded-full bg-primary" />}
                     <span className="flex h-12 items-center justify-center">
                       <Icon style={{ width: size, height: size }} className={cn("text-foreground", dirl && dir === "rtl" && "-scale-x-100")} strokeWidth={size <= 14 ? 2.25 : 2} />
                     </span>
-                    <Mono className="w-full truncate text-[11px] font-medium">{copied === i.name ? <Check className="mx-auto size-3.5 text-success" /> : i.name}</Mono>
-                    <span className="text-[10px] text-muted-foreground">
+                    <Mono className="w-full truncate text-2xs font-medium">{copied === i.name ? <Check className="mx-auto size-3.5 text-success" /> : i.name}</Mono>
+                    <span className="text-2xs text-muted-foreground">
                       {t({ ar: `${i.files.length} ملف`, en: `${i.files.length} file${i.files.length === 1 ? "" : "s"}` })}
                     </span>
                   </button>

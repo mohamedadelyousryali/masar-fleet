@@ -55,7 +55,7 @@ export function FuelTab({ data, t, tm, locale, can }: Props) {
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
             <thead className="bg-muted text-muted-foreground">
-              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium">
+              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium">
                 <th>{tf.when}</th>
                 <th>{tf.driver}</th>
                 <th>{tf.station}</th>
@@ -155,7 +155,7 @@ export function MaintenanceTab({ data, vehicleId, t, tm, locale, can, woHref, ac
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
             <thead className="bg-muted text-muted-foreground">
-              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-[13px] [&>th]:font-medium">
+              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-sm [&>th]:font-medium">
                 <th>{tw.number}</th>
                 <th>{tw.title}</th>
                 <th>{tw.workshop}</th>
