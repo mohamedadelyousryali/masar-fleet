@@ -52,6 +52,8 @@ No shadow tokens. Components wrote Tailwind's default steps by hand: 30 shadows 
 
 ## Decided while building
 
+- **`control` and `modal`** joined naming's role list (rule 8), used only with `box-shadow`.
+
 - **`--box-shadow-none` is `0 0 #0000`, not `none`.** Tailwind draws `ring-*` and the shadow in one `box-shadow`; `none` inside that list makes the whole property invalid, and the Card's 1px ring vanished in Dark. A zero layer keeps it, the same value as Tailwind's `shadow-none`.
 - **Tailwind's own steps stay for brand art.** Mapping `shadow-lg` onto a token (`var(--box-shadow-lg)`) stops Tailwind from finding the color inside, so the landing page's colored shadows (`shadow-lg shadow-[color-mix(…)]`) would turn black. The product can't use them: `check:scales` fails on a raw `shadow`, `shadow-xs` … `shadow-2xl`, `drop-shadow-*` or a hand-typed `shadow-[…]` outside Storybook and brand art. An inset 1px line in a border color (the roles matrix head) is allowed: it's a border.
 - **The sidebar `outline` button** draws its 1px edge with `ring-thin ring-default` instead of `shadow-[0_0_0_1px_…]`. Same pixels.
@@ -73,7 +75,6 @@ No shadow tokens. Components wrote Tailwind's default steps by hand: 30 shadows 
 
 ## Open
 
-- **New words** for [naming](../00-rules/naming.md) rule 8: `control` and `modal` as roles, used only with `box-shadow`. The naming page was being edited in parallel, so they aren't in its word list yet.
 - **Map markers** keep their inline ring and `0 1px 4px rgb(0 0 0 / .35)`. The basemap is light in both themes, so a `map-marker` component token (with its own primitive) fits better than a role.
 - **The pinned-column scroll shadow** (maintenance tables) is a gradient (`after:from-black/10`). An `overflow` role could own it if more tables pin columns.
 - **The main panel's `tablet:shadow-none`** in the office layout does nothing (see Gaps 4). Remove the line, or make the panel flat on purpose.

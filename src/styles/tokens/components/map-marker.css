@@ -1,14 +1,14 @@
 /* ─────────────────────────────────────────────────────────────────────────
    Tier 3 · Component tokens · map marker
    Only for values no semantic token covers (naming rule 10). Use them
-   through var(), in the map code: var(--map-marker-ok).
+   through var(), in the map code: var(--map-marker-success).
    ───────────────────────────────────────────────────────────────────────── */
 
 :root {
   /* Map markers. The basemap is light in both themes, so markers keep
      these values in dark mode on purpose. */
-  --map-marker-ok: var(--colors-green-700); /* moving vehicle */
-  --map-marker-warn: var(--colors-amber-600); /* idle vehicle */
+  --map-marker-success: var(--colors-green-700); /* moving vehicle */
+  --map-marker-warning: var(--colors-amber-600); /* idle vehicle */
   --map-marker-neutral: var(--colors-neutral-500); /* stopped vehicle */
   --map-marker-danger: var(--colors-red-600); /* offline vehicle, and the line from a fuel stop to its truck */
   --map-marker-glyph: var(--colors-white); /* icon inside a marker */

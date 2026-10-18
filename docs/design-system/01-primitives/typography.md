@@ -61,8 +61,8 @@ Each size's line-height is in the line-height group. The text styles that use th
 | `--line-height-xl` | `1.75rem` · 28px | Section titles |
 | `--line-height-2xl` | `2rem` · 32px | Page titles |
 | `--line-height-4xl` | `2.5rem` · 40px | Big numbers |
-| `--line-height-5xl` | `1` · 48px | The driver score, the demo heading, landing |
-| `--line-height-6xl` | `1` · 60px | Landing hero |
+| `--line-height-5xl` | `3rem` · 48px | The driver score, the demo heading, landing |
+| `--line-height-6xl` | `3.75rem` · 60px | Landing hero |
 
 **Overrides (× the font-size).** For one place that needs a different line than its style: a heading that wraps, a plate. Figma: line height in %.
 
@@ -71,7 +71,7 @@ Each size's line-height is in the line-height group. The text styles that use th
 | `--line-height-none` | `1` · 100% | Plates, badges, big numbers |
 | `--line-height-tight` | `1.25` · 125% | Headings that wrap |
 | `--line-height-relaxed` | `1.625` · 163% | Long reading text |
-| `--line-height-loose` | `2` · 200% | Urdu (Nastaliq) |
+| `--line-height-loose` | `2` · 200% | The driver app's Urdu (Nastaliq), outside the DS |
 
 ### letter-spacing · 3
 
@@ -87,5 +87,5 @@ Latin only: the Arabic mode points every style at `--letter-spacing-normal`.
 
 1. Closed: a font-size, font-weight, line-height or letter-spacing step that isn't here has no class (`text-3xl`, `font-extrabold`, `leading-5`).
 2. Components don't use the sizes: they use a [text style](../02-semantic/typography.md). `npm run check:scales` catches a raw `text-sm` or `leading-4` outside Storybook. `text-5xl` and `text-6xl` have no style yet and pass.
-3. Letter-spacing is Latin only. In Arabic it resolves to 0, because it pulls joined letters apart.
+3. Letter-spacing is Latin only: the Arabic mode points every style's letter-spacing at `--letter-spacing-normal` (0), because it pulls joined letters apart. A `tracking-*` class written outside a style isn't switched by the mode: use it only on Latin or digits, or as `[&:lang(en)]:tracking-wide`.
 4. The classes keep Tailwind's short words (`text-sm`, `leading-tight`, `tracking-wide`, `font-sans`). The `@theme inline` block at the end of the file points them at these tokens; it adds no tokens.

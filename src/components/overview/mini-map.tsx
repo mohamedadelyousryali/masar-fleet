@@ -10,8 +10,8 @@ import { from } from "@/lib/breakpoints";
 export type MiniMapPoint = { lng: number; lat: number; tone: "ok" | "warn" | "danger" | "neutral" };
 
 const TONE_TOKEN = {
-  ok: "--map-marker-ok",
-  warn: "--map-marker-warn",
+  ok: "--map-marker-success",
+  warn: "--map-marker-warning",
   danger: "--map-marker-danger",
   neutral: "--map-marker-neutral",
 } as const;

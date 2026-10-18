@@ -14,10 +14,10 @@ The vehicle number plate. It follows the theme, so a column of plates reads as d
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `--plate-bg` | `white` | `neutral-875` | Plate fill |
-| `--plate-text` | `neutral-925` | `neutral-100` | Plate letters and numbers |
-| `--plate-border` | `neutral-300` | `neutral-600` | Plate outline |
-| `--plate-divider` | `neutral-200` | `neutral-700` | Lines between the plate's parts |
+| `--plate-bg` | → `--colors-white` | → `--colors-neutral-875` | Plate fill |
+| `--plate-text` | → `--colors-neutral-925` | → `--colors-neutral-100` | Plate letters and numbers |
+| `--plate-border` | → `--colors-neutral-300` | → `--colors-neutral-600` | Plate outline |
+| `--plate-divider` | → `--colors-neutral-200` | → `--colors-neutral-700` | Lines between the plate's parts |
 
 ## Rules
 

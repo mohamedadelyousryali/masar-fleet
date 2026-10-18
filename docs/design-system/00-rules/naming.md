@@ -6,7 +6,7 @@ How every token is named, in Figma and in code. A name tells you **where the tok
 
 | Applies to | Checked by |
 |---|---|
-| Figma variables, CSS variables, Tailwind classes, docs, Storybook | Review. Every new word goes through rule 8 |
+| Figma variables, CSS variables, Tailwind classes, docs, Storybook | `npm run check:names` (CI), and review: every new word goes through rule 8 |
 
 ## The shape
 
@@ -17,7 +17,7 @@ category / property / role / emphasis / state
 
 | Level | Required | What it answers |
 |---|---|---|
-| **category** | Always | What kind of token? It's the Figma collection: `color` |
+| **category** | Always | What kind of token? For Color it's the Figma collection (`color`); for the other collections it's the group word (`spacing`, `font-size`, `box-shadow`) |
 | **property** | Always | Where does it go? Background, text, icon, border |
 | **role** | Always | What does it mean? Surface, brand, danger |
 | **emphasis** | Only when the role has more than one strength | How loud? |
@@ -30,7 +30,7 @@ category / property / role / emphasis / state
 | Color › `icon/brand` | `--color-icon-brand` | `icon-brand` |
 | Color › `border/focus` | `--color-border-focus` | `border-focus` |
 
-In Figma the category is the collection, so the variable's name starts at the property. The code has no collections, so the category is written into the CSS variable. Each Figma variable's code syntax is set to its CSS variable, so Dev Mode shows the same name.
+In Figma, Color's category is the collection, so the variable's name starts at the property. The code has no collections, so the category is written into the CSS variable. Each Figma variable's code syntax is set to its CSS variable, so Dev Mode shows the same name.
 
 The category also keeps tokens apart where the property word repeats: `--color-text-secondary` is a color, `--text-body` is a text style.
 
@@ -40,20 +40,20 @@ Behind the scenes, `semantic/color.css` connects each token to Tailwind's namesp
 
 Scale tokens have a shorter shape, `category / step`: `spacing/4`, `border-radius/md`, `opacity/50`. The step is written the same in Figma and CSS: `spacing/1_5` = `--spacing-1_5` (a CSS name can't hold a `.`).
 
-**A group is named after its token word**, everywhere: the `###` in the doc, the Storybook page, the Figma group. `--spacing-*` is `spacing`, `--icon-size-*` is `icon-size`. `npm run check:names` fails when a token sits under a group whose word it doesn't carry.
+**A group is named after its token word**, everywhere: the `###` in the doc, the Storybook page, the Figma group. `--spacing-*` is `spacing`, `--icon-size-*` is `icon-size`. `npm run check:names` fails when a token sits under a group whose word it doesn't carry. One exception: `text-styles`, whose tokens are `--text-<style>` so the class reads `text-heading`; in Figma they are text styles named `text/heading`.
 
-**Typography tokens are named after the CSS property they set**, the same words as Figma's text panel. Primitives add the step, semantic tokens add the style: `--font-size-sm` → `--font-size-heading`, like `--colors-brand-700` → `--color-bg-brand`.
+**Typography tokens are named after the CSS property they set**, the same words as Figma's text panel. Primitives add the step, semantic tokens add the style: `--font-size-2xl` → `--font-size-heading`, like `--colors-brand-700` → `--color-bg-brand-solid`.
 
 | Group | Primitive | Semantic | Class |
 |---|---|---|---|
 | `text-styles` | — | `--text-heading` (reads the four below) | `text-heading` |
 | `font-family` | `--font-family-sans` | — | `font-sans` |
-| `font-size` | `--font-size-2xl` | `--font-size-heading` | — |
+| `font-size` | `--font-size-2xl` | `--font-size-heading` | `text-2xl` (blocked in the app by `check:scales`) |
 | `line-height` | `--line-height-2xl` (overrides: `--line-height-tight` …) | `--line-height-heading` | `leading-tight` |
 | `font-weight` | `--font-weight-semibold` | `--font-weight-heading` | `font-semibold` |
-| `letter-spacing` | `--letter-spacing-tight` | `--letter-spacing-heading` | `tracking-wide` |
+| `letter-spacing` | `--letter-spacing-tight` | `--letter-spacing-heading` | `tracking-tight` |
 
-Components use the text style class. The semantic tokens make no classes of their own; a language mode points them at other primitives. The few primitive classes (`font-semibold`, `leading-tight`, `tracking-wide`) keep Tailwind's short words: a block at the end of `primitives/typography.css` points them at the tokens and adds no tokens of its own.
+Components use the text style class. The semantic tokens make no classes of their own; a language mode points them at other primitives. The primitive classes (`text-sm`, `font-sans`, `font-semibold`, `leading-tight`, `tracking-wide`) keep Tailwind's short words: a block at the end of `primitives/typography.css` points them at the tokens and adds no tokens of its own.
 
 ## Words
 
@@ -111,10 +111,10 @@ Disabled is not a color state: disabled controls use `opacity/50`. Focus is not 
 | 4 | **One word, one meaning** | `brand` is the brand, `default` is the normal one | `primary` meaning both |
 | 5 | **Text on a solid fill starts with `on-`** | `text/on-brand` · `text/on-warning` | `primary-foreground` |
 | 6 | **No abbreviations**, except `bg` | `border` · `secondary` | `brdr` · `sec` · `fg` |
-| 7 | **Code = Figma**: the collection, then the path, with `/` written as `-` | Color › `bg/brand/solid` = `--color-bg-brand-solid` | A different name in each place |
+| 7 | **Code = Figma**: the category, then the path, with `/` written as `-`. For Color the category is the collection (`color`); elsewhere it is the group word | Color › `bg/brand/solid` = `--color-bg-brand-solid` · Typography › `font-size/heading` = `--font-size-heading` | A different name in each place |
 | 8 | **A new word goes into this file first**, with what it means | — | A word that appears in one token only |
 | 9 | **The resting state has no word** | `bg/brand/solid` + `bg/brand/solid/hover` | `bg/brand/solid/default` |
-| 10 | **Component tokens are the exception.** Only when 3 or more components share a value that no semantic token covers. They live in the component tier and start with the component name | `plate/bg` in the component tier | `--plate-bg` in `semantic/color.css` |
+| 10 | **Component tokens are the exception.** Only when no semantic token covers the value. They live in `components/` and start with the component name | `--plate-bg` in `components/plate.css` | `--plate-bg` in `semantic/color.css` |
 | 11 | **Lowercase, words joined by `-`** inside one level | `on-brand` | `onBrand` · `On_Brand` |
 
 ## Checking a name

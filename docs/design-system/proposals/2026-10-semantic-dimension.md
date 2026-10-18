@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Done. Built on `ds/semantic`; [02-semantic/dimension.md](../02-semantic/dimension.md) describes the result |
+| **Status** | Done. Built on `ds/semantic`; [02-semantic/dimension.md](../02-semantic/dimension.md) describes the result. Border-width names and steps were later replaced by [2026-10-spacing-and-border-width.md](2026-10-spacing-and-border-width.md) (thin · medium · thick; the invalid ring is `medium`) |
 | **Branch** | `ds/semantic` |
 | **Tier** | 02 · Semantic › Dimension *(one mode: Value)* |
 | **Rules** | [00-rules/naming.md](../00-rules/naming.md) |

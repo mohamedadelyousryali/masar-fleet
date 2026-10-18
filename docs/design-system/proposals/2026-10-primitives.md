@@ -2,10 +2,9 @@
 
 | | |
 |---|---|
-| **Status** | Draft, waiting for review |
+| **Status** | Done. [01-primitives/](../01-primitives/) describes the result. Later changes: [2026-10-spacing-and-border-width.md](2026-10-spacing-and-border-width.md) (`number/3` and radius `2xs`/`sm` removed), [2026-10-typography.md](2026-10-typography.md) (property names, Urdu/Hindi/Bengali moved out, `2xs` removed), [2026-10-elevation.md](2026-10-elevation.md) (`box-shadow` added). Where this page and the docs disagree, the docs are current |
 | **Branch** | `ds/primitives` |
 | **Tier** | 01 · Primitives |
-| **Rule** | Nothing gets committed until it has been reviewed in Storybook |
 
 ---
 

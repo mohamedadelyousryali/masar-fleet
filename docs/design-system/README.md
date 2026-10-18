@@ -39,7 +39,7 @@ The system has **one structure**. Figma, the code, Storybook and these docs all 
 **Known gaps** (to close as we go):
 
 - Map markers draw their ring and drop shadow inline (`fleet-map.tsx`, `fill-map.tsx`), outside Elevation. Pinned table columns draw a scroll shadow with a gradient. Both are listed in [proposals/2026-10-elevation.md](proposals/2026-10-elevation.md).
-- Figma has `layout/*` tokens (sidebar and panel widths) with no CSS variable yet. They become component tokens with the Sidebar component.
+- Figma has `layout/*` tokens for the sidebar widths with no CSS variable yet (the panel width is now `--grid-panel-width`). They become component tokens with the Sidebar component.
 
 ---
 
@@ -60,12 +60,13 @@ A Figma collection has **one set of modes**, so tokens that switch on different 
 Tier 1 · Primitives   1 collection, no modes
                       groups: colors · number · opacity · typography · box-shadow
 
-Tier 2 · Semantic     5 collections, each with its own modes
+Tier 2 · Semantic     4 collections, each with its own modes
                       Color        Light · Dark
-                      Elevation    Light · Dark
                       Typography   Arabic · English
                       Responsive   Desktop · Tablet · Mobile
                       Dimension    one mode (Value)
+                    + Elevation    effect styles, one set for Light and one for Dark
+                                   (Figma effect styles have no modes)
 ```
 
 In code, each collection is one CSS file, and each mode is one CSS selector or media query (`.dark`, `@media (width < 64rem)`, `:lang(ar)`).
@@ -90,7 +91,7 @@ In code, each collection is one CSS file, and each mode is one CSS selector or m
 | **Semantic** | Meaning: `--color-bg-brand-solid`, `--color-text-danger`, `--spacing-4`, `--text-body`. Each value aliases a primitive | Yes: Light/Dark, Desktop/Tablet/Mobile, Arabic/English | Components |
 | **Components** | Buttons, cards, tables, built from semantic tokens | Inherited from the semantic tier | Screens |
 
-A few **component tokens** exist where no semantic token fits: `--control-*` (semantic/responsive.css), and the number plate and map markers (components/). See [naming](00-rules/naming.md) rule 10.
+A few **component tokens** exist where no semantic token fits: the number plate and the map markers (`components/`). See [naming](00-rules/naming.md) rule 10. (`--control-*` is a semantic group in Responsive, not a component token.)
 
 ---
 
@@ -141,7 +142,7 @@ docs/design-system/
 │   └── usage.md           how tokens are used and changed
 ├── 01-primitives/         Tier 1
 │   ├── colors.md          generated from code
-│   ├── number.md
+│   ├── number.md          generated from code
 │   ├── opacity.md
 │   ├── typography.md      generated from code
 │   └── box-shadow.md      generated from code
@@ -178,7 +179,7 @@ docs/design-system/
 
 | Code | Storybook |        where it lives
 ## Tokens                  the current values, nothing else
-## Rules                   2–4 rules
+## Rules                   a few rules
 ```
 
 Docs describe **only the current version**. What changed and why lives in the commit history and in `proposals/`.
@@ -192,7 +193,7 @@ Brand rationale, contrast and do/don'ts: [../ux/identity.md](../ux/identity.md).
 | File | Covers |
 |---|---|
 | [00-rules/naming.md](00-rules/naming.md) | The shape of a name (`property / role / emphasis / state`), the allowed words, and 11 rules |
-| [00-rules/usage.md](00-rules/usage.md) | How tokens are used (7 rules) and the steps for changing one |
+| [00-rules/usage.md](00-rules/usage.md) | How tokens are used (8 rules) and the steps for changing one |
 
 ---
 
@@ -211,7 +212,7 @@ Statuses here stay coarse (Planned · In progress · Done). Day-to-day progress 
 | Responsive: 4 breakpoints, Tablet mode, max width, 12 · 8 · 4 grid | Semantic | Done | [proposals/2026-10-responsive.md](proposals/2026-10-responsive.md) |
 | Typography: 9 text styles, 12px minimum, generated docs | Semantic | Done | [proposals/2026-10-typography.md](proposals/2026-10-typography.md) |
 | Elevation: 5 shadow roles (surface · surface-hover · control · raised · modal), Dark drops card shadows | Semantic | Done | [proposals/2026-10-elevation.md](proposals/2026-10-elevation.md) |
-| **Motion** (durations, easing), **z-index** | Semantic | Planned | New files `src/styles/tokens/<name>.css` |
+| **Motion** (durations, easing), **z-index** | Semantic | Planned | New files `src/styles/tokens/semantic/<name>.css`, each with a doc in `02-semantic/` |
 | Component stories | Components | Planned | — |
 
 **Parked** (decided to think about later):
@@ -227,7 +228,7 @@ Statuses here stay coarse (Planned · In progress · Done). Day-to-day progress 
 
 | | |
 |---|---|
-| **State** | v1.5 (2026-09). Older than the code: still has the "Responsive" collection, multiplied radius and the old color names |
+| **State** | v1.5 (2026-09). Older than the code: Responsive has no Tablet mode, Typography still has the five script modes and the old names, there are no Elevation effect styles, the primitives use `color/*` instead of `colors/*`, and the semantic colors have the old names |
 | **Direction** | Code → Figma. Figma never leads |
 | **When** | One sync after the primitives and semantic tiers are merged, instead of syncing every small change |
-| **Tool** | [`guides/figma-sync-colors.js`](guides/figma-sync-colors.js). Outdated, so it must be updated to the current names before it runs (`status/ok` → `status/success`, `color/teal` → `color/brand`, plus the new hues) |
+| **Tool** | [`guides/figma-sync-colors.js`](guides/figma-sync-colors.js). Outdated: it writes the old semantic names (`canvas/background`, `primary/default`, `sidebar/*`). It needs a rewrite for the `colors/*` primitives and the `bg` · `text` · `icon` · `border` · `chart` groups before it runs |

@@ -4,7 +4,7 @@
 
 Primitives · Figma: Primitives · Modes: Value
 
-The raw sizes. Spacing, border radius and border width alias them; nothing else uses them directly.
+The raw sizes. The Dimension and Responsive tokens alias them; nothing else uses them directly.
 
 | Code | Storybook |
 |---|---|

@@ -45,6 +45,9 @@ jobs:
       - name: Same names in CSS, docs and Storybook
         run: npm run check:names
 
+      - name: Storybook token data is up to date
+        run: npm run tokens:json -- --check
+
       - name: Test
         run: npm test
 

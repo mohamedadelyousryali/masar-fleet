@@ -36,8 +36,8 @@ export function tokenColor(name: string): string {
 
 // Marker look per movement status: color + a distinct shape (SVG path).
 const MARKER: Record<Movement, { color: string; svg: string }> = {
-  moving: { color: "var(--map-marker-ok)", svg: '<path d="M12 2 19 21 12 17 5 21z" style="fill:var(--map-marker-glyph)"/>' },
-  idle: { color: "var(--map-marker-warn)", svg: '<rect x="7" y="5" width="3.5" height="14" style="fill:var(--map-marker-glyph)"/><rect x="13.5" y="5" width="3.5" height="14" style="fill:var(--map-marker-glyph)"/>' },
+  moving: { color: "var(--map-marker-success)", svg: '<path d="M12 2 19 21 12 17 5 21z" style="fill:var(--map-marker-glyph)"/>' },
+  idle: { color: "var(--map-marker-warning)", svg: '<rect x="7" y="5" width="3.5" height="14" style="fill:var(--map-marker-glyph)"/><rect x="13.5" y="5" width="3.5" height="14" style="fill:var(--map-marker-glyph)"/>' },
   stopped: { color: "var(--map-marker-neutral)", svg: '<rect x="7" y="7" width="10" height="10" style="fill:var(--map-marker-glyph)"/>' },
   offline: { color: "var(--map-marker-danger)", svg: '<path d="M3 3l18 18M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2-1.4" fill="none" style="stroke:var(--map-marker-glyph)" stroke-width="2.4" stroke-linecap="round"/>' },
 };
