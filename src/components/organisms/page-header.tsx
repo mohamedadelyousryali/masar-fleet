@@ -1,6 +1,6 @@
 import { ChevronRight } from "lucide-react";
-import { HeaderActions, HeaderTitle } from "@/components/layout/header-actions";
-import { ParentLink } from "@/components/layout/parent-link";
+import { HeaderActions, HeaderTitle } from "@/components/atoms/header-actions";
+import { ParentLink } from "@/components/atoms/parent-link";
 
 // The page's title and its page-level actions, shown in the top bar rather
 // than above the content. A detail page passes `parent` and the title becomes

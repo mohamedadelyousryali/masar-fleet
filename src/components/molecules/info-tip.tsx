@@ -1,7 +1,7 @@
 "use client";
 
 import { Info } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/atoms/tooltip";
 import { cn } from "@/lib/utils";
 
 // A small "i" beside a title that explains how the number is worked out.

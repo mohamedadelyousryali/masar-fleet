@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { inputClass } from "@/components/settings/field";
 import { decideQuoteAction, setQuoteAction, setWorkOrderDetailsAction } from "@/server/actions";
 import { fill } from "@/i18n/fill";

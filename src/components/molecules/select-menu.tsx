@@ -7,7 +7,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@/components/molecules/dropdown-menu";
 import { cn } from "@/lib/utils";
 
 // The shared look for every toolbar control: white, a thin gray border, 32px.

@@ -4,8 +4,8 @@ import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { control, SelectMenu } from "@/components/ui/select-menu";
+import { Button } from "@/components/atoms/button";
+import { control, SelectMenu } from "@/components/molecules/select-menu";
 
 type Labels = {
   period: string;

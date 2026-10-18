@@ -114,7 +114,7 @@ Disabled is not a color state: disabled controls use `opacity/50`. Focus is not 
 | 7 | **Code = Figma**: the category, then the path, with `/` written as `-`. For Color the category is the collection (`color`); elsewhere it is the group word | Color › `bg/brand/solid` = `--color-bg-brand-solid` · Typography › `font-size/heading` = `--font-size-heading` | A different name in each place |
 | 8 | **A new word goes into this file first**, with what it means | — | A word that appears in one token only |
 | 9 | **The resting state has no word** | `bg/brand/solid` + `bg/brand/solid/hover` | `bg/brand/solid/default` |
-| 10 | **Component tokens are the exception.** Only when no semantic token covers the value. They live in `components/` and start with the component name | `--plate-bg` in `components/plate.css` | `--plate-bg` in `semantic/color.css` |
+| 10 | **Component tokens are the exception.** Only when no semantic token covers the value. They live in `components/<level>/` (the atomic level of their component) and start with the component name | `--plate-bg` in `components/atoms/plate.css` | `--plate-bg` in `semantic/color.css` |
 | 11 | **Lowercase, words joined by `-`** inside one level | `on-brand` | `onBrand` · `On_Brand` |
 
 ## Checking a name

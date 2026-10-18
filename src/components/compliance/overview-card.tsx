@@ -7,7 +7,7 @@ import { fill } from "@/i18n/fill";
 import { formatNumber, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { pct } from "./describe";
-import { Figure } from "@/components/ui/figure";
+import { Figure } from "@/components/atoms/figure";
 
 // Overview stat: the compliance score and how many things block work now.
 export async function ComplianceOverviewStat({ t, locale, className }: { t: Dictionary; locale: Locale; className?: string }) {

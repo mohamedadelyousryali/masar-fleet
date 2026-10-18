@@ -3,8 +3,8 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { Plus, Trash } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
+import { Button } from "@/components/atoms/button";
+import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
 import { CITIES, CITY_KEYS, type CityKey } from "@/domain/settings/cities";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/config";

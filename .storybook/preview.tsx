@@ -1,6 +1,6 @@
 import type { Decorator, Preview } from "@storybook/nextjs-vite";
-import { DirectionProvider } from "@/components/ui/direction";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { DirectionProvider } from "@/components/providers/direction";
+import { TooltipProvider } from "@/components/atoms/tooltip";
 import { FIGMA_FILE } from "@/stories/kit/docs";
 import { StoryEnvContext, type StoryEnv } from "@/stories/kit/env";
 // The app's fonts (next/font in app/[lang]/layout.tsx), self-hosted here so
@@ -85,7 +85,15 @@ const preview: Preview = {
     },
     options: {
       storySort: {
-        order: ["Introduction", "Foundations", ["Rules", "Primitives", "Semantic", ["Color", "Dimension", "Responsive", "Typography", "Elevation"], "Components", "Iconography"], "*"],
+        order: [
+          "Introduction",
+          "Foundations",
+          ["Rules", "Primitives", "Semantic", ["Color", "Dimension", "Responsive", "Typography", "Elevation"], "Component tokens", "Iconography"],
+          // Atomic levels (docs/design-system/03-components/README.md), each opening on its overview.
+          "Components",
+          ["Atoms", ["Overview", "*"], "Molecules", ["Overview", "*"], "Organisms", ["Overview", "*"]],
+          "*",
+        ],
       },
     },
   },

@@ -3,10 +3,14 @@ import { Page, Section, tokensTitle } from "@/stories/kit/docs";
 import { GroupTable, type Sample } from "../color-table";
 import { tokens, type SemanticToken } from "../tokens";
 
-// Tier 3 · component tokens. One story per file in styles/tokens/components/
-// and per doc in docs/design-system/03-components/.
+// Tier 3 · component tokens. One story per file in styles/tokens/components/<level>/
+// and per doc in docs/design-system/03-components/<level>/. The components
+// themselves live under Components (src/stories/components/).
 
 type Name = "map-marker" | "plate";
+
+// The atomic level of the component the tokens serve (03-components/README.md).
+const LEVEL: Record<Name, "atoms" | "molecules" | "organisms"> = { "map-marker": "atoms", plate: "atoms" };
 
 const ABOUT: Record<Name, { ar: string; en: string }> = {
   "map-marker": {
@@ -28,11 +32,11 @@ function ComponentPage({ name }: { name: Name }) {
   const list = (g?.tokens ?? []) as SemanticToken[];
   return (
     <Page
-      kicker={{ ar: "الأسس · المستوى ٣ · Components", en: "Foundations · Tier 3 · Components" }}
+      kicker={{ ar: "الأسس · المستوى ٣ · Component tokens", en: "Foundations · Tier 3 · Component tokens" }}
       title={{ ar: name, en: name }}
       description={ABOUT[name]}
       collection={{ name: "Components", modes: ["Light", "Dark"] }}
-      sources={[`src/styles/tokens/components/${name}.css`, `docs/design-system/03-components/${name}.md`]}
+      sources={[`src/styles/tokens/components/${LEVEL[name]}/${name}.css`, `docs/design-system/03-components/${LEVEL[name]}/${name}.md`]}
     >
       <Section n="01" title={tokensTitle(list.length)}>
         <GroupTable sample={sample} list={list} />
@@ -42,11 +46,11 @@ function ComponentPage({ name }: { name: Name }) {
 }
 
 const meta = {
-  title: "Foundations/Components",
+  title: "Foundations/Component tokens",
   tags: ["!autodocs"],
 } satisfies Meta;
 export default meta;
 
-// Story names = the files in components/ and 03-components/.
+// Story names = the files in components/<level>/ and 03-components/<level>/.
 export const MapMarker: StoryObj = { name: "map-marker", render: () => <ComponentPage name="map-marker" /> };
 export const Plate: StoryObj = { name: "plate", render: () => <ComponentPage name="plate" /> };

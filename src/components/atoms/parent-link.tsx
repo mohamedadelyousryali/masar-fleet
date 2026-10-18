@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { setPendingTitle } from "@/components/layout/header-actions";
+import { setPendingTitle } from "@/components/atoms/header-actions";
 
 // The breadcrumb's parent crumb. Its label holds the top bar while the
 // parent page loads (see PendingTitle).

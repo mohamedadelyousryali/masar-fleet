@@ -4,11 +4,11 @@
 
 Components · Modes: Light · Dark
 
-The vehicle number plate. It follows the theme, so a column of plates reads as data in Dark too. Only for values no [semantic color](../02-semantic/color.md) covers ([naming rule 10](../00-rules/naming.md)).
+The vehicle number plate. It follows the theme, so a column of plates reads as data in Dark too. Only for values no [semantic color](../../02-semantic/color.md) covers ([naming rule 10](../../00-rules/naming.md)).
 
 | Code | Storybook |
 |---|---|
-| [`src/styles/tokens/components/plate.css`](../../../src/styles/tokens/components/plate.css) | Foundations › Components › plate |
+| [`src/styles/tokens/components/atoms/plate.css`](../../../../src/styles/tokens/components/atoms/plate.css) | Foundations › Component tokens › plate |
 
 ## Tokens
 
@@ -22,4 +22,4 @@ The vehicle number plate. It follows the theme, so a column of plates reads as d
 ## Rules
 
 1. Only this component uses these tokens, through `var(--plate-bg)`.
-2. Each value aliases a [color primitive](../01-primitives/colors.md).
+2. Each value aliases a [color primitive](../../01-primitives/colors.md).

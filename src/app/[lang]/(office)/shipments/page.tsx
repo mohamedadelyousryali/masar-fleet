@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { CircleCheck, Clock, List, Plus, Truck, TruckElectric, Upload } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { PageHeader } from "@/components/fleet/page-header";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import { DataTable } from "@/components/ui/data-table";
+import { buttonVariants } from "@/components/atoms/button";
+import { PageHeader } from "@/components/organisms/page-header";
+import { PlateNumber } from "@/components/atoms/plate-number";
+import { DataTable } from "@/components/organisms/data-table";
 import { ShipmentHead, ShipmentRow } from "@/components/shipments/shipment-row";
 import { PendingImportNotice } from "@/components/shipments/pending-import";
 import {
@@ -30,12 +30,12 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatDate, formatNumber, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { getCurrentUser } from "@/lib/session";
-import { NoAccess } from "@/components/fleet/no-access";
+import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { canAct } from "@/lib/auth/permissions";
 import { branchOptions } from "@/db/queries/branches";
-import { StatCard, type StatTone } from "@/components/ui/stat-card";
-import { segmentClass, segmentedClass } from "@/components/ui/segmented";
+import { StatCard, type StatTone } from "@/components/molecules/stat-card";
+import { segmentClass, segmentedClass } from "@/components/atoms/segmented";
 
 // Shipments (docs/ux/shipments.md): Dispatch and Trips in one table. Every
 // shipment today has a vehicle and driver; what falls out of the morning

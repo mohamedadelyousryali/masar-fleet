@@ -1,4 +1,4 @@
-// Parses the token CSS (src/styles/tokens/{primitives,semantic,components}/*.css, the @theme inline map in
+// Parses the token CSS (src/styles/tokens/{primitives,semantic}/*.css, components/<level>/*.css, the @theme inline map in
 // src/app/globals.css and the Tailwind defaults those build on) into one JSON
 // file the Storybook Foundations pages render from, so the docs can't drift
 // from the code. Also scans src/ for the lucide icons the app imports.
@@ -20,7 +20,8 @@ const raw = (f) => readFileSync(join(ROOT, f), "utf8");
 const FILES = {
   primitives: ["colors", "number", "opacity", "typography", "box-shadow"].map((f) => `${TOKENS}primitives/${f}.css`),
   semantic: ["color", "dimension", "responsive", "typography", "elevation"].map((f) => `${TOKENS}semantic/${f}.css`),
-  components: ["map-marker", "plate"].map((f) => `${TOKENS}components/${f}.css`),
+  // Component tokens sit in the atomic level of the component they serve.
+  components: ["atoms/map-marker", "atoms/plate"].map((f) => `${TOKENS}components/${f}.css`),
 };
 const ALL_FILES = [...FILES.primitives, ...FILES.semantic, ...FILES.components];
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -163,7 +164,7 @@ const lightGroups = grouped(block(colorCss, ":root"));
 const exposed = [colorCss, primCss, raw(TOKENS + "semantic/dimension.css"), raw(TOKENS + "semantic/elevation.css")].flatMap((css) => decls(block(strip(css), "@theme inline"))).map(([k]) => k);
 const darkDecls = Object.fromEntries(decls(block(colorCss, ".dark")).map(([k, v]) => [k, v]));
 const lightDecls = Object.fromEntries(lightGroups.flatMap((g) => g.tokens.map((t) => [t.name, t.value])));
-// Tier 3 · component tokens (components/*.css), resolved the same way.
+// Tier 3 · component tokens (components/<level>/*.css), resolved the same way.
 const compCss = FILES.components.map(raw);
 // One group per file, titled with the file name (map-marker, plate), like the docs and stories.
 const compGroups = compCss.map((css, i) => ({ ...grouped(block(css, ":root"))[0], title: FILES.components[i].split("/").pop().replace(".css", "") }));

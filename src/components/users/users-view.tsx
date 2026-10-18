@@ -3,12 +3,12 @@
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Ellipsis, Pencil, Plus, RotateCcw, SendHorizontal, UserX, CircleX } from "lucide-react";
-import { HeaderActions } from "@/components/layout/header-actions";
+import { HeaderActions } from "@/components/atoms/header-actions";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { DataTable, type DataTableFilter } from "@/components/ui/data-table";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Button } from "@/components/atoms/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/molecules/dropdown-menu";
+import { DataTable, type DataTableFilter } from "@/components/organisms/data-table";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/atoms/tooltip";
 import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";

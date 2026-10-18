@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { ArrowUpRight, CircleDollarSign, Gauge, PackageCheck, Route, ShieldCheck, Timer, Users } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Figure } from "@/components/ui/figure";
-import { StatCard } from "@/components/ui/stat-card";
-import { PageHeader } from "@/components/fleet/page-header";
-import { NoAccess } from "@/components/fleet/no-access";
+import { Card, CardContent } from "@/components/atoms/card";
+import { Figure } from "@/components/atoms/figure";
+import { StatCard } from "@/components/molecules/stat-card";
+import { PageHeader } from "@/components/organisms/page-header";
+import { NoAccess } from "@/components/molecules/no-access";
 import { PeriodBar } from "@/components/reports/period-bar";
 import { PeriodTile } from "@/components/overview/period-tile";
 import { MiniMapLazy } from "@/components/overview/mini-map-lazy";

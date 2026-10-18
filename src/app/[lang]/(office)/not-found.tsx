@@ -1,4 +1,4 @@
-import { NotFoundState } from "@/components/fleet/not-found-state";
+import { NotFoundState } from "@/components/molecules/not-found-state";
 import { ROLE_HOME } from "@/lib/auth/role-home";
 import { getCurrentUser } from "@/lib/session";
 

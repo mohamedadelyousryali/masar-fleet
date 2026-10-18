@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { CircleCheck } from "lucide-react";
-import { PageHeader } from "@/components/fleet/page-header";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge, incidentTone, severityTone } from "@/components/fleet/status-badge";
+import { PageHeader } from "@/components/organisms/page-header";
+import { PlateNumber } from "@/components/atoms/plate-number";
+import { StatusBadge, incidentTone, severityTone } from "@/components/atoms/status-badge";
 import { listIncidents } from "@/db/queries/ops";
 import { describeTimeLeft } from "@/components/incidents/describe";
 import { timeLeft } from "@/domain/incident/time-left";
@@ -11,7 +11,7 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";
 import { formatAgo, formatNumber, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { NoAccess } from "@/components/fleet/no-access";
+import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 
 const VIEWS = ["active", "mine", "all"] as const;

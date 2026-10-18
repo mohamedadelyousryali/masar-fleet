@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { PageHeader } from "@/components/fleet/page-header";
+import { PageHeader } from "@/components/organisms/page-header";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { WoFiles } from "@/components/maintenance/wo-files";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlateNumber } from "@/components/fleet/plate-number";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/card";
+import { PlateNumber } from "@/components/atoms/plate-number";
 import {
   StatusBadge,
   severityTone,
   workOrderTone,
-} from "@/components/fleet/status-badge";
+} from "@/components/atoms/status-badge";
 import { describeAlert } from "@/components/incidents/describe";
 import { WorkOrderControls } from "@/components/maintenance/work-order-controls";
 import { toWorkshopOptions } from "@/components/maintenance/workshop-option";
@@ -25,7 +25,7 @@ import {
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
-import { NoAccess } from "@/components/fleet/no-access";
+import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { getThresholds } from "@/server/settings";
 import {

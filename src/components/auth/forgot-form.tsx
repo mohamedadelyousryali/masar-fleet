@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { LoaderCircle, MailCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { requestResetAction } from "@/server/auth-actions";
 
 export function ForgotForm({

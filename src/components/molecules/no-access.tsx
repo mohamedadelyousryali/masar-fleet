@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { House, Lock } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/atoms/button";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { ROLE_HOME } from "@/lib/auth/role-home";
 import { getCurrentUser } from "@/lib/session";

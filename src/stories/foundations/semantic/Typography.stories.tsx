@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState, type ReactNode } from "react";
-import { segmentClass, segmentedClass } from "@/components/ui/segmented";
+import { segmentClass, segmentedClass } from "@/components/atoms/segmented";
 import { cn } from "@/lib/utils";
 import { Callout, Mono, Page, Panel, Section, tokensTitle, UsedFor, TABLE_HEAD } from "@/stories/kit/docs";
 import { useStoryEnv, useT } from "@/stories/kit/env";

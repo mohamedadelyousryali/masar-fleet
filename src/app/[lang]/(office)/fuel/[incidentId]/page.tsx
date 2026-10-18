@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { PageHeader } from "@/components/fleet/page-header";
+import { PageHeader } from "@/components/organisms/page-header";
 import { notFound } from "next/navigation";
 import { Gauge, MapPin, MessageSquare, TriangleAlert, User, Wrench } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge } from "@/components/fleet/status-badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/card";
+import { PlateNumber } from "@/components/atoms/plate-number";
+import { StatusBadge } from "@/components/atoms/status-badge";
 import { VerdictForm } from "@/components/fuel/verdict-form";
 import { AskDriverButton, ConfirmWorkOrderButton, DriverAnswerForm } from "@/components/fuel/check-actions";
 import { FillMap } from "@/components/fuel/fill-map";
@@ -16,7 +16,7 @@ import { LOCATION_TOLERANCE_M, hasGps } from "@/domain/fuel/anomaly";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { NoAccess } from "@/components/fleet/no-access";
+import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 
 const VERDICT_TONE: Record<FuelVerdict, "danger" | "warn" | "info" | "ok"> = {

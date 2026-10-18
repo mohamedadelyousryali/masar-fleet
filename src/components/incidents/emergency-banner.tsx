@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Siren } from "lucide-react";
 import { assignIncidentAction, type AssignActionResult } from "@/server/actions";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
 

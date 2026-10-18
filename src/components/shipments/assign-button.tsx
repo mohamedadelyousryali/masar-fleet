@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { assignTripAction } from "@/server/actions";
 import { useAction } from "@/lib/use-action";
 

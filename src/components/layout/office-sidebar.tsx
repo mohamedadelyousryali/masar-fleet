@@ -14,12 +14,12 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar";
+} from "@/components/organisms/sidebar";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/config";
 import type { Module } from "@/lib/auth/permissions";
 import type { Theme } from "@/lib/theme";
-import { LinkPending } from "./link-pending";
+import { LinkPending } from "@/components/atoms/link-pending";
 import { NameMenu } from "./name-menu";
 
 type NavKey = keyof Dictionary["nav"];

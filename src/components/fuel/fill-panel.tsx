@@ -3,9 +3,9 @@
 // record, what to do) and the conversation with the driver about this fill.
 import Link from "next/link";
 import { ArrowLeft, ExternalLink, X } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge } from "@/components/fleet/status-badge";
+import { buttonVariants } from "@/components/atoms/button";
+import { PlateNumber } from "@/components/atoms/plate-number";
+import { StatusBadge } from "@/components/atoms/status-badge";
 import { describeFlag } from "@/components/incidents/describe";
 import type { FuelRow, fuelFillExtras } from "@/db/queries/ops";
 import { fillQuestion } from "@/domain/fuel/ask";

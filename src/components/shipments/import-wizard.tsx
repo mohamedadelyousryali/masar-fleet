@@ -1,11 +1,11 @@
 "use client";
 
-import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
+import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CircleCheck, Download, FileText, TriangleAlert, Upload } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/atoms/button";
 import type { Dictionary } from "@/i18n/dictionary";
 import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";

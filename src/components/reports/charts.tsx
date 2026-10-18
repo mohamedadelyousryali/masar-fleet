@@ -8,7 +8,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from "@/components/ui/chart";
+} from "@/components/molecules/chart";
 import type { Locale } from "@/i18n/config";
 
 // One row per week. Labels are formatted on the server in the UI language.

@@ -1,10 +1,10 @@
 import { LiveFleetView } from "@/components/map/live-fleet-view";
-import { PageHeader } from "@/components/fleet/page-header";
+import { PageHeader } from "@/components/organisms/page-header";
 import { db } from "@/db/client";
 import { branches } from "@/db/schema";
 import { getLiveSnapshot } from "@/db/queries/fleet";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
-import { NoAccess } from "@/components/fleet/no-access";
+import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { canView } from "@/lib/auth/permissions";
 import { activeIncidentByVehicle } from "@/db/queries/vehicle-upkeep";

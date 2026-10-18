@@ -17,8 +17,8 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { SidebarMenuButton } from "@/components/ui/sidebar";
+} from "@/components/molecules/dropdown-menu";
+import { SidebarMenuButton } from "@/components/organisms/sidebar";
 import type { Dictionary } from "@/i18n/dictionary";
 import { LOCALE_COOKIE, type Locale } from "@/i18n/config";
 import { applyTheme, isTheme, type Theme } from "@/lib/theme";

@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/atoms/skeleton";
 
 // Loading state for data-heavy office pages: the page's shape, not a spinner,
 // so nothing jumps when the numbers arrive.

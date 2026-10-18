@@ -1,8 +1,8 @@
 "use client";
 
-import { SwitchTrack } from "@/components/ui/switch";
+import { SwitchTrack } from "@/components/atoms/switch";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import type { Dictionary } from "@/i18n/dictionary";
 import { useAction } from "@/lib/use-action";
 import { changePasswordAction, updateNotificationsAction, updateProfileAction } from "@/server/settings-actions";

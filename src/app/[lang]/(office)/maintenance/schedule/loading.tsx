@@ -1,5 +1,5 @@
-import { PageHeader } from "@/components/fleet/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
+import { PageHeader } from "@/components/organisms/page-header";
+import { Skeleton } from "@/components/atoms/skeleton";
 import { MaintenanceTabs } from "@/components/maintenance/maintenance-tabs";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";

@@ -4,14 +4,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { TriangleAlert, Fuel, Gauge, List, Map as MapIcon, MapPin, MessageSquare, User, X } from "lucide-react";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge, vehicleStatusTone, type Tone } from "@/components/fleet/status-badge";
+import { PlateNumber } from "@/components/atoms/plate-number";
+import { StatusBadge, vehicleStatusTone, type Tone } from "@/components/atoms/status-badge";
 import { MOVEMENTS, movementIcon, movementTone } from "@/components/fleet/movement";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { tableBox } from "@/components/ui/data-table";
-import { FilterChip } from "@/components/ui/filter-chip";
-import { Pagination } from "@/components/ui/pagination";
-import { SelectMenu } from "@/components/ui/select-menu";
+import { Button, buttonVariants } from "@/components/atoms/button";
+import { tableBox } from "@/components/organisms/data-table";
+import { FilterChip } from "@/components/atoms/filter-chip";
+import { Pagination } from "@/components/molecules/pagination";
+import { SelectMenu } from "@/components/molecules/select-menu";
 import { PAGE_SIZES, paginate } from "@/domain/list/query";
 import { fill } from "@/i18n/fill";
 import type { LiveVehicle } from "@/db/queries/fleet";
@@ -20,7 +20,7 @@ import type { MonitoringDictionary } from "@/i18n/monitoring-dictionary";
 import type { Locale } from "@/i18n/config";
 import type { Movement } from "@/simulator/engine";
 import { cn } from "@/lib/utils";
-import { segmentClass, segmentedClass } from "@/components/ui/segmented";
+import { segmentClass, segmentedClass } from "@/components/atoms/segmented";
 
 // MapLibre touches `window`, so it only loads in the browser.
 const FleetMap = dynamic(() => import("./fleet-map").then((m) => m.FleetMap), {

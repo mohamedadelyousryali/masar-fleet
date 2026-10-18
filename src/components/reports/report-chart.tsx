@@ -10,7 +10,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from "@/components/ui/chart";
+} from "@/components/molecules/chart";
 import { OTHER, type ChartKind, type ReportResult, type Unit } from "@/domain/reports/builder";
 import { formatTick, formatUnit, resultTable, type MeasureInfo } from "@/lib/report-format";
 import { cn } from "@/lib/utils";

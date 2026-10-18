@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { fuelVerdictAction } from "@/server/actions";
 import type { FuelVerdict } from "@/db/schema";
 import type { DataFix } from "@/domain/fuel/anomaly";

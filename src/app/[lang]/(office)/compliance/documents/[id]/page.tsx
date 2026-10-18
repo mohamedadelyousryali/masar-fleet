@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { NoAccess } from "@/components/fleet/no-access";
+import { NoAccess } from "@/components/molecules/no-access";
 import { getDocument } from "@/db/queries/compliance";
 import { getLocale } from "@/i18n/dictionary";
 import { canSeeDocument } from "@/lib/auth/permissions";
