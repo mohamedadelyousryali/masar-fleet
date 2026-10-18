@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Globe, Layers, MapPin, Palette, Ruler, Shapes, SunMoon, Type, Waypoints } from "lucide-react";
+import { Globe, Layers, MapPin, Palette, Ruler, Shapes, SunMoon, Tags, Type, Waypoints } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FIGMA_FILE, Mono, Page, Panel, Section } from "@/stories/kit/docs";
 import { useStoryEnv, useT } from "@/stories/kit/env";
 import { tokens } from "@/stories/foundations/tokens";
 
 const PAGES = [
+  { id: "foundations-rules-naming--naming", icon: Tags, title: { ar: "التسمية", en: "Naming" }, body: { ar: "تشريح اسم الـ token والكلمات والقواعد.", en: "The anatomy of a token name, the words and the rules." } },
   { id: "foundations-primitives--colors", icon: Palette, title: { ar: "الألوان الأولية", en: "Primitives" }, body: { ar: "سلالم oklch مع القيمة الست عشرية.", en: "oklch ramps with their hex." } },
   { id: "foundations-semantic-color--bg", icon: SunMoon, title: { ar: "الألوان الدلالية", en: "Color" }, body: { ar: "الفاتح والداكن معاً، مع التباين.", en: "Light and Dark side by side, plus contrast." } },
   { id: "foundations-semantic-typography--role", icon: Type, title: { ar: "الطباعة", en: "Typography" }, body: { ar: "السلّم بالعربية واللاتينية وتعديلات اللغات.", en: "The scale in Arabic and Latin, and language overrides." } },
