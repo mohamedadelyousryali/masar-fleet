@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Mono, Page, Section, inkFor, Panel } from "@/stories/kit/docs";
+import { Mono, Page, Section, inkFor, Panel, UsedFor, TABLE_HEAD, tokensTitle, Rich } from "@/stories/kit/docs";
 import { useT } from "@/stories/kit/env";
 import { tokens } from "../tokens";
 
@@ -20,16 +20,16 @@ const HUE_LABEL: Record<string, { ar: string; en: string }> = {
 function Ramps() {
   const t = useT();
   const groups = [
-    { n: "01", title: { ar: "العلامة والمحايد", en: "Brand and neutral" }, hues: ["brand", "neutral", "base"], description: { ar: "البترولي للعلامة، والأردوازي البارد لكل الأسطح والنصوص والخطوط.", en: "Petrol carries the brand; cool slate builds every surface, text and line." } },
-    { n: "02", title: { ar: "ألوان الحالة", en: "Status ramps" }, hues: ["green", "blue", "amber", "red"], description: { ar: "محجوزة للمعنى: نجاح، معلومة، تحذير، خطر. لا تُستخدم للزينة.", en: "Reserved for meaning: success, info, warning, danger. Never decoration." } },
-    { n: "03", title: { ar: "ألوان البيانات", en: "Data hues" }, hues: ["orange", "violet", "gold", "magenta"], description: { ar: "للرسوم البيانية التصنيفية فقط، ولا تعني حالة أبداً.", en: "Categorical charts only; they never signal status." } },
+    { n: "01", title: { ar: "العلامة والمحايد", en: "Brand and neutral" }, hues: ["brand", "neutral", "base"], description: { ar: "البترولي للـ brand، والرمادي البارد لكل الأسطح والنصوص والخطوط.", en: "Petrol carries the brand; cool slate builds every surface, text and line." } },
+    { n: "02", title: { ar: "ألوان الحالة", en: "Status ramps" }, hues: ["green", "blue", "amber", "red"], description: { ar: "للمعنى بس: نجاح، معلومة، تحذير، خطر. مش للزينة.", en: "Reserved for meaning: success, info, warning, danger. Never decoration." } },
+    { n: "03", title: { ar: "ألوان البيانات", en: "Data hues" }, hues: ["orange", "violet", "gold", "magenta"], description: { ar: "للـ charts اللي بتقسّم فئات بس، ومابتعنيش حالة أبدًا.", en: "Categorical charts only; they never signal status." } },
   ];
   return (
     <Page
       kicker={{ ar: "الأسس · المستوى ١", en: "Foundations · Tier 1" }}
       title={{ ar: "colors", en: "colors" }}
       description={{
-        ar: "القيم الخام بصيغة oklch. لا تستخدمها المكونات مباشرة، بل عبر الرموز الدلالية. كل درجة تظهر هنا بقيمتها الست عشرية في sRGB.",
+        ar: "القيم الخام بالـ oklch. الـ components مابتستخدمهاش مباشرة، بتعدّي على الـ semantic tokens. كل درجة معاها الـ hex بتاعها في sRGB.",
         en: "Raw oklch values. Components never use them directly; they go through the semantic tokens. Each step shows its sRGB hex.",
       }}
       collection={{ name: "Primitives", modes: ["Value"] }}
@@ -53,7 +53,7 @@ function Ramps() {
                         <Mono className="text-sm font-semibold">{s.step}</Mono>
                         <span className="space-y-0.5">
                           <Mono className="block text-xs uppercase opacity-90">{s.hex}</Mono>
-                          {!s.inGamut && <span className="block text-2xs opacity-80">{t({ ar: "خارج sRGB", en: "outside sRGB" })}</span>}
+                          {!s.inGamut && <span className="block text-caption opacity-80">{t({ ar: "خارج sRGB", en: "outside sRGB" })}</span>}
                         </span>
                       </li>
                     ))}
@@ -106,21 +106,6 @@ function Ramps() {
   );
 }
 
-// Where each opacity step is used today, so the list reads as decisions, not numbers.
-const OPACITY_USE: Record<number, { ar: string; en: string }> = {
-  0: { ar: "مخفي (يظهر مع hover أو focus)", en: "Hidden (revealed on hover or focus)" },
-  5: { ar: "لمسة hover خفيفة جداً", en: "Faintest hover wash" },
-  10: { ar: "خلفية ملوّنة خفيفة (badge، أيقونة)", en: "Light tint behind a badge or icon" },
-  20: { ar: "خلفية حالة أوضح، حدود خفيفة", en: "Stronger status tint, soft borders" },
-  30: { ar: "حدود ملوّنة", en: "Colored borders" },
-  40: { ar: "حدود ملوّنة ناعمة، hover على سطح محايد", en: "Soft colored borders, hover on a neutral surface" },
-  50: { ar: "العناصر المعطّلة، الـ overlay", en: "Disabled controls, overlays" },
-  60: { ar: "صفوف منتهية، نص باهت", en: "Done rows, faded text" },
-  80: { ar: "نص ثانوي فوق لون", en: "Secondary text on color" },
-  90: { ar: "hover على زر ممتلئ، سطح شبه مُعتم", en: "Hover on a solid button, near-solid surface" },
-  100: { ar: "مُعتم بالكامل", en: "Fully solid" },
-};
-
 function OpacityPage() {
   const t = useT();
   return (
@@ -134,7 +119,7 @@ function OpacityPage() {
       collection={{ name: "Primitives", modes: ["Value"] }}
       sources={["src/styles/tokens/primitives/opacity.css"]}
     >
-      <Section n="01" title={{ ar: "القائمة", en: "The list" }} description={{ ar: "على الأبيض وعلى سطح غامق، بلون الـ primary.", en: "On white and on a dark surface, in the primary color." }}>
+      <Section n="01" title={tokensTitle(tokens.opacity.length)} description={{ ar: "على الأبيض وعلى سطح غامق، بلون الـ primary.", en: "On white and on a dark surface, in the primary color." }}>
         <div className="overflow-hidden rounded-xl border">
           <table className="w-full text-start text-xs">
             <thead className="bg-neutral-subtle text-tertiary">
@@ -155,7 +140,7 @@ function OpacityPage() {
                     <td className="px-3 py-3"><Mono className="text-tertiary">{o.value}</Mono></td>
                     <td className="px-3 py-3"><div className="h-8 w-16 rounded-md border bg-white"><div className="size-full rounded-md" style={fill} /></div></td>
                     <td className="px-3 py-3"><div className="h-8 w-16 rounded-md bg-neutral-900"><div className="size-full rounded-md" style={fill} /></div></td>
-                    <td className="px-3 py-3 text-tertiary">{t(OPACITY_USE[o.percent] ?? { ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
+                    <td className="px-3 py-3 text-tertiary"><UsedFor text={o.usedFor} /></td>
                   </tr>
                 );
               })}
@@ -167,11 +152,16 @@ function OpacityPage() {
   );
 }
 
-// Which spacing, border-radius and border-width steps alias each number (the "Used for" column).
+// Which Dimension and Responsive tokens alias each number (the "Used for" column).
 const NUMBER_USE: Record<string, string[]> = {};
 for (const s of tokens.dimension.spacing.steps) if (s.alias) (NUMBER_USE[s.alias] ??= []).push(s.token);
 for (const r of tokens.dimension.borderRadius.steps) if (r.alias) (NUMBER_USE[r.alias] ??= []).push(r.token);
 for (const b of tokens.dimension.borderWidth.steps) if (b.alias) (NUMBER_USE[b.alias] ??= []).push(b.token);
+for (const i of tokens.dimension.iconSize.steps) if (i.alias) (NUMBER_USE[i.alias] ??= []).push(i.token);
+for (const r of tokens.responsive) for (const m of ["desktop", "tablet", "mobile"] as const) {
+  const a = r[m].value.match(/^var\((--number-[\w-]+)\)$/)?.[1];
+  if (a && !NUMBER_USE[a]?.includes(r.name)) (NUMBER_USE[a] ??= []).push(r.name);
+}
 const maxNumber = Math.max(...tokens.dimension.number.filter((n) => (n.px ?? 0) < 9999).map((n) => n.px ?? 0));
 
 function NumberPage() {
@@ -181,13 +171,13 @@ function NumberPage() {
       kicker={{ ar: "الأسس · المستوى ١", en: "Foundations · Tier 1" }}
       title={{ ar: "number", en: "number" }}
       description={{
-        ar: "الأحجام الخام. الـ spacing والـ radius بيعملوا alias ليها، ومحدش تاني بيستخدمها مباشرة.",
-        en: "The raw sizes. Spacing and radius alias them; nothing else uses them directly.",
+        ar: "الأحجام الخام. tokens الـ Dimension والـ Responsive بيعملوا alias ليها، ومحدش تاني بيستخدمها مباشرة.",
+        en: "The raw sizes. The Dimension and Responsive tokens alias them; nothing else uses them directly.",
       }}
       collection={{ name: "Primitives", modes: ["Value"] }}
       sources={["src/styles/tokens/primitives/number.css"]}
     >
-      <Section n="01" title={{ ar: "السلّم", en: "The scale" }} description={{ ar: "الاسم هو القيمة بالـ px، والقيمة نفسها بالـ rem.", en: "The name is the px value; the value itself is rem." }}>
+      <Section n="01" title={tokensTitle(tokens.dimension.number.length)} description={{ ar: "الاسم هو القيمة بالـ px، والقيمة نفسها بالـ rem.", en: "The name is the px value; the value itself is rem." }}>
         <div className="overflow-hidden rounded-xl border">
           <table className="w-full text-start text-xs">
             <thead className="bg-neutral-subtle text-tertiary">
@@ -217,41 +207,16 @@ function NumberPage() {
   );
 }
 
-// Same "Used for" as docs/design-system/01-primitives/typography.md (the CSS comments).
-const TYPE_USE: Record<string, { ar: string; en: string }> = {
-  "--font-family-sans": { ar: "كل النص العربي واللاتيني", en: "All Arabic and Latin text" },
-  "--font-family-mono": { ar: "الأرقام التعريفية، سطر اللوحة اللاتيني", en: "IDs, the Latin row of a plate" },
-  "--font-size-xs": { ar: "الـ labels والـ captions", en: "Labels, captions" },
-  "--font-size-sm": { ar: "نص الـ body", en: "Body text" },
-  "--font-size-base": { ar: "نص body أكبر", en: "Large body text" },
-  "--font-size-lg": { ar: "عناوين الكروت", en: "Card titles" },
-  "--font-size-xl": { ar: "عناوين الأقسام", en: "Section titles" },
-  "--font-size-2xl": { ar: "عناوين الصفحات", en: "Page titles" },
-  "--font-size-4xl": { ar: "الأرقام الكبيرة", en: "Big numbers" },
-  "--font-size-5xl": { ar: "رقم تقييم السائق، عنوان الديمو، الصفحة الرئيسية", en: "The driver score, the demo heading, landing" },
-  "--font-size-6xl": { ar: "بداية الصفحة الرئيسية", en: "Landing hero" },
-  "--font-weight-normal": { ar: "نص القراية", en: "Reading text" },
-  "--font-weight-medium": { ar: "التأكيد والـ labels", en: "Emphasis, labels" },
-  "--font-weight-semibold": { ar: "العناوين", en: "Headings" },
-  "--font-weight-bold": { ar: "الـ display", en: "Display" },
-  "--line-height-none": { ar: "اللوحات، badges، الأرقام الكبيرة", en: "Plates, badges, big numbers" },
-  "--line-height-tight": { ar: "العناوين اللي بتلف على سطرين", en: "Headings that wrap" },
-  "--line-height-relaxed": { ar: "النص الطويل", en: "Long reading text" },
-  "--line-height-loose": { ar: "الأوردو (نستعليق)", en: "Urdu (Nastaliq)" },
-  "--letter-spacing-tight": { ar: "العناوين اللاتيني", en: "Latin headings" },
-  "--letter-spacing-normal": { ar: "كل الباقي، وكل النص العربي", en: "Everything else, all Arabic text" },
-  "--letter-spacing-wide": { ar: "الـ labels اللاتيني الصغيرة", en: "Latin small labels" },
-};
 const FAMILY_NAME: Record<string, string> = { "--font-family-sans": "IBM Plex Sans Arabic", "--font-family-mono": "Geist Mono" };
 
 /** Token | Value | Used for, the same table as the doc. */
-function TypeTable({ rows }: { rows: { token: string; value: string; use?: string }[] }) {
+function TypeTable({ rows }: { rows: { token: string; value: string; use?: string | null }[] }) {
   const t = useT();
   return (
     <Panel>
       <div className="overflow-x-auto">
         <table className="w-full text-body">
-          <thead className="bg-neutral-subtle text-label text-tertiary">
+          <thead className={TABLE_HEAD}>
             <tr>
               <th className="px-3 py-2 text-start">Token</th>
               <th className="px-3 py-2 text-start">Value</th>
@@ -267,7 +232,9 @@ function TypeTable({ rows }: { rows: { token: string; value: string; use?: strin
                 <td className="px-3 py-2 whitespace-nowrap text-secondary">
                   <Mono>{r.value}</Mono>
                 </td>
-                <td className="px-3 py-2 text-secondary">{t(TYPE_USE[r.use ?? r.token] ?? { ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
+                <td className="px-3 py-2 text-secondary">
+                  <UsedFor text={r.use} />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -292,13 +259,13 @@ function TypographyPrimitivesPage() {
       sources={["src/styles/tokens/primitives/typography.css"]}
     >
       <Section n="01" title={{ ar: "font-family", en: "font-family" }}>
-        <TypeTable rows={Object.values(family).map((f) => ({ token: f.token, value: FAMILY_NAME[f.token] ?? String(f.value) }))} />
+        <TypeTable rows={Object.values(family).map((f) => ({ token: f.token, value: FAMILY_NAME[f.token] ?? String(f.value), use: f.usedFor }))} />
       </Section>
       <Section n="02" title={{ ar: "font-size", en: "font-size" }} description={{ ar: "الـ line-height بتاع كل حجم في الـ group بتاع line-height.", en: "Each size's line-height is in the line-height group." }}>
-        <TypeTable rows={sizes.map((s) => ({ token: s.token, value: `${s.size} · ${s.sizePx}px` }))} />
+        <TypeTable rows={sizes.map((s) => ({ token: s.token, value: `${s.size} · ${s.sizePx}px`, use: s.usedFor }))} />
       </Section>
       <Section n="03" title={{ ar: "font-weight", en: "font-weight" }}>
-        <TypeTable rows={weights.map((w) => ({ token: w.token, value: String(w.value) }))} />
+        <TypeTable rows={weights.map((w) => ({ token: w.token, value: String(w.value), use: w.usedFor }))} />
       </Section>
       <Section
         n="04"
@@ -311,23 +278,14 @@ function TypographyPrimitivesPage() {
         <p className="mb-2 text-body-strong">{t({ ar: "حسب الـ font-size (px): الـ text styles بتستخدمها", en: "Per font-size (px): the text styles use these" })}</p>
         <TypeTable rows={sizes.map((s) => ({ token: s.lineHeightToken, value: `${s.lineHeight} · ${s.lineHeightPx}px`, use: s.token }))} />
         <p className="mt-6 mb-2 text-body-strong">{t({ ar: "Overrides (× الـ font-size): لمكان واحد محتاج سطر غير الـ style بتاعه", en: "Overrides (× the font-size): for one place that needs a different line than its style" })}</p>
-        <TypeTable rows={leading.map((l) => ({ token: l.token, value: `${l.value} · ${Math.round(Number(l.value) * 100)}%` }))} />
+        <TypeTable rows={leading.map((l) => ({ token: l.token, value: `${l.value} · ${Math.round(Number(l.value) * 100)}%`, use: l.usedFor }))} />
       </Section>
-      <Section n="05" title={{ ar: "letter-spacing", en: "letter-spacing" }} description={{ ar: "للاتيني بس: الـ mode العربي بيشاور كل style على ⁦--⁠letter-⁠spacing-⁠normal⁩.", en: "Latin only: the Arabic mode points every style at --letter-spacing-normal." }}>
-        <TypeTable rows={tracking.map((x) => ({ token: x.token, value: x.value }))} />
+      <Section n="05" title={{ ar: "letter-spacing", en: "letter-spacing" }} description={{ ar: "للاتيني بس: الـ mode العربي بيشاور كل style على `--letter-spacing-normal`.", en: "Latin only: the Arabic mode points every style at --letter-spacing-normal." }}>
+        <TypeTable rows={tracking.map((x) => ({ token: x.token, value: x.value, use: x.usedFor }))} />
       </Section>
     </Page>
   );
 }
-
-// "Used for" on each box-shadow step, in both languages (the CSS comment is English only).
-const SHADOW_USE: Record<string, { ar: string; en: string }> = {
-  "--box-shadow-none": { ar: "من غير shadow: ‎surface‎ في الـ Dark", en: "No shadow: surface in Dark" },
-  "--box-shadow-xs": { ar: "رفعة 1px: الكروت وهي ثابتة (‎surface‎)", en: "1px lift: cards at rest (surface)" },
-  "--box-shadow-sm": { ar: "control صغير فوق surface، وكارت تحت الماوس (‎control‎، ‎surface-hover‎)", en: "A small control on a surface, a hovered card (control, surface-hover)" },
-  "--box-shadow-lg": { ar: "القوايم والـ popovers (‎raised‎)", en: "Menus and popovers (raised)" },
-  "--box-shadow-xl": { ar: "الـ dialogs والـ sheets (‎modal‎)", en: "Dialogs and sheets (modal)" },
-};
 
 function BoxShadowPrimitivesPage() {
   const t = useT();
@@ -336,17 +294,17 @@ function BoxShadowPrimitivesPage() {
       kicker={{ ar: "الأسس · المستوى ١", en: "Foundations · Tier 1" }}
       title={{ ar: "box-shadow", en: "box-shadow" }}
       description={{
-        ar: "الـ shadows الخام، من رفعة 1px لحد الـ dialog. الـ scale مقفول، والـ components مابتستخدمهاش مباشرة: بتستخدم أدوار Elevation (‎shadow-surface‎، ‎shadow-raised‎ …) اللي بتشاور عليها.",
+        ar: "الـ shadows الخام، من رفعة 1px لحد الـ dialog. الـ scale مقفول، والـ components مابتستخدمهاش مباشرة: بتستخدم أدوار Elevation (`shadow-surface`، `shadow-raised` …) اللي بتشاور عليها.",
         en: "The raw shadows, from a 1px lift to a dialog. The scale is closed, and components don't use these directly: they use the Elevation roles (shadow-surface, shadow-raised …), which alias them.",
       }}
       collection={{ name: "Primitives", modes: ["Value"] }}
       sources={["src/styles/tokens/primitives/box-shadow.css", "docs/design-system/01-primitives/box-shadow.md"]}
     >
-      <Section n="01" title={{ ar: "الخطوات", en: "The steps" }} count={tokens.elevation.primitives.length} description={{ ar: "كل خطوة على كارت أبيض فوق خلفية الصفحة.", en: "Each step on a white card over the page backdrop." }}>
+      <Section n="01" title={tokensTitle(tokens.elevation.primitives.length)} description={{ ar: "كل خطوة على كارت أبيض فوق خلفية الصفحة.", en: "Each step on a white card over the page backdrop." }}>
         <Panel>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[40rem] text-body">
-              <thead className="bg-neutral-subtle text-label text-tertiary">
+              <thead className={TABLE_HEAD}>
                 <tr>
                   <th className="px-3 py-2 text-start">Token</th>
                   <th className="px-3 py-2 text-start">{t({ ar: "معاينة", en: "Preview" })}</th>
@@ -364,7 +322,7 @@ function BoxShadowPrimitivesPage() {
                       </div>
                     </td>
                     <td className="px-3 py-3 text-secondary"><span dir="ltr" className="inline-block"><Mono>{p.value}</Mono></span></td>
-                    <td className="px-3 py-3 text-secondary">{t(SHADOW_USE[p.token] ?? { ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
+                    <td className="px-3 py-3 text-secondary"><UsedFor text={p.usedFor} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -382,7 +340,7 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-// Sidebar order matches docs/design-system/01-primitives/: color, number, opacity, typography, box-shadow.
+// Sidebar order matches docs/design-system/01-primitives/: colors, number, opacity, typography, box-shadow.
 // Story names = the Figma groups = the files in primitives/ and 01-primitives/.
 export const Colors: StoryObj = { name: "colors", render: () => <Ramps /> };
 // Number_ so the global Number isn't shadowed; the id is still "number".

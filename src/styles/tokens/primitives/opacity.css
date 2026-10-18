@@ -1,21 +1,21 @@
 /* ─────────────────────────────────────────────────────────────────────────
-   Tier 1 · Primitives · opacity (Figma group `opacity/*`)
+   Tier 1 · Primitives · opacity
    The only opacities the system uses, 0 = invisible, 100 = solid.
-   `opacity-50` reads --opacity-50. Color modifiers (`bg-primary/50`) take
+   `opacity-50` reads --opacity-50. Color modifiers (`bg-brand-solid/50`) take
    the same numbers but Tailwind accepts any number there, so the list is
    enforced by the off-scale check, not by the theme.
    ───────────────────────────────────────────────────────────────────────── */
 
 @theme static {
-  --opacity-0: 0%;
-  --opacity-5: 5%;
-  --opacity-10: 10%;
-  --opacity-20: 20%;
-  --opacity-30: 30%;
-  --opacity-40: 40%;
-  --opacity-50: 50%;
-  --opacity-60: 60%;
-  --opacity-80: 80%;
-  --opacity-90: 90%;
-  --opacity-100: 100%;
+  --opacity-0: 0%; /* hidden, revealed on hover or focus */
+  --opacity-5: 5%; /* faintest hover wash */
+  --opacity-10: 10%; /* light tint behind a badge or icon */
+  --opacity-20: 20%; /* stronger status tint, soft borders */
+  --opacity-30: 30%; /* colored borders */
+  --opacity-40: 40%; /* soft colored borders, hover on a neutral surface */
+  --opacity-50: 50%; /* disabled controls, overlays */
+  --opacity-60: 60%; /* done rows, faded text */
+  --opacity-80: 80%; /* secondary text on color */
+  --opacity-90: 90%; /* hover on a solid button, near-solid surface */
+  --opacity-100: 100%; /* fully solid */
 }

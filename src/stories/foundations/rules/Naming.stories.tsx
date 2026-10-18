@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ArrowDown, ArrowRight, Check, CircleAlert, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
-import { Callout, Mono, Page, Panel, Section } from "@/stories/kit/docs";
+import { Callout, Mono, Page, Panel, Section, Rich, TABLE_HEAD } from "@/stories/kit/docs";
 import { useT } from "@/stories/kit/env";
 import { tokens } from "../tokens";
 
@@ -159,9 +159,6 @@ function sentence(parts: Part[]): L {
 }
 
 /** Copy with `code` spans: each one becomes a Mono, isolated from the RTL text around it. */
-function Rich({ s }: { s: string }) {
-  return <>{s.split(/`([^`]+)`/).map((x, i) => (i % 2 ? <Mono key={i}>{x}</Mono> : x))}</>;
-}
 
 /* ── Pieces ───────────────────────────────────────────────────────────────── */
 
@@ -389,7 +386,7 @@ function Anatomy() {
 
       <Panel className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[36rem]">
-          <thead className="bg-sunken">
+          <thead className={TABLE_HEAD}>
             <tr>
               <Th>{t({ ar: "Level", en: "Level" })}</Th>
               <Th>{t({ ar: "إمتى", en: "Required" })}</Th>
@@ -482,7 +479,7 @@ function Typography() {
     { group: "font-size", primitive: "--font-size-2xl", semantic: "--font-size-heading", cls: "—" },
     { group: "line-height", primitive: "--line-height-2xl · --line-height-tight", semantic: "--line-height-heading", cls: "leading-tight" },
     { group: "font-weight", primitive: "--font-weight-semibold", semantic: "--font-weight-heading", cls: "font-semibold" },
-    { group: "letter-spacing", primitive: "--letter-spacing-tight", semantic: "--letter-spacing-heading", cls: "tracking-wide" },
+    { group: "letter-spacing", primitive: "--letter-spacing-tight", semantic: "--letter-spacing-heading", cls: "tracking-tight" },
   ];
   return (
     <Section
@@ -511,7 +508,7 @@ function Typography() {
 
       <Panel className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[40rem]">
-          <thead className="bg-sunken">
+          <thead className={TABLE_HEAD}>
             <tr>
               <Th>Group</Th>
               <Th>Primitive</Th>
@@ -537,15 +534,15 @@ function Typography() {
       </Panel>
       <p className="mt-3 text-caption text-tertiary">
         <Rich s={t({
-          ar: "الـ components بتستخدم الـ text style class. الـ semantic tokens مابتعملش classes لوحدها. الـ primitive classes القليلة (`font-semibold` · `leading-tight` · `tracking-wide`) فاضلة بكلام Tailwind القصير.",
-          en: "Components use the text style class. The semantic tokens make no classes of their own. The few primitive classes (`font-semibold` · `leading-tight` · `tracking-wide`) keep Tailwind's short words.",
+          ar: "الـ components بتستخدم الـ text style class. الـ semantic tokens مابتعملش classes لوحدها. الـ primitive classes (`text-sm` · `font-sans` · `font-semibold` · `leading-tight` · `tracking-wide`) فاضلة بكلام Tailwind القصير، و`check:scales` بيمنع `text-sm` في الـ app.",
+          en: "Components use the text style class. The semantic tokens make no classes of their own. The primitive classes (`text-sm` · `font-sans` · `font-semibold` · `leading-tight` · `tracking-wide`) keep Tailwind's short words; `check:scales` blocks `text-sm` in the app.",
         })} />
       </p>
     </Section>
   );
 }
 
-/* ── 04 · One name, three places ──────────────────────────────────────────── */
+/* ── 04 · Figma, CSS, class ──────────────────────────────────────────── */
 
 function Places() {
   const t = useT();
@@ -563,15 +560,15 @@ function Places() {
   return (
     <Section
       n="04"
-      title={{ ar: "اسم واحد، تلات أماكن", en: "One name, three places" }}
+      title={{ ar: "Figma وCSS والـ class", en: "Figma, CSS and the class" }}
       description={{
-        ar: "الـ collection، وبعدها المسار، والـ / بتبقى - (rule 7). الـ code syntax بتاع كل variable في Figma متظبط على الـ CSS variable، فالـ Dev Mode بيورّي نفس الاسم.",
-        en: "The collection, then the path, with / written as - (rule 7). Each Figma variable's code syntax is set to its CSS variable, so Dev Mode shows the same name.",
+        ar: "الـ category، وبعدها المسار، والـ / بتبقى - (rule 7). في Color الـ category هي الـ collection (`color`)، وفي الباقي هي كلمة الـ group (`spacing`، `font-size`، `box-shadow`). الـ code syntax بتاع كل variable في Figma متظبط على الـ CSS variable، فالـ Dev Mode بيورّي نفس الاسم.",
+        en: "The category, then the path, with / written as - (rule 7). In Color the category is the collection (`color`); elsewhere it is the group word (`spacing`, `font-size`, `box-shadow`). Each Figma variable's code syntax is set to its CSS variable, so Dev Mode shows the same name.",
       }}
     >
       <Panel className="overflow-x-auto">
         <table className="w-full min-w-[40rem]">
-          <thead className="bg-sunken">
+          <thead className={TABLE_HEAD}>
             <tr>
               <Th>{t({ ar: "Figma (collection › name)", en: "Figma (collection › name)" })}</Th>
               <Th>CSS variable</Th>
@@ -721,7 +718,7 @@ const RULES: { n: number; rule: L; yes: string[]; no: string[]; yesNote?: L; noN
   { n: 7, rule: { ar: "الكود = Figma: الـ collection وبعده المسار، والـ / بتبقى -", en: "Code = Figma: the collection, then the path, with / as -" }, yes: ["--color-bg-brand-solid"], yesNote: { ar: "= `Color › bg/brand/solid` في Figma", en: "= `Color › bg/brand/solid` in Figma" }, no: [], noNote: { ar: "اسم مختلف في كل مكان", en: "A different name in each place" } },
   { n: 8, rule: { ar: "أي كلمة جديدة بتدخل naming.md الأول، ومعاها معناها", en: "A new word goes into naming.md first, with what it means" }, yes: [], yesNote: { ar: "الكلمة في اللستة قبل أول token", en: "The word is in the list before the first token" }, no: [], noNote: { ar: "كلمة موجودة في token واحد بس", en: "A word that appears in one token only" } },
   { n: 9, rule: { ar: "الحالة العادية مالهاش كلمة", en: "The resting state has no word" }, yes: ["--color-bg-brand-solid", "--color-bg-brand-solid-hover"], no: ["--color-bg-brand-solid-default"] },
-  { n: 10, rule: { ar: "الـ component tokens استثناء: بس لما 3 components أو أكتر يشتركوا في قيمة مفيش semantic token ليها. بتبدأ باسم الـ component", en: "Component tokens are the exception: only when 3+ components share a value no semantic token covers. They start with the component name" }, yes: ["--plate-bg"], yesNote: { ar: "في `components/plate.css`", en: "in `components/plate.css`" }, no: ["--plate-bg"], noNote: { ar: "في `semantic/color.css`", en: "in `semantic/color.css`" } },
+  { n: 10, rule: { ar: "الـ component tokens استثناء: بس لما مفيش semantic token يغطّي القيمة. مكانها `components/`، وبتبدأ باسم الـ component", en: "Component tokens are the exception: only when no semantic token covers the value. They live in `components/` and start with the component name" }, yes: ["--plate-bg"], yesNote: { ar: "في `components/plate.css`", en: "in `components/plate.css`" }, no: ["--plate-bg"], noNote: { ar: "في `semantic/color.css`", en: "in `semantic/color.css`" } },
   { n: 11, rule: { ar: "حروف صغيرة، والكلمات جوه الـ level الواحد بينها -", en: "Lowercase, words joined by - inside one level" }, yes: ["on-brand"], no: ["onBrand", "On_Brand"] },
 ];
 
@@ -860,7 +857,7 @@ function NamingPage() {
         ar: "إزاي بنسمّي كل token في Figma وفي الكود. الاسم بيقولك الأول الـ token ده بيتحط فين، وبعدين معناه إيه، وبنفس الاسم في Figma والـ CSS والـ class والـ docs.",
         en: "How every token is named, in Figma and in code. A name tells you where the token goes, then what it means, and it is the same name in Figma, CSS, the class and the docs.",
       }}
-      sources={["docs/design-system/00-rules/naming.md", "semantic/color.css", "semantic/typography.css"]}
+      sources={["docs/design-system/00-rules/naming.md", "src/styles/tokens/semantic/color.css", "src/styles/tokens/semantic/typography.css"]}
     >
       <Tiers />
       <Anatomy />

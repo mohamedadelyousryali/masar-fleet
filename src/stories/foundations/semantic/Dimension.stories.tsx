@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Truck } from "lucide-react";
-import { Mono, Page, Section } from "@/stories/kit/docs";
+import { Mono, Page, Section, tokensTitle, UsedFor, TABLE_HEAD } from "@/stories/kit/docs";
 import { useT } from "@/stories/kit/env";
 import { tokens } from "../tokens";
 
@@ -13,41 +13,40 @@ type Row = { token: string; alias: string | null; px: number | null; usedFor: st
 
 const ABOUT: Record<Group, { ar: string; en: string }> = {
   spacing: {
-    ar: "المسافة بين الحاجات وجوّاها: padding وmargin وgap. الـ class هو رقم الخطوة: ‎--spacing-4‎ = ‎p-4‎. الخطوة × 4 = px. أرقام الـ layout زي ‎h-7‎ و‎w-64‎ شغالة كـ classes بس مش tokens.",
+    ar: "المسافة بين الحاجات وجوّاها: padding وmargin وgap. الـ class هو رقم الخطوة: `--spacing-4` = `p-4`. الخطوة × 4 = px. أرقام الـ layout زي `h-7` و`w-64` شغالة كـ classes بس مش tokens.",
     en: "The space between and inside things: padding, margin, gap. The class is the step: --spacing-4 = p-4. Step × 4 = px. Layout sizes like h-7 and w-64 work as classes but aren't tokens.",
   },
 
   "border-radius": {
-    ar: "الزوايا. الـ class هو ‎rounded-‎ ورقم الخطوة: ‎--border-radius-lg‎ = ‎rounded-lg‎.",
+    ar: "الزوايا. الـ class هو `rounded-` ورقم الخطوة: `--border-radius-lg` = `rounded-lg`.",
     en: "Corners. The class is rounded- and the step: --border-radius-lg = rounded-lg.",
   },
   "border-width": {
-    ar: "سُمك الخطوط: thin وmedium وthick، نفس كلمات الـ CSS. الـ class هو الاسم: ‎border-medium‎ و‎ring-medium‎. ‎border‎ لوحده = thin.",
+    ar: "سُمك الخطوط: thin وmedium وthick، نفس كلمات الـ CSS. الـ class هو الاسم: `border-medium` و`ring-medium`. `border` لوحده = thin.",
     en: "Line widths: thin, medium, thick, the words CSS uses. The class is the name: border-medium, ring-medium. Plain border is thin.",
   },
 
   "icon-size": {
-    ar: "عرض وارتفاع الأيقونة: ‎icon-size-md‎. الـ controls بتستخدم ‎--control-icon-size‎ من Responsive بدلها.",
+    ar: "عرض وارتفاع الأيقونة: `icon-size-md`. الـ controls بتستخدم `--control-icon-size` من Responsive بدلها.",
     en: "Width and height of an icon: icon-size-md. Controls use --control-icon-size from Responsive instead.",
   },
   focus: {
-    ar: "حلقة الـ focus بالكيبورد. utility واحدة بترسمها: ‎focus-visible:focus-ring‎، ولونها ‎--color-border-focus‎.",
+    ar: "حلقة الـ focus بالكيبورد. utility واحدة بترسمها: `focus-visible:focus-ring`، ولونها `--color-border-focus`.",
     en: "The keyboard focus ring. One utility draws it: focus-visible:focus-ring, in --color-border-focus.",
   },
 };
 
-const cap = (s: string | null) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : null);
 
 /** Token | Preview | Value | Used for — the same columns as the doc. */
 function TokenTable({ rows, preview }: { rows: Row[]; preview: (r: Row) => ReactNode }) {
   const t = useT();
   return (
     <div className="overflow-x-auto rounded-xl border">
-      <table className="w-full min-w-[40rem] text-start text-xs">
-        <thead className="bg-neutral-subtle text-tertiary">
+      <table className="w-full min-w-[40rem] text-start text-body">
+        <thead className={TABLE_HEAD}>
           <tr>
             {["Token", t({ ar: "معاينة", en: "Preview" }), "Value", t({ ar: "بيُستخدم في", en: "Used for" })].map((c) => (
-              <th key={c} className="px-3 py-2 text-start font-medium">
+              <th key={c} className="px-3 py-2 text-start">
                 {c}
               </th>
             ))}
@@ -57,16 +56,18 @@ function TokenTable({ rows, preview }: { rows: Row[]; preview: (r: Row) => React
           {rows.map((r) => (
             <tr key={r.token} className="border-t">
               <td className="w-px px-3 py-2.5 whitespace-nowrap">
-                <Mono className="font-medium">{r.token}</Mono>
+                <Mono>{r.token}</Mono>
               </td>
               <td className="px-3 py-2.5">{preview(r)}</td>
               <td className="w-px px-3 py-2.5 whitespace-nowrap">
-                <Mono className="text-tertiary">
-                  {r.alias?.slice(2) ?? "—"}
+                <Mono className="text-secondary">
+                  {r.alias ? `→ ${r.alias}` : "—"}
                   {r.px != null && r.px < 9999 ? ` · ${r.px}px` : ""}
                 </Mono>
               </td>
-              <td className="px-3 py-2.5 text-tertiary">{cap(r.usedFor) ?? t({ ar: "مش مستخدم لسه", en: "Not used yet" })}</td>
+              <td className="px-3 py-2.5 text-secondary">
+                <UsedFor text={r.usedFor} />
+              </td>
             </tr>
           ))}
         </tbody>
@@ -85,7 +86,7 @@ function DimensionPage({ group }: { group: Group }) {
       collection={{ name: "Dimension", modes: ["Value"] }}
       sources={["src/styles/tokens/semantic/dimension.css", "docs/design-system/02-semantic/dimension.md"]}
     >
-      <Section n="01" title={{ ar: `${list.length} tokens`, en: `${list.length} tokens` }}>
+      <Section n="01" title={tokensTitle(list.length)}>
         {group === "spacing" && (
           <TokenTable rows={list} preview={(r) => <span className="block h-3 rounded-xs bg-brand-subtle ring-thin ring-brand/40 ring-inset" style={{ width: `${((r.px ?? 0) / maxSpace) * 100}%`, minWidth: r.px ? 2 : 0 }} />} />
         )}
