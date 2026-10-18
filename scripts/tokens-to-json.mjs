@@ -125,7 +125,8 @@ function parseColor(v) {
   };
   const [r, g, b] = [hex.slice(1, 3), hex.slice(3, 5), hex.slice(5, 7)].map(chan);
   void lin;
-  return { hex, luminance: 0.2126 * r + 0.7152 * g + 0.0722 * b, inGamut };
+  // Rounded: the last digits of `**` differ between Node versions, and CI diffs this file.
+  return { hex, luminance: Math.round((0.2126 * r + 0.7152 * g + 0.0722 * b) * 1e6) / 1e6, inGamut };
 }
 const contrast = (a, b) => {
   const [hi, lo] = a > b ? [a, b] : [b, a];
