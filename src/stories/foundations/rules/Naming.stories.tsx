@@ -731,7 +731,9 @@ function Rules() {
           <Panel key={r.n} className="flex flex-col p-4">
             <div className="flex items-start gap-3">
               <span className="font-mono text-label text-tertiary tabular-nums">{String(r.n).padStart(2, "0")}</span>
-              <p className="text-body-strong text-pretty">{t(r.rule)}</p>
+              <p className="text-body-strong text-pretty">
+                <Rich s={t(r.rule)} />
+              </p>
             </div>
             <div className="mt-auto space-y-2 pt-4">
               <Verdict ok>
