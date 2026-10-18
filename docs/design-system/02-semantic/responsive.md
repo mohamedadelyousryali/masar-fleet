@@ -29,12 +29,12 @@ Buttons, inputs and selects. Mobile and Tablet get a 44px touch target.
 
 | Token | Desktop | Tablet | Mobile | Used for |
 |---|---|---|---|---|
-| `--control-height` | → `spacing-8` | → `spacing-10` | → `number-44` | Default button, input and select height |
-| `--control-icon-size` | → `icon-size-md` | → `icon-size-lg` | → `icon-size-lg` | Icon inside a control |
-| `--control-border-radius` | → `border-radius-lg` | → `border-radius-lg` | → `border-radius-xl` | Corners of controls |
-| `--control-padding-x` | → `spacing-2_5` | → `spacing-3` | → `spacing-3` | Side padding inside a control |
-| `--control-gap` | → `spacing-1_5` | → `spacing-2` | → `spacing-2` | Between a control's icon and label, and between controls |
-| `--control-touch-target` | → `spacing-8` | → `number-44` | → `number-44` | Smallest area a finger or pointer can hit |
+| `--control-height` | → `--spacing-8` | → `--spacing-10` | → `--number-44` | Default button, input and select height |
+| `--control-icon-size` | → `--icon-size-md` | → `--icon-size-lg` | → `--icon-size-lg` | Icon inside a control |
+| `--control-border-radius` | → `--border-radius-lg` | → `--border-radius-lg` | → `--border-radius-xl` | Corners of controls |
+| `--control-padding-x` | → `--spacing-2_5` | → `--spacing-3` | → `--spacing-3` | Side padding inside a control |
+| `--control-gap` | → `--spacing-1_5` | → `--spacing-2` | → `--spacing-2` | Between a control's icon and label, and between controls |
+| `--control-touch-target` | → `--spacing-8` | → `--number-44` | → `--number-44` | Smallest area a finger or pointer can hit |
 
 ### surface · 1
 
@@ -42,7 +42,7 @@ Cards and panels.
 
 | Token | Desktop | Tablet | Mobile | Used for |
 |---|---|---|---|---|
-| `--surface-border-radius` | → `border-radius-xl` | → `border-radius-xl` | → `border-radius-2xl` | Corners of cards and panels |
+| `--surface-border-radius` | → `--border-radius-xl` | → `--border-radius-xl` | → `--border-radius-2xl` | Corners of cards and panels |
 
 ### grid · 5
 
@@ -51,10 +51,10 @@ Everything a Figma layout grid needs, in one group: `columns`, `gutter` and `mar
 | Token | Desktop | Tablet | Mobile | Used for |
 |---|---|---|---|---|
 | `--grid-columns` | `12` | `8` | `4` | How many columns the grid has |
-| `--grid-gutter` | → `spacing-6` | → `spacing-5` | → `spacing-4` | Space between two columns, and between page sections |
-| `--grid-margin` | → `spacing-6` | → `spacing-5` | → `spacing-4` | Space between the content area's edge and the first column |
-| `--grid-max-width` | → `number-1440` | = | = | Widest the grid gets; wider screens center it |
-| `--grid-panel-width` | → `number-360` | = | = | The side panel in layout-split, every mode |
+| `--grid-gutter` | → `--spacing-6` | → `--spacing-5` | → `--spacing-4` | Space between two columns, and between page sections |
+| `--grid-margin` | → `--spacing-6` | → `--spacing-5` | → `--spacing-4` | Space between the content area's edge and the first column |
+| `--grid-max-width` | → `--number-1440` | = | = | Widest the grid gets; wider screens center it |
+| `--grid-panel-width` | → `--number-360` | = | = | The side panel in layout-split, every mode |
 
 `=` means the same value as the mode before it.
 

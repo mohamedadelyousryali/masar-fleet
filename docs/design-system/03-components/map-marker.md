@@ -14,19 +14,19 @@ Fleet markers on the map. The basemap is light in both themes, so the values don
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `--map-marker-ok` | `green-700` | = | Moving vehicle |
-| `--map-marker-warn` | `amber-600` | = | Idle vehicle |
-| `--map-marker-neutral` | `neutral-500` | = | Stopped vehicle |
-| `--map-marker-danger` | `red-600` | = | Offline vehicle, and the line from a fuel stop to its truck |
-| `--map-marker-glyph` | `white` | = | Icon inside a marker |
-| `--map-marker-ring` | `white` | = | Ring around a marker |
-| `--map-marker-ring-selected` | `neutral-925` | = | Ring of the selected marker |
-| `--map-marker-brand` | `brand-700` | = | Depot pin, fuel station pin, fleet map accents |
-| `--map-marker-ink` | `neutral-925` | = | Truck pin on the fuel map |
+| `--map-marker-success` | → `--colors-green-700` | = | Moving vehicle |
+| `--map-marker-warning` | → `--colors-amber-600` | = | Idle vehicle |
+| `--map-marker-neutral` | → `--colors-neutral-500` | = | Stopped vehicle |
+| `--map-marker-danger` | → `--colors-red-600` | = | Offline vehicle, and the line from a fuel stop to its truck |
+| `--map-marker-glyph` | → `--colors-white` | = | Icon inside a marker |
+| `--map-marker-ring` | → `--colors-white` | = | Ring around a marker |
+| `--map-marker-ring-selected` | → `--colors-neutral-925` | = | Ring of the selected marker |
+| `--map-marker-brand` | → `--colors-brand-700` | = | Depot pin, fuel station pin, fleet map accents |
+| `--map-marker-ink` | → `--colors-neutral-925` | = | Truck pin on the fuel map |
 
 `=` means Dark uses the same value as Light.
 
 ## Rules
 
-1. Only this component uses these tokens, through `var(--map-marker-ok)`.
+1. Only this component uses these tokens, through `var(--map-marker-success)`.
 2. Each value aliases a [color primitive](../01-primitives/colors.md).

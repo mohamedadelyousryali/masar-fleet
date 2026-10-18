@@ -62,10 +62,10 @@ Tailwind puts spacing and sizes in one list (`p-4` and `w-4` read the same token
 
 **Visible change:** the invalid-input ring goes from 3px to 2px (`medium`), the same as focus.
 
-## Decisions needed
+## Decisions
 
-1. **Spacing:** split into `spacing` (15) and `size` (16), with the 9 small moves above?
-2. **Border width:** `thin` · `medium` · `thick`?
+1. **Spacing:** yes, 15 steps, but no `size` group: the layout numbers stay plain classes for now (parked in the README).
+2. **Border width:** yes, `thin` · `medium` · `thick`.
 
 ## How it gets built
 

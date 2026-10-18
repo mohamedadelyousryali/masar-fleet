@@ -100,4 +100,4 @@ Each style's letter-spacing. The only group that changes with the language: Arab
 2. A mode points a semantic token at another primitive; a primitive never changes with a mode.
 3. A font-weight override is allowed when the style's weight is wrong for the place: `text-subtitle font-normal`, `text-body font-semibold`.
 4. Modes switch by `lang` (`:lang(ar)`), never inside a component. Latin text written outside a style gets its letter-spacing only in English: `[&:lang(en)]:tracking-wide`.
-5. The driver app's Urdu, Hindi and Bengali aren't in the DS yet: `src/styles/driver-languages.css` points the same semantic tokens at other primitives.
+5. The driver app's Urdu, Hindi and Bengali aren't in the DS yet: `src/styles/driver-languages.css` points the same semantic tokens at other primitives, except Urdu's line-heights, which are raw rem values until Urdu joins the DS.

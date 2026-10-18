@@ -4,7 +4,7 @@
 
 Semantic · Figma: effect styles · Modes: Light · Dark
 
-How far a box sits above what's beneath it, by role. Each role aliases a [box-shadow primitive](../01-primitives/box-shadow.md); Dark points some roles at another step.
+How far a box sits above what's beneath it, by role. Each role aliases a [box-shadow primitive](../01-primitives/box-shadow.md); in Dark, `surface` points at `--box-shadow-none`.
 
 | Code | Storybook |
 |---|---|

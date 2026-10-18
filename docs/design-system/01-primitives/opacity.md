@@ -26,6 +26,6 @@ How see-through something is. 0 = invisible, 100 = solid.
 
 ## Rules
 
-1. Only these 11 values. `opacity-50` reads the token; a color modifier (`bg-primary/10`) uses the same numbers.
+1. Only these 11 values. `opacity-50` reads the token; a color modifier (`bg-brand-solid/10`) uses the same numbers.
 2. Tailwind accepts any number, so the list is enforced by the off-scale check, not by the theme.
 3. Black or white at an opacity is a color plus an opacity (`bg-black/50`), not a separate token.

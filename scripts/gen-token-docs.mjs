@@ -12,7 +12,7 @@ const block = (css, sel) => {
   const body = css.slice(css.indexOf("{", i) + 1, css.indexOf("}", i));
   return Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 };
-const ref = (v) => v.replace(/var\(--colors-([\w-]+)\)/g, "`$1`").replace(/var\(--([\w-]+)\)/g, "→ `$1`");
+const ref = (v) => v.replace(/var\((--[\w-]+)\)/g, "→ `$1`");
 // Every group doc has the same shape: title, tier line, one sentence,
 // where it lives, Tokens, Rules (see docs/design-system/README.md).
 // The "generated" note is an HTML comment: invisible in the preview, seen when editing.
@@ -103,7 +103,7 @@ const numbers = [...primAll.matchAll(/(--number-(\d+)):\s*([^;]+);/g)].map((m) =
 md = header({
   title: "number",
   tier: "Primitives · Figma: Primitives · Modes: Value",
-  what: "The raw sizes. Spacing, border radius and border width alias them; nothing else uses them directly.",
+  what: "The raw sizes. The Dimension and Responsive tokens alias them; nothing else uses them directly.",
   code: "src/styles/tokens/primitives/number.css",
   story: "Foundations › Primitives › number",
 });
@@ -129,7 +129,7 @@ for (const line of colorTheme.split("\n")) {
 }
 const swatch = (v) => {
   const mix = v.match(/color-mix\(in \w+, var\(--colors-([\w-]+)\) var\(--opacity-(\d+)\)/);
-  return mix ? `\`${mix[1]}\` at ${mix[2]}%` : ref(v);
+  return mix ? `→ \`--colors-${mix[1]}\` at ${mix[2]}%` : ref(v);
 };
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "Not used yet");
 md = header({
@@ -220,12 +220,12 @@ writeFileSync(out + "02-semantic/responsive.md", md);
     if (!g) continue;
     const use = d[3] ?? (g === "spacing" ? (section.startsWith("Layout") ? "sizes only: sidebar, panels, empty states" : "padding, margin, gap and sizes") : null);
     const px = d[2].match(/var\(--number-(\d+)\)/)?.[1] ?? null;
-    const alias = d[2].replace(/var\(--([\w-]+)\)/, "$1");
-    groups[g].push({ css: d[1], value: "`" + alias + "`" + (px != null && px !== "9999" ? ` · ${px}px` : ""), use });
+    const alias = d[2].match(/^var\((--[\w-]+)\)$/)?.[1];
+    groups[g].push({ css: d[1], value: (alias ? "→ `" + alias + "`" : "`" + d[2].trim() + "`") + (px != null && px !== "9999" ? ` · ${px}px` : ""), use });
   }
   // icon-size and focus alias other dimension tokens: show their px too.
-  const PX = { "border-width-medium": 2 };
-  for (const g of ["icon-size", "focus"]) for (const r of groups[g]) r.value = r.value.replace(/`([\w-]+)`$/, (m, a) => (PX[a] != null ? `${m} · ${PX[a]}px` : m));
+  const PX = { "--border-width-medium": 2 };
+  for (const g of ["icon-size", "focus"]) for (const r of groups[g]) r.value = r.value.replace(/`(--[\w-]+)`$/, (m, a) => (PX[a] != null ? `${m} · ${PX[a]}px` : m));
   const WHAT = {
     spacing: "The space between and inside things: padding, margin, gap. The class is the step: `--spacing-4` = `p-4`, `gap-4`. Step × 4 = px. Width and height can use these steps too.",
     "border-radius": "Corners. The class is `rounded-` and the step: `--border-radius-lg` = `rounded-lg`.",
@@ -322,7 +322,7 @@ writeFileSync(out + "02-semantic/responsive.md", md);
   doc += "\n" + rules([
     "Closed: a font-size, font-weight, line-height or letter-spacing step that isn't here has no class (`text-3xl`, `font-extrabold`, `leading-5`).",
     "Components don't use the sizes: they use a [text style](../02-semantic/typography.md). `npm run check:scales` catches a raw `text-sm` or `leading-4` outside Storybook. `text-5xl` and `text-6xl` have no style yet and pass.",
-    "Letter-spacing is Latin only. In Arabic it resolves to 0, because it pulls joined letters apart.",
+    "Letter-spacing is Latin only: the Arabic mode points every style's letter-spacing at `--letter-spacing-normal` (0), because it pulls joined letters apart. A `tracking-*` class written outside a style isn't switched by the mode: use it only on Latin or digits, or as `[&:lang(en)]:tracking-wide`.",
     "The classes keep Tailwind's short words (`text-sm`, `leading-tight`, `tracking-wide`, `font-sans`). The `@theme inline` block at the end of the file points them at these tokens; it adds no tokens.",
   ]);
   writeFileSync(out + "01-primitives/typography.md", doc);
@@ -372,7 +372,7 @@ writeFileSync(out + "02-semantic/responsive.md", md);
     "A mode points a semantic token at another primitive; a primitive never changes with a mode.",
     "A font-weight override is allowed when the style's weight is wrong for the place: `text-subtitle font-normal`, `text-body font-semibold`.",
     "Modes switch by `lang` (`:lang(ar)`), never inside a component. Latin text written outside a style gets its letter-spacing only in English: `[&:lang(en)]:tracking-wide`.",
-    "The driver app's Urdu, Hindi and Bengali aren't in the DS yet: `src/styles/driver-languages.css` points the same semantic tokens at other primitives.",
+    "The driver app's Urdu, Hindi and Bengali aren't in the DS yet: `src/styles/driver-languages.css` points the same semantic tokens at other primitives, except Urdu's line-heights, which are raw rem values until Urdu joins the DS.",
   ]);
   writeFileSync(out + "02-semantic/typography.md", doc);
 }
@@ -409,7 +409,7 @@ writeFileSync(out + "02-semantic/responsive.md", md);
   doc = header({
     title: "Elevation",
     tier: "Semantic · Figma: effect styles · Modes: Light · Dark",
-    what: "How far a box sits above what's beneath it, by role. Each role aliases a [box-shadow primitive](../01-primitives/box-shadow.md); Dark points some roles at another step.",
+    what: "How far a box sits above what's beneath it, by role. Each role aliases a [box-shadow primitive](../01-primitives/box-shadow.md); in Dark, `surface` points at `--box-shadow-none`.",
     code: "src/styles/tokens/semantic/elevation.css",
     story: "Foundations › Semantic › Elevation",
   });
