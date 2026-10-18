@@ -1,5 +1,5 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { NoAccess } from "@/components/fleet/no-access";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
+import { NoAccess } from "@/components/molecules/no-access";
 import { WorkshopSheet } from "@/components/settings/workshops";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";

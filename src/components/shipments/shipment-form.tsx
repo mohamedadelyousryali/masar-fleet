@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { Field, FormStatus, inputClass } from "@/components/settings/field";
-import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
+import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
 import type { Dictionary } from "@/i18n/dictionary";
 import { useAction } from "@/lib/use-action";
 import { createShipmentAction, editShipmentAction } from "@/server/actions";

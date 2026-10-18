@@ -1,16 +1,16 @@
 import Link from "next/link";
-import { PageHeader } from "@/components/fleet/page-header";
+import { PageHeader } from "@/components/organisms/page-header";
 import { notFound } from "next/navigation";
 import { Clock, ExternalLink, MapPin, Phone, Route, ShieldCheck, Siren } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlateNumber } from "@/components/fleet/plate-number";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/card";
+import { PlateNumber } from "@/components/atoms/plate-number";
 import {
   StatusBadge,
   incidentTone,
   severityTone,
   tripTone,
   workOrderTone,
-} from "@/components/fleet/status-badge";
+} from "@/components/atoms/status-badge";
 import { IncidentActions, type HandleProps } from "@/components/incidents/incident-actions";
 import { describeAlert, describeClose, describeEvent, describeTimeLeft, describeWhy } from "@/components/incidents/describe";
 import { getIncident, nextStepInput } from "@/db/queries/ops";
@@ -29,7 +29,7 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";
 import { formatAgo, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { NoAccess } from "@/components/fleet/no-access";
+import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 
 export default async function IncidentPage({ params }: PageProps<"/[lang]/incidents/[id]">) {

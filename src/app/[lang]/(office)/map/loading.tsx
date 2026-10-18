@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/atoms/skeleton";
 
 // The map is one big canvas: a filter bar and the map area.
 export default function Loading() {

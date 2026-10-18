@@ -3,8 +3,8 @@
 import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChartColumn, ChartBar, ChartLine, LoaderCircle, ChartPie, RotateCcw, Table2, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
+import { Button } from "@/components/atoms/button";
+import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
 import {
   CHARTS,
   MAX_MEASURES,

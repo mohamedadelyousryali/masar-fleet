@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { PageHeader } from "@/components/fleet/page-header";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge, vehicleStatusTone } from "@/components/fleet/status-badge";
+import { PageHeader } from "@/components/organisms/page-header";
+import { PlateNumber } from "@/components/atoms/plate-number";
+import { StatusBadge, vehicleStatusTone } from "@/components/atoms/status-badge";
 import { listVehicles } from "@/db/queries/fleet";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { DataTable } from "@/components/ui/data-table";
+import { DataTable } from "@/components/organisms/data-table";
 import { matches, pageSize, paginate, param, plateSearchText } from "@/domain/list/query";
-import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
+import { NoAccess, ViewOnlyNote } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { branchOptions } from "@/db/queries/branches";
 

@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileHeadphone, FileText, LoaderCircle, Paperclip, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { fill } from "@/i18n/fill";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { ACCEPT_FILES, fileSize, fileTypeOk, uploadWoFile } from "@/lib/wo-upload";

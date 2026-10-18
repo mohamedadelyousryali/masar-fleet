@@ -1,7 +1,7 @@
 // Phase 2 of a work order, shared by the WO page and the board panel: the
 // workshop's quote and Finance's answer, the ready-by date, and Najm details
 // for accidents (docs/ux/maintenance.md).
-import { StatusBadge, type Tone } from "@/components/fleet/status-badge";
+import { StatusBadge, type Tone } from "@/components/atoms/status-badge";
 import { ApprovalButtons, EtaForm, InsuranceForm, QuoteForm } from "@/components/maintenance/wo-extras";
 import type { getWorkOrder } from "@/db/queries/ops";
 import type { QuoteApproval } from "@/db/schema";

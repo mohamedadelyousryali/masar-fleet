@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useParams } from "next/navigation";
 import { TriangleAlert, RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 
 // Error state for an office page (used by error.tsx files): says what

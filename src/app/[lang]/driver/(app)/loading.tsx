@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/atoms/skeleton";
 
 // Driver "Today": the vehicle card and the big current-trip card, so the
 // screen keeps its shape on a slow connection.

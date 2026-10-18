@@ -1,7 +1,7 @@
-import { Card, CardContent } from "@/components/ui/card";
-import { PageHeader } from "@/components/fleet/page-header";
+import { Card, CardContent } from "@/components/atoms/card";
+import { PageHeader } from "@/components/organisms/page-header";
 import { ShipmentForm } from "@/components/shipments/shipment-form";
-import { NoAccess } from "@/components/fleet/no-access";
+import { NoAccess } from "@/components/molecules/no-access";
 import { branchOptions } from "@/db/queries/branches";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";

@@ -1,4 +1,4 @@
-import type { Tone } from "@/components/fleet/status-badge";
+import type { Tone } from "@/components/atoms/status-badge";
 import type { ServiceRow } from "@/db/queries/preventive";
 import type { DueState } from "@/domain/maintenance/preventive";
 import type { InsightsDictionary } from "@/i18n/insights-dictionary";

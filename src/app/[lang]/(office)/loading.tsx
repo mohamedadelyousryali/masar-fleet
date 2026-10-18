@@ -1,4 +1,4 @@
-import { ListSkeleton } from "@/components/fleet/page-skeleton";
+import { ListSkeleton } from "@/components/organisms/page-skeleton";
 
 export default function Loading() {
   return <ListSkeleton />;

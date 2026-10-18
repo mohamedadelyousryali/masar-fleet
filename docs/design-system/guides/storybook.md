@@ -37,13 +37,17 @@ Every story is named after a Figma group, so its name is the same as the `###` s
 | Foundations/Semantic/Responsive | `--breakpoint` · `--control` · `--surface` · `--grid` | `02-semantic/responsive.md` | Desktop, Tablet and Mobile side by side, the grid |
 | Foundations/Semantic/Typography | `--text-styles` · `--font-size` · `--line-height` · `--font-weight` · `--letter-spacing` | `02-semantic/typography.md` | The text styles, then one token per style for each property, with the primitive each mode points at |
 | Foundations/Semantic/Elevation | `--box-shadow` | `02-semantic/elevation.md` | Each role on its surface, Light and Dark side by side |
-| Foundations/Components | `--map-marker` · `--plate` | `03-components/<name>.md` | Component tokens, Light and Dark |
+| Foundations/Component tokens | `--map-marker` · `--plate` | `03-components/<level>/<name>.md` | Component tokens, Light and Dark |
 | Foundations/Iconography | `--iconography` | `iconography.md` | The product's lucide icons by category, RTL mirroring |
+| Components/Atoms/Overview | `components-atoms-overview--overview` | `03-components/README.md` | The atoms in `src/components/atoms/` and which have a story |
+| Components/Molecules/Overview | `components-molecules-overview--overview` | `03-components/README.md` | The same for molecules |
+| Components/Organisms/Overview | `components-organisms-overview--overview` | `03-components/README.md` | The same for organisms |
+| Components/&lt;Level&gt;/&lt;name&gt; | `components-atoms-button--…` | `03-components/<level>/<name>.md` | One page per component *(none yet)* |
 
 ## How tokens reach the stories
 
 ```
-src/styles/tokens/{primitives,semantic,components}/*.css, src/app/globals.css, lucide imports in src/
+src/styles/tokens/{primitives,semantic}/*.css, components/<level>/*.css, src/app/globals.css, lucide imports in src/
         │  scripts/tokens-to-json.mjs   (npm run tokens:json)
         ▼
 src/stories/foundations/generated/tokens.json   values, hex, contrast, drift
@@ -57,7 +61,8 @@ src/stories/foundations/generated/icons.ts      named imports of the used icons
 
 ## Adding stories
 
-- Put stories under `src/stories/`, in the same tree as `docs/design-system` and `src/styles/tokens`: token pages go in `foundations/primitives/` or `foundations/semantic/`. Use `title: "Foundations/Primitives"` or `"Foundations/Semantic/<Collection>"` for token pages, and `Components/<Name>` for components.
+- Put stories under `src/stories/`, in the same tree as `docs/design-system` and `src/styles/tokens`: token pages go in `foundations/primitives/`, `foundations/semantic/` or `foundations/component-tokens/`. Use `title: "Foundations/Primitives"`, `"Foundations/Semantic/<Collection>"` or `"Foundations/Component tokens"` for token pages.
+- A component's stories go in `components/<level>/<name>.stories.tsx`, named after its file in `src/components/<level>/`, with `title: "Components/<Level>/<name>"` (`Components/Atoms/status-badge`). The level's `Overview` lists it on its own. `npm run check:names` checks the folder, the file name and the title.
 - Use the kit in `src/stories/kit/docs.tsx` (`Page`, `Section`, `Panel`, `Mono`, `TokenName`, `ContrastBadge`, `Callout`). Don't add `"use client"` to story or kit files.
 - Write Tailwind classes as literal strings. Use a static map when a class depends on data, so the scanner sees it (`@source` lives in `.storybook/storybook.css`).
 - Write copy in both languages: `t({ ar, en })`. Check RTL and Dark before merging.

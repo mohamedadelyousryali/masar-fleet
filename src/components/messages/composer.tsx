@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { SendHorizontal } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { FilterChip } from "@/components/ui/filter-chip";
-import { Input } from "@/components/ui/input";
+import { Button } from "@/components/atoms/button";
+import { FilterChip } from "@/components/atoms/filter-chip";
+import { Input } from "@/components/atoms/input";
 import { sendMessageAction } from "@/server/actions";
 import type { TemplateKey } from "@/domain/messages/templates";
 import { useAction } from "@/lib/use-action";

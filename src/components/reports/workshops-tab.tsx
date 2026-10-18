@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { CircleCheck, ChevronDown, FileExclamationPoint, Timer, TriangleAlert, Wallet } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { TitleWithInfo } from "@/components/ui/info-tip";
-import { PlateNumber, plateText } from "@/components/fleet/plate-number";
+import { Badge } from "@/components/atoms/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
+import { TitleWithInfo } from "@/components/molecules/info-tip";
+import { PlateNumber, plateText } from "@/components/atoms/plate-number";
 import { Kpi, type KpiLabels } from "@/components/reports/kpi";
 import { ReportChart } from "@/components/reports/report-chart";
 import { getWorkshopReport } from "@/db/queries/reports";

@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { TriangleAlert, Check, ChevronDown, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { SelectMenu } from "@/components/ui/select-menu";
-import { PlateNumber, plateText } from "@/components/fleet/plate-number";
+import { Button } from "@/components/atoms/button";
+import { SelectMenu } from "@/components/molecules/select-menu";
+import { PlateNumber, plateText } from "@/components/atoms/plate-number";
 import { inputClass } from "@/components/settings/field";
 import { OTHER, SYSTEMS, systemByKey } from "@/domain/maintenance/faults";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Gauge, RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import {
   DEFAULT_THRESHOLDS,
   THRESHOLD_KEYS,

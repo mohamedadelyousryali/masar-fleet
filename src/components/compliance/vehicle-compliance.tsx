@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { RadioTower, ShieldAlert, ShieldCheck, Clock } from "lucide-react";
-import { StatusBadge } from "@/components/fleet/status-badge";
+import { StatusBadge } from "@/components/atoms/status-badge";
 import { complianceSnapshot } from "@/db/queries/compliance";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/config";

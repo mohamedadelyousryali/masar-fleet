@@ -5,7 +5,7 @@ import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/config";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { Tone } from "@/components/fleet/status-badge";
+import type { Tone } from "@/components/atoms/status-badge";
 
 type T = InsightsDictionary["score"];
 

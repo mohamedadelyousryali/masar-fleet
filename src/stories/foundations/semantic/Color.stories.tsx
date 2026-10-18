@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { segmentClass, segmentedClass } from "@/components/ui/segmented";
+import { segmentClass, segmentedClass } from "@/components/atoms/segmented";
 import { ContrastBadge, Mono, Page, Section, tokensTitle } from "@/stories/kit/docs";
 import { useT } from "@/stories/kit/env";
 import { GroupTable } from "../color-table";

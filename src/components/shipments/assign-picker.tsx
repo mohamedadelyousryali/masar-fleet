@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Badge } from "@/components/atoms/badge";
+import { buttonVariants } from "@/components/atoms/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@/components/molecules/dropdown-menu";
 import { assignTripAction } from "@/server/actions";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";

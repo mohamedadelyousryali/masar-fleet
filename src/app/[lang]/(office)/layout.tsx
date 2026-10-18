@@ -1,9 +1,9 @@
 import { OfficeSidebar } from "@/components/layout/office-sidebar";
-import { HEADER_ACTIONS_ID, HEADER_TITLE_ID, PendingTitle } from "@/components/layout/header-actions";
+import { HEADER_ACTIONS_ID, HEADER_TITLE_ID, PendingTitle } from "@/components/atoms/header-actions";
 import { LivePulse } from "@/components/layout/live-pulse";
 import { SidebarAutoCollapse } from "@/components/layout/sidebar-auto-collapse";
 import { AppToaster } from "@/components/layout/app-toaster";
-import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/organisms/sidebar";
 import { sidebarCounts } from "@/db/queries/ops";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { cookies } from "next/headers";
@@ -21,7 +21,7 @@ import { signOutAction } from "@/server/auth-actions";
 import { NotificationBell, type BellItem } from "@/components/layout/notification-bell";
 import { isCriticalKind, listNotifications, unreadSummary } from "@/server/notifications";
 import { formatAgo, requestNow } from "@/lib/format";
-import { plateText } from "@/components/fleet/plate-number";
+import { plateText } from "@/components/atoms/plate-number";
 
 export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">) {
   const [t, locale, user, counts] = await Promise.all([getDictionary(), getLocale(), getCurrentUser(), sidebarCounts()]);

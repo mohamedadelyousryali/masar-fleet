@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { LoaderCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { acceptInviteAction } from "@/server/user-actions";
 
 // The invite link's page: set a password, then straight to the role's home.

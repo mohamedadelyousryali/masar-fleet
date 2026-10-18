@@ -2,10 +2,10 @@
 // from a card (?wo=<id> / ?report=<id>). Same shell as the Fuel panel.
 import Link from "next/link";
 import { ArrowLeft, Camera, ExternalLink, Mic, X } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { PanelClose, PanelShell } from "@/components/ui/side-panel";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge, severityTone, workOrderTone } from "@/components/fleet/status-badge";
+import { buttonVariants } from "@/components/atoms/button";
+import { PanelClose, PanelShell } from "@/components/organisms/side-panel";
+import { PlateNumber } from "@/components/atoms/plate-number";
+import { StatusBadge, severityTone, workOrderTone } from "@/components/atoms/status-badge";
 import { IssueActions } from "@/components/maintenance/issue-actions";
 import { WorkOrderControls } from "@/components/maintenance/work-order-controls";
 import { toWorkshopOptions } from "@/components/maintenance/workshop-option";

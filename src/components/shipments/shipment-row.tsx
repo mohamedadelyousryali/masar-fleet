@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { StatusBadge } from "@/components/fleet/status-badge";
-import { PlateNumber } from "@/components/fleet/plate-number";
+import { buttonVariants } from "@/components/atoms/button";
+import { StatusBadge } from "@/components/atoms/status-badge";
+import { PlateNumber } from "@/components/atoms/plate-number";
 import { AssignPicker } from "@/components/shipments/assign-picker";
 import { InlineCell } from "@/components/shipments/inline-fields";
 import type { ShipmentRow as Row } from "@/db/queries/shipments";

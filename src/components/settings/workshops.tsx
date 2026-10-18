@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { Pencil, Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Button } from "@/components/atoms/button";
+import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/molecules/sheet";
 import type { Dictionary } from "@/i18n/dictionary";
 import { useAction } from "@/lib/use-action";
 import { addWorkshopAction, updateWorkshopAction, type WorkshopInput } from "@/server/workshop-actions";

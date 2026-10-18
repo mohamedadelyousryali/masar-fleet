@@ -7,7 +7,7 @@ import { addIncidentNote, incidentAction } from "@/server/actions";
 import type { CloseReason } from "@/db/schema";
 import { CLOSE_REASONS } from "@/domain/incident/lifecycle";
 import type { HandOffTarget } from "@/domain/incident/next-step";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 
