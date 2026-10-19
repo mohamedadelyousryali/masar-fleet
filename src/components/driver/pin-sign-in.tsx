@@ -2,7 +2,8 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { Delete, LoaderCircle, Phone } from "lucide-react";
+import { Delete, Phone } from "lucide-react";
+import { Spinner } from "@/components/atoms/spinner";
 import { driverSignInAction } from "@/server/auth-actions";
 import { cn } from "@/lib/utils";
 
@@ -97,9 +98,10 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
       <button
         type="submit"
         disabled={pending || pin.length !== 4}
+        aria-busy={pending}
         className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand-solid text-subtitle text-on-brand disabled:opacity-50"
       >
-        {pending && <LoaderCircle className="icon-size-lg animate-spin" />}
+        {pending && <Spinner size="lg" decorative />}
         {labels.signInButton}
       </button>
     </form>

@@ -2,8 +2,9 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { Eye, EyeOff, LoaderCircle } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/atoms/button";
+import { Spinner } from "@/components/atoms/spinner";
 import { signInAction } from "@/server/auth-actions";
 
 type Labels = {
@@ -72,8 +73,8 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
           {error}
         </p>
       )}
-      <Button type="submit" size="lg" className="h-11" disabled={pending}>
-        {pending && <LoaderCircle className="icon-size-md animate-spin" />}
+      <Button type="submit" size="lg" className="h-11" disabled={pending} aria-busy={pending}>
+        {pending && <Spinner decorative />}
         {labels.submit}
       </Button>
     </form>

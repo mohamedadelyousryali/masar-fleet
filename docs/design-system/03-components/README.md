@@ -64,6 +64,7 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `segmented` | Atom | [`src/components/atoms/segmented.tsx`](../../../src/components/atoms/segmented.tsx) | — |
 | `separator` | Atom | [`src/components/atoms/separator.tsx`](../../../src/components/atoms/separator.tsx) | — |
 | `skeleton` | Atom | [`src/components/atoms/skeleton.tsx`](../../../src/components/atoms/skeleton.tsx) | — |
+| `spinner` | Atom | [`src/components/atoms/spinner.tsx`](../../../src/components/atoms/spinner.tsx) | [`spinner.stories.tsx`](../../../src/stories/components/atoms/spinner.stories.tsx) |
 | `status-badge` | Atom | [`src/components/atoms/status-badge.tsx`](../../../src/components/atoms/status-badge.tsx) | — |
 | `switch` | Atom | [`src/components/atoms/switch.tsx`](../../../src/components/atoms/switch.tsx) | — |
 | `table` | Atom | [`src/components/atoms/table.tsx`](../../../src/components/atoms/table.tsx) | — |

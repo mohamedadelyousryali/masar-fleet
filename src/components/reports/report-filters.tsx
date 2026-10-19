@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/atoms/button";
+import { Spinner } from "@/components/atoms/spinner";
 import { control, SelectMenu } from "@/components/molecules/select-menu";
 
 type Labels = {
@@ -130,7 +130,7 @@ export function ReportFilters({
           onChange={(v) => go({ branch: v })}
         />
       )}
-      {pending && <LoaderCircle className="icon-size-md animate-spin icon-tertiary" aria-hidden />}
+      {pending && <Spinner tone="neutral" decorative />}
     </div>
   );
 }
