@@ -9,6 +9,7 @@ import { buildXlsx, saveBlob, type Cell } from "@/lib/xlsx";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import { usePanelOpen } from "@/components/organisms/side-panel";
+import { Textarea } from "@/components/atoms/textarea";
 import {
   askDriverAboutFillAction,
   fillNoteAction,
@@ -246,12 +247,11 @@ function NotProblemForm({ txId, labels, pending, run, onDone }: FormProps) {
           </label>
         ))}
       </div>
-      <textarea
+      <Textarea
         value={note}
         onChange={(e) => setNote(e.target.value)}
         rows={2}
         placeholder={labels.noteOptional}
-        className={field}
       />
       <Buttons
         submit={labels.closeIt}
@@ -273,14 +273,13 @@ function NoteForm({ txId, labels, pending, run, onDone }: FormProps) {
         run(() => fillNoteAction(txId, note), { success: "saved", onDone });
       }}
     >
-      <textarea
+      <Textarea
         value={note}
         onChange={(e) => setNote(e.target.value)}
         rows={3}
         required
         autoFocus
         placeholder={labels.notePlaceholder}
-        className={field}
       />
       <Buttons
         submit={labels.saveNote}
@@ -385,12 +384,11 @@ export function FillComposer({
         );
       }}
     >
-      <textarea
+      <Textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={4}
         placeholder={labels.placeholder}
-        className={field}
       />
       {asTemplate && preview ? (
         <div className="rounded-lg bg-neutral-subtle/60 px-3 py-2 text-caption">

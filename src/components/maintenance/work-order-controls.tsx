@@ -16,6 +16,7 @@ import { Money } from "./wo-extras";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { useAction } from "@/lib/use-action";
 import { workshopOptionLabel, type WorkshopOption } from "./workshop-option";
+import { Textarea } from "@/components/atoms/textarea";
 
 type Workshop = WorkshopOption;
 type Labels = {
@@ -297,13 +298,12 @@ export function WorkOrderControls({
                   {!vehicleOk && (
                     <label className="block space-y-1.5">
                       <span className="text-body-strong">{mt.wo.pickupNote}</span>
-                      <textarea
+                      <Textarea
                         rows={3}
                         maxLength={500}
                         value={note}
                         onChange={(e) => (setNote(e.target.value), setError(null))}
                         placeholder={mt.wo.pickupNotePlaceholder}
-                        className={inputClass + " h-auto py-2"}
                         data-testid="pickup-note"
                       />
                     </label>
@@ -313,14 +313,13 @@ export function WorkOrderControls({
               ) : (
                 <label className="block space-y-1.5">
                   <span className="text-body-strong">{mt.wo.reasonLabel}</span>
-                  <textarea
+                  <Textarea
                     autoFocus
                     rows={3}
                     maxLength={300}
                     value={reason}
                     onChange={(e) => (setReason(e.target.value), setError(null))}
                     placeholder={mt.wo.reasonPlaceholder}
-                    className={inputClass + " h-auto py-2"}
                     aria-invalid={!!error}
                     data-testid="cancel-reason"
                   />

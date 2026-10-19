@@ -8,6 +8,7 @@ import type { DriverMaintenanceTask } from "@/db/queries/ops";
 import type { DriverDictionary } from "@/i18n/driver-dictionary";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
+import { Textarea } from "@/components/atoms/textarea";
 
 type Labels = DriverDictionary["maintenance"] & { yes: string; no: string; send: string };
 
@@ -146,14 +147,15 @@ export function MaintenanceTask({
                 <label htmlFor="wo-reason" className="mb-2 block font-medium">
                   {labels.reason}
                 </label>
-                <textarea
+                <Textarea
                   id="wo-reason"
                   required
                   rows={2}
                   maxLength={500}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="w-full rounded-lg border bg-surface p-2 text-body-large"
+                  size="lg"
+                  maxRows={6}
                 />
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-brand-solid px-2 font-medium text-on-brand disabled:opacity-60">
@@ -226,14 +228,15 @@ export function MaintenanceTask({
                 <label htmlFor="wo-note" className="mb-1 block font-medium">
                   {labels.note}
                 </label>
-                <textarea
+                <Textarea
                   id="wo-note"
                   required
                   rows={2}
                   maxLength={500}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  className="w-full rounded-lg border bg-surface p-2 text-body-large"
+                  size="lg"
+                  maxRows={6}
                 />
               </div>
             )}
