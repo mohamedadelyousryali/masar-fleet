@@ -6,6 +6,7 @@ import { SendHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/molecules/alert-dialog";
 import { Button } from "@/components/atoms/button";
+import { Radio, RadioGroup } from "@/components/atoms/radio";
 import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/molecules/sheet";
 import { Badge } from "@/components/atoms/badge";
@@ -15,7 +16,6 @@ import { handOverCandidates, removesLastAdmin, workToHandOver, type OpenWork } f
 import type { Dictionary } from "@/i18n/dictionary";
 import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
-import { cn } from "@/lib/utils";
 import { inviteUserAction, resendInviteAction, revokeInviteAction, updateInviteAction, updateUserAction } from "@/server/user-actions";
 
 export type T = Dictionary["users"];
@@ -72,21 +72,11 @@ function SideSheet({ open, onClose, locale, children }: { open: boolean; onClose
 // Role as radio cards, name only: whoever adds people knows the roles.
 function RolePicker({ value, onChange, ctx, disabled }: { value: Role; onChange: (r: Role) => void; ctx: UsersCtx; disabled?: boolean }) {
   return (
-    <fieldset className="flex flex-col gap-1.5" disabled={disabled}>
-      <legend className="mb-1.5 text-body-strong">{ctx.t.role}</legend>
+    <RadioGroup<Role> legend={ctx.t.role} name="role" variant="outline" value={value} onValueChange={onChange} disabled={disabled}>
       {ctx.roles.map((r) => (
-        <label
-          key={r}
-          className={cn(
-            "flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-body transition-colors has-disabled:cursor-default has-disabled:opacity-60",
-            value === r ? "border-brand bg-brand-subtle" : "hover:bg-neutral-subtle/60",
-          )}
-        >
-          <input type="radio" name="role" value={r} checked={value === r} onChange={() => onChange(r)} className="accent-brand" />
-          <span className="font-medium">{ctx.roleLabels[r]}</span>
-        </label>
+        <Radio key={r} value={r} label={ctx.roleLabels[r]} />
       ))}
-    </fieldset>
+    </RadioGroup>
   );
 }
 
