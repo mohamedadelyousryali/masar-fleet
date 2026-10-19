@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Gauge, MapPin, MessageSquare, TriangleAlert, User, Wrench } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/card";
 import { PlateNumber } from "@/components/atoms/plate-number";
-import { StatusBadge } from "@/components/atoms/status-badge";
+import { Badge, type BadgeTone } from "@/components/atoms/badge";
 import { VerdictForm } from "@/components/fuel/verdict-form";
 import { AskDriverButton, ConfirmWorkOrderButton, DriverAnswerForm } from "@/components/fuel/check-actions";
 import { FillMap } from "@/components/fuel/fill-map";
@@ -19,12 +19,12 @@ import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 
-const VERDICT_TONE: Record<FuelVerdict, "danger" | "warn" | "info" | "ok"> = {
+const VERDICT_TONE: Record<FuelVerdict, BadgeTone> = {
   fraud: "danger",
-  mechanical: "warn",
-  behavior: "warn",
+  mechanical: "warning",
+  behavior: "warning",
   data_error: "info",
-  ok: "ok",
+  ok: "success",
 };
 
 // Check page (docs/ux/fuel.md): what looked wrong, the evidence, the driver
@@ -66,9 +66,9 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
           {v.make} {v.model}
         </span>
         {decided ? (
-          <StatusBadge tone={VERDICT_TONE[decided]}>{t.verdict[decided]}</StatusBadge>
+          <Badge dot tone={VERDICT_TONE[decided]}>{t.verdict[decided]}</Badge>
         ) : (
-          <StatusBadge tone="warn">{tf.waiting}</StatusBadge>
+          <Badge dot tone="warning">{tf.waiting}</Badge>
         )}
       </header>
 
@@ -212,7 +212,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                     {driver.phone}
                   </span>
                   {pastFraud.length > 0 ? (
-                    <StatusBadge tone="danger">{fill(tc.pastFraud, { n: n(pastFraud.length) })}</StatusBadge>
+                    <Badge dot tone="danger">{fill(tc.pastFraud, { n: n(pastFraud.length) })}</Badge>
                   ) : (
                     <span className="text-tertiary">{tc.noPastFraud}</span>
                   )}
@@ -307,9 +307,9 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
             <CardContent className="flex flex-col gap-3 text-body">
               {decided && check && (
                 <div className="flex flex-col gap-1">
-                  <StatusBadge tone={VERDICT_TONE[decided]} className="self-start">
+                  <Badge dot tone={VERDICT_TONE[decided]} className="self-start">
                     {t.verdict[decided]}
-                  </StatusBadge>
+                  </Badge>
                   {check.decidedAt && (
                     <p className="text-caption text-tertiary">
                       {fill(tc.decidedBy, { actor: decider ? name(decider) : "—", when: when(check.decidedAt) })}

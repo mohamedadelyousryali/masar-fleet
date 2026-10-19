@@ -22,6 +22,7 @@ import { formatDate, formatNumber, requestNow } from "@/lib/format";
 import { formatPct } from "@/lib/money";
 import { periodParams, resolvePeriod } from "@/lib/report-period";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/atoms/badge";
 
 const DAY = 86_400_000;
 
@@ -135,10 +136,9 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
           <h2 id="now-title" className="text-body font-semibold">
             {o.now}
           </h2>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-success-solid/10 px-2 py-0.5 text-label text-success">
-            <span className="size-1.5 animate-pulse rounded-full bg-success-solid motion-reduce:animate-none" aria-hidden />
+          <Badge tone="success" dot pulse>
             {o.nowBadge}
-          </span>
+          </Badge>
         </div>
         <div className="grid gap-3 laptop:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
           {/* The map, with the vehicle states floating on it: the same colors

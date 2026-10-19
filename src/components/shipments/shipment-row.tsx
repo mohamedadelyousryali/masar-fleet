@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { buttonVariants } from "@/components/atoms/button";
-import { StatusBadge } from "@/components/atoms/status-badge";
+import { Badge } from "@/components/atoms/badge";
 import { PlateNumber } from "@/components/atoms/plate-number";
 import { AssignPicker } from "@/components/shipments/assign-picker";
 import { InlineCell } from "@/components/shipments/inline-fields";
@@ -106,9 +106,9 @@ export function ShipmentRow({
   const windowLabel = `${time(row.windowStart)} – ${time(row.windowEnd)}`;
   const weightLabel = fill(ts.weight, { kg: n(row.weightKg) });
   const status = (
-    <StatusBadge tone={STATUS_TONE[st.status]}>
+    <Badge dot tone={STATUS_TONE[st.status]}>
       {ts.statuses[st.status]}
-    </StatusBadge>
+    </Badge>
   );
 
   return (

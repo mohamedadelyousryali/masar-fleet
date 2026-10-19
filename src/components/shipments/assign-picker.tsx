@@ -69,7 +69,7 @@ export function AssignPicker({
                   {o.driver}
                 </span>
                 {i === 0 && (
-                  <Badge variant="secondary">{labels.suggested}</Badge>
+                  <Badge tone="neutral">{labels.suggested}</Badge>
                 )}
               </span>
               <span className="block text-caption text-tertiary">

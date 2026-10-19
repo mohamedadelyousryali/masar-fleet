@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ChevronDown, TriangleAlert } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/card";
 import { PlateNumber } from "@/components/atoms/plate-number";
-import { StatusBadge } from "@/components/atoms/status-badge";
+import { Badge } from "@/components/atoms/badge";
 import { AssignButton } from "@/components/shipments/assign-button";
 import { ManualAssign } from "@/components/shipments/manual-assign";
 import { ShipmentForm } from "@/components/shipments/shipment-form";
@@ -124,7 +124,7 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
         <h1 className="text-heading">
           <span dir="ltr">{shipmentNo(sh.number)}</span> · {locale === "ar" ? sh.customerAr : sh.customerEn}
         </h1>
-        <StatusBadge tone={STATUS_TONE[st.status]}>{ts.statuses[st.status]}</StatusBadge>
+        <Badge dot tone={STATUS_TONE[st.status]}>{ts.statuses[st.status]}</Badge>
         {sh.incident && (
           <Link prefetch={false} href={`/${locale}/incidents/${sh.incident.id}`} className="text-body text-tertiary hover:underline">
             {fill(td.incident, { n: `INC-${sh.incident.number}` })}

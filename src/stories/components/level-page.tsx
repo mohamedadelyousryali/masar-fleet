@@ -43,8 +43,8 @@ const TITLE: Record<Level, { ar: string; en: string }> = {
 // Same lines as docs/design-system/03-components/README.md › The levels.
 const MEANS: Record<Level, { ar: string; en: string }> = {
   atoms: {
-    ar: "عنصر واحد أو control واحد، زي `button` و`input` و`status-badge`. مابيستخدمش أي component تاني من مسار.",
-    en: "One element or one control, like `button`, `input` or `status-badge`. It uses no other Masar component.",
+    ar: "عنصر واحد أو control واحد، زي `button` و`input` و`badge`. مابيستخدمش أي component تاني من مسار.",
+    en: "One element or one control, like `button`, `input` or `badge`. It uses no other Masar component.",
   },
   molecules: {
     ar: "كام atom بيعملوا شغلانة واحدة مع بعض: menu، dialog، stat card، أو empty state.",

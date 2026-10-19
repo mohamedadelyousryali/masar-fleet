@@ -4,7 +4,8 @@ import { CircleCheck, MessageSquare } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
 import { PageHeader } from "@/components/organisms/page-header";
 import { PlateNumber } from "@/components/atoms/plate-number";
-import { StatusBadge, driverStatusTone, expiryTone } from "@/components/atoms/status-badge";
+import { Badge } from "@/components/atoms/badge";
+import { driverStatusTone, expiryTone } from "@/components/fleet/status-tone";
 import { ScoreBreakdown, ScoreNumber, ScoreTrend, bandTone } from "@/components/drivers/score";
 import { listDrivers } from "@/db/queries/fleet";
 import { driverScorecards } from "@/db/queries/scoring";
@@ -57,9 +58,9 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
       </PageHeader>
 
       <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-body">
-        <StatusBadge tone={driverStatusTone[driver.status]}>{t.driverStatus[driver.status]}</StatusBadge>
+        <Badge dot tone={driverStatusTone[driver.status]}>{t.driverStatus[driver.status]}</Badge>
         {/* Fraud is recorded on the driver (docs/ux/fuel.md); the checks are on Fuel. */}
-        {fraud.length > 0 && <StatusBadge tone="danger">{fill(t.fuel.driverFraud, { n: formatNumber(fraud.length, locale) })}</StatusBadge>}
+        {fraud.length > 0 && <Badge dot tone="danger">{fill(t.fuel.driverFraud, { n: formatNumber(fraud.length, locale) })}</Badge>}
         <span>
           <span className="text-tertiary">{ts.phone}: </span>
           <span dir="ltr">{driver.phone}</span>
@@ -86,9 +87,9 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
             <div className="mb-6 flex flex-wrap items-end gap-3">
               <ScoreNumber score={card.current} locale={locale} className="text-5xl leading-none" />
               <span className="pb-1 text-body text-tertiary">/ {formatNumber(100, locale)}</span>
-              <StatusBadge tone={bandTone[card.current.band]} className="mb-1">
+              <Badge dot tone={bandTone[card.current.band]} className="mb-1">
                 {ts.band[card.current.band]}
-              </StatusBadge>
+              </Badge>
               <span className="mb-1 flex items-center gap-1 text-caption text-tertiary">
                 <ScoreTrend current={card.current.score} previous={card.previous.score} ts={ts} locale={locale} />
                 {card.current.score > card.previous.score
@@ -196,7 +197,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
                     {tdoc.expires}: {formatDate(d.expiresAt, locale)}
                   </span>
                   <span className="ms-auto flex items-center gap-3">
-                    <StatusBadge tone={expiryTone[d.status]}>{t.expiry[d.status]}</StatusBadge>
+                    <Badge dot tone={expiryTone[d.status]}>{t.expiry[d.status]}</Badge>
                     {d.status !== "valid" && canRenew(d.type) && (
                       <Link prefetch={false} href={`/${locale}/compliance/documents/${d.id}`} className="text-body underline underline-offset-2" data-testid="driver-doc-renew">
                         {tdoc.renew}

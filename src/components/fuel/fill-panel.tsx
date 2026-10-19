@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ExternalLink, X } from "lucide-react";
 import { buttonVariants } from "@/components/atoms/button";
 import { PlateNumber } from "@/components/atoms/plate-number";
-import { StatusBadge } from "@/components/atoms/status-badge";
+import { Badge } from "@/components/atoms/badge";
 import { describeFlag } from "@/components/incidents/describe";
 import type { FuelRow, fuelFillExtras } from "@/db/queries/ops";
 import { fillQuestion } from "@/domain/fuel/ask";
@@ -125,10 +125,10 @@ function Header({
 
 function StateBadge({ row, t }: { row: FuelRow; t: Dictionary }) {
   if (row.waiting)
-    return <StatusBadge tone="info">{t.fuel.state.waitingReply}</StatusBadge>;
+    return <Badge dot tone="info">{t.fuel.state.waitingReply}</Badge>;
   if (row.attention)
-    return <StatusBadge tone="warn">{t.fuel.state.attention}</StatusBadge>;
-  return <StatusBadge tone="neutral">{t.fuel.state.reviewed}</StatusBadge>;
+    return <Badge dot tone="warning">{t.fuel.state.attention}</Badge>;
+  return <Badge dot tone="neutral">{t.fuel.state.reviewed}</Badge>;
 }
 
 const section = "border-b p-4";
@@ -404,9 +404,9 @@ function Chat(props: Props & { name: string }) {
         </p>
         <span className="mt-2 flex flex-wrap gap-1">
           {row.flags.map((f) => (
-            <StatusBadge key={f.kind} tone="warn">
+            <Badge dot key={f.kind} tone="warning">
               {t.fuel.rules[f.kind]}
-            </StatusBadge>
+            </Badge>
           ))}
         </span>
       </div>

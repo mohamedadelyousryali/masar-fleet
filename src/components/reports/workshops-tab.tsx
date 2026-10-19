@@ -259,8 +259,7 @@ export async function workshopsTab(ctx: {
                         <span className="flex min-w-0 flex-1 items-center gap-2">
                           <span className="truncate font-medium">{workshopName(m.workshopId)}</span>
                           {flagged > 0 && (
-                            <Badge variant="destructive" className="shrink-0">
-                              <TriangleAlert className="icon-size-xs" />
+                            <Badge tone="danger" leadingIcon={<TriangleAlert />}>
                               {n(flagged)} {x.noInvoice}
                             </Badge>
                           )}
@@ -297,7 +296,7 @@ export async function workshopsTab(ctx: {
                                     {o.invoiceNo ? (
                                       <span className="tabular-nums">{o.invoiceNo}</span>
                                     ) : o.missingInvoice ? (
-                                      <Badge variant="destructive">{x.noInvoice}</Badge>
+                                      <Badge tone="danger">{x.noInvoice}</Badge>
                                     ) : (
                                       "—"
                                     )}

@@ -57,14 +57,14 @@ export function shipmentState(t: Row, now: number) {
   return { bucket, late, needsVehicle, why, status };
 }
 
-export const STATUS_TONE: Record<Status, "ok" | "info" | "warn" | "danger" | "neutral"> = {
-  needs: "warn",
+export const STATUS_TONE: Record<Status, "success" | "info" | "warning" | "danger" | "neutral"> = {
+  needs: "warning",
   vehicle_down: "danger",
-  delivery_failed: "warn",
+  delivery_failed: "warning",
   assigned: "neutral",
   confirmed: "info",
   on_the_way: "info",
-  delivered: "ok",
+  delivered: "success",
   cancelled: "neutral",
   late: "danger",
   failed: "danger",

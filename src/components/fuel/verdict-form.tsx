@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/atoms/button";
+import { Badge } from "@/components/atoms/badge";
 import { fuelVerdictAction } from "@/server/actions";
 import type { FuelVerdict } from "@/db/schema";
 import type { DataFix } from "@/domain/fuel/anomaly";
@@ -101,7 +102,7 @@ export function VerdictForm({
             <span>
               <span className="font-medium">
                 {labels.verdict[v]}
-                {v === suggested && <span className="ms-2 rounded-xs bg-brand-subtle px-1.5 py-0.5 text-caption text-brand">{labels.suggestedTag}</span>}
+                {v === suggested && <Badge tone="brand" size="sm" className="ms-2">{labels.suggestedTag}</Badge>}
               </span>
               <span className="block text-caption text-tertiary">{labels.hint[v]}</span>
               <span className="mt-1 block text-caption">→ {labels.effect[v]}</span>

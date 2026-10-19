@@ -153,4 +153,4 @@ The label comes from `ar.json` / `en.json` through props, never from the compone
 |---|---|
 | `button` | The wait was started by a button: the spinner goes inside it |
 | `skeleton`, `page-skeleton` | The shape of what's loading is known |
-| `status-badge` | The state is a result (done, failed), not a wait |
+| `badge` | The state is a result (done, failed), not a wait |

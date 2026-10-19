@@ -1,13 +1,13 @@
 import { Navigation, Pause, Square, WifiOff, type LucideIcon } from "lucide-react";
 import type { Movement } from "@/simulator/engine";
-import type { Tone } from "@/components/atoms/status-badge";
+import type { BadgeTone } from "@/components/atoms/badge";
 
 // Movement = live telemetry (changes every few seconds). Kept visually
 // separate from availability status (active / blocked / in maintenance),
 // which is a business decision (D6).
-export const movementTone: Record<Movement, Tone> = {
-  moving: "ok",
-  idle: "warn",
+export const movementTone: Record<Movement, BadgeTone> = {
+  moving: "success",
+  idle: "warning",
   stopped: "neutral",
   offline: "danger",
 };

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/organisms/page-header";
 import { PlateNumber } from "@/components/atoms/plate-number";
-import { StatusBadge, vehicleStatusTone } from "@/components/atoms/status-badge";
+import { Badge } from "@/components/atoms/badge";
+import { vehicleStatusTone } from "@/components/fleet/status-tone";
 import { listVehicles } from "@/db/queries/fleet";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatNumber } from "@/lib/format";
@@ -82,7 +83,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
                     </span>
                   </td>
                   <td>
-                    <StatusBadge tone={vehicleStatusTone[v.status]}>{t.vehicleStatus[v.status]}</StatusBadge>
+                    <Badge dot tone={vehicleStatusTone[v.status]}>{t.vehicleStatus[v.status]}</Badge>
                   </td>
                   <td>
                     {v.driver ? (

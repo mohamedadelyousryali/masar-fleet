@@ -4,13 +4,8 @@ import { notFound } from "next/navigation";
 import { Clock, ExternalLink, MapPin, Phone, Route, ShieldCheck, Siren } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/card";
 import { PlateNumber } from "@/components/atoms/plate-number";
-import {
-  StatusBadge,
-  incidentTone,
-  severityTone,
-  tripTone,
-  workOrderTone,
-} from "@/components/atoms/status-badge";
+import { Badge } from "@/components/atoms/badge";
+import { incidentTone, severityTone, tripTone, workOrderTone } from "@/components/fleet/status-tone";
 import { IncidentActions, type HandleProps } from "@/components/incidents/incident-actions";
 import { describeAlert, describeClose, describeEvent, describeTimeLeft, describeWhy } from "@/components/incidents/describe";
 import { getIncident, nextStepInput } from "@/db/queries/ops";
@@ -125,9 +120,9 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
           </p>
           <h1 className="text-heading">{t.alertType[i.primaryType]}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-body">
-            <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>
-            <StatusBadge tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</StatusBadge>
-            {escalatedTo && <StatusBadge tone="danger">{fill(ti.escalatedTo, { role: t.roles[escalatedTo] })}</StatusBadge>}
+            <Badge dot tone={severityTone[i.severity]}>{t.severity[i.severity]}</Badge>
+            <Badge dot tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</Badge>
+            {escalatedTo && <Badge dot tone="danger">{fill(ti.escalatedTo, { role: t.roles[escalatedTo] })}</Badge>}
             <span className="text-tertiary">
               {fill(ti.ownedBy, { role: teams.map((r) => t.roles[r]).join(" + ") })}
               {user && teams.includes(user.role) && ` ${ti.you}`} · {formatAgo(i.openedAt, locale)}
@@ -238,9 +233,9 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
             <CardContent className="flex flex-col gap-3">
               {inc.alerts.map((a) => (
                 <div key={a.id} className="flex gap-3 rounded-lg bg-neutral-subtle/50 p-3">
-                  <StatusBadge tone={severityTone[a.severity]} className="self-start">
+                  <Badge dot tone={severityTone[a.severity]} className="self-start">
                     {t.alertType[a.type]}
-                  </StatusBadge>
+                  </Badge>
                   <div className="min-w-0 flex-1 text-body">
                     {describeAlert(a, t, locale).map((line) => (
                       <p key={line}>{line}</p>
@@ -362,7 +357,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
               {inc.investigation?.verdict && (
                 <Link prefetch={false} href={`/${locale}/fuel/${i.id}`} className="flex items-center justify-between gap-2 hover:underline">
                   <span>{t.fuel.investigation}</span>
-                  <StatusBadge tone={inc.investigation.verdict === "fraud" ? "danger" : "info"}>{t.verdict[inc.investigation.verdict]}</StatusBadge>
+                  <Badge dot tone={inc.investigation.verdict === "fraud" ? "danger" : "info"}>{t.verdict[inc.investigation.verdict]}</Badge>
                 </Link>
               )}
               {inc.workOrders.length > 0 && (
@@ -370,7 +365,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                   {inc.workOrders.map((w) => (
                     <Link prefetch={false} key={w.id} href={`/${locale}/maintenance?wo=${w.id}`} className="flex items-center justify-between gap-2 hover:underline">
                       <span dir="ltr">WO-{w.number}</span>
-                      <StatusBadge tone={workOrderTone[w.status]}>{t.woStatus[w.status]}</StatusBadge>
+                      <Badge dot tone={workOrderTone[w.status]}>{t.woStatus[w.status]}</Badge>
                     </Link>
                   ))}
                 </Section>
@@ -382,7 +377,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                       <Link prefetch={false} href={`/${locale}/shipments/${tr.id}`} className="hover:underline">
                         <span dir="ltr">SH-{tr.number}</span> · {locale === "ar" ? tr.customerAr : tr.customerEn}
                       </Link>
-                      <StatusBadge tone={tripTone[tr.status]}>{t.tripStatus[tr.status]}</StatusBadge>
+                      <Badge dot tone={tripTone[tr.status]}>{t.tripStatus[tr.status]}</Badge>
                     </div>
                   ))}
                 </Section>

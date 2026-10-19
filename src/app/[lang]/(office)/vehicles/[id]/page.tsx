@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/atoms/card";
 import { PlateNumber, plateText } from "@/components/atoms/plate-number";
 import { PageHeader } from "@/components/organisms/page-header";
-import { StatusBadge, expiryTone, vehicleStatusTone } from "@/components/atoms/status-badge";
+import { Badge } from "@/components/atoms/badge";
+import { expiryTone, vehicleStatusTone } from "@/components/fleet/status-tone";
 import { movementTone } from "@/components/fleet/movement";
 import { VehicleCompliance } from "@/components/compliance/vehicle-compliance";
 import { getVehicle } from "@/db/queries/fleet";
@@ -62,7 +63,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
 
   // Today's route: the vehicle's stops in order (Dispatch plate links land here).
   const tr = t.shipments.route;
-  const stageTone = { delivered: "ok", on_the_way: "info", next: "warn", later: "neutral", failed: "danger" } as const;
+  const stageTone = { delivered: "success", on_the_way: "info", next: "warning", later: "neutral", failed: "danger" } as const;
   const routeCard = (
     <Card className="laptop:col-span-2">
       <CardHeader>
@@ -85,7 +86,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
                     {stop.plannedAt && <> · {fill(tr.planned, { time: formatTime(stop.plannedAt, locale) })}</>}
                   </span>
                 </span>
-                <StatusBadge tone={stageTone[stop.stage]}>{tr.stage[stop.stage]}</StatusBadge>
+                <Badge dot tone={stageTone[stop.stage]}>{tr.stage[stop.stage]}</Badge>
               </li>
             ))}
           </ol>
@@ -111,7 +112,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
             <h1 className="text-heading">
               {v.make} {v.model}
             </h1>
-            <StatusBadge tone={vehicleStatusTone[v.status]}>{t.vehicleStatus[v.status]}</StatusBadge>
+            <Badge dot tone={vehicleStatusTone[v.status]}>{t.vehicleStatus[v.status]}</Badge>
           </div>
           <p className="text-body text-tertiary">
             {t.vehicleType[v.type]} · {name(v.branch)}
@@ -143,7 +144,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
             <CardHeader>
               <CardTitle>{tp.liveNow}</CardTitle>
               <CardAction>
-                <StatusBadge tone={movementTone[v.live.movement]}>{t.movement[v.live.movement]}</StatusBadge>
+                <Badge dot tone={movementTone[v.live.movement]}>{t.movement[v.live.movement]}</Badge>
               </CardAction>
             </CardHeader>
             <CardContent>
@@ -202,7 +203,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
                   </td>
                   <td className="whitespace-nowrap">{formatDate(d.expiresAt, locale)}</td>
                   <td>
-                    <StatusBadge tone={expiryTone[d.status]}>{t.expiry[d.status]}</StatusBadge>
+                    <Badge dot tone={expiryTone[d.status]}>{t.expiry[d.status]}</Badge>
                     <div className="mt-1 text-caption text-tertiary">
                       {d.days >= 0 ? fill(tp.daysLeft, { days: n(d.days) }) : fill(tp.daysAgo, { days: n(-d.days) })}
                       {d.status !== "valid" && (

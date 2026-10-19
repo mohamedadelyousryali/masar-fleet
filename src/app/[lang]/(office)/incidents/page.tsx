@@ -2,7 +2,8 @@ import Link from "next/link";
 import { CircleCheck } from "lucide-react";
 import { PageHeader } from "@/components/organisms/page-header";
 import { PlateNumber } from "@/components/atoms/plate-number";
-import { StatusBadge, incidentTone, severityTone } from "@/components/atoms/status-badge";
+import { Badge } from "@/components/atoms/badge";
+import { incidentTone, severityTone } from "@/components/fleet/status-tone";
 import { listIncidents } from "@/db/queries/ops";
 import { describeTimeLeft } from "@/components/incidents/describe";
 import { timeLeft } from "@/domain/incident/time-left";
@@ -56,9 +57,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
           >
             {ti[v]}
             {v !== "all" && (
-              <span className="ms-1.5 rounded-full bg-neutral-subtle px-1.5 text-caption tabular-nums">
-                {formatNumber(v === "mine" ? mine.length : rows.length, locale)}
-              </span>
+              <Badge count={v === "mine" ? mine.length : rows.length} locale={locale} size="sm" className="ms-1.5" />
             )}
           </Link>
         ))}
@@ -94,7 +93,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
                         INC-{i.number}
                       </Link>
                       <div className="mt-1">
-                        <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>
+                        <Badge dot tone={severityTone[i.severity]}>{t.severity[i.severity]}</Badge>
                       </div>
                     </td>
                     <td>
@@ -124,7 +123,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
                     </td>
                     <td className="whitespace-nowrap text-tertiary">{formatAgo(i.openedAt, locale, now)}</td>
                     <td>
-                      <StatusBadge tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</StatusBadge>
+                      <Badge dot tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</Badge>
                       {tl && (
                         <div className={cn("mt-1 text-caption whitespace-nowrap", tl.breached ? "text-danger" : "text-tertiary")}>
                           {tl.breached ? ti.slaBreached : describeTimeLeft(tl, t, locale)}
