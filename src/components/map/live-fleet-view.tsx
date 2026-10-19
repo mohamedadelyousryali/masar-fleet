@@ -5,7 +5,8 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { TriangleAlert, Fuel, Gauge, List, Map as MapIcon, MapPin, MessageSquare, User, X } from "lucide-react";
 import { PlateNumber } from "@/components/atoms/plate-number";
-import { StatusBadge, vehicleStatusTone, type Tone } from "@/components/atoms/status-badge";
+import { Badge, type BadgeTone } from "@/components/atoms/badge";
+import { vehicleStatusTone } from "@/components/fleet/status-tone";
 import { MOVEMENTS, movementIcon, movementTone } from "@/components/fleet/movement";
 import { Button, buttonVariants } from "@/components/atoms/button";
 import { tableBox } from "@/components/organisms/data-table";
@@ -225,7 +226,7 @@ export function LiveFleetView({
 
               {/* One status: what the vehicle is doing now. */}
               <div className="flex flex-col items-start gap-1.5 px-4 pb-4" data-testid="panel-badges">
-                <StatusBadge tone={movementTone[selected.live.movement]}>{t.movement[selected.live.movement]}</StatusBadge>
+                <Badge dot tone={movementTone[selected.live.movement]}>{t.movement[selected.live.movement]}</Badge>
                 <p className="text-body text-tertiary">{phaseText(selected)}</p>
                 {selected.live.movement === "offline" && (
                   <p className="mt-1 w-full rounded-md bg-danger-subtle px-2.5 py-2 text-caption text-danger">{t.map.offlineWarning}</p>
@@ -239,7 +240,7 @@ export function LiveFleetView({
                 {/* Availability only when it differs from the norm, so it never competes with the movement badge. */}
                 {selected.status !== "active" && (
                   <Row icon={TriangleAlert} label={tm.vehicleState}>
-                    <StatusBadge tone={vehicleStatusTone[selected.status]}>{t.vehicleStatus[selected.status]}</StatusBadge>
+                    <Badge dot tone={vehicleStatusTone[selected.status]}>{t.vehicleStatus[selected.status]}</Badge>
                   </Row>
                 )}
                 <Row icon={Gauge} label={t.map.speed}>
@@ -336,7 +337,7 @@ export function LiveFleetView({
                       </td>
                       <td className="truncate">{v.driver ? name(v.driver) : <span className="text-tertiary">{t.map.noDriver}</span>}</td>
                       <td>
-                        <StatusBadge tone={movementTone[v.live.movement]}>{t.movement[v.live.movement]}</StatusBadge>
+                        <Badge dot tone={movementTone[v.live.movement]}>{t.movement[v.live.movement]}</Badge>
                         <div className="mt-1 truncate text-caption text-tertiary">{phaseText(v)}</div>
                       </td>
                       <td className="tabular-nums">{n(v.live.speedKmh)}</td>
@@ -369,10 +370,11 @@ export function LiveFleetView({
 }
 
 // Icon color per tone, readable on the chip's surface in both themes.
-const toneText: Record<Tone, string> = {
-  ok: "text-success",
+const toneText: Record<BadgeTone, string> = {
+  brand: "text-brand",
+  success: "text-success",
   info: "text-info",
-  warn: "text-warning",
+  warning: "text-warning",
   danger: "text-danger",
   neutral: "text-tertiary",
 };

@@ -5,11 +5,11 @@ import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/config";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { Tone } from "@/components/atoms/status-badge";
+import type { BadgeTone } from "@/components/atoms/badge";
 
 type T = InsightsDictionary["score"];
 
-export const bandTone: Record<DriverScore["band"], Tone> = { good: "ok", fair: "warn", coach: "danger" };
+export const bandTone: Record<DriverScore["band"], BadgeTone> = { good: "success", fair: "warning", coach: "danger" };
 
 // Plain-language reason for one part of the score, with the numbers in it.
 export function reasonText(part: ScorePart, ts: T, locale: Locale) {

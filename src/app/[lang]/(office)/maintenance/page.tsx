@@ -5,7 +5,8 @@ import { DataTable } from "@/components/organisms/data-table";
 import { PanelHost, PanelTrigger } from "@/components/organisms/side-panel";
 import { PageHeader } from "@/components/organisms/page-header";
 import { PlateNumber, plateText } from "@/components/atoms/plate-number";
-import { StatusBadge, severityTone, workOrderTone } from "@/components/atoms/status-badge";
+import { Badge } from "@/components/atoms/badge";
+import { severityTone, workOrderTone } from "@/components/fleet/status-tone";
 import { ReportPanel, TypeBadge, WorkOrderPanel, reportTitle, type Report, type WoType } from "@/components/maintenance/board-panel";
 import { MaintenanceTabs } from "@/components/maintenance/maintenance-tabs";
 import { cancelNotes, getWorkOrder, listMaintenance } from "@/db/queries/ops";
@@ -155,7 +156,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                       {/* Cancelled: say so, with the reason on hover. */}
                       {w.status === "cancelled" && (
                         <span className="me-1.5" title={cancelled.get(w.id)?.reason ?? mb.noReason}>
-                          <StatusBadge tone={workOrderTone.cancelled}>{t.woStatus.cancelled}</StatusBadge>
+                          <Badge dot tone={workOrderTone.cancelled}>{t.woStatus.cancelled}</Badge>
                         </span>
                       )}
                       {locale === "ar" ? w.titleAr : w.titleEn}
@@ -229,7 +230,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                   <div className="flex items-center justify-between gap-2">
                     <CardPlate letters={i.vehicle.plateLetters} number={i.vehicle.plateNumber} locale={locale} />
                     {/* Only urgency worth flagging on a card; the rest are routine. */}
-                    {(i.severity === "critical" || i.severity === "high") && <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>}
+                    {(i.severity === "critical" || i.severity === "high") && <Badge dot tone={severityTone[i.severity]}>{t.severity[i.severity]}</Badge>}
                   </div>
                   <p className="mt-1 line-clamp-2 font-medium">{shortTitle(reportTitle(i, t, locale))}</p>
                   {i.source !== "inspection" && !i.canContinue && <p className="text-caption text-danger">{tm.cannotContinue}</p>}
@@ -302,7 +303,7 @@ function Column({ title, count, accent, testid, locale, children }: { title: str
       <h2 className="flex shrink-0 items-center gap-2 px-3 pt-3 pb-2 text-body-strong">
         <span className={cn("size-2 rounded-full", accent)} aria-hidden />
         {title}
-        <span className="ms-auto rounded-full bg-neutral-subtle px-1.5 text-caption text-tertiary tabular-nums">{formatNumber(count, locale)}</span>
+        <Badge count={count} locale={locale} size="sm" className="ms-auto" />
       </h2>
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">{children}</div>
     </section>
@@ -341,9 +342,9 @@ function WoCard({
       <p className="mt-1 line-clamp-2 font-medium">{shortTitle(title)}</p>
       {(pending || late || parts) && (
         <div className="mt-1.5 flex flex-wrap gap-1">
-          {pending && <StatusBadge tone="warn">{mt.phase2.approval.pending}</StatusBadge>}
-          {late && <StatusBadge tone="danger">{mt.phase2.late}</StatusBadge>}
-          {parts && <StatusBadge tone="warn">{mt.board.waitingParts}</StatusBadge>}
+          {pending && <Badge dot tone="warning">{mt.phase2.approval.pending}</Badge>}
+          {late && <Badge dot tone="danger">{mt.phase2.late}</Badge>}
+          {parts && <Badge dot tone="warning">{mt.board.waitingParts}</Badge>}
         </div>
       )}
       <p className="mt-2 flex items-center gap-1.5 text-caption text-tertiary">

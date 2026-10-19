@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CircleCheck, Truck } from "lucide-react";
 import { PinSignIn } from "@/components/driver/pin-sign-in";
+import { Badge } from "@/components/atoms/badge";
 import { DEMO_PIN } from "@/db/demo-credentials";
 import { listDriversForLogin } from "@/db/queries/ops";
 import { findHeroVehicle } from "@/server/demo";
@@ -96,7 +97,7 @@ export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/d
                         {LANGUAGE_NAMES[d.language]} · <span dir="ltr">{d.phone}</span>
                       </span>
                     </span>
-                    {d.id === hero?.driver.id && <span className="rounded-full bg-brand-solid px-2 py-0.5 text-caption text-on-brand">★</span>}
+                    {d.id === hero?.driver.id && <Badge tone="brand" variant="solid">★</Badge>}
                   </button>
                 </form>
               </li>

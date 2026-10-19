@@ -16,7 +16,7 @@ const PAGES = [
   { id: "foundations-semantic-elevation--box-shadow", icon: Layers2, title: { ar: "Elevation", en: "Elevation" }, body: { ar: "الـ shadows حسب الدور: surface وraised وmodal.", en: "Shadows by role: surface, raised, modal." } },
   { id: "foundations-component-tokens--map-marker", icon: MapPin, title: { ar: "Component tokens", en: "Component tokens" }, body: { ar: "tokens لـ component واحد: علامات الخريطة واللوحة.", en: "Tokens for one component: map markers and the plate." } },
   { id: "foundations-iconography--iconography", icon: Shapes, title: { ar: "Iconography", en: "Iconography" }, body: { ar: "أيقونات lucide اللي مستخدمة فعلًا.", en: "The lucide icons in use." } },
-  { id: "components-atoms-overview--overview", icon: Atom, title: { ar: "Atoms", en: "Atoms" }, body: { ar: "عنصر واحد أو control واحد: button وinput وstatus-badge.", en: "One element or one control: button, input, status-badge." } },
+  { id: "components-atoms-overview--overview", icon: Atom, title: { ar: "Atoms", en: "Atoms" }, body: { ar: "عنصر واحد أو control واحد: button وinput وbadge.", en: "One element or one control: button, input, badge." } },
   { id: "components-molecules-overview--overview", icon: Boxes, title: { ar: "Molecules", en: "Molecules" }, body: { ar: "كام atom بيعملوا شغلانة واحدة: menu وdialog وstat card.", en: "A few atoms doing one job: a menu, a dialog, a stat card." } },
   { id: "components-organisms-overview--overview", icon: LayoutPanelLeft, title: { ar: "Organisms", en: "Organisms" }, body: { ar: "جزء كامل من الشاشة: الـ sidebar والـ data table والـ page header.", en: "A whole section of a screen: sidebar, data table, page header." } },
 ];

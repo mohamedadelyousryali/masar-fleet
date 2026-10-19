@@ -1,7 +1,8 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
 import { NoAccess } from "@/components/molecules/no-access";
-import { StatusBadge, severityTone } from "@/components/atoms/status-badge";
+import { Badge } from "@/components/atoms/badge";
+import { severityTone } from "@/components/fleet/status-tone";
 import { ThresholdsForm } from "@/components/settings/thresholds-form";
 import type { AlertType, IssueCategory, Severity } from "@/db/schema";
 import { ALERT_DEFAULTS, ALSO_NOTIFY, DRIVER_REPORT_ROUTES, ESCALATION_LADDER, RUNS_24_7, SLA_MINUTES, slaMinutesFor } from "@/domain/incident/routing";
@@ -88,7 +89,7 @@ export default async function AlertRulesPage() {
                       <td>{t.roles[d.owner]}</td>
                       <td>{ALSO_NOTIFY[type]?.map((r) => t.roles[r]).join(", ") ?? "—"}</td>
                       <td>
-                        <StatusBadge tone={severityTone[d.severity]}>{t.severity[d.severity]}</StatusBadge>
+                        <Badge dot tone={severityTone[d.severity]}>{t.severity[d.severity]}</Badge>
                       </td>
                       <td className="tabular-nums">{fill(how.minutes, { n: n(slaMinutesFor(type, d.severity)) })}</td>
                       <td>{next ? t.roles[next] : "—"}</td>
@@ -107,7 +108,7 @@ export default async function AlertRulesPage() {
                 {ESCALATION_LADDER.map((step, i) => (
                   <span key={step} className="flex items-center gap-1">
                     {i > 0 && <Arrow className="size-3.5 text-tertiary" />}
-                    <StatusBadge tone="neutral">{step === "assignee" ? how.assignee : t.roles[step]}</StatusBadge>
+                    <Badge dot tone="neutral">{step === "assignee" ? how.assignee : t.roles[step]}</Badge>
                   </span>
                 ))}
               </dd>

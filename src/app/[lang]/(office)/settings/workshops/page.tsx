@@ -1,4 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
+import { Badge } from "@/components/atoms/badge";
 import { NoAccess } from "@/components/molecules/no-access";
 import { WorkshopSheet } from "@/components/settings/workshops";
 import { db } from "@/db/client";
@@ -60,7 +61,7 @@ export default async function WorkshopsPage() {
                   <td>{w.branch}</td>
                   <td>
                     {w.internal ? tw.internal : tw.external}
-                    {w.dealer && <span className="ms-2 rounded-full bg-brand-solid/10 px-2 py-0.5 text-caption text-brand">{tw.dealer}</span>}
+                    {w.dealer && <Badge tone="brand" size="sm" className="ms-2">{tw.dealer}</Badge>}
                   </td>
                   <td>{w.brands?.length ? w.brands.join(ar ? "، " : ", ") : "—"}</td>
                   <td dir="ltr" className="text-start tabular-nums">

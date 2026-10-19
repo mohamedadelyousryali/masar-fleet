@@ -6,7 +6,8 @@ import { chipClass } from "@/components/atoms/filter-chip";
 import { InfoTip } from "@/components/molecules/info-tip";
 import { PageHeader } from "@/components/organisms/page-header";
 import { PlateNumber } from "@/components/atoms/plate-number";
-import { StatusBadge, workOrderTone } from "@/components/atoms/status-badge";
+import { Badge } from "@/components/atoms/badge";
+import { workOrderTone } from "@/components/fleet/status-tone";
 import { WorkOrderPanel } from "@/components/maintenance/board-panel";
 import { PanelHost, PanelLink } from "@/components/organisms/side-panel";
 import { getWorkOrder } from "@/db/queries/ops";
@@ -243,9 +244,9 @@ export default async function ServiceSchedulePage({
                       {lastDoneText(r, tp, locale)}
                     </td>
                     <td className="whitespace-nowrap">
-                      <StatusBadge tone={dueTone[r.status.state]}>
+                      <Badge dot tone={dueTone[r.status.state]}>
                         {dueText(r, tp, locale)}
-                      </StatusBadge>
+                      </Badge>
                     </td>
                     {/* The action stays in view when a narrow screen scrolls the table. */}
                     <td
@@ -265,11 +266,11 @@ export default async function ServiceSchedulePage({
                           <span dir="ltr">
                             {fill(tp.booked, { n: r.openWorkOrder.number })}
                           </span>
-                          <StatusBadge
+                          <Badge dot
                             tone={workOrderTone[r.openWorkOrder.status]}
                           >
                             {t.woStatus[r.openWorkOrder.status]}
-                          </StatusBadge>
+                          </Badge>
                         </PanelLink>
                       ) : (
                         gate.canAct &&

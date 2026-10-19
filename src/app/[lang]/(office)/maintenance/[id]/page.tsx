@@ -5,11 +5,8 @@ import { ArrowLeft } from "lucide-react";
 import { WoFiles } from "@/components/maintenance/wo-files";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/card";
 import { PlateNumber } from "@/components/atoms/plate-number";
-import {
-  StatusBadge,
-  severityTone,
-  workOrderTone,
-} from "@/components/atoms/status-badge";
+import { Badge } from "@/components/atoms/badge";
+import { severityTone, workOrderTone } from "@/components/fleet/status-tone";
 import { describeAlert } from "@/components/incidents/describe";
 import { WorkOrderControls } from "@/components/maintenance/work-order-controls";
 import { toWorkshopOptions } from "@/components/maintenance/workshop-option";
@@ -108,9 +105,9 @@ export default async function WorkOrderPage({
           </Link>
           {/* The stepper shows the status; only a cancelled order needs saying. */}
           {wo.status === "cancelled" && (
-            <StatusBadge tone={workOrderTone[wo.status]}>
+            <Badge dot tone={workOrderTone[wo.status]}>
               {t.woStatus[wo.status]}
-            </StatusBadge>
+            </Badge>
           )}
         </div>
       </header>
@@ -242,9 +239,9 @@ export default async function WorkOrderPage({
                             {formatTime(i.createdAt, locale)}
                           </span>
                         </span>
-                        <StatusBadge tone={severityTone[i.severity]}>
+                        <Badge dot tone={severityTone[i.severity]}>
                           {t.severity[i.severity]}
-                        </StatusBadge>
+                        </Badge>
                       </li>
                     ))}
                   </ul>
@@ -276,9 +273,9 @@ export default async function WorkOrderPage({
                             {formatTime(a.firedAt, locale)}
                           </span>
                         </span>
-                        <StatusBadge tone={severityTone[a.severity]}>
+                        <Badge dot tone={severityTone[a.severity]}>
                           {t.severity[a.severity]}
-                        </StatusBadge>
+                        </Badge>
                       </li>
                     ))}
                   </ul>

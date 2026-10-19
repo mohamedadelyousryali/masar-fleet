@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import type { Locale } from "@/i18n/config";
-import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/atoms/badge";
 
 export type MaintenanceTab = "active" | "history" | "schedule";
 
@@ -31,7 +31,7 @@ export function MaintenanceTabs({ current, locale, mt, due }: { current: Mainten
         >
           {mt.board.tabs[tab.key]}
           {tab.key === "schedule" && due > 0 && (
-            <span className="ms-1.5 rounded-full bg-warning-solid/20 px-1.5 text-label text-warning tabular-nums">{formatNumber(due, locale)}</span>
+            <Badge tone="warning" count={due} locale={locale} size="sm" className="ms-1.5" />
           )}
         </Link>
       ))}

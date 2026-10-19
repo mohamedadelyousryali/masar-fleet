@@ -62,7 +62,7 @@ src/stories/foundations/generated/icons.ts      named imports of the used icons
 ## Adding stories
 
 - Put stories under `src/stories/`, in the same tree as `docs/design-system` and `src/styles/tokens`: token pages go in `foundations/primitives/`, `foundations/semantic/` or `foundations/component-tokens/`. Use `title: "Foundations/Primitives"`, `"Foundations/Semantic/<Collection>"` or `"Foundations/Component tokens"` for token pages.
-- A component's stories go in `components/<level>/<name>.stories.tsx`, named after its file in `src/components/<level>/`, with `title: "Components/<Level>/<name>"` (`Components/Atoms/status-badge`). The level's `Overview` lists it on its own. `npm run check:names` checks the folder, the file name and the title.
+- A component's stories go in `components/<level>/<name>.stories.tsx`, named after its file in `src/components/<level>/`, with `title: "Components/<Level>/<name>"` (`Components/Atoms/badge`). The level's `Overview` lists it on its own. `npm run check:names` checks the folder, the file name and the title.
 - Use the kit in `src/stories/kit/docs.tsx` (`Page`, `Section`, `Panel`, `Mono`, `TokenName`, `ContrastBadge`, `Callout`). Don't add `"use client"` to story or kit files.
 - Write Tailwind classes as literal strings. Use a static map when a class depends on data, so the scanner sees it (`@source` lives in `.storybook/storybook.css`).
 - Write copy in both languages: `t({ ar, en })`. Check RTL and Dark before merging.
