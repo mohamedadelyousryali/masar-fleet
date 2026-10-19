@@ -10,6 +10,7 @@ import type { HandOffTarget } from "@/domain/incident/next-step";
 import { Button } from "@/components/atoms/button";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
+import { Textarea } from "@/components/atoms/textarea";
 
 type Need = "nothing" | "quick_fix" | "hand_off";
 
@@ -172,12 +173,11 @@ export function IncidentActions(p: HandleProps) {
                     </label>
                   ))}
                 </fieldset>
-                <textarea
+                <Textarea
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   rows={2}
                   placeholder={L.nothingPlaceholder}
-                  className="rounded-lg border bg-surface px-3 py-2 text-body"
                 />
                 <Button type="submit" size="sm" disabled={pending || !reason} className="self-start">
                   {L.close}
@@ -207,13 +207,12 @@ export function IncidentActions(p: HandleProps) {
                   </div>
                 )}
                 {najmField}
-                <textarea
+                <Textarea
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   required
                   rows={2}
                   placeholder={L.quickFixPlaceholder}
-                  className="rounded-lg border bg-surface px-3 py-2 text-body"
                 />
                 <Button type="submit" size="sm" disabled={pending || !text.trim()} className="self-start">
                   {L.close}

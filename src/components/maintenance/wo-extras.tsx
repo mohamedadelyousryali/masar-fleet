@@ -7,6 +7,7 @@ import { decideQuoteAction, setQuoteAction, setWorkOrderDetailsAction } from "@/
 import { fill } from "@/i18n/fill";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { useAction } from "@/lib/use-action";
+import { Textarea } from "@/components/atoms/textarea";
 
 type Mt = Pick<MaintenanceDictionary, "phase2" | "errors">;
 const num = (v: number | null) => (v === null ? "" : String(v));
@@ -60,7 +61,7 @@ export function ApprovalButtons({ id, mt }: { id: string; mt: Mt }) {
           run(() => decideQuoteAction(id, false, reason), { success: "saved", failure, onDone: () => setRefusing(false) });
         }}
       >
-        <textarea
+        <Textarea
           autoFocus
           rows={2}
           maxLength={300}
@@ -68,7 +69,6 @@ export function ApprovalButtons({ id, mt }: { id: string; mt: Mt }) {
           onChange={(e) => setReason(e.target.value)}
           placeholder={mt.phase2.rejectReason}
           aria-label={mt.phase2.rejectReason}
-          className={inputClass + " h-auto py-2"}
         />
         <div className="flex gap-2">
           <Button type="submit" variant="destructive" size="sm" disabled={pending || !reason.trim()} data-testid="quote-reject-confirm">
