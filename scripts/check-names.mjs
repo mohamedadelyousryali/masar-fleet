@@ -62,7 +62,10 @@ const docTitle = (file) => readFileSync(join(ROOT, file), "utf8").match(/^# (.+)
 
 for (const t of TIERS) {
   const css = t.levels ? listLevels(CSS + t.css, ".css") : list(CSS + t.css, ".css");
-  const docs = t.levels ? listLevels(DOCS + t.docs, ".md") : list(DOCS + t.docs, ".md");
+  // A level folder also holds the component docs (atoms/spinner.md): those are
+  // checked with the levels below, not as token docs.
+  const isComponentDoc = (d) => !css.includes(d) && existsSync(join(ROOT, `src/components/${d}.tsx`));
+  const docs = t.levels ? listLevels(DOCS + t.docs, ".md").filter((d) => !isComponentDoc(d)) : list(DOCS + t.docs, ".md");
   same("files", css, docs, `${DOCS}${t.docs}/ vs ${CSS}${t.css}/`);
 
   // Each doc's title is its file name, as written in Figma (collections capitalized).

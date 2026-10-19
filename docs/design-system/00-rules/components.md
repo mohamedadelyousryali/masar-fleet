@@ -15,7 +15,7 @@ A property has the same name and the same values everywhere. Figma uses Title Ca
 | Figma property | Kind in Figma | Code prop | Values | Default | Means |
 |---|---|---|---|---|---|
 | `Variant` | Variant | `variant` | `solid` · `subtle` · `outline` · `ghost` · `link` (each component uses the subset it needs) | `solid` | How strong it looks: emphasis, not meaning |
-| `Tone` | Variant | `tone` | `brand` · `neutral` · `info` · `success` · `warning` · `danger` | `brand` (controls) · `neutral` (indicators) | What it means: the color family, from the `--color-*-{tone}` tokens |
+| `Tone` | Variant | `tone` | `brand` · `neutral` · `info` · `success` · `warning` · `danger` (· `current` for icons and spinners: the parent's text color, so it reads on any fill) | `brand` (controls) · `neutral` (indicators) · `current` (icons and spinners) | What it means: the color family, from the `--color-*-{tone}` tokens |
 | `Size` | Variant | `size` | `xs` · `sm` · `md` · `lg` · `xl` (each component uses the subset it needs) | `md` | Height and density. `md` is the default control, `xl` is the driver app's main action |
 | `State` | Variant | — (comes from the DOM) | `default` · `hover` · `pressed` · `focused` · `disabled` · `loading` · `error` | `default` | Figma draws each state; code gets it from `:hover`, `:active`, `:focus-visible`, `disabled`, `loading`, `aria-invalid` |
 | `Checked` / `Selected` | Variant | `checked` / `selected` | `false` · `true` (· `indeterminate` for Checkbox) | `false` | A separate axis from `State`, so `focused` + `checked` exists |
@@ -66,7 +66,7 @@ Every interactive component has every state below, and its doc lists the tokens 
 | **Screens** | Desktop, tablet and mobile (`< 64rem`, `< 48rem`) and the driver app. Sizes come from the control tokens (section 2), never from `md:`/`lg:` classes inside the component. A touch target is at least `--control-touch-target` (44 on touch screens) even when the visible part is smaller |
 | **Themes** | Light and Dark from `.dark`. Colors only from semantic tokens, so Dark comes for free. A `dark:` class inside a component means a token is missing: add the token instead. Contrast passes AA in both (`npm run tokens:json`) |
 | **Languages** | Arabic (RTL) and English (LTR) behave the same. Only logical properties: `ps`/`pe`, `ms`/`me`, `start`/`end`, `text-start`, `border-s`. Icons that point a direction (back, next, chevrons) flip in RTL; icons that don't (search, check, plus) never flip. Numbers, plates, phone numbers and code never mirror. No text inside the component: all copy comes from props, so `ar.json` and `en.json` stay the only source |
-| **Motion** | Any animation stops under `motion-reduce:` |
+| **Motion** | Decorative motion (pulses, slides, hover lifts) stops under `motion-reduce:`. Motion that carries the message (a spinner turning) slows down instead of stopping |
 | **Tokens** | Semantic tokens and the class names of the scales only. `npm run check:scales` fails on anything else |
 
 ## 5. The component doc

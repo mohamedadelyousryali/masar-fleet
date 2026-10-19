@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { LoaderCircle } from "lucide-react";
 import { Button } from "@/components/atoms/button";
+import { Spinner } from "@/components/atoms/spinner";
 import { acceptInviteAction } from "@/server/user-actions";
 
 // The invite link's page: set a password, then straight to the role's home.
@@ -38,8 +38,8 @@ export function AcceptInviteForm({
           {error}
         </p>
       )}
-      <Button type="submit" size="lg" className="h-11" disabled={pending}>
-        {pending && <LoaderCircle className="icon-size-md animate-spin" />}
+      <Button type="submit" size="lg" className="h-11" disabled={pending} aria-busy={pending}>
+        {pending && <Spinner decorative />}
         {labels.submit}
       </Button>
     </form>

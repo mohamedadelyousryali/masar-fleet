@@ -2,8 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChartColumn, ChartBar, ChartLine, LoaderCircle, ChartPie, RotateCcw, Table2, X } from "lucide-react";
+import { ChartColumn, ChartBar, ChartLine, ChartPie, RotateCcw, Table2, X } from "lucide-react";
 import { Button } from "@/components/atoms/button";
+import { Spinner } from "@/components/atoms/spinner";
 import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
 import {
   CHARTS,
@@ -237,7 +238,7 @@ export function BuilderControls({
           <RotateCcw className="icon-size-sm" />
           {b.reset}
         </Button>
-        {pending && <LoaderCircle className="icon-size-md animate-spin icon-tertiary" aria-hidden />}
+        {pending && <Spinner tone="neutral" decorative />}
       </div>
     </div>
   );
