@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { LoaderCircle } from "lucide-react";
 import { Button } from "@/components/atoms/button";
+import { Spinner } from "@/components/atoms/spinner";
 import { resetPasswordAction } from "@/server/auth-actions";
 
 export function ResetForm({
@@ -31,8 +31,8 @@ export function ResetForm({
           {error}
         </p>
       )}
-      <Button type="submit" size="lg" className="h-11" disabled={pending}>
-        {pending && <LoaderCircle className="icon-size-md animate-spin" />}
+      <Button type="submit" size="lg" className="h-11" disabled={pending} aria-busy={pending}>
+        {pending && <Spinner decorative />}
         {labels.savePassword}
       </Button>
     </form>

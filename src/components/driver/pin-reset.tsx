@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { LoaderCircle, Phone } from "lucide-react";
+import { Phone } from "lucide-react";
+import { Spinner } from "@/components/atoms/spinner";
 import { requestPinCodeAction, resetPinAction } from "@/server/auth-actions";
 
 type Labels = {
@@ -51,8 +52,8 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
             {labels.missingPin}
           </p>
         )}
-        <button type="submit" disabled={sending} className={submit}>
-          {sending && <LoaderCircle className="icon-size-lg animate-spin" />}
+        <button type="submit" disabled={sending} aria-busy={sending} className={submit}>
+          {sending && <Spinner size="lg" decorative />}
           {labels.sendCode}
         </button>
       </form>
@@ -79,8 +80,8 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
           {result.error === "invalid" ? labels.codeInvalid : labels.missingPin}
         </p>
       )}
-      <button type="submit" disabled={saving} className={submit}>
-        {saving && <LoaderCircle className="icon-size-lg animate-spin" />}
+      <button type="submit" disabled={saving} aria-busy={saving} className={submit}>
+        {saving && <Spinner size="lg" decorative />}
         {labels.savePin}
       </button>
     </form>

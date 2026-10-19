@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
-import { LoaderCircle, MailCheck } from "lucide-react";
+import { MailCheck } from "lucide-react";
 import { Button } from "@/components/atoms/button";
+import { Spinner } from "@/components/atoms/spinner";
 import { requestResetAction } from "@/server/auth-actions";
 
 export function ForgotForm({
@@ -35,8 +36,8 @@ export function ForgotForm({
           {error}
         </p>
       )}
-      <Button type="submit" size="lg" className="h-11" disabled={pending}>
-        {pending && <LoaderCircle className="icon-size-md animate-spin" />}
+      <Button type="submit" size="lg" className="h-11" disabled={pending} aria-busy={pending}>
+        {pending && <Spinner decorative />}
         {labels.sendLink}
       </Button>
     </form>
