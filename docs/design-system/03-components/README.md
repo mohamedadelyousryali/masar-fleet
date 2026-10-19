@@ -53,6 +53,7 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `badge` | Atom | [`src/components/atoms/badge.tsx`](../../../src/components/atoms/badge.tsx) | [`badge.stories.tsx`](../../../src/stories/components/atoms/badge.stories.tsx) |
 | `button` | Atom | [`src/components/atoms/button.tsx`](../../../src/components/atoms/button.tsx) | — |
 | `card` | Atom | [`src/components/atoms/card.tsx`](../../../src/components/atoms/card.tsx) | — |
+| `checkbox` | Atom | [`src/components/atoms/checkbox.tsx`](../../../src/components/atoms/checkbox.tsx) | [`checkbox.stories.tsx`](../../../src/stories/components/atoms/checkbox.stories.tsx) |
 | `figure` | Atom | [`src/components/atoms/figure.tsx`](../../../src/components/atoms/figure.tsx) | — |
 | `filter-chip` | Atom | [`src/components/atoms/filter-chip.tsx`](../../../src/components/atoms/filter-chip.tsx) | — |
 | `header-actions` | Atom | [`src/components/atoms/header-actions.tsx`](../../../src/components/atoms/header-actions.tsx) | — |
