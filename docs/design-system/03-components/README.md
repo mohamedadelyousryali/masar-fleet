@@ -61,6 +61,7 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `link-pending` | Atom | [`src/components/atoms/link-pending.tsx`](../../../src/components/atoms/link-pending.tsx) | — |
 | `parent-link` | Atom | [`src/components/atoms/parent-link.tsx`](../../../src/components/atoms/parent-link.tsx) | — |
 | `plate-number` | Atom | [`src/components/atoms/plate-number.tsx`](../../../src/components/atoms/plate-number.tsx) | — |
+| `radio` | Atom | [`src/components/atoms/radio.tsx`](../../../src/components/atoms/radio.tsx) | [`radio.stories.tsx`](../../../src/stories/components/atoms/radio.stories.tsx) |
 | `scroll-area` | Atom | [`src/components/atoms/scroll-area.tsx`](../../../src/components/atoms/scroll-area.tsx) | — |
 | `segmented` | Atom | [`src/components/atoms/segmented.tsx`](../../../src/components/atoms/segmented.tsx) | — |
 | `separator` | Atom | [`src/components/atoms/separator.tsx`](../../../src/components/atoms/separator.tsx) | — |

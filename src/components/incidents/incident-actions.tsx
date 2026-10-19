@@ -8,6 +8,8 @@ import type { CloseReason } from "@/db/schema";
 import { CLOSE_REASONS } from "@/domain/incident/lifecycle";
 import type { HandOffTarget } from "@/domain/incident/next-step";
 import { Button } from "@/components/atoms/button";
+import { Radio, RadioGroup } from "@/components/atoms/radio";
+import { Input } from "@/components/atoms/input";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/atoms/textarea";
@@ -78,13 +80,7 @@ export function IncidentActions(p: HandleProps) {
   const najmField = L.najm ? (
     <label className="flex flex-col gap-1 text-body">
       <span className="text-tertiary">{L.najm}</span>
-      <input
-        value={najm}
-        onChange={(e) => setNajm(e.target.value)}
-        placeholder={L.najmPlaceholder}
-        dir="ltr"
-        className="h-8 rounded-lg border bg-surface px-3 text-body"
-      />
+      <Input value={najm} onChange={(e) => setNajm(e.target.value)} placeholder={L.najmPlaceholder} dir="ltr" />
     </label>
   ) : null;
   const run = (fn: () => ReturnType<typeof incidentAction>) =>
@@ -121,8 +117,8 @@ export function IncidentActions(p: HandleProps) {
                   if (s.kind === "hand_off") run(() => incidentAction(p.id, { op: "hand_off", target: s.target }));
                   else setNeed("quick_fix");
                 }}
+                leadingIcon={<Check />}
               >
-                <Check />
                 {p.suggestion.action}
               </Button>
               {p.suggestion.kind === "hand_off" && p.suggestion.editHref && (
@@ -164,15 +160,11 @@ export function IncidentActions(p: HandleProps) {
                   if (reason) run(() => incidentAction(p.id, { op: "no_action", reason, note: withNajm(text) }));
                 }}
               >
-                <fieldset className="flex flex-col gap-1 text-body">
-                  <legend className="mb-1 text-caption text-tertiary">{L.reasonLabel}</legend>
+                <RadioGroup<CloseReason | null> legend={L.reasonLabel} name="reason" variant="outline" value={reason} onValueChange={setReason}>
                   {CLOSE_REASONS.map((r) => (
-                    <label key={r} className={cn("flex cursor-pointer items-center gap-2 rounded-md border px-2 py-1.5", reason === r && "border-brand bg-brand-subtle")}>
-                      <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} className="accent-brand" />
-                      {L.closeReasons[r]}
-                    </label>
+                    <Radio key={r} value={r} label={L.closeReasons[r]} />
                   ))}
-                </fieldset>
+                </RadioGroup>
                 <Textarea
                   value={text}
                   onChange={(e) => setText(e.target.value)}
@@ -232,8 +224,8 @@ export function IncidentActions(p: HandleProps) {
                       disabled={pending}
                       className="justify-start"
                       onClick={() => run(() => incidentAction(p.id, { op: "hand_off", target }))}
+                      leadingIcon={<Icon />}
                     >
-                      <Icon />
                       {L.targets[target]}
                     </Button>
                   );
@@ -260,11 +252,11 @@ function NoteForm({ id, labels }: { id: string; labels: Pick<HandleLabels, "note
         act(() => addIncidentNote(id, note), { success: "saved", onDone: () => setNote("") });
       }}
     >
-      <input
+      <Input
         value={note}
         onChange={(e) => setNote(e.target.value)}
         placeholder={labels.notePlaceholder}
-        className="h-8 min-w-0 flex-1 rounded-lg border bg-surface px-3 text-body"
+        className="min-w-0 flex-1"
       />
       <Button type="submit" size="sm" variant="outline" disabled={pending || !note.trim()}>
         {labels.note}
