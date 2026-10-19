@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/atoms/button";
+import { Checkbox } from "@/components/atoms/checkbox";
 import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/molecules/sheet";
 import type { Dictionary } from "@/i18n/dictionary";
@@ -133,7 +134,7 @@ export function WorkshopSheet({
               <Field label={tw.branch} error={err("branch")}>
                 <SelectMenu value={form.branchId} options={branches} onChange={(v) => set("branchId", v)} ariaLabel={tw.branch} className={fieldSelect} />
               </Field>
-              <Check label={tw.internalField} hint={tw.internalHint} checked={form.internal} onChange={(v) => set("internal", v)} />
+              <Checkbox label={<span className="font-medium">{tw.internalField}</span>} description={tw.internalHint} checked={form.internal} onCheckedChange={(v) => set("internal", v)} />
               <div className="layout-form">
                 <Field label={tw.phoneField}>{text("phone", { type: "tel", dir: "ltr", inputMode: "tel" })}</Field>
                 <Field label={tw.whatsapp}>{text("whatsapp", { type: "tel", dir: "ltr", inputMode: "tel" })}</Field>
@@ -150,7 +151,7 @@ export function WorkshopSheet({
               <Field label={tw.brandsField} hint={tw.brandsHint}>
                 {text("brands")}
               </Field>
-              <Check label={tw.dealerField} hint={tw.dealerHint} checked={form.dealer} onChange={(v) => set("dealer", v)} />
+              <Checkbox label={<span className="font-medium">{tw.dealerField}</span>} description={tw.dealerHint} checked={form.dealer} onCheckedChange={(v) => set("dealer", v)} />
             </div>
             <SheetFooter className="mt-auto flex-row gap-2">
               <Button type="submit" disabled={pending} data-testid="workshop-save">
@@ -164,17 +165,5 @@ export function WorkshopSheet({
         </SheetContent>
       </Sheet>
     </>
-  );
-}
-
-function Check({ label, hint, checked, onChange }: { label: string; hint: string; checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <label className="flex cursor-pointer items-start gap-3 text-body">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-4 accent-brand" />
-      <span className="flex flex-col gap-0.5">
-        <span className="font-medium">{label}</span>
-        <span className="text-caption text-tertiary">{hint}</span>
-      </span>
-    </label>
   );
 }

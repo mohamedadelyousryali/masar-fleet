@@ -4,6 +4,7 @@ import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Save } from "lucide-react";
 import { Button } from "@/components/atoms/button";
+import { Checkbox } from "@/components/atoms/checkbox";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/molecules/sheet";
 import { inputClass } from "@/components/settings/field";
 import type { ReportBuilderDictionary } from "@/i18n/report-builder-dictionary";
@@ -106,10 +107,7 @@ export function SaveReport({
                 />
                 {error && <span className="block text-caption text-danger">{error}</span>}
               </label>
-              <label className="flex items-start gap-2 text-body">
-                <input type="checkbox" className="mt-0.5 size-4 accent-brand" checked={shared} onChange={(e) => setShared(e.target.checked)} />
-                <span>{rb.saveDialog.share}</span>
-              </label>
+              <Checkbox label={rb.saveDialog.share} checked={shared} onCheckedChange={setShared} />
             </div>
             <SheetFooter className="mt-auto">
               <Button type="submit" disabled={pending} data-testid="save-submit">
