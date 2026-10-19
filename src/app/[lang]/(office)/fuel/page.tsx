@@ -4,7 +4,7 @@ import { buttonVariants } from "@/components/atoms/button";
 import { StatCard } from "@/components/molecules/stat-card";
 import { PageHeader } from "@/components/organisms/page-header";
 import { PlateNumber, plateText } from "@/components/atoms/plate-number";
-import { StatusBadge } from "@/components/atoms/status-badge";
+import { Badge } from "@/components/atoms/badge";
 import { DataTable } from "@/components/organisms/data-table";
 import { describeFlag } from "@/components/incidents/describe";
 import { fuelFillExtras, listFuel, type FuelRow } from "@/db/queries/ops";
@@ -117,11 +117,11 @@ export default async function FuelPage({
   const extras = open ? await fuelFillExtras(open, data.since) : null;
   const state = (r: FuelRow) =>
     r.waiting ? (
-      <StatusBadge tone="info">{tf.state.waitingReply}</StatusBadge>
+      <Badge dot tone="info">{tf.state.waitingReply}</Badge>
     ) : r.attention ? (
-      <StatusBadge tone="warn">{tf.state.attention}</StatusBadge>
+      <Badge dot tone="warning">{tf.state.attention}</Badge>
     ) : (
-      <StatusBadge tone="neutral">{tf.state.reviewed}</StatusBadge>
+      <Badge dot tone="neutral">{tf.state.reviewed}</Badge>
     );
 
   const th =
@@ -278,9 +278,9 @@ export default async function FuelPage({
                                 .join(" · ")}
                             >
                               {r.flags.map((f) => (
-                                <StatusBadge key={f.kind} tone="warn">
+                                <Badge dot key={f.kind} tone="warning">
                                   {tf.rules[f.kind]}
-                                </StatusBadge>
+                                </Badge>
                               ))}
                             </span>
                           ) : (

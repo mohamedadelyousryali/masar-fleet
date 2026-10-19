@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/organisms/page-header";
 import { PlateNumber } from "@/components/atoms/plate-number";
-import { StatusBadge, driverStatusTone, expiryTone } from "@/components/atoms/status-badge";
+import { Badge } from "@/components/atoms/badge";
+import { driverStatusTone, expiryTone } from "@/components/fleet/status-tone";
 import { ScoreNumber, ScoreTrend, reasonText } from "@/components/drivers/score";
 import { listDrivers } from "@/db/queries/fleet";
 import { driverScorecards } from "@/db/queries/scoring";
@@ -121,13 +122,13 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
                     </td>
                     <td>
                       {d.worstDoc ? (
-                        <StatusBadge tone={expiryTone[d.worstDoc.status]}>{t.documentType[d.worstDoc.type]}</StatusBadge>
+                        <Badge dot tone={expiryTone[d.worstDoc.status]}>{t.documentType[d.worstDoc.type]}</Badge>
                       ) : (
                         <span className="text-tertiary">{t.vehicles.allValid}</span>
                       )}
                     </td>
                     <td>
-                      <StatusBadge tone={driverStatusTone[d.status]}>{t.driverStatus[d.status]}</StatusBadge>
+                      <Badge dot tone={driverStatusTone[d.status]}>{t.driverStatus[d.status]}</Badge>
                     </td>
                   </tr>
                 );

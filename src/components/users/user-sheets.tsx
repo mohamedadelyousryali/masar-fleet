@@ -8,7 +8,7 @@ import { ConfirmDialog } from "@/components/molecules/alert-dialog";
 import { Button } from "@/components/atoms/button";
 import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/molecules/sheet";
-import { StatusBadge } from "@/components/atoms/status-badge";
+import { Badge } from "@/components/atoms/badge";
 import { Field, inputClass } from "@/components/settings/field";
 import type { Role } from "@/db/schema";
 import { handOverCandidates, removesLastAdmin, workToHandOver, type OpenWork } from "@/domain/users/rules";
@@ -52,7 +52,7 @@ export type UsersCtx = {
   activeAdmins: number;
 };
 
-export const STATUS_TONE = { active: "ok", invited: "info", inactive: "neutral", expired: "warn" } as const;
+export const STATUS_TONE = { active: "success", invited: "info", inactive: "neutral", expired: "warning" } as const;
 export const statusLabel = (t: T, s: Status) => ({ active: t.active, invited: t.invited, inactive: t.inactive, expired: t.expired })[s];
 
 // The sheet opens from the end of the page: the left in Arabic.
@@ -293,7 +293,7 @@ function UserSheetBody({ row, ctx, onClose }: { row: UserRow; ctx: UsersCtx; onC
         <div className="flex flex-wrap items-center gap-2">
           <SheetTitle className="text-body-large">{row.name}</SheetTitle>
           {row.self && <span className="text-caption text-tertiary">({t.you})</span>}
-          <StatusBadge tone={STATUS_TONE[row.status]}>{statusLabel(t, row.status)}</StatusBadge>
+          <Badge dot tone={STATUS_TONE[row.status]}>{statusLabel(t, row.status)}</Badge>
         </div>
         <SheetDescription className="sr-only">{row.email}</SheetDescription>
       </SheetHeader>
@@ -432,7 +432,7 @@ function InviteSheetBody({ row, ctx, onClose }: { row: UserRow | null; ctx: User
       <SheetHeader className="border-b pe-12">
         <div className="flex flex-wrap items-center gap-2">
           <SheetTitle className="text-body-large">{row ? row.name : ti.title}</SheetTitle>
-          {row && <StatusBadge tone={STATUS_TONE[row.status]}>{statusLabel(t, row.status)}</StatusBadge>}
+          {row && <Badge dot tone={STATUS_TONE[row.status]}>{statusLabel(t, row.status)}</Badge>}
         </div>
         {row && <SheetDescription>{row.inviteLine}</SheetDescription>}
       </SheetHeader>

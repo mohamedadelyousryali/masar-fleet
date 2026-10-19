@@ -10,7 +10,7 @@ Tier 3 · the components screens are built from, sorted by atomic design.
 
 | Level | For Masar it means | Examples |
 |---|---|---|
-| **Atom** | One element or one control. It uses no other Masar component. | `button`, `input`, `status-badge`, `plate-number` |
+| **Atom** | One element or one control. It uses no other Masar component. | `button`, `input`, `badge`, `plate-number` |
 | **Molecule** | A few atoms that do one job together. | `select-menu`, `stat-card`, `alert-dialog`, `page-error` |
 | **Organism** | A whole section of a screen, with its own layout and often its own data or state. | `sidebar`, `data-table`, `side-panel`, `page-header` |
 
@@ -37,7 +37,7 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | Docs | [`atoms/`](atoms/README.md) | [`molecules/`](molecules/README.md) | [`organisms/`](organisms/README.md) |
 | Component tokens | `src/styles/tokens/components/atoms/` | — | — |
 
-- **Names.** A component's file name is its name everywhere: `status-badge.tsx`, `status-badge.stories.tsx` with the title `Components/Atoms/status-badge`, and `atoms/status-badge.md`.
+- **Names.** A component's file name is its name everywhere: `badge.tsx`, `badge.stories.tsx` with the title `Components/Atoms/badge`, and `atoms/badge.md`.
 - **Overview.** Each level opens on `Components/<Level>/Overview` (`<Level>.stories.tsx`). It lists the files in the level's folder, so it never needs editing.
 - **Component tokens** sit in the level of the component they serve and have their own page, Foundations › Component tokens: [`atoms/map-marker.md`](atoms/map-marker.md), [`atoms/plate.md`](atoms/plate.md).
 - **shadcn.** `components.json` points the `ui` alias at `@/components/atoms`, so `npx shadcn add` writes new files there. Move the file to its level if it isn't an atom, and fix its imports.
@@ -50,7 +50,7 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | Component | Level | File | Story |
 |---|---|---|---|
 | `avatar` | Atom | [`src/components/atoms/avatar.tsx`](../../../src/components/atoms/avatar.tsx) | — |
-| `badge` | Atom | [`src/components/atoms/badge.tsx`](../../../src/components/atoms/badge.tsx) | — |
+| `badge` | Atom | [`src/components/atoms/badge.tsx`](../../../src/components/atoms/badge.tsx) | [`badge.stories.tsx`](../../../src/stories/components/atoms/badge.stories.tsx) |
 | `button` | Atom | [`src/components/atoms/button.tsx`](../../../src/components/atoms/button.tsx) | — |
 | `card` | Atom | [`src/components/atoms/card.tsx`](../../../src/components/atoms/card.tsx) | — |
 | `figure` | Atom | [`src/components/atoms/figure.tsx`](../../../src/components/atoms/figure.tsx) | — |
@@ -65,7 +65,6 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `separator` | Atom | [`src/components/atoms/separator.tsx`](../../../src/components/atoms/separator.tsx) | — |
 | `skeleton` | Atom | [`src/components/atoms/skeleton.tsx`](../../../src/components/atoms/skeleton.tsx) | — |
 | `spinner` | Atom | [`src/components/atoms/spinner.tsx`](../../../src/components/atoms/spinner.tsx) | [`spinner.stories.tsx`](../../../src/stories/components/atoms/spinner.stories.tsx) |
-| `status-badge` | Atom | [`src/components/atoms/status-badge.tsx`](../../../src/components/atoms/status-badge.tsx) | — |
 | `switch` | Atom | [`src/components/atoms/switch.tsx`](../../../src/components/atoms/switch.tsx) | — |
 | `table` | Atom | [`src/components/atoms/table.tsx`](../../../src/components/atoms/table.tsx) | — |
 | `tooltip` | Atom | [`src/components/atoms/tooltip.tsx`](../../../src/components/atoms/tooltip.tsx) | — |
@@ -110,4 +109,4 @@ These stay in their feature folder (rule 4). They are the candidates to turn int
 | `bottom-nav` | `driver/` | The driver app's navigation organism |
 | `auth-shell` | `auth/` | The first **template**: the frame around sign-in, forgot, reset and invite |
 
-Also left where they are: `layout/app-toaster.tsx` (the shell's toast setup), `layout/live-pulse.tsx` and `layout/sidebar-auto-collapse.tsx` (behaviour, they draw nothing), `layout/demo-controls.tsx` (demo only), `fleet/movement.tsx` (the tone and icon of each vehicle movement, data for `status-badge`) and `brand/` (brand art).
+Also left where they are: `layout/app-toaster.tsx` (the shell's toast setup), `layout/live-pulse.tsx` and `layout/sidebar-auto-collapse.tsx` (behaviour, they draw nothing), `layout/demo-controls.tsx` (demo only), `fleet/movement.tsx` (the tone and icon of each vehicle movement, data for `badge`), `fleet/status-tone.ts` (the badge tone of every status) and `brand/` (brand art).

@@ -7,7 +7,7 @@ import { CircleCheck, CircleAlert, Download, ExternalLink, FileText, Sparkles, U
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/atoms/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/card";
-import { StatusBadge, type Tone } from "@/components/atoms/status-badge";
+import { Badge, type BadgeTone } from "@/components/atoms/badge";
 import { Spinner } from "@/components/atoms/spinner";
 import { Field, inputClass } from "@/components/settings/field";
 import { fileSize } from "@/lib/wo-upload";
@@ -202,10 +202,9 @@ function DocForm({
 
   const readTag = (on?: boolean) =>
     on ? (
-      <span className="ms-2 inline-flex items-center gap-1 rounded-full bg-info-subtle px-2 py-0.5 text-caption text-info" data-testid="read-tag">
-        <Sparkles className="icon-size-xs" />
+      <Badge tone="info" size="sm" leadingIcon={<Sparkles />} className="ms-2" data-testid="read-tag">
         {te.read}
-      </span>
+      </Badge>
     ) : null;
   const noDate = NO_PRINTED_EXPIRY.includes(slot.type) ? te.noDate[slot.type as keyof typeof te.noDate] : undefined;
 
@@ -336,17 +335,17 @@ function Current({ slot, labels, locale }: { slot: Slot; labels: Labels; locale:
     const forms = te.days as Record<Intl.LDMLPluralRule, string>;
     return fill(forms[new Intl.PluralRules(locale).select(x)] ?? forms.other, { n: new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en").format(x) });
   };
-  const tone: Tone = !d ? "danger" : d.days < 0 ? "danger" : d.days <= EXPIRING_WITHIN_DAYS ? "warn" : "ok";
+  const tone: BadgeTone = !d ? "danger" : d.days < 0 ? "danger" : d.days <= EXPIRING_WITHIN_DAYS ? "warning" : "success";
   const badge = !d ? te.missing : d.days < 0 ? te.expiredBadge : d.days <= EXPIRING_WITHIN_DAYS ? te.soon : te.valid;
   return (
     <Card data-testid="doc-current">
       <CardHeader className="flex flex-row items-center justify-between gap-3">
         <CardTitle className="text-body">{te.current}</CardTitle>
-        <StatusBadge tone={tone}>{badge}</StatusBadge>
+        <Badge dot tone={tone}>{badge}</Badge>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-body">
         {d ? (
-          tone !== "ok" && (
+          tone !== "success" && (
             <p className={cn("text-body-large font-semibold", tone === "danger" ? "text-danger" : "text-warning")} data-testid="doc-state">
               {d.days < 0 ? fill(te.expired, { days: days(-d.days) }) : fill(te.left, { days: days(d.days) })}
             </p>
@@ -423,8 +422,8 @@ function History({ rows, labels: t, inForce }: { rows: Slot["history"]; labels: 
                   <span className={cn("absolute -start-[5px] top-1.5 size-2.5 rounded-full ring-thick ring-(--color-bg-surface)", i === 0 && inForce ? "bg-brand-solid" : "bg-(--color-text-tertiary)/40")} />
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body">
                     <span className="font-medium">{r.at}</span>
-                    {i === 0 && inForce && <StatusBadge tone="info">{t.current}</StatusBadge>}
-                    {r.kind === "added" && <StatusBadge tone="neutral">{t.added}</StatusBadge>}
+                    {i === 0 && inForce && <Badge dot tone="info">{t.current}</Badge>}
+                    {r.kind === "added" && <Badge dot tone="neutral">{t.added}</Badge>}
                   </div>
                   <p className="mt-0.5 text-caption text-tertiary">{fill(t.by, { name: r.by })}</p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-tertiary">

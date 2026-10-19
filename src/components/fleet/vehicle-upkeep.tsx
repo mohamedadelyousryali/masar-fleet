@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
 import { buttonVariants } from "@/components/atoms/button";
-import { StatusBadge, workOrderTone } from "@/components/atoms/status-badge";
+import { Badge } from "@/components/atoms/badge";
+import { workOrderTone } from "@/components/fleet/status-tone";
 import type { VehicleUpkeep } from "@/db/queries/vehicle-upkeep";
 import type { Dictionary } from "@/i18n/dictionary";
 import { fill } from "@/i18n/dictionary";
@@ -80,7 +81,7 @@ export function FuelTab({ data, t, tm, locale, can }: Props) {
                     {f.check &&
                       (() => {
                         const label = f.check.verdict ? fill(tf.checkDone, { verdict: t.verdict[f.check.verdict] }) : tf.checkWaiting;
-                        const badge = <StatusBadge tone={f.check.verdict === "fraud" ? "danger" : f.check.verdict ? "info" : "warn"}>{label}</StatusBadge>;
+                        const badge = <Badge dot tone={f.check.verdict === "fraud" ? "danger" : f.check.verdict ? "info" : "warning"}>{label}</Badge>;
                         return can.fuel ? (
                           <Link prefetch={false} href={`/${locale}/fuel/${f.check.incidentId}`} data-testid="fill-check">
                             {badge}
@@ -179,7 +180,7 @@ export function MaintenanceTab({ data, vehicleId, t, tm, locale, can, woHref, ac
                   <td>{locale === "ar" ? w.titleAr : w.titleEn}</td>
                   <td className="whitespace-nowrap">{w.workshop ? name(w.workshop, locale) : "—"}</td>
                   <td>
-                    <StatusBadge tone={workOrderTone[w.status]}>{t.woStatus[w.status]}</StatusBadge>
+                    <Badge dot tone={workOrderTone[w.status]}>{t.woStatus[w.status]}</Badge>
                   </td>
                   <td className="text-end tabular-nums">{w.costSar === null ? "—" : sar(w.costSar, locale)}</td>
                   <td className="whitespace-nowrap text-tertiary">

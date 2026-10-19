@@ -1,7 +1,7 @@
 // Phase 2 of a work order, shared by the WO page and the board panel: the
 // workshop's quote and Finance's answer, the ready-by date, and Najm details
 // for accidents (docs/ux/maintenance.md).
-import { StatusBadge, type Tone } from "@/components/atoms/status-badge";
+import { Badge, type BadgeTone } from "@/components/atoms/badge";
 import { ApprovalButtons, EtaForm, InsuranceForm, QuoteForm } from "@/components/maintenance/wo-extras";
 import type { getWorkOrder } from "@/db/queries/ops";
 import type { QuoteApproval } from "@/db/schema";
@@ -15,7 +15,7 @@ type WorkOrder = NonNullable<Awaited<ReturnType<typeof getWorkOrder>>>;
 type Limits = { approvalSar: number; financeApprovalSar: number };
 type Props = { wo: WorkOrder; canAct: boolean; canApprove: boolean; limits: Limits; mt: MaintenanceDictionary; locale: Locale; now: number };
 
-const approvalTone = { pending: "warn", approved: "ok", rejected: "danger" } as const satisfies Record<QuoteApproval, Tone>;
+const approvalTone = { pending: "warning", approved: "success", rejected: "danger" } as const satisfies Record<QuoteApproval, BadgeTone>;
 // The quote is set at check-in (or ahead of it), and again after a refused overrun.
 const PLANNING = ["assigned", "in_progress"];
 // Riyadh is UTC+3 all year: the stored 17:00 local time back to its day.
@@ -23,11 +23,11 @@ const day = (d: Date | null) => (d ? new Date(d.getTime() + 3 * 3600_000).toISOS
 
 export function ApprovalBadge({ approval, mt }: { approval: QuoteApproval | null; mt: MaintenanceDictionary }) {
   if (!approval) return null;
-  return <StatusBadge tone={approvalTone[approval]}>{mt.phase2.approval[approval]}</StatusBadge>;
+  return <Badge dot tone={approvalTone[approval]}>{mt.phase2.approval[approval]}</Badge>;
 }
 
 export function LateBadge({ mt }: { mt: MaintenanceDictionary }) {
-  return <StatusBadge tone="danger">{mt.phase2.late}</StatusBadge>;
+  return <Badge dot tone="danger">{mt.phase2.late}</Badge>;
 }
 
 /** Quote, approval and ETA forms. Finance only views maintenance, so the
@@ -102,7 +102,7 @@ export function WoPhase2Rows({ wo, mt, locale, now, Row }: Props & { Row: (p: { 
       {wo.pickupOk !== null && (
         <Row label={mt.wo.pickupOk}>
           <span className="inline-flex flex-col items-end gap-1" data-testid="wo-pickup-ok">
-            <StatusBadge tone={wo.pickupOk ? "ok" : "danger"}>{wo.pickupOk ? mt.wo.okYes : mt.wo.okNo}</StatusBadge>
+            <Badge dot tone={wo.pickupOk ? "success" : "danger"}>{wo.pickupOk ? mt.wo.okYes : mt.wo.okNo}</Badge>
             {wo.pickupNote && <span dir="auto">{wo.pickupNote}</span>}
           </span>
         </Row>
