@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { CircleCheck, Download, MessageSquare, StickyNote, Wrench } from "lucide-react";
 import { Button, buttonVariants } from "@/components/atoms/button";
+import { Radio, RadioGroup } from "@/components/atoms/radio";
+import { Input } from "@/components/atoms/input";
 import type { CloseReason } from "@/db/schema";
 import { buildXlsx, saveBlob, type Cell } from "@/lib/xlsx";
 import { useAction } from "@/lib/use-action";
@@ -18,8 +20,6 @@ import {
 } from "@/server/fuel-panel-actions";
 
 export { PanelClose, PanelHost, PanelShell } from "@/components/organisms/side-panel";
-
-const field = "w-full rounded-lg border bg-surface px-3 py-2 text-body";
 
 // A flagged row opens the side panel; the URL carries it (?fill=<id>).
 export function FillRow({
@@ -83,8 +83,8 @@ export function ExportButton({
           `${fileName}.xlsx`,
         )
       }
+      leadingIcon={<Download />}
     >
-      <Download className="icon-size-md" />
       {label}
     </Button>
   );
@@ -143,35 +143,34 @@ export function FillActions({
             {labels.contact}
           </Link>
         ) : (
-          <Button size="sm" disabled>
-            <MessageSquare className="icon-size-md" />
+          <Button size="sm" disabled leadingIcon={<MessageSquare />}>
             {labels.contact}
           </Button>
         )}
         <Button
           size="sm"
-          variant={form === "workOrder" ? "secondary" : "outline"}
+          variant={form === "workOrder" ? "subtle" : "outline"}
           disabled={!canClose}
           onClick={() => toggle("workOrder")}
+          leadingIcon={<Wrench />}
         >
-          <Wrench className="icon-size-md" />
           {labels.workOrder}
         </Button>
         <Button
           size="sm"
-          variant={form === "notProblem" ? "secondary" : "outline"}
+          variant={form === "notProblem" ? "subtle" : "outline"}
           disabled={!canClose}
           onClick={() => toggle("notProblem")}
+          leadingIcon={<CircleCheck />}
         >
-          <CircleCheck className="icon-size-md" />
           {labels.notProblem}
         </Button>
         <Button
           size="sm"
-          variant={form === "note" ? "secondary" : "outline"}
+          variant={form === "note" ? "subtle" : "outline"}
           onClick={() => toggle("note")}
+          leadingIcon={<StickyNote />}
         >
-          <StickyNote className="icon-size-md" />
           {labels.note}
         </Button>
       </div>
@@ -232,21 +231,11 @@ function NotProblemForm({ txId, labels, pending, run, onDone }: FormProps) {
           });
       }}
     >
-      <p className="text-body-strong">{labels.whyNot}</p>
-      <div role="radiogroup" className="flex flex-col gap-1.5">
+      <RadioGroup<CloseReason | null> legend={labels.whyNot} name="reason" value={reason} onValueChange={setReason}>
         {(Object.keys(labels.reasons) as CloseReason[]).map((r) => (
-          <label key={r} className="flex items-center gap-2 text-body">
-            <input
-              type="radio"
-              name="reason"
-              checked={reason === r}
-              onChange={() => setReason(r)}
-              className="accent-brand"
-            />
-            {labels.reasons[r]}
-          </label>
+          <Radio key={r} value={r} label={labels.reasons[r]} />
         ))}
-      </div>
+      </RadioGroup>
       <Textarea
         value={note}
         onChange={(e) => setNote(e.target.value)}
@@ -310,12 +299,7 @@ function WorkOrderForm({
     >
       <label className="flex flex-col gap-1.5 text-body">
         <span className="font-medium">{labels.woTitle}</span>
-        <input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          required
-          className={cn(field, "h-9 py-0")}
-        />
+        <Input value={title} onChange={(e) => setTitle(e.target.value)} required />
       </label>
       <Buttons
         submit={labels.woOpen}
