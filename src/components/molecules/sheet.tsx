@@ -66,13 +66,14 @@ function SheetContent({
               <Button
                 variant="ghost"
                 className="absolute top-3 end-3"
-                size="icon-sm"
+                size="sm"
+                iconOnly
+                aria-label="Close"
               />
             }
           >
             <X
             />
-            <span className="sr-only">Close</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

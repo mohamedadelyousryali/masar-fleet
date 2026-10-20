@@ -255,7 +255,7 @@ function SidebarTrigger({
   className,
   onClick,
   ...props
-}: React.ComponentProps<typeof Button>) {
+}: Omit<React.ComponentProps<typeof Button>, "iconOnly" | "leadingIcon" | "trailingIcon" | "children" | "aria-label">) {
   const { toggleSidebar } = useSidebar()
 
   return (
@@ -263,7 +263,9 @@ function SidebarTrigger({
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
       variant="ghost"
-      size="icon-sm"
+      size="sm"
+      iconOnly
+      aria-label="Toggle Sidebar"
       className={cn(className)}
       onClick={(event) => {
         onClick?.(event)
@@ -272,7 +274,6 @@ function SidebarTrigger({
       {...props}
     >
       <PanelLeft className="rtl:rotate-180" />
-      <span className="sr-only">Toggle Sidebar</span>
     </Button>
   )
 }

@@ -189,8 +189,8 @@ export function LiveFleetView({
               setMovement("all");
               setPage(1);
             }}
+            leadingIcon={<X />}
           >
-            <X className="icon-size-md" />
             {t.list.clear}
           </Button>
         )}
@@ -220,7 +220,7 @@ export function LiveFleetView({
                     {selected.make} {selected.model}
                   </p>
                 </div>
-                <Button variant="ghost" size="icon-sm" className="-me-1.5 -mt-1 text-tertiary" onClick={() => setSelectedId(null)} aria-label={t.map.close}>
+                <Button variant="ghost" size="sm" iconOnly className="-me-1.5 -mt-1 text-tertiary" onClick={() => setSelectedId(null)} aria-label={t.map.close}>
                   <X className="icon-size-md" />
                 </Button>
               </div>

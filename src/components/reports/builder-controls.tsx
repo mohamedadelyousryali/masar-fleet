@@ -234,8 +234,7 @@ export function BuilderControls({
       </div>
 
       <div className="flex items-center justify-between border-t pt-3">
-        <Button type="button" size="sm" variant="ghost" onClick={() => changeSource(config.source)}>
-          <RotateCcw className="icon-size-sm" />
+        <Button type="button" size="sm" variant="ghost" onClick={() => changeSource(config.source)} leadingIcon={<RotateCcw />}>
           {b.reset}
         </Button>
         {pending && <Spinner tone="neutral" decorative />}

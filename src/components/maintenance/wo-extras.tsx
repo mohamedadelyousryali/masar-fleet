@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Button } from "@/components/atoms/button";
 import { Input } from "@/components/atoms/input";
-import { inputClass } from "@/components/settings/field";
 import { decideQuoteAction, setQuoteAction, setWorkOrderDetailsAction } from "@/server/actions";
 import { fill } from "@/i18n/fill";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
@@ -72,7 +71,7 @@ export function ApprovalButtons({ id, mt }: { id: string; mt: Mt }) {
           aria-label={mt.phase2.rejectReason}
         />
         <div className="flex gap-2">
-          <Button type="submit" variant="destructive" size="sm" disabled={pending || !reason.trim()} data-testid="quote-reject-confirm">
+          <Button type="submit" variant="subtle" tone="danger" size="sm" disabled={pending || !reason.trim()} data-testid="quote-reject-confirm">
             {mt.phase2.reject}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={() => setRefusing(false)}>

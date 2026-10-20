@@ -23,13 +23,14 @@ Where the layout changes, named after the device. The class prefix is the same w
 | `--breakpoint-desktop` | `80rem` · 1280px | `desktop:` | Desktop monitors: 4 cards in a row |
 | `--breakpoint-wide` | `96rem` · 1536px | `wide:` | Large monitors |
 
-### control · 6
+### control · 7
 
 Buttons, inputs and selects. Mobile and Tablet get a 44px touch target.
 
 | Token | Desktop | Tablet | Mobile | Used for |
 |---|---|---|---|---|
 | `--control-height` | → `--spacing-8` | → `--spacing-10` | → `--number-44` | Default button, input and select height |
+| `--control-height-lg` | → `--spacing-10` | → `--number-44` | → `--spacing-12` | Large button: standalone actions, empty states, auth forms |
 | `--control-icon-size` | → `--icon-size-md` | → `--icon-size-lg` | → `--icon-size-lg` | Icon inside a control |
 | `--control-border-radius` | → `--border-radius-lg` | → `--border-radius-lg` | → `--border-radius-xl` | Corners of controls |
 | `--control-padding-x` | → `--spacing-2_5` | → `--spacing-3` | → `--spacing-3` | Side padding inside a control |

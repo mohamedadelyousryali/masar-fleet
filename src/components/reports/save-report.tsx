@@ -64,8 +64,7 @@ export function SaveReport({
     <>
       {saved?.mine ? (
         <>
-          <Button size="sm" disabled={pending} onClick={() => run(() => updateReportAction({ id: saved.id, query: query().toString() }), { success: "saved", failure })} data-testid="report-update">
-            <Save className="icon-size-md" />
+          <Button size="sm" disabled={pending} onClick={() => run(() => updateReportAction({ id: saved.id, query: query().toString() }), { success: "saved", failure })} data-testid="report-update" leadingIcon={<Save />}>
             {rb.builder.update}
           </Button>
           <Button size="sm" variant="outline" onClick={start}>
@@ -73,8 +72,7 @@ export function SaveReport({
           </Button>
         </>
       ) : (
-        <Button size="sm" onClick={start} data-testid="report-save">
-          <Save className="icon-size-md" />
+        <Button size="sm" onClick={start} data-testid="report-save" leadingIcon={<Save />}>
           {saved ? rb.builder.saveAsNew : rb.builder.save}
         </Button>
       )}

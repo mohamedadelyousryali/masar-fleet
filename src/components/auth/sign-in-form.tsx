@@ -4,7 +4,6 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/atoms/button";
-import { Spinner } from "@/components/atoms/spinner";
 import { Input } from "@/components/atoms/input";
 import { signInAction } from "@/server/auth-actions";
 
@@ -73,8 +72,7 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
           {error}
         </p>
       )}
-      <Button type="submit" size="lg" className="h-11" disabled={pending} aria-busy={pending}>
-        {pending && <Spinner decorative />}
+      <Button type="submit" size="lg" loading={pending}>
         {labels.submit}
       </Button>
     </form>

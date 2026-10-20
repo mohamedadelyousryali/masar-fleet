@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Camera, CircleCheck, CircleDot, Fuel, HeartPulse, CircleQuestionMark, Mic, OctagonAlert, Package, Siren, ThumbsDown, ThumbsUp, Truck, type LucideIcon, Wrench } from "lucide-react";
+import { Button } from "@/components/atoms/button";
 import { driverReportAction } from "@/server/actions";
 import type { IssueCategory } from "@/db/schema";
 import type { DriverDictionary } from "@/i18n/driver-dictionary";
@@ -131,9 +132,9 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
           {voice && !recording ? <CircleCheck className="size-7" /> : <Mic className="size-7" />}
           {recording ? t.recording : voice ? t.voiceSaved : t.voice}
         </button>
-        <button onClick={() => setStep("continue")} className="h-14 rounded-2xl bg-brand-solid text-subtitle text-on-brand">
+        <Button size="xl" onClick={() => setStep("continue")}>
           {photo || voice ? t.send : t.skip}
-        </button>
+        </Button>
       </div>
     );
   }

@@ -7,7 +7,7 @@ import { useAction } from "@/lib/use-action";
 import { Textarea } from "@/components/atoms/textarea";
 
 // "Ask the driver": sends the fuel question in the app.
-export function AskDriverButton({ incidentId, label, variant = "default" }: { incidentId: string; label: string; variant?: "default" | "outline" }) {
+export function AskDriverButton({ incidentId, label, variant = "solid" }: { incidentId: string; label: string; variant?: "solid" | "outline" }) {
   const { pending, run } = useAction();
   return (
     <Button variant={variant} size="sm" disabled={pending} onClick={() => run(() => askDriverFuelAction(incidentId), { success: "sent" })}>

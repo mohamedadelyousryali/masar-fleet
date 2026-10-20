@@ -26,6 +26,7 @@
 /* Desktop (1024px and up). The comment after each token is its Used for. */
 :root {
   --control-height: var(--spacing-8); /* default button, input and select height */
+  --control-height-lg: var(--spacing-10); /* large button: standalone actions, empty states, auth forms */
   --control-icon-size: var(--icon-size-md); /* icon inside a control */
   --control-border-radius: var(--border-radius-lg); /* corners of controls */
   --control-padding-x: var(--spacing-2_5); /* side padding inside a control */
@@ -43,6 +44,7 @@
 @media (width < 64rem) {
   :root {
     --control-height: var(--spacing-10); /* 40 */
+    --control-height-lg: var(--number-44); /* 44: not a spacing step */
     --control-icon-size: var(--icon-size-lg); /* 20 */
     --control-border-radius: var(--border-radius-lg); /* 10 */
     --control-padding-x: var(--spacing-3); /* 12 */
@@ -59,6 +61,7 @@
 @media (width < 48rem) {
   :root {
     --control-height: var(--number-44); /* 44: not a spacing step */
+    --control-height-lg: var(--spacing-12); /* 48 */
     --control-icon-size: var(--icon-size-lg); /* 20 */
     --control-border-radius: var(--border-radius-xl); /* 14 */
     --control-padding-x: var(--spacing-3); /* 12 */

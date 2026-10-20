@@ -45,13 +45,13 @@ Value is OKLCH, then the sRGB hex to use in Figma. *Used for* lists the semantic
 | `--colors-neutral-25` | `oklch(0.987 0.002 255)` · `#fafbfc` | `--color-bg-page` |
 | `--colors-neutral-50` | `oklch(0.975 0.003 255)` · `#f5f7f9` | `--color-bg-neutral-subtle` |
 | `--colors-neutral-100` | `oklch(0.952 0.005 255)` · `#edeff2` | `--color-bg-sunken`, `--color-bg-surface-hover`, `--color-border-subtle`, `--color-bg-inverse` (Dark), `--color-text-default` (Dark), `--color-icon-default` (Dark) |
-| `--colors-neutral-200` | `oklch(0.905 0.006 255)` · `#dde0e4` | `--color-bg-sunken-hover`, `--color-border-default` |
-| `--colors-neutral-300` | `oklch(0.850 0.009 255)` · `#caced4` | `--color-border-strong`, `--color-text-secondary` (Dark), `--color-icon-secondary` (Dark) |
+| `--colors-neutral-200` | `oklch(0.905 0.006 255)` · `#dde0e4` | `--color-bg-sunken-hover`, `--color-bg-surface-pressed`, `--color-border-default` |
+| `--colors-neutral-300` | `oklch(0.850 0.009 255)` · `#caced4` | `--color-border-strong`, `--color-bg-neutral-solid-hover` (Dark), `--color-text-secondary` (Dark), `--color-icon-secondary` (Dark) |
 | `--colors-neutral-400` | `oklch(0.700 0.012 257)` · `#9a9fa6` | `--color-bg-neutral-solid` (Dark), `--color-text-tertiary` (Dark), `--color-text-placeholder` (Dark), `--color-text-disabled` (Dark), `--color-text-neutral` (Dark), `--color-icon-tertiary` (Dark), `--color-icon-disabled` (Dark), `--color-icon-neutral` (Dark) |
 | `--colors-neutral-500` | `oklch(0.560 0.014 258)` · `#6f757d` | `--color-bg-neutral-solid`, `--color-text-placeholder`, `--color-text-disabled`, `--color-icon-disabled`, `--color-icon-neutral`, `--color-chart-6` |
-| `--colors-neutral-600` | `oklch(0.460 0.014 258)` · `#535860` | `--color-text-tertiary`, `--color-text-neutral`, `--color-icon-tertiary` |
+| `--colors-neutral-600` | `oklch(0.460 0.014 258)` · `#535860` | `--color-bg-neutral-solid-hover`, `--color-text-tertiary`, `--color-text-neutral`, `--color-icon-tertiary` |
 | `--colors-neutral-700` | `oklch(0.370 0.014 258)` · `#3b4047` | `--color-text-secondary`, `--color-icon-secondary`, `--color-border-strong` (Dark) |
-| `--colors-neutral-800` | `oklch(0.300 0.013 260)` · `#2a2e34` | `--color-border-default` (Dark) |
+| `--colors-neutral-800` | `oklch(0.300 0.013 260)` · `#2a2e34` | `--color-bg-surface-pressed` (Dark), `--color-border-default` (Dark) |
 | `--colors-neutral-850` | `oklch(0.270 0.013 260)` · `#23272d` | `--color-bg-surface-hover` (Dark), `--color-border-subtle` (Dark) |
 | `--colors-neutral-875` | `oklch(0.255 0.012 260)` · `#1f2329` | `--color-bg-raised` (Dark), `--color-bg-neutral-subtle` (Dark) |
 | `--colors-neutral-900` | `oklch(0.235 0.012 260)` · `#1b1e24` | `--color-bg-sunken-hover` (Dark), `--color-bg-surface` (Dark), `--color-text-on-inverse` (Dark) |
@@ -66,12 +66,12 @@ Value is OKLCH, then the sRGB hex to use in Figma. *Used for* lists the semantic
 | `--colors-green-50` | `oklch(0.975 0.017 151)` · `#effaf1` | Not used yet |
 | `--colors-green-100` | `oklch(0.948 0.039 152)` · `#dbf6e1` | `--color-bg-success-subtle` |
 | `--colors-green-200` | `oklch(0.900 0.078 152)` · `#b8eec5` | Not used yet |
-| `--colors-green-300` | `oklch(0.830 0.122 152)` · `#87dea0` | `--color-text-success` (Dark) |
+| `--colors-green-300` | `oklch(0.830 0.122 152)` · `#87dea0` | `--color-bg-success-solid-hover` (Dark), `--color-text-success` (Dark) |
 | `--colors-green-400` | `oklch(0.745 0.148 152)` · `#58c77c` | `--color-bg-success-solid` (Dark), `--color-icon-success` (Dark), `--color-border-success` (Dark) |
 | `--colors-green-500` | `oklch(0.650 0.141 151)` · `#40a761` | Not used yet |
 | `--colors-green-600` | `oklch(0.560 0.134 150)` · `#298a48` | Not used yet |
 | `--colors-green-700` | `oklch(0.480 0.124 150)` · `#137035` | `--color-bg-success-solid`, `--color-icon-success`, `--color-border-success` |
-| `--colors-green-800` | `oklch(0.410 0.105 150)` · `#0e5929` | `--color-text-success` |
+| `--colors-green-800` | `oklch(0.410 0.105 150)` · `#0e5929` | `--color-bg-success-solid-hover`, `--color-text-success` |
 | `--colors-green-900` | `oklch(0.340 0.073 153)` · `#124325` | Not used yet |
 | `--colors-green-950` | `oklch(0.260 0.050 154)` · `#0d2b19` | `--color-bg-success-subtle` (Dark), `--color-text-on-success` (Dark) |
 
@@ -116,14 +116,14 @@ Value is OKLCH, then the sRGB hex to use in Figma. *Used for* lists the semantic
 | `--colors-red-25` | `oklch(0.990 0.004 27)` · `#fefbfa` | `--color-text-on-danger` |
 | `--colors-red-50` | `oklch(0.975 0.012 26)` · `#fff4f3` | Not used yet |
 | `--colors-red-100` | `oklch(0.948 0.025 25)` · `#fee8e5` | `--color-bg-danger-subtle` |
-| `--colors-red-200` | `oklch(0.900 0.051 24)` · `#fed2ce` | Not used yet |
-| `--colors-red-300` | `oklch(0.830 0.094 24)` · `#ffb0aa` | `--color-text-danger` (Dark) |
+| `--colors-red-200` | `oklch(0.900 0.051 24)` · `#fed2ce` | `--color-bg-danger-subtle-hover` |
+| `--colors-red-300` | `oklch(0.830 0.094 24)` · `#ffb0aa` | `--color-bg-danger-solid-hover` (Dark), `--color-text-danger` (Dark) |
 | `--colors-red-400` | `oklch(0.745 0.150 24)` · `#fd837d` | `--color-bg-danger-solid` (Dark), `--color-icon-danger` (Dark), `--color-border-danger` (Dark) |
 | `--colors-red-500` | `oklch(0.650 0.178 25)` · `#e85955` | Not used yet |
 | `--colors-red-600` | `oklch(0.560 0.190 26)` · `#cc3333` | `--color-bg-danger-solid`, `--color-icon-danger`, `--color-border-danger` |
-| `--colors-red-700` | `oklch(0.480 0.174 27)` · `#aa201f` | `--color-text-danger` |
+| `--colors-red-700` | `oklch(0.480 0.174 27)` · `#aa201f` | `--color-bg-danger-solid-hover`, `--color-text-danger` |
 | `--colors-red-800` | `oklch(0.410 0.132 26)` · `#832221` | Not used yet |
-| `--colors-red-900` | `oklch(0.340 0.089 25)` · `#5e211f` | Not used yet |
+| `--colors-red-900` | `oklch(0.340 0.089 25)` · `#5e211f` | `--color-bg-danger-subtle-hover` (Dark) |
 | `--colors-red-950` | `oklch(0.260 0.062 25)` · `#3d1614` | `--color-bg-danger-subtle` (Dark), `--color-text-on-danger` (Dark) |
 
 ### orange · 12 steps

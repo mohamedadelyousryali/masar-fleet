@@ -93,8 +93,7 @@ export function AssignIncident({
           </Button>
         )}
         {canReassign && (
-          <Button variant="outline" disabled={pending} onClick={() => setOpen(!open)} aria-expanded={open}>
-            <UserPlus />
+          <Button variant="outline" disabled={pending} onClick={() => setOpen(!open)} aria-expanded={open} leadingIcon={<UserPlus />}>
             {labels.assign}
           </Button>
         )}

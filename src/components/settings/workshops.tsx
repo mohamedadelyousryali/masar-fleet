@@ -90,13 +90,11 @@ export function WorkshopSheet({
   return (
     <>
       {workshop ? (
-        <Button size="sm" variant="ghost" onClick={start} aria-label={`${tw.edit} ${workshop.nameEn}`} data-testid="workshop-edit">
-          <Pencil className="icon-size-md" />
+        <Button size="sm" variant="ghost" onClick={start} aria-label={`${tw.edit} ${workshop.nameEn}`} data-testid="workshop-edit" leadingIcon={<Pencil />}>
           {tw.edit}
         </Button>
       ) : (
-        <Button onClick={start} data-testid="workshop-add">
-          <Plus className="icon-size-md" />
+        <Button onClick={start} data-testid="workshop-add" leadingIcon={<Plus />}>
           {tw.add}
         </Button>
       )}

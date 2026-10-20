@@ -111,10 +111,10 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
             }}
           >
             <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={120} aria-label={labels.cols.name} />
-            <Button type="submit" size="icon-sm" variant="ghost" disabled={pending || !name.trim()} aria-label={labels.rename}>
+            <Button type="submit" size="sm" iconOnly variant="ghost" disabled={pending || !name.trim()} aria-label={labels.rename}>
               <Check className="icon-size-md" />
             </Button>
-            <Button type="button" size="icon-sm" variant="ghost" onClick={() => (setName(r.name), setMode("view"))} aria-label={labels.cancel}>
+            <Button type="button" size="sm" iconOnly variant="ghost" onClick={() => (setName(r.name), setMode("view"))} aria-label={labels.cancel}>
               <X className="icon-size-md" />
             </Button>
           </form>
@@ -141,7 +141,7 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
             <span className="text-caption">{fill(labels.confirmDelete, { name: r.name })}</span>
             <Button
               size="sm"
-              variant="destructive"
+              variant="subtle" tone="danger"
               disabled={pending}
               onClick={() => run(() => deleteReportAction({ id: r.id }), { success: "done", failure })}
             >
@@ -158,7 +158,7 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
             </Link>
             {(owned || r.canDelete) && (
               <DropdownMenu>
-                <DropdownMenuTrigger className={buttonVariants({ size: "icon-sm", variant: "ghost" })} aria-label={`${labels.more} ${r.name}`}>
+                <DropdownMenuTrigger className={buttonVariants({ size: "sm", iconOnly: true, variant: "ghost" })} aria-label={`${labels.more} ${r.name}`}>
                   <Ellipsis className="icon-size-md" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
