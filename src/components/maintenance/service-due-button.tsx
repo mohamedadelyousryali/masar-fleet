@@ -4,7 +4,6 @@ import { useState } from "react";
 import { CalendarCheck } from "lucide-react";
 import { Button } from "@/components/atoms/button";
 import { Input } from "@/components/atoms/input";
-import { Spinner } from "@/components/atoms/spinner";
 import { createServiceWorkOrderAction } from "@/server/planning-actions";
 import { useAction } from "@/lib/use-action";
 
@@ -39,12 +38,12 @@ export function ServiceDueButton({
       />
       <Button
         size="sm"
-        className="h-7"
-        disabled={pending || !day}
+        loading={pending}
+        disabled={!day}
         onClick={() => act(() => createServiceWorkOrderAction(vehicleId, serviceKey, day), { success: "saved", failure: () => labels.badDay })}
         data-testid="service-book"
+        leadingIcon={<CalendarCheck />}
       >
-        {pending ? <Spinner size="sm" decorative /> : <CalendarCheck className="icon-size-sm" />}
         {pending ? labels.booking : labels.book}
       </Button>
     </span>

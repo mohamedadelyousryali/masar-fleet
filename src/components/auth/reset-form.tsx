@@ -2,7 +2,6 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/atoms/button";
-import { Spinner } from "@/components/atoms/spinner";
 import { Input } from "@/components/atoms/input";
 import { resetPasswordAction } from "@/server/auth-actions";
 
@@ -32,8 +31,7 @@ export function ResetForm({
           {error}
         </p>
       )}
-      <Button type="submit" size="lg" className="h-11" disabled={pending} aria-busy={pending}>
-        {pending && <Spinner decorative />}
+      <Button type="submit" size="lg" loading={pending}>
         {labels.savePassword}
       </Button>
     </form>

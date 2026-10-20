@@ -40,7 +40,7 @@ export function NotificationBell({
     <div className="relative">
       <Button
         variant="ghost"
-        size="icon"
+        iconOnly
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={unread.all > 0 ? `${labels.title} (${formatNumber(unread.all, locale as Locale)})` : labels.title}

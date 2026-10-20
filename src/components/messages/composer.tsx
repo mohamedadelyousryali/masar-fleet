@@ -49,8 +49,8 @@ export function Composer({
             onClick={() =>
               act(() => sendMessageAction(driverId, { templateKey: preview.key }), { success: "sent", onDone: () => setPicked(null) })
             }
+            leadingIcon={<SendHorizontal className="rtl:rotate-180" />}
           >
-            <SendHorizontal className="rtl:rotate-180" />
             {labels.send}
           </Button>
         </div>
@@ -69,7 +69,7 @@ export function Composer({
           aria-label={labels.placeholder}
           className="flex-1"
         />
-        <Button type="submit" size="icon" disabled={pending || !body.trim()} aria-label={labels.send} title={labels.send}>
+        <Button type="submit" iconOnly disabled={pending || !body.trim()} aria-label={labels.send} title={labels.send}>
           <SendHorizontal className="rtl:rotate-180" />
         </Button>
       </form>

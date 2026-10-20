@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { Camera, Play } from "lucide-react";
+import { Button } from "@/components/atoms/button";
 import { driverTripAction } from "@/server/actions";
 import { useAction } from "@/lib/use-action";
 
@@ -12,14 +13,15 @@ export function TripButton({ tripId, status, labels }: { tripId: string; status:
   const file = useRef<HTMLInputElement>(null);
   if (status === "assigned") {
     return (
-      <button
-        disabled={pending}
+      <Button
+        size="xl"
+        loading={pending}
         onClick={() => act(() => driverTripAction(tripId, "in_progress"), { success: "done" })}
-        className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-solid text-subtitle text-on-brand disabled:opacity-60"
+        className="w-full"
+        leadingIcon={<Play className="rtl:-scale-x-100" />}
       >
-        <Play className="icon-size-lg rtl:-scale-x-100" />
         {labels.start}
-      </button>
+      </Button>
     );
   }
   if (status === "in_progress") {
@@ -33,14 +35,16 @@ export function TripButton({ tripId, status, labels }: { tripId: string; status:
           className="hidden"
           onChange={() => act(() => driverTripAction(tripId, "delivered"), { success: "done" })}
         />
-        <button
-          disabled={pending}
+        <Button
+          size="xl"
+          tone="success"
+          loading={pending}
           onClick={() => file.current?.click()}
-          className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-success-solid text-subtitle text-on-success disabled:opacity-60"
+          className="w-full"
+          leadingIcon={<Camera />}
         >
-          <Camera className="icon-size-lg" />
           {labels.deliver}
-        </button>
+        </Button>
       </>
     );
   }

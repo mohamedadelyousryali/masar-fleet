@@ -19,7 +19,7 @@ export function AssignButton({
   return (
     <Button
       size="sm"
-      variant={primary ? "default" : "outline"}
+      variant={primary ? "solid" : "outline"}
       disabled={pending}
       onClick={() =>
         act(() => assignTripAction(tripId, vehicleId), {

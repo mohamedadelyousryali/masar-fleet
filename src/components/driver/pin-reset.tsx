@@ -2,8 +2,8 @@
 
 import { useActionState } from "react";
 import { Phone } from "lucide-react";
-import { Spinner } from "@/components/atoms/spinner";
 import { Input } from "@/components/atoms/input";
+import { Button } from "@/components/atoms/button";
 import { requestPinCodeAction, resetPinAction } from "@/server/auth-actions";
 
 type Labels = {
@@ -18,8 +18,6 @@ type Labels = {
   missingPin: string;
 };
 
-const submit =
-  "flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand-solid text-subtitle text-on-brand disabled:opacity-50";
 
 // Forgot PIN: phone number → code by SMS → code + new PIN. On success the
 // server sends the driver back to sign-in.
@@ -50,10 +48,9 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
             {labels.missingPin}
           </p>
         )}
-        <button type="submit" disabled={sending} aria-busy={sending} className={submit}>
-          {sending && <Spinner size="lg" decorative />}
+        <Button type="submit" size="xl" loading={sending}>
           {labels.sendCode}
-        </button>
+        </Button>
       </form>
     );
   }
@@ -78,10 +75,9 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
           {result.error === "invalid" ? labels.codeInvalid : labels.missingPin}
         </p>
       )}
-      <button type="submit" disabled={saving} aria-busy={saving} className={submit}>
-        {saving && <Spinner size="lg" decorative />}
+      <Button type="submit" size="xl" loading={saving}>
         {labels.savePin}
-      </button>
+      </Button>
     </form>
   );
 }

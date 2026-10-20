@@ -200,8 +200,7 @@ export function ThresholdsForm({ initial, locale, labels }: { initial: Threshold
         <Button type="submit" disabled={pending || !changed}>
           {pending ? labels.saving : labels.save}
         </Button>
-        <Button type="button" variant="ghost" disabled={pending} onClick={() => setConfirmReset(true)}>
-          <RotateCcw className="icon-size-md" />
+        <Button type="button" variant="ghost" disabled={pending} onClick={() => setConfirmReset(true)} leadingIcon={<RotateCcw />}>
           {labels.reset}
         </Button>
         <FormStatus

@@ -285,7 +285,7 @@ function InContextPage() {
             {t({ ar: "الحوادث", en: "Incidents" })}
             <Badge tone="danger" variant="solid" count={3} locale={locale} className="ms-auto" />
           </span>
-          <Button variant="ghost" size="icon" className="relative" aria-label={t({ ar: "الإشعارات (١٢)", en: "Notifications (12)" })}>
+          <Button variant="ghost" iconOnly className="relative" aria-label={t({ ar: "الإشعارات (١٢)", en: "Notifications (12)" })}>
             <Bell />
             <Badge tone="danger" variant="solid" size="sm" count={12} max={9} locale={locale} className="absolute -end-1 -top-1 ring-medium ring-(--color-bg-surface)" />
           </Button>

@@ -36,7 +36,7 @@ export function PendingImportNotice({
           <span>{fill(t.confirm, { n: String(count) })}</span>
           <Button
             size="sm"
-            variant="destructive"
+            variant="subtle" tone="danger"
             disabled={pending}
             onClick={() =>
               run(() => deletePendingImportAction(), { success: "done" })

@@ -45,7 +45,7 @@ function Shell({ label, closeHref, mt, children }: { label: string; closeHref: s
           href={closeHref}
           scroll={false}
           aria-label={mt.board.close}
-          className={cn(buttonVariants({ size: "icon-sm", variant: "ghost" }), "absolute end-3 top-3")}
+          className={cn(buttonVariants({ size: "sm", iconOnly: true, variant: "ghost" }), "absolute end-3 top-3")}
         >
           <X className="icon-size-md" />
         </PanelClose>

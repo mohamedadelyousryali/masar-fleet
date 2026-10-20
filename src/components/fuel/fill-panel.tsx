@@ -72,7 +72,7 @@ export function FillPanel(props: Props) {
           scroll={false}
           aria-label={tp.close}
           className={cn(
-            buttonVariants({ size: "icon-sm", variant: "ghost" }),
+            buttonVariants({ size: "sm", iconOnly: true, variant: "ghost" }),
             "absolute end-3 top-3 laptop:hidden",
           )}
         >
@@ -113,7 +113,7 @@ function Header({
         scroll={false}
         aria-label={tp.close}
         className={cn(
-          buttonVariants({ size: "icon-sm", variant: "ghost" }),
+          buttonVariants({ size: "sm", iconOnly: true, variant: "ghost" }),
           "hidden shrink-0 laptop:inline-flex",
         )}
       >
@@ -373,7 +373,7 @@ function Chat(props: Props & { name: string }) {
           href={hrefs.details}
           scroll={false}
           aria-label={tp.back}
-          className={buttonVariants({ size: "icon-sm", variant: "ghost" })}
+          className={buttonVariants({ size: "sm", iconOnly: true, variant: "ghost" })}
         >
           <ArrowLeft className="icon-size-md rtl:-scale-x-100" />
         </Link>

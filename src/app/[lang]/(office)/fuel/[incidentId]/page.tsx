@@ -290,7 +290,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                   ) : null}
                   {!check?.driverAnswer && (
                     <div>
-                      <AskDriverButton incidentId={incidentId} label={check?.askedAt ? tc.askAgain : tc.ask} variant={check?.askedAt ? "outline" : "default"} />
+                      <AskDriverButton incidentId={incidentId} label={check?.askedAt ? tc.askAgain : tc.ask} variant={check?.askedAt ? "outline" : "solid"} />
                     </div>
                   )}
                 </>
