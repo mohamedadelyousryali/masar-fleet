@@ -266,8 +266,10 @@ for (const t of Object.keys(tokenByName).filter((k) => k.startsWith("--color-ico
 G = "Borders and status dots";
 addPair("--color-border-focus", `${BGC}surface`, "ui", "focus ring (WCAG 1.4.11)");
 // Borders: 1.4.11 applies only where the edge is the only cue, so advisory.
-addPair("--color-border-strong", `${BGC}surface`, "ui", "control edge under the pointer", true);
-addPair("--color-border-default", `${BGC}surface`, "ui", "input edge at rest", true);
+addPair("--color-border-control", `${BGC}surface`, "ui", "input, checkbox and radio edge (WCAG 1.4.11)");
+addPair("--color-border-control-hover", `${BGC}surface`, "ui", "that edge under the pointer");
+addPair("--color-border-strong", `${BGC}surface`, "ui", "card edge under the pointer", true);
+addPair("--color-border-default", `${BGC}surface`, "ui", "card edge at rest", true);
 addPair(`${BGC}warning-solid`, `${BGC}surface`, "ui", "warning dot");
 addPair(`${BGC}neutral-solid`, `${BGC}surface`, "ui", "neutral status dot");
 G = "Charts";

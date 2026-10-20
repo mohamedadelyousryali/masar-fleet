@@ -87,15 +87,17 @@ Icon colors, through Masar's `icon-*` utility. It sets `color`, which lucide ico
 | `--color-icon-info` | → `--colors-blue-600` | → `--colors-blue-400` | Info icon |
 | `--color-icon-neutral` | → `--colors-neutral-500` | → `--colors-neutral-400` | Inactive status icon |
 
-### border · 8
+### border · 10
 
 Borders, dividers and the focus ring. `ring-*`, `outline-*` and `divide-*` read the same tokens.
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `--color-border-default` | → `--colors-neutral-200` | → `--colors-neutral-800` | Cards, inputs, dividers |
+| `--color-border-default` | → `--colors-neutral-200` | → `--colors-neutral-800` | Cards, panels, dividers |
 | `--color-border-subtle` | → `--colors-neutral-100` | → `--colors-neutral-850` | Row dividers inside a card |
-| `--color-border-strong` | → `--colors-neutral-300` | → `--colors-neutral-700` | Control edge under the pointer |
+| `--color-border-strong` | → `--colors-neutral-300` | → `--colors-neutral-700` | Card and menu edge under the pointer |
+| `--color-border-control` | → `--colors-neutral-500` | → `--colors-neutral-400` | Edge of an input, textarea, checkbox or radio: its only cue, so 3:1 |
+| `--color-border-control-hover` | → `--colors-neutral-600` | → `--colors-neutral-300` | That edge under the pointer |
 | `--color-border-focus` | → `--colors-brand-600` | → `--colors-brand-400` | Focus ring |
 | `--color-border-brand` | → `--colors-brand-700` | → `--colors-brand-400` | Selected card, active tab |
 | `--color-border-success` | → `--colors-green-700` | → `--colors-green-400` | Success outline |

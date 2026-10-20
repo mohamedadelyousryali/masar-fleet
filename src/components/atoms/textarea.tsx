@@ -39,7 +39,7 @@ function Textarea({ size = "md", rows = 3, maxRows, invalid, className, style, "
       rows={rows}
       style={{ "--textarea-rows": rows, ...(grows && { "--textarea-max-rows": maxRows }), ...style } as CSSProperties}
       className={cn(
-        "block w-full min-w-0 rounded-(--control-border-radius) border border-default bg-surface py-(--textarea-py) text-start text-default",
+        "block w-full min-w-0 rounded-(--control-border-radius) border border-control bg-surface py-(--textarea-py) text-start text-default",
         // Free text mixes Arabic and English: each paragraph takes the
         // direction of its first letter, an empty field keeps the page's.
         "[unicode-bidi:plaintext]",
@@ -50,7 +50,7 @@ function Textarea({ size = "md", rows = 3, maxRows, invalid, className, style, "
         grows
           ? "resize-none field-sizing-content max-h-[calc(var(--textarea-max-rows)*1lh+2*var(--textarea-py)+2*var(--border-width-thin))]"
           : "resize-y pointer-coarse:resize-none",
-        "read-write:hover:border-strong focus-visible:border-focus focus-visible:focus-ring",
+        "read-write:hover:border-control-hover focus-visible:border-focus focus-visible:focus-ring",
         "aria-invalid:border-danger aria-invalid:read-write:hover:border-danger aria-invalid:focus-visible:border-danger",
         "read-only:bg-sunken",
         "disabled:cursor-not-allowed disabled:border-subtle disabled:bg-sunken disabled:text-disabled disabled:placeholder:text-disabled",

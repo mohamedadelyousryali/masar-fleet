@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 // Space selects, and Left/Right follow the reading direction from the app's
 // DirectionProvider, so in Arabic Left moves to the next choice.
 // The mark (circle, border, dot) is the same as Checkbox and Switch:
-// --control-icon-size, border-strong, brand-solid when selected.
+// --control-icon-size, border-control, brand-solid when selected.
 
 export const RADIO_SIZES = ["sm", "md", "lg"] as const;
 export const RADIO_VARIANTS = ["ghost", "outline"] as const;
@@ -149,7 +149,7 @@ function Radio<Value>({ value, label, description, size, variant, disabled, clas
                   ? "border-subtle bg-sunken"
                   : state.checked
                     ? "border-brand bg-brand-solid group-hover/radio:bg-brand-solid-hover"
-                    : cn("bg-surface group-hover/radio:bg-surface-hover", group.invalid ? "border-danger" : "border-strong"),
+                    : cn("bg-surface group-hover/radio:bg-surface-hover", group.invalid ? "border-danger" : "border-control"),
               )
             }
           >

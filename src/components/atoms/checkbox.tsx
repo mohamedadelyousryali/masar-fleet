@@ -31,7 +31,7 @@ const SIZE: Record<CheckboxSize, string> = {
 // brand solid fill, the mark in on-brand. Invalid: danger edge. Disabled:
 // sunken fill, subtle edge, disabled mark; no opacity, so the ring stays.
 const BOX = cn(
-  "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xs border bg-surface border-strong text-on-brand outline-none transition-colors",
+  "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xs border bg-surface border-control text-on-brand outline-none transition-colors",
   "hover:border-brand group-hover/checkbox:border-brand",
   "data-checked:border-brand data-checked:bg-brand-solid data-indeterminate:border-brand data-indeterminate:bg-brand-solid",
   "data-checked:hover:bg-brand-solid-hover data-indeterminate:hover:bg-brand-solid-hover data-checked:group-hover/checkbox:bg-brand-solid-hover data-indeterminate:group-hover/checkbox:bg-brand-solid-hover",
