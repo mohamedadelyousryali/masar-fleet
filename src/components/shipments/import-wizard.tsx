@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CircleCheck, Download, FileText, TriangleAlert, Upload } from "lucide-react";
 import { Button, buttonVariants } from "@/components/atoms/button";
+import { Card, CardContent } from "@/components/atoms/card";
 import type { Dictionary } from "@/i18n/dictionary";
 import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
@@ -167,7 +168,8 @@ export function ImportWizard({
 
   if (result)
     return (
-      <div className="flex flex-col items-start gap-3 rounded-xl border bg-surface p-6">
+      <Card size="lg">
+        <CardContent className="flex flex-col items-start gap-3">
         <p
           className="flex items-center gap-2 text-subtitle"
           data-import-result
@@ -210,14 +212,16 @@ export function ImportWizard({
             {t.openList}
           </Link>
         </div>
-      </div>
+        </CardContent>
+      </Card>
     );
 
   return (
     <div className="flex flex-col gap-4">
       {/* Upload: a large drop zone; once a file is in, just its name and Replace. */}
       {file ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-surface px-4 py-3 text-body">
+        <Card>
+          <CardContent className="flex flex-wrap items-center gap-3 text-body">
           <FileText className="icon-size-md icon-tertiary" />
           <span className="font-medium">{file.name}</span>
           <span className="text-tertiary">
@@ -236,7 +240,8 @@ export function ImportWizard({
               }
             />
           </label>
-        </div>
+          </CardContent>
+        </Card>
       ) : !rows ? (
         <label
           data-dropzone
@@ -278,7 +283,8 @@ export function ImportWizard({
 
       {/* Columns match themselves; a person is asked only when unsure. */}
       {file && match && mapping && (
-        <section className="rounded-xl border bg-surface px-4 py-3 text-body">
+        <Card render={<section />}>
+          <CardContent className="text-body">
           {!(match.ambiguous.length || match.missing.length) && (
             <p className="flex items-center gap-2">
               <CircleCheck className="icon-size-md icon-success" />
@@ -326,11 +332,13 @@ export function ImportWizard({
               ))}
             </div>
           )}
-        </section>
+          </CardContent>
+        </Card>
       )}
 
       {rows && rows.length > 0 && (
-        <section className="rounded-xl border bg-surface p-4">
+        <Card render={<section />}>
+          <CardContent>
           <p className="flex items-center gap-2 font-medium" data-ready>
             <CircleCheck className="icon-size-md icon-success" />
             {fill(t.ready, { n: String(ready) })}
@@ -424,7 +432,8 @@ export function ImportWizard({
               </p>
             )}
           </div>
-        </section>
+          </CardContent>
+        </Card>
       )}
     </div>
   );

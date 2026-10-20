@@ -209,15 +209,19 @@ function DocForm({
   const noDate = NO_PRINTED_EXPIRY.includes(slot.type) ? te.noDate[slot.type as keyof typeof te.noDate] : undefined;
 
   return (
-    <form
-      className="flex flex-col gap-5 rounded-xl border bg-surface p-4"
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault();
-        submit();
-      }}
-      data-testid="doc-form"
+    <Card
+      render={
+        <form
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit();
+          }}
+          data-testid="doc-form"
+        />
+      }
     >
+      <CardContent className="flex flex-col gap-5">
       <input ref={fileRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => (pick(e.target.files?.[0]), (e.target.value = ""))} data-testid="doc-file" />
       {file ? (
         <div className={cn("flex items-center gap-3 rounded-lg border bg-neutral-subtle/50 px-3 py-2.5", fileErr && "border-danger/50")} data-testid="doc-file-chip">
@@ -322,7 +326,8 @@ function DocForm({
           {te.sample}
         </a>
       </div>
-    </form>
+      </CardContent>
+    </Card>
   );
 }
 

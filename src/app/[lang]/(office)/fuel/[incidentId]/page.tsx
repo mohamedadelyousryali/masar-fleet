@@ -92,7 +92,7 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
         {/* 2. Evidence */}
         <div className="flex min-w-0 flex-col gap-4">
           <div className="grid gap-4 tablet:grid-cols-2">
-            <Card className={cn("gap-0 overflow-hidden py-0", gps && !locationOk && "ring-danger/30")}>
+            <Card className={cn("gap-0 overflow-hidden py-0", gps && !locationOk && "border-danger/30")}>
               <div className="h-56">
                 <FillMap
                   locale={locale}
