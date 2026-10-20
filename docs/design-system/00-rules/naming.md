@@ -99,7 +99,7 @@ Surfaces go from lowest to highest: `sunken` (below the page) → `page` → `su
 | `hover` | Under the pointer |
 | `pressed` | While pressed (add only when it differs from `hover`) |
 
-Disabled is not a color state: disabled controls use `opacity/50`. Focus is not a color state: it's `border/focus` on the ring.
+Disabled has its own tokens, not an opacity: `text/disabled`, `icon/disabled` and `bg/sunken` (see [components](components.md) §3). Focus is not a color state: it's `border/focus` on the ring.
 
 ## Rules
 

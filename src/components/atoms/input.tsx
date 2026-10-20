@@ -20,9 +20,9 @@ export type InputSize = (typeof INPUT_SIZES)[number];
  * - disabled: sunken fill, subtle edge, disabled text. No opacity: the ring stays sharp.
  */
 export const inputFieldClass = cn(
-  "w-full min-w-0 border border-default bg-surface text-default transition-colors outline-none",
+  "w-full min-w-0 border border-control bg-surface text-default transition-colors outline-none",
   "placeholder:text-placeholder",
-  "hover:border-strong",
+  "hover:border-control-hover",
   "focus-visible:border-focus focus-visible:focus-ring",
   "aria-invalid:border-danger",
   "[&[readonly]]:border-default [&[readonly]]:bg-sunken",
@@ -54,7 +54,7 @@ const SIZE: Record<InputSize, SizeClasses> = {
     slot: "px-(--control-padding-x) [&_svg]:size-(--control-icon-size)",
   },
   lg: {
-    field: "h-[calc(var(--control-height)+var(--spacing-2))] rounded-(--control-border-radius) px-3 text-body",
+    field: "h-(--control-height-lg) rounded-(--control-border-radius) px-3 text-body",
     ps: "ps-[calc(var(--spacing-3)+var(--control-icon-size)+var(--control-gap))]",
     pe: "pe-[calc(var(--spacing-3)+var(--control-icon-size)+var(--control-gap))]",
     leadFlip: "[&[dir=ltr]]:in-[[dir=rtl]]:ps-3 [&[dir=ltr]]:in-[[dir=rtl]]:pe-[calc(var(--spacing-3)+var(--control-icon-size)+var(--control-gap))]",

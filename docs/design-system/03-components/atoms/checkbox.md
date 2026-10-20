@@ -47,7 +47,7 @@ The checkbox has one look in the brand color, so it has no `variant` or `tone`. 
 
 | `checked` | Box | Use it for |
 |---|---|---|
-| `false` | `--color-bg-surface`, edge `--color-border-strong` | Off |
+| `false` | `--color-bg-surface`, edge `--color-border-control` | Off |
 | `true` | `--color-bg-brand-solid`, edge `--color-border-brand`, check mark | On |
 | `"indeterminate"` | `--color-bg-brand-solid`, edge `--color-border-brand`, dash | A parent whose children are partly on. Never set by a click: a click gives `true` |
 
@@ -65,7 +65,7 @@ The checkbox has one look in the brand color, so it has no `variant` or `tone`. 
 
 | State | Background | Text | Border | Icon (mark) |
 |---|---|---|---|---|
-| `default` | `--color-bg-surface` · checked: `--color-bg-brand-solid` | `--color-text-default` | `--color-border-strong` · checked: `--color-border-brand` | `--color-text-on-brand` |
+| `default` | `--color-bg-surface` · checked: `--color-bg-brand-solid` | `--color-text-default` | `--color-border-control` · checked: `--color-border-brand` | `--color-text-on-brand` |
 | `hover` | unchanged · checked: `--color-bg-brand-solid-hover` | — | `--color-border-brand` | — |
 | `pressed` | Same as hover | — | Same as hover | — |
 | `focused` | — | — | — | `focus-visible:focus-ring` (`--color-border-focus`) on the box |
@@ -90,10 +90,9 @@ Hover applies when the pointer is over the box or anywhere on its row (`group-ho
 | Role | `checkbox`, with `aria-checked` `true` · `false` · `mixed` |
 | Keyboard | `Tab` moves to it, `Space` toggles it. `Enter` submits the form, as with a native checkbox |
 | Screen reader | Reads the label (`aria-labelledby`), the state, then the description (`aria-describedby`). With `invalid`, "invalid entry" |
-| Contrast | The checked fill passes 3:1 on `--color-bg-surface` (6.35 Light, 7.61 Dark); the mark passes 4.5:1 on it (6.16, 7.01); the danger edge 5.14 / 6.93. **The unchecked edge `--color-border-strong` is 1.58 / 1.60, below the 3:1 that WCAG 1.4.11 asks of a control's only visible edge** (open question, see below) |
+| Contrast | The checked fill passes 3:1 on `--color-bg-surface` (6.35 Light, 7.61 Dark); the mark passes 4.5:1 on it (6.16, 7.01); the danger edge 5.14 / 6.93. The unchecked edge `--color-border-control` is 4.65 / 6.27 |
 | Touch target | The row, or the hit area around a box on its own: at least `--control-touch-target` |
 
-Open question: an unchecked box needs an edge token at 3:1 on the surface. `--color-border-strong` is the shared spec for checkbox, radio and switch; a `--color-border-control` (for example neutral-500 Light, neutral-400 Dark) would fix all three at once.
 
 ## Content
 

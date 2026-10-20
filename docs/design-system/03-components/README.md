@@ -10,7 +10,7 @@ Tier 3 · the components screens are built from, sorted by atomic design.
 
 | Level | For Masar it means | Examples |
 |---|---|---|
-| **Atom** | One element or one control. It uses no other Masar component. | `button`, `input`, `badge`, `plate-number` |
+| **Atom** | One element or one control. It may use another atom (Button shows a Spinner), never a molecule. | `button`, `input`, `badge`, `plate-number` |
 | **Molecule** | A few atoms that do one job together. | `select-menu`, `stat-card`, `alert-dialog`, `page-error` |
 | **Organism** | A whole section of a screen, with its own layout and often its own data or state. | `sidebar`, `data-table`, `side-panel`, `page-header` |
 

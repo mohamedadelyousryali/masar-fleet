@@ -46,10 +46,10 @@ Value is OKLCH, then the sRGB hex to use in Figma. *Used for* lists the semantic
 | `--colors-neutral-50` | `oklch(0.975 0.003 255)` · `#f5f7f9` | `--color-bg-neutral-subtle` |
 | `--colors-neutral-100` | `oklch(0.952 0.005 255)` · `#edeff2` | `--color-bg-sunken`, `--color-bg-surface-hover`, `--color-border-subtle`, `--color-bg-inverse` (Dark), `--color-text-default` (Dark), `--color-icon-default` (Dark) |
 | `--colors-neutral-200` | `oklch(0.905 0.006 255)` · `#dde0e4` | `--color-bg-sunken-hover`, `--color-bg-surface-pressed`, `--color-border-default` |
-| `--colors-neutral-300` | `oklch(0.850 0.009 255)` · `#caced4` | `--color-border-strong`, `--color-bg-neutral-solid-hover` (Dark), `--color-text-secondary` (Dark), `--color-icon-secondary` (Dark) |
-| `--colors-neutral-400` | `oklch(0.700 0.012 257)` · `#9a9fa6` | `--color-bg-neutral-solid` (Dark), `--color-text-tertiary` (Dark), `--color-text-placeholder` (Dark), `--color-text-disabled` (Dark), `--color-text-neutral` (Dark), `--color-icon-tertiary` (Dark), `--color-icon-disabled` (Dark), `--color-icon-neutral` (Dark) |
-| `--colors-neutral-500` | `oklch(0.560 0.014 258)` · `#6f757d` | `--color-bg-neutral-solid`, `--color-text-placeholder`, `--color-text-disabled`, `--color-icon-disabled`, `--color-icon-neutral`, `--color-chart-6` |
-| `--colors-neutral-600` | `oklch(0.460 0.014 258)` · `#535860` | `--color-bg-neutral-solid-hover`, `--color-text-tertiary`, `--color-text-neutral`, `--color-icon-tertiary` |
+| `--colors-neutral-300` | `oklch(0.850 0.009 255)` · `#caced4` | `--color-border-strong`, `--color-bg-neutral-solid-hover` (Dark), `--color-text-secondary` (Dark), `--color-icon-secondary` (Dark), `--color-border-control-hover` (Dark) |
+| `--colors-neutral-400` | `oklch(0.700 0.012 257)` · `#9a9fa6` | `--color-bg-neutral-solid` (Dark), `--color-text-tertiary` (Dark), `--color-text-placeholder` (Dark), `--color-text-disabled` (Dark), `--color-text-neutral` (Dark), `--color-icon-tertiary` (Dark), `--color-icon-disabled` (Dark), `--color-icon-neutral` (Dark), `--color-border-control` (Dark) |
+| `--colors-neutral-500` | `oklch(0.560 0.014 258)` · `#6f757d` | `--color-bg-neutral-solid`, `--color-text-placeholder`, `--color-text-disabled`, `--color-icon-disabled`, `--color-icon-neutral`, `--color-border-control`, `--color-chart-6` |
+| `--colors-neutral-600` | `oklch(0.460 0.014 258)` · `#535860` | `--color-bg-neutral-solid-hover`, `--color-text-tertiary`, `--color-text-neutral`, `--color-icon-tertiary`, `--color-border-control-hover` |
 | `--colors-neutral-700` | `oklch(0.370 0.014 258)` · `#3b4047` | `--color-text-secondary`, `--color-icon-secondary`, `--color-border-strong` (Dark) |
 | `--colors-neutral-800` | `oklch(0.300 0.013 260)` · `#2a2e34` | `--color-bg-surface-pressed` (Dark), `--color-border-default` (Dark) |
 | `--colors-neutral-850` | `oklch(0.270 0.013 260)` · `#23272d` | `--color-bg-surface-hover` (Dark), `--color-border-subtle` (Dark) |

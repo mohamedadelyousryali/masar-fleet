@@ -14,10 +14,10 @@ A property has the same name and the same values everywhere. Figma uses Title Ca
 
 | Figma property | Kind in Figma | Code prop | Values | Default | Means |
 |---|---|---|---|---|---|
-| `Variant` | Variant | `variant` | `solid` · `subtle` · `outline` · `ghost` · `link` (each component uses the subset it needs) | `solid` | How strong it looks: emphasis, not meaning |
-| `Tone` | Variant | `tone` | `brand` · `neutral` · `info` · `success` · `warning` · `danger` (· `current` for icons and spinners: the parent's text color, so it reads on any fill) | `brand` (controls) · `neutral` (indicators) · `current` (icons and spinners) | What it means: the color family, from the `--color-*-{tone}` tokens |
+| `Variant` | Variant | `variant` | `solid` · `subtle` · `outline` · `ghost` · `link` (each component uses the subset it needs) | `solid`, unless the component's doc names another (Badge `subtle`, Radio `ghost`) | How strong it looks: emphasis, not meaning |
+| `Tone` | Variant | `tone` | `brand` · `neutral` · `info` · `success` · `warning` · `danger` (· `current` for icons and spinners: the parent's text color, so it reads on any fill) | the variant's first tone: `brand` for solid controls, `neutral` for subtle, outline and ghost and for indicators, `current` for icons and spinners | What it means: the color family, from the `--color-*-{tone}` tokens |
 | `Size` | Variant | `size` | `xs` · `sm` · `md` · `lg` · `xl` (each component uses the subset it needs) | `md` | Height and density. `md` is the default control, `xl` is the driver app's main action |
-| `State` | Variant | — (comes from the DOM) | `default` · `hover` · `pressed` · `focused` · `disabled` · `loading` · `error` | `default` | Figma draws each state; code gets it from `:hover`, `:active`, `:focus-visible`, `disabled`, `loading`, `aria-invalid` |
+| `State` | Variant | — (comes from the DOM) | `default` · `hover` · `pressed` · `focused` · `disabled` · `read-only` · `loading` · `error` | `default` | Figma draws each state; code gets it from `:hover`, `:active`, `:focus-visible`, `disabled`, `readOnly`, `loading`, `aria-invalid` |
 | `Checked` / `Selected` | Variant | `checked` / `selected` | `false` · `true` (· `indeterminate` for Checkbox) | `false` | A separate axis from `State`, so `focused` + `checked` exists |
 | `Icon only` | Variant | `iconOnly` | `false` · `true` | `false` | Square, no label. Needs an `aria-label` in code |
 | `Leading icon` | Boolean + Instance swap | `leadingIcon` | an icon | none | Icon before the label. **Leading/Trailing, never Left/Right**: in Arabic the leading side is the right |
@@ -25,8 +25,11 @@ A property has the same name and the same values everywhere. Figma uses Title Ca
 | `Label` | Text | `children` (or `label`) | text | — | The visible text. Never hard-coded inside the component |
 | `Description` / `Helper` | Boolean + Text | `description` / `hint` | text | none | Secondary text under the main text |
 | `Error` | Text | `error` | text | none | Shown only in the `error` state |
+| `Shape` | Variant | `shape` | `text` · `rect` · `circle` · `control` | per component | What a placeholder stands in for (Skeleton) |
 
 - **Property order in Figma:** Variant → Tone → Size → State → Checked → booleans → text.
+- **A property the table doesn't list** is fine when a component needs it (Switch `controlPosition`, Badge `count` and `pulse`). Its doc names it, and it follows the same casing and value rules.
+- **Surfaces have no variant.** Card has one edge treatment; a one-off edge (dashed) is a class, not a variant.
 - **Booleans instead of variants** when a part only shows or hides (an icon, a description, a dismiss button). A new variant axis only when the part changes the layout or the colors.
 - **Private parts** start with `_` in Figma (`_Menu Item`) and are not exported on their own in code, or only as part of their parent (`DropdownMenuItem` inside `DropdownMenu`). They have no page of their own; the parent's page documents them in Anatomy.
 - **No new name for an old idea.** `danger`, not `destructive` or `error`, for the red tone (the tokens say `danger`). `disabled`, not `inactive`. `md`, not `default`, for the middle size.
@@ -40,7 +43,7 @@ Sizes come from the control tokens, so a component grows on touch screens withou
 | `xs` | 24 | `--spacing-6` | Inside table cells and dense toolbars only |
 | `sm` | 28 | `--spacing-7` | Compact controls beside small text |
 | `md` | 32 · 40 · 44 (desktop · tablet · mobile) | `--control-height` | The default. Changes per screen width on its own |
-| `lg` | 40 · 44 · 48 | `--control-height` + `--spacing-2` | Standalone actions, empty states, auth forms |
+| `lg` | 40 · 44 · 48 | `--control-height-lg` | Standalone actions, empty states, auth forms |
 | `xl` | 56 | `--spacing-14` | The driver app's main actions (Start trip, Delivered) |
 
 Padding, gap, icon size and corner radius come from `--control-padding-x`, `--control-gap`, `--control-icon-size` and `--control-border-radius` for `md`, and from the spacing, icon-size and border-radius scales for the others. A component never picks a raw number.
@@ -58,6 +61,8 @@ Every interactive component has every state below, and its doc lists the tokens 
 | `disabled` | `disabled` on native controls, `aria-disabled="true"` when it must stay focusable | Text `--color-text-disabled`, icon `--color-icon-disabled`; no `opacity-*` shortcuts that also fade the focus ring |
 | `loading` | `loading` prop → `aria-busy="true"`, the Spinner atom, the control keeps its width | Not clickable while loading; the label stays for screen readers |
 | `error` | `aria-invalid="true"` + `aria-describedby` to the error text | `--color-border-danger`; never color alone, the error text says what's wrong |
+
+A state that can't happen is left out, and the doc says why: a switch or checkbox acts at once, so it has no `loading`; a badge isn't interactive, so it has no `hover`. Text fields show their focus ring on a click too, because browsers treat a click in a field as keyboard focus.
 
 ## 4. Every screen, theme and language
 
