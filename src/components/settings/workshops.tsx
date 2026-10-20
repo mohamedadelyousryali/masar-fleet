@@ -9,7 +9,8 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import type { Dictionary } from "@/i18n/dictionary";
 import { useAction } from "@/lib/use-action";
 import { addWorkshopAction, updateWorkshopAction, type WorkshopInput } from "@/server/workshop-actions";
-import { Field, inputClass } from "./field";
+import { Input, type InputProps } from "@/components/atoms/input";
+import { Field } from "./field";
 
 type T = Dictionary["settings"];
 type ErrorCode = keyof T["workshops"]["errors"];
@@ -82,8 +83,8 @@ export function WorkshopSheet({
     setOpen(true);
   };
 
-  const text = (k: "nameAr" | "nameEn" | "phone" | "whatsapp" | "address" | "lat" | "lng" | "brands", props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
-    <input value={form[k]} onChange={(e) => set(k, e.target.value)} className={inputClass} {...props} />
+  const text = (k: "nameAr" | "nameEn" | "phone" | "whatsapp" | "address" | "lat" | "lng" | "brands", props: InputProps = {}) => (
+    <Input value={form[k]} onChange={(e) => set(k, e.target.value)} {...props} />
   );
 
   return (

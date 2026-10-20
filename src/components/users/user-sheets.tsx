@@ -10,7 +10,8 @@ import { Radio, RadioGroup } from "@/components/atoms/radio";
 import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/molecules/sheet";
 import { Badge } from "@/components/atoms/badge";
-import { Field, inputClass } from "@/components/settings/field";
+import { Input } from "@/components/atoms/input";
+import { Field } from "@/components/settings/field";
 import type { Role } from "@/db/schema";
 import { handOverCandidates, removesLastAdmin, workToHandOver, type OpenWork } from "@/domain/users/rules";
 import type { Dictionary } from "@/i18n/dictionary";
@@ -92,10 +93,10 @@ function NameFields({ first, last, onChange, ctx, disabled, error }: { first: st
   return (
     <div className="grid gap-3 tablet:grid-cols-2">
       <Field label={ts.firstName} error={error}>
-        <input value={first} disabled={disabled} onChange={(e) => onChange("first", e.target.value)} aria-invalid={!!error} autoComplete="off" className={inputClass} />
+        <Input value={first} disabled={disabled} onChange={(e) => onChange("first", e.target.value)} invalid={!!error} autoComplete="off" />
       </Field>
       <Field label={ts.lastName}>
-        <input value={last} disabled={disabled} onChange={(e) => onChange("last", e.target.value)} autoComplete="off" className={inputClass} />
+        <Input value={last} disabled={disabled} onChange={(e) => onChange("last", e.target.value)} autoComplete="off" />
       </Field>
     </div>
   );
@@ -302,18 +303,17 @@ function UserSheetBody({ row, ctx, onClose }: { row: UserRow; ctx: UsersCtx; onC
           }}
         />
         <Field label={t.email} error={emailError}>
-          <input
+          <Input
             type="email"
             dir="ltr"
             value={v.email}
             disabled={!active}
             autoComplete="off"
-            aria-invalid={!!emailError}
+            invalid={!!emailError}
             onChange={(e) => {
               setError(null);
               setV((x) => ({ ...x, email: e.target.value }));
             }}
-            className={`${inputClass} text-start`}
           />
         </Field>
         <div>
@@ -439,14 +439,13 @@ function InviteSheetBody({ row, ctx, onClose }: { row: UserRow | null; ctx: User
           }}
         />
         <Field label={ti.email} hint={row ? ts.emailResends : undefined} error={errText("email") ?? errText("alreadyUser") ?? errText("pending")}>
-          <input
+          <Input
             type="email"
             dir="ltr"
             value={v.email}
             onChange={set("email")}
             autoComplete="off"
-            aria-invalid={["email", "alreadyUser", "pending"].includes(error?.code ?? "")}
-            className={`${inputClass} text-start`}
+            invalid={["email", "alreadyUser", "pending"].includes(error?.code ?? "")}
           />
         </Field>
         {!row && error?.code === "pending" && error.inviteId && (
@@ -471,8 +470,7 @@ function InviteSheetBody({ row, ctx, onClose }: { row: UserRow | null; ctx: User
       </div>
 
       <SheetFooter className="flex-row border-t">
-        <Button type="submit" disabled={pending}>
-          {!row && <SendHorizontal className="icon-size-md rtl:rotate-180" />}
+        <Button type="submit" disabled={pending} leadingIcon={row ? undefined : <SendHorizontal className="rtl:rotate-180" />}>
           {row ? (pending ? ts.saving : emailChanged ? ti.submit : ts.save) : pending ? ti.sending : ti.submit}
         </Button>
         <Button type="button" variant="ghost" onClick={onClose}>

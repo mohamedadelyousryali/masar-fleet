@@ -1,4 +1,6 @@
 import { TriangleAlert, CircleCheck } from "lucide-react";
+import { inputFieldClass } from "@/components/atoms/input";
+import { cn } from "@/lib/utils";
 
 // Small building blocks shared by the Settings and Users forms.
 
@@ -28,8 +30,9 @@ export function Field({
   );
 }
 
-export const inputClass =
-  "h-9 rounded-lg border bg-surface px-3 text-body disabled:opacity-60 aria-invalid:border-danger aria-invalid:ring-medium aria-invalid:ring-danger/20";
+// The field look for elements that aren't a text input (a textarea, a picker
+// button), at the md size. Text inputs use the Input atom.
+export const inputClass = cn(inputFieldClass, "h-(--control-height) rounded-(--control-border-radius) px-(--control-padding-x) text-body");
 
 // One line under a form: saved (green) or what went wrong (red).
 export function FormStatus({ ok, error }: { ok?: string | null; error?: string | null }) {

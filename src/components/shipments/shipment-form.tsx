@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/atoms/button";
-import { Field, FormStatus, inputClass } from "@/components/settings/field";
+import { Input } from "@/components/atoms/input";
+import { Field, FormStatus } from "@/components/settings/field";
 import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
 import type { Dictionary } from "@/i18n/dictionary";
 import { useAction } from "@/lib/use-action";
@@ -97,11 +98,10 @@ export function ShipmentForm({
         {mode === "create" && (
           <>
             <Field label={tf.customer} error={err(["customer"])}>
-              <input
+              <Input
                 value={v.customer}
                 onChange={set("customer")}
-                aria-invalid={error === "customer"}
-                className={inputClass}
+                invalid={error === "customer"}
                 autoComplete="off"
               />
             </Field>
@@ -110,11 +110,10 @@ export function ShipmentForm({
               hint={tf.customerRefHint}
               error={err(["duplicate_ref"])}
             >
-              <input
+              <Input
                 value={v.customerRef}
                 onChange={set("customerRef")}
                 dir="ltr"
-                className={`${inputClass} text-start`}
                 autoComplete="off"
               />
             </Field>
@@ -154,80 +153,72 @@ export function ShipmentForm({
           />
         </Field>
         <Field label={tf.addressNote}>
-          <input
+          <Input
             value={v.addressNote}
             onChange={set("addressNote")}
-            className={inputClass}
             autoComplete="off"
           />
         </Field>
         <div className="grid grid-cols-3 gap-2 tablet:col-span-2">
           <Field label={tf.day} error={err(["window"])}>
-            <input
+            <Input
               type="date"
               value={v.day}
               onChange={set("day")}
               disabled={mode === "edit"}
               dir="ltr"
-              className={inputClass}
             />
           </Field>
           <Field label={tf.from}>
-            <input
+            <Input
               type="time"
               value={v.from}
               onChange={set("from")}
-              aria-invalid={error === "window"}
+              invalid={error === "window"}
               dir="ltr"
-              className={inputClass}
             />
           </Field>
           <Field label={tf.to}>
-            <input
+            <Input
               type="time"
               value={v.to}
               onChange={set("to")}
-              aria-invalid={error === "window"}
+              invalid={error === "window"}
               dir="ltr"
-              className={inputClass}
             />
           </Field>
         </div>
         <Field label={tf.weight} error={err(["weight"])}>
-          <input
+          <Input
             type="number"
             min={1}
             value={v.weightKg}
             onChange={set("weightKg")}
-            aria-invalid={error === "weight"}
+            invalid={error === "weight"}
             dir="ltr"
-            className={inputClass}
           />
         </Field>
         <Field label={tf.cargo}>
-          <input
+          <Input
             value={v.cargo}
             onChange={set("cargo")}
-            className={inputClass}
             autoComplete="off"
           />
         </Field>
         <Field label={tf.recipientName}>
-          <input
+          <Input
             value={v.recipientName}
             onChange={set("recipientName")}
-            className={inputClass}
             autoComplete="off"
           />
         </Field>
         <Field label={tf.recipientPhone} error={err(["phone"])}>
-          <input
+          <Input
             value={v.recipientPhone}
             onChange={set("recipientPhone")}
             inputMode="tel"
             dir="ltr"
-            aria-invalid={error === "phone"}
-            className={`${inputClass} text-start`}
+            invalid={error === "phone"}
             autoComplete="off"
           />
         </Field>

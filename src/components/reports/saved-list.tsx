@@ -6,11 +6,10 @@ import { Check, FileChartColumnIncreasing, Lock, Ellipsis, Users, X } from "luci
 import { Button, buttonVariants } from "@/components/atoms/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/molecules/dropdown-menu";
-import { inputClass } from "@/components/settings/field";
+import { Input } from "@/components/atoms/input";
 import { fill } from "@/i18n/fill";
 import type { ReportBuilderDictionary } from "@/i18n/report-builder-dictionary";
 import { useAction } from "@/lib/use-action";
-import { cn } from "@/lib/utils";
 import { deleteReportAction, renameReportAction, shareReportAction } from "@/server/report-actions";
 
 export type SavedItem = {
@@ -111,7 +110,7 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
               rename();
             }}
           >
-            <input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={120} className={cn(inputClass, "h-8")} aria-label={labels.cols.name} />
+            <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={120} aria-label={labels.cols.name} />
             <Button type="submit" size="icon-sm" variant="ghost" disabled={pending || !name.trim()} aria-label={labels.rename}>
               <Check className="icon-size-md" />
             </Button>

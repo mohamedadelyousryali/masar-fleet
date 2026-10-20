@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/components/atoms/button";
 import { Spinner } from "@/components/atoms/spinner";
+import { Input } from "@/components/atoms/input";
 import { resetPasswordAction } from "@/server/auth-actions";
 
 export function ResetForm({
@@ -23,7 +24,7 @@ export function ResetForm({
       {(["password", "confirm"] as const).map((name) => (
         <label key={name} className="flex flex-col gap-1.5 text-body">
           <span className="font-medium">{name === "password" ? labels.newPassword : labels.confirmPassword}</span>
-          <input name={name} type="password" autoComplete="new-password" minLength={8} dir="ltr" required aria-invalid={!!error} className="h-11 rounded-lg border bg-surface px-3 text-start" />
+          <Input size="lg" name={name} type="password" autoComplete="new-password" minLength={8} dir="ltr" required invalid={!!error} />
         </label>
       ))}
       {error && (

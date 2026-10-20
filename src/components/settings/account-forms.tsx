@@ -6,7 +6,8 @@ import { Button } from "@/components/atoms/button";
 import type { Dictionary } from "@/i18n/dictionary";
 import { useAction } from "@/lib/use-action";
 import { changePasswordAction, updateNotificationsAction, updateProfileAction } from "@/server/settings-actions";
-import { Field, FormStatus, inputClass } from "./field";
+import { Input } from "@/components/atoms/input";
+import { Field, FormStatus } from "./field";
 
 type T = Dictionary["settings"];
 
@@ -39,17 +40,17 @@ export function ProfileForm({ initial, t }: { initial: { nameAr: string; nameEn:
     >
       <div className="layout-form">
         <Field label={t.profile.nameAr} error={errFor("name")}>
-          <input value={v.nameAr} onChange={set("nameAr")} dir="rtl" lang="ar" aria-invalid={!!errFor("name") && !v.nameAr.trim()} className={inputClass} />
+          <Input value={v.nameAr} onChange={set("nameAr")} dir="rtl" lang="ar" invalid={!!errFor("name") && !v.nameAr.trim()} />
         </Field>
         <Field label={t.profile.nameEn}>
-          <input value={v.nameEn} onChange={set("nameEn")} dir="ltr" lang="en" aria-invalid={!!errFor("name") && !v.nameEn.trim()} className={inputClass} />
+          <Input value={v.nameEn} onChange={set("nameEn")} dir="ltr" lang="en" invalid={!!errFor("name") && !v.nameEn.trim()} />
         </Field>
       </div>
       <Field label={t.profile.email} hint={t.profile.emailHint} error={errFor("email", "emailTaken")}>
-        <input type="email" value={v.email} onChange={set("email")} dir="ltr" autoComplete="email" aria-invalid={!!errFor("email", "emailTaken")} className={`${inputClass} text-start`} />
+        <Input type="email" value={v.email} onChange={set("email")} dir="ltr" autoComplete="email" invalid={!!errFor("email", "emailTaken")} />
       </Field>
       <Field label={t.profile.phone} hint={t.profile.phoneHint} error={errFor("phone")}>
-        <input type="tel" value={v.phone} onChange={set("phone")} dir="ltr" autoComplete="tel" aria-invalid={!!errFor("phone")} className={`${inputClass} text-start`} />
+        <Input type="tel" value={v.phone} onChange={set("phone")} dir="ltr" autoComplete="tel" invalid={!!errFor("phone")} />
       </Field>
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending}>
@@ -111,17 +112,16 @@ export function PasswordForm({ t }: { t: T }) {
   const { pending, run } = useAction();
   const field = (k: keyof typeof v, label: string, auto: string, err: boolean) => (
     <Field label={label} error={err && error ? t.password.errors[error] : null}>
-      <input
+      <Input
         type="password"
         value={v[k]}
         autoComplete={auto}
         dir="ltr"
-        aria-invalid={err && !!error}
+        invalid={err && !!error}
         onChange={(e) => {
           setSaved(false);
           setV((x) => ({ ...x, [k]: e.target.value }));
         }}
-        className={`${inputClass} text-start`}
       />
     </Field>
   );

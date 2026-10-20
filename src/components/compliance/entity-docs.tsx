@@ -9,7 +9,8 @@ import { Button, buttonVariants } from "@/components/atoms/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/card";
 import { Badge, type BadgeTone } from "@/components/atoms/badge";
 import { Spinner } from "@/components/atoms/spinner";
-import { Field, inputClass } from "@/components/settings/field";
+import { Input } from "@/components/atoms/input";
+import { Field } from "@/components/settings/field";
 import { fileSize } from "@/lib/wo-upload";
 import { NO_PRINTED_EXPIRY, readDocument } from "@/lib/doc-reader";
 import { cn } from "@/lib/utils";
@@ -285,14 +286,14 @@ function DocForm({
       <div className="grid gap-4 tablet:grid-cols-2">
         <Field label={t.number} error={err("number_required", "duplicate_number")}>
           <span className="contents">
-            <input dir="ltr" value={v.number} onChange={set("number")} autoComplete="off" aria-invalid={!!err("number_required", "duplicate_number")} className={`${inputClass} text-start`} data-testid="doc-number" />
+            <Input dir="ltr" value={v.number} onChange={set("number")} autoComplete="off" invalid={!!err("number_required", "duplicate_number")} data-testid="doc-number" />
           </span>
         </Field>
         <Field label={slot.doc ? t.expiry : t.addExpiry} hint={noDate} error={err("date_not_future")}>
-          <input type="date" value={v.expiresAt} onChange={set("expiresAt")} aria-invalid={!!err("date_not_future")} className={inputClass} data-testid="doc-expiry" />
+          <Input type="date" value={v.expiresAt} onChange={set("expiresAt")} invalid={!!err("date_not_future")} data-testid="doc-expiry" />
         </Field>
         <Field label={t.cost} hint={t.costHint} error={err("cost_invalid")}>
-          <input type="number" min={0} step="0.01" inputMode="decimal" dir="ltr" value={v.cost} onChange={set("cost")} aria-invalid={!!err("cost_invalid")} className={`${inputClass} text-start`} data-testid="doc-cost" />
+          <Input type="number" min={0} step="0.01" inputMode="decimal" dir="ltr" value={v.cost} onChange={set("cost")} invalid={!!err("cost_invalid")} data-testid="doc-cost" />
         </Field>
       </div>
       {(read?.number || read?.expiresAt) && (
