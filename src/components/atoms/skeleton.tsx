@@ -53,7 +53,7 @@ const CONTROL: Record<SkeletonSize, string> = {
   xs: "h-6 rounded-md",
   sm: "h-7 rounded-md",
   md: "h-(--control-height) rounded-(--control-border-radius)",
-  lg: "h-[calc(var(--control-height)+var(--spacing-2))] rounded-(--control-border-radius)",
+  lg: "h-(--control-height-lg) rounded-(--control-border-radius)",
   xl: "h-14 rounded-(--control-border-radius)",
 };
 

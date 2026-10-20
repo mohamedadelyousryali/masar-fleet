@@ -25,7 +25,7 @@ A text field for more than one line: a note, a reason, a reply. It looks like `i
 ## Anatomy
 
 ```
-╭───────────────────────────────╮  ← border: --color-border-default, radius --control-border-radius
+╭───────────────────────────────╮  ← border: --color-border-control, radius --control-border-radius
 │ Front tyre worn on the inside │  ← text: text-body, --color-text-default
 │ edge.                         │     padding: --control-padding-x · --spacing-2
 │                             ⟋ │  ← resize handle (fixed height, pointer devices only)
@@ -34,7 +34,7 @@ A text field for more than one line: a note, a reason, a reply. It looks like `i
 
 | Part | What it is | Token |
 |---|---|---|
-| Field | A native `<textarea>` | `--color-bg-surface`, `--color-border-default`, `--control-border-radius` |
+| Field | A native `<textarea>` | `--color-bg-surface`, `--color-border-control`, `--control-border-radius` |
 | Text | What the user types | `text-body` (`md`) or `text-body-large` (`lg`), `--color-text-default` |
 | Placeholder | A hint shown while empty | `--color-text-placeholder` |
 | Resize handle | Lets the user drag a fixed-height field taller | Browser-drawn |
@@ -61,8 +61,8 @@ The height is set by `rows`, not by `--control-height`. With `py` at `--spacing-
 
 | State | Background | Text | Border | Icon |
 |---|---|---|---|---|
-| `default` | `--color-bg-surface` | `--color-text-default`; placeholder `--color-text-placeholder` | `--color-border-default` | — |
-| `hover` | `--color-bg-surface` | `--color-text-default` | `--color-border-strong` | — |
+| `default` | `--color-bg-surface` | `--color-text-default`; placeholder `--color-text-placeholder` | `--color-border-control` | — |
+| `hover` | `--color-bg-surface` | `--color-text-default` | `--color-border-control-hover` | — |
 | `focused` | `--color-bg-surface` | `--color-text-default` | `--color-border-focus` + `focus-ring` | — |
 | `error` | `--color-bg-surface` | `--color-text-default` | `--color-border-danger` (also on hover and focus) | — |
 | `disabled` | `--color-bg-sunken` | `--color-text-disabled` | `--color-border-subtle` | — |
@@ -86,7 +86,7 @@ There is no `pressed` or `loading` state. While a form submits, disable its butt
 | Role | A native `<textarea>`: a multi-line text box |
 | Keyboard | Tab in and out; Enter makes a new line (it never submits the form) |
 | Screen reader | Reads the label, then the text. Always give it a `<label htmlFor>` or `aria-label`; a placeholder isn't a label. With `invalid`, it says "invalid entry" and reads the error text through `aria-describedby` |
-| Contrast | Text `--color-text-default` on `--color-bg-surface` and on `--color-bg-sunken` passes 4.5:1 in Light and Dark. The focus and danger borders pass 3:1. The default and hover borders (`--color-border-default`, `--color-border-strong`) don't (about 1.6:1 for strong in Light), the same as `input`: the label and the field's fill mark it out |
+| Contrast | Text `--color-text-default` on `--color-bg-surface` and on `--color-bg-sunken` passes 4.5:1 in Light and Dark. The focus and danger borders pass 3:1. `--color-border-control` is 4.65:1 (Light) / 6.27:1 (Dark) at rest and `--color-border-control-hover` 7.16:1 / 10.57:1 under the pointer, so the edge alone passes the 3:1 that WCAG 1.4.11 asks of a control |
 | Touch target | Two rows or more is taller than 44 on every screen |
 
 Text fields match `:focus-visible` on a mouse click too, so the focus ring also shows after a click. That is how browsers mark the field that takes typing.

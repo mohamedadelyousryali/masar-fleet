@@ -36,7 +36,7 @@ A single-line text field: names, references, emails, phone numbers, dates, amoun
 
 | Part | What it is | Token |
 |---|---|---|
-| Box | The native `<input>`: border, fill, corner | `--color-border-default`, `--color-bg-surface`, `--control-border-radius` |
+| Box | The native `<input>`: border, fill, corner | `--color-border-control`, `--color-bg-surface`, `--control-border-radius` |
 | Value | The typed text | `--color-text-default`, text style `body` |
 | Placeholder | A hint of the format, never the label | `--color-text-placeholder` |
 | Leading icon | Says what the field is for (search, phone). Start edge: right in Arabic | `--color-icon-tertiary`, `--control-icon-size` |
@@ -56,7 +56,7 @@ An input has one look, so it has no `variant` and no `tone`. Red comes only from
 |---|---|---|---|---|---|
 | `sm` | 28 (`h-7`) | `--spacing-2` | `--icon-size-sm` | `caption` | Table toolbars, cells being edited, filters next to 28px selects |
 | `md` (default) | 32 · 40 · 44 (`--control-height`) | `--control-padding-x` | `--control-icon-size` | `body` | Every office form |
-| `lg` | 40 · 48 · 52 (`--control-height` + `--spacing-2`) | `--spacing-3` | `--control-icon-size` | `body` | Sign-in, forgot password, reset, accept invite |
+| `lg` | 40 · 44 · 48 (`--control-height-lg`) | `--spacing-3` | `--control-icon-size` | `body` | Sign-in, forgot password, reset, accept invite |
 | `xl` | 56 (`h-14`) | `--spacing-4` | `--icon-size-lg` | `body-large` | The driver app: phone, PIN, code, odometer |
 
 Corners: `sm` `--border-radius-lg`; `md` and `lg` `--control-border-radius`; `xl` `--border-radius-2xl`, like the driver cards. With an icon, the text moves in by padding + icon + `--control-gap` (or the size's own gap).
@@ -65,8 +65,8 @@ Corners: `sm` `--border-radius-lg`; `md` and `lg` `--control-border-radius`; `xl
 
 | State | Background | Text | Border | Icon |
 |---|---|---|---|---|
-| `default` | `--color-bg-surface` | `--color-text-default`; placeholder `--color-text-placeholder` | `--color-border-default` | `--color-icon-tertiary` |
-| `hover` | `--color-bg-surface` | same | `--color-border-strong` | same |
+| `default` | `--color-bg-surface` | `--color-text-default`; placeholder `--color-text-placeholder` | `--color-border-control` | `--color-icon-tertiary` |
+| `hover` | `--color-bg-surface` | same | `--color-border-control-hover` | same |
 | `focused` | `--color-bg-surface` | same | `--color-border-focus` + `focus-ring` (`--focus-width`, `--color-border-focus`) | same |
 | `error` (`aria-invalid`) | `--color-bg-surface` | same | `--color-border-danger` (kept on hover and focus, ring added on focus) | same |
 | `readOnly` | `--color-bg-sunken` | `--color-text-default` | `--color-border-default` | same |
@@ -91,7 +91,7 @@ There is no `pressed` (typing is the action) and no `loading` (the form or the b
 | Label | Always a visible label (Field molecule, or a wrapping `<label>`). A search field with no visible label gets `aria-label` or an `sr-only` label. The placeholder is never the label |
 | Keyboard | Tab in and out; an icon button in the trailing slot is its own tab stop |
 | Screen reader | Reads the label, the value, "invalid entry" with `invalid`, and the error text through `aria-describedby` (set by the Field molecule) |
-| Contrast | Text 4.5:1 and placeholder 4.65:1 (Light) / 6.27:1 (Dark) on `--color-bg-surface`; focus ring 3:1. The resting border `--color-border-default` is 1.32:1 (Light) / 1.22:1 (Dark): the field is found by its label, fill and position, as across the system (an open token question) |
+| Contrast | Text 4.5:1 and placeholder 4.65:1 (Light) / 6.27:1 (Dark) on `--color-bg-surface`; focus ring 3:1. `--color-border-control` is 4.65:1 (Light) / 6.27:1 (Dark) at rest and `--color-border-control-hover` 7.16:1 / 10.57:1 under the pointer, so the edge alone passes the 3:1 that WCAG 1.4.11 asks of a control |
 | Touch target | `md` is 44 on mobile; `lg` and `xl` are taller. An icon button in the slot is at least `--control-touch-target` |
 
 ## Content

@@ -71,9 +71,11 @@
   --color-icon-neutral: var(--colors-neutral-500); /* inactive status icon */
 
   /* border */
-  --color-border-default: var(--colors-neutral-200); /* cards, inputs, dividers */
+  --color-border-default: var(--colors-neutral-200); /* cards, panels, dividers */
   --color-border-subtle: var(--colors-neutral-100); /* row dividers inside a card */
-  --color-border-strong: var(--colors-neutral-300); /* control edge under the pointer */
+  --color-border-strong: var(--colors-neutral-300); /* card and menu edge under the pointer */
+  --color-border-control: var(--colors-neutral-500); /* edge of an input, textarea, checkbox or radio: its only cue, so 3:1 */
+  --color-border-control-hover: var(--colors-neutral-600); /* that edge under the pointer */
   --color-border-focus: var(--colors-brand-600); /* focus ring */
   --color-border-brand: var(--colors-brand-700); /* selected card, active tab */
   --color-border-success: var(--colors-green-700); /* success outline */
@@ -151,6 +153,8 @@
   --color-border-default: var(--colors-neutral-800);
   --color-border-subtle: var(--colors-neutral-850);
   --color-border-strong: var(--colors-neutral-700);
+  --color-border-control: var(--colors-neutral-400);
+  --color-border-control-hover: var(--colors-neutral-300);
   --color-border-focus: var(--colors-brand-400);
   --color-border-brand: var(--colors-brand-400);
   --color-border-success: var(--colors-green-400);
@@ -223,6 +227,8 @@
   --border-color-default: var(--color-border-default);
   --border-color-subtle: var(--color-border-subtle);
   --border-color-strong: var(--color-border-strong);
+  --border-color-control: var(--color-border-control);
+  --border-color-control-hover: var(--color-border-control-hover);
   --border-color-focus: var(--color-border-focus);
   --border-color-brand: var(--color-border-brand);
   --border-color-success: var(--color-border-success);

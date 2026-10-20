@@ -69,7 +69,7 @@ Gap between mark and label: `--control-gap` for `md`, `--spacing-1_5` for `sm`, 
 
 | State | Background (mark) | Text | Border (mark) | Icon (dot) |
 |---|---|---|---|---|
-| `default` | `--color-bg-surface` | `--color-text-default` | `--color-border-strong` | — |
+| `default` | `--color-bg-surface` | `--color-text-default` | `--color-border-control` | — |
 | `default` + checked | `--color-bg-brand-solid` | `--color-text-default` | `--color-border-brand` | `--color-bg-surface` |
 | `hover` / `pressed` | `--color-bg-surface-hover` (checked: `--color-bg-brand-solid-hover`); outline row: `--color-bg-surface-hover` | same | same | same |
 | `focused` | same | same | same + ring `--color-border-focus`, `--focus-width`, `--focus-offset` | same |
@@ -95,7 +95,7 @@ Gap between mark and label: `--control-gap` for `md`, `--spacing-1_5` for `sm`, 
 | Keyboard | Tab, Shift+Tab, arrow keys, Space (WAI-ARIA radio group pattern, by Base UI) |
 | Screen reader | "Role, radio group. Dispatcher, radio button, checked, 2 of 3". The label names each radio; the description is read after it (`aria-describedby`) |
 | Error | `invalid` sets `aria-invalid` on the group; point `aria-describedby` at the error text. Never color alone |
-| Contrast | Checked mark: `--color-bg-brand-solid` on surface 6.35:1 (Light), 7.61:1 (Dark); dot on brand 6.35 / 7.61. **Unchecked edge `--color-border-strong` on surface is 1.58:1 (Light) and 1.60:1 (Dark), below the 3:1 for UI parts** (open issue, shared with Checkbox) |
+| Contrast | Checked mark: `--color-bg-brand-solid` on surface 6.35:1 (Light), 7.61:1 (Dark); dot on brand 6.35 / 7.61. The unchecked edge `--color-border-control` is 4.65:1 (Light) and 6.27:1 (Dark) |
 | Touch target | The whole row, at least `--control-touch-target` |
 
 ## Content
