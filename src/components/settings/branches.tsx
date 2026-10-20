@@ -4,6 +4,7 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { Plus, Trash } from "lucide-react";
 import { Button } from "@/components/atoms/button";
+import { Skeleton } from "@/components/atoms/skeleton";
 import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
 import { CITIES, CITY_KEYS, type CityKey } from "@/domain/settings/cities";
 import type { Dictionary } from "@/i18n/dictionary";
@@ -16,7 +17,7 @@ import { Field, FormStatus, inputClass } from "./field";
 // MapLibre touches `window`, so it only loads in the browser.
 const DepotPicker = dynamic(() => import("./depot-picker").then((m) => m.DepotPicker), {
   ssr: false,
-  loading: () => <div className="size-full animate-pulse bg-neutral-subtle" />,
+  loading: () => <Skeleton radius="none" className="size-full" />,
 });
 
 type T = Dictionary["settings"];
