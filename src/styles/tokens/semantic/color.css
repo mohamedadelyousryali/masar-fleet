@@ -11,28 +11,32 @@
 
 :root {
   /* bg */
-  --color-bg-sunken: var(--colors-neutral-100); /* below the page: the sidebar */
+  --color-bg-sunken: var(--colors-neutral-100); /* below the page: the sidebar, skeletons */
   --color-bg-sunken-hover: var(--colors-neutral-200); /* hovered and active sidebar item */
   --color-bg-page: var(--colors-neutral-25); /* the page backdrop */
   --color-bg-surface: var(--colors-white); /* cards, panels, main content, inputs */
   --color-bg-surface-hover: var(--colors-neutral-100); /* hovered row or menu item, secondary button */
+  --color-bg-surface-pressed: var(--colors-neutral-200); /* pressed row or menu item, secondary button under the pointer */
   --color-bg-raised: var(--colors-white); /* menus, popovers, dialogs */
   --color-bg-inverse: var(--colors-neutral-925); /* tooltips */
   --color-bg-overlay: color-mix(in oklab, var(--colors-neutral-950) var(--opacity-20), transparent); /* behind dialogs and sheets */
   --color-bg-brand-solid: var(--colors-brand-700); /* primary button, checked control */
   --color-bg-brand-solid-hover: var(--colors-brand-800); /* primary button under the pointer */
   --color-bg-brand-subtle: var(--colors-brand-100); /* selected row, active filter */
-  --color-bg-success-solid: var(--colors-green-700); /* success badge, dot */
+  --color-bg-success-solid: var(--colors-green-700); /* success badge, dot, confirm button (driver: Delivered) */
+  --color-bg-success-solid-hover: var(--colors-green-800); /* success button under the pointer */
   --color-bg-success-subtle: var(--colors-green-100); /* success banner, tint */
   --color-bg-warning-solid: var(--colors-amber-300); /* warning badge, dot */
   --color-bg-warning-subtle: var(--colors-amber-50); /* warning banner, tint */
   --color-bg-danger-solid: var(--colors-red-600); /* destructive button, danger badge */
-  --color-bg-danger-subtle: var(--colors-red-100); /* error banner, tint */
+  --color-bg-danger-solid-hover: var(--colors-red-700); /* destructive button under the pointer */
+  --color-bg-danger-subtle: var(--colors-red-100); /* error banner, tint, quiet destructive button */
+  --color-bg-danger-subtle-hover: var(--colors-red-200); /* quiet destructive button under the pointer */
   --color-bg-info-solid: var(--colors-blue-600); /* info badge, dot */
   --color-bg-info-subtle: var(--colors-blue-100); /* info banner, tint */
   --color-bg-neutral-solid: var(--colors-neutral-500); /* inactive or stopped badge, dot */
   --color-bg-neutral-solid-hover: var(--colors-neutral-600); /* off switch track under the pointer */
-  --color-bg-neutral-subtle: var(--colors-neutral-50); /* table heads, skeletons, tags, inset areas */
+  --color-bg-neutral-subtle: var(--colors-neutral-50); /* table heads, tags, inset areas */
 
   /* text */
   --color-text-default: var(--colors-neutral-925); /* body text, headings */
@@ -91,6 +95,7 @@
   --color-bg-page: var(--colors-neutral-925);
   --color-bg-surface: var(--colors-neutral-900);
   --color-bg-surface-hover: var(--colors-neutral-850);
+  --color-bg-surface-pressed: var(--colors-neutral-800);
   --color-bg-raised: var(--colors-neutral-875);
   --color-bg-inverse: var(--colors-neutral-100);
   --color-bg-overlay: color-mix(in oklab, var(--colors-neutral-950) var(--opacity-40), transparent);
@@ -98,11 +103,14 @@
   --color-bg-brand-solid-hover: var(--colors-brand-300);
   --color-bg-brand-subtle: var(--colors-brand-950);
   --color-bg-success-solid: var(--colors-green-400);
+  --color-bg-success-solid-hover: var(--colors-green-300);
   --color-bg-success-subtle: var(--colors-green-950);
   --color-bg-warning-solid: var(--colors-amber-300);
   --color-bg-warning-subtle: var(--colors-amber-950);
   --color-bg-danger-solid: var(--colors-red-400);
+  --color-bg-danger-solid-hover: var(--colors-red-300);
   --color-bg-danger-subtle: var(--colors-red-950);
+  --color-bg-danger-subtle-hover: var(--colors-red-900);
   --color-bg-info-solid: var(--colors-blue-400);
   --color-bg-info-subtle: var(--colors-blue-950);
   --color-bg-neutral-solid: var(--colors-neutral-400);
@@ -160,6 +168,7 @@
   --background-color-page: var(--color-bg-page);
   --background-color-surface: var(--color-bg-surface);
   --background-color-surface-hover: var(--color-bg-surface-hover);
+  --background-color-surface-pressed: var(--color-bg-surface-pressed);
   --background-color-raised: var(--color-bg-raised);
   --background-color-inverse: var(--color-bg-inverse);
   --background-color-overlay: var(--color-bg-overlay);
@@ -167,11 +176,14 @@
   --background-color-brand-solid-hover: var(--color-bg-brand-solid-hover);
   --background-color-brand-subtle: var(--color-bg-brand-subtle);
   --background-color-success-solid: var(--color-bg-success-solid);
+  --background-color-success-solid-hover: var(--color-bg-success-solid-hover);
   --background-color-success-subtle: var(--color-bg-success-subtle);
   --background-color-warning-solid: var(--color-bg-warning-solid);
   --background-color-warning-subtle: var(--color-bg-warning-subtle);
   --background-color-danger-solid: var(--color-bg-danger-solid);
+  --background-color-danger-solid-hover: var(--color-bg-danger-solid-hover);
   --background-color-danger-subtle: var(--color-bg-danger-subtle);
+  --background-color-danger-subtle-hover: var(--color-bg-danger-subtle-hover);
   --background-color-info-solid: var(--color-bg-info-solid);
   --background-color-info-subtle: var(--color-bg-info-subtle);
   --background-color-neutral-solid: var(--color-bg-neutral-solid);

@@ -5,6 +5,7 @@ import type { DriverLocale } from "./config";
 
 const en = {
   appName: "Masar Driver",
+  loading: "Loading…",
   demoLogin: "Sign in as a driver (demo)",
   demoHint: "Each driver sees the app in their own language.",
   signIn: "Sign in",
@@ -146,6 +147,7 @@ export type DriverDictionary = typeof en;
 
 const ar: DriverDictionary = {
   appName: "مسار للسائق",
+  loading: "جارٍ التحميل…",
   demoLogin: "الدخول كسائق (عرض تجريبي)",
   demoHint: "كل سائق يرى التطبيق بلغته.",
   signIn: "تسجيل الدخول",
@@ -284,6 +286,7 @@ const ar: DriverDictionary = {
 
 const ur: DriverDictionary = {
   appName: "مسار ڈرائیور",
+  loading: "لوڈ ہو رہا ہے…",
   demoLogin: "ڈرائیور کے طور پر داخل ہوں (ڈیمو)",
   demoHint: "ہر ڈرائیور ایپ اپنی زبان میں دیکھتا ہے۔",
   signIn: "داخل ہوں",
@@ -422,6 +425,7 @@ const ur: DriverDictionary = {
 
 const hi: DriverDictionary = {
   appName: "मसार ड्राइवर",
+  loading: "लोड हो रहा है…",
   demoLogin: "ड्राइवर के रूप में साइन इन करें (डेमो)",
   demoHint: "हर ड्राइवर ऐप अपनी भाषा में देखता है।",
   signIn: "साइन इन",
@@ -560,6 +564,7 @@ const hi: DriverDictionary = {
 
 const bn: DriverDictionary = {
   appName: "মাসার ড্রাইভার",
+  loading: "লোড হচ্ছে…",
   demoLogin: "ড্রাইভার হিসেবে সাইন ইন করুন (ডেমো)",
   demoHint: "প্রত্যেক ড্রাইভার অ্যাপটি নিজের ভাষায় দেখেন।",
   signIn: "সাইন ইন",
