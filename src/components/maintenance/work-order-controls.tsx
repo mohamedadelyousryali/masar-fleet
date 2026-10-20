@@ -8,7 +8,6 @@ import { SelectMenu } from "@/components/molecules/select-menu";
 import { Button } from "@/components/atoms/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/molecules/sheet";
 import { Input } from "@/components/atoms/input";
-import { inputClass } from "@/components/settings/field";
 import { moveWorkOrderAction, setWorkshopAction } from "@/server/actions";
 import { officeRecordArrivalAction, officeRecordPickupAction } from "@/server/driver-maintenance";
 import { fill } from "@/i18n/fill";
@@ -185,7 +184,7 @@ export function WorkOrderControls({
           </Button>
         )}
         {(status === "repairing" || status === "waiting_parts") && (
-          <Button variant={status === "repairing" ? "default" : "outline"} disabled={pending || approval === "pending"} onClick={() => openSheet("close")} data-testid="wo-complete">
+          <Button variant={status === "repairing" ? "solid" : "outline"} disabled={pending || approval === "pending"} onClick={() => openSheet("close")} data-testid="wo-complete">
             {labels.complete}
           </Button>
         )}
@@ -329,7 +328,7 @@ export function WorkOrderControls({
               )}
             </div>
             <SheetFooter className="mt-auto">
-              <Button type="submit" variant={sheet === "cancel" ? "destructive" : "default"} disabled={pending} data-testid="sheet-submit">
+              <Button type="submit" variant={sheet === "cancel" ? "subtle" : "solid"} tone={sheet === "cancel" ? "danger" : undefined} disabled={pending} data-testid="sheet-submit">
                 {sheet === "close" ? mt.wo.confirmComplete : sheet === "pickup" ? mt.wo.recordPickup : mt.wo.confirmCancel}
               </Button>
               <Button type="button" variant="outline" onClick={() => setSheet(null)}>

@@ -41,8 +41,7 @@ export function AddBranchForm({ locale, t }: { locale: Locale; t: T }) {
   if (!open)
     return (
       <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={() => setOpen(true)}>
-          <Plus className="icon-size-md" />
+        <Button onClick={() => setOpen(true)} leadingIcon={<Plus />}>
           {tb.add}
         </Button>
         <FormStatus ok={added ? fill(tb.added, { name: added }) : null} />
@@ -126,8 +125,7 @@ export function DeleteBranchButton({ branchId, name, t }: { branchId: string; na
   const { pending, run } = useAction();
   if (!confirming)
     return (
-      <Button size="sm" variant="ghost" onClick={() => setConfirming(true)} aria-label={`${t.branches.delete} ${name}`}>
-        <Trash className="icon-size-md" />
+      <Button size="sm" variant="ghost" onClick={() => setConfirming(true)} aria-label={`${t.branches.delete} ${name}`} leadingIcon={<Trash />}>
         {t.branches.delete}
       </Button>
     );
@@ -136,7 +134,7 @@ export function DeleteBranchButton({ branchId, name, t }: { branchId: string; na
       <span>{fill(t.branches.deleteConfirm, { name })}</span>
       <Button
         size="sm"
-        variant="destructive"
+        variant="subtle" tone="danger"
         disabled={pending}
         onClick={() => run(() => deleteBranchAction(branchId), { success: "done", failure: () => t.branches.inUse })}
       >

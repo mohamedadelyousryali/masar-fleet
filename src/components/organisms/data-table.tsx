@@ -188,8 +188,8 @@ export function DataTable({
                 ]),
               );
             }}
+            leadingIcon={<X />}
           >
-            <X className="icon-size-md" />
             {labels.clear}
           </Button>
         )}

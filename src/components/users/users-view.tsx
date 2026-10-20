@@ -85,7 +85,7 @@ export function UsersView({
     return (
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={<Button variant="ghost" size="icon-sm" className="text-tertiary" aria-label={fill(t.act.menu, { name: r.name })} />}
+          render={<Button variant="ghost" size="sm" iconOnly className="text-tertiary" aria-label={fill(t.act.menu, { name: r.name })} />}
         >
           <Ellipsis className="icon-size-md" />
         </DropdownMenuTrigger>
@@ -141,8 +141,7 @@ export function UsersView({
   return (
     <>
       <HeaderActions>
-        <Button size="sm" onClick={() => setInviteNew(true)}>
-          <Plus className="icon-size-md" />
+        <Button size="sm" onClick={() => setInviteNew(true)} leadingIcon={<Plus />}>
           {t.inviteUser}
         </Button>
       </HeaderActions>

@@ -75,7 +75,7 @@ export function Pagination({
           <>
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="sm" iconOnly
               aria-label={labels.prev}
               disabled={page <= 1 || disabled}
               onClick={() => onPage(page - 1)}
@@ -111,7 +111,7 @@ export function Pagination({
             </span>
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="sm" iconOnly
               aria-label={labels.next}
               disabled={page >= pages || disabled}
               onClick={() => onPage(page + 1)}

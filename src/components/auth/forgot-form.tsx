@@ -3,7 +3,6 @@
 import { useActionState } from "react";
 import { MailCheck } from "lucide-react";
 import { Button } from "@/components/atoms/button";
-import { Spinner } from "@/components/atoms/spinner";
 import { Input } from "@/components/atoms/input";
 import { requestResetAction } from "@/server/auth-actions";
 
@@ -37,8 +36,7 @@ export function ForgotForm({
           {error}
         </p>
       )}
-      <Button type="submit" size="lg" className="h-11" disabled={pending} aria-busy={pending}>
-        {pending && <Spinner decorative />}
+      <Button type="submit" size="lg" loading={pending}>
         {labels.sendLink}
       </Button>
     </form>

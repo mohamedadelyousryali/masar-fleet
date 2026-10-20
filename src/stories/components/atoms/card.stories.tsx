@@ -244,7 +244,7 @@ function InContextPage() {
               <CardTitle>{t({ ar: "سجل الصيانة", en: "Service history" })}</CardTitle>
               <CardDescription>{t({ ar: "آخر ٣ أوامر عمل", en: "Last 3 work orders" })}</CardDescription>
               <CardAction>
-                <Button variant="ghost" size="icon-sm" aria-label={t({ ar: "خيارات", en: "Options" })}>
+                <Button variant="ghost" size="sm" iconOnly aria-label={t({ ar: "خيارات", en: "Options" })}>
                   <Ellipsis />
                 </Button>
               </CardAction>

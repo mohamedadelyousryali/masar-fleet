@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PackageX } from "lucide-react";
+import { Button } from "@/components/atoms/button";
 import { driverFailAction } from "@/server/actions";
 import { useAction } from "@/lib/use-action";
 
@@ -14,24 +15,25 @@ export function CantDeliver({ tripId, labels }: { tripId: string; labels: { cant
   const { pending, run: act } = useAction();
   if (!open)
     return (
-      <button onClick={() => setOpen(true)} className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border text-body-large font-medium">
-        <PackageX className="icon-size-lg" />
+      <Button variant="outline" size="lg" onClick={() => setOpen(true)} className="mt-2 w-full" leadingIcon={<PackageX />}>
         {labels.cantDeliver}
-      </button>
+      </Button>
     );
   return (
     <div className="mt-2 rounded-xl border p-3">
       <p className="mb-2 font-medium">{labels.whyNot}</p>
       <div className="grid grid-cols-2 gap-2">
         {(Object.keys(labels.failReasons) as Reason[]).map((r) => (
-          <button
+          <Button
             key={r}
+            variant="subtle"
+            size="lg"
             disabled={pending}
             onClick={() => act(() => driverFailAction(tripId, r), { success: "sent" })}
-            className="min-h-11 rounded-lg bg-neutral-subtle px-2 text-body-strong disabled:opacity-60"
+            className="whitespace-normal"
           >
             {labels.failReasons[r]}
-          </button>
+          </Button>
         ))}
       </div>
     </div>

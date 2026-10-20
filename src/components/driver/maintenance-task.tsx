@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, CircleCheck, MapPin, Phone, Wrench, X } from "lucide-react";
+import { Button } from "@/components/atoms/button";
 import { driverArrivedAction, driverCollectedAction, driverDeclineAction } from "@/server/driver-maintenance";
 import type { DriverMaintenanceTask } from "@/db/queries/ops";
 import type { DriverDictionary } from "@/i18n/driver-dictionary";
@@ -136,14 +137,15 @@ export function MaintenanceTask({
       <div className="mt-4">
         {task.kind === "dropoff" && (
           <>
-            <button
-              disabled={pending}
+            <Button
+              size="xl"
+              loading={pending}
               onClick={() => act(() => driverArrivedAction(task.woId))}
-              className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-solid text-subtitle text-on-brand disabled:opacity-60"
+              className="w-full"
+              leadingIcon={<CircleCheck />}
             >
-              <CircleCheck className="icon-size-lg" />
               {labels.arrived}
-            </button>
+            </Button>
             {declining ? (
               <Card size="sm" render={<form onSubmit={decline} />} className="mt-2">
                 <CardContent>
@@ -161,30 +163,28 @@ export function MaintenanceTask({
                   maxRows={6}
                 />
                 <div className="mt-2 grid grid-cols-2 gap-2">
-                  <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-brand-solid px-2 font-medium text-on-brand disabled:opacity-60">
+                  <Button type="submit" size="lg" loading={pending}>
                     {labels.send}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="subtle"
+                    size="lg"
                     onClick={() => {
                       setDeclining(false);
                       setError(null);
                     }}
-                    className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-neutral-subtle px-2 font-medium"
+                    leadingIcon={<X />}
                   >
-                    <X className="icon-size-md" />
                     {labels.cancel}
-                  </button>
+                  </Button>
                 </div>
                 </CardContent>
               </Card>
             ) : (
-              <button
-                onClick={() => setDeclining(true)}
-                className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border bg-surface text-body-large font-medium"
-              >
+              <Button variant="outline" size="lg" onClick={() => setDeclining(true)} className="mt-2 w-full">
                 {labels.cantMakeIt}
-              </button>
+              </Button>
             )}
           </>
         )}
@@ -244,14 +244,17 @@ export function MaintenanceTask({
                 />
               </div>
             )}
-            <button
+            <Button
               type="submit"
-              disabled={pending || ok === null}
-              className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-success-solid text-subtitle text-on-success disabled:opacity-60"
+              size="xl"
+              tone="success"
+              loading={pending}
+              disabled={ok === null}
+              className="w-full"
+              leadingIcon={<CircleCheck />}
             >
-              <CircleCheck className="icon-size-lg" />
               {labels.collected}
-            </button>
+            </Button>
           </form>
         )}
 

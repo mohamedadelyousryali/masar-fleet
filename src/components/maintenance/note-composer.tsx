@@ -122,8 +122,8 @@ export function NoteComposer({
           onClick={() => fileRef.current?.click()}
           className="text-tertiary"
           data-testid="note-attach"
+          leadingIcon={<Paperclip />}
         >
-          <Paperclip className="icon-size-md" />
           {labels.attach}
         </Button>
         {refused && (
