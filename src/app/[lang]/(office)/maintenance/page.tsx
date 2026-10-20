@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Bell, CalendarCheck, CircleCheck, Clock, Fuel, Plus, User } from "lucide-react";
 import { buttonVariants } from "@/components/atoms/button";
+import { Card, CardContent } from "@/components/atoms/card";
 import { DataTable } from "@/components/organisms/data-table";
 import { PanelHost, PanelTrigger } from "@/components/organisms/side-panel";
 import { PageHeader } from "@/components/organisms/page-header";
@@ -219,14 +220,22 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
               </p>
             ) : (
               reports.map((i) => (
-                <PanelTrigger
+                <Card
                   key={i.id}
-                  href={href({ report: i.id })}
-                  active={i.id === openReport?.id}
-                  label={`${i.vehicle.plateNumber} ${i.vehicle.plateLetters} · ${reportTitle(i, t, locale)}`}
-                  className={card()}
-                  data-testid="report-card"
+                  size="sm"
+                  render={(p) => (
+                    <PanelTrigger
+                      {...p}
+                      href={href({ report: i.id })}
+                      active={i.id === openReport?.id}
+                      label={`${i.vehicle.plateNumber} ${i.vehicle.plateLetters} · ${reportTitle(i, t, locale)}`}
+                      data-testid="report-card"
+                    >
+                      {p.children}
+                    </PanelTrigger>
+                  )}
                 >
+                  <CardContent>
                   <div className="flex items-center justify-between gap-2">
                     <CardPlate letters={i.vehicle.plateLetters} number={i.vehicle.plateNumber} locale={locale} />
                     {/* Only urgency worth flagging on a card; the rest are routine. */}
@@ -239,7 +248,8 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                     <span className="min-w-0 truncate">{source(i)}</span>
                     <span className="ms-auto shrink-0">{formatAgo(i.createdAt, locale, now)}</span>
                   </p>
-                </PanelTrigger>
+                  </CardContent>
+                </Card>
               ))
             )}
           </Column>
@@ -287,16 +297,6 @@ function CardPlate({ letters, number, locale }: { letters: string; number: strin
   return <span className="shrink-0 whitespace-nowrap text-body font-semibold tabular-nums">{plateText(letters, number, locale)}</span>;
 }
 
-// rest · hover (stronger edge + lift) · pressed (tint) · selected (petrol
-// edge + tint, same as a selected chip) · keyboard focus (ring, from PanelTrigger).
-// Nothing changes size, so cards never shift.
-const card = () =>
-  cn(
-    "block rounded-lg border bg-surface p-3 text-body shadow-surface transition-[border-color,background-color,box-shadow]",
-    "hover:border-strong hover:shadow-surface-hover active:bg-neutral-subtle/60",
-    "data-selected:border-brand data-selected:bg-brand-solid/5 data-selected:shadow-none data-selected:ring-thin data-selected:ring-brand"
-  );
-
 function Column({ title, count, accent, testid, locale, children }: { title: string; count: number; accent: string; testid: string; locale: Locale; children: React.ReactNode }) {
   return (
     <section className="flex min-h-0 min-w-64 flex-1 basis-0 flex-col rounded-xl transition-colors hover:bg-neutral-subtle/40" data-testid={testid}>
@@ -334,7 +334,16 @@ function WoCard({
   const late = isLate(w.etaAt, w.status, new Date(now));
   const parts = w.status === "waiting_parts";
   return (
-    <PanelTrigger href={href} active={active} label={`WO-${w.number} · ${title}`} className={card()} data-testid="wo-card">
+    // The card's states (hover, pressed, selected, focus) come from Card: PanelTrigger is a role="button".
+    <Card
+      size="sm"
+      render={(p) => (
+        <PanelTrigger {...p} href={href} active={active} label={`WO-${w.number} · ${title}`} data-testid="wo-card">
+          {p.children}
+        </PanelTrigger>
+      )}
+    >
+      <CardContent>
       <div className="flex items-center justify-between gap-2">
         <CardPlate letters={w.vehicle.plateLetters} number={w.vehicle.plateNumber} locale={locale} />
         <TypeBadge type={type} mt={mt} />
@@ -362,6 +371,7 @@ function WoCard({
           {formatAgo(since(w), locale, now)}
         </span>
       </p>
-    </PanelTrigger>
+      </CardContent>
+    </Card>
   );
 }
