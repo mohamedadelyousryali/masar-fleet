@@ -6,7 +6,7 @@ import { Save } from "lucide-react";
 import { Button } from "@/components/atoms/button";
 import { Checkbox } from "@/components/atoms/checkbox";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/molecules/sheet";
-import { inputClass } from "@/components/settings/field";
+import { Input } from "@/components/atoms/input";
 import type { ReportBuilderDictionary } from "@/i18n/report-builder-dictionary";
 import { useAction } from "@/lib/use-action";
 import { saveReportAction, updateReportAction } from "@/server/report-actions";
@@ -95,14 +95,13 @@ export function SaveReport({
             <div className="space-y-4 px-4">
               <label className="block space-y-1.5">
                 <span className="text-body-strong">{rb.saveDialog.name}</span>
-                <input
+                <Input
                   autoFocus
                   value={name}
                   maxLength={120}
                   onChange={(e) => (setName(e.target.value), setError(null))}
                   placeholder={rb.saveDialog.namePlaceholder}
-                  className={inputClass}
-                  aria-invalid={!!error}
+                  invalid={!!error}
                   data-testid="save-name"
                 />
                 {error && <span className="block text-caption text-danger">{error}</span>}

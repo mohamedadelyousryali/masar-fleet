@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { Delete, Phone } from "lucide-react";
 import { Spinner } from "@/components/atoms/spinner";
+import { Input } from "@/components/atoms/input";
 import { driverSignInAction } from "@/server/auth-actions";
 import { cn } from "@/lib/utils";
 
@@ -40,20 +41,18 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
       {next && <input type="hidden" name="next" value={next} />}
       <label className="flex flex-col gap-2">
         <span className="font-medium">{labels.phone}</span>
-        <span className="relative">
-          <Phone className="pointer-events-none absolute start-3 top-1/2 icon-size-lg -translate-y-1/2 icon-tertiary" />
-          <input
-            key={state?.phone ?? ""}
-            defaultValue={state?.phone}
-            name="phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            dir="ltr"
-            placeholder="05x xxx xxxx"
-            className="h-14 w-full rounded-2xl border bg-surface ps-12 pe-3 text-start text-subtitle font-normal tracking-wide"
-          />
-        </span>
+        <Input
+          size="xl"
+          leadingIcon={<Phone />}
+          key={state?.phone ?? ""}
+          defaultValue={state?.phone}
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="05x xxx xxxx"
+          className="tracking-wide"
+        />
       </label>
 
       <div>

@@ -4,8 +4,9 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { Button } from "@/components/atoms/button";
+import { Input } from "@/components/atoms/input";
 import { Pagination, type PaginationLabels } from "@/components/molecules/pagination";
-import { control, SelectMenu } from "@/components/molecules/select-menu";
+import { SelectMenu } from "@/components/molecules/select-menu";
 import { PAGE_SIZES } from "@/domain/list/query";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
@@ -140,14 +141,14 @@ export function DataTable({
       <div className={cn("mb-3 flex flex-wrap items-center gap-2", classNames?.toolbar)}>
         <label className="relative min-w-0 flex-1 basis-56 tablet:max-w-xs">
           <span className="sr-only">{labels.search}</span>
-          <Search className="pointer-events-none absolute start-2.5 top-1/2 icon-size-md -translate-y-1/2 icon-tertiary" />
-          <input
+          <Input
+            size="sm"
             type="search"
+            leadingIcon={<Search />}
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={labels.search}
-            className={cn(control, "w-full ps-8 pe-3 placeholder:text-tertiary")}
-          />
+                      />
         </label>
         {filters.map((f) =>
           f.toggle ? (

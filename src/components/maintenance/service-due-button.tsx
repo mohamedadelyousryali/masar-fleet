@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CalendarCheck } from "lucide-react";
 import { Button } from "@/components/atoms/button";
+import { Input } from "@/components/atoms/input";
 import { Spinner } from "@/components/atoms/spinner";
 import { createServiceWorkOrderAction } from "@/server/planning-actions";
 import { useAction } from "@/lib/use-action";
@@ -26,13 +27,14 @@ export function ServiceDueButton({
   const [day, setDay] = useState(suggested);
   return (
     <span className="inline-flex items-center gap-2">
-      <input
+      <Input
+        size="sm"
         type="date"
         value={day}
         min={min}
         onChange={(e) => setDay(e.target.value)}
         aria-label={labels.day}
-        className="h-7 rounded-lg border bg-surface px-2 text-caption tabular-nums"
+        className="w-auto tabular-nums"
         data-testid="service-day"
       />
       <Button

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Phone } from "lucide-react";
 import { Spinner } from "@/components/atoms/spinner";
+import { Input } from "@/components/atoms/input";
 import { requestPinCodeAction, resetPinAction } from "@/server/auth-actions";
 
 type Labels = {
@@ -17,7 +18,6 @@ type Labels = {
   missingPin: string;
 };
 
-const field = "h-14 w-full rounded-2xl border bg-surface px-4 text-start text-subtitle font-normal tracking-wide";
 const submit =
   "flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand-solid text-subtitle text-on-brand disabled:opacity-50";
 
@@ -32,20 +32,18 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
       <form action={request} className="flex flex-col gap-5">
         <label className="flex flex-col gap-2">
           <span className="font-medium">{labels.phone}</span>
-          <span className="relative">
-            <Phone className="pointer-events-none absolute start-3 top-1/2 icon-size-lg -translate-y-1/2 icon-tertiary" />
-            <input
-              key={sent?.phone ?? ""}
-              defaultValue={sent?.phone}
-              name="phone"
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              dir="ltr"
-              placeholder="05x xxx xxxx"
-              className={`${field} ps-12`}
-            />
-          </span>
+          <Input
+            size="xl"
+            leadingIcon={<Phone />}
+            key={sent?.phone ?? ""}
+            defaultValue={sent?.phone}
+            name="phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="05x xxx xxxx"
+            className="tracking-wide"
+          />
         </label>
         {sent?.error && (
           <p role="alert" className="rounded-2xl bg-danger-solid/10 px-4 py-3 text-danger">
@@ -69,11 +67,11 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
       <input type="hidden" name="phone" value={sent.phone ?? ""} />
       <label className="flex flex-col gap-2">
         <span className="font-medium">{labels.code}</span>
-        <input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} dir="ltr" className={field} />
+        <Input size="xl" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} dir="ltr" className="tracking-wide" />
       </label>
       <label className="flex flex-col gap-2">
         <span className="font-medium">{labels.newPin}</span>
-        <input name="pin" type="password" inputMode="numeric" autoComplete="new-password" maxLength={4} dir="ltr" className={field} />
+        <Input size="xl" name="pin" type="password" inputMode="numeric" autoComplete="new-password" maxLength={4} dir="ltr" className="tracking-wide" />
       </label>
       {result?.error && (
         <p role="alert" className="rounded-2xl bg-danger-solid/10 px-4 py-3 text-danger">

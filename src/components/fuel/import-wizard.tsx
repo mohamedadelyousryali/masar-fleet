@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { CircleCheck, Download, FileText, TriangleAlert, Upload } from "lucide-react";
 import { Button, buttonVariants } from "@/components/atoms/button";
 import { Card, CardContent } from "@/components/atoms/card";
+import { Input } from "@/components/atoms/input";
 import type { Dictionary } from "@/i18n/dictionary";
 import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
@@ -170,13 +171,12 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
               >
                 {t.fixNow}
               </Button>
-              <Button variant="outline" onClick={() => downloadProblems(result.rows)}>
-                <Download className="icon-size-md" />
+              <Button variant="outline" onClick={() => downloadProblems(result.rows)} leadingIcon={<Download />}>
                 {t.downloadCsv}
               </Button>
             </>
           )}
-          <Link prefetch={false} href={`/${locale}/fuel`} className={buttonVariants({ variant: result.failed ? "ghost" : "default" })}>
+          <Link prefetch={false} href={`/${locale}/fuel`} className={buttonVariants({ variant: result.failed ? "ghost" : "solid" })}>
             {t.openList}
           </Link>
           {result.flagged > 0 && (
@@ -322,12 +322,13 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
                           const hasError = r.errors.some((e) => e.field === f);
                           return (
                             <td key={f}>
-                              <input
+                              <Input
+                                size="sm"
                                 data-field={f}
                                 value={r.values[f]}
                                 onChange={(e) => setCell(r.i, f, e.target.value)}
-                                aria-invalid={hasError}
-                                className={cn("h-7 w-full min-w-20 rounded-xs border bg-surface px-1.5", hasError && "border-danger")}
+                                invalid={hasError}
+                                className="min-w-20"
                               />
                             </td>
                           );

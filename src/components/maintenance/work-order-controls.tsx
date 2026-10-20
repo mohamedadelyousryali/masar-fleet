@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { SelectMenu } from "@/components/molecules/select-menu";
 import { Button } from "@/components/atoms/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/molecules/sheet";
+import { Input } from "@/components/atoms/input";
 import { inputClass } from "@/components/settings/field";
 import { moveWorkOrderAction, setWorkshopAction } from "@/server/actions";
 import { officeRecordArrivalAction, officeRecordPickupAction } from "@/server/driver-maintenance";
@@ -265,14 +266,14 @@ export function WorkOrderControls({
                   </div>
                   <label className="block space-y-1.5">
                     <span className="text-body-strong">{mt.wo.invoiceNo}</span>
-                    <input value={invoiceNo} onChange={(e) => setInvoiceNo(e.target.value)} maxLength={60} dir="auto" className={inputClass} data-testid="close-invoice" />
+                    <Input value={invoiceNo} onChange={(e) => setInvoiceNo(e.target.value)} maxLength={60} dir="auto" data-testid="close-invoice" />
                   </label>
                 </>
               ) : sheet === "pickup" ? (
                 <>
                   <label className="block space-y-1.5">
                     <span className="text-body-strong">{mt.wo.odometer}</span>
-                    <input
+                    <Input
                       type="number"
                       min={vehicleOdometerKm}
                       step={1}
@@ -280,7 +281,7 @@ export function WorkOrderControls({
                       dir="ltr"
                       value={odometer}
                       onChange={(e) => (setOdometer(e.target.value), setError(null))}
-                      className={inputClass + " tabular-nums"}
+                      className="tabular-nums"
                       data-testid="pickup-odometer"
                     />
                   </label>

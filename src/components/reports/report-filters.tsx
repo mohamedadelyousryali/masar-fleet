@@ -2,10 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/atoms/button";
+import { Input } from "@/components/atoms/input";
 import { Spinner } from "@/components/atoms/spinner";
-import { control, SelectMenu } from "@/components/molecules/select-menu";
+import { SelectMenu } from "@/components/molecules/select-menu";
 
 type Labels = {
   period: string;
@@ -94,26 +94,28 @@ export function ReportFilters({
         >
           <label className={dateLabel}>
             {labels.from}
-            <input
+            <Input
+              size="sm"
               type="date"
               required
               min={min}
               max={custom.to || max}
               value={custom.from}
               onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))}
-              className={cn(control, "px-2 text-default")}
+              className="w-auto"
             />
           </label>
           <label className={dateLabel}>
             {labels.to}
-            <input
+            <Input
+              size="sm"
               type="date"
               required
               min={custom.from || min}
               max={max}
               value={custom.to}
               onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))}
-              className={cn(control, "px-2 text-default")}
+              className="w-auto"
             />
           </label>
           <Button type="submit" variant="outline" size="sm" disabled={pending}>

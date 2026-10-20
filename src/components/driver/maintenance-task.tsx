@@ -8,6 +8,7 @@ import type { DriverMaintenanceTask } from "@/db/queries/ops";
 import type { DriverDictionary } from "@/i18n/driver-dictionary";
 import { Card, CardContent } from "@/components/atoms/card";
 import { useAction } from "@/lib/use-action";
+import { Input } from "@/components/atoms/input";
 import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/atoms/textarea";
 
@@ -194,7 +195,8 @@ export function MaintenanceTask({
               <label htmlFor="wo-odometer" className="mb-1 block font-medium">
                 {labels.odometer}
               </label>
-              <input
+              <Input
+                size="xl"
                 id="wo-odometer"
                 type="number"
                 inputMode="numeric"
@@ -204,7 +206,6 @@ export function MaintenanceTask({
                 step={1}
                 value={odometer}
                 onChange={(e) => setOdometer(e.target.value)}
-                className="h-12 w-full rounded-xl border bg-surface px-3 text-subtitle font-normal"
               />
             </div>
             <fieldset>
