@@ -2,7 +2,8 @@
   "app": {
     "name": "Masar",
     "tagline": "Fleet operations for Saudi businesses",
-    "simulated": "Demo company · simulated data"
+    "simulated": "Demo company · simulated data",
+    "loading": "Loading…"
   },
   "landing": {
     "title": "Every alert, closed.",

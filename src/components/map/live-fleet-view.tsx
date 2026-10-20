@@ -22,11 +22,12 @@ import type { Locale } from "@/i18n/config";
 import type { Movement } from "@/simulator/engine";
 import { cn } from "@/lib/utils";
 import { segmentClass, segmentedClass } from "@/components/atoms/segmented";
+import { Skeleton } from "@/components/atoms/skeleton";
 
 // MapLibre touches `window`, so it only loads in the browser.
 const FleetMap = dynamic(() => import("./fleet-map").then((m) => m.FleetMap), {
   ssr: false,
-  loading: () => <div className="size-full animate-pulse bg-neutral-subtle" />,
+  loading: () => <Skeleton radius="none" className="size-full" />,
 });
 
 const POLL_MS = 4000; // P2-1: at least every 5 s

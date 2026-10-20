@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/atoms/skeleton";
 import { from as fromBreakpoint } from "@/lib/breakpoints"
 
 // A side panel (Fuel, Maintenance) slides in beside the content and back out on close. The table
@@ -84,9 +85,9 @@ export function PanelHost({
               aria-busy
               className="fixed inset-0 z-40 flex flex-col gap-3 bg-surface p-4 laptop:static laptop:z-auto laptop:ms-4 laptop:h-full laptop:w-(--panel-w) laptop:rounded-xl laptop:border"
             >
-              <div className="h-5 w-40 animate-pulse rounded-xs bg-neutral-subtle" />
-              <div className="h-4 w-56 animate-pulse rounded-xs bg-neutral-subtle" />
-              <div className="mt-4 h-24 animate-pulse rounded-lg bg-neutral-subtle" />
+              <Skeleton shape="text" textStyle="subtitle" className="w-40" />
+              <Skeleton shape="text" className="w-56 max-w-full" />
+              <Skeleton radius="lg" className="mt-4 h-24" />
             </aside>
           </PanelShell>
         )}
