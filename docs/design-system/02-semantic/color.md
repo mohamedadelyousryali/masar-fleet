@@ -38,6 +38,7 @@ Backgrounds. Surfaces from lowest to highest: `sunken` → `page` → `surface` 
 | `--color-bg-info-solid` | → `--colors-blue-600` | → `--colors-blue-400` | Info badge, dot |
 | `--color-bg-info-subtle` | → `--colors-blue-100` | → `--colors-blue-950` | Info banner, tint |
 | `--color-bg-neutral-solid` | → `--colors-neutral-500` | → `--colors-neutral-400` | Inactive or stopped badge, dot |
+| `--color-bg-neutral-solid-hover` | → `--colors-neutral-600` | → `--colors-neutral-300` | Off switch track under the pointer |
 | `--color-bg-neutral-subtle` | → `--colors-neutral-50` | → `--colors-neutral-875` | Table heads, skeletons, tags, inset areas |
 
 ### text · 18

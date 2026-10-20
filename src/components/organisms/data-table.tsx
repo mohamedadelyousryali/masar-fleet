@@ -9,13 +9,13 @@ import { control, SelectMenu } from "@/components/molecules/select-menu";
 import { PAGE_SIZES } from "@/domain/list/query";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
-import { SwitchLabel, switchClass } from "@/components/atoms/switch";
+import { Switch } from "@/components/atoms/switch";
 
 // `emptyLabel` names the no-choice option when it isn't "all" (e.g. a day filter defaulting to today).
 // A `toggle` filter is an on/off switch beside the dropdowns (?key=1 when on).
 export type DataTableFilter =
   | { key: string; label: string; options: { value: string; label: string }[]; emptyLabel?: string; toggle?: never }
-  | { key: string; label: string; toggle: true; count?: string };
+  | { key: string; label: string; toggle: true; count?: string; testId?: string };
 
 // The scrolling box around a list table (also used by lists that keep their
 // state locally, like the Live map): only it scrolls, the header row sticks.
@@ -151,16 +151,16 @@ export function DataTable({
         </label>
         {filters.map((f) =>
           f.toggle ? (
-            <button
+            <Switch
               key={f.key}
-              type="button"
-              role="switch"
-              aria-checked={params.get(f.key) === "1"}
-              onClick={() => go({ [f.key]: params.get(f.key) === "1" ? null : "1" })}
-              className={switchClass}
-            >
-              <SwitchLabel label={f.label} count={f.count} />
-            </button>
+              size="sm"
+              checked={params.get(f.key) === "1"}
+              onCheckedChange={(on) => go({ [f.key]: on ? "1" : null })}
+              label={f.label}
+              count={f.count}
+              data-testid={f.testId}
+              className="px-1"
+            />
           ) : (
             <SelectMenu
               key={f.key}

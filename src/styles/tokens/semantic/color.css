@@ -31,6 +31,7 @@
   --color-bg-info-solid: var(--colors-blue-600); /* info badge, dot */
   --color-bg-info-subtle: var(--colors-blue-100); /* info banner, tint */
   --color-bg-neutral-solid: var(--colors-neutral-500); /* inactive or stopped badge, dot */
+  --color-bg-neutral-solid-hover: var(--colors-neutral-600); /* off switch track under the pointer */
   --color-bg-neutral-subtle: var(--colors-neutral-50); /* table heads, skeletons, tags, inset areas */
 
   /* text */
@@ -105,6 +106,7 @@
   --color-bg-info-solid: var(--colors-blue-400);
   --color-bg-info-subtle: var(--colors-blue-950);
   --color-bg-neutral-solid: var(--colors-neutral-400);
+  --color-bg-neutral-solid-hover: var(--colors-neutral-300);
   --color-bg-neutral-subtle: var(--colors-neutral-875);
 
   /* Solid fills are light here, so text on them is dark ink */
@@ -173,6 +175,7 @@
   --background-color-info-solid: var(--color-bg-info-solid);
   --background-color-info-subtle: var(--color-bg-info-subtle);
   --background-color-neutral-solid: var(--color-bg-neutral-solid);
+  --background-color-neutral-solid-hover: var(--color-bg-neutral-solid-hover);
   --background-color-neutral-subtle: var(--color-bg-neutral-subtle);
 
   --text-color-default: var(--color-text-default);
