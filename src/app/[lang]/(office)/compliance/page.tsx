@@ -3,7 +3,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/atoms/tool
 import { complianceEntities, type ComplianceEntity, type ComplianceKind } from "@/components/compliance/entities";
 import { CircleCheck, ChevronRight, Hourglass, ShieldCheck, Truck, UserX } from "lucide-react";
 import { DataTable } from "@/components/organisms/data-table";
-import { SwitchLabel, switchClass } from "@/components/atoms/switch";
 import { PageHeader } from "@/components/organisms/page-header";
 import { PlateNumber } from "@/components/atoms/plate-number";
 import { StatCard, type StatTone } from "@/components/molecules/stat-card";
@@ -170,26 +169,12 @@ export default async function CompliancePage({
     ),
   ];
 
-  const toggle = (
-    <div className="flex flex-wrap items-center gap-3">
-      <Link
-        prefetch={false}
-        href={href({ all: showOk ? null : "1", page: null })}
-        scroll={false}
-        role="switch"
-        aria-checked={showOk}
-        data-testid="show-ok"
-        className={switchClass}
-      >
-        <SwitchLabel label={cd.table.showOk} count={n(okCount)} />
-      </Link>
-      {rows.length > 0 && okCount === rows.length && (
-        <span className="inline-flex items-center gap-1.5 text-caption text-tertiary">
-          <CircleCheck className="icon-size-sm icon-success" />
-          {cd.table.allOk}
-        </span>
-      )}
-    </div>
+  // The "show OK" switch is a DataTable toggle filter (?all=1); only the "all OK" note is a tool.
+  const allOkNote = rows.length > 0 && okCount === rows.length && (
+    <span className="inline-flex items-center gap-1.5 text-caption text-tertiary">
+      <CircleCheck className="icon-size-sm icon-success" />
+      {cd.table.allOk}
+    </span>
   );
   const th =
     "[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
@@ -299,8 +284,9 @@ export default async function CompliancePage({
       <DataTable
         filters={[
           { key: "branch", label: cp.filters.branch, options: branchOpts },
+          { key: "all", label: cd.table.showOk, toggle: true, count: n(okCount), testId: "show-ok" },
         ]}
-        tools={toggle}
+        tools={allOkNote}
         summary={fill(t.list.showing, {
           from: n(p.from),
           to: n(p.to),
