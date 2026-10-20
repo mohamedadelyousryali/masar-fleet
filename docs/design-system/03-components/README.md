@@ -51,13 +51,13 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 |---|---|---|---|
 | `avatar` | Atom | [`src/components/atoms/avatar.tsx`](../../../src/components/atoms/avatar.tsx) | — |
 | `badge` | Atom | [`src/components/atoms/badge.tsx`](../../../src/components/atoms/badge.tsx) | [`badge.stories.tsx`](../../../src/stories/components/atoms/badge.stories.tsx) |
-| `button` | Atom | [`src/components/atoms/button.tsx`](../../../src/components/atoms/button.tsx) | — |
-| `card` | Atom | [`src/components/atoms/card.tsx`](../../../src/components/atoms/card.tsx) | — |
+| `button` | Atom | [`src/components/atoms/button.tsx`](../../../src/components/atoms/button.tsx) | [`button.stories.tsx`](../../../src/stories/components/atoms/button.stories.tsx) |
+| `card` | Atom | [`src/components/atoms/card.tsx`](../../../src/components/atoms/card.tsx) | [`card.stories.tsx`](../../../src/stories/components/atoms/card.stories.tsx) |
 | `checkbox` | Atom | [`src/components/atoms/checkbox.tsx`](../../../src/components/atoms/checkbox.tsx) | [`checkbox.stories.tsx`](../../../src/stories/components/atoms/checkbox.stories.tsx) |
 | `figure` | Atom | [`src/components/atoms/figure.tsx`](../../../src/components/atoms/figure.tsx) | — |
 | `filter-chip` | Atom | [`src/components/atoms/filter-chip.tsx`](../../../src/components/atoms/filter-chip.tsx) | — |
 | `header-actions` | Atom | [`src/components/atoms/header-actions.tsx`](../../../src/components/atoms/header-actions.tsx) | — |
-| `input` | Atom | [`src/components/atoms/input.tsx`](../../../src/components/atoms/input.tsx) | — |
+| `input` | Atom | [`src/components/atoms/input.tsx`](../../../src/components/atoms/input.tsx) | [`input.stories.tsx`](../../../src/stories/components/atoms/input.stories.tsx) |
 | `link-pending` | Atom | [`src/components/atoms/link-pending.tsx`](../../../src/components/atoms/link-pending.tsx) | — |
 | `parent-link` | Atom | [`src/components/atoms/parent-link.tsx`](../../../src/components/atoms/parent-link.tsx) | — |
 | `plate-number` | Atom | [`src/components/atoms/plate-number.tsx`](../../../src/components/atoms/plate-number.tsx) | — |
@@ -65,9 +65,9 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `scroll-area` | Atom | [`src/components/atoms/scroll-area.tsx`](../../../src/components/atoms/scroll-area.tsx) | — |
 | `segmented` | Atom | [`src/components/atoms/segmented.tsx`](../../../src/components/atoms/segmented.tsx) | — |
 | `separator` | Atom | [`src/components/atoms/separator.tsx`](../../../src/components/atoms/separator.tsx) | — |
-| `skeleton` | Atom | [`src/components/atoms/skeleton.tsx`](../../../src/components/atoms/skeleton.tsx) | — |
+| `skeleton` | Atom | [`src/components/atoms/skeleton.tsx`](../../../src/components/atoms/skeleton.tsx) | [`skeleton.stories.tsx`](../../../src/stories/components/atoms/skeleton.stories.tsx) |
 | `spinner` | Atom | [`src/components/atoms/spinner.tsx`](../../../src/components/atoms/spinner.tsx) | [`spinner.stories.tsx`](../../../src/stories/components/atoms/spinner.stories.tsx) |
-| `switch` | Atom | [`src/components/atoms/switch.tsx`](../../../src/components/atoms/switch.tsx) | — |
+| `switch` | Atom | [`src/components/atoms/switch.tsx`](../../../src/components/atoms/switch.tsx) | [`switch.stories.tsx`](../../../src/stories/components/atoms/switch.stories.tsx) |
 | `table` | Atom | [`src/components/atoms/table.tsx`](../../../src/components/atoms/table.tsx) | — |
 | `textarea` | Atom | [`src/components/atoms/textarea.tsx`](../../../src/components/atoms/textarea.tsx) | [`textarea.stories.tsx`](../../../src/stories/components/atoms/textarea.stories.tsx) |
 | `tooltip` | Atom | [`src/components/atoms/tooltip.tsx`](../../../src/components/atoms/tooltip.tsx) | — |

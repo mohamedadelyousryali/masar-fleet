@@ -1,6 +1,6 @@
 "use client";
 
-import { SwitchTrack } from "@/components/atoms/switch";
+import { Switch } from "@/components/atoms/switch";
 import { useState } from "react";
 import { Button } from "@/components/atoms/button";
 import type { Dictionary } from "@/i18n/dictionary";
@@ -67,22 +67,17 @@ export function NotificationsForm({ initial, t }: { initial: { push: boolean; in
   const [saved, setSaved] = useState(false);
   const { pending, run } = useAction();
   const toggle = (k: keyof typeof v, label: string, hint: string) => (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={v[k]}
-      onClick={() => {
+    <Switch
+      checked={v[k]}
+      onCheckedChange={(on) => {
         setSaved(false);
-        setV((x) => ({ ...x, [k]: !x[k] }));
+        setV((x) => ({ ...x, [k]: on }));
       }}
- className="group/switch flex items-start justify-between gap-4 rounded-lg border p-3 text-start text-body outline-none transition-colors hover:bg-neutral-subtle/50 focus-visible:focus-ring aria-checked:border-brand/40"
-    >
-      <span>
-        <span className="font-medium">{label}</span>
-        <span className="mt-0.5 block text-caption text-tertiary">{hint}</span>
-      </span>
-      <SwitchTrack className="mt-0.5" />
-    </button>
+      label={<span className="font-medium">{label}</span>}
+      description={hint}
+      controlPosition="trailing"
+      className="flex rounded-lg border border-default p-3 transition-colors hover:bg-neutral-subtle/50 has-[[data-checked]]:border-brand/40"
+    />
   );
   return (
     <form
