@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Gauge, RotateCcw } from "lucide-react";
 import { Button } from "@/components/atoms/button";
+import { Input } from "@/components/atoms/input";
 import {
   DEFAULT_THRESHOLDS,
   THRESHOLD_KEYS,
@@ -91,18 +92,18 @@ export function ThresholdsForm({ initial, locale, labels }: { initial: Threshold
               <span className="font-medium">{f.label}</span>
               <span className="text-caption text-tertiary">{f.hint}</span>
               <span className="flex items-center gap-2">
-                <input
+                <Input
                   type="number"
                   inputMode="numeric"
                   dir="ltr"
                   step={lim.step}
                   value={Number.isNaN(values[key]) ? "" : values[key]}
-                  aria-invalid={wrong}
+                  invalid={wrong}
                   onChange={(e) => {
                     setStatus("idle");
                     setValues((v) => ({ ...v, [key]: e.target.valueAsNumber }));
                   }}
-                  className="h-8 w-28 rounded-lg border bg-surface px-2.5 tabular-nums disabled:opacity-60 aria-invalid:border-danger aria-invalid:ring-medium aria-invalid:ring-danger/20"
+                  className="w-28 tabular-nums"
                 />
                 <span className="text-tertiary">{f.unit}</span>
               </span>

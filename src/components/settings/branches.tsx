@@ -12,7 +12,8 @@ import type { Locale } from "@/i18n/config";
 import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
 import { addBranchAction, deleteBranchAction } from "@/server/settings-actions";
-import { Field, FormStatus, inputClass } from "./field";
+import { Input } from "@/components/atoms/input";
+import { Field, FormStatus } from "./field";
 
 // MapLibre touches `window`, so it only loads in the browser.
 const DepotPicker = dynamic(() => import("./depot-picker").then((m) => m.DepotPicker), {
@@ -69,11 +70,10 @@ export function AddBranchForm({ locale, t }: { locale: Locale; t: T }) {
       <h3 className="font-medium">{tb.addTitle}</h3>
       <div className="layout-form">
         <Field label={tb.nameField} error={error === "name" || error === "nameTaken" ? tb.errors[error] : null}>
-          <input
+          <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            aria-invalid={error === "name" || error === "nameTaken"}
-            className={inputClass}
+            invalid={error === "name" || error === "nameTaken"}
             autoFocus
           />
         </Field>
@@ -105,7 +105,7 @@ export function AddBranchForm({ locale, t }: { locale: Locale; t: T }) {
         )}
       </div>
       <Field label={tb.workshop} hint={tb.workshopHint}>
-        <input value={workshop} onChange={(e) => setWorkshop(e.target.value)} className={inputClass} />
+        <Input value={workshop} onChange={(e) => setWorkshop(e.target.value)} />
       </Field>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending}>

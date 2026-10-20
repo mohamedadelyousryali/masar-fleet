@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/atoms/button";
+import { Input } from "@/components/atoms/input";
 import { inputClass } from "@/components/settings/field";
 import { decideQuoteAction, setQuoteAction, setWorkOrderDetailsAction } from "@/server/actions";
 import { fill } from "@/i18n/fill";
@@ -107,7 +108,7 @@ export function EtaForm({ id, eta, mt }: { id: string; eta: string; mt: Mt }) {
       <span className="block text-body-strong">{mt.phase2.eta}</span>
       <span className="block text-caption text-tertiary">{mt.phase2.etaHint}</span>
       <div className="flex gap-2">
-        <input type="date" value={v} onChange={(e) => setV(e.target.value)} className={inputClass + " min-w-0 flex-1"} aria-label={mt.phase2.eta} data-testid="wo-eta" />
+        <Input type="date" value={v} onChange={(e) => setV(e.target.value)} className="min-w-0 flex-1" aria-label={mt.phase2.eta} data-testid="wo-eta" />
         <Button type="submit" variant="outline" disabled={pending || v === eta} data-testid="wo-eta-save">
           {mt.phase2.save}
         </Button>
@@ -124,7 +125,7 @@ export function InsuranceForm({ id, najm, insurer, claim, mt }: { id: string; na
   const field = (key: keyof typeof v, label: string) => (
     <label className="block space-y-1">
       <span className="text-caption text-tertiary">{label}</span>
-      <input value={v[key]} maxLength={60} onChange={(e) => setV({ ...v, [key]: e.target.value })} className={inputClass} dir="auto" data-testid={`ins-${key}`} />
+      <Input value={v[key]} maxLength={60} onChange={(e) => setV({ ...v, [key]: e.target.value })} dir="auto" data-testid={`ins-${key}`} />
     </label>
   );
   return (
@@ -151,7 +152,7 @@ export function Money({ label, value, onChange, testId }: { label: string; value
   return (
     <label className="block space-y-1">
       <span className="text-caption text-tertiary">{label}</span>
-      <input type="number" min={0} step="any" inputMode="decimal" dir="ltr" value={value} onChange={(e) => onChange(e.target.value)} className={inputClass + " w-full min-w-0 tabular-nums"} data-testid={testId} />
+      <Input type="number" min={0} step="any" inputMode="decimal" dir="ltr" value={value} onChange={(e) => onChange(e.target.value)} className="tabular-nums" data-testid={testId} />
     </label>
   );
 }

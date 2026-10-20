@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/atoms/button";
 import { Spinner } from "@/components/atoms/spinner";
+import { Input } from "@/components/atoms/input";
 import { signInAction } from "@/server/auth-actions";
 
 type Labels = {
@@ -27,17 +28,16 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
       {next && <input type="hidden" name="next" value={next} />}
       <label className="flex flex-col gap-1.5 text-body">
         <span className="font-medium">{labels.email}</span>
-        <input
+        <Input
+          size="lg"
           key={state?.email ?? ""}
           defaultValue={state?.email}
           name="email"
           type="email"
           autoComplete="username"
-          dir="ltr"
           required
-          aria-invalid={!!error}
+          invalid={!!error}
           aria-describedby={error ? "signin-error" : undefined}
-          className="h-11 rounded-lg border bg-surface px-3 text-start"
         />
       </label>
       <label className="flex flex-col gap-1.5 text-body">
@@ -47,26 +47,26 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
             {labels.forgot}
           </Link>
         </span>
-        <span className="relative">
-          <input
-            name="password"
-            type={show ? "text" : "password"}
-            autoComplete="current-password"
-            dir="ltr"
-            required
-            aria-invalid={!!error}
-            aria-describedby={error ? "signin-error" : undefined}
-            className="h-11 w-full rounded-lg border bg-surface ps-3 pe-12 text-start"
-          />
-          <button
-            type="button"
-            onClick={() => setShow(!show)}
-            aria-label={show ? labels.hidePassword : labels.showPassword}
-            className="absolute inset-y-0 end-0 grid w-11 place-items-center text-tertiary hover:text-default"
-          >
-            {show ? <EyeOff className="icon-size-md" /> : <Eye className="icon-size-md" />}
-          </button>
-        </span>
+        <Input
+          size="lg"
+          name="password"
+          type={show ? "text" : "password"}
+          autoComplete="current-password"
+          dir="ltr"
+          required
+          invalid={!!error}
+          aria-describedby={error ? "signin-error" : undefined}
+          trailingIcon={
+            <button
+              type="button"
+              onClick={() => setShow(!show)}
+              aria-label={show ? labels.hidePassword : labels.showPassword}
+              className="-me-2 grid size-(--control-touch-target) place-items-center rounded-md text-tertiary outline-none hover:text-default focus-visible:focus-ring"
+            >
+              {show ? <EyeOff /> : <Eye />}
+            </button>
+          }
+        />
       </label>
       {error && (
         <p id="signin-error" role="alert" className="rounded-lg bg-danger-solid/10 px-3 py-2 text-body text-danger">
