@@ -153,7 +153,8 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
             </p>
           )}
         </div>
-        <Link prefetch={false} href={`/${locale}/vehicles/${v.id}`} className="flex items-center gap-3 rounded-xl border bg-surface p-3">
+        <Card size="sm" render={<Link prefetch={false} href={`/${locale}/vehicles/${v.id}`} />}>
+          <CardContent className="flex items-center gap-3">
           <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
           <span className="text-body">
             <span className="block font-medium">
@@ -161,7 +162,8 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
             </span>
             {inc.driver && <span className="text-tertiary">{name(inc.driver)}</span>}
           </span>
-        </Link>
+          </CardContent>
+        </Card>
       </header>
 
       {sos && (
@@ -195,7 +197,8 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
               <p className="text-caption text-tertiary">{te.never911}</p>
             </div>
             {sos.live && (
-              <div className="rounded-lg border bg-surface p-3">
+              <Card size="sm">
+                <CardContent>
                 <p className="flex items-center gap-1.5 text-label text-tertiary">
                   <MapPin className="icon-size-sm" />
                   {te.liveLocation}
@@ -218,7 +221,8 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                     {fill(te.phoneGps, { lat: sos.phone.lat.toFixed(5), lng: sos.phone.lng.toFixed(5) })}
                   </p>
                 )}
-              </div>
+                </CardContent>
+              </Card>
             )}
           </div>
         </section>

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CircleCheck, Download, FileText, TriangleAlert, Upload } from "lucide-react";
 import { Button, buttonVariants } from "@/components/atoms/button";
+import { Card, CardContent } from "@/components/atoms/card";
 import type { Dictionary } from "@/i18n/dictionary";
 import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
@@ -144,7 +145,8 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
 
   if (result)
     return (
-      <div className="flex flex-col items-start gap-3 rounded-xl border bg-surface p-6">
+      <Card size="lg">
+        <CardContent className="flex flex-col items-start gap-3">
         <p className="flex items-center gap-2 text-subtitle" data-import-result>
           <CircleCheck className="icon-size-lg icon-success" />
           {fill(t.done, { imported: String(result.imported), skipped: String(result.skipped), failed: String(result.failed) })}
@@ -183,13 +185,15 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
             </Link>
           )}
         </div>
-      </div>
+        </CardContent>
+      </Card>
     );
 
   return (
     <div className="flex flex-col gap-4">
       {file ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-surface px-4 py-3 text-body">
+        <Card>
+          <CardContent className="flex flex-wrap items-center gap-3 text-body">
           <FileText className="icon-size-md icon-tertiary" />
           <span className="font-medium">{file.name}</span>
           <span className="text-tertiary">{file.table.length < 2 ? t.empty : fill(t.rows, { n: String(file.table.length - 1) })}</span>
@@ -197,7 +201,8 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
             {t.replace}
             <input type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => e.target.files?.[0] && void onFile(e.target.files[0])} />
           </label>
-        </div>
+          </CardContent>
+        </Card>
       ) : (
         !rows && (
           <label
@@ -227,7 +232,8 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
       )}
 
       {file && match && mapping && (
-        <section className="rounded-xl border bg-surface px-4 py-3 text-body">
+        <Card render={<section />}>
+          <CardContent className="text-body">
           {!(match.ambiguous.length || match.missing.length) ? (
             <p className="flex items-center gap-2">
               <CircleCheck className="icon-size-md icon-success" />
@@ -259,11 +265,13 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
               ))}
             </div>
           )}
-        </section>
+          </CardContent>
+        </Card>
       )}
 
       {rows && rows.length > 0 && (
-        <section className="rounded-xl border bg-surface p-4">
+        <Card render={<section />}>
+          <CardContent>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-medium">
             <span className="flex items-center gap-2" data-ready>
               <CircleCheck className="icon-size-md icon-success" />
@@ -349,7 +357,8 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
             </Button>
             {problems.length > 0 && <p className="mt-1.5 text-body text-tertiary">{fill(t.stillProblems, { n: String(problems.length) })}</p>}
           </div>
-        </section>
+          </CardContent>
+        </Card>
       )}
     </div>
   );

@@ -6,6 +6,7 @@ import { CalendarDays, CircleCheck, MapPin, Phone, Wrench, X } from "lucide-reac
 import { driverArrivedAction, driverCollectedAction, driverDeclineAction } from "@/server/driver-maintenance";
 import type { DriverMaintenanceTask } from "@/db/queries/ops";
 import type { DriverDictionary } from "@/i18n/driver-dictionary";
+import { Card, CardContent } from "@/components/atoms/card";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/atoms/textarea";
@@ -143,7 +144,8 @@ export function MaintenanceTask({
               {labels.arrived}
             </button>
             {declining ? (
-              <form onSubmit={decline} className="mt-2 rounded-xl border bg-surface p-3">
+              <Card size="sm" render={<form onSubmit={decline} />} className="mt-2">
+                <CardContent>
                 <label htmlFor="wo-reason" className="mb-2 block font-medium">
                   {labels.reason}
                 </label>
@@ -173,7 +175,8 @@ export function MaintenanceTask({
                     {labels.cancel}
                   </button>
                 </div>
-              </form>
+                </CardContent>
+              </Card>
             ) : (
               <button
                 onClick={() => setDeclining(true)}

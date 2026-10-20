@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CircleCheck, Fuel, MapPin, Wrench } from "lucide-react";
+import { Card, CardContent } from "@/components/atoms/card";
 import { PlateNumber } from "@/components/atoms/plate-number";
 import { TripButton } from "@/components/driver/trip-button";
 import { CantDeliver } from "@/components/driver/cant-deliver";
@@ -33,7 +34,8 @@ export default async function DriverToday() {
   return (
     <div className="flex flex-col gap-5">
       {home.vehicle && (
-        <section className="flex items-center justify-between rounded-2xl border bg-surface p-4">
+        <Card render={<section />}>
+          <CardContent className="flex items-center justify-between">
           <div>
             <p className="text-caption text-tertiary">{t.myVehicle}</p>
             <p className="font-semibold">
@@ -51,7 +53,8 @@ export default async function DriverToday() {
               {t.fuelLog.button}
             </Link>
           </div>
-        </section>
+          </CardContent>
+        </Card>
       )}
 
       {home.vehicle?.status === "in_maintenance" && !task && (

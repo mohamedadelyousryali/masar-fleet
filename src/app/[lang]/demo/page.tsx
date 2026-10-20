@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LogoMark } from "@/components/brand/logo";
+import { Card, CardContent } from "@/components/atoms/card";
 import { ArrowUpRight, Languages } from "lucide-react";
 import { inArray } from "drizzle-orm";
 import { db } from "@/db/client";
@@ -61,10 +62,8 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
         <div className="mt-6 grid gap-3 tablet:grid-cols-2 laptop:grid-cols-3">
           {demoUsers.map((u) => (
             <form key={u.id} action={demoSignInAction.bind(null, u.id, locale, next)}>
-              <button
-                type="submit"
-                className="group flex w-full items-start justify-between gap-4 rounded-xl border bg-surface p-4 text-start transition hover:border-brand/50 hover:shadow-surface-hover"
-              >
+              <Card render={<button type="submit" />} className="group w-full">
+                <CardContent className="flex items-start justify-between gap-4">
                 <span>
                   <span className="block font-medium">{t.roles[u.role]}</span>
                   <span className="mt-0.5 block text-body text-tertiary">
@@ -75,13 +74,13 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
                   </span>
                 </span>
                 <ArrowUpRight className="icon-size-md shrink-0 icon-tertiary transition group-hover:icon-brand rtl:-scale-x-100" />
-              </button>
+                </CardContent>
+              </Card>
             </form>
           ))}
-          <Link prefetch={false}
-            href={`/${locale}/driver/login`}
-            className="group flex w-full items-start justify-between gap-4 rounded-xl border border-dashed bg-surface p-4 text-start transition hover:border-brand/50 hover:shadow-surface-hover"
-          >
+          {/* Dashed: it opens the other app, not an office role. */}
+          <Card render={<Link prefetch={false} href={`/${locale}/driver/login`} />} className="group w-full border-dashed">
+            <CardContent className="flex items-start justify-between gap-4">
             <span>
               <span className="block font-medium">{locale === "ar" ? "السائق (تطبيق الجوال)" : "Driver (mobile app)"}</span>
               <span className="mt-0.5 block text-body text-tertiary">
@@ -89,7 +88,8 @@ export default async function DemoPicker({ searchParams }: PageProps<"/[lang]/de
               </span>
             </span>
             <ArrowUpRight className="icon-size-md shrink-0 icon-tertiary transition group-hover:icon-brand rtl:-scale-x-100" />
-          </Link>
+            </CardContent>
+          </Card>
         </div>
       </section>
 
