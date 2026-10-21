@@ -29,7 +29,7 @@
 :root {
   --control-height-sm: var(--spacing-7); /* small control: table rows, card actions */
   --control-height: var(--spacing-9); /* default button, input and select height */
-  --control-height-lg: var(--spacing-12); /* large control: the main action on a phone screen (driver app) */
+  --control-height-lg: var(--number-44); /* large control: the main action on a phone screen (driver app) */
   --control-icon-size: var(--icon-size-md); /* icon inside a control */
   --control-border-radius: var(--border-radius-lg); /* corners of controls */
   --control-padding-x: var(--spacing-3); /* side padding inside a control */

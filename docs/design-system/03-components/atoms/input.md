@@ -56,7 +56,7 @@ An input has one look, so it has no `variant` and no `tone`. Red comes only from
 |---|---|---|---|---|---|
 | `sm` | 28 (`h-7`) | `--spacing-2` | `--icon-size-sm` | `caption` | Table toolbars, cells being edited, filters next to 28px selects |
 | `md` (default) | 36 (`--control-height`) | `--control-padding-x` | `--control-icon-size` | `body` | Every form, sign-in included |
-| `lg` | 48 (`--control-height-lg`) | `--spacing-4` | `--icon-size-lg` | `body-large` | The driver app: phone, PIN, code, odometer |
+| `lg` | 44 (`--control-height-lg`) | `--spacing-4` | `--icon-size-lg` | `body-large` | The driver app: phone, PIN, code, odometer |
 
 Corners: `sm` `--border-radius-lg`; `md` `--control-border-radius`; `lg` `--border-radius-xl`. With an icon, the text moves in by padding + icon + `--control-gap` (or the size's own gap).
 
@@ -91,7 +91,7 @@ There is no `pressed` (typing is the action) and no `loading` (the form or the b
 | Keyboard | Tab in and out; an icon button in the trailing slot is its own tab stop |
 | Screen reader | Reads the label, the value, "invalid entry" with `invalid`, and the error text through `aria-describedby` (set by the Field molecule) |
 | Contrast | Text 4.5:1 and placeholder 4.65:1 (Light) / 6.27:1 (Dark) on `--color-bg-surface`; focus ring 3:1. `--color-border-control` is 4.65:1 (Light) / 6.27:1 (Dark) at rest and `--color-border-control-hover` 7.16:1 / 10.57:1 under the pointer, so the edge alone passes the 3:1 that WCAG 1.4.11 asks of a control |
-| Touch target | `lg` is 48. A field with icons grows its hit area to `--control-touch-target` (44 on touch screens) with an invisible `::before`; a field inside a Field's `<label>` takes presses on the label too. An icon button in the slot is at least `--control-touch-target` |
+| Touch target | `lg` is 44. A field with icons grows its hit area to `--control-touch-target` (44 on touch screens) with an invisible `::before`; a field inside a Field's `<label>` takes presses on the label too. An icon button in the slot is at least `--control-touch-target` |
 
 ## Content
 

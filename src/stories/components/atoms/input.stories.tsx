@@ -23,7 +23,7 @@ function Frame({ children }: { children: ReactNode }) {
   );
 }
 
-const PX: Record<InputSize, string> = { sm: "28", md: "36", lg: "48" };
+const PX: Record<InputSize, string> = { sm: "28", md: "36", lg: "44" };
 const ICONS = { none: null, search: <Search />, mail: <Mail />, phone: <Phone /> };
 type IconName = keyof typeof ICONS;
 
@@ -131,8 +131,8 @@ export const Sizes: StoryObj = {
         n="01"
         title={{ ar: "Sizes", en: "Sizes" }}
         description={{
-          ar: "نفس ارتفاع الـ Button اللي جنبه، وثابت على كل الشاشات: `sm` ‏28 في الجداول والفلاتر، `md` ‏36 في كل مكان، `lg` ‏48 لتطبيق السواق.",
-          en: "The height of the Button next to it, the same on every screen: `sm` 28 in tables and filters, `md` 36 everywhere else, `lg` 48 for the driver app.",
+          ar: "نفس ارتفاع الـ Button اللي جنبه، وثابت على كل الشاشات: `sm` ‏28 في الجداول والفلاتر، `md` ‏36 في كل مكان، `lg` ‏44 لتطبيق السواق.",
+          en: "The height of the Button next to it, the same on every screen: `sm` 28 in tables and filters, `md` 36 everywhere else, `lg` 44 for the driver app.",
         }}
       >
         <Stage className="items-start">
@@ -260,7 +260,7 @@ function InContextPage() {
       <Section
         n="03"
         title={{ ar: "تطبيق السواق", en: "Driver app" }}
-        description={{ ar: "`lg` للدخول برقم التليفون: خانة 48 وأيقونة 20.", en: "`lg` for signing in with a phone number: a 48 field with a 20 icon." }}
+        description={{ ar: "`lg` للدخول برقم التليفون: خانة 44 وأيقونة 20.", en: "`lg` for signing in with a phone number: a 44 field with a 20 icon." }}
       >
         <div className="flex max-w-sm flex-col gap-2 rounded-2xl border border-default bg-surface p-5">
           <span className="font-medium">{t({ ar: "رقم التليفون", en: "Phone number" })}</span>

@@ -31,7 +31,7 @@ Buttons, inputs and selects. Mobile and Tablet get a 44px touch target.
 |---|---|---|---|---|
 | `--control-height-sm` | → `--spacing-7` | = | = | Small control: table rows, card actions |
 | `--control-height` | → `--spacing-9` | = | = | Default button, input and select height |
-| `--control-height-lg` | → `--spacing-12` | = | = | Large control: the main action on a phone screen (driver app) |
+| `--control-height-lg` | → `--number-44` | = | = | Large control: the main action on a phone screen (driver app) |
 | `--control-icon-size` | → `--icon-size-md` | = | = | Icon inside a control |
 | `--control-border-radius` | → `--border-radius-lg` | = | = | Corners of controls |
 | `--control-padding-x` | → `--spacing-3` | = | = | Side padding inside a control |

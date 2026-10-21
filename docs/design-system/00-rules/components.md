@@ -42,7 +42,7 @@ A size says where a control sits in the page, not which device it is on. Its hei
 |---|---|---|---|
 | `sm` | 28 | `--control-height-sm` | Inside table rows, card actions, filters |
 | `md` | 36 | `--control-height` | The default: forms, page headers, sheets, sign-in |
-| `lg` | 48 | `--control-height-lg` | The main action on a phone screen (driver app), full width |
+| `lg` | 44 | `--control-height-lg` | The main action on a phone screen (driver app), full width |
 
 Padding, gap, icon size and corner radius come from `--control-padding-x`, `--control-gap`, `--control-icon-size` and `--control-border-radius` for `md`, and from the spacing, icon-size and border-radius scales for the others. A component never picks a raw number.
 

@@ -50,7 +50,7 @@ A size says where the button sits in the page. The height is the same on every s
 |---|---|---|
 | `sm` | 28 (`--control-height-sm`) | Row and card actions, filters |
 | `md` (default) | 36 (`--control-height`) | Forms, page headers, sheets, sign-in |
-| `lg` | 48 (`--control-height-lg`) | The main action on a phone screen: the driver app, a sheet's footer. Full width |
+| `lg` | 44 (`--control-height-lg`) | The main action on a phone screen: the driver app, a sheet's footer. Full width |
 
 `iconOnly` makes a square of the same height. `sm` and `md` keep their look but their hit area grows to `--control-touch-target` (44 on touch screens).
 
