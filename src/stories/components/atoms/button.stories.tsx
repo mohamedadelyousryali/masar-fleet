@@ -1,11 +1,12 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, Check, Download, Plus, Search, Trash } from "lucide-react";
 import { Button, BUTTON_SIZES, BUTTON_VARIANTS, type ButtonSize, type ButtonVariant } from "@/components/atoms/button";
-import { ComponentPage, Specimen, Stage } from "@/stories/kit/component";
+import { ComponentPage, PropControls, Specimen, Stage } from "@/stories/kit/component";
 import { Section } from "@/stories/kit/docs";
 
 // Components › Atoms › button. Doc: docs/design-system/03-components/atoms/button.md.
-// One page: pick the properties in Controls, the row shows every state of that pick.
+// One page: pick the properties at the top, the row shows every state of that pick.
 
 const DESCRIPTION = {
   ar: "بيعمل action: يحفظ، يبعت، يفتح، يمسح. `variant` واحد بيقول قد إيه هو عالي ومعناه إيه. للتنقل لصفحة تانية استخدم `buttonVariants` على `<Link>`.",
@@ -27,57 +28,79 @@ const DRAWN: Record<ButtonVariant, { hover: string; pressed: string }> = {
   link: { hover: "underline", pressed: "underline" },
 };
 
-type Args = {
-  variant: ButtonVariant;
-  size: ButtonSize;
-  iconOnly: boolean;
-  leadingIcon: boolean;
-  trailingIcon: boolean;
-  label: string;
-};
-
 const meta = {
   title: "Components/Atoms/button",
   tags: ["!autodocs"],
 } satisfies Meta;
 export default meta;
 
-export const Button_: StoryObj<Args> = {
-  name: "Button",
-  args: { variant: "primary", size: "md", iconOnly: false, leadingIcon: true, trailingIcon: false, label: "Save" },
-  argTypes: {
-    variant: { control: "select", options: BUTTON_VARIANTS },
-    size: { control: "inline-radio", options: BUTTON_SIZES },
-    iconOnly: { control: "boolean", description: "Square, the label becomes the aria-label" },
-    leadingIcon: { control: "boolean" },
-    trailingIcon: { control: "boolean" },
-    label: { control: "text" },
-  },
-  parameters: { controls: { disable: false } },
-  render: (a) => {
-    const p = {
-      variant: a.variant,
-      size: a.size,
-      ...(a.iconOnly
-        ? { iconOnly: true as const, "aria-label": a.label, children: <Plus /> }
-        : {
-            leadingIcon: a.leadingIcon ? <Plus /> : undefined,
-            trailingIcon: a.trailingIcon ? <ArrowRight className="rtl:-scale-x-100" /> : undefined,
-            children: a.label,
-          }),
-    };
-    const d = DRAWN[a.variant];
-    return (
-      <ComponentPage name="button" level="atoms" status="beta" description={DESCRIPTION}>
-        <Section
-          n="01"
-          title={L("كل الحالات", "Every state")}
-          description={L(
-            "غيّر الـ properties من Controls تحت، والصف كله يتغير. hover و pressed مرسومين بنفس الـ tokens.",
-            "Change the properties in Controls below and the whole row follows. Hover and pressed are drawn with the same tokens."
-          )}
-        >
-          <Stage>
+// The icons to pick from, like Figma's instance swap: a switch shows the
+// slot, then a picker chooses its icon. ArrowRight points a direction, so it
+// flips in Arabic; the others never do.
+const ICONS = {
+  plus: <Plus />,
+  download: <Download />,
+  search: <Search />,
+  check: <Check />,
+  trash: <Trash />,
+  arrow: <ArrowRight className="rtl:-scale-x-100" />,
+};
+type IconName = keyof typeof ICONS;
+const ICON_NAMES = Object.keys(ICONS) as IconName[];
+
+function ButtonPage() {
+  const [variant, setVariant] = useState<ButtonVariant>("primary");
+  const [size, setSize] = useState<ButtonSize>("md");
+  const [iconOnly, setIconOnly] = useState(false);
+  const [leading, setLeading] = useState(true);
+  const [leadingName, setLeadingName] = useState<IconName>("plus");
+  const [trailing, setTrailing] = useState(false);
+  const [trailingName, setTrailingName] = useState<IconName>("arrow");
+  const [label, setLabel] = useState("Save");
+
+  const p = {
+    variant,
+    size,
+    ...(iconOnly
+      ? { iconOnly: true as const, "aria-label": label, children: ICONS[leadingName] }
+      : {
+          leadingIcon: leading ? ICONS[leadingName] : undefined,
+          trailingIcon: trailing ? ICONS[trailingName] : undefined,
+          children: label,
+        }),
+  };
+  const d = DRAWN[variant];
+  return (
+    <ComponentPage name="button" level="atoms" status="beta" description={DESCRIPTION}>
+      <Section
+        n="01"
+        title={L("كل الحالات", "Every state")}
+        description={L(
+          "غيّر الـ properties، والصف كله يتغير. hover و pressed مرسومين بنفس الـ tokens. لما تفتح أيقونة بيظهر تحتها تختار أنهي أيقونة. icon only بيقفل الـ label والأيقونات وبيسألك عن أيقونة الزرار.",
+          "Change the properties and the whole row follows. Hover and pressed are drawn with the same tokens. Turning an icon on shows a picker under it. Icon only turns off the label and the icons and asks for the button icon."
+        )}
+      >
+        <div className="flex flex-col gap-4 laptop:flex-row-reverse">
+          <PropControls
+            controls={[
+              { name: "variant", kind: "select", options: BUTTON_VARIANTS, value: variant, onChange: (v) => setVariant(v as ButtonVariant) },
+              { name: "size", kind: "select", options: BUTTON_SIZES, value: size, onChange: (v) => setSize(v as ButtonSize) },
+              { name: "iconOnly", kind: "boolean", value: iconOnly, onChange: setIconOnly },
+              ...(iconOnly
+                ? [{ name: "icon", kind: "select" as const, options: ICON_NAMES, value: leadingName, onChange: (v: string) => setLeadingName(v as IconName), nested: true }]
+                : []),
+              { name: "leadingIcon", kind: "boolean", value: leading, onChange: setLeading, disabled: iconOnly },
+              ...(leading && !iconOnly
+                ? [{ name: "icon", kind: "select" as const, options: ICON_NAMES, value: leadingName, onChange: (v: string) => setLeadingName(v as IconName), nested: true }]
+                : []),
+              { name: "trailingIcon", kind: "boolean", value: trailing, onChange: setTrailing, disabled: iconOnly },
+              ...(trailing && !iconOnly
+                ? [{ name: "icon", kind: "select" as const, options: ICON_NAMES, value: trailingName, onChange: (v: string) => setTrailingName(v as IconName), nested: true }]
+                : []),
+              { name: "label", kind: "text", value: label, onChange: setLabel, disabled: iconOnly },
+            ]}
+          />
+          <Stage className="grid min-w-0 flex-1 grid-cols-3 place-items-center content-center gap-x-4 gap-y-10">
             <Specimen caption="default">
               <Button {...p} />
             </Specimen>
@@ -97,8 +120,10 @@ export const Button_: StoryObj<Args> = {
               <Button {...p} loading />
             </Specimen>
           </Stage>
-        </Section>
-      </ComponentPage>
-    );
-  },
-};
+        </div>
+      </Section>
+    </ComponentPage>
+  );
+}
+
+export const Button_: StoryObj = { name: "Button", render: () => <ButtonPage /> };

@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
+import { Input } from "@/components/atoms/input";
+import { Switch } from "@/components/atoms/switch";
+import { SelectMenu } from "@/components/molecules/select-menu";
 import { cn } from "@/lib/utils";
 import { FIGMA_FILE, Mono, Panel, Rich, TABLE_HEAD } from "./docs";
 import { useT } from "./env";
@@ -149,5 +152,42 @@ export function Specimen({ caption, note, children }: { caption: string; note?: 
         {note && <span className="text-caption opacity-80">{t(note)}</span>}
       </figcaption>
     </figure>
+  );
+}
+
+/** One property in PropControls. disabled greys it out when another property makes it meaningless (iconOnly hides the label); nested indents a sub-property under the one that shows it (the icon picker under its switch). */
+export type PropControl = { nested?: boolean } & (
+  | { name: string; kind: "select"; options: readonly string[]; value: string; onChange: (v: string) => void; disabled?: boolean }
+  | { name: string; kind: "boolean"; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }
+  | { name: string; kind: "text"; value: string; onChange: (v: string) => void; disabled?: boolean }
+);
+
+/** The component's properties on the page itself, like Figma's properties panel: one row each, the name then a dropdown, a switch or a text box. */
+export function PropControls({ controls }: { controls: PropControl[] }) {
+  return (
+    <div dir="ltr" className="w-full shrink-0 rounded-xl border border-default bg-surface laptop:w-64">
+      <div className="border-b border-default px-4 py-3 text-label font-medium">Properties</div>
+      <div className="flex flex-col gap-1 p-2">
+        {controls.map((c, i) => (
+          <div key={`${i}-${c.name}`} className={cn("flex min-h-10 items-center justify-between gap-3 rounded-lg px-2", c.disabled && "text-disabled")}>
+            <span className={cn("text-caption", c.nested && "ps-3 text-secondary")}>{c.nested ? `↳ ${c.name}` : c.name}</span>
+            {c.kind === "select" && (
+              <SelectMenu
+                value={c.value}
+                options={c.options.map((o) => ({ value: o, label: o }))}
+                onChange={c.onChange}
+                ariaLabel={c.name}
+                disabled={c.disabled}
+                className="w-28 justify-between"
+              />
+            )}
+            {c.kind === "boolean" && <Switch size="sm" checked={c.value} disabled={c.disabled} onCheckedChange={c.onChange} aria-label={c.name} />}
+            {c.kind === "text" && (
+              <Input size="sm" value={c.value} disabled={c.disabled} onChange={(e) => c.onChange(e.target.value)} aria-label={c.name} className="w-28" />
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
