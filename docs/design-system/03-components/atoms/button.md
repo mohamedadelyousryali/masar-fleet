@@ -58,7 +58,7 @@ A size says where the button sits in the page. The height is the same on every s
 
 | State | What changes |
 |---|---|
-| `hover` · `pressed` | Filled variants: `--color-bg-{variant}-solid-hover`. secondary and ghost: `--color-bg-surface-hover`, then `--color-bg-surface-pressed`. link: underline |
+| `hover` · `pressed` | primary: `--color-bg-brand-solid-hover`; danger, info, success, warning: `--color-bg-{variant}-solid-hover`. secondary and ghost: `--color-bg-surface-hover`, then `--color-bg-surface-pressed`. link: underline |
 | `focused` | `focus-ring`, keyboard only |
 | `disabled` | `--color-text-disabled`, `--color-icon-disabled`, filled variants on `--color-bg-surface-hover`. No opacity |
 | `loading` | The spinner, `aria-busy`, same width, no clicks, still focusable |
@@ -77,6 +77,16 @@ An open menu keeps its trigger in the hover color (`aria-expanded`).
 ## Content
 
 A verb, then what: «إضافة مركبة» / "Add vehicle". For delete, say what goes: «امسح التقرير» / "Delete report", never «تمام» / "OK". Every label comes from the dictionaries through props.
+
+## Do / Don't
+
+| Do | Don't |
+|---|---|
+| One `primary` per view | Two or three primary buttons side by side |
+| `loading` while the action runs | A hand-built spinner inside the button |
+| `iconOnly` with an `aria-label` | An icon-only button with no name |
+| `buttonVariants` on a `<Link>` to go somewhere | `<Button onClick={router.push}>` |
+| Pick the size by where it sits | `className="h-11"`, or a bigger size because the screen is a phone |
 
 ## Code
 
@@ -118,3 +128,11 @@ Every value binds to a variable, nothing is typed by hand:
 Fills, text and borders bind to the Color variables in Variants and States; the border width to `border-width/thin`.
 
 One component set replaces Button, Icon Button and Driver Action Button.
+
+## Related
+
+| Component | Pick it when |
+|---|---|
+| `spinner` | A wait indicator outside a button; inside one, use `loading` |
+| `alert-dialog` | The action can't be undone: the button opens the dialog, its `danger` button confirms |
+| `dropdown-menu` | More than two or three secondary actions: put them behind a `ghost` `iconOnly` trigger |
