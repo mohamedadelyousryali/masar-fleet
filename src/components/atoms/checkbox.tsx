@@ -18,20 +18,23 @@ export const CHECKBOX_VALUES = [false, true, "indeterminate"] as const;
 export type CheckboxSize = (typeof CHECKBOX_SIZES)[number];
 export type CheckboxChecked = (typeof CHECKBOX_VALUES)[number];
 
-// md follows the control's icon (16 desktop, 20 tablet and mobile), so the
-// box lines up with the icons of the inputs and buttons beside it.
+// Each size reads the control tokens of the same size (box 14 · 16 · 20, the
+// same on every screen), so the box lines up with the icons of the inputs and
+// buttons beside it. The label grows with the box.
 const SIZE: Record<CheckboxSize, string> = {
-  sm: "icon-size-sm",
+  sm: "size-(--control-icon-size-sm)",
   md: "size-(--control-icon-size)",
-  lg: "icon-size-lg",
+  lg: "size-(--control-icon-size-lg)",
 };
+const TEXT: Record<CheckboxSize, string> = { sm: "text-caption", md: "text-body", lg: "text-body-large" };
+const GAP: Record<CheckboxSize, string> = { sm: "gap-(--control-gap-sm)", md: "gap-(--control-gap)", lg: "gap-(--control-gap-lg)" };
 
 // The box. Unchecked: surface + thin strong edge, the edge turns brand under
 // the pointer (on the box or anywhere on its row). Checked and indeterminate:
 // brand solid fill, the mark in on-brand. Invalid: danger edge. Disabled:
 // sunken fill, subtle edge, disabled mark; no opacity, so the ring stays.
 const BOX = cn(
-  "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xs border bg-surface border-control text-on-brand outline-none transition-colors",
+  "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xs border-(length:--border-width-thin) bg-surface border-control text-on-brand outline-none transition-colors",
   "hover:border-brand group-hover/checkbox:border-brand",
   "data-checked:border-brand data-checked:bg-brand-solid data-indeterminate:border-brand data-indeterminate:bg-brand-solid",
   "data-checked:hover:bg-brand-solid-hover data-indeterminate:hover:bg-brand-solid-hover data-checked:group-hover/checkbox:bg-brand-solid-hover data-indeterminate:group-hover/checkbox:bg-brand-solid-hover",
@@ -59,7 +62,7 @@ export type CheckboxProps = RootProps & {
   defaultChecked?: boolean;
   /** Called with the new value when the user ticks or unticks it. From "indeterminate" a click gives true. */
   onCheckedChange?: (checked: boolean) => void;
-  /** Box size. md follows --control-icon-size. */
+  /** Box and label size: sm 14 · md 16 · lg 20, from --control-icon-size-*. */
   size?: CheckboxSize;
   /** The visible label. Without it, give aria-label. From the dictionary, never hard-coded. */
   label?: ReactNode;
@@ -119,12 +122,13 @@ function Checkbox({
     <label
       data-slot="checkbox-row"
       className={cn(
-        "group/checkbox inline-flex min-h-(--control-touch-target) cursor-pointer items-center text-body text-default",
+        "group/checkbox inline-flex min-h-(--control-touch-target) cursor-pointer items-center text-default",
+        TEXT[size],
         disabled && "cursor-not-allowed text-disabled",
         className
       )}
     >
-      <span className="flex items-start gap-(--control-gap)">
+      <span className={cn("flex items-start", GAP[size])}>
         <span className="flex h-lh shrink-0 items-center">{box}</span>
         <span className="flex min-w-0 flex-col gap-0.5">
           <span id={labelId}>{label}</span>
