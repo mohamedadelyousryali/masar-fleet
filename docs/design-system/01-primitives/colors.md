@@ -79,18 +79,18 @@ Value is OKLCH, then the sRGB hex to use in Figma. *Used for* lists the semantic
 
 | Token | Value | Used for |
 |---|---|---|
-| `--colors-blue-25` | `oklch(0.990 0.004 265)` · `#fafcff` | `--color-text-on-info` |
-| `--colors-blue-50` | `oklch(0.975 0.011 265)` · `#f3f7ff` | Not used yet |
-| `--colors-blue-100` | `oklch(0.948 0.024 265)` · `#e6eeff` | `--color-bg-info-subtle` |
-| `--colors-blue-200` | `oklch(0.900 0.048 265)` · `#cfdeff` | Not used yet |
-| `--colors-blue-300` | `oklch(0.830 0.084 265)` · `#adc7ff` | `--color-bg-info-solid-hover` (Dark), `--color-text-info` (Dark) |
-| `--colors-blue-400` | `oklch(0.745 0.125 265)` · `#86aafc` | `--color-bg-info-solid` (Dark), `--color-icon-info` (Dark) |
-| `--colors-blue-500` | `oklch(0.650 0.141 265)` · `#648be5` | Not used yet |
-| `--colors-blue-600` | `oklch(0.560 0.157 265)` · `#466ecf` | `--color-bg-info-solid`, `--color-icon-info` |
-| `--colors-blue-700` | `oklch(0.480 0.156 265)` · `#3156b4` | `--color-bg-info-solid-hover`, `--color-text-info` |
-| `--colors-blue-800` | `oklch(0.410 0.126 265)` · `#28458e` | Not used yet |
-| `--colors-blue-900` | `oklch(0.340 0.084 265)` · `#223563` | Not used yet |
-| `--colors-blue-950` | `oklch(0.260 0.060 265)` · `#152341` | `--color-bg-info-subtle` (Dark), `--color-text-on-info` (Dark) |
+| `--colors-blue-25` | `oklch(0.990 0.004 255)` · `#fafcfe` | `--color-text-on-info` |
+| `--colors-blue-50` | `oklch(0.975 0.011 255)` · `#f2f7fe` | Not used yet |
+| `--colors-blue-100` | `oklch(0.948 0.024 255)` · `#e3effe` | `--color-bg-info-subtle` |
+| `--colors-blue-200` | `oklch(0.900 0.047 255)` · `#cae0fd` | Not used yet |
+| `--colors-blue-300` | `oklch(0.830 0.082 255)` · `#a4cafc` | `--color-bg-info-solid-hover` (Dark), `--color-text-info` (Dark) |
+| `--colors-blue-400` | `oklch(0.745 0.127 255)` · `#73affb` | `--color-bg-info-solid` (Dark), `--color-icon-info` (Dark) |
+| `--colors-blue-500` | `oklch(0.650 0.180 255)` · `#348ff9` | Not used yet |
+| `--colors-blue-600` | `oklch(0.560 0.175 255)` · `#1373d7` | `--color-bg-info-solid`, `--color-icon-info` |
+| `--colors-blue-700` | `oklch(0.480 0.150 255)` · `#0e5caf` | `--color-bg-info-solid-hover`, `--color-text-info` |
+| `--colors-blue-800` | `oklch(0.410 0.128 255)` · `#09498d` | Not used yet |
+| `--colors-blue-900` | `oklch(0.340 0.106 255)` · `#05376d` | Not used yet |
+| `--colors-blue-950` | `oklch(0.260 0.078 255)` · `#042348` | `--color-bg-info-subtle` (Dark), `--color-text-on-info` (Dark) |
 
 ### amber · 12 steps
 
