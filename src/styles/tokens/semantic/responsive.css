@@ -30,10 +30,18 @@
   --control-height-sm: var(--spacing-7); /* small control: table rows, card actions */
   --control-height: var(--spacing-9); /* default button, input and select height */
   --control-height-lg: var(--number-44); /* large control: the main action on a phone screen (driver app) */
+  --control-icon-size-sm: var(--icon-size-sm); /* icon inside a small control */
   --control-icon-size: var(--icon-size-md); /* icon inside a control */
+  --control-icon-size-lg: var(--icon-size-lg); /* icon inside a large control */
+  --control-border-radius-sm: var(--border-radius-lg); /* corners of small controls */
   --control-border-radius: var(--border-radius-lg); /* corners of controls */
+  --control-border-radius-lg: var(--border-radius-xl); /* corners of large controls */
+  --control-padding-x-sm: var(--spacing-2_5); /* side padding inside a small control */
   --control-padding-x: var(--spacing-3); /* side padding inside a control */
+  --control-padding-x-lg: var(--spacing-4); /* side padding inside a large control */
+  --control-gap-sm: var(--spacing-1_5); /* between a small control's icon and label */
   --control-gap: var(--spacing-1_5); /* between a control's icon and label, and between controls */
+  --control-gap-lg: var(--spacing-2); /* between a large control's icon and label */
   --control-touch-target: var(--spacing-8); /* smallest area a finger or pointer can hit */
   --surface-border-radius: var(--border-radius-xl); /* corners of cards and panels */
   --grid-columns: 12; /* how many columns the grid has */

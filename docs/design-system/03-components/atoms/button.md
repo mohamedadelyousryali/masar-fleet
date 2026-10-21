@@ -107,4 +107,14 @@ A verb, then what: «إضافة مركبة» / "Add vehicle". For delete, say wh
 | `Leading icon` · `Trailing icon` | Boolean + Instance swap | an icon |
 | `Label` | Text | text |
 
+Every value binds to a variable, nothing is typed by hand:
+
+| Size | Height | Padding x | Gap | Radius | Icon | Text style |
+|---|---|---|---|---|---|---|
+| `sm` | `control/height-sm` | `control/padding-x-sm` | `control/gap-sm` | `control/border-radius-sm` | `control/icon-size-sm` | `label` |
+| `md` | `control/height` | `control/padding-x` | `control/gap` | `control/border-radius` | `control/icon-size` | `body-strong` |
+| `lg` | `control/height-lg` | `control/padding-x-lg` | `control/gap-lg` | `control/border-radius-lg` | `control/icon-size-lg` | `body-large` |
+
+Fills, text and borders bind to the Color variables in Variants and States; the border width to `border-width/thin`.
+
 One component set replaces Button, Icon Button and Driver Action Button.
