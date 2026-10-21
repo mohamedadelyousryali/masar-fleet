@@ -196,7 +196,7 @@ export function ImportWizard({
                 {t.fixNow}
               </Button>
               <Button
-                variant="outline"
+                variant="secondary"
                 onClick={() => downloadProblems(result.rows)}
                 leadingIcon={<Download />}
               >
@@ -207,7 +207,7 @@ export function ImportWizard({
           <Link prefetch={false}
             href={`/${locale}/shipments?f=needs`}
             className={buttonVariants({
-              variant: result.failed ? "ghost" : "solid",
+              variant: result.failed ? "ghost" : "primary",
             })}
           >
             {t.openList}

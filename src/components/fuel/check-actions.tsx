@@ -7,7 +7,7 @@ import { useAction } from "@/lib/use-action";
 import { Textarea } from "@/components/atoms/textarea";
 
 // "Ask the driver": sends the fuel question in the app.
-export function AskDriverButton({ incidentId, label, variant = "solid" }: { incidentId: string; label: string; variant?: "solid" | "outline" }) {
+export function AskDriverButton({ incidentId, label, variant = "primary" }: { incidentId: string; label: string; variant?: "primary" | "secondary" }) {
   const { pending, run } = useAction();
   return (
     <Button variant={variant} size="sm" disabled={pending} onClick={() => run(() => askDriverFuelAction(incidentId), { success: "sent" })}>
@@ -54,7 +54,7 @@ export function DriverAnswerForm({
         placeholder={labels.placeholder}
       />
       <div className="flex gap-2">
-        <Button type="submit" size="sm" variant="outline" disabled={pending || !text.trim()}>
+        <Button type="submit" size="sm" variant="secondary" disabled={pending || !text.trim()}>
           {labels.save}
         </Button>
         {answer && (

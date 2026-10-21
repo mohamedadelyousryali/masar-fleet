@@ -197,7 +197,7 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
         <>
           <p className={cn("text-center", wrongQr ? "text-danger" : "text-tertiary")}>{wrongQr ? tf.badQr : tf.scanHint}</p>
           <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => fromFile(e.target.files?.[0])} />
-          <Button variant="outline" size="xl" onClick={photoOnly} leadingIcon={<Camera />}>
+          <Button variant="secondary" size="xl" onClick={photoOnly} leadingIcon={<Camera />}>
             {tf.photoOnly}
           </Button>
         </>
@@ -225,7 +225,7 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
             {pos ? tf.located : tf.noLocation}
           </p>
           <div className="grid grid-cols-[auto_1fr] gap-3">
-            <Button variant="outline" size="xl" iconOnly onClick={rescan} aria-label={tf.rescan} title={tf.rescan}>
+            <Button variant="secondary" size="xl" iconOnly onClick={rescan} aria-label={tf.rescan} title={tf.rescan}>
               <RotateCcw />
             </Button>
             <Button size="xl" onClick={send} loading={pending}>

@@ -105,7 +105,7 @@ export function WoFiles({
             }}
             data-testid="wo-file-input"
           />
-          <Button type="button" variant="outline" size="sm" loading={busy} onClick={() => input.current?.click()} data-testid="wo-file-add" leadingIcon={<Paperclip />}>
+          <Button type="button" variant="secondary" size="sm" loading={busy} onClick={() => input.current?.click()} data-testid="wo-file-add" leadingIcon={<Paperclip />}>
             {busy ? tw.uploading : tw.addFile}
           </Button>
           <span className="text-caption text-tertiary">{tw.filesLimit}</span>

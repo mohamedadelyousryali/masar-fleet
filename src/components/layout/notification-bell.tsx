@@ -71,7 +71,7 @@ export function NotificationBell({
             <p className="text-body-strong">{labels.title}</p>
             <div className="flex items-center gap-1">
               {unread.all > 0 && (
-                <Button variant="ghost" size="xs" disabled={pending} onClick={() => run(() => markAllReadAction())}>
+                <Button variant="ghost" size="sm" disabled={pending} onClick={() => run(() => markAllReadAction())}>
                   {labels.markAll}
                 </Button>
               )}

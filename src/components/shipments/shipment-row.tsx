@@ -212,7 +212,7 @@ export function ShipmentRow({
           <Link prefetch={false}
             href={href}
             title={ts.noRoute}
-            className={cn(buttonVariants({ size: "sm", variant: "outline" }))}
+            className={cn(buttonVariants({ size: "sm", variant: "secondary" }))}
           >
             {ts.choose}
           </Link>

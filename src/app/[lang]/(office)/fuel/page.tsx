@@ -134,7 +134,7 @@ export default async function FuelPage({
       <PageHeader title={tf.title}>
         <Link prefetch={false}
           href={`/${locale}/reports?tab=fuel`}
-          className={buttonVariants({ size: "sm", variant: "outline" })}
+          className={buttonVariants({ size: "sm", variant: "secondary" })}
         >
           <TrendingUp className="icon-size-md rtl:-scale-x-100" />
           {tf.trends}

@@ -252,7 +252,7 @@ function InContextPage() {
             <span className="sr-only">{t({ ar: "دوّر", en: "Search" })}</span>
             <Input size="sm" type="search" leadingIcon={<Search />} placeholder={t({ ar: "دوّر بالنمرة أو السواق", en: "Search plate or driver" })} />
           </label>
-          <Button size="sm" variant="outline">
+          <Button size="sm" variant="secondary">
             {t({ ar: "تصدير", en: "Export" })}
           </Button>
         </Stage>

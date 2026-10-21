@@ -118,7 +118,7 @@ export function ReportFilters({
               className="w-auto"
             />
           </label>
-          <Button type="submit" variant="outline" size="sm" disabled={pending}>
+          <Button type="submit" variant="secondary" size="sm" disabled={pending}>
             {labels.apply}
           </Button>
         </form>

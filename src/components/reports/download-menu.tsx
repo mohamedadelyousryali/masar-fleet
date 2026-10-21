@@ -29,7 +29,7 @@ export function DownloadMenu({
 }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={cn(buttonVariants({ size: "sm", variant: "outline" }), "print:hidden")} data-testid="report-download">
+      <DropdownMenuTrigger className={cn(buttonVariants({ size: "sm", variant: "secondary" }), "print:hidden")} data-testid="report-download">
         <Download className="icon-size-md" />
         {labels.download}
         <ChevronDown data-icon="inline-end" className="icon-size-sm icon-tertiary" />

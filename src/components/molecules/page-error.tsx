@@ -24,7 +24,7 @@ export function PageError({ error, retry }: { error: Error & { digest?: string }
           {error.digest}
         </p>
       )}
-      <Button variant="outline" size="sm" className="mt-4" onClick={() => retry()} leadingIcon={<RotateCcw />}>
+      <Button variant="secondary" size="sm" className="mt-4" onClick={() => retry()} leadingIcon={<RotateCcw />}>
         {t.retry}
       </Button>
     </div>
