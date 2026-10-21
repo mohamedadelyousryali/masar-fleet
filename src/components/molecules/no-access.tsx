@@ -17,7 +17,7 @@ export async function NoAccess() {
       <p className="mt-1 max-w-sm text-body text-tertiary">
         {user ? fill(t.access.body, { role: t.roles[user.role] }) : t.access.bodySignedOut}
       </p>
-      <Link prefetch={false} href={`/${locale}/${home}`} className={buttonVariants({ variant: "outline", size: "sm", className: "mt-4" })}>
+      <Link prefetch={false} href={`/${locale}/${home}`} className={buttonVariants({ variant: "secondary", size: "sm", className: "mt-4" })}>
         <House className="icon-size-md" />
         {t.access.home}
       </Link>

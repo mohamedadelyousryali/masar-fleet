@@ -388,7 +388,7 @@ function Current({ slot, labels, locale }: { slot: Slot; labels: Labels; locale:
         {slot.holdsUp && <p className="rounded-lg bg-neutral-subtle/60 px-3 py-2 text-caption text-tertiary">{slot.holdsUp}</p>}
         {d &&
           (d.fileId ? (
-            <a href={`/api/doc-files/${d.fileId}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "self-start")} data-testid="doc-current-file">
+            <a href={`/api/doc-files/${d.fileId}`} className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "self-start")} data-testid="doc-current-file">
               <Download className="icon-size-md" />
               {te.download}
             </a>

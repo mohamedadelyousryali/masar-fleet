@@ -14,7 +14,7 @@ A property has the same name and the same values everywhere. Figma uses Title Ca
 
 | Figma property | Kind in Figma | Code prop | Values | Default | Means |
 |---|---|---|---|---|---|
-| `Variant` | Variant | `variant` | `solid` · `subtle` · `outline` · `ghost` · `link` (each component uses the subset it needs) | `solid`, unless the component's doc names another (Badge `subtle`, Radio `ghost`) | How strong it looks: emphasis, not meaning |
+| `Variant` | Variant | `variant` | `solid` · `subtle` · `outline` · `ghost` · `link` (each component uses the subset it needs). Button has one axis instead, with no `Tone`: `primary` · `secondary` · `ghost` · `danger` · `info` · `success` · `warning` · `link` | `solid`, unless the component's doc names another (Badge `subtle`, Radio `ghost`) | How strong it looks: emphasis, not meaning |
 | `Tone` | Variant | `tone` | `brand` · `neutral` · `info` · `success` · `warning` · `danger` (· `current` for icons and spinners: the parent's text color, so it reads on any fill) | the variant's first tone: `brand` for solid controls, `neutral` for subtle, outline and ghost and for indicators, `current` for icons and spinners | What it means: the color family, from the `--color-*-{tone}` tokens |
 | `Size` | Variant | `size` | `xs` · `sm` · `md` · `lg` · `xl` (each component uses the subset it needs) | `md` | Height and density. `md` is the default control, `xl` is the driver app's main action |
 | `State` | Variant | — (comes from the DOM) | `default` · `hover` · `pressed` · `focused` · `disabled` · `read-only` · `loading` · `error` | `default` | Figma draws each state; code gets it from `:hover`, `:active`, `:focus-visible`, `disabled`, `readOnly`, `loading`, `aria-invalid` |
@@ -96,12 +96,6 @@ One page per component, `docs/design-system/03-components/<level>/<name>.md`, wi
 
 `src/stories/components/<level>/<name>.stories.tsx`, title `Components/<Level>/<name>`. The toolbar already switches Light/Dark and Arabic/English, so stories don't repeat them.
 
-| Story | Shows |
-|---|---|
-| `Playground` | One component with every prop in Controls |
-| `Variants` | Every variant × tone |
-| `Sizes` | Every size, side by side |
-| `States` | Every state, including focused and loading, drawn without hovering |
-| `In context` | One or two real uses from the app (a form row, a table cell, a driver screen) |
+One story, one page. Every property is a control (dropdown or switch), and under it one row shows the component in every state side by side. Changing a property changes the whole row, so one look shows a variant in all its states. No separate Variants, Sizes or In-context stories: the app is the context.
 
 The page opens with the header table from the doc (Code · Doc · Figma · Status) and a link to the doc.

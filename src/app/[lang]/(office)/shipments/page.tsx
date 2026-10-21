@@ -210,7 +210,7 @@ export default async function ShipmentsPage({
           <>
             <Link prefetch={false}
               href={`/${locale}/shipments/import`}
-              className={cn(buttonVariants({ size: "sm", variant: "outline" }))}
+              className={cn(buttonVariants({ size: "sm", variant: "secondary" }))}
             >
               <Upload className="icon-size-md" />
               {ts.import.button}

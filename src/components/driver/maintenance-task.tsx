@@ -168,7 +168,7 @@ export function MaintenanceTask({
                   </Button>
                   <Button
                     type="button"
-                    variant="subtle"
+                    variant="secondary"
                     size="lg"
                     onClick={() => {
                       setDeclining(false);
@@ -182,7 +182,7 @@ export function MaintenanceTask({
                 </CardContent>
               </Card>
             ) : (
-              <Button variant="outline" size="lg" onClick={() => setDeclining(true)} className="mt-2 w-full">
+              <Button variant="secondary" size="lg" onClick={() => setDeclining(true)} className="mt-2 w-full">
                 {labels.cantMakeIt}
               </Button>
             )}
@@ -244,10 +244,9 @@ export function MaintenanceTask({
                 />
               </div>
             )}
-            <Button
+            <Button variant="success"
               type="submit"
               size="xl"
-              tone="success"
               loading={pending}
               disabled={ok === null}
               className="w-full"

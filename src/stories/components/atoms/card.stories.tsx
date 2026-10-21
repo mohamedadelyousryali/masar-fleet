@@ -38,7 +38,7 @@ function Sample({ size, footer }: { size?: CardSize; footer?: boolean }) {
       <CardContent className="text-secondary">{t({ ar: "تغيير زيت وفلتر في ورشة الرياض.", en: "Oil and filter change at the Riyadh workshop." })}</CardContent>
       {footer && (
         <CardFooter>
-          <Button variant="outline" size="sm">
+          <Button variant="secondary" size="sm">
             {t({ ar: "افتح أمر العمل", en: "Open work order" })}
           </Button>
         </CardFooter>

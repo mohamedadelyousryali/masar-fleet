@@ -35,9 +35,8 @@ export function TripButton({ tripId, status, labels }: { tripId: string; status:
           className="hidden"
           onChange={() => act(() => driverTripAction(tripId, "delivered"), { success: "done" })}
         />
-        <Button
+        <Button variant="success"
           size="xl"
-          tone="success"
           loading={pending}
           onClick={() => file.current?.click()}
           className="w-full"

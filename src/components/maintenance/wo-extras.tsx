@@ -39,7 +39,7 @@ export function QuoteForm({ id, parts, labor, limits, mt, locale }: { id: string
         {mt.phase2.total}: <span className="tabular-nums">{total.toLocaleString(locale === "ar" ? "ar-SA" : "en-US")}</span> {mt.phase2.sar} ·{" "}
         {fill(mt.phase2.quoteHint, { limit: limits.approvalSar.toLocaleString(locale === "ar" ? "ar-SA" : "en-US"), finance: limits.financeApprovalSar.toLocaleString(locale === "ar" ? "ar-SA" : "en-US") })}
       </p>
-      <Button type="submit" variant="outline" size="sm" disabled={pending || !ok} data-testid="quote-save">
+      <Button type="submit" variant="secondary" size="sm" disabled={pending || !ok} data-testid="quote-save">
         {mt.phase2.saveQuote}
       </Button>
     </form>
@@ -71,7 +71,7 @@ export function ApprovalButtons({ id, mt }: { id: string; mt: Mt }) {
           aria-label={mt.phase2.rejectReason}
         />
         <div className="flex gap-2">
-          <Button type="submit" variant="subtle" tone="danger" size="sm" disabled={pending || !reason.trim()} data-testid="quote-reject-confirm">
+          <Button variant="danger" type="submit" size="sm" disabled={pending || !reason.trim()} data-testid="quote-reject-confirm">
             {mt.phase2.reject}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={() => setRefusing(false)}>
@@ -85,7 +85,7 @@ export function ApprovalButtons({ id, mt }: { id: string; mt: Mt }) {
       <Button size="sm" disabled={pending} onClick={() => run(() => decideQuoteAction(id, true), { success: "saved", failure })} data-testid="quote-approve">
         {mt.phase2.approve}
       </Button>
-      <Button size="sm" variant="outline" disabled={pending} onClick={() => setRefusing(true)} data-testid="quote-reject">
+      <Button size="sm" variant="secondary" disabled={pending} onClick={() => setRefusing(true)} data-testid="quote-reject">
         {mt.phase2.reject}
       </Button>
     </div>
@@ -108,7 +108,7 @@ export function EtaForm({ id, eta, mt }: { id: string; eta: string; mt: Mt }) {
       <span className="block text-caption text-tertiary">{mt.phase2.etaHint}</span>
       <div className="flex gap-2">
         <Input type="date" value={v} onChange={(e) => setV(e.target.value)} className="min-w-0 flex-1" aria-label={mt.phase2.eta} data-testid="wo-eta" />
-        <Button type="submit" variant="outline" disabled={pending || v === eta} data-testid="wo-eta-save">
+        <Button type="submit" variant="secondary" disabled={pending || v === eta} data-testid="wo-eta-save">
           {mt.phase2.save}
         </Button>
       </div>
@@ -140,7 +140,7 @@ export function InsuranceForm({ id, najm, insurer, claim, mt }: { id: string; na
         {field("insurer", mt.phase2.insurer)}
         {field("claim", mt.phase2.claim)}
       </div>
-      <Button type="submit" variant="outline" size="sm" disabled={pending || !changed} data-testid="ins-save">
+      <Button type="submit" variant="secondary" size="sm" disabled={pending || !changed} data-testid="ins-save">
         {mt.phase2.save}
       </Button>
     </form>

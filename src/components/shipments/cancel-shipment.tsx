@@ -45,9 +45,8 @@ export function CancelShipment({
         />
       </Field>
       <div>
-        <Button
+        <Button variant="danger"
           type="submit"
-          variant="subtle" tone="danger"
           size="sm"
           disabled={pending}
         >

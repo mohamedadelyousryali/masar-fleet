@@ -288,7 +288,7 @@ export function LiveFleetView({
                     prefetch={false}
                     href={`/${locale}/messages/${selected.driver.id}`}
                     data-testid="panel-message"
-                    className={buttonVariants({ variant: "outline" })}
+                    className={buttonVariants({ variant: "secondary" })}
                   >
                     <MessageSquare className="icon-size-md" />
                     {tm.messageDriver}

@@ -132,9 +132,8 @@ export function DeleteBranchButton({ branchId, name, t }: { branchId: string; na
   return (
     <span role="alertdialog" className="inline-flex flex-wrap items-center justify-end gap-2 text-caption">
       <span>{fill(t.branches.deleteConfirm, { name })}</span>
-      <Button
+      <Button variant="danger"
         size="sm"
-        variant="subtle" tone="danger"
         disabled={pending}
         onClick={() => run(() => deleteBranchAction(branchId), { success: "done", failure: () => t.branches.inUse })}
       >

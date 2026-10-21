@@ -43,7 +43,7 @@ export function AssignPicker({
     <DropdownMenu>
       <DropdownMenuTrigger
         disabled={pending}
-        className={cn(buttonVariants({ size: "sm", variant: "outline" }))}
+        className={cn(buttonVariants({ size: "sm", variant: "secondary" }))}
       >
         {labels.pick}
         <ChevronDown data-icon="inline-end" className="icon-size-sm icon-tertiary" />

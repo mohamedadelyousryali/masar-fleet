@@ -74,7 +74,7 @@ export function ManualAssign({
         />
         <Button
           size="sm"
-          variant="outline"
+          variant="secondary"
           disabled={!vehicleId || pending}
           onClick={assign}
         >

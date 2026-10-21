@@ -139,9 +139,8 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
         {mode === "delete" ? (
           <span className="flex items-center gap-2">
             <span className="text-caption">{fill(labels.confirmDelete, { name: r.name })}</span>
-            <Button
+            <Button variant="danger"
               size="sm"
-              variant="subtle" tone="danger"
               disabled={pending}
               onClick={() => run(() => deleteReportAction({ id: r.id }), { success: "done", failure })}
             >
@@ -153,7 +152,7 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
           </span>
         ) : (
           <span className="flex items-center justify-end gap-1">
-            <Link prefetch={false} href={r.href} className={buttonVariants({ size: "sm", variant: "outline" })}>
+            <Link prefetch={false} href={r.href} className={buttonVariants({ size: "sm", variant: "secondary" })}>
               {labels.open}
             </Link>
             {(owned || r.canDelete) && (
