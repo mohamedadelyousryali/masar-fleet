@@ -34,7 +34,7 @@ function Frame({ children }: { children: ReactNode }) {
   );
 }
 
-const CONTROL_PX: Record<SkeletonSize, string> = { xs: "24", sm: "28", md: "36", lg: "48", xl: "56" };
+const CONTROL_PX: Record<SkeletonSize, string> = { xs: "24", sm: "28", md: "36", lg: "44", xl: "56" };
 // The real text next to its placeholder line, to show they are the same height.
 // The classes are written out in the atom, so Tailwind makes them.
 const textClass = (s: SkeletonTextStyle) => `text-${s}`;

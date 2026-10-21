@@ -29,7 +29,7 @@ const LOOK: Record<ButtonVariant, string> = {
   link: "text-brand underline-offset-4 hover:underline active:underline",
 };
 
-// A size is a fixed height on every screen (sm 28 · md 36 · lg 48); it sets
+// A size is a fixed height on every screen (sm 28 · md 36 · lg 44); it sets
 // the padding, gap, radius, text style and every icon inside (the spinner
 // too). sm and md are smaller than a finger, so an invisible ::before grows
 // the hit area to --control-touch-target without moving anything.
@@ -41,7 +41,7 @@ const SIZE: Record<ButtonSize, { label: string; square: string; common: string }
     square: "size-(--control-height)",
     common: `gap-(--control-gap) rounded-(--control-border-radius) text-body-strong [&_svg]:size-(--control-icon-size) ${TOUCH}`,
   },
-  lg: { label: "h-(--control-height-lg) px-5", square: "size-(--control-height-lg)", common: "gap-2 rounded-xl text-subtitle [&_svg]:icon-size-lg" },
+  lg: { label: "h-(--control-height-lg) px-4", square: "size-(--control-height-lg)", common: "gap-2 rounded-xl text-body-large [&_svg]:icon-size-lg" },
 };
 
 const BASE =

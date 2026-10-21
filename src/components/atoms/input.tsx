@@ -74,7 +74,7 @@ const LTR_TYPES = new Set(["email", "tel", "url", "number"]);
 const LTR_IN_RTL = "[&[dir=ltr]]:in-[[dir=rtl]]:text-end";
 
 export type InputProps = Omit<React.ComponentProps<"input">, "size"> & {
-  /** Matches the Button next to it: sm 28 · md 36 · lg 48 (driver app), the same on every screen. */
+  /** Matches the Button next to it: sm 28 · md 36 · lg 44 (driver app), the same on every screen. */
   size?: InputSize;
   /** Icon at the start edge (right in Arabic). Decorative: lucide icons are aria-hidden. */
   leadingIcon?: React.ReactNode;
