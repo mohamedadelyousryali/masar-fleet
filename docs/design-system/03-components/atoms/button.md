@@ -11,7 +11,7 @@ Runs an action: save, send, open, delete. One `variant` says how loud it is and 
 ## When to use
 
 - An action on this screen: save a form, send, assign, open a sheet or a menu.
-- The driver app's main action (Start trip, Delivered) at `size="xl"`, full width.
+- The driver app's main action (Start trip, Delivered) at `size="lg"`, full width.
 - A toolbar or row action without a label: `iconOnly` with an `aria-label`.
 
 **Not for:** going to another page (a `<Link>` with `buttonVariants`), filtering (`filter-chip`), switching views (`segmented`), one choice out of a few (radio).
@@ -44,14 +44,15 @@ Runs an action: save, send, open, delete. One `variant` says how loud it is and 
 
 ## Sizes
 
+A size says where the button sits in the page. The height is the same on every screen.
+
 | Size | Height | Use it for |
 |---|---|---|
-| `sm` | 28 | Row and card actions, beside small text |
-| `md` (default) | 32 · 40 · 44 (`--control-height`) | Forms, page headers, sheets |
-| `lg` | 40 · 44 · 48 (`--control-height-lg`) | Standalone actions, empty states, auth forms |
-| `xl` | 56 | The driver app's main actions |
+| `sm` | 28 (`--control-height-sm`) | Row and card actions, filters |
+| `md` (default) | 36 (`--control-height`) | Forms, page headers, sheets, sign-in |
+| `lg` | 48 (`--control-height-lg`) | The main action on a phone screen: the driver app, a sheet's footer. Full width |
 
-Heights are desktop · tablet · mobile. `iconOnly` makes a square of the same height. `sm` keeps its look but its hit area grows to `--control-touch-target`.
+`iconOnly` makes a square of the same height. `sm` and `md` keep their look but their hit area grows to `--control-touch-target` (44 on touch screens).
 
 ## States
 
@@ -66,7 +67,7 @@ An open menu keeps its trigger in the hover color (`aria-expanded`).
 
 ## Behavior and accessibility
 
-- **Screens:** `md` and `lg` grow on tablet and mobile on their own through the control tokens.
+- **Screens:** the same height everywhere; on touch screens only the invisible hit area grows.
 - **Themes:** semantic tokens only, so Dark comes for free.
 - **RTL:** the leading icon sits on the right in Arabic. Directional icons flip with `rtl:-scale-x-100`.
 - **Keyboard:** Tab, Enter, Space. A disabled button leaves the tab order unless `focusableWhenDisabled`.
@@ -82,7 +83,7 @@ A verb, then what: «إضافة مركبة» / "Add vehicle". For delete, say wh
 | Prop | Type | Default |
 |---|---|---|
 | `variant` | `"primary" \| "secondary" \| "ghost" \| "danger" \| "info" \| "success" \| "warning" \| "link"` | `"primary"` |
-| `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` |
 | `iconOnly` | `boolean` (needs `aria-label`) | `false` |
 | `leadingIcon` · `trailingIcon` | `ReactNode` | — |
 | `loading` · `disabled` | `boolean` | `false` |
@@ -100,7 +101,7 @@ A verb, then what: «إضافة مركبة» / "Add vehicle". For delete, say wh
 | Property | Kind | Values |
 |---|---|---|
 | `Variant` | Variant | `primary` · `secondary` · `ghost` · `danger` · `info` · `success` · `warning` · `link` |
-| `Size` | Variant | `sm` · `md` · `lg` · `xl` |
+| `Size` | Variant | `sm` · `md` · `lg` (height bound to `control/height/*`) |
 | `State` | Variant | `default` · `hover` · `pressed` · `focused` · `disabled` · `loading` |
 | `Icon only` | Variant | `false` · `true` |
 | `Leading icon` · `Trailing icon` | Boolean + Instance swap | an icon |

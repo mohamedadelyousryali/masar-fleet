@@ -42,7 +42,7 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
       <label className="flex flex-col gap-2">
         <span className="font-medium">{labels.phone}</span>
         <Input
-          size="xl"
+          size="lg"
           leadingIcon={<Phone />}
           key={state?.phone ?? ""}
           defaultValue={state?.phone}
@@ -94,7 +94,7 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
           {error}
         </p>
       )}
-      <Button type="submit" size="xl" loading={pending} disabled={pin.length !== 4}>
+      <Button type="submit" size="lg" loading={pending} disabled={pin.length !== 4}>
         {labels.signInButton}
       </Button>
     </form>

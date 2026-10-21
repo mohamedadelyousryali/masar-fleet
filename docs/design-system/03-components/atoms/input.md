@@ -55,11 +55,10 @@ An input has one look, so it has no `variant` and no `tone`. Red comes only from
 | Size | Height | Padding | Icon | Text style | Use it for |
 |---|---|---|---|---|---|
 | `sm` | 28 (`h-7`) | `--spacing-2` | `--icon-size-sm` | `caption` | Table toolbars, cells being edited, filters next to 28px selects |
-| `md` (default) | 32 · 40 · 44 (`--control-height`) | `--control-padding-x` | `--control-icon-size` | `body` | Every office form |
-| `lg` | 40 · 44 · 48 (`--control-height-lg`) | `--spacing-3` | `--control-icon-size` | `body` | Sign-in, forgot password, reset, accept invite |
-| `xl` | 56 (`h-14`) | `--spacing-4` | `--icon-size-lg` | `body-large` | The driver app: phone, PIN, code, odometer |
+| `md` (default) | 36 (`--control-height`) | `--control-padding-x` | `--control-icon-size` | `body` | Every form, sign-in included |
+| `lg` | 48 (`--control-height-lg`) | `--spacing-4` | `--icon-size-lg` | `body-large` | The driver app: phone, PIN, code, odometer |
 
-Corners: `sm` `--border-radius-lg`; `md` and `lg` `--control-border-radius`; `xl` `--border-radius-2xl`, like the driver cards. With an icon, the text moves in by padding + icon + `--control-gap` (or the size's own gap).
+Corners: `sm` `--border-radius-lg`; `md` `--control-border-radius`; `lg` `--border-radius-xl`. With an icon, the text moves in by padding + icon + `--control-gap` (or the size's own gap).
 
 ## States
 
@@ -76,7 +75,7 @@ There is no `pressed` (typing is the action) and no `loading` (the form or the b
 
 ## Behavior
 
-- **Screens:** `md` and `lg` follow `--control-height`, `--control-padding-x` and `--control-icon-size`, so they grow below 64rem and 48rem with no breakpoint classes. `xl` is 56 everywhere.
+- **Screens:** every size is a fixed height, the same on every screen, and matches the Button next to it.
 - **Themes:** Light and Dark come from the semantic tokens; there is no `dark:` class.
 - **RTL:** logical padding and slots only (`ps`/`pe`, `start-0`/`end-0`). The leading icon sits on the right in Arabic.
 - **Numbers inside Arabic:** phone numbers, emails, URLs, amounts, codes and plates run left to right but sit at the form's start edge (right in Arabic), under their label. The input gets `dir="ltr"` (on its own for `email`, `tel`, `url`, `number`; pass it for codes and references), and inside an RTL page an LTR input aligns its text to the end, which is the right. Never mirror digits; never add `text-start` to an LTR input (it pushes the value to the left).
@@ -92,7 +91,7 @@ There is no `pressed` (typing is the action) and no `loading` (the form or the b
 | Keyboard | Tab in and out; an icon button in the trailing slot is its own tab stop |
 | Screen reader | Reads the label, the value, "invalid entry" with `invalid`, and the error text through `aria-describedby` (set by the Field molecule) |
 | Contrast | Text 4.5:1 and placeholder 4.65:1 (Light) / 6.27:1 (Dark) on `--color-bg-surface`; focus ring 3:1. `--color-border-control` is 4.65:1 (Light) / 6.27:1 (Dark) at rest and `--color-border-control-hover` 7.16:1 / 10.57:1 under the pointer, so the edge alone passes the 3:1 that WCAG 1.4.11 asks of a control |
-| Touch target | `md` is 44 on mobile; `lg` and `xl` are taller. An icon button in the slot is at least `--control-touch-target` |
+| Touch target | `lg` is 48. An icon button in the slot is at least `--control-touch-target` |
 
 ## Content
 
@@ -117,7 +116,7 @@ The placeholder and every label come from `ar.json` / `en.json` through props, n
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | Height and density |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Height and density |
 | `leadingIcon` | `ReactNode` | — | Icon at the start edge |
 | `trailingIcon` | `ReactNode` | — | Icon, or one icon button with its own `aria-label`, at the end edge |
 | `invalid` | `boolean` | `false` | Sets `aria-invalid="true"` |
@@ -149,7 +148,7 @@ The placeholder and every label come from `ar.json` / `en.json` through props, n
 
 | Property | Kind | Values |
 |---|---|---|
-| `Size` | Variant | `sm` · `md` · `lg` · `xl` |
+| `Size` | Variant | `sm` · `md` · `lg` |
 | `State` | Variant | `default` · `hover` · `focused` · `error` · `disabled` · `readonly` |
 | `Leading icon` | Boolean + Instance swap | an icon |
 | `Trailing icon` | Boolean + Instance swap | an icon |
