@@ -31,7 +31,7 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
         <label className="flex flex-col gap-2">
           <span className="font-medium">{labels.phone}</span>
           <Input
-            size="xl"
+            size="lg"
             leadingIcon={<Phone />}
             key={sent?.phone ?? ""}
             defaultValue={sent?.phone}
@@ -48,7 +48,7 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
             {labels.missingPin}
           </p>
         )}
-        <Button type="submit" size="xl" loading={sending}>
+        <Button type="submit" size="lg" loading={sending}>
           {labels.sendCode}
         </Button>
       </form>
@@ -64,18 +64,18 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
       <input type="hidden" name="phone" value={sent.phone ?? ""} />
       <label className="flex flex-col gap-2">
         <span className="font-medium">{labels.code}</span>
-        <Input size="xl" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} dir="ltr" className="tracking-wide" />
+        <Input size="lg" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} dir="ltr" className="tracking-wide" />
       </label>
       <label className="flex flex-col gap-2">
         <span className="font-medium">{labels.newPin}</span>
-        <Input size="xl" name="pin" type="password" inputMode="numeric" autoComplete="new-password" maxLength={4} dir="ltr" className="tracking-wide" />
+        <Input size="lg" name="pin" type="password" inputMode="numeric" autoComplete="new-password" maxLength={4} dir="ltr" className="tracking-wide" />
       </label>
       {result?.error && (
         <p role="alert" className="rounded-2xl bg-danger-solid/10 px-4 py-3 text-danger">
           {result.error === "invalid" ? labels.codeInvalid : labels.missingPin}
         </p>
       )}
-      <Button type="submit" size="xl" loading={saving}>
+      <Button type="submit" size="lg" loading={saving}>
         {labels.savePin}
       </Button>
     </form>

@@ -23,7 +23,7 @@ function Frame({ children }: { children: ReactNode }) {
   );
 }
 
-const PX: Record<InputSize, string> = { sm: "28", md: "32 · 40 · 44", lg: "40 · 48 · 52", xl: "56" };
+const PX: Record<InputSize, string> = { sm: "28", md: "36", lg: "48" };
 const ICONS = { none: null, search: <Search />, mail: <Mail />, phone: <Phone /> };
 type IconName = keyof typeof ICONS;
 
@@ -131,8 +131,8 @@ export const Sizes: StoryObj = {
         n="01"
         title={{ ar: "Sizes", en: "Sizes" }}
         description={{
-          ar: "`md` بيقرا `--control-height`: ‏32 ديسكتوب، 40 تابلت، 44 موبايل. `lg` = `md` + 8 لصفحات الدخول. `xl` = 56 لتطبيق السواق. `sm` = 28 جنب الـ selects الصغيرة في الجداول والفلاتر.",
-          en: "`md` reads `--control-height`: 32 desktop, 40 tablet, 44 mobile. `lg` is `md` + 8, for the sign-in pages. `xl` is 56, for the driver app. `sm` is 28, next to the small selects in tables and filters.",
+          ar: "نفس ارتفاع الـ Button اللي جنبه، وثابت على كل الشاشات: `sm` ‏28 في الجداول والفلاتر، `md` ‏36 في كل مكان، `lg` ‏48 لتطبيق السواق.",
+          en: "The height of the Button next to it, the same on every screen: `sm` 28 in tables and filters, `md` 36 everywhere else, `lg` 48 for the driver app.",
         }}
       >
         <Stage className="items-start">
@@ -260,11 +260,11 @@ function InContextPage() {
       <Section
         n="03"
         title={{ ar: "تطبيق السواق", en: "Driver app" }}
-        description={{ ar: "`xl` للدخول برقم التليفون: خانة 56 وأيقونة 20.", en: "`xl` for signing in with a phone number: a 56 field with a 20 icon." }}
+        description={{ ar: "`lg` للدخول برقم التليفون: خانة 48 وأيقونة 20.", en: "`lg` for signing in with a phone number: a 48 field with a 20 icon." }}
       >
         <div className="flex max-w-sm flex-col gap-2 rounded-2xl border border-default bg-surface p-5">
           <span className="font-medium">{t({ ar: "رقم التليفون", en: "Phone number" })}</span>
-          <Input size="xl" type="tel" leadingIcon={<Phone />} placeholder="05x xxx xxxx" aria-label={t({ ar: "رقم التليفون", en: "Phone number" })} className="tracking-wide" />
+          <Input size="lg" type="tel" leadingIcon={<Phone />} placeholder="05x xxx xxxx" aria-label={t({ ar: "رقم التليفون", en: "Phone number" })} className="tracking-wide" />
         </div>
       </Section>
     </Frame>

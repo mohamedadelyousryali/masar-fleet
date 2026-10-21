@@ -34,7 +34,7 @@ function Frame({ children }: { children: ReactNode }) {
   );
 }
 
-const CONTROL_PX: Record<SkeletonSize, string> = { xs: "24", sm: "28", md: "32 · 40 · 44", lg: "40 · 44 · 48", xl: "56" };
+const CONTROL_PX: Record<SkeletonSize, string> = { xs: "24", sm: "28", md: "36", lg: "48", xl: "56" };
 // The real text next to its placeholder line, to show they are the same height.
 // The classes are written out in the atom, so Tailwind makes them.
 const textClass = (s: SkeletonTextStyle) => `text-${s}`;
@@ -160,8 +160,8 @@ export const Sizes: StoryObj = {
         n="02"
         title={{ ar: "Control sizes", en: "Control sizes" }}
         description={{
-          ar: 'لـ `shape="control"`، نفس ارتفاعات الـ controls. `md` هو `--control-height`، فبيكبر على التابلت والموبايل زي الـ control الحقيقي.',
-          en: 'For `shape="control"`, the controls\' heights. `md` is `--control-height`, so it grows on tablet and mobile like the real control.',
+          ar: 'لـ `shape="control"`، نفس ارتفاعات الـ controls: `sm` و`md` و`lg` بيقروا نفس الـ `--control-height-*` tokens.',
+          en: 'For `shape="control"`, the controls\' heights: `sm`, `md` and `lg` read the same `--control-height-*` tokens.',
         }}
       >
         <Stage>
@@ -241,8 +241,8 @@ function InContextPage() {
         n="02"
         title={{ ar: "كارت في تطبيق السواق", en: "A driver app card" }}
         description={{
-          ar: "دايرة للأيقونة، سطرين نص، وزرار `xl`. الـ region عليها `aria-busy` وlabel مخفي.",
-          en: "A circle for the icon, two text lines and an `xl` button. The region has `aria-busy` and a hidden label.",
+          ar: "دايرة للأيقونة، سطرين نص، وزرار `lg`. الـ region عليها `aria-busy` وlabel مخفي.",
+          en: "A circle for the icon, two text lines and an `lg` button. The region has `aria-busy` and a hidden label.",
         }}
       >
         <div aria-busy="true" className="max-w-sm rounded-2xl border border-default bg-surface p-4">
@@ -257,7 +257,7 @@ function InContextPage() {
             </div>
           </div>
           <Skeleton shape="text" lines={2} className="mt-4" />
-          <Skeleton shape="control" size="xl" className="mt-4" />
+          <Skeleton shape="control" size="lg" className="mt-4" />
         </div>
       </Section>
     </Frame>

@@ -28,7 +28,6 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
       <label className="flex flex-col gap-1.5 text-body">
         <span className="font-medium">{labels.email}</span>
         <Input
-          size="lg"
           key={state?.email ?? ""}
           defaultValue={state?.email}
           name="email"
@@ -47,7 +46,6 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
           </Link>
         </span>
         <Input
-          size="lg"
           name="password"
           type={show ? "text" : "password"}
           autoComplete="current-password"
@@ -72,7 +70,7 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
           {error}
         </p>
       )}
-      <Button type="submit" size="lg" loading={pending}>
+      <Button type="submit" loading={pending}>
         {labels.submit}
       </Button>
     </form>

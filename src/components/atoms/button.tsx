@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 // One property, variant: how loud it is and what it means in one choice.
 
 export const BUTTON_VARIANTS = ["primary", "secondary", "ghost", "danger", "info", "success", "warning", "link"] as const;
-export const BUTTON_SIZES = ["sm", "md", "lg", "xl"] as const;
+export const BUTTON_SIZES = ["sm", "md", "lg"] as const;
 export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
 export type ButtonSize = (typeof BUTTON_SIZES)[number];
 
@@ -29,24 +29,19 @@ const LOOK: Record<ButtonVariant, string> = {
   link: "text-brand underline-offset-4 hover:underline active:underline",
 };
 
-// A size sets the height (or the square), padding, gap, radius, text style
-// and the size of every icon inside (the spinner too). sm is smaller
-// than a finger, so an invisible ::before grows the hit area to
-// --control-touch-target without moving anything.
+// A size is a fixed height on every screen (sm 28 · md 36 · lg 48); it sets
+// the padding, gap, radius, text style and every icon inside (the spinner
+// too). sm and md are smaller than a finger, so an invisible ::before grows
+// the hit area to --control-touch-target without moving anything.
 const TOUCH = "before:absolute before:inset-[min(0px,calc((100%-var(--control-touch-target))/2))]";
 const SIZE: Record<ButtonSize, { label: string; square: string; common: string }> = {
-  sm: { label: "h-7 px-2.5", square: "size-7", common: `gap-1.5 rounded-lg text-label [&_svg]:icon-size-sm ${TOUCH}` },
+  sm: { label: "h-(--control-height-sm) px-2.5", square: "size-(--control-height-sm)", common: `gap-1.5 rounded-lg text-label [&_svg]:icon-size-sm ${TOUCH}` },
   md: {
     label: "h-(--control-height) px-(--control-padding-x)",
     square: "size-(--control-height)",
-    common: "gap-(--control-gap) rounded-(--control-border-radius) text-body-strong [&_svg]:size-(--control-icon-size)",
+    common: `gap-(--control-gap) rounded-(--control-border-radius) text-body-strong [&_svg]:size-(--control-icon-size) ${TOUCH}`,
   },
-  lg: {
-    label: "h-(--control-height-lg) px-4",
-    square: "size-(--control-height-lg)",
-    common: "gap-(--control-gap) rounded-(--control-border-radius) text-body-strong [&_svg]:size-(--control-icon-size)",
-  },
-  xl: { label: "h-14 px-6", square: "size-14", common: "gap-2 rounded-2xl text-subtitle [&_svg]:icon-size-lg" },
+  lg: { label: "h-(--control-height-lg) px-5", square: "size-(--control-height-lg)", common: "gap-2 rounded-xl text-subtitle [&_svg]:icon-size-lg" },
 };
 
 const BASE =
@@ -63,7 +58,7 @@ function buttonVariants({ variant = "primary", size = "md", iconOnly = false, cl
 type Common = Omit<ButtonPrimitive.Props, "className"> & {
     /** How loud it is and what it means. primary once per view; danger for delete and cancel. */
     variant?: ButtonVariant;
-    /** Height and density. md follows --control-height; xl is the driver app's main action (56). */
+    /** Where it sits in the page: sm in rows, md everywhere else, lg for a phone screen's main action. Same height on every screen. */
     size?: ButtonSize;
     /** Busy: shows the Spinner, sets aria-busy, keeps the width and ignores clicks (it stays focusable). */
     loading?: boolean;

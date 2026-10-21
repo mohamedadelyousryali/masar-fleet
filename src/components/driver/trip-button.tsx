@@ -14,7 +14,7 @@ export function TripButton({ tripId, status, labels }: { tripId: string; status:
   if (status === "assigned") {
     return (
       <Button
-        size="xl"
+        size="lg"
         loading={pending}
         onClick={() => act(() => driverTripAction(tripId, "in_progress"), { success: "done" })}
         className="w-full"
@@ -36,7 +36,7 @@ export function TripButton({ tripId, status, labels }: { tripId: string; status:
           onChange={() => act(() => driverTripAction(tripId, "delivered"), { success: "done" })}
         />
         <Button variant="success"
-          size="xl"
+          size="lg"
           loading={pending}
           onClick={() => file.current?.click()}
           className="w-full"

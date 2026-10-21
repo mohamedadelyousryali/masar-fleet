@@ -29,14 +29,14 @@ export function ForgotForm({
       <input type="hidden" name="locale" value={locale} />
       <label className="flex flex-col gap-1.5 text-body">
         <span className="font-medium">{labels.email}</span>
-        <Input size="lg" name="email" type="email" autoComplete="email" required invalid={!!error} />
+        <Input name="email" type="email" autoComplete="email" required invalid={!!error} />
       </label>
       {error && (
         <p role="alert" className="rounded-lg bg-danger-solid/10 px-3 py-2 text-body text-danger">
           {error}
         </p>
       )}
-      <Button type="submit" size="lg" loading={pending}>
+      <Button type="submit" loading={pending}>
         {labels.sendLink}
       </Button>
     </form>

@@ -4,7 +4,9 @@
    mode is the default (from the laptop breakpoint, 1024px, up: it covers
    the laptop, desktop and wide screens); Tablet takes over below the laptop
    breakpoint and Mobile below the tablet one. Components read these tokens,
-   so there are no separate tablet or mobile variants.
+   so there are no separate tablet or mobile variants. Control sizes are the
+   same in every mode (a size is a choice of hierarchy, not of device); only
+   the touch target grows on touch screens.
    Groups: breakpoint · control · surface · grid. The grid group holds
    everything a Figma layout grid needs: columns, gutter, margin, plus the
    max width and the side panel width.
@@ -25,11 +27,12 @@
 
 /* Desktop (1024px and up). The comment after each token is its Used for. */
 :root {
-  --control-height: var(--spacing-8); /* default button, input and select height */
-  --control-height-lg: var(--spacing-10); /* large control: standalone actions, empty states, auth forms */
+  --control-height-sm: var(--spacing-7); /* small control: table rows, card actions */
+  --control-height: var(--spacing-9); /* default button, input and select height */
+  --control-height-lg: var(--spacing-12); /* large control: the main action on a phone screen (driver app) */
   --control-icon-size: var(--icon-size-md); /* icon inside a control */
   --control-border-radius: var(--border-radius-lg); /* corners of controls */
-  --control-padding-x: var(--spacing-2_5); /* side padding inside a control */
+  --control-padding-x: var(--spacing-3); /* side padding inside a control */
   --control-gap: var(--spacing-1_5); /* between a control's icon and label, and between controls */
   --control-touch-target: var(--spacing-8); /* smallest area a finger or pointer can hit */
   --surface-border-radius: var(--border-radius-xl); /* corners of cards and panels */
@@ -40,15 +43,9 @@
   --grid-panel-width: var(--number-360); /* the side panel in layout-split, every mode */
 }
 
-/* Tablet (768–1023px): touch-sized controls, less padding than a phone needs. */
+/* Tablet (768–1023px): touch targets, less padding than a phone needs. */
 @media (width < 64rem) {
   :root {
-    --control-height: var(--spacing-10); /* 40 */
-    --control-height-lg: var(--number-44); /* 44: not a spacing step */
-    --control-icon-size: var(--icon-size-lg); /* 20 */
-    --control-border-radius: var(--border-radius-lg); /* 10 */
-    --control-padding-x: var(--spacing-3); /* 12 */
-    --control-gap: var(--spacing-2); /* 8 */
     --control-touch-target: var(--number-44); /* 44: not a spacing step */
     --surface-border-radius: var(--border-radius-xl); /* 14 */
     --grid-columns: 8;
@@ -60,12 +57,6 @@
 /* Mobile (below 768px) */
 @media (width < 48rem) {
   :root {
-    --control-height: var(--number-44); /* 44: not a spacing step */
-    --control-height-lg: var(--spacing-12); /* 48 */
-    --control-icon-size: var(--icon-size-lg); /* 20 */
-    --control-border-radius: var(--border-radius-xl); /* 14 */
-    --control-padding-x: var(--spacing-3); /* 12 */
-    --control-gap: var(--spacing-2); /* 8 */
     --control-touch-target: var(--number-44); /* 44: not a spacing step */
     --surface-border-radius: var(--border-radius-2xl); /* 18 */
     --grid-columns: 4;

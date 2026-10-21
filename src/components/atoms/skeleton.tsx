@@ -47,11 +47,11 @@ const TEXT_STYLE: Record<SkeletonTextStyle, string> = {
   caption: "text-caption",
 };
 
-// A control's height (00-rules/components.md › 2): md follows
-// --control-height, so it grows on tablet and mobile like the real control.
+// A control's height (00-rules/components.md › 2): sm, md and lg read the
+// same --control-height-* tokens as the real control.
 const CONTROL: Record<SkeletonSize, string> = {
   xs: "h-6 rounded-md",
-  sm: "h-7 rounded-md",
+  sm: "h-(--control-height-sm) rounded-md",
   md: "h-(--control-height) rounded-(--control-border-radius)",
   lg: "h-(--control-height-lg) rounded-(--control-border-radius)",
   xl: "h-14 rounded-(--control-border-radius)",

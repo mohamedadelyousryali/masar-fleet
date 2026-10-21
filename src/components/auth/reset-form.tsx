@@ -23,7 +23,7 @@ export function ResetForm({
       {(["password", "confirm"] as const).map((name) => (
         <label key={name} className="flex flex-col gap-1.5 text-body">
           <span className="font-medium">{name === "password" ? labels.newPassword : labels.confirmPassword}</span>
-          <Input size="lg" name={name} type="password" autoComplete="new-password" minLength={8} dir="ltr" required invalid={!!error} />
+          <Input name={name} type="password" autoComplete="new-password" minLength={8} dir="ltr" required invalid={!!error} />
         </label>
       ))}
       {error && (
@@ -31,7 +31,7 @@ export function ResetForm({
           {error}
         </p>
       )}
-      <Button type="submit" size="lg" loading={pending}>
+      <Button type="submit" loading={pending}>
         {labels.savePassword}
       </Button>
     </form>
