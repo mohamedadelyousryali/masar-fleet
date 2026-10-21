@@ -1,36 +1,25 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Switch, SWITCH_CONTROL_POSITIONS, SWITCH_SIZES, type SwitchControlPosition, type SwitchSize } from "@/components/atoms/switch";
-import { ComponentPage, Specimen, Stage } from "@/stories/kit/component";
-import { Callout, Section } from "@/stories/kit/docs";
-import { useT } from "@/stories/kit/env";
+import { ComponentPage, PropControls, Specimen, Stage } from "@/stories/kit/component";
+import { Section } from "@/stories/kit/docs";
 
 // Components › Atoms › switch. Doc: docs/design-system/03-components/atoms/switch.md.
-// The five stories every component has (00-rules/components.md › 6).
+// One page: pick the properties at the top, the grid shows every state of that pick.
 
 const DESCRIPTION = {
   ar: "بيشغّل أو بيطفي حاجة واحدة على طول، من غير زرار حفظ. لو الاختيار بيتطبق بعد Save، استخدم checkbox.",
   en: "Turns one thing on or off at once, with no Save button. When the choice applies only on submit, use a checkbox.",
 };
 
-function Frame({ children }: { children: ReactNode }) {
-  return (
-    <ComponentPage name="switch" level="atoms" status="beta" description={DESCRIPTION}>
-      {children}
-    </ComponentPage>
-  );
-}
+const L = (ar: string, en: string) => ({ ar, en });
 
-const PX: Record<SwitchSize, string> = { sm: "16 × 28", md: "20 × 36 · 24 × 44", lg: "28 × 52" };
-
-type PlaygroundArgs = {
-  size: SwitchSize;
-  label: string;
-  description: string;
-  count: string;
-  controlPosition: SwitchControlPosition;
-  disabled: boolean;
-  defaultChecked: boolean;
+// Hover, pressed and focus drawn without the pointer or the keyboard: the
+// same tokens the track uses. With text, className goes on the row, so the
+// classes reach into it for the track. Written out in full so Tailwind sees them.
+const DRAWN = {
+  row: { off: "[&_[data-slot=switch]]:bg-neutral-solid-hover!", on: "[&_[data-slot=switch]]:bg-brand-solid-hover!", focus: "[&_[data-slot=switch]]:focus-ring" },
+  track: { off: "bg-neutral-solid-hover!", on: "bg-brand-solid-hover!", focus: "focus-ring" },
 };
 
 const meta = {
@@ -39,221 +28,86 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-export const Playground: StoryObj<PlaygroundArgs> = {
-  name: "Playground",
-  args: { size: "md", label: "Live tracking", description: "", count: "", controlPosition: "leading", disabled: false, defaultChecked: true },
-  argTypes: {
-    size: { control: "inline-radio", options: SWITCH_SIZES },
-    label: { control: "text", description: "The visible text. From the dictionary" },
-    description: { control: "text", description: "A line under the label: what on does" },
-    count: { control: "text", description: "A number after the label" },
-    controlPosition: { control: "inline-radio", options: SWITCH_CONTROL_POSITIONS },
-    disabled: { control: "boolean" },
-    defaultChecked: { control: "boolean" },
-  },
-  parameters: { controls: { disable: false } },
-  render: (a) => (
-    <Frame>
-      <Section n="01" title={{ ar: "جرّب", en: "Try it" }} description={{ ar: "غيّر الـ props من Controls تحت.", en: "Change the props in Controls below." }}>
-        <Stage className="justify-center">
-          <Switch
-            key={String(a.defaultChecked)}
-            size={a.size}
-            label={a.label || undefined}
-            aria-label={a.label ? undefined : "Live tracking"}
-            description={a.description || undefined}
-            count={a.count || undefined}
-            controlPosition={a.controlPosition}
-            disabled={a.disabled}
-            defaultChecked={a.defaultChecked}
-            className={a.controlPosition === "trailing" ? "w-72" : undefined}
-          />
-        </Stage>
-      </Section>
-    </Frame>
-  ),
-};
+function SwitchPage() {
+  const [size, setSize] = useState<SwitchSize>("md");
+  const [checked, setChecked] = useState(true);
+  const [hasLabel, setHasLabel] = useState(true);
+  const [label, setLabel] = useState("Trip alerts");
+  const [hasDescription, setHasDescription] = useState(false);
+  const [description, setDescription] = useState("Tell me when a trip runs late");
+  const [hasCount, setHasCount] = useState(false);
+  const [count, setCount] = useState("12");
+  const [position, setPosition] = useState<SwitchControlPosition>("leading");
 
-function VariantsPage() {
-  const t = useT();
-  const label = t({ ar: "إظهار السليم", en: "Show OK" });
+  const p = {
+    size,
+    checked,
+    ...(hasLabel
+      ? {
+          label,
+          description: hasDescription ? description : undefined,
+          count: hasCount ? count : undefined,
+          controlPosition: position,
+        }
+      : { "aria-label": label }),
+  };
+  const d = DRAWN[hasLabel ? "row" : "track"];
+  const hover = checked ? d.on : d.off;
   return (
-    <Frame>
+    <ComponentPage name="switch" level="atoms" status="beta" description={DESCRIPTION}>
       <Section
         n="01"
-        title={{ ar: "Checked", en: "Checked" }}
-        description={{
-          ar: "مفيش `variant` ولا `tone`: الـ switch شكل واحد. مطفي: track `bg-neutral-solid`. شغال: `bg-brand-solid` والـ thumb بيروح ناحية النهاية.",
-          en: "No `variant` or `tone`: the switch has one look. Off: a `bg-neutral-solid` track. On: `bg-brand-solid`, and the thumb moves to the end side.",
-        }}
+        title={L("كل الحالات", "Every state")}
+        description={L(
+          "غيّر الـ properties، والحالات كلها تتغير. hover و pressed و focused مرسومين بنفس الـ tokens.",
+          "Change the properties and every state follows. Hover, pressed and focused are drawn with the same tokens."
+        )}
       >
-        <Stage>
-          <Specimen caption="checked={false}">
-            <Switch defaultChecked={false} label={label} />
-          </Specimen>
-          <Specimen caption="checked={true}">
-            <Switch defaultChecked label={label} />
-          </Specimen>
-          <Specimen caption={`count="12"`}>
-            <Switch size="sm" defaultChecked label={label} count="12" />
-          </Specimen>
-        </Stage>
-      </Section>
-      <Section
-        n="02"
-        title={{ ar: "مكان الـ switch", en: "Control position" }}
-        description={{
-          ar: "`leading`: الـ switch قبل الكلام (toolbar، form). `trailing`: في آخر الصف (قايمة settings). مع `description` السطر التاني بيشرح الـ on بيعمل إيه.",
-          en: "`leading`: the switch before the text (a toolbar, a form). `trailing`: at the row's end (a settings list). With a `description` the second line says what on does.",
-        }}
-      >
-        <div className="grid gap-4 tablet:grid-cols-2">
-          <Stage>
-            <Switch
-              defaultChecked
-              label={t({ ar: "إشعارات الموبايل", en: "Push notifications" })}
-              description={t({ ar: "تنبيه على موبايلك لما مستند يقرب يخلص.", en: "An alert on your phone when a document is about to expire." })}
-            />
-          </Stage>
-          <Stage>
-            <Switch
-              defaultChecked
-              controlPosition="trailing"
-              className="flex w-full"
-              label={t({ ar: "إشعارات الموبايل", en: "Push notifications" })}
-              description={t({ ar: "تنبيه على موبايلك لما مستند يقرب يخلص.", en: "An alert on your phone when a document is about to expire." })}
-            />
+        <div className="flex flex-col gap-4 laptop:flex-row-reverse">
+          <PropControls
+            controls={[
+              { name: "size", kind: "select", options: SWITCH_SIZES, value: size, onChange: (v) => setSize(v as SwitchSize) },
+              { name: "checked", kind: "boolean", value: checked, onChange: setChecked },
+              { name: "label", kind: "boolean", value: hasLabel, onChange: setHasLabel },
+              ...(hasLabel ? [{ name: "text", kind: "text" as const, value: label, onChange: setLabel, nested: true }] : []),
+              { name: "description", kind: "boolean", value: hasDescription, onChange: setHasDescription, disabled: !hasLabel },
+              ...(hasLabel && hasDescription
+                ? [{ name: "text", kind: "text" as const, value: description, onChange: setDescription, nested: true }]
+                : []),
+              { name: "count", kind: "boolean", value: hasCount, onChange: setHasCount, disabled: !hasLabel },
+              ...(hasLabel && hasCount ? [{ name: "number", kind: "text" as const, value: count, onChange: setCount, nested: true }] : []),
+              {
+                name: "controlPosition",
+                kind: "select",
+                options: SWITCH_CONTROL_POSITIONS,
+                value: position,
+                onChange: (v) => setPosition(v as SwitchControlPosition),
+                disabled: !hasLabel,
+              },
+            ]}
+          />
+          <Stage className="grid min-w-0 flex-1 grid-cols-3 place-items-center content-center gap-x-4 gap-y-10">
+            <Specimen caption="default">
+              <Switch {...p} />
+            </Specimen>
+            <Specimen caption="hover">
+              <Switch {...p} className={hover} />
+            </Specimen>
+            <Specimen caption="pressed">
+              <Switch {...p} className={hover} />
+            </Specimen>
+            <Specimen caption="focused">
+              <Switch {...p} className={d.focus} />
+            </Specimen>
+            <Specimen caption="disabled">
+              <Switch {...p} disabled />
+            </Specimen>
           </Stage>
         </div>
       </Section>
-    </Frame>
+    </ComponentPage>
   );
 }
 
-export const Variants: StoryObj = { name: "Variants", render: () => <VariantsPage /> };
-
-function SizesPage() {
-  const t = useT();
-  return (
-    <Frame>
-      <Section
-        n="01"
-        title={{ ar: "Sizes", en: "Sizes" }}
-        description={{
-          ar: "الـ thumb هو المقاس، والـ track ضعفه وحواليه 2px. `md` هو `--control-icon-size`، نفس المقاس على كل الشاشات. `sm` للـ toolbars، `lg` لتطبيق السواق.",
-          en: "The thumb sets the size; the track is two thumbs wide with a 2px rim. `md` is `--control-icon-size`, the same on every screen. `sm` for toolbars, `lg` for the driver app.",
-        }}
-      >
-        <Stage>
-          {SWITCH_SIZES.map((size) => (
-            <Specimen key={size} caption={`size="${size}"`} note={{ ar: `${PX[size]} px`, en: `${PX[size]} px` }}>
-              <Switch size={size} defaultChecked label={t({ ar: "تتبع مباشر", en: "Live tracking" })} />
-            </Specimen>
-          ))}
-        </Stage>
-      </Section>
-    </Frame>
-  );
-}
-
-export const Sizes: StoryObj = { name: "Sizes", render: () => <SizesPage /> };
-
-// Hover, pressed and focused are drawn by forcing the track's state classes
-// from outside, so they show without a pointer or a keyboard.
-const FORCE = {
-  hoverOff: "[&_[data-slot=switch]]:bg-neutral-solid-hover",
-  hoverOn: "[&_[data-slot=switch]]:bg-brand-solid-hover",
-  focused: "[&_[data-slot=switch]]:focus-ring",
-};
-
-function StatesPage() {
-  const t = useT();
-  const label = t({ ar: "تتبع مباشر", en: "Live tracking" });
-  const rows: { caption: string; note?: { ar: string; en: string }; force?: string; checked: boolean; disabled?: boolean }[] = [
-    { caption: "default", checked: false },
-    { caption: "default", note: { ar: "شغال", en: "on" }, checked: true },
-    { caption: "hover · pressed", force: FORCE.hoverOff, checked: false },
-    { caption: "hover · pressed", note: { ar: "شغال", en: "on" }, force: FORCE.hoverOn, checked: true },
-    { caption: "focused", force: FORCE.focused, checked: true },
-    { caption: "disabled", checked: false, disabled: true },
-    { caption: "disabled", note: { ar: "شغال", en: "on" }, checked: true, disabled: true },
-  ];
-  return (
-    <Frame>
-      <Section
-        n="01"
-        title={{ ar: "States", en: "States" }}
-        description={{
-          ar: "الـ hover والضغط على أي حتة في الصف بيغمّق الـ track درجة. الـ focus ring بيظهر من الكيبورد بس. مفيش `loading` ولا `error`: الـ switch بيشتغل على طول.",
-          en: "Hovering or pressing anywhere on the row darkens the track one step. The focus ring shows on keyboard focus only. No `loading` or `error`: a switch acts at once.",
-        }}
-      >
-        <Stage>
-          {rows.map((r, i) => (
-            <Specimen key={i} caption={r.caption} note={r.note}>
-              <div className={r.force}>
-                <Switch defaultChecked={r.checked} disabled={r.disabled} label={label} />
-              </div>
-            </Specimen>
-          ))}
-        </Stage>
-      </Section>
-      <Callout title={t({ ar: "Switch ولا checkbox؟", en: "Switch or checkbox?" })}>
-        {t({
-          ar: "الـ switch بيغيّر الإعداد في نفس اللحظة. لو فيه زرار Save بعده، أو الاختيار جزء من form بيتبعت، استخدم checkbox.",
-          en: "A switch changes the setting the moment it flips. When a Save button follows, or the choice is part of a form that gets submitted, use a checkbox.",
-        })}
-      </Callout>
-    </Frame>
-  );
-}
-
-export const States: StoryObj = { name: "States", render: () => <StatesPage /> };
-
-function InContextPage() {
-  const t = useT();
-  const [all, setAll] = useState(false);
-  return (
-    <Frame>
-      <Section
-        n="01"
-        title={{ ar: "في toolbar جدول", en: "In a table toolbar" }}
-        description={{
-          ar: "`size=\"sm\"` جنب الفلاتر، و`count` بيقول هيظهر كام صف. بيغيّر الـ URL على طول (`?all=1`).",
-          en: "`size=\"sm\"` beside the filters, with a `count` of the rows it adds. It changes the URL at once (`?all=1`).",
-        }}
-      >
-        <Stage className="items-center gap-2">
-          <span className="inline-flex h-7 items-center rounded-lg border border-default px-2.5 text-caption">{t({ ar: "الفرع", en: "Branch" })}</span>
-          <Switch size="sm" checked={all} onCheckedChange={setAll} label={t({ ar: "إظهار السليم", en: "Show OK" })} count={t({ ar: "١٢", en: "12" })} className="px-1" />
-        </Stage>
-      </Section>
-      <Section
-        n="02"
-        title={{ ar: "قايمة إعدادات", en: "A settings list" }}
-        description={{
-          ar: "`controlPosition=\"trailing\"` والصف كله card. الضغط على أي حتة في الكارت بيقلب الـ switch.",
-          en: "`controlPosition=\"trailing\"` with the row as a card. A click anywhere on the card flips the switch.",
-        }}
-      >
-        <div className="flex max-w-lg flex-col gap-3">
-          <Switch
-            defaultChecked
-            controlPosition="trailing"
-            label={<span className="font-medium">{t({ ar: "إشعارات الموبايل", en: "Push notifications" })}</span>}
-            description={t({ ar: "تنبيه على موبايلك لما مستند يقرب يخلص.", en: "An alert on your phone when a document is about to expire." })}
-            className="flex rounded-lg border border-default p-3 transition-colors hover:bg-neutral-subtle/50 has-[[data-checked]]:border-brand/40"
-          />
-          <Switch
-            controlPosition="trailing"
-            label={<span className="font-medium">{t({ ar: "جوه التطبيق", en: "In the app" })}</span>}
-            description={t({ ar: "الجرس فوق في الشريط.", en: "The bell in the top bar." })}
-            className="flex rounded-lg border border-default p-3 transition-colors hover:bg-neutral-subtle/50 has-[[data-checked]]:border-brand/40"
-          />
-        </div>
-      </Section>
-    </Frame>
-  );
-}
-
-export const InContext: StoryObj = { name: "In context", render: () => <InContextPage /> };
+// Named like the title, so the sidebar shows one "switch" entry, not a group.
+export const Switch_: StoryObj = { name: "switch", render: () => <SwitchPage /> };
