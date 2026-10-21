@@ -44,7 +44,7 @@ Verdict: this is a strong, opinionated demo with good Saudi-specific instincts (
 
 | # | Gap | Why | Smallest viable version |
 |---|---|---|---|
-| P1-1 | **Traffic fines/violations** | Saher and Naql fines are paid by the company and must be charged back to drivers. A visible ROI. | A `fines` table (plate, date and time, location, type, amount, status). Import Absher Business exports by CSV. Auto-match to the driver assigned to the vehicle at that moment. Payroll deduction export. |
+| P1-1 | **Traffic fines/violations** | Saher and Naql fines are paid by the company and must be charged back to drivers. A visible ROI. TGA's goods-transport table sets, for example, SR5,000 for no WASL/tracker link or no operating card, SR2,000 for an expired operating card and SR1,000 for an expired driver card ([table](https://qistas.com/legislations/ksa/view/MjE1NzAyMTQ=), [regulation](https://www.tga.gov.sa/Regulations/Read/1542)). | A `fines` table (plate, date and time, location, type, amount, status). Import Absher Business exports by CSV. Auto-match to the driver assigned to the vehicle at that moment. Payroll deduction export. |
 | P1-2 | **Fuel-card registry** | Without it, fraud checks can't tell which card belongs to which truck. | `fuel_cards` (provider, number, vehicle/driver, monthly and per-fill limits). CSV presets per provider. Pump prices editable in Settings (they change every month). |
 | P1-3 | **Customer SLA and notifications** | 3PL buyers sell on SLA. | SLA target per customer (on-time %, POD within X hours), a monthly PDF per customer, and an optional WhatsApp/SMS message to the consignee with an ETA. |
 | P1-4 | **Driver hours and rest** | TGA compliance, fatigue-related accidents, overtime cost. | Derive duty time from ignition on/off and trips. Flag more than X hours driving or less than Y hours rest per day. A weekly report. No rules engine yet. |
@@ -82,7 +82,7 @@ Verdict: this is a strong, opinionated demo with good Saudi-specific instincts (
 13. **Preventive "last done" is matched by work-order title.** Renaming a work order or entering it in the other language loses the service history.
 14. **The driver score uses a simulated "behaviour" input** worth 30 of 100 points. If the score reaches payroll or disciplinary action before real telematics are connected, it creates legal exposure. Hide it, or label it "beta", until the feed is real.
 15. **Vehicle master data is too thin.** It has no ownership (owned, leased, rented by the month, which is very common in KSA), cost centre, GVW/axles, reefer flag, tracker IMEI or tank configuration. These drive costs, compliance (heavy vs. light operating card) and fuel rules.
-16. **The 27 Feb 2027 TGA deadline is hardcoded** in `guide.ts`. Regulatory dates move, so keep it in config with a source link.
+16. **The 27 Feb 2027 TGA deadline is hardcoded** in `guide.ts`. Regulatory dates move, so keep it in config with a source link. The date is right as of Oct 2026: it is TGA's second extension, after 27 Aug 2026 ([Okaz](https://www.okaz.com.sa/local/na/2265504), [Ajel](https://english.ajel.sa/business/transport-authority-extends-deadline-for-road-transport-establishments)).
 17. **Document files are stored as bytea in Postgres with a 4 MB cap.** Phone photos and scanned PDFs will exceed it, and the database will grow quickly.
 
 ---
