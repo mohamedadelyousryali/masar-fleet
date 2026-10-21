@@ -26,26 +26,34 @@ const LOOK: Record<ButtonVariant, string> = {
   info: `bg-info-solid text-on-info hover:bg-info-solid-hover active:bg-info-solid-hover ${OFF_FILL}`,
   success: `bg-success-solid text-on-success hover:bg-success-solid-hover active:bg-success-solid-hover ${OFF_FILL}`,
   warning: `bg-warning-solid text-on-warning hover:bg-warning-solid-hover active:bg-warning-solid-hover ${OFF_FILL}`,
-  link: "text-brand underline-offset-4 hover:underline active:underline",
+  link: "text-brand underline-offset-(length:--spacing-1) hover:underline active:underline",
 };
 
-// A size is a fixed height on every screen (sm 28 · md 36 · lg 44); it sets
-// the padding, gap, radius, text style and every icon inside (the spinner
-// too). sm and md are smaller than a finger, so an invisible ::before grows
+// A size is a fixed height on every screen (sm 28 · md 36 · lg 44). Every
+// value is a --control-* token (Figma: Responsive › control/*) or a text
+// style; it sets every icon inside, the spinner too. sm and md are smaller than a finger, so an invisible ::before grows
 // the hit area to --control-touch-target without moving anything.
 const TOUCH = "before:absolute before:inset-[min(0px,calc((100%-var(--control-touch-target))/2))]";
 const SIZE: Record<ButtonSize, { label: string; square: string; common: string }> = {
-  sm: { label: "h-(--control-height-sm) px-2.5", square: "size-(--control-height-sm)", common: `gap-1.5 rounded-lg text-label [&_svg]:icon-size-sm ${TOUCH}` },
+  sm: {
+    label: "h-(--control-height-sm) px-(--control-padding-x-sm)",
+    square: "size-(--control-height-sm)",
+    common: `gap-(--control-gap-sm) rounded-(--control-border-radius-sm) text-label [&_svg]:size-(--control-icon-size-sm) ${TOUCH}`,
+  },
   md: {
     label: "h-(--control-height) px-(--control-padding-x)",
     square: "size-(--control-height)",
     common: `gap-(--control-gap) rounded-(--control-border-radius) text-body-strong [&_svg]:size-(--control-icon-size) ${TOUCH}`,
   },
-  lg: { label: "h-(--control-height-lg) px-4", square: "size-(--control-height-lg)", common: "gap-2 rounded-xl text-body-large [&_svg]:icon-size-lg" },
+  lg: {
+    label: "h-(--control-height-lg) px-(--control-padding-x-lg)",
+    square: "size-(--control-height-lg)",
+    common: "gap-(--control-gap-lg) rounded-(--control-border-radius-lg) text-body-large [&_svg]:size-(--control-icon-size-lg)",
+  },
 };
 
 const BASE =
-  "group/button relative inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding whitespace-nowrap transition-[color,background-color,border-color] outline-none select-none focus-visible:focus-ring data-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0";
+  "group/button relative inline-flex shrink-0 items-center justify-center border-(length:--border-width-thin) border-transparent bg-clip-padding whitespace-nowrap transition-[color,background-color,border-color] outline-none select-none focus-visible:focus-ring data-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0";
 
 type Classes = { variant?: ButtonVariant; size?: ButtonSize; iconOnly?: boolean; className?: string };
 

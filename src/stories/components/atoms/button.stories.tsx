@@ -126,4 +126,5 @@ function ButtonPage() {
   );
 }
 
-export const Button_: StoryObj = { name: "Button", render: () => <ButtonPage /> };
+// Named like the title, so the sidebar shows one "button" entry, not a group.
+export const Button_: StoryObj = { name: "button", render: () => <ButtonPage /> };
