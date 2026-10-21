@@ -67,7 +67,7 @@ export function SaveReport({
           <Button size="sm" disabled={pending} onClick={() => run(() => updateReportAction({ id: saved.id, query: query().toString() }), { success: "saved", failure })} data-testid="report-update" leadingIcon={<Save />}>
             {rb.builder.update}
           </Button>
-          <Button size="sm" variant="outline" onClick={start}>
+          <Button size="sm" variant="secondary" onClick={start}>
             {rb.builder.saveAsNew}
           </Button>
         </>
@@ -110,7 +110,7 @@ export function SaveReport({
               <Button type="submit" disabled={pending} data-testid="save-submit">
                 {rb.saveDialog.save}
               </Button>
-              <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                 {rb.saveDialog.cancel}
               </Button>
             </SheetFooter>

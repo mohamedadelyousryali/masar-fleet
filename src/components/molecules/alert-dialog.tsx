@@ -48,7 +48,7 @@ function ConfirmDialog({
           {children}
           <div className="mt-1 flex justify-end gap-2">
             <AlertPrimitive.Close render={<Button variant="ghost" />}>{cancelLabel}</AlertPrimitive.Close>
-            <Button variant={destructive ? "subtle" : "solid"} tone={destructive ? "danger" : undefined} disabled={disabled} onClick={onConfirm}>
+            <Button variant={destructive ? "danger" : "primary"} disabled={disabled} onClick={onConfirm}>
               {confirmLabel}
             </Button>
           </div>

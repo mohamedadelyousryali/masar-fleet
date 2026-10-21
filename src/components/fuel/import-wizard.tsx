@@ -171,16 +171,16 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
               >
                 {t.fixNow}
               </Button>
-              <Button variant="outline" onClick={() => downloadProblems(result.rows)} leadingIcon={<Download />}>
+              <Button variant="secondary" onClick={() => downloadProblems(result.rows)} leadingIcon={<Download />}>
                 {t.downloadCsv}
               </Button>
             </>
           )}
-          <Link prefetch={false} href={`/${locale}/fuel`} className={buttonVariants({ variant: result.failed ? "ghost" : "solid" })}>
+          <Link prefetch={false} href={`/${locale}/fuel`} className={buttonVariants({ variant: result.failed ? "ghost" : "primary" })}>
             {t.openList}
           </Link>
           {result.flagged > 0 && (
-            <Link prefetch={false} href={`/${locale}/incidents`} className={buttonVariants({ variant: "outline" })}>
+            <Link prefetch={false} href={`/${locale}/incidents`} className={buttonVariants({ variant: "secondary" })}>
               {t.openIncidents}
             </Link>
           )}

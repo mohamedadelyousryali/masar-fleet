@@ -166,7 +166,7 @@ function InContextPage() {
             <Spinner decorative />
             {t({ ar: "تسجيل الدخول", en: "Sign in" })}
           </Button>
-          <Button variant="outline" disabled aria-busy>
+          <Button variant="secondary" disabled aria-busy>
             <Spinner decorative />
             {t({ ar: "بيرفع…", en: "Uploading…" })}
           </Button>

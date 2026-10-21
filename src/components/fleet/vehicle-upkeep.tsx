@@ -241,7 +241,7 @@ export function CostsTab({ data, tm, locale, can }: Props) {
           <CardHeader>
             <CardDescription className="flex flex-wrap items-center justify-between gap-2">
               {tc.reports}
-              <Link prefetch={false} href={`/${locale}/reports`} className={buttonVariants({ size: "sm", variant: "outline" })}>
+              <Link prefetch={false} href={`/${locale}/reports`} className={buttonVariants({ size: "sm", variant: "secondary" })}>
                 {tc.openReports}
               </Link>
             </CardDescription>

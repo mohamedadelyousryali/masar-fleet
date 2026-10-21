@@ -66,7 +66,7 @@ export function VerdictForm({
 
   if (!open) {
     return (
-      <Button variant="outline" onClick={() => setOpen(true)}>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
         {labels.revise}
       </Button>
     );

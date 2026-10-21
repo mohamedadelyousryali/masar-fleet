@@ -93,7 +93,7 @@ function ControlSample({ mode }: { mode: Mode }) {
           <Search className="pointer-events-none absolute start-(--control-padding-x) top-1/2 size-(--control-icon-size) -translate-y-1/2 icon-tertiary" />
           <Input placeholder={t({ ar: "ابحث عن مركبة", en: "Search vehicles" })} className="ps-[calc(var(--control-padding-x)+var(--control-icon-size)+var(--control-gap))]" />
         </div>
-        <Button variant="outline" iconOnly aria-label={t({ ar: "تصفية", en: "Filter" })}>
+        <Button variant="secondary" iconOnly aria-label={t({ ar: "تصفية", en: "Filter" })}>
           <SlidersHorizontal className="size-(--control-icon-size)" />
         </Button>
       </div>

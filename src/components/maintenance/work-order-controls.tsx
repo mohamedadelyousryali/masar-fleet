@@ -184,12 +184,12 @@ export function WorkOrderControls({
           </Button>
         )}
         {(status === "repairing" || status === "waiting_parts") && (
-          <Button variant={status === "repairing" ? "solid" : "outline"} disabled={pending || approval === "pending"} onClick={() => openSheet("close")} data-testid="wo-complete">
+          <Button variant={status === "repairing" ? "primary" : "secondary"} disabled={pending || approval === "pending"} onClick={() => openSheet("close")} data-testid="wo-complete">
             {labels.complete}
           </Button>
         )}
         {status === "repairing" && (
-          <Button variant="outline" disabled={pending} onClick={() => go("waiting_parts")} data-testid="wo-to-waiting_parts">
+          <Button variant="secondary" disabled={pending} onClick={() => go("waiting_parts")} data-testid="wo-to-waiting_parts">
             {labels.waitingParts}
           </Button>
         )}
@@ -203,7 +203,7 @@ export function WorkOrderControls({
             <Button disabled={pending || approval === "pending"} onClick={() => openSheet("pickup")} data-testid="wo-record-pickup">
               {mt.wo.recordPickup}
             </Button>
-            <Button variant="outline" disabled={pending} onClick={() => go("repairing")} data-testid="wo-reopen">
+            <Button variant="secondary" disabled={pending} onClick={() => go("repairing")} data-testid="wo-reopen">
               {labels.reopen}
             </Button>
           </>
@@ -219,7 +219,7 @@ export function WorkOrderControls({
       {canMoveShop && workshops.length > 1 && (
         <div className="flex gap-2 border-t pt-3">
           {workshopPicker}
-          <Button variant="outline" disabled={pending || !ws || ws === workshopId} onClick={sendTo} data-testid="wo-change-workshop">
+          <Button variant="secondary" disabled={pending || !ws || ws === workshopId} onClick={sendTo} data-testid="wo-change-workshop">
             {mt.wo.changeWorkshop}
           </Button>
         </div>
@@ -328,10 +328,10 @@ export function WorkOrderControls({
               )}
             </div>
             <SheetFooter className="mt-auto">
-              <Button type="submit" variant={sheet === "cancel" ? "subtle" : "solid"} tone={sheet === "cancel" ? "danger" : undefined} disabled={pending} data-testid="sheet-submit">
+              <Button type="submit" variant={sheet === "cancel" ? "danger" : "primary"} disabled={pending} data-testid="sheet-submit">
                 {sheet === "close" ? mt.wo.confirmComplete : sheet === "pickup" ? mt.wo.recordPickup : mt.wo.confirmCancel}
               </Button>
-              <Button type="button" variant="outline" onClick={() => setSheet(null)}>
+              <Button type="button" variant="secondary" onClick={() => setSheet(null)}>
                 {mt.wo.back}
               </Button>
             </SheetFooter>

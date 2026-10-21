@@ -452,7 +452,7 @@ function InviteSheetBody({ row, ctx, onClose }: { row: UserRow | null; ctx: User
           <Button
             type="button"
             size="sm"
-            variant="outline"
+            variant="secondary"
             disabled={pending}
             onClick={() =>
               run(async () => {

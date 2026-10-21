@@ -76,7 +76,7 @@ export function IssueActions({
           {mr.open}
         </Link>
       )}
-      <Button size="sm" variant="outline" disabled={pending} onClick={() => setDismissing(true)} data-testid="issue-dismiss">
+      <Button size="sm" variant="secondary" disabled={pending} onClick={() => setDismissing(true)} data-testid="issue-dismiss">
         {mr.dismiss}
       </Button>
     </div>

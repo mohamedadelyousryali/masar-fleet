@@ -46,7 +46,7 @@ export default async function DriverMe() {
       </section>
 
       <form action={driverSignOutAction.bind(null, lang)}>
-        <Button type="submit" variant="outline" size="lg" className="w-full text-tertiary">
+        <Button type="submit" variant="secondary" size="lg" className="w-full text-tertiary">
           {t.logout}
         </Button>
       </form>

@@ -4,28 +4,12 @@ import { Spinner } from "@/components/atoms/spinner";
 import { cn } from "@/lib/utils";
 
 // The one button (docs/design-system/03-components/atoms/button.md).
-// variant = how loud, tone = what it means. Not every pair exists: the
-// matrix below lists the tones each variant has, the first is its default,
-// so <Button variant="outline"> is outline/neutral and <Button> is solid/brand.
+// One property, variant: how loud it is and what it means in one choice.
 
-export const BUTTON_VARIANTS = ["solid", "subtle", "outline", "ghost", "link"] as const;
-export const BUTTON_TONES = ["brand", "neutral", "danger", "success"] as const;
-export const BUTTON_SIZES = ["xs", "sm", "md", "lg", "xl"] as const;
+export const BUTTON_VARIANTS = ["primary", "secondary", "ghost", "danger", "info", "success", "warning", "link"] as const;
+export const BUTTON_SIZES = ["sm", "md", "lg", "xl"] as const;
 export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
-export type ButtonTone = (typeof BUTTON_TONES)[number];
 export type ButtonSize = (typeof BUTTON_SIZES)[number];
-
-/** The tones each variant has. The first one is the variant's default tone. */
-export const BUTTON_MATRIX = {
-  solid: ["brand", "danger", "success"],
-  subtle: ["neutral", "danger"],
-  outline: ["neutral"],
-  ghost: ["neutral"],
-  link: ["brand"],
-} as const satisfies Record<ButtonVariant, readonly ButtonTone[]>;
-
-/** A variant and one of its tones (BUTTON_MATRIX). A tone the variant doesn't have falls back to its default. */
-export type ButtonLook = { variant?: ButtonVariant; tone?: ButtonTone };
 
 // Disabled draws with the disabled tokens, never with opacity (so the focus
 // ring of a focusable disabled button stays full strength). A loading button
@@ -34,24 +18,23 @@ const OFF = "data-disabled:not-aria-busy:text-disabled data-disabled:not-aria-bu
 const OFF_FILL = "data-disabled:not-aria-busy:bg-surface-hover";
 
 // An open menu or popover keeps its trigger in the hover color (aria-expanded, data-popup-open).
-const LOOK: Record<string, string> = {
-  "solid/brand": `bg-brand-solid text-on-brand hover:bg-brand-solid-hover active:bg-brand-solid-hover aria-expanded:bg-brand-solid-hover data-popup-open:bg-brand-solid-hover ${OFF_FILL}`,
-  "solid/danger": `bg-danger-solid text-on-danger hover:bg-danger-solid-hover active:bg-danger-solid-hover ${OFF_FILL}`,
-  "solid/success": `bg-success-solid text-on-success hover:bg-success-solid-hover active:bg-success-solid-hover ${OFF_FILL}`,
-  "subtle/neutral": `bg-surface-hover text-default hover:bg-surface-pressed active:bg-surface-pressed aria-expanded:bg-surface-pressed data-popup-open:bg-surface-pressed`,
-  "subtle/danger": `bg-danger-subtle text-danger hover:bg-danger-subtle-hover active:bg-danger-subtle-hover ${OFF_FILL}`,
-  "outline/neutral": `border-default bg-surface text-default hover:border-strong hover:bg-surface-hover active:bg-surface-pressed aria-expanded:bg-surface-hover data-popup-open:bg-surface-hover`,
-  "ghost/neutral": `text-default hover:bg-surface-hover active:bg-surface-pressed aria-expanded:bg-surface-hover data-popup-open:bg-surface-hover`,
-  "link/brand": "text-brand underline-offset-4 hover:underline active:underline",
+const LOOK: Record<ButtonVariant, string> = {
+  primary: `bg-brand-solid text-on-brand hover:bg-brand-solid-hover active:bg-brand-solid-hover aria-expanded:bg-brand-solid-hover data-popup-open:bg-brand-solid-hover ${OFF_FILL}`,
+  secondary: `border-default bg-surface text-default hover:border-strong hover:bg-surface-hover active:bg-surface-pressed aria-expanded:bg-surface-hover data-popup-open:bg-surface-hover`,
+  ghost: `text-default hover:bg-surface-hover active:bg-surface-pressed aria-expanded:bg-surface-hover data-popup-open:bg-surface-hover`,
+  danger: `bg-danger-solid text-on-danger hover:bg-danger-solid-hover active:bg-danger-solid-hover ${OFF_FILL}`,
+  info: `bg-info-solid text-on-info hover:bg-info-solid-hover active:bg-info-solid-hover ${OFF_FILL}`,
+  success: `bg-success-solid text-on-success hover:bg-success-solid-hover active:bg-success-solid-hover ${OFF_FILL}`,
+  warning: `bg-warning-solid text-on-warning hover:bg-warning-solid-hover active:bg-warning-solid-hover ${OFF_FILL}`,
+  link: "text-brand underline-offset-4 hover:underline active:underline",
 };
 
 // A size sets the height (or the square), padding, gap, radius, text style
-// and the size of every icon inside (the spinner too). xs and sm are smaller
+// and the size of every icon inside (the spinner too). sm is smaller
 // than a finger, so an invisible ::before grows the hit area to
 // --control-touch-target without moving anything.
 const TOUCH = "before:absolute before:inset-[min(0px,calc((100%-var(--control-touch-target))/2))]";
 const SIZE: Record<ButtonSize, { label: string; square: string; common: string }> = {
-  xs: { label: "h-6 px-2", square: "size-6", common: `gap-1 rounded-md text-label [&_svg]:icon-size-xs ${TOUCH}` },
   sm: { label: "h-7 px-2.5", square: "size-7", common: `gap-1.5 rounded-lg text-label [&_svg]:icon-size-sm ${TOUCH}` },
   md: {
     label: "h-(--control-height) px-(--control-padding-x)",
@@ -69,18 +52,17 @@ const SIZE: Record<ButtonSize, { label: string; square: string; common: string }
 const BASE =
   "group/button relative inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding whitespace-nowrap transition-[color,background-color,border-color] outline-none select-none focus-visible:focus-ring data-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0";
 
-type Classes = ButtonLook & { size?: ButtonSize; iconOnly?: boolean; className?: string };
+type Classes = { variant?: ButtonVariant; size?: ButtonSize; iconOnly?: boolean; className?: string };
 
 /** The button's classes, for a <Link> that looks like a button. */
-function buttonVariants({ variant = "solid", tone, size = "md", iconOnly = false, className }: Classes = {}) {
-  const tones: readonly ButtonTone[] = BUTTON_MATRIX[variant];
-  const t = tone && tones.includes(tone) ? tone : tones[0];
+function buttonVariants({ variant = "primary", size = "md", iconOnly = false, className }: Classes = {}) {
   const s = SIZE[size];
-  return cn(BASE, LOOK[`${variant}/${t}`], OFF, s.common, iconOnly ? s.square : s.label, className);
+  return cn(BASE, LOOK[variant], OFF, s.common, iconOnly ? s.square : s.label, className);
 }
 
-type Common = Omit<ButtonPrimitive.Props, "className"> &
-  ButtonLook & {
+type Common = Omit<ButtonPrimitive.Props, "className"> & {
+    /** How loud it is and what it means. primary once per view; danger for delete and cancel. */
+    variant?: ButtonVariant;
     /** Height and density. md follows --control-height; xl is the driver app's main action (56). */
     size?: ButtonSize;
     /** Busy: shows the Spinner, sets aria-busy, keeps the width and ignores clicks (it stays focusable). */
@@ -108,7 +90,6 @@ export type ButtonProps = Common &
 
 function Button({
   variant,
-  tone,
   size = "md",
   iconOnly = false,
   loading = false,
@@ -130,7 +111,7 @@ function Button({
       data-slot="button"
       disabled={disabled || loading}
       focusableWhenDisabled={loading || focusableWhenDisabled}
-      className={buttonVariants({ variant, tone, size, iconOnly, className } as Classes)}
+      className={buttonVariants({ variant, size, iconOnly, className })}
       {...props}
       aria-busy={loading || undefined}
     >

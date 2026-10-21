@@ -220,7 +220,7 @@ export function IncidentActions(p: HandleProps) {
                   return (
                     <Button
                       key={target}
-                      variant="outline"
+                      variant="secondary"
                       disabled={pending}
                       className="justify-start"
                       onClick={() => run(() => incidentAction(p.id, { op: "hand_off", target }))}
@@ -258,7 +258,7 @@ function NoteForm({ id, labels }: { id: string; labels: Pick<HandleLabels, "note
         placeholder={labels.notePlaceholder}
         className="min-w-0 flex-1"
       />
-      <Button type="submit" size="sm" variant="outline" disabled={pending || !note.trim()}>
+      <Button type="submit" size="sm" variant="secondary" disabled={pending || !note.trim()}>
         {labels.note}
       </Button>
     </form>

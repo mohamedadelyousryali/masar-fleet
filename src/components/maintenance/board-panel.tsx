@@ -216,7 +216,7 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, role, limits, t, m
       </section>
 
       <div className="p-4">
-        <Link prefetch={false} href={`/${locale}/maintenance/${wo.id}`} className={cn(buttonVariants({ size: "sm", variant: "outline" }), "w-full")} data-testid="panel-open-page">
+        <Link prefetch={false} href={`/${locale}/maintenance/${wo.id}`} className={cn(buttonVariants({ size: "sm", variant: "secondary" }), "w-full")} data-testid="panel-open-page">
           <ExternalLink className="icon-size-md" />
           {mt.board.openPage}
         </Link>

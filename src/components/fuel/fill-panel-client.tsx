@@ -149,7 +149,8 @@ export function FillActions({
         )}
         <Button
           size="sm"
-          variant={form === "workOrder" ? "subtle" : "outline"}
+          variant="secondary"
+          aria-expanded={form === "workOrder"}
           disabled={!canClose}
           onClick={() => toggle("workOrder")}
           leadingIcon={<Wrench />}
@@ -158,7 +159,8 @@ export function FillActions({
         </Button>
         <Button
           size="sm"
-          variant={form === "notProblem" ? "subtle" : "outline"}
+          variant="secondary"
+          aria-expanded={form === "notProblem"}
           disabled={!canClose}
           onClick={() => toggle("notProblem")}
           leadingIcon={<CircleCheck />}
@@ -167,7 +169,8 @@ export function FillActions({
         </Button>
         <Button
           size="sm"
-          variant={form === "note" ? "subtle" : "outline"}
+          variant="secondary"
+          aria-expanded={form === "note"}
           onClick={() => toggle("note")}
           leadingIcon={<StickyNote />}
         >
