@@ -16,7 +16,7 @@ A property has the same name and the same values everywhere. Figma uses Title Ca
 |---|---|---|---|---|---|
 | `Variant` | Variant | `variant` | `solid` · `subtle` · `outline` · `ghost` · `link` (each component uses the subset it needs). Button has one axis instead, with no `Tone`: `primary` · `secondary` · `ghost` · `danger` · `info` · `success` · `warning` · `link` | `solid`, unless the component's doc names another (Badge `subtle`, Radio `ghost`) | How strong it looks: emphasis, not meaning |
 | `Tone` | Variant | `tone` | `brand` · `neutral` · `info` · `success` · `warning` · `danger` (· `current` for icons and spinners: the parent's text color, so it reads on any fill) | the variant's first tone: `brand` for solid controls, `neutral` for subtle, outline and ghost and for indicators, `current` for icons and spinners | What it means: the color family, from the `--color-*-{tone}` tokens |
-| `Size` | Variant | `size` | `xs` · `sm` · `md` · `lg` · `xl` (each component uses the subset it needs) | `md` | Height and density. `md` is the default control, `xl` is the driver app's main action |
+| `Size` | Variant | `size` | `sm` · `md` · `lg` (controls); indicators may add `xs` · `xl` | `md` | Where it sits in the page. A fixed height, the same on every screen |
 | `State` | Variant | — (comes from the DOM) | `default` · `hover` · `pressed` · `focused` · `disabled` · `read-only` · `loading` · `error` | `default` | Figma draws each state; code gets it from `:hover`, `:active`, `:focus-visible`, `disabled`, `readOnly`, `loading`, `aria-invalid` |
 | `Checked` / `Selected` | Variant | `checked` / `selected` | `false` · `true` (· `indeterminate` for Checkbox) | `false` | A separate axis from `State`, so `focused` + `checked` exists |
 | `Icon only` | Variant | `iconOnly` | `false` · `true` | `false` | Square, no label. Needs an `aria-label` in code |
@@ -36,15 +36,13 @@ A property has the same name and the same values everywhere. Figma uses Title Ca
 
 ## 2. Sizes
 
-Sizes come from the control tokens, so a component grows on touch screens without asking for it.
+A size says where a control sits in the page, not which device it is on. Its height is a fixed token, the same on every screen; only the invisible touch area grows to `--control-touch-target` (44) on touch screens. Code sets the height from the token; Figma binds the frame's fixed height to the same variable, with horizontal padding and the content centered.
 
-| Size | Height | Built from | Used for |
+| Size | Height | Token | Used for |
 |---|---|---|---|
-| `xs` | 24 | `--spacing-6` | Inside table cells and dense toolbars only |
-| `sm` | 28 | `--spacing-7` | Compact controls beside small text |
-| `md` | 32 · 40 · 44 (desktop · tablet · mobile) | `--control-height` | The default. Changes per screen width on its own |
-| `lg` | 40 · 44 · 48 | `--control-height-lg` | Standalone actions, empty states, auth forms |
-| `xl` | 56 | `--spacing-14` | The driver app's main actions (Start trip, Delivered) |
+| `sm` | 28 | `--control-height-sm` | Inside table rows, card actions, filters |
+| `md` | 36 | `--control-height` | The default: forms, page headers, sheets, sign-in |
+| `lg` | 48 | `--control-height-lg` | The main action on a phone screen (driver app), full width |
 
 Padding, gap, icon size and corner radius come from `--control-padding-x`, `--control-gap`, `--control-icon-size` and `--control-border-radius` for `md`, and from the spacing, icon-size and border-radius scales for the others. A component never picks a raw number.
 
@@ -68,7 +66,7 @@ A state that can't happen is left out, and the doc says why: a switch or checkbo
 
 | Area | Rule |
 |---|---|
-| **Screens** | Desktop, tablet and mobile (`< 64rem`, `< 48rem`) and the driver app. Sizes come from the control tokens (section 2), never from `md:`/`lg:` classes inside the component. A touch target is at least `--control-touch-target` (44 on touch screens) even when the visible part is smaller |
+| **Screens** | Desktop, tablet and mobile (`< 64rem`, `< 48rem`) and the driver app. Sizes are fixed tokens (section 2), never `md:`/`lg:` classes inside the component. A touch target is at least `--control-touch-target` (44 on touch screens) even when the visible part is smaller |
 | **Themes** | Light and Dark from `.dark`. Colors only from semantic tokens, so Dark comes for free. A `dark:` class inside a component means a token is missing: add the token instead. Contrast passes AA in both (`npm run tokens:json`) |
 | **Languages** | Arabic (RTL) and English (LTR) behave the same. Only logical properties: `ps`/`pe`, `ms`/`me`, `start`/`end`, `text-start`, `border-s`. Icons that point a direction (back, next, chevrons) flip in RTL; icons that don't (search, check, plus) never flip. Numbers, plates, phone numbers and code never mirror. No text inside the component: all copy comes from props, so `ar.json` and `en.json` stay the only source |
 | **Motion** | Decorative motion (pulses, slides, hover lifts) stops under `motion-reduce:`. Motion that carries the message (a spinner turning) slows down instead of stopping |

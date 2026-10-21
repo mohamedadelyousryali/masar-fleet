@@ -15,7 +15,7 @@ export function CantDeliver({ tripId, labels }: { tripId: string; labels: { cant
   const { pending, run: act } = useAction();
   if (!open)
     return (
-      <Button variant="secondary" size="lg" onClick={() => setOpen(true)} className="mt-2 w-full" leadingIcon={<PackageX />}>
+      <Button variant="secondary" onClick={() => setOpen(true)} className="mt-2 w-full" leadingIcon={<PackageX />}>
         {labels.cantDeliver}
       </Button>
     );
@@ -27,7 +27,6 @@ export function CantDeliver({ tripId, labels }: { tripId: string; labels: { cant
           <Button
             key={r}
             variant="secondary"
-            size="lg"
             disabled={pending}
             onClick={() => act(() => driverFailAction(tripId, r), { success: "sent" })}
             className="whitespace-normal"

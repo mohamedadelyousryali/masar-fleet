@@ -138,7 +138,7 @@ export function MaintenanceTask({
         {task.kind === "dropoff" && (
           <>
             <Button
-              size="xl"
+              size="lg"
               loading={pending}
               onClick={() => act(() => driverArrivedAction(task.woId))}
               className="w-full"
@@ -163,13 +163,12 @@ export function MaintenanceTask({
                   maxRows={6}
                 />
                 <div className="mt-2 grid grid-cols-2 gap-2">
-                  <Button type="submit" size="lg" loading={pending}>
+                  <Button type="submit" loading={pending}>
                     {labels.send}
                   </Button>
                   <Button
                     type="button"
                     variant="secondary"
-                    size="lg"
                     onClick={() => {
                       setDeclining(false);
                       setError(null);
@@ -182,7 +181,7 @@ export function MaintenanceTask({
                 </CardContent>
               </Card>
             ) : (
-              <Button variant="secondary" size="lg" onClick={() => setDeclining(true)} className="mt-2 w-full">
+              <Button variant="secondary" onClick={() => setDeclining(true)} className="mt-2 w-full">
                 {labels.cantMakeIt}
               </Button>
             )}
@@ -196,7 +195,7 @@ export function MaintenanceTask({
                 {labels.odometer}
               </label>
               <Input
-                size="xl"
+                size="lg"
                 id="wo-odometer"
                 type="number"
                 inputMode="numeric"
@@ -246,7 +245,7 @@ export function MaintenanceTask({
             )}
             <Button variant="success"
               type="submit"
-              size="xl"
+              size="lg"
               loading={pending}
               disabled={ok === null}
               className="w-full"

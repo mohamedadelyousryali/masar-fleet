@@ -132,7 +132,7 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
           {voice && !recording ? <CircleCheck className="size-7" /> : <Mic className="size-7" />}
           {recording ? t.recording : voice ? t.voiceSaved : t.voice}
         </button>
-        <Button size="xl" onClick={() => setStep("continue")}>
+        <Button size="lg" onClick={() => setStep("continue")}>
           {photo || voice ? t.send : t.skip}
         </Button>
       </div>

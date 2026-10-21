@@ -18,7 +18,7 @@ export default function DriverError({ error, retry }: { error: Error & { digest?
       <TriangleAlert className="size-10 icon-danger" />
       <p className="text-subtitle">{t.errorTitle}</p>
       <p className="max-w-xs text-body text-tertiary">{t.errorBody}</p>
-      <Button size="lg" className="mt-2" onClick={() => retry()} leadingIcon={<RotateCcw />}>
+      <Button className="mt-2" onClick={() => retry()} leadingIcon={<RotateCcw />}>
         {t.retry}
       </Button>
     </div>

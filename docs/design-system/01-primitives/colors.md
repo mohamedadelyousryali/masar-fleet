@@ -83,11 +83,11 @@ Value is OKLCH, then the sRGB hex to use in Figma. *Used for* lists the semantic
 | `--colors-blue-50` | `oklch(0.975 0.011 265)` · `#f3f7ff` | Not used yet |
 | `--colors-blue-100` | `oklch(0.948 0.024 265)` · `#e6eeff` | `--color-bg-info-subtle` |
 | `--colors-blue-200` | `oklch(0.900 0.048 265)` · `#cfdeff` | Not used yet |
-| `--colors-blue-300` | `oklch(0.830 0.084 265)` · `#adc7ff` | `--color-text-info` (Dark) |
+| `--colors-blue-300` | `oklch(0.830 0.084 265)` · `#adc7ff` | `--color-bg-info-solid-hover` (Dark), `--color-text-info` (Dark) |
 | `--colors-blue-400` | `oklch(0.745 0.125 265)` · `#86aafc` | `--color-bg-info-solid` (Dark), `--color-icon-info` (Dark) |
 | `--colors-blue-500` | `oklch(0.650 0.141 265)` · `#648be5` | Not used yet |
 | `--colors-blue-600` | `oklch(0.560 0.157 265)` · `#466ecf` | `--color-bg-info-solid`, `--color-icon-info` |
-| `--colors-blue-700` | `oklch(0.480 0.156 265)` · `#3156b4` | `--color-text-info` |
+| `--colors-blue-700` | `oklch(0.480 0.156 265)` · `#3156b4` | `--color-bg-info-solid-hover`, `--color-text-info` |
 | `--colors-blue-800` | `oklch(0.410 0.126 265)` · `#28458e` | Not used yet |
 | `--colors-blue-900` | `oklch(0.340 0.084 265)` · `#223563` | Not used yet |
 | `--colors-blue-950` | `oklch(0.260 0.060 265)` · `#152341` | `--color-bg-info-subtle` (Dark), `--color-text-on-info` (Dark) |
@@ -99,9 +99,9 @@ Value is OKLCH, then the sRGB hex to use in Figma. *Used for* lists the semantic
 | `--colors-amber-25` | `oklch(0.990 0.010 85)` · `#fffbf4` | Not used yet |
 | `--colors-amber-50` | `oklch(0.975 0.026 85)` · `#fff6e4` | `--color-bg-warning-subtle` |
 | `--colors-amber-100` | `oklch(0.948 0.053 84)` · `#ffecc6` | Not used yet |
-| `--colors-amber-200` | `oklch(0.900 0.092 82)` · `#fdd997` | Not used yet |
+| `--colors-amber-200` | `oklch(0.900 0.092 82)` · `#fdd997` | `--color-bg-warning-solid-hover` (Dark) |
 | `--colors-amber-300` | `oklch(0.830 0.138 79)` · `#f7bc53` | `--color-bg-warning-solid`, `--color-border-warning`, `--color-bg-warning-solid` (Dark), `--color-text-warning` (Dark), `--color-icon-warning` (Dark), `--color-border-warning` (Dark) |
-| `--colors-amber-400` | `oklch(0.745 0.143 72)` · `#e39c31` | Not used yet |
+| `--colors-amber-400` | `oklch(0.745 0.143 72)` · `#e39c31` | `--color-bg-warning-solid-hover` |
 | `--colors-amber-500` | `oklch(0.650 0.131 68)` · `#c37e22` | Not used yet |
 | `--colors-amber-600` | `oklch(0.560 0.120 64)` · `#a46313` | `--color-icon-warning` |
 | `--colors-amber-700` | `oklch(0.480 0.103 64)` · `#854f0d` | `--color-text-warning` |

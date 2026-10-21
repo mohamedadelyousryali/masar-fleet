@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 // with the field look Textarea shares. The label, hint and error text belong
 // to the Field molecule; this atom only draws the box and says aria-invalid.
 
-export const INPUT_SIZES = ["sm", "md", "lg", "xl"] as const;
+export const INPUT_SIZES = ["sm", "md", "lg"] as const;
 export type InputSize = (typeof INPUT_SIZES)[number];
 
 /**
@@ -38,7 +38,7 @@ export const inputFieldClass = cn(
 type SizeClasses = { field: string; ps: string; pe: string; leadFlip: string; trailFlip: string; slot: string };
 const SIZE: Record<InputSize, SizeClasses> = {
   sm: {
-    field: "h-7 rounded-lg px-2 text-caption",
+    field: "h-(--control-height-sm) rounded-lg px-2 text-caption",
     ps: "ps-[calc(var(--spacing-2)+var(--icon-size-sm)+var(--spacing-1))]",
     pe: "pe-[calc(var(--spacing-2)+var(--icon-size-sm)+var(--spacing-1))]",
     leadFlip: "[&[dir=ltr]]:in-[[dir=rtl]]:ps-2 [&[dir=ltr]]:in-[[dir=rtl]]:pe-[calc(var(--spacing-2)+var(--icon-size-sm)+var(--spacing-1))]",
@@ -54,15 +54,7 @@ const SIZE: Record<InputSize, SizeClasses> = {
     slot: "px-(--control-padding-x) [&_svg]:size-(--control-icon-size)",
   },
   lg: {
-    field: "h-(--control-height-lg) rounded-(--control-border-radius) px-3 text-body",
-    ps: "ps-[calc(var(--spacing-3)+var(--control-icon-size)+var(--control-gap))]",
-    pe: "pe-[calc(var(--spacing-3)+var(--control-icon-size)+var(--control-gap))]",
-    leadFlip: "[&[dir=ltr]]:in-[[dir=rtl]]:ps-3 [&[dir=ltr]]:in-[[dir=rtl]]:pe-[calc(var(--spacing-3)+var(--control-icon-size)+var(--control-gap))]",
-    trailFlip: "[&[dir=ltr]]:in-[[dir=rtl]]:pe-3 [&[dir=ltr]]:in-[[dir=rtl]]:ps-[calc(var(--spacing-3)+var(--control-icon-size)+var(--control-gap))]",
-    slot: "px-3 [&_svg]:size-(--control-icon-size)",
-  },
-  xl: {
-    field: "h-14 rounded-2xl px-4 text-body-large",
+    field: "h-(--control-height-lg) rounded-xl px-4 text-body-large",
     ps: "ps-[calc(var(--spacing-4)+var(--icon-size-lg)+var(--spacing-2))]",
     pe: "pe-[calc(var(--spacing-4)+var(--icon-size-lg)+var(--spacing-2))]",
     leadFlip: "[&[dir=ltr]]:in-[[dir=rtl]]:ps-4 [&[dir=ltr]]:in-[[dir=rtl]]:pe-[calc(var(--spacing-4)+var(--icon-size-lg)+var(--spacing-2))]",
@@ -80,7 +72,7 @@ const LTR_TYPES = new Set(["email", "tel", "url", "number"]);
 const LTR_IN_RTL = "[&[dir=ltr]]:in-[[dir=rtl]]:text-end";
 
 export type InputProps = Omit<React.ComponentProps<"input">, "size"> & {
-  /** Height and density. md follows --control-height (32 · 40 · 44); lg = md + 8 (auth forms); xl = 56 (driver app). */
+  /** Matches the Button next to it: sm 28 · md 36 · lg 48 (driver app), the same on every screen. */
   size?: InputSize;
   /** Icon at the start edge (right in Arabic). Decorative: lucide icons are aria-hidden. */
   leadingIcon?: React.ReactNode;

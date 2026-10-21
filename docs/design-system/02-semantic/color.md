@@ -12,7 +12,7 @@ Colors with a meaning, named `property / role / emphasis / state` ([naming](../0
 
 ## Tokens
 
-### bg · 26
+### bg · 28
 
 Backgrounds. Surfaces from lowest to highest: `sunken` → `page` → `surface` → `raised`.
 
@@ -34,12 +34,14 @@ Backgrounds. Surfaces from lowest to highest: `sunken` → `page` → `surface` 
 | `--color-bg-success-solid-hover` | → `--colors-green-800` | → `--colors-green-300` | Success button under the pointer |
 | `--color-bg-success-subtle` | → `--colors-green-100` | → `--colors-green-950` | Success banner, tint |
 | `--color-bg-warning-solid` | → `--colors-amber-300` | → `--colors-amber-300` | Warning badge, dot |
+| `--color-bg-warning-solid-hover` | → `--colors-amber-400` | → `--colors-amber-200` | Warning button under the pointer |
 | `--color-bg-warning-subtle` | → `--colors-amber-50` | → `--colors-amber-950` | Warning banner, tint |
 | `--color-bg-danger-solid` | → `--colors-red-600` | → `--colors-red-400` | Destructive button, danger badge |
 | `--color-bg-danger-solid-hover` | → `--colors-red-700` | → `--colors-red-300` | Destructive button under the pointer |
 | `--color-bg-danger-subtle` | → `--colors-red-100` | → `--colors-red-950` | Error banner, tint, quiet destructive button |
 | `--color-bg-danger-subtle-hover` | → `--colors-red-200` | → `--colors-red-900` | Quiet destructive button under the pointer |
 | `--color-bg-info-solid` | → `--colors-blue-600` | → `--colors-blue-400` | Info badge, dot |
+| `--color-bg-info-solid-hover` | → `--colors-blue-700` | → `--colors-blue-300` | Info button under the pointer |
 | `--color-bg-info-subtle` | → `--colors-blue-100` | → `--colors-blue-950` | Info banner, tint |
 | `--color-bg-neutral-solid` | → `--colors-neutral-500` | → `--colors-neutral-400` | Inactive or stopped badge, dot |
 | `--color-bg-neutral-solid-hover` | → `--colors-neutral-600` | → `--colors-neutral-300` | Off switch track under the pointer |

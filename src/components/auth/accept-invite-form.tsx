@@ -25,12 +25,12 @@ export function AcceptInviteForm({
       <input type="hidden" name="token" value={token} />
       <label className="flex flex-col gap-1.5 text-body">
         <span className="font-medium">{labels.email}</span>
-        <Input size="lg" value={email} readOnly dir="ltr" autoComplete="username" />
+        <Input value={email} readOnly dir="ltr" autoComplete="username" />
       </label>
       {(["password", "confirm"] as const).map((name) => (
         <label key={name} className="flex flex-col gap-1.5 text-body">
           <span className="font-medium">{name === "password" ? labels.newPassword : labels.confirmPassword}</span>
-          <Input size="lg" name={name} type="password" autoComplete="new-password" minLength={8} dir="ltr" required invalid={!!error} />
+          <Input name={name} type="password" autoComplete="new-password" minLength={8} dir="ltr" required invalid={!!error} />
         </label>
       ))}
       {error && (
@@ -38,7 +38,7 @@ export function AcceptInviteForm({
           {error}
         </p>
       )}
-      <Button type="submit" size="lg" loading={pending}>
+      <Button type="submit" loading={pending}>
         {labels.submit}
       </Button>
     </form>

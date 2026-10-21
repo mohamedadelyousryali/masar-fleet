@@ -163,7 +163,7 @@ export function WorkOrderControls({
       {status === "open" && (
         <div className="flex flex-col gap-2">
           {workshopPicker}
-          <Button size="lg" disabled={pending || !ws} onClick={sendTo} data-testid="wo-send">
+          <Button disabled={pending || !ws} onClick={sendTo} data-testid="wo-send">
             {mt.wo.send}
           </Button>
         </div>
