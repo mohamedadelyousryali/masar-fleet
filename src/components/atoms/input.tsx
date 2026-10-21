@@ -63,6 +63,8 @@ const SIZE: Record<InputSize, SizeClasses> = {
   },
 };
 
+const TOUCH = "before:absolute before:inset-[min(0px,calc((100%-var(--control-touch-target))/2))]";
+
 // Values that are read left to right in every language. They get dir="ltr"
 // on their own; text, codes and plates pass dir="ltr" themselves.
 const LTR_TYPES = new Set(["email", "tel", "url", "number"]);
@@ -114,8 +116,19 @@ function Input({ className, size = "md", leadingIcon, trailingIcon, invalid, typ
     props.disabled && "icon-disabled",
     s.slot
   );
+  // The wrapper's invisible ::before grows the hit area to --control-touch-target
+  // (44 on touch screens); a press on it focuses the field. A field without
+  // icons sits inside its Field's <label>, so the label is its larger target.
   return (
-    <span data-slot="input-group" className={cn("relative flex w-full min-w-0", className)}>
+    <span
+      data-slot="input-group"
+      className={cn("relative flex w-full min-w-0", TOUCH, className)}
+      onMouseDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        e.preventDefault();
+        e.currentTarget.querySelector("input")?.focus();
+      }}
+    >
       {leadingIcon != null && <span className={cn(slot, "start-0")}>{leadingIcon}</span>}
       {field}
       {trailingIcon != null && <span className={cn(slot, "end-0")}>{trailingIcon}</span>}
