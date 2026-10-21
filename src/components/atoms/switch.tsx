@@ -19,12 +19,13 @@ export type SwitchControlPosition = (typeof SWITCH_CONTROL_POSITIONS)[number];
 
 // One number per size, --switch-thumb: the thumb's diameter. The track is
 // the thumb plus a 2px rim (spacing-0_5) on each side, two thumbs wide, so
-// the thumb travels exactly one thumb. md follows --control-icon-size: 16 on
-// desktop, 20 on tablet and mobile.
-const SIZE: Record<SwitchSize, { thumb: string; text: string }> = {
-  sm: { thumb: "[--switch-thumb:var(--spacing-3)]", text: "text-label" },
-  md: { thumb: "[--switch-thumb:var(--control-icon-size)]", text: "text-body" },
-  lg: { thumb: "[--switch-thumb:var(--spacing-6)]", text: "text-body-large" },
+// the thumb travels exactly one thumb. Each size reads the control tokens of
+// the same size, like Checkbox and Radio: thumb 14 · 16 · 20, the same on
+// every screen.
+const SIZE: Record<SwitchSize, { thumb: string; text: string; gap: string }> = {
+  sm: { thumb: "[--switch-thumb:var(--control-icon-size-sm)]", text: "text-caption", gap: "gap-(--control-gap-sm)" },
+  md: { thumb: "[--switch-thumb:var(--control-icon-size)]", text: "text-body", gap: "gap-(--control-gap)" },
+  lg: { thumb: "[--switch-thumb:var(--control-icon-size-lg)]", text: "text-body-large", gap: "gap-(--control-gap-lg)" },
 };
 
 export type SwitchProps = {
@@ -34,7 +35,7 @@ export type SwitchProps = {
   defaultChecked?: boolean;
   /** Called with the new value as soon as the user flips it. */
   onCheckedChange?: (checked: boolean) => void;
-  /** Track and thumb size; md follows the control tokens. */
+  /** Thumb 14 · 16 · 20 (--control-icon-size-*); the track is two thumbs wide. */
   size?: SwitchSize;
   /** The visible text. From the dictionary, never hard-coded. Without it, pass aria-label. */
   label?: ReactNode;
@@ -50,7 +51,7 @@ export type SwitchProps = {
   id?: string;
   "aria-label"?: string;
   "data-testid"?: string;
-  /** Goes on the row (the label element): layout and a card frame only. */
+  /** Goes on the row (the label element) when there is text, else on the track: layout only. */
   className?: string;
 };
 
@@ -98,7 +99,9 @@ function Switch({
             ],
         s.thumb,
         // With a description the text starts at the top: line the track up with the label's first line.
-        description != null && "mt-0.5"
+        description != null && "mt-0.5",
+        // Without text there is no row, so className goes on the track.
+        !hasText && className
       )}
     >
       {/* Thumb. It moves with margin-inline-start, a logical property: toward
@@ -122,7 +125,8 @@ function Switch({
     <label
       data-slot="switch-row"
       className={cn(
-        "group/switch inline-flex min-h-(--control-touch-target) cursor-pointer select-none gap-(--control-gap) text-default",
+        "group/switch inline-flex min-h-(--control-touch-target) cursor-pointer select-none text-default",
+        s.gap,
         description != null ? "items-start py-1" : "items-center",
         controlPosition === "trailing" && "flex-row-reverse justify-between text-start",
         disabled && "cursor-not-allowed text-disabled",
