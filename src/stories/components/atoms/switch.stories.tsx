@@ -140,8 +140,8 @@ function SizesPage() {
         n="01"
         title={{ ar: "Sizes", en: "Sizes" }}
         description={{
-          ar: "الـ thumb هو المقاس، والـ track ضعفه وحواليه 2px. `md` هو `--control-icon-size`: أكبر على التابلت والموبايل لوحده. `sm` للـ toolbars، `lg` لتطبيق السواق.",
-          en: "The thumb sets the size; the track is two thumbs wide with a 2px rim. `md` is `--control-icon-size`, so it grows on tablet and mobile on its own. `sm` for toolbars, `lg` for the driver app.",
+          ar: "الـ thumb هو المقاس، والـ track ضعفه وحواليه 2px. `md` هو `--control-icon-size`، نفس المقاس على كل الشاشات. `sm` للـ toolbars، `lg` لتطبيق السواق.",
+          en: "The thumb sets the size; the track is two thumbs wide with a 2px rim. `md` is `--control-icon-size`, the same on every screen. `sm` for toolbars, `lg` for the driver app.",
         }}
       >
         <Stage>

@@ -65,8 +65,8 @@ The skeleton has one look and one color, so it has no `variant` or `tone`. It ha
 |---|---|---|---|---|---|
 | `xs` | 24 | — | — | — | A button in a table cell |
 | `sm` | 28 | — | — | — | A compact control |
-| `md` (default) | 32 · 40 · 44 (desktop · tablet · mobile) | — | — | — | A search box, a button, a select |
-| `lg` | 40 · 44 · 48 | — | — | — | An auth form field, a standalone action |
+| `md` (default) | 36 | — | — | — | A search box, a button, a select |
+| `lg` | 44 | — | — | — | A driver app field or main action |
 | `xl` | 56 | — | — | — | The driver app's main action |
 
 `shape="text"` takes its height from `textStyle`: `display` · `heading` · `title` · `subtitle` · `body-large` · `body` (default) · `body-strong` · `label` · `caption`. The line is `1lh` of that style, so a placeholder line is exactly as tall as the line that replaces it, in Arabic and English.
