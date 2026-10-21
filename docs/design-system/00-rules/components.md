@@ -94,6 +94,6 @@ One page per component, `docs/design-system/03-components/<level>/<name>.md`, wi
 
 `src/stories/components/<level>/<name>.stories.tsx`, title `Components/<Level>/<name>`. The toolbar already switches Light/Dark and Arabic/English, so stories don't repeat them.
 
-One story, one page. Every property is a control (dropdown or switch), and under it one row shows the component in every state side by side. Changing a property changes the whole row, so one look shows a variant in all its states. No separate Variants, Sizes or In-context stories: the app is the context.
+One story, one page. Every property is a control on the page itself (`PropControls` from `src/stories/kit/component.tsx`: a dropdown, a switch or a text box, named as in Figma and code), and under it one row shows the component in every state side by side. A property that another one makes meaningless is turned off (Icon only turns off Label and the icons). Changing a property changes the whole row, so one look shows a variant in all its states. No separate Variants, Sizes or In-context stories: the app is the context.
 
 The page opens with the header table from the doc (Code · Doc · Figma · Status) and a link to the doc.
