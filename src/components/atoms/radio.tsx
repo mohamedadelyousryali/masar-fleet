@@ -20,22 +20,22 @@ export type RadioSize = (typeof RADIO_SIZES)[number];
 export type RadioVariant = (typeof RADIO_VARIANTS)[number];
 export type RadioOrientation = (typeof RADIO_ORIENTATIONS)[number];
 
-// md follows the control tokens (16 desktop, 20 on touch); sm and lg sit on
-// the icon-size scale. The label grows with the mark.
+// Each size reads the control tokens of the same size (mark 14 · 16 · 20, the
+// same on every screen), like Checkbox. The label grows with the mark.
 const MARK: Record<RadioSize, string> = {
-  sm: "icon-size-sm",
+  sm: "size-(--control-icon-size-sm)",
   md: "size-(--control-icon-size)",
-  lg: "icon-size-lg",
+  lg: "size-(--control-icon-size-lg)",
 };
 const TEXT: Record<RadioSize, string> = { sm: "text-caption", md: "text-body", lg: "text-body-large" };
-const GAP: Record<RadioSize, string> = { sm: "gap-1.5", md: "gap-(--control-gap)", lg: "gap-2.5" };
+const GAP: Record<RadioSize, string> = { sm: "gap-(--control-gap-sm)", md: "gap-(--control-gap)", lg: "gap-(--control-gap-lg)" };
 
 // ghost: the mark and its label, nothing around them. outline: a framed row
 // that fills with brand-subtle when chosen (a choice with a description).
 const ROW: Record<RadioVariant, string> = {
   ghost: "py-1",
   outline:
-    "rounded-(--control-border-radius) border border-default px-(--control-padding-x) py-2 has-data-checked:border-brand has-data-checked:bg-brand-subtle",
+    "rounded-(--control-border-radius) border-(length:--border-width-thin) border-default px-(--control-padding-x) py-2 has-data-checked:border-brand has-data-checked:bg-brand-subtle",
 };
 
 type GroupCtx = { size: RadioSize; variant: RadioVariant; disabled: boolean; invalid: boolean };
@@ -129,6 +129,8 @@ function Radio<Value>({ value, label, description, size, variant, disabled, clas
         off ? "cursor-not-allowed text-disabled" : "cursor-pointer",
         ROW[v],
         v === "outline" && !off && "transition-colors hover:not-has-data-checked:bg-surface-hover",
+        // A disabled choice keeps the plain frame even when it is the chosen one.
+        v === "outline" && off && "has-data-checked:border-default has-data-checked:bg-transparent",
         className,
       )}
     >
@@ -141,14 +143,15 @@ function Radio<Value>({ value, label, description, size, variant, disabled, clas
             aria-labelledby={labelId}
             aria-describedby={description ? descriptionId : undefined}
             data-testid={testId}
+            data-slot="radio-mark"
             className={(state) =>
               cn(
-                "flex shrink-0 items-center justify-center rounded-full border outline-none transition-colors focus-visible:focus-ring",
+                "flex shrink-0 items-center justify-center rounded-full border-(length:--border-width-thin) outline-none transition-colors focus-visible:focus-ring",
                 MARK[s],
                 state.disabled
                   ? "border-subtle bg-sunken"
                   : state.checked
-                    ? "border-brand bg-brand-solid group-hover/radio:bg-brand-solid-hover"
+                    ? cn("bg-brand-solid group-hover/radio:bg-brand-solid-hover", group.invalid ? "border-danger" : "border-brand")
                     : cn("bg-surface group-hover/radio:bg-surface-hover", group.invalid ? "border-danger" : "border-control"),
               )
             }
