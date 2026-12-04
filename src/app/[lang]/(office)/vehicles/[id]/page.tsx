@@ -27,6 +27,7 @@ import { getThresholds } from "@/server/settings";
 import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 import { tabClass } from "@/components/molecules/tabs";
 import { DescriptionList, DescriptionRow } from "@/components/molecules/description-list";
+import { Timeline, TimelineItem } from "@/components/molecules/timeline";
 
 // Tabs from the IA (D3). Fuel, Maintenance and Costs read the last 30 days
 // (docs/ux/monitoring.md).
@@ -227,17 +228,16 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
             ) : (
               <>
                 <p className="mb-4 text-caption text-tertiary">{tp.activityHint}</p>
-                <ol className="relative border-s ps-5">
+                <Timeline>
                   {v.activity.map((e) => (
-                    <li key={e.at} className="mb-4 last:mb-0">
-                      <span className="absolute -start-1.5 mt-1.5 size-3 rounded-full border-medium border-(--color-bg-surface) bg-brand-solid" />
+                    <TimelineItem key={e.at} className="mb-4">
                       <p className="text-body">
                         {t.phase[e.phase].replace("{place}", e.destination ? name(e.destination) : "")}
                       </p>
                       <time className="text-caption text-tertiary">{time(e.at)}</time>
-                    </li>
+                    </TimelineItem>
                   ))}
-                </ol>
+                </Timeline>
               </>
             )}
           </CardContent>
