@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/atoms/card";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/molecules/card";
 import { PlateNumber, plateText } from "@/components/atoms/plate-number";
 import { PageHeader } from "@/components/organisms/page-header";
 import { Badge } from "@/components/atoms/badge";

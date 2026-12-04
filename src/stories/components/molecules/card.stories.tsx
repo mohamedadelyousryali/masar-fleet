@@ -2,12 +2,12 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/atoms/button";
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, CARD_SIZES, type CardSize } from "@/components/atoms/card";
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, CARD_SIZES, type CardSize } from "@/components/molecules/card";
 import { ComponentPage, PropControls, Specimen, Stage } from "@/stories/kit/component";
 import { Section } from "@/stories/kit/docs";
 import { cn } from "@/lib/utils";
 
-// Components › Atoms › card. Doc: docs/design-system/03-components/atoms/card.md.
+// Components › Molecules › card. Doc: docs/design-system/03-components/molecules/card.md.
 // One page: pick the properties, the row shows every state of that pick.
 
 const DESCRIPTION = {
@@ -26,7 +26,7 @@ const DRAWN = {
 };
 
 const meta = {
-  title: "Components/Atoms/card",
+  title: "Components/Molecules/card",
   tags: ["!autodocs"],
 } satisfies Meta;
 export default meta;
@@ -79,7 +79,7 @@ function CardPage() {
     : [{ caption: "default" }, { caption: "selected", selected: true }];
 
   return (
-    <ComponentPage name="card" level="atoms" status="beta" description={DESCRIPTION}>
+    <ComponentPage name="card" level="molecules" status="beta" description={DESCRIPTION}>
       <Section
         n="01"
         title={L("كل الحالات", "Every state")}

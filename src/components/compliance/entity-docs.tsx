@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { CircleCheck, CircleAlert, Download, ExternalLink, FileText, Sparkles, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/atoms/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/molecules/card";
 import { Badge, type BadgeTone } from "@/components/atoms/badge";
 import { Spinner } from "@/components/atoms/spinner";
 import { Input } from "@/components/atoms/input";

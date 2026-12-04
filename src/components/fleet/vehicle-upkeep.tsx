@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/molecules/card";
 import { buttonVariants } from "@/components/atoms/button";
 import { Badge } from "@/components/atoms/badge";
 import { workOrderTone } from "@/components/fleet/status-tone";

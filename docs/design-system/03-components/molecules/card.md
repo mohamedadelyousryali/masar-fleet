@@ -1,12 +1,12 @@
 # card
 
-Components · Atom
+Components · Molecule
 
 The surface that content sits on: one edge, one shadow, corners that grow on mobile. It is a slot container: the content comes in through its parts.
 
 | Code | Storybook | Figma | Status |
 |---|---|---|---|
-| [`src/components/atoms/card.tsx`](../../../../src/components/atoms/card.tsx) | Components › Atoms › card | Card (43:72), drifted: rebuild against this page | Beta |
+| [`src/components/molecules/card.tsx`](../../../../src/components/molecules/card.tsx) | Components › Molecules › card | Card (43:72), drifted: rebuild against this page | Beta |
 
 ## When to use
 

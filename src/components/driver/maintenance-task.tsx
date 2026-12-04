@@ -7,7 +7,7 @@ import { Button } from "@/components/atoms/button";
 import { driverArrivedAction, driverCollectedAction, driverDeclineAction } from "@/server/driver-maintenance";
 import type { DriverMaintenanceTask } from "@/db/queries/ops";
 import type { DriverDictionary } from "@/i18n/driver-dictionary";
-import { Card, CardContent } from "@/components/atoms/card";
+import { Card, CardContent } from "@/components/molecules/card";
 import { useAction } from "@/lib/use-action";
 import { Input } from "@/components/atoms/input";
 import { cn } from "@/lib/utils";

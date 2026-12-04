@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/molecules/card";
 import { ProfileForm } from "@/components/settings/account-forms";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { redirectToSignIn } from "@/lib/auth/guard";

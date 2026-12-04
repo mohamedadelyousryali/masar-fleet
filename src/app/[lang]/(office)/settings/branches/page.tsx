@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/molecules/card";
 import { NoAccess } from "@/components/molecules/no-access";
 import { AddBranchForm, DeleteBranchButton } from "@/components/settings/branches";
 import { branchName, branchUsage, listBranches } from "@/db/queries/branches";

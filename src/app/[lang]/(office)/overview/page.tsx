@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, CircleDollarSign, Gauge, PackageCheck, Route, ShieldCheck, Timer, Users } from "lucide-react";
-import { Card, CardContent } from "@/components/atoms/card";
+import { Card, CardContent } from "@/components/molecules/card";
 import { Figure } from "@/components/atoms/figure";
 import { StatCard } from "@/components/molecules/stat-card";
 import { PageHeader } from "@/components/organisms/page-header";

@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
-// The one surface box (docs/design-system/03-components/atoms/card.md).
+// The one surface box (docs/design-system/03-components/molecules/card.md).
 // A card is a slot container: it draws the edge (border + shadow-surface +
 // the surface radius) and the padding, and the content comes in through its
 // parts. One look, so no `variant`.

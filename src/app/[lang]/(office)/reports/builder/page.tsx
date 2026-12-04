@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/molecules/card";
 import { PageHeader } from "@/components/organisms/page-header";
 import { NoAccess } from "@/components/molecules/no-access";
 import { BuilderControls } from "@/components/reports/builder-controls";

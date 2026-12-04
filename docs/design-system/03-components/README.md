@@ -52,7 +52,6 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `avatar` | Atom | [`src/components/atoms/avatar.tsx`](../../../src/components/atoms/avatar.tsx) | — |
 | `badge` | Atom | [`src/components/atoms/badge.tsx`](../../../src/components/atoms/badge.tsx) | [`badge.stories.tsx`](../../../src/stories/components/atoms/badge.stories.tsx) |
 | `button` | Atom | [`src/components/atoms/button.tsx`](../../../src/components/atoms/button.tsx) | [`button.stories.tsx`](../../../src/stories/components/atoms/button.stories.tsx) |
-| `card` | Atom | [`src/components/atoms/card.tsx`](../../../src/components/atoms/card.tsx) | [`card.stories.tsx`](../../../src/stories/components/atoms/card.stories.tsx) |
 | `checkbox` | Atom | [`src/components/atoms/checkbox.tsx`](../../../src/components/atoms/checkbox.tsx) | [`checkbox.stories.tsx`](../../../src/stories/components/atoms/checkbox.stories.tsx) |
 | `figure` | Atom | [`src/components/atoms/figure.tsx`](../../../src/components/atoms/figure.tsx) | — |
 | `filter-chip` | Atom | [`src/components/atoms/filter-chip.tsx`](../../../src/components/atoms/filter-chip.tsx) | [`filter-chip.stories.tsx`](../../../src/stories/components/atoms/filter-chip.stories.tsx) |
@@ -71,6 +70,7 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `textarea` | Atom | [`src/components/atoms/textarea.tsx`](../../../src/components/atoms/textarea.tsx) | [`textarea.stories.tsx`](../../../src/stories/components/atoms/textarea.stories.tsx) |
 | `tooltip` | Atom | [`src/components/atoms/tooltip.tsx`](../../../src/components/atoms/tooltip.tsx) | — |
 | `alert-dialog` | Molecule | [`src/components/molecules/alert-dialog.tsx`](../../../src/components/molecules/alert-dialog.tsx) | — |
+| `card` | Molecule | [`src/components/molecules/card.tsx`](../../../src/components/molecules/card.tsx) | [`card.stories.tsx`](../../../src/stories/components/molecules/card.stories.tsx) |
 | `chart` | Molecule | [`src/components/molecules/chart.tsx`](../../../src/components/molecules/chart.tsx) | — |
 | `dropdown-menu` | Molecule | [`src/components/molecules/dropdown-menu.tsx`](../../../src/components/molecules/dropdown-menu.tsx) | — |
 | `empty-state` | Molecule | [`src/components/molecules/empty-state.tsx`](../../../src/components/molecules/empty-state.tsx) | — |
@@ -80,18 +80,20 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `page-error` | Molecule | [`src/components/molecules/page-error.tsx`](../../../src/components/molecules/page-error.tsx) | — |
 | `pagination` | Molecule | [`src/components/molecules/pagination.tsx`](../../../src/components/molecules/pagination.tsx) | — |
 | `select-menu` | Molecule | [`src/components/molecules/select-menu.tsx`](../../../src/components/molecules/select-menu.tsx) | — |
-| `sheet` | Molecule | [`src/components/molecules/sheet.tsx`](../../../src/components/molecules/sheet.tsx) | — |
 | `stat-card` | Molecule | [`src/components/molecules/stat-card.tsx`](../../../src/components/molecules/stat-card.tsx) | — |
 | `table` | Molecule | [`src/components/molecules/table.tsx`](../../../src/components/molecules/table.tsx) | — |
 | `data-table` | Organism | [`src/components/organisms/data-table.tsx`](../../../src/components/organisms/data-table.tsx) | — |
 | `page-header` | Organism | [`src/components/organisms/page-header.tsx`](../../../src/components/organisms/page-header.tsx) | — |
 | `page-skeleton` | Organism | [`src/components/organisms/page-skeleton.tsx`](../../../src/components/organisms/page-skeleton.tsx) | — |
+| `sheet` | Organism | [`src/components/organisms/sheet.tsx`](../../../src/components/organisms/sheet.tsx) | — |
 | `side-panel` | Organism | [`src/components/organisms/side-panel.tsx`](../../../src/components/organisms/side-panel.tsx) | — |
 | `sidebar` | Organism | [`src/components/organisms/sidebar.tsx`](../../../src/components/organisms/sidebar.tsx) | — |
 
 Why some of them sit where they do:
 
-- `card`, `tooltip`: several parts (`CardHeader`, `TooltipContent`), but each is one element with its slots and uses no other Masar component.
+- `tooltip`: several parts (`TooltipContent`), but one element with its slots that uses no other Masar component.
+- `card`: a molecule. Its header, content and footer hold buttons, badges and text.
+- `sheet`: an organism. It slides over the page and holds a whole form, like a modal.
 - `table`: a molecule, not an atom. Its rows hold other components (badges, plates, buttons, avatars), and it sets the density for everything inside it.
 - `header-actions`: the top bar's title and action slots, which pages portal into. `parent-link` and `page-header` use it.
 - `chart`, `dropdown-menu`: a frame plus its tooltip, legend or items, one job.

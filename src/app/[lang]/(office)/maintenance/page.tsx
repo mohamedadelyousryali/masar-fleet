@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Bell, CalendarCheck, CircleCheck, Clock, Fuel, Plus, User } from "lucide-react";
 import { buttonVariants } from "@/components/atoms/button";
-import { Card, CardContent } from "@/components/atoms/card";
+import { Card, CardContent } from "@/components/molecules/card";
 import { DataTable } from "@/components/organisms/data-table";
 import { PanelHost, PanelTrigger } from "@/components/organisms/side-panel";
 import { PageHeader } from "@/components/organisms/page-header";
