@@ -5,23 +5,11 @@ import type { listThreads } from "@/db/queries/ops";
 import { renderTemplate, type TemplateKey } from "@/domain/messages/templates";
 import { formatAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Avatar } from "@/components/atoms/avatar";
 
 // The driver's initials on a soft brand circle; the list and the thread header share it.
 export function DriverAvatar({ name, className }: { name: string; className?: string }) {
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("");
-  return (
-    <span
-      className={cn("grid size-9 shrink-0 place-items-center rounded-full bg-brand-subtle text-body-strong text-brand", className)}
-      aria-hidden
-    >
-      {initials}
-    </span>
-  );
+  return <Avatar name={name} size="lg" className={className} />;
 }
 
 // One row per driver, latest conversation first: name and when, then the last

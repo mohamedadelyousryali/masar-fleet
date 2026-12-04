@@ -16,6 +16,7 @@ import { formatTick, formatUnit, resultTable, type MeasureInfo } from "@/lib/rep
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
 import { Table, TableHeader, TableBody } from "@/components/atoms/table";
+import { EmptyState } from "@/components/molecules/empty-state";
 
 // The categorical palette in its fixed order (--color-chart-1…5 in color.css,
 // which carry their own light/dark steps and exclude the status hues).
@@ -58,11 +59,7 @@ export function ReportChart({
 
   if (empty) {
     return (
-      <div className="grid place-items-center rounded-lg border border-dashed py-10 text-center" style={{ minHeight: chart === "table" ? undefined : height }}>
-        <ChartColumn className="icon-size-lg icon-tertiary" />
-        <p className="mt-2 text-body-strong">{labels.noData}</p>
-        <p className="mt-0.5 max-w-xs text-caption text-tertiary">{labels.noDataHint}</p>
-      </div>
+      <EmptyState size="sm" icon={ChartColumn} title={labels.noData} description={labels.noDataHint} style={{ minHeight: chart === "table" ? undefined : height }} />
     );
   }
 

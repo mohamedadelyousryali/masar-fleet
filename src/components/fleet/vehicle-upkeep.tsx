@@ -13,6 +13,7 @@ import { StatCard } from "@/components/molecules/stat-card";
 import { Droplet, Fuel, Gauge, Receipt, Wallet, Wrench, type LucideIcon } from "lucide-react";
 import { PanelLink } from "@/components/organisms/side-panel";
 import { Table, TableHeader, TableBody } from "@/components/atoms/table";
+import { EmptyState } from "@/components/molecules/empty-state";
 
 // The vehicle profile's Fuel, Maintenance and Costs tabs
 // (docs/ux/monitoring.md). Read only: each row links to where the work is done.
@@ -52,7 +53,7 @@ export function FuelTab({ data, t, tm, locale, can }: Props) {
         <Stat icon={Gauge} label={tf.per100} value={data.fuel.per100km === null ? "—" : n(Math.round(data.fuel.per100km * 10) / 10)} hint={tf.per100Hint} />
       </div>
       {data.fills.length === 0 ? (
-        <p className="rounded-xl border border-dashed py-10 text-center text-body text-tertiary">{tf.empty}</p>
+        <EmptyState size="sm" className="rounded-xl" description={tf.empty} />
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-surface">
           <Table inset="lg">
@@ -152,7 +153,7 @@ export function MaintenanceTab({ data, vehicleId, t, tm, locale, can, woHref, ac
         )}
       </div>
       {data.workOrders.length === 0 ? (
-        <p className="rounded-xl border border-dashed py-10 text-center text-body text-tertiary">{tw.empty}</p>
+        <EmptyState size="sm" className="rounded-xl" description={tw.empty} />
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-surface">
           <Table inset="lg">

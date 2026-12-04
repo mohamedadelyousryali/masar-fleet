@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { Table, TableHeader, TableBody } from "@/components/atoms/table";
+import { EmptyState } from "@/components/molecules/empty-state";
 
 const VIEWS = ["active", "mine", "all"] as const;
 
@@ -65,10 +66,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
       </div>
 
       {visible.length === 0 ? (
-        <div className="grid place-items-center rounded-xl border border-dashed py-16 text-center">
-          <CircleCheck className="icon-size-xl icon-success" />
-          <p className="mt-3 text-body text-tertiary">{ti.empty}</p>
-        </div>
+        <EmptyState icon={CircleCheck} tone="success" description={ti.empty} />
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-surface">
           <Table inset="lg">
