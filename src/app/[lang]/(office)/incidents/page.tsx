@@ -16,6 +16,7 @@ import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 import { EmptyState } from "@/components/molecules/empty-state";
+import { tabClass } from "@/components/molecules/tabs";
 
 const VIEWS = ["active", "mine", "all"] as const;
 
@@ -52,10 +53,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
           <Link prefetch={false}
             key={v}
             href={`?view=${v}`}
-            className={cn(
-              "-mb-px border-b-medium px-3 py-2 text-body",
-              v === view ? "border-brand font-medium" : "border-transparent text-tertiary hover:text-default"
-            )}
+            className={tabClass(v === view)}
           >
             {ti[v]}
             {v !== "all" && (

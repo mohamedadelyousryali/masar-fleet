@@ -30,6 +30,7 @@ import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { branchOptions } from "@/db/queries/branches";
 import { Table, TableHeader, TableBody } from "@/components/molecules/table";
+import { tabClass } from "@/components/molecules/tabs";
 
 type Snap = Awaited<ReturnType<typeof complianceSnapshot>>;
 type Doc = Snap["docs"][number];
@@ -247,12 +248,7 @@ export default async function CompliancePage({
               scroll={false}
               aria-current={tab === k ? "page" : undefined}
               data-testid={`tab-${k}`}
-              className={cn(
-                "-mb-px border-b-medium px-3 py-2 text-body transition-colors",
-                tab === k
-                  ? "border-brand font-medium text-default"
-                  : "border-transparent text-tertiary hover:text-default",
-              )}
+              className={tabClass(tab === k)}
             >
               {cp.tabs[k]}
             </Link>
