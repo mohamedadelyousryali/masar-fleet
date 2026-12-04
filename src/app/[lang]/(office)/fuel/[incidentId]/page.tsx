@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/organisms/page-header";
 import { notFound } from "next/navigation";
 import { Gauge, MapPin, MessageSquare, TriangleAlert, User, Wrench } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/molecules/card";
 import { PlateNumber } from "@/components/atoms/plate-number";
 import { Badge, type BadgeTone } from "@/components/atoms/badge";
 import { VerdictForm } from "@/components/fuel/verdict-form";

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { TriangleAlert, CircleCheck, Clock, Droplet, Fuel, Gauge, PackageCheck, PackageX, Receipt, ShieldAlert, SlidersHorizontal, Siren, Timer, Truck, Wallet, Wrench, type LucideIcon } from "lucide-react";
 import { buttonVariants } from "@/components/atoms/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/molecules/card";
 import { Kpi, type KpiLabels } from "@/components/reports/kpi";
 import { TitleWithInfo } from "@/components/molecules/info-tip";
 import { ReportChart } from "@/components/reports/report-chart";

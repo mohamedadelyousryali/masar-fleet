@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CircleCheck, ChevronDown, FileExclamationPoint, Timer, TriangleAlert, Wallet } from "lucide-react";
 import { Badge } from "@/components/atoms/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/molecules/card";
 import { TitleWithInfo } from "@/components/molecules/info-tip";
 import { PlateNumber, plateText } from "@/components/atoms/plate-number";
 import { Kpi, type KpiLabels } from "@/components/reports/kpi";

@@ -8,7 +8,7 @@ import { ConfirmDialog } from "@/components/molecules/alert-dialog";
 import { Button } from "@/components/atoms/button";
 import { Radio, RadioGroup } from "@/components/atoms/radio";
 import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/molecules/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/organisms/sheet";
 import { Badge } from "@/components/atoms/badge";
 import { Input } from "@/components/atoms/input";
 import { Field } from "@/components/settings/field";

@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/molecules/card";
 import { NoAccess } from "@/components/molecules/no-access";
 import { Badge } from "@/components/atoms/badge";
 import { severityTone } from "@/components/fleet/status-tone";

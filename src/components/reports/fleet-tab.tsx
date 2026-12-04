@@ -1,5 +1,5 @@
 import { ChartColumn, Clock, Gauge, Route, Wallet } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/molecules/card";
 import { PlateNumber } from "@/components/atoms/plate-number";
 import { CostPerKmChart, UtilizationChart, type WeekPoint } from "@/components/reports/charts";
 import { Kpi } from "@/components/reports/kpi";

@@ -16,7 +16,7 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@/components/molecules/sheet"
+} from "@/components/organisms/sheet"
 import { Skeleton } from "@/components/atoms/skeleton"
 import {
   Tooltip,

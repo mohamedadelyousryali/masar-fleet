@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CircleCheck, Download, FileText, TriangleAlert, Upload } from "lucide-react";
 import { Button, buttonVariants } from "@/components/atoms/button";
-import { Card, CardContent } from "@/components/atoms/card";
+import { Card, CardContent } from "@/components/molecules/card";
 import { Input } from "@/components/atoms/input";
 import type { Dictionary } from "@/i18n/dictionary";
 import { fill } from "@/i18n/fill";

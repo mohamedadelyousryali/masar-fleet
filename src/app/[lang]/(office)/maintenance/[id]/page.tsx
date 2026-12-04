@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/organisms/page-header";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { WoFiles } from "@/components/maintenance/wo-files";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/molecules/card";
 import { PlateNumber } from "@/components/atoms/plate-number";
 import { Badge } from "@/components/atoms/badge";
 import { severityTone, workOrderTone } from "@/components/fleet/status-tone";

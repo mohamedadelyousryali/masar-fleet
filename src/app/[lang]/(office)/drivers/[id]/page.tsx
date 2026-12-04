@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CircleCheck, MessageSquare } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/molecules/card";
 import { PageHeader } from "@/components/organisms/page-header";
 import { PlateNumber } from "@/components/atoms/plate-number";
 import { Badge } from "@/components/atoms/badge";

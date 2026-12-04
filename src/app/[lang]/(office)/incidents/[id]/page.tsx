@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/organisms/page-header";
 import { notFound } from "next/navigation";
 import { Clock, ExternalLink, MapPin, Phone, Route, ShieldCheck, Siren } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/atoms/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/molecules/card";
 import { PlateNumber } from "@/components/atoms/plate-number";
 import { Badge } from "@/components/atoms/badge";
 import { incidentTone, severityTone, tripTone, workOrderTone } from "@/components/fleet/status-tone";

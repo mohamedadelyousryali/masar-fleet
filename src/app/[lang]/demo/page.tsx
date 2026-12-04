@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LogoMark } from "@/components/brand/logo";
-import { Card, CardContent } from "@/components/atoms/card";
+import { Card, CardContent } from "@/components/molecules/card";
 import { ArrowUpRight, Languages } from "lucide-react";
 import { inArray } from "drizzle-orm";
 import { db } from "@/db/client";
