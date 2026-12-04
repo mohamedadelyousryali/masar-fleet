@@ -13,6 +13,7 @@ import { fill, type Dictionary } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/config";
 import { formatNumber, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { TableHeader } from "@/components/atoms/table";
 
 // Reason lines under a suggestion: "On the way to Granada Mall at 13:00 · 2,500 kg spare".
 // The action column sticks to the end edge, so Assign stays in reach when the
@@ -60,8 +61,8 @@ const riyadhTime = (d: Date) =>
 export function ShipmentHead({ t }: { t: Dictionary }) {
   const c = t.shipments.cols;
   return (
-    <thead className="bg-neutral-subtle text-tertiary">
-      <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap">
+    <TableHeader>
+      <tr>
         <th>{c.sh}</th>
         <th>{c.customer}</th>
         <th>{c.ref}</th>
@@ -74,7 +75,7 @@ export function ShipmentHead({ t }: { t: Dictionary }) {
           <span className="sr-only">{c.action}</span>
         </th>
       </tr>
-    </thead>
+    </TableHeader>
   );
 }
 
@@ -115,7 +116,6 @@ export function ShipmentRow({
     <tr
       data-shipment={row.number}
       className={cn(
-        "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap",
         st.status === "vehicle_down" && "bg-danger-solid/5",
       )}
     >

@@ -22,6 +22,7 @@ import { formatDate, formatNumber, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess, ViewOnlyNote } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { Table, TableHeader, TableBody } from "@/components/atoms/table";
 
 const PERIODS = ["7", "30", "90"] as const;
 
@@ -124,10 +125,6 @@ export default async function FuelPage({
       <Badge dot tone="neutral">{tf.state.reviewed}</Badge>
     );
 
-  const th =
-    "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
-  const td = "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap";
-
   return (
     // The page never scrolls: the table takes the height left and scrolls inside.
     <div className="flex h-full min-h-0 flex-col">
@@ -225,9 +222,9 @@ export default async function FuelPage({
                 },
               ]}
             >
-              <table className="w-full min-w-[calc(100cqw-2px)] text-body">
-                <thead className="bg-neutral-subtle text-tertiary">
-                  <tr className={th}>
+              <Table nowrap className="min-w-[calc(100cqw-2px)]">
+                <TableHeader>
+                  <tr>
                     <th>{tf.cols.date}</th>
                     <th>{tf.cols.vehicle}</th>
                     <th>{tf.cols.driver}</th>
@@ -237,8 +234,8 @@ export default async function FuelPage({
                     <th>{tf.cols.rule}</th>
                     <th>{tf.cols.status}</th>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-subtle">
+                </TableHeader>
+                <TableBody>
                   {p.rows.map((r) => {
                     const flaggedRow = r.flags.length > 0;
                     const cells = (
@@ -302,18 +299,18 @@ export default async function FuelPage({
                         href={href({ fill: r.id })}
                         active={r.id === open?.id}
                         label={`${plate(r.vehicle)} · ${formatDate(r.at, locale)}`}
-                        className={cn(td, r.attention && "bg-warning-solid/5")}
+                        className={cn(r.attention && "bg-warning-solid/5")}
                       >
                         {cells}
                       </FillRow>
                     ) : (
-                      <tr key={r.id} className={td}>
+                      <tr key={r.id}>
                         {cells}
                       </tr>
                     );
                   })}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </DataTable>
           </div>
         </div>

@@ -12,6 +12,7 @@ import { matches, pageSize, paginate, param, plateSearchText } from "@/domain/li
 import { NoAccess, ViewOnlyNote } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { branchOptions } from "@/db/queries/branches";
+import { Table, TableHeader, TableBody } from "@/components/atoms/table";
 
 const STATUSES = ["active", "in_maintenance", "blocked", "out_of_service"] as const;
 
@@ -34,8 +35,6 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
   const size = pageSize(param(sp, "size"));
   const p = paginate(filtered, param(sp, "page"), size);
   const n = (x: number) => formatNumber(x, locale);
-  const th = "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
-  const tdc = "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap";
   const vehicles = p.rows;
 
   return (
@@ -56,9 +55,9 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
             { key: "branch", label: tv.branch, options: branchOpts },
           ]}
         >
-          <table className="w-full text-body">
-            <thead className="bg-neutral-subtle text-tertiary">
-              <tr className={th}>
+          <Table nowrap>
+            <TableHeader>
+              <tr>
                 <th>{tv.plate}</th>
                 <th>{tv.vehicle}</th>
                 <th>{tv.status}</th>
@@ -66,11 +65,11 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
                 <th>{tv.branch}</th>
                 <th>{tv.odometer}</th>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-subtle">
+            </TableHeader>
+            <TableBody>
               {vehicles.map((v) => (
                 // The whole row opens the vehicle: one link stretched over the row.
-                <tr key={v.id} className={cn(tdc, "relative cursor-pointer transition-colors hover:bg-neutral-subtle/50 has-[a:focus-visible]:bg-neutral-subtle/50")}>
+                <tr key={v.id} className={cn("relative cursor-pointer transition-colors hover:bg-neutral-subtle/50 has-[a:focus-visible]:bg-neutral-subtle/50")}>
                   <td>
                     <PlateNumber letters={v.plateLetters} number={v.plateNumber} row={locale} />
                   </td>
@@ -98,8 +97,8 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/[lang]/
                   </td>
                 </tr>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </DataTable>
       </div>
     </div>

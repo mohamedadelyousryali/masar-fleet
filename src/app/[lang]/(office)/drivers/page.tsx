@@ -16,6 +16,7 @@ import { DataTable } from "@/components/organisms/data-table";
 import { matches, pageSize, paginate, param, plateSearchText } from "@/domain/list/query";
 import { branchOptions } from "@/db/queries/branches";
 import { getMonitoringDictionary } from "@/i18n/monitoring-dictionary";
+import { Table, TableHeader, TableBody } from "@/components/atoms/table";
 
 const DOCS = ["expired", "expiring", "valid"] as const;
 
@@ -51,8 +52,6 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
   const size = pageSize(param(sp, "size"));
   const p = paginate(filtered, param(sp, "page"), size);
   const n = (x: number) => formatNumber(x, locale);
-  const th = "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
-  const tdc = "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap";
   const drivers = p.rows;
   const statuses = Object.keys(t.driverStatus) as (keyof typeof t.driverStatus)[];
   // Country names come from the platform, not our dictionary.
@@ -77,9 +76,9 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
             { key: "docs", label: tm.docs, options: DOCS.map((d) => ({ value: d, label: t.expiry[d] })) },
           ]}
         >
-          <table className="w-full text-body">
-            <thead className="bg-neutral-subtle text-tertiary">
-              <tr className={th}>
+          <Table nowrap>
+            <TableHeader>
+              <tr>
                 <th>{td.name}</th>
                 <th>{ts.phone}</th>
                 <th>{td.nationality}</th>
@@ -89,12 +88,12 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
                 <th>{t.vehicles.documents}</th>
                 <th>{td.status}</th>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-subtle">
+            </TableHeader>
+            <TableBody>
               {drivers.map((d) => {
                 const r = mainReason(d.card.current);
                 return (
-                  <tr key={d.id} className={tdc}>
+                  <tr key={d.id}>
                     <td>
                       <Link prefetch={false} href={`/${locale}/drivers/${d.id}`} className="font-medium hover:underline">
                         {locale === "ar" ? d.nameAr : d.nameEn}
@@ -133,8 +132,8 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
                   </tr>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </DataTable>
       </div>
     </div>

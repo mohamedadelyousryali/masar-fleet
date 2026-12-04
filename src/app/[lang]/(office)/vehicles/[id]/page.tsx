@@ -25,6 +25,7 @@ import { getWorkOrder } from "@/db/queries/ops";
 import { isPreventive } from "@/domain/maintenance/faults";
 import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { getThresholds } from "@/server/settings";
+import { Table, TableHeader, TableBody } from "@/components/atoms/table";
 
 // Tabs from the IA (D3). Fuel, Maintenance and Costs read the last 30 days
 // (docs/ux/monitoring.md).
@@ -185,18 +186,18 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
 
       {tab === "documents" && (
         <div className="overflow-x-auto rounded-xl border bg-surface">
-          <table className="w-full text-body">
-            <thead className="bg-neutral-subtle text-tertiary">
-              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong">
+          <Table inset="lg">
+            <TableHeader>
+              <tr>
                 <th>{t.vehicles.documents}</th>
                 <th>{tp.documentNumber}</th>
                 <th>{tp.expires}</th>
                 <th>{tp.docStatus}</th>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-subtle">
+            </TableHeader>
+            <TableBody>
               {v.documents.map((d) => (
-                <tr key={d.id} className="[&>td]:px-4 [&>td]:py-3">
+                <tr key={d.id}>
                   <td className="font-medium">{t.documentType[d.type]}</td>
                   <td dir="ltr" className="text-start font-mono text-caption">
                     {d.number}
@@ -215,8 +216,8 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
                   </td>
                 </tr>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
 

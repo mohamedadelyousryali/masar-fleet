@@ -28,6 +28,7 @@ import {
   type RowError,
   type RowValues,
 } from "@/domain/dispatch/import";
+import { Table, TableHeader } from "@/components/atoms/table";
 
 type T = Dictionary["shipments"]["import"];
 type SerialContext = Omit<ImportContext, "now">;
@@ -351,22 +352,22 @@ export function ImportWizard({
               <h2 className="mt-4 font-semibold">{t.problemsTitle}</h2>
               <p className="text-caption text-tertiary">{t.fixHint}</p>
               <div className="mt-2 overflow-x-auto">
-                <table className="w-full min-w-[1100px] text-caption">
-                  <thead className="border-b text-tertiary">
-                    <tr className="[&>th]:px-1.5 [&>th]:py-1.5 [&>th]:text-start [&>th]:font-medium">
+                <Table size="xs" className="min-w-[1100px]">
+                  <TableHeader variant="plain" className="border-b">
+                    <tr>
                       <th>{t.row}</th>
                       <th>{t.problem}</th>
                       {IMPORT_FIELDS.map((f) => (
                         <th key={f}>{t.fields[f]}</th>
                       ))}
                     </tr>
-                  </thead>
+                  </TableHeader>
                   <tbody className="divide-y">
                     {problems.map((r) => (
                       <tr
                         key={rows[r.i].rowNumber}
                         data-row={rows[r.i].rowNumber}
-                        className="bg-danger-solid/5 align-top [&>td]:px-1.5 [&>td]:py-1"
+                        className="bg-danger-solid/5 align-top"
                       >
                         <td className="tabular-nums">{rows[r.i].rowNumber}</td>
                         <td className="min-w-48">
@@ -399,7 +400,7 @@ export function ImportWizard({
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </Table>
               </div>
             </>
           )}

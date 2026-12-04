@@ -23,6 +23,7 @@ import type { Movement } from "@/simulator/engine";
 import { cn } from "@/lib/utils";
 import { segmentClass, segmentedClass } from "@/components/atoms/segmented";
 import { Skeleton } from "@/components/atoms/skeleton";
+import { Table, TableHeader, TableBody } from "@/components/atoms/table";
 
 // MapLibre touches `window`, so it only loads in the browser.
 const FleetMap = dynamic(() => import("./fleet-map").then((m) => m.FleetMap), {
@@ -305,7 +306,7 @@ export function LiveFleetView({
               <div className="py-16 text-center text-body text-tertiary">{t.list.noResults}</div>
             ) : (
               // Fixed column widths: changing a filter swaps rows, never moves columns.
-              <table className="w-full min-w-[820px] table-fixed text-body">
+              <Table nowrap className="min-w-[820px] table-fixed">
                 <colgroup>
                   <col className="w-[30%]" />
                   <col className="w-[20%]" />
@@ -313,8 +314,8 @@ export function LiveFleetView({
                   <col className="w-[12%]" />
                   <col className="w-[14%]" />
                 </colgroup>
-                <thead className="bg-neutral-subtle text-tertiary">
-                  <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap">
+                <TableHeader>
+                  <tr>
                     <th>{t.map.vehicle}</th>
                     <th>{t.map.driver}</th>
                     <th>{t.map.activity}</th>
@@ -323,10 +324,10 @@ export function LiveFleetView({
                     </th>
                     <th>{t.map.lastUpdate}</th>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-subtle">
+                </TableHeader>
+                <TableBody>
                   {paged.rows.map((v) => (
-                    <tr key={v.id} className="transition-colors hover:bg-neutral-subtle/50 [&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap">
+                    <tr key={v.id} className="transition-colors hover:bg-neutral-subtle/50">
                       <td>
                         {/* Only the plate and the name open the vehicle, not the whole row. */}
  <Link href={`/${locale}/vehicles/${v.id}`} prefetch={false} className="inline-flex items-center gap-3 rounded-md outline-none focus-visible:focus-ring">
@@ -345,8 +346,8 @@ export function LiveFleetView({
                       <td className={cn(v.live.movement === "offline" && "text-danger")}>{ago(v.live.lastUpdate)}</td>
                     </tr>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             )}
           </div>
           <Pagination

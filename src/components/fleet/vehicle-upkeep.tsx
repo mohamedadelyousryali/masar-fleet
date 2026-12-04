@@ -12,6 +12,7 @@ import { formatDate, formatNumber, formatTime } from "@/lib/format";
 import { StatCard } from "@/components/molecules/stat-card";
 import { Droplet, Fuel, Gauge, Receipt, Wallet, Wrench, type LucideIcon } from "lucide-react";
 import { PanelLink } from "@/components/organisms/side-panel";
+import { Table, TableHeader, TableBody } from "@/components/atoms/table";
 
 // The vehicle profile's Fuel, Maintenance and Costs tabs
 // (docs/ux/monitoring.md). Read only: each row links to where the work is done.
@@ -54,9 +55,9 @@ export function FuelTab({ data, t, tm, locale, can }: Props) {
         <p className="rounded-xl border border-dashed py-10 text-center text-body text-tertiary">{tf.empty}</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-surface">
-          <table className="w-full text-body">
-            <thead className="bg-neutral-subtle text-tertiary">
-              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong">
+          <Table inset="lg">
+            <TableHeader>
+              <tr>
                 <th>{tf.when}</th>
                 <th>{tf.driver}</th>
                 <th>{tf.station}</th>
@@ -65,10 +66,10 @@ export function FuelTab({ data, t, tm, locale, can }: Props) {
                 <th className="text-end!">{tf.odometer}</th>
                 <th>{tf.check}</th>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-subtle">
+            </TableHeader>
+            <TableBody>
               {data.fills.map((f) => (
-                <tr key={f.id} className="[&>td]:px-4 [&>td]:py-3">
+                <tr key={f.id}>
                   <td className="whitespace-nowrap">
                     {formatDate(f.at, locale)} <span className="text-tertiary">{formatTime(f.at, locale)}</span>
                   </td>
@@ -93,8 +94,8 @@ export function FuelTab({ data, t, tm, locale, can }: Props) {
                   </td>
                 </tr>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
     </div>
@@ -154,9 +155,9 @@ export function MaintenanceTab({ data, vehicleId, t, tm, locale, can, woHref, ac
         <p className="rounded-xl border border-dashed py-10 text-center text-body text-tertiary">{tw.empty}</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-surface">
-          <table className="w-full text-body">
-            <thead className="bg-neutral-subtle text-tertiary">
-              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong">
+          <Table inset="lg">
+            <TableHeader>
+              <tr>
                 <th>{tw.number}</th>
                 <th>{tw.title}</th>
                 <th>{tw.workshop}</th>
@@ -164,10 +165,10 @@ export function MaintenanceTab({ data, vehicleId, t, tm, locale, can, woHref, ac
                 <th className="text-end!">{tw.cost}</th>
                 <th>{tw.dates}</th>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-subtle">
+            </TableHeader>
+            <TableBody>
               {data.workOrders.map((w) => (
-                <tr key={w.id} className="[&>td]:px-4 [&>td]:py-3" data-testid="vehicle-wo">
+                <tr key={w.id} data-testid="vehicle-wo">
                   <td dir="ltr" className="text-start font-medium whitespace-nowrap">
                     {woHref ? (
                       <PanelLink href={woHref(w.id)} aria-current={w.id === activeWo || undefined} className="hover:underline aria-[current]:text-brand">
@@ -189,8 +190,8 @@ export function MaintenanceTab({ data, vehicleId, t, tm, locale, can, woHref, ac
                   </td>
                 </tr>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
     </div>
