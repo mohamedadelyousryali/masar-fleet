@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { segmentClass, segmentedClass } from "@/components/atoms/segmented";
 import { Skeleton } from "@/components/atoms/skeleton";
 import { Table, TableHeader, TableBody } from "@/components/molecules/table";
+import { Progress } from "@/components/atoms/progress";
 
 // MapLibre touches `window`, so it only loads in the browser.
 const FleetMap = dynamic(() => import("./fleet-map").then((m) => m.FleetMap), {
@@ -250,12 +251,11 @@ export function LiveFleetView({
                 </Row>
                 <Row icon={Fuel} label={t.map.fuel}>
                   <span className="flex items-center gap-2">
-                    <span className="h-1.5 w-20 overflow-hidden rounded-full bg-neutral-subtle">
-                      <span
-                        className={cn("block h-full rounded-full", selected.live.fuelPct < 30 ? "bg-warning-solid" : "bg-success-solid")}
-                        style={{ width: `${selected.live.fuelPct}%` }}
-                      />
-                    </span>
+                    <Progress
+                      size="xs"
+                      className="w-20"
+                      parts={[{ value: selected.live.fuelPct, className: cn("rounded-full", selected.live.fuelPct < 30 ? "bg-warning-solid" : "bg-success-solid") }]}
+                    />
                     <span className="min-w-9 tabular-nums">{n(selected.live.fuelPct)}%</span>
                   </span>
                 </Row>

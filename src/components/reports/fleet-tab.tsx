@@ -16,6 +16,7 @@ import { dayString } from "@/lib/report-period";
 import { cn } from "@/lib/utils";
 import type { Cell, Sheet } from "@/lib/xlsx";
 import { Table, TableHeader, TableBody } from "@/components/molecules/table";
+import { Progress } from "@/components/atoms/progress";
 
 // The Fleet tab: what a km costs and where the money goes, across modules.
 // Returns the page content and the tables behind it, for the Download menu.
@@ -208,9 +209,7 @@ export async function fleetTab(ctx: {
                       <span className="ms-auto tabular-nums">{formatSar(value, locale)}</span>
                       <span className="w-12 text-end text-caption text-tertiary tabular-nums">{formatPct(share, locale)}</span>
                     </div>
-                    <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-neutral-subtle">
-                      <div className={cn("h-full rounded-full", color)} style={{ width: `${share}%` }} />
-                    </div>
+                    <Progress className="mt-1.5" parts={[{ value: share, className: cn("rounded-full", color) }]} />
                   </div>
                 );
               })}
