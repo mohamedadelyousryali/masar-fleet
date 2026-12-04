@@ -87,6 +87,7 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `stat-card` | Molecule | [`src/components/molecules/stat-card.tsx`](../../../src/components/molecules/stat-card.tsx) | — |
 | `table` | Molecule | [`src/components/molecules/table.tsx`](../../../src/components/molecules/table.tsx) | — |
 | `tabs` | Molecule | [`src/components/molecules/tabs.tsx`](../../../src/components/molecules/tabs.tsx) | — |
+| `upload` | Molecule | [`src/components/molecules/upload.tsx`](../../../src/components/molecules/upload.tsx) | — |
 | `data-table` | Organism | [`src/components/organisms/data-table.tsx`](../../../src/components/organisms/data-table.tsx) | — |
 | `page-header` | Organism | [`src/components/organisms/page-header.tsx`](../../../src/components/organisms/page-header.tsx) | — |
 | `page-skeleton` | Organism | [`src/components/organisms/page-skeleton.tsx`](../../../src/components/organisms/page-skeleton.tsx) | — |
