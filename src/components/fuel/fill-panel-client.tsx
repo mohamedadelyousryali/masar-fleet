@@ -18,6 +18,7 @@ import {
   fillNotAProblemAction,
   fillWorkOrderAction,
 } from "@/server/fuel-panel-actions";
+import { Field } from "@/components/molecules/field";
 
 export { PanelClose, PanelHost, PanelShell } from "@/components/organisms/side-panel";
 
@@ -300,10 +301,9 @@ function WorkOrderForm({
         run(() => fillWorkOrderAction(txId, title), { success: "sent", onDone });
       }}
     >
-      <label className="flex flex-col gap-1.5 text-body">
-        <span className="font-medium">{labels.woTitle}</span>
+      <Field label={labels.woTitle}>
         <Input value={title} onChange={(e) => setTitle(e.target.value)} required />
-      </label>
+      </Field>
       <Buttons
         submit={labels.woOpen}
         cancel={labels.cancel}

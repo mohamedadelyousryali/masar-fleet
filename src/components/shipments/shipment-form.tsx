@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/atoms/button";
 import { Input } from "@/components/atoms/input";
-import { Field, FormStatus } from "@/components/settings/field";
+import { Field, FormStatus } from "@/components/molecules/field";
 import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
 import type { Dictionary } from "@/i18n/dictionary";
 import { useAction } from "@/lib/use-action";

@@ -76,6 +76,7 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `chart` | Molecule | [`src/components/molecules/chart.tsx`](../../../src/components/molecules/chart.tsx) | — |
 | `dropdown-menu` | Molecule | [`src/components/molecules/dropdown-menu.tsx`](../../../src/components/molecules/dropdown-menu.tsx) | — |
 | `empty-state` | Molecule | [`src/components/molecules/empty-state.tsx`](../../../src/components/molecules/empty-state.tsx) | — |
+| `field` | Molecule | [`src/components/molecules/field.tsx`](../../../src/components/molecules/field.tsx) | — |
 | `info-tip` | Molecule | [`src/components/molecules/info-tip.tsx`](../../../src/components/molecules/info-tip.tsx) | — |
 | `no-access` | Molecule | [`src/components/molecules/no-access.tsx`](../../../src/components/molecules/no-access.tsx) | — |
 | `not-found-state` | Molecule | [`src/components/molecules/not-found-state.tsx`](../../../src/components/molecules/not-found-state.tsx) | — |

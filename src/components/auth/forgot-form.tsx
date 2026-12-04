@@ -6,6 +6,7 @@ import { Button } from "@/components/atoms/button";
 import { Input } from "@/components/atoms/input";
 import { requestResetAction } from "@/server/auth-actions";
 import { Alert } from "@/components/molecules/alert";
+import { Field } from "@/components/molecules/field";
 
 export function ForgotForm({
   locale,
@@ -28,10 +29,9 @@ export function ForgotForm({
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="locale" value={locale} />
-      <label className="flex flex-col gap-1.5 text-body">
-        <span className="font-medium">{labels.email}</span>
+      <Field label={labels.email}>
         <Input name="email" type="email" autoComplete="email" required invalid={!!error} />
-      </label>
+      </Field>
       {error && (
         <Alert tone="danger" role="alert">
           {error}

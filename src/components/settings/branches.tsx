@@ -13,7 +13,7 @@ import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
 import { addBranchAction, deleteBranchAction } from "@/server/settings-actions";
 import { Input } from "@/components/atoms/input";
-import { Field, FormStatus } from "./field";
+import { Field, FormStatus } from "@/components/molecules/field";
 
 // MapLibre touches `window`, so it only loads in the browser.
 const DepotPicker = dynamic(() => import("./depot-picker").then((m) => m.DepotPicker), {
