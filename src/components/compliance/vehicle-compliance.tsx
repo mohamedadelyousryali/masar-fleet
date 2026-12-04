@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { RadioTower, ShieldAlert, ShieldCheck, Clock } from "lucide-react";
-import { StatusBadge } from "@/components/fleet/status-badge";
+import { Badge } from "@/components/atoms/badge";
 import { complianceSnapshot } from "@/db/queries/compliance";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/config";
@@ -9,7 +9,7 @@ import { formatNumber, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { describeBlockReason } from "./describe";
 
-const WASL_TONE = { transmitting: "ok", delayed: "warn", not_transmitting: "danger" } as const;
+const WASL_TONE = { transmitting: "success", delayed: "warning", not_transmitting: "danger" } as const;
 
 // Compliance on the vehicle profile: WASL status always, and a banner when
 // the vehicle is blocked (with the reasons and the fix) or close to it.
@@ -67,7 +67,7 @@ export async function VehicleCompliance({ vehicleId, t, locale }: { vehicleId: s
         <p className="mt-2 flex flex-wrap items-center gap-2 text-caption text-tertiary">
           <RadioTower className="icon-size-sm" />
           {tc.wasl}
-          <StatusBadge tone={WASL_TONE[row.wasl.status]}>{tc.waslStatus[row.wasl.status]}</StatusBadge>
+          <Badge dot tone={WASL_TONE[row.wasl.status]}>{tc.waslStatus[row.wasl.status]}</Badge>
           {row.wasl.silentMinutes > 0 && fill(tc.waslSilent, { min: n(row.wasl.silentMinutes) })}
           <span>· {tc.simulatedBadge}</span>
         </p>

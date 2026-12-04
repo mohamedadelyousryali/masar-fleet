@@ -1,7 +1,8 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { NoAccess } from "@/components/fleet/no-access";
-import { StatusBadge, severityTone } from "@/components/fleet/status-badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/molecules/card";
+import { NoAccess } from "@/components/molecules/no-access";
+import { Badge } from "@/components/atoms/badge";
+import { severityTone } from "@/components/fleet/status-tone";
 import { ThresholdsForm } from "@/components/settings/thresholds-form";
 import type { AlertType, IssueCategory, Severity } from "@/db/schema";
 import { ALERT_DEFAULTS, ALSO_NOTIFY, DRIVER_REPORT_ROUTES, ESCALATION_LADDER, RUNS_24_7, SLA_MINUTES, slaMinutesFor } from "@/domain/incident/routing";
@@ -11,6 +12,7 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatNumber } from "@/lib/format";
 import { pageAccess } from "@/lib/auth/guard";
 import { getThresholds } from "@/server/settings";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 
@@ -51,9 +53,9 @@ export default async function AlertRulesPage() {
         </CardHeader>
         <CardContent className="space-y-5 p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-body">
-              <thead className="bg-neutral-subtle text-tertiary">
-                <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong">
+            <Table inset="lg">
+              <TableHeader>
+                <tr>
                   <th>{how.type}</th>
                   <th>{how.goesTo}</th>
                   <th>{how.alsoTold}</th>
@@ -61,14 +63,14 @@ export default async function AlertRulesPage() {
                   <th>{how.limit}</th>
                   <th>{how.escalatesTo}</th>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-subtle">
+              </TableHeader>
+              <TableBody>
                 {(Object.keys(ALERT_DEFAULTS) as AlertType[]).map((type) => {
                   const d = ALERT_DEFAULTS[type];
                   // The first step up the ladder when nobody acts in time.
                   const next = firstEscalation(d.owner);
                   return (
-                    <tr key={type} className="[&>td]:px-4 [&>td]:py-3">
+                    <tr key={type}>
                       <td className="font-medium">
                         {t.alertType[type]}
                         {/* Driver reports: the team depends on the category picked in the app. */}
@@ -88,15 +90,15 @@ export default async function AlertRulesPage() {
                       <td>{t.roles[d.owner]}</td>
                       <td>{ALSO_NOTIFY[type]?.map((r) => t.roles[r]).join(", ") ?? "—"}</td>
                       <td>
-                        <StatusBadge tone={severityTone[d.severity]}>{t.severity[d.severity]}</StatusBadge>
+                        <Badge dot tone={severityTone[d.severity]}>{t.severity[d.severity]}</Badge>
                       </td>
                       <td className="tabular-nums">{fill(how.minutes, { n: n(slaMinutesFor(type, d.severity)) })}</td>
                       <td>{next ? t.roles[next] : "—"}</td>
                     </tr>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
 
           <dl className="grid gap-4 px-4 pb-1 text-body tablet:grid-cols-3">
@@ -107,7 +109,7 @@ export default async function AlertRulesPage() {
                 {ESCALATION_LADDER.map((step, i) => (
                   <span key={step} className="flex items-center gap-1">
                     {i > 0 && <Arrow className="size-3.5 text-tertiary" />}
-                    <StatusBadge tone="neutral">{step === "assignee" ? how.assignee : t.roles[step]}</StatusBadge>
+                    <Badge dot tone="neutral">{step === "assignee" ? how.assignee : t.roles[step]}</Badge>
                   </span>
                 ))}
               </dd>

@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { Bell, CalendarCheck, CircleCheck, Clock, Fuel, Plus, User } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { DataTable } from "@/components/ui/data-table";
-import { PanelHost, PanelTrigger } from "@/components/ui/side-panel";
-import { PageHeader } from "@/components/fleet/page-header";
-import { PlateNumber, plateText } from "@/components/fleet/plate-number";
-import { StatusBadge, severityTone, workOrderTone } from "@/components/fleet/status-badge";
+import { buttonVariants } from "@/components/atoms/button";
+import { Card, CardContent } from "@/components/molecules/card";
+import { DataTable } from "@/components/organisms/data-table";
+import { PanelHost, PanelTrigger } from "@/components/organisms/side-panel";
+import { PageHeader } from "@/components/organisms/page-header";
+import { PlateNumber, plateText } from "@/components/atoms/plate-number";
+import { Badge } from "@/components/atoms/badge";
+import { severityTone, workOrderTone } from "@/components/fleet/status-tone";
 import { ReportPanel, TypeBadge, WorkOrderPanel, reportTitle, type Report, type WoType } from "@/components/maintenance/board-panel";
 import { MaintenanceTabs } from "@/components/maintenance/maintenance-tabs";
 import { cancelNotes, getWorkOrder, listMaintenance } from "@/db/queries/ops";
@@ -18,10 +20,11 @@ import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatAgo, formatDate, formatNumber, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
+import { NoAccess, ViewOnlyNote } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { getThresholds } from "@/server/settings";
 import type { Locale } from "@/i18n/config";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 // History periods; "" is the default, the last 3 months.
 const PERIODS = ["", "month", "year", "all"] as const;
@@ -94,8 +97,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
       .filter((w) => matches(q, `WO-${w.number}`, w.number, w.titleAr, w.titleEn, ...plateSearchText(w.vehicle.plateLetters, w.vehicle.plateNumber)))
       .sort((a, b) => +endedAt(b) - +endedAt(a));
     const p = paginate(rows, param(sp, "page"), size);
-    const th = "[&>th]:px-3 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
-    const td = "[&>td]:px-3 [&>td]:py-2 [&>td]:whitespace-nowrap";
+    const td = "[&>td]:py-2!";
     // WO and vehicle stay put when the table scrolls sideways. Solid
     // backgrounds so the cells sliding under them don't show through; the
     // hover colour is the row's muted/50 tint mixed onto the card.
@@ -125,9 +127,9 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
             empty={p.total === 0}
             labels={{ ...t.list, search: mb.historySearch }}
           >
-            <table className="w-full text-body" data-testid="wo-history-table">
-              <thead className="bg-neutral-subtle text-tertiary">
-                <tr className={th}>
+            <Table size="sm" nowrap data-testid="wo-history-table">
+              <TableHeader>
+                <tr>
                   <th className={cn(pinHead, "start-0 w-24 min-w-24")}>{mb.cols.wo}</th>
                   <th className={cn(pinHead, pinEdge, "start-24")}>{mb.cols.vehicle}</th>
                   <th>{mb.cols.title}</th>
@@ -137,8 +139,8 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                   <th className="text-end!">{mb.cols.downtime}</th>
                   <th className="text-end!">{mb.cols.cost}</th>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-subtle">
+              </TableHeader>
+              <TableBody>
                 {p.rows.map((w) => (
                   <tr key={w.id} className={cn(td, "group hover:bg-neutral-subtle/50")}>
                     <td className={cn(pin, "start-0")}>
@@ -155,7 +157,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                       {/* Cancelled: say so, with the reason on hover. */}
                       {w.status === "cancelled" && (
                         <span className="me-1.5" title={cancelled.get(w.id)?.reason ?? mb.noReason}>
-                          <StatusBadge tone={workOrderTone.cancelled}>{t.woStatus.cancelled}</StatusBadge>
+                          <Badge dot tone={workOrderTone.cancelled}>{t.woStatus.cancelled}</Badge>
                         </span>
                       )}
                       {locale === "ar" ? w.titleAr : w.titleEn}
@@ -169,8 +171,8 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                     <td className="text-end tabular-nums">{w.costSar !== null ? n(w.costSar) : "—"}</td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </DataTable>
         </div>
       </div>
@@ -218,18 +220,26 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
               </p>
             ) : (
               reports.map((i) => (
-                <PanelTrigger
+                <Card
                   key={i.id}
-                  href={href({ report: i.id })}
-                  active={i.id === openReport?.id}
-                  label={`${i.vehicle.plateNumber} ${i.vehicle.plateLetters} · ${reportTitle(i, t, locale)}`}
-                  className={card()}
-                  data-testid="report-card"
+                  size="sm"
+                  render={(p) => (
+                    <PanelTrigger
+                      {...p}
+                      href={href({ report: i.id })}
+                      active={i.id === openReport?.id}
+                      label={`${i.vehicle.plateNumber} ${i.vehicle.plateLetters} · ${reportTitle(i, t, locale)}`}
+                      data-testid="report-card"
+                    >
+                      {p.children}
+                    </PanelTrigger>
+                  )}
                 >
+                  <CardContent>
                   <div className="flex items-center justify-between gap-2">
                     <CardPlate letters={i.vehicle.plateLetters} number={i.vehicle.plateNumber} locale={locale} />
                     {/* Only urgency worth flagging on a card; the rest are routine. */}
-                    {(i.severity === "critical" || i.severity === "high") && <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>}
+                    {(i.severity === "critical" || i.severity === "high") && <Badge dot tone={severityTone[i.severity]}>{t.severity[i.severity]}</Badge>}
                   </div>
                   <p className="mt-1 line-clamp-2 font-medium">{shortTitle(reportTitle(i, t, locale))}</p>
                   {i.source !== "inspection" && !i.canContinue && <p className="text-caption text-danger">{tm.cannotContinue}</p>}
@@ -238,7 +248,8 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                     <span className="min-w-0 truncate">{source(i)}</span>
                     <span className="ms-auto shrink-0">{formatAgo(i.createdAt, locale, now)}</span>
                   </p>
-                </PanelTrigger>
+                  </CardContent>
+                </Card>
               ))
             )}
           </Column>
@@ -286,23 +297,13 @@ function CardPlate({ letters, number, locale }: { letters: string; number: strin
   return <span className="shrink-0 whitespace-nowrap text-body font-semibold tabular-nums">{plateText(letters, number, locale)}</span>;
 }
 
-// rest · hover (stronger edge + lift) · pressed (tint) · selected (petrol
-// edge + tint, same as a selected chip) · keyboard focus (ring, from PanelTrigger).
-// Nothing changes size, so cards never shift.
-const card = () =>
-  cn(
-    "block rounded-lg border bg-surface p-3 text-body shadow-surface transition-[border-color,background-color,box-shadow]",
-    "hover:border-strong hover:shadow-surface-hover active:bg-neutral-subtle/60",
-    "data-selected:border-brand data-selected:bg-brand-solid/5 data-selected:shadow-none data-selected:ring-thin data-selected:ring-brand"
-  );
-
 function Column({ title, count, accent, testid, locale, children }: { title: string; count: number; accent: string; testid: string; locale: Locale; children: React.ReactNode }) {
   return (
     <section className="flex min-h-0 min-w-64 flex-1 basis-0 flex-col rounded-xl transition-colors hover:bg-neutral-subtle/40" data-testid={testid}>
       <h2 className="flex shrink-0 items-center gap-2 px-3 pt-3 pb-2 text-body-strong">
         <span className={cn("size-2 rounded-full", accent)} aria-hidden />
         {title}
-        <span className="ms-auto rounded-full bg-neutral-subtle px-1.5 text-caption text-tertiary tabular-nums">{formatNumber(count, locale)}</span>
+        <Badge count={count} locale={locale} size="sm" className="ms-auto" />
       </h2>
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">{children}</div>
     </section>
@@ -333,7 +334,16 @@ function WoCard({
   const late = isLate(w.etaAt, w.status, new Date(now));
   const parts = w.status === "waiting_parts";
   return (
-    <PanelTrigger href={href} active={active} label={`WO-${w.number} · ${title}`} className={card()} data-testid="wo-card">
+    // The card's states (hover, pressed, selected, focus) come from Card: PanelTrigger is a role="button".
+    <Card
+      size="sm"
+      render={(p) => (
+        <PanelTrigger {...p} href={href} active={active} label={`WO-${w.number} · ${title}`} data-testid="wo-card">
+          {p.children}
+        </PanelTrigger>
+      )}
+    >
+      <CardContent>
       <div className="flex items-center justify-between gap-2">
         <CardPlate letters={w.vehicle.plateLetters} number={w.vehicle.plateNumber} locale={locale} />
         <TypeBadge type={type} mt={mt} />
@@ -341,9 +351,9 @@ function WoCard({
       <p className="mt-1 line-clamp-2 font-medium">{shortTitle(title)}</p>
       {(pending || late || parts) && (
         <div className="mt-1.5 flex flex-wrap gap-1">
-          {pending && <StatusBadge tone="warn">{mt.phase2.approval.pending}</StatusBadge>}
-          {late && <StatusBadge tone="danger">{mt.phase2.late}</StatusBadge>}
-          {parts && <StatusBadge tone="warn">{mt.board.waitingParts}</StatusBadge>}
+          {pending && <Badge dot tone="warning">{mt.phase2.approval.pending}</Badge>}
+          {late && <Badge dot tone="danger">{mt.phase2.late}</Badge>}
+          {parts && <Badge dot tone="warning">{mt.board.waitingParts}</Badge>}
         </div>
       )}
       <p className="mt-2 flex items-center gap-1.5 text-caption text-tertiary">
@@ -361,6 +371,7 @@ function WoCard({
           {formatAgo(since(w), locale, now)}
         </span>
       </p>
-    </PanelTrigger>
+      </CardContent>
+    </Card>
   );
 }

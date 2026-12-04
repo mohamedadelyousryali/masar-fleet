@@ -1,11 +1,11 @@
 import { ChartColumn, Clock, Gauge, Route, Wallet } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlateNumber } from "@/components/fleet/plate-number";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/molecules/card";
+import { PlateNumber } from "@/components/atoms/plate-number";
 import { CostPerKmChart, UtilizationChart, type WeekPoint } from "@/components/reports/charts";
 import { Kpi } from "@/components/reports/kpi";
-import { DataTable } from "@/components/ui/data-table";
+import { DataTable } from "@/components/organisms/data-table";
 import { matches, pageSize, paginate, param, plateSearchText } from "@/domain/list/query";
-import { TitleWithInfo } from "@/components/ui/info-tip";
+import { TitleWithInfo } from "@/components/molecules/info-tip";
 import { getFleetReport } from "@/db/queries/reports";
 import { fill, type Dictionary } from "@/i18n/dictionary";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
@@ -15,6 +15,9 @@ import { formatPct, formatSar } from "@/lib/money";
 import { dayString } from "@/lib/report-period";
 import { cn } from "@/lib/utils";
 import type { Cell, Sheet } from "@/lib/xlsx";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
+import { Progress } from "@/components/atoms/progress";
+import { EmptyState } from "@/components/molecules/empty-state";
 
 // The Fleet tab: what a km costs and where the money goes, across modules.
 // Returns the page content and the tables behind it, for the Download menu.
@@ -134,13 +137,12 @@ export async function fleetTab(ctx: {
   const content = (
     <>
     {empty ? (
-      <div className="grid place-items-center rounded-xl border border-dashed py-20 text-center">
-        <ChartColumn className="icon-size-xl icon-tertiary" />
-        <p className="mt-3 font-medium">{tr.empty}</p>
-        <p className="mt-1 max-w-sm text-body text-tertiary">
-          {fill(tr.emptyHint, { date: earliest ? formatDate(earliest, locale) : "—" })}
-        </p>
-      </div>
+      <EmptyState
+        size="lg"
+        icon={ChartColumn}
+        title={tr.empty}
+        description={fill(tr.emptyHint, { date: earliest ? formatDate(earliest, locale) : "—" })}
+      />
     ) : (
       <>
         {/* The four headline numbers in one row, like the other tabs. Then the
@@ -207,9 +209,7 @@ export async function fleetTab(ctx: {
                       <span className="ms-auto tabular-nums">{formatSar(value, locale)}</span>
                       <span className="w-12 text-end text-caption text-tertiary tabular-nums">{formatPct(share, locale)}</span>
                     </div>
-                    <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-neutral-subtle">
-                      <div className={cn("h-full rounded-full", color)} style={{ width: `${share}%` }} />
-                    </div>
+                    <Progress className="mt-1.5" parts={[{ value: share, className: cn("rounded-full", color) }]} />
                   </div>
                 );
               })}
@@ -246,9 +246,9 @@ export async function fleetTab(ctx: {
             filters={[{ key: "type", label: tr.type, options: types.map((k) => ({ value: k, label: t.vehicleType[k] })) }]}
             classNames={{ box: "max-h-[32rem]" }}
           >
-            <table className="w-full text-body">
-              <thead className="text-tertiary">
-                <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap">
+            <Table nowrap>
+              <TableHeader variant="plain">
+                <tr>
                   <th>{tr.vehicle}</th>
                   <th>{tr.branch}</th>
                   <th className="text-end!">{tr.distance}</th>
@@ -259,10 +259,10 @@ export async function fleetTab(ctx: {
                   <th className="text-end!">{tr.vsType}</th>
                   <th className="text-end!">{tr.utilization}</th>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-subtle">
+              </TableHeader>
+              <TableBody>
                 {list.rows.map((r) => (
-                  <tr key={r.vehicleId} className="hover:bg-neutral-subtle/50 [&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap">
+                  <tr key={r.vehicleId} className="hover:bg-neutral-subtle/50">
                     <td>
                       <div className="flex items-center gap-2">
                         <PlateNumber letters={r.vehicle.plateLetters} number={r.vehicle.plateNumber} />
@@ -287,8 +287,8 @@ export async function fleetTab(ctx: {
                     <td className="text-end tabular-nums">{r.utilizationPct === null ? "—" : formatPct(r.utilizationPct, locale)}</td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </DataTable>
         </section>
       </>

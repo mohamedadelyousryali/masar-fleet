@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
 import { CheckCheck, Fuel } from "lucide-react";
-import { PageHeader } from "@/components/fleet/page-header";
+import { PageHeader } from "@/components/organisms/page-header";
 import { Composer } from "@/components/messages/composer";
 import { Inbox } from "@/components/messages/inbox";
 import { DriverAvatar, ThreadList } from "@/components/messages/thread-list";
@@ -11,7 +11,7 @@ import { MANUAL_TEMPLATES, isRtl, renderTemplate, type TemplateKey } from "@/dom
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatDate, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { NoAccess } from "@/components/fleet/no-access";
+import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 
 export default async function ThreadPage({ params }: PageProps<"/[lang]/messages/[driverId]">) {

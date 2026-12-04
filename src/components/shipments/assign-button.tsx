@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { assignTripAction } from "@/server/actions";
 import { useAction } from "@/lib/use-action";
 
@@ -19,7 +19,7 @@ export function AssignButton({
   return (
     <Button
       size="sm"
-      variant={primary ? "default" : "outline"}
+      variant={primary ? "primary" : "secondary"}
       disabled={pending}
       onClick={() =>
         act(() => assignTripAction(tripId, vehicleId), {

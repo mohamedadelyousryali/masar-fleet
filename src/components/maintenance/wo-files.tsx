@@ -2,8 +2,8 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileHeadphone, FileText, LoaderCircle, Paperclip, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { FileHeadphone, FileText, Paperclip, X } from "lucide-react";
+import { Button } from "@/components/atoms/button";
 import { fill } from "@/i18n/fill";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { ACCEPT_FILES, fileSize, fileTypeOk, uploadWoFile } from "@/lib/wo-upload";
@@ -105,8 +105,7 @@ export function WoFiles({
             }}
             data-testid="wo-file-input"
           />
-          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => input.current?.click()} data-testid="wo-file-add">
-            {busy ? <LoaderCircle className="icon-size-md animate-spin" /> : <Paperclip className="icon-size-md" />}
+          <Button type="button" variant="secondary" size="sm" loading={busy} onClick={() => input.current?.click()} data-testid="wo-file-add" leadingIcon={<Paperclip />}>
             {busy ? tw.uploading : tw.addFile}
           </Button>
           <span className="text-caption text-tertiary">{tw.filesLimit}</span>

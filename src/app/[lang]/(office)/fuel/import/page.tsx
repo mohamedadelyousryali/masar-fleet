@@ -1,5 +1,5 @@
-import { PageHeader } from "@/components/fleet/page-header";
-import { NoAccess } from "@/components/fleet/no-access";
+import { PageHeader } from "@/components/organisms/page-header";
+import { NoAccess } from "@/components/molecules/no-access";
 import { FuelImportWizard, FuelTemplateLink } from "@/components/fuel/import-wizard";
 import { fuelImportContext } from "@/db/queries/ops";
 import { riyadhDayKey } from "@/domain/dispatch/day-plan";

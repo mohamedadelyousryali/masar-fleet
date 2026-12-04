@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Field, inputClass } from "@/components/settings/field";
+import { Button } from "@/components/atoms/button";
+import { Input } from "@/components/atoms/input";
+import { Field } from "@/components/molecules/field";
 import type { Dictionary } from "@/i18n/dictionary";
 import { useAction } from "@/lib/use-action";
 import { cancelShipmentAction } from "@/server/actions";
@@ -34,20 +35,18 @@ export function CancelShipment({
         hint={t.cancelHint}
         error={missing ? t.cancelReason : null}
       >
-        <input
+        <Input
           value={reason}
           onChange={(e) => {
             setReason(e.target.value);
             setMissing(false);
           }}
-          aria-invalid={missing}
-          className={inputClass}
+          invalid={missing}
         />
       </Field>
       <div>
-        <Button
+        <Button variant="danger"
           type="submit"
-          variant="destructive"
           size="sm"
           disabled={pending}
         >

@@ -1,4 +1,4 @@
-import type { Tone } from "@/components/fleet/status-badge";
+import type { BadgeTone } from "@/components/atoms/badge";
 import type { ServiceRow } from "@/db/queries/preventive";
 import type { DueState } from "@/domain/maintenance/preventive";
 import type { InsightsDictionary } from "@/i18n/insights-dictionary";
@@ -6,7 +6,7 @@ import { fill } from "@/i18n/fill";
 import type { Locale } from "@/i18n/config";
 import { formatDate, formatNumber } from "@/lib/format";
 
-export const dueTone: Record<DueState, Tone> = { overdue: "danger", due_soon: "warn", ok: "ok" };
+export const dueTone: Record<DueState, BadgeTone> = { overdue: "danger", due_soon: "warning", ok: "success" };
 
 // "1,200 km overdue" / "9 days left": the limit that runs out first.
 export function dueText(row: ServiceRow, tp: InsightsDictionary["pm"], locale: Locale) {

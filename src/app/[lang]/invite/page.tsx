@@ -3,6 +3,7 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { AcceptInviteForm } from "@/components/auth/accept-invite-form";
 import { inviteForToken } from "@/db/queries/users";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
+import { Alert } from "@/components/molecules/alert";
 
 // Where the invite email's link lands: set a password and go to work.
 // An expired or used link says so, and who to ask.
@@ -42,9 +43,9 @@ export default async function InvitePage({ searchParams }: PageProps<"/[lang]/in
           />
         </>
       ) : (
-        <p role="alert" className="mt-6 rounded-lg bg-danger-solid/10 px-3 py-2 text-body text-danger">
+        <Alert tone="danger" className="mt-6" role="alert">
           {ti.expired}
-        </p>
+        </Alert>
       )}
       <Link prefetch={false} href={`/${locale}/login`} className="mt-6 text-center text-body text-brand hover:underline">
         {ta.backToSignIn}

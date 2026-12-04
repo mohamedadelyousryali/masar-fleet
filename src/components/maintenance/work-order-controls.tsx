@@ -4,10 +4,10 @@ import { useState } from "react";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { SelectMenu } from "@/components/ui/select-menu";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { inputClass } from "@/components/settings/field";
+import { SelectMenu } from "@/components/molecules/select-menu";
+import { Button } from "@/components/atoms/button";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/organisms/sheet";
+import { Input } from "@/components/atoms/input";
 import { moveWorkOrderAction, setWorkshopAction } from "@/server/actions";
 import { officeRecordArrivalAction, officeRecordPickupAction } from "@/server/driver-maintenance";
 import { fill } from "@/i18n/fill";
@@ -16,6 +16,7 @@ import { Money } from "./wo-extras";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { useAction } from "@/lib/use-action";
 import { workshopOptionLabel, type WorkshopOption } from "./workshop-option";
+import { Textarea } from "@/components/atoms/textarea";
 
 type Workshop = WorkshopOption;
 type Labels = {
@@ -162,7 +163,7 @@ export function WorkOrderControls({
       {status === "open" && (
         <div className="flex flex-col gap-2">
           {workshopPicker}
-          <Button size="lg" disabled={pending || !ws} onClick={sendTo} data-testid="wo-send">
+          <Button disabled={pending || !ws} onClick={sendTo} data-testid="wo-send">
             {mt.wo.send}
           </Button>
         </div>
@@ -183,12 +184,12 @@ export function WorkOrderControls({
           </Button>
         )}
         {(status === "repairing" || status === "waiting_parts") && (
-          <Button variant={status === "repairing" ? "default" : "outline"} disabled={pending || approval === "pending"} onClick={() => openSheet("close")} data-testid="wo-complete">
+          <Button variant={status === "repairing" ? "primary" : "secondary"} disabled={pending || approval === "pending"} onClick={() => openSheet("close")} data-testid="wo-complete">
             {labels.complete}
           </Button>
         )}
         {status === "repairing" && (
-          <Button variant="outline" disabled={pending} onClick={() => go("waiting_parts")} data-testid="wo-to-waiting_parts">
+          <Button variant="secondary" disabled={pending} onClick={() => go("waiting_parts")} data-testid="wo-to-waiting_parts">
             {labels.waitingParts}
           </Button>
         )}
@@ -202,7 +203,7 @@ export function WorkOrderControls({
             <Button disabled={pending || approval === "pending"} onClick={() => openSheet("pickup")} data-testid="wo-record-pickup">
               {mt.wo.recordPickup}
             </Button>
-            <Button variant="outline" disabled={pending} onClick={() => go("repairing")} data-testid="wo-reopen">
+            <Button variant="secondary" disabled={pending} onClick={() => go("repairing")} data-testid="wo-reopen">
               {labels.reopen}
             </Button>
           </>
@@ -218,7 +219,7 @@ export function WorkOrderControls({
       {canMoveShop && workshops.length > 1 && (
         <div className="flex gap-2 border-t pt-3">
           {workshopPicker}
-          <Button variant="outline" disabled={pending || !ws || ws === workshopId} onClick={sendTo} data-testid="wo-change-workshop">
+          <Button variant="secondary" disabled={pending || !ws || ws === workshopId} onClick={sendTo} data-testid="wo-change-workshop">
             {mt.wo.changeWorkshop}
           </Button>
         </div>
@@ -264,14 +265,14 @@ export function WorkOrderControls({
                   </div>
                   <label className="block space-y-1.5">
                     <span className="text-body-strong">{mt.wo.invoiceNo}</span>
-                    <input value={invoiceNo} onChange={(e) => setInvoiceNo(e.target.value)} maxLength={60} dir="auto" className={inputClass} data-testid="close-invoice" />
+                    <Input value={invoiceNo} onChange={(e) => setInvoiceNo(e.target.value)} maxLength={60} dir="auto" data-testid="close-invoice" />
                   </label>
                 </>
               ) : sheet === "pickup" ? (
                 <>
                   <label className="block space-y-1.5">
                     <span className="text-body-strong">{mt.wo.odometer}</span>
-                    <input
+                    <Input
                       type="number"
                       min={vehicleOdometerKm}
                       step={1}
@@ -279,7 +280,7 @@ export function WorkOrderControls({
                       dir="ltr"
                       value={odometer}
                       onChange={(e) => (setOdometer(e.target.value), setError(null))}
-                      className={inputClass + " tabular-nums"}
+                      className="tabular-nums"
                       data-testid="pickup-odometer"
                     />
                   </label>
@@ -297,13 +298,12 @@ export function WorkOrderControls({
                   {!vehicleOk && (
                     <label className="block space-y-1.5">
                       <span className="text-body-strong">{mt.wo.pickupNote}</span>
-                      <textarea
+                      <Textarea
                         rows={3}
                         maxLength={500}
                         value={note}
                         onChange={(e) => (setNote(e.target.value), setError(null))}
                         placeholder={mt.wo.pickupNotePlaceholder}
-                        className={inputClass + " h-auto py-2"}
                         data-testid="pickup-note"
                       />
                     </label>
@@ -313,14 +313,13 @@ export function WorkOrderControls({
               ) : (
                 <label className="block space-y-1.5">
                   <span className="text-body-strong">{mt.wo.reasonLabel}</span>
-                  <textarea
+                  <Textarea
                     autoFocus
                     rows={3}
                     maxLength={300}
                     value={reason}
                     onChange={(e) => (setReason(e.target.value), setError(null))}
                     placeholder={mt.wo.reasonPlaceholder}
-                    className={inputClass + " h-auto py-2"}
                     aria-invalid={!!error}
                     data-testid="cancel-reason"
                   />
@@ -329,10 +328,10 @@ export function WorkOrderControls({
               )}
             </div>
             <SheetFooter className="mt-auto">
-              <Button type="submit" variant={sheet === "cancel" ? "destructive" : "default"} disabled={pending} data-testid="sheet-submit">
+              <Button type="submit" variant={sheet === "cancel" ? "danger" : "primary"} disabled={pending} data-testid="sheet-submit">
                 {sheet === "close" ? mt.wo.confirmComplete : sheet === "pickup" ? mt.wo.recordPickup : mt.wo.confirmCancel}
               </Button>
-              <Button type="button" variant="outline" onClick={() => setSheet(null)}>
+              <Button type="button" variant="secondary" onClick={() => setSheet(null)}>
                 {mt.wo.back}
               </Button>
             </SheetFooter>

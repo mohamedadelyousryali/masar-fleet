@@ -3,11 +3,15 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, CircleCheck, MapPin, Phone, Wrench, X } from "lucide-react";
+import { Button } from "@/components/atoms/button";
 import { driverArrivedAction, driverCollectedAction, driverDeclineAction } from "@/server/driver-maintenance";
 import type { DriverMaintenanceTask } from "@/db/queries/ops";
 import type { DriverDictionary } from "@/i18n/driver-dictionary";
+import { Card, CardContent } from "@/components/molecules/card";
 import { useAction } from "@/lib/use-action";
+import { Input } from "@/components/atoms/input";
 import { cn } from "@/lib/utils";
+import { Textarea } from "@/components/atoms/textarea";
 
 type Labels = DriverDictionary["maintenance"] & { yes: string; no: string; send: string };
 
@@ -133,52 +137,53 @@ export function MaintenanceTask({
       <div className="mt-4">
         {task.kind === "dropoff" && (
           <>
-            <button
-              disabled={pending}
+            <Button
+              size="lg"
+              loading={pending}
               onClick={() => act(() => driverArrivedAction(task.woId))}
-              className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-solid text-subtitle text-on-brand disabled:opacity-60"
+              className="w-full"
+              leadingIcon={<CircleCheck />}
             >
-              <CircleCheck className="icon-size-lg" />
               {labels.arrived}
-            </button>
+            </Button>
             {declining ? (
-              <form onSubmit={decline} className="mt-2 rounded-xl border bg-surface p-3">
+              <Card size="sm" render={<form onSubmit={decline} />} className="mt-2">
+                <CardContent>
                 <label htmlFor="wo-reason" className="mb-2 block font-medium">
                   {labels.reason}
                 </label>
-                <textarea
+                <Textarea
                   id="wo-reason"
                   required
                   rows={2}
                   maxLength={500}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="w-full rounded-lg border bg-surface p-2 text-body-large"
+                  size="lg"
+                  maxRows={6}
                 />
                 <div className="mt-2 grid grid-cols-2 gap-2">
-                  <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-brand-solid px-2 font-medium text-on-brand disabled:opacity-60">
+                  <Button type="submit" loading={pending}>
                     {labels.send}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="secondary"
                     onClick={() => {
                       setDeclining(false);
                       setError(null);
                     }}
-                    className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-neutral-subtle px-2 font-medium"
+                    leadingIcon={<X />}
                   >
-                    <X className="icon-size-md" />
                     {labels.cancel}
-                  </button>
+                  </Button>
                 </div>
-              </form>
+                </CardContent>
+              </Card>
             ) : (
-              <button
-                onClick={() => setDeclining(true)}
-                className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border bg-surface text-body-large font-medium"
-              >
+              <Button variant="secondary" onClick={() => setDeclining(true)} className="mt-2 w-full">
                 {labels.cantMakeIt}
-              </button>
+              </Button>
             )}
           </>
         )}
@@ -189,7 +194,8 @@ export function MaintenanceTask({
               <label htmlFor="wo-odometer" className="mb-1 block font-medium">
                 {labels.odometer}
               </label>
-              <input
+              <Input
+                size="lg"
                 id="wo-odometer"
                 type="number"
                 inputMode="numeric"
@@ -199,7 +205,6 @@ export function MaintenanceTask({
                 step={1}
                 value={odometer}
                 onChange={(e) => setOdometer(e.target.value)}
-                className="h-12 w-full rounded-xl border bg-surface px-3 text-subtitle font-normal"
               />
             </div>
             <fieldset>
@@ -226,25 +231,28 @@ export function MaintenanceTask({
                 <label htmlFor="wo-note" className="mb-1 block font-medium">
                   {labels.note}
                 </label>
-                <textarea
+                <Textarea
                   id="wo-note"
                   required
                   rows={2}
                   maxLength={500}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  className="w-full rounded-lg border bg-surface p-2 text-body-large"
+                  size="lg"
+                  maxRows={6}
                 />
               </div>
             )}
-            <button
+            <Button variant="success"
               type="submit"
-              disabled={pending || ok === null}
-              className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-success-solid text-subtitle text-on-success disabled:opacity-60"
+              size="lg"
+              loading={pending}
+              disabled={ok === null}
+              className="w-full"
+              leadingIcon={<CircleCheck />}
             >
-              <CircleCheck className="icon-size-lg" />
               {labels.collected}
-            </button>
+            </Button>
           </form>
         )}
 

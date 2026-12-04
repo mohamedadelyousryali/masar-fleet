@@ -12,33 +12,40 @@ Colors with a meaning, named `property / role / emphasis / state` ([naming](../0
 
 ## Tokens
 
-### bg · 21
+### bg · 28
 
 Backgrounds. Surfaces from lowest to highest: `sunken` → `page` → `surface` → `raised`.
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `--color-bg-sunken` | → `--colors-neutral-100` | → `--colors-neutral-950` | Below the page: the sidebar |
+| `--color-bg-sunken` | → `--colors-neutral-100` | → `--colors-neutral-950` | Below the page: the sidebar, skeletons |
 | `--color-bg-sunken-hover` | → `--colors-neutral-200` | → `--colors-neutral-900` | Hovered and active sidebar item |
 | `--color-bg-page` | → `--colors-neutral-25` | → `--colors-neutral-925` | The page backdrop |
 | `--color-bg-surface` | → `--colors-white` | → `--colors-neutral-900` | Cards, panels, main content, inputs |
 | `--color-bg-surface-hover` | → `--colors-neutral-100` | → `--colors-neutral-850` | Hovered row or menu item, secondary button |
+| `--color-bg-surface-pressed` | → `--colors-neutral-200` | → `--colors-neutral-800` | Pressed row or menu item, secondary button under the pointer |
 | `--color-bg-raised` | → `--colors-white` | → `--colors-neutral-875` | Menus, popovers, dialogs |
 | `--color-bg-inverse` | → `--colors-neutral-925` | → `--colors-neutral-100` | Tooltips |
 | `--color-bg-overlay` | → `--colors-neutral-950` at 20% | → `--colors-neutral-950` at 40% | Behind dialogs and sheets |
 | `--color-bg-brand-solid` | → `--colors-brand-700` | → `--colors-brand-400` | Primary button, checked control |
 | `--color-bg-brand-solid-hover` | → `--colors-brand-800` | → `--colors-brand-300` | Primary button under the pointer |
 | `--color-bg-brand-subtle` | → `--colors-brand-100` | → `--colors-brand-950` | Selected row, active filter |
-| `--color-bg-success-solid` | → `--colors-green-700` | → `--colors-green-400` | Success badge, dot |
+| `--color-bg-success-solid` | → `--colors-green-700` | → `--colors-green-400` | Success badge, dot, confirm button (driver: Delivered) |
+| `--color-bg-success-solid-hover` | → `--colors-green-800` | → `--colors-green-300` | Success button under the pointer |
 | `--color-bg-success-subtle` | → `--colors-green-100` | → `--colors-green-950` | Success banner, tint |
 | `--color-bg-warning-solid` | → `--colors-amber-300` | → `--colors-amber-300` | Warning badge, dot |
+| `--color-bg-warning-solid-hover` | → `--colors-amber-400` | → `--colors-amber-200` | Warning button under the pointer |
 | `--color-bg-warning-subtle` | → `--colors-amber-50` | → `--colors-amber-950` | Warning banner, tint |
 | `--color-bg-danger-solid` | → `--colors-red-600` | → `--colors-red-400` | Destructive button, danger badge |
-| `--color-bg-danger-subtle` | → `--colors-red-100` | → `--colors-red-950` | Error banner, tint |
+| `--color-bg-danger-solid-hover` | → `--colors-red-700` | → `--colors-red-300` | Destructive button under the pointer |
+| `--color-bg-danger-subtle` | → `--colors-red-100` | → `--colors-red-950` | Error banner, tint, quiet destructive button |
+| `--color-bg-danger-subtle-hover` | → `--colors-red-200` | → `--colors-red-900` | Quiet destructive button under the pointer |
 | `--color-bg-info-solid` | → `--colors-blue-600` | → `--colors-blue-400` | Info badge, dot |
+| `--color-bg-info-solid-hover` | → `--colors-blue-700` | → `--colors-blue-300` | Info button under the pointer |
 | `--color-bg-info-subtle` | → `--colors-blue-100` | → `--colors-blue-950` | Info banner, tint |
 | `--color-bg-neutral-solid` | → `--colors-neutral-500` | → `--colors-neutral-400` | Inactive or stopped badge, dot |
-| `--color-bg-neutral-subtle` | → `--colors-neutral-50` | → `--colors-neutral-875` | Table heads, skeletons, tags, inset areas |
+| `--color-bg-neutral-solid-hover` | → `--colors-neutral-600` | → `--colors-neutral-300` | Off switch track under the pointer |
+| `--color-bg-neutral-subtle` | → `--colors-neutral-50` | → `--colors-neutral-875` | Table heads, tags, inset areas |
 
 ### text · 18
 
@@ -82,15 +89,17 @@ Icon colors, through Masar's `icon-*` utility. It sets `color`, which lucide ico
 | `--color-icon-info` | → `--colors-blue-600` | → `--colors-blue-400` | Info icon |
 | `--color-icon-neutral` | → `--colors-neutral-500` | → `--colors-neutral-400` | Inactive status icon |
 
-### border · 8
+### border · 10
 
 Borders, dividers and the focus ring. `ring-*`, `outline-*` and `divide-*` read the same tokens.
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `--color-border-default` | → `--colors-neutral-200` | → `--colors-neutral-800` | Cards, inputs, dividers |
+| `--color-border-default` | → `--colors-neutral-200` | → `--colors-neutral-800` | Cards, panels, dividers |
 | `--color-border-subtle` | → `--colors-neutral-100` | → `--colors-neutral-850` | Row dividers inside a card |
-| `--color-border-strong` | → `--colors-neutral-300` | → `--colors-neutral-700` | Control edge under the pointer |
+| `--color-border-strong` | → `--colors-neutral-300` | → `--colors-neutral-700` | Card and menu edge under the pointer |
+| `--color-border-control` | → `--colors-neutral-500` | → `--colors-neutral-400` | Edge of an input, textarea, checkbox or radio: its only cue, so 3:1 |
+| `--color-border-control-hover` | → `--colors-neutral-600` | → `--colors-neutral-300` | That edge under the pointer |
 | `--color-border-focus` | → `--colors-brand-600` | → `--colors-brand-400` | Focus ring |
 | `--color-border-brand` | → `--colors-brand-700` | → `--colors-brand-400` | Selected card, active tab |
 | `--color-border-success` | → `--colors-green-700` | → `--colors-green-400` | Success outline |

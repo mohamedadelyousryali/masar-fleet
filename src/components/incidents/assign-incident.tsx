@@ -4,8 +4,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { UserPlus } from "lucide-react";
 import { assignIncidentAction, type AssignActionResult } from "@/server/actions";
-import { Button } from "@/components/ui/button";
-import { SelectMenu } from "@/components/ui/select-menu";
+import { Button } from "@/components/atoms/button";
+import { SelectMenu } from "@/components/molecules/select-menu";
 import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
 
@@ -93,8 +93,7 @@ export function AssignIncident({
           </Button>
         )}
         {canReassign && (
-          <Button variant="outline" disabled={pending} onClick={() => setOpen(!open)} aria-expanded={open}>
-            <UserPlus />
+          <Button variant="secondary" disabled={pending} onClick={() => setOpen(!open)} aria-expanded={open} leadingIcon={<UserPlus />}>
             {labels.assign}
           </Button>
         )}

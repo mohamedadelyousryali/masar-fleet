@@ -3,20 +3,22 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { Plus, Trash } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
+import { Button } from "@/components/atoms/button";
+import { Skeleton } from "@/components/atoms/skeleton";
+import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
 import { CITIES, CITY_KEYS, type CityKey } from "@/domain/settings/cities";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/config";
 import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
 import { addBranchAction, deleteBranchAction } from "@/server/settings-actions";
-import { Field, FormStatus, inputClass } from "./field";
+import { Input } from "@/components/atoms/input";
+import { Field, FormStatus } from "@/components/molecules/field";
 
 // MapLibre touches `window`, so it only loads in the browser.
 const DepotPicker = dynamic(() => import("./depot-picker").then((m) => m.DepotPicker), {
   ssr: false,
-  loading: () => <div className="size-full animate-pulse bg-neutral-subtle" />,
+  loading: () => <Skeleton radius="none" className="size-full" />,
 });
 
 type T = Dictionary["settings"];
@@ -39,8 +41,7 @@ export function AddBranchForm({ locale, t }: { locale: Locale; t: T }) {
   if (!open)
     return (
       <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={() => setOpen(true)}>
-          <Plus className="icon-size-md" />
+        <Button onClick={() => setOpen(true)} leadingIcon={<Plus />}>
           {tb.add}
         </Button>
         <FormStatus ok={added ? fill(tb.added, { name: added }) : null} />
@@ -68,11 +69,10 @@ export function AddBranchForm({ locale, t }: { locale: Locale; t: T }) {
       <h3 className="font-medium">{tb.addTitle}</h3>
       <div className="layout-form">
         <Field label={tb.nameField} error={error === "name" || error === "nameTaken" ? tb.errors[error] : null}>
-          <input
+          <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            aria-invalid={error === "name" || error === "nameTaken"}
-            className={inputClass}
+            invalid={error === "name" || error === "nameTaken"}
             autoFocus
           />
         </Field>
@@ -104,7 +104,7 @@ export function AddBranchForm({ locale, t }: { locale: Locale; t: T }) {
         )}
       </div>
       <Field label={tb.workshop} hint={tb.workshopHint}>
-        <input value={workshop} onChange={(e) => setWorkshop(e.target.value)} className={inputClass} />
+        <Input value={workshop} onChange={(e) => setWorkshop(e.target.value)} />
       </Field>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending}>
@@ -125,17 +125,15 @@ export function DeleteBranchButton({ branchId, name, t }: { branchId: string; na
   const { pending, run } = useAction();
   if (!confirming)
     return (
-      <Button size="sm" variant="ghost" onClick={() => setConfirming(true)} aria-label={`${t.branches.delete} ${name}`}>
-        <Trash className="icon-size-md" />
+      <Button size="sm" variant="ghost" onClick={() => setConfirming(true)} aria-label={`${t.branches.delete} ${name}`} leadingIcon={<Trash />}>
         {t.branches.delete}
       </Button>
     );
   return (
     <span role="alertdialog" className="inline-flex flex-wrap items-center justify-end gap-2 text-caption">
       <span>{fill(t.branches.deleteConfirm, { name })}</span>
-      <Button
+      <Button variant="danger"
         size="sm"
-        variant="destructive"
         disabled={pending}
         onClick={() => run(() => deleteBranchAction(branchId), { success: "done", failure: () => t.branches.inUse })}
       >

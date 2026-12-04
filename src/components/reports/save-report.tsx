@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Save } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { inputClass } from "@/components/settings/field";
+import { Button } from "@/components/atoms/button";
+import { Checkbox } from "@/components/atoms/checkbox";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/organisms/sheet";
+import { Input } from "@/components/atoms/input";
 import type { ReportBuilderDictionary } from "@/i18n/report-builder-dictionary";
 import { useAction } from "@/lib/use-action";
 import { saveReportAction, updateReportAction } from "@/server/report-actions";
@@ -63,17 +64,15 @@ export function SaveReport({
     <>
       {saved?.mine ? (
         <>
-          <Button size="sm" disabled={pending} onClick={() => run(() => updateReportAction({ id: saved.id, query: query().toString() }), { success: "saved", failure })} data-testid="report-update">
-            <Save className="icon-size-md" />
+          <Button size="sm" disabled={pending} onClick={() => run(() => updateReportAction({ id: saved.id, query: query().toString() }), { success: "saved", failure })} data-testid="report-update" leadingIcon={<Save />}>
             {rb.builder.update}
           </Button>
-          <Button size="sm" variant="outline" onClick={start}>
+          <Button size="sm" variant="secondary" onClick={start}>
             {rb.builder.saveAsNew}
           </Button>
         </>
       ) : (
-        <Button size="sm" onClick={start} data-testid="report-save">
-          <Save className="icon-size-md" />
+        <Button size="sm" onClick={start} data-testid="report-save" leadingIcon={<Save />}>
           {saved ? rb.builder.saveAsNew : rb.builder.save}
         </Button>
       )}
@@ -94,28 +93,24 @@ export function SaveReport({
             <div className="space-y-4 px-4">
               <label className="block space-y-1.5">
                 <span className="text-body-strong">{rb.saveDialog.name}</span>
-                <input
+                <Input
                   autoFocus
                   value={name}
                   maxLength={120}
                   onChange={(e) => (setName(e.target.value), setError(null))}
                   placeholder={rb.saveDialog.namePlaceholder}
-                  className={inputClass}
-                  aria-invalid={!!error}
+                  invalid={!!error}
                   data-testid="save-name"
                 />
                 {error && <span className="block text-caption text-danger">{error}</span>}
               </label>
-              <label className="flex items-start gap-2 text-body">
-                <input type="checkbox" className="mt-0.5 size-4 accent-brand" checked={shared} onChange={(e) => setShared(e.target.checked)} />
-                <span>{rb.saveDialog.share}</span>
-              </label>
+              <Checkbox label={rb.saveDialog.share} checked={shared} onCheckedChange={setShared} />
             </div>
             <SheetFooter className="mt-auto">
               <Button type="submit" disabled={pending} data-testid="save-submit">
                 {rb.saveDialog.save}
               </Button>
-              <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                 {rb.saveDialog.cancel}
               </Button>
             </SheetFooter>

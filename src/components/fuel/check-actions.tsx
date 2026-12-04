@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { askDriverFuelAction, confirmFuelWorkOrderAction, fuelAnswerAction } from "@/server/actions";
 import { useAction } from "@/lib/use-action";
+import { Textarea } from "@/components/atoms/textarea";
 
 // "Ask the driver": sends the fuel question in the app.
-export function AskDriverButton({ incidentId, label, variant = "default" }: { incidentId: string; label: string; variant?: "default" | "outline" }) {
+export function AskDriverButton({ incidentId, label, variant = "primary" }: { incidentId: string; label: string; variant?: "primary" | "secondary" }) {
   const { pending, run } = useAction();
   return (
     <Button variant={variant} size="sm" disabled={pending} onClick={() => run(() => askDriverFuelAction(incidentId), { success: "sent" })}>
@@ -46,15 +47,14 @@ export function DriverAnswerForm({
         run(() => fuelAnswerAction(incidentId, text), { success: "saved", onDone: () => setEditing(false) });
       }}
     >
-      <textarea
+      <Textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={2}
         placeholder={labels.placeholder}
-        className="rounded-lg border bg-surface px-3 py-2 text-body"
       />
       <div className="flex gap-2">
-        <Button type="submit" size="sm" variant="outline" disabled={pending || !text.trim()}>
+        <Button type="submit" size="sm" variant="secondary" disabled={pending || !text.trim()}>
           {labels.save}
         </Button>
         {answer && (

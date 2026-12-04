@@ -1,5 +1,5 @@
 import { TrendingDown, TrendingUp, type LucideIcon } from "lucide-react";
-import { StatCard } from "@/components/ui/stat-card";
+import { StatCard } from "@/components/molecules/stat-card";
 import { fill } from "@/i18n/fill";
 import { formatPct } from "@/lib/money";
 import { cn } from "@/lib/utils";

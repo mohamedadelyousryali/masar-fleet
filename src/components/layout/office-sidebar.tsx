@@ -14,12 +14,13 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar";
+} from "@/components/organisms/sidebar";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/config";
 import type { Module } from "@/lib/auth/permissions";
 import type { Theme } from "@/lib/theme";
-import { LinkPending } from "./link-pending";
+import { LinkPending } from "@/components/atoms/link-pending";
+import { Badge } from "@/components/atoms/badge";
 import { NameMenu } from "./name-menu";
 
 type NavKey = keyof Dictionary["nav"];
@@ -152,9 +153,13 @@ export function OfficeSidebar({
                       <span>{labels[key]}</span>
                       <LinkPending className="group-data-[collapsible=icon]:hidden" />
                       {key in counts && counts[key as keyof typeof counts] > 0 && (
-                        <span className="ms-auto min-w-5 rounded-full bg-danger-solid px-1 text-center py-0.5 text-label text-on-danger tabular-nums group-data-[collapsible=icon]:hidden">
-                          {new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en").format(counts[key as keyof typeof counts])}
-                        </span>
+                        <Badge
+                          tone="danger"
+                          variant="solid"
+                          count={counts[key as keyof typeof counts]}
+                          locale={locale}
+                          className="ms-auto group-data-[collapsible=icon]:hidden"
+                        />
                       )}
                     </SidebarMenuButton>
                   </SidebarMenuItem>

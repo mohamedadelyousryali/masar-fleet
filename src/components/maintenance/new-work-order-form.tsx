@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { TriangleAlert, Check, ChevronDown, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { SelectMenu } from "@/components/ui/select-menu";
-import { PlateNumber, plateText } from "@/components/fleet/plate-number";
-import { inputClass } from "@/components/settings/field";
+import { Button } from "@/components/atoms/button";
+import { SelectMenu } from "@/components/molecules/select-menu";
+import { PlateNumber, plateText } from "@/components/atoms/plate-number";
+import { inputClass } from "@/components/molecules/field";
 import { OTHER, SYSTEMS, systemByKey } from "@/domain/maintenance/faults";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { fill } from "@/i18n/fill";
@@ -16,6 +16,7 @@ import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import { NoteComposer } from "./note-composer";
 import { workshopOptionLabel, type WorkshopOption } from "./workshop-option";
+import { FieldGroup } from "@/components/molecules/field";
 
 export type FormVehicle = {
   id: string;
@@ -34,21 +35,6 @@ const chip = (on: boolean) =>
       ? "border-brand/40 bg-brand-solid/10 font-medium text-brand"
       : "hover:bg-neutral-subtle",
   );
-
-function Field({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-body-strong">{label}</legend>
-      {children}
-    </fieldset>
-  );
-}
 
 export function NewWorkOrderForm({
   vehicles,
@@ -131,7 +117,7 @@ export function NewWorkOrderForm({
         });
       }}
     >
-      <Field label={mt.vehicle}>
+      <FieldGroup label={mt.vehicle}>
         <VehiclePicker
           vehicles={vehicles}
           value={vehicleId}
@@ -154,9 +140,9 @@ export function NewWorkOrderForm({
             </span>
           </p>
         )}
-      </Field>
+      </FieldGroup>
 
-      <Field label={mt.system}>
+      <FieldGroup label={mt.system}>
         <div className="flex flex-wrap gap-2" data-testid="systems">
           {SYSTEMS.map((x) => (
             <button
@@ -173,9 +159,9 @@ export function NewWorkOrderForm({
             </button>
           ))}
         </div>
-      </Field>
+      </FieldGroup>
       {sys && sys.symptoms.length > 0 && (
-        <Field label={mt.symptom}>
+        <FieldGroup label={mt.symptom}>
           <div className="flex flex-wrap gap-2" data-testid="symptoms">
             {[
               ...sys.symptoms,
@@ -192,9 +178,9 @@ export function NewWorkOrderForm({
               </button>
             ))}
           </div>
-        </Field>
+        </FieldGroup>
       )}
-      <Field label={mt.canContinue}>
+      <FieldGroup label={mt.canContinue}>
         <div className="flex gap-2" data-testid="can-continue">
           <button
             type="button"
@@ -217,9 +203,9 @@ export function NewWorkOrderForm({
             {mt.no}
           </button>
         </div>
-      </Field>
+      </FieldGroup>
 
-      <Field label={mt.workshopOptional}>
+      <FieldGroup label={mt.workshopOptional}>
         <SelectMenu
           value={workshopId}
           onChange={setWorkshopId}
@@ -235,9 +221,9 @@ export function NewWorkOrderForm({
           className="h-(--control-height) w-full max-w-sm justify-between ps-3 text-body"
           testId="new-wo-workshop"
         />
-      </Field>
+      </FieldGroup>
 
-      <Field label={needsNote ? mt.noteRequired : mt.note}>
+      <FieldGroup label={needsNote ? mt.noteRequired : mt.note}>
         <NoteComposer
           id="new-wo-note"
           note={note}
@@ -253,7 +239,7 @@ export function NewWorkOrderForm({
             drop: mt.dropFiles,
           }}
         />
-      </Field>
+      </FieldGroup>
 
       <Button
         type="submit"

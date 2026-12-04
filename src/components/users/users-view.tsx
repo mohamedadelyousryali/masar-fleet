@@ -3,17 +3,18 @@
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Ellipsis, Pencil, Plus, RotateCcw, SendHorizontal, UserX, CircleX } from "lucide-react";
-import { HeaderActions } from "@/components/layout/header-actions";
+import { HeaderActions } from "@/components/atoms/header-actions";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { DataTable, type DataTableFilter } from "@/components/ui/data-table";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Button } from "@/components/atoms/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/molecules/dropdown-menu";
+import { DataTable, type DataTableFilter } from "@/components/organisms/data-table";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/atoms/tooltip";
 import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import { resendInviteAction, updateUserAction } from "@/server/user-actions";
 import { DeactivateDialog, InviteSheet, RevokeDialog, UserSheet, statusLabel, type UserRow, type UsersCtx } from "./user-sheets";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 // Status as a colored dot and plain text; color stays for meaning only.
 const DOT = { active: "bg-success-solid", invited: "bg-info-solid", inactive: "bg-(--color-text-tertiary)/40", expired: "bg-warning-solid" } as const;
@@ -85,7 +86,7 @@ export function UsersView({
     return (
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={<Button variant="ghost" size="icon-sm" className="text-tertiary" aria-label={fill(t.act.menu, { name: r.name })} />}
+          render={<Button variant="ghost" size="sm" iconOnly className="text-tertiary" aria-label={fill(t.act.menu, { name: r.name })} />}
         >
           <Ellipsis className="icon-size-md" />
         </DropdownMenuTrigger>
@@ -135,21 +136,17 @@ export function UsersView({
     );
   };
 
-  const th = "[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
-  const td = "[&>td]:px-4 [&>td]:py-3";
-
   return (
     <>
       <HeaderActions>
-        <Button size="sm" onClick={() => setInviteNew(true)}>
-          <Plus className="icon-size-md" />
+        <Button size="sm" onClick={() => setInviteNew(true)} leadingIcon={<Plus />}>
           {t.inviteUser}
         </Button>
       </HeaderActions>
       <DataTable {...table}>
-        <table className="w-full min-w-[56rem] table-fixed text-body">
-          <thead className="text-tertiary">
-            <tr className={th}>
+        <Table inset="lg" className="min-w-[56rem] table-fixed">
+          <TableHeader variant="plain">
+            <tr>
               {/* Fixed shares so no column hogs the row: name and email get the
                   most, the short ones a fair slice; long text truncates. */}
               <th className="w-[26%]">{t.user}</th>
@@ -161,8 +158,8 @@ export function UsersView({
                 <span className="sr-only">{t.manage}</span>
               </th>
             </tr>
-          </thead>
-          <tbody className="divide-y divide-subtle">
+          </TableHeader>
+          <TableBody>
             {rows.map((r) => {
               const k = keyOf(r);
               return (
@@ -176,9 +173,8 @@ export function UsersView({
                     if (e.key === "Enter") openRow(r);
                   }}
                   className={cn(
- "group cursor-pointer outline-none hover:bg-neutral-subtle/50 focus-visible:bg-neutral-subtle/50 focus-visible:focus-ring-inset",
+                    "group cursor-pointer outline-none hover:bg-neutral-subtle/50 focus-visible:bg-neutral-subtle/50 focus-visible:focus-ring-inset",
                     openKey === k && "bg-neutral-subtle",
-                    td,
                   )}
                 >
                   <td className="truncate" title={r.name}>
@@ -211,8 +207,8 @@ export function UsersView({
                 </tr>
               );
             })}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
 
       </DataTable>
 

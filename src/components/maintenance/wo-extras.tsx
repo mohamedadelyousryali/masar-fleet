@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { inputClass } from "@/components/settings/field";
+import { Button } from "@/components/atoms/button";
+import { Input } from "@/components/atoms/input";
 import { decideQuoteAction, setQuoteAction, setWorkOrderDetailsAction } from "@/server/actions";
 import { fill } from "@/i18n/fill";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { useAction } from "@/lib/use-action";
+import { Textarea } from "@/components/atoms/textarea";
 
 type Mt = Pick<MaintenanceDictionary, "phase2" | "errors">;
 const num = (v: number | null) => (v === null ? "" : String(v));
@@ -38,7 +39,7 @@ export function QuoteForm({ id, parts, labor, limits, mt, locale }: { id: string
         {mt.phase2.total}: <span className="tabular-nums">{total.toLocaleString(locale === "ar" ? "ar-SA" : "en-US")}</span> {mt.phase2.sar} ·{" "}
         {fill(mt.phase2.quoteHint, { limit: limits.approvalSar.toLocaleString(locale === "ar" ? "ar-SA" : "en-US"), finance: limits.financeApprovalSar.toLocaleString(locale === "ar" ? "ar-SA" : "en-US") })}
       </p>
-      <Button type="submit" variant="outline" size="sm" disabled={pending || !ok} data-testid="quote-save">
+      <Button type="submit" variant="secondary" size="sm" disabled={pending || !ok} data-testid="quote-save">
         {mt.phase2.saveQuote}
       </Button>
     </form>
@@ -60,7 +61,7 @@ export function ApprovalButtons({ id, mt }: { id: string; mt: Mt }) {
           run(() => decideQuoteAction(id, false, reason), { success: "saved", failure, onDone: () => setRefusing(false) });
         }}
       >
-        <textarea
+        <Textarea
           autoFocus
           rows={2}
           maxLength={300}
@@ -68,10 +69,9 @@ export function ApprovalButtons({ id, mt }: { id: string; mt: Mt }) {
           onChange={(e) => setReason(e.target.value)}
           placeholder={mt.phase2.rejectReason}
           aria-label={mt.phase2.rejectReason}
-          className={inputClass + " h-auto py-2"}
         />
         <div className="flex gap-2">
-          <Button type="submit" variant="destructive" size="sm" disabled={pending || !reason.trim()} data-testid="quote-reject-confirm">
+          <Button variant="danger" type="submit" size="sm" disabled={pending || !reason.trim()} data-testid="quote-reject-confirm">
             {mt.phase2.reject}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={() => setRefusing(false)}>
@@ -85,7 +85,7 @@ export function ApprovalButtons({ id, mt }: { id: string; mt: Mt }) {
       <Button size="sm" disabled={pending} onClick={() => run(() => decideQuoteAction(id, true), { success: "saved", failure })} data-testid="quote-approve">
         {mt.phase2.approve}
       </Button>
-      <Button size="sm" variant="outline" disabled={pending} onClick={() => setRefusing(true)} data-testid="quote-reject">
+      <Button size="sm" variant="secondary" disabled={pending} onClick={() => setRefusing(true)} data-testid="quote-reject">
         {mt.phase2.reject}
       </Button>
     </div>
@@ -107,8 +107,8 @@ export function EtaForm({ id, eta, mt }: { id: string; eta: string; mt: Mt }) {
       <span className="block text-body-strong">{mt.phase2.eta}</span>
       <span className="block text-caption text-tertiary">{mt.phase2.etaHint}</span>
       <div className="flex gap-2">
-        <input type="date" value={v} onChange={(e) => setV(e.target.value)} className={inputClass + " min-w-0 flex-1"} aria-label={mt.phase2.eta} data-testid="wo-eta" />
-        <Button type="submit" variant="outline" disabled={pending || v === eta} data-testid="wo-eta-save">
+        <Input type="date" value={v} onChange={(e) => setV(e.target.value)} className="min-w-0 flex-1" aria-label={mt.phase2.eta} data-testid="wo-eta" />
+        <Button type="submit" variant="secondary" disabled={pending || v === eta} data-testid="wo-eta-save">
           {mt.phase2.save}
         </Button>
       </div>
@@ -124,7 +124,7 @@ export function InsuranceForm({ id, najm, insurer, claim, mt }: { id: string; na
   const field = (key: keyof typeof v, label: string) => (
     <label className="block space-y-1">
       <span className="text-caption text-tertiary">{label}</span>
-      <input value={v[key]} maxLength={60} onChange={(e) => setV({ ...v, [key]: e.target.value })} className={inputClass} dir="auto" data-testid={`ins-${key}`} />
+      <Input value={v[key]} maxLength={60} onChange={(e) => setV({ ...v, [key]: e.target.value })} dir="auto" data-testid={`ins-${key}`} />
     </label>
   );
   return (
@@ -140,7 +140,7 @@ export function InsuranceForm({ id, najm, insurer, claim, mt }: { id: string; na
         {field("insurer", mt.phase2.insurer)}
         {field("claim", mt.phase2.claim)}
       </div>
-      <Button type="submit" variant="outline" size="sm" disabled={pending || !changed} data-testid="ins-save">
+      <Button type="submit" variant="secondary" size="sm" disabled={pending || !changed} data-testid="ins-save">
         {mt.phase2.save}
       </Button>
     </form>
@@ -151,7 +151,7 @@ export function Money({ label, value, onChange, testId }: { label: string; value
   return (
     <label className="block space-y-1">
       <span className="text-caption text-tertiary">{label}</span>
-      <input type="number" min={0} step="any" inputMode="decimal" dir="ltr" value={value} onChange={(e) => onChange(e.target.value)} className={inputClass + " w-full min-w-0 tabular-nums"} data-testid={testId} />
+      <Input type="number" min={0} step="any" inputMode="decimal" dir="ltr" value={value} onChange={(e) => onChange(e.target.value)} className="tabular-nums" data-testid={testId} />
     </label>
   );
 }

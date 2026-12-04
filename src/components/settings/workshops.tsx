@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { Pencil, Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Button } from "@/components/atoms/button";
+import { Checkbox } from "@/components/atoms/checkbox";
+import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/organisms/sheet";
 import type { Dictionary } from "@/i18n/dictionary";
 import { useAction } from "@/lib/use-action";
 import { addWorkshopAction, updateWorkshopAction, type WorkshopInput } from "@/server/workshop-actions";
-import { Field, inputClass } from "./field";
+import { Input, type InputProps } from "@/components/atoms/input";
+import { Field } from "@/components/molecules/field";
 
 type T = Dictionary["settings"];
 type ErrorCode = keyof T["workshops"]["errors"];
@@ -81,20 +83,18 @@ export function WorkshopSheet({
     setOpen(true);
   };
 
-  const text = (k: "nameAr" | "nameEn" | "phone" | "whatsapp" | "address" | "lat" | "lng" | "brands", props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
-    <input value={form[k]} onChange={(e) => set(k, e.target.value)} className={inputClass} {...props} />
+  const text = (k: "nameAr" | "nameEn" | "phone" | "whatsapp" | "address" | "lat" | "lng" | "brands", props: InputProps = {}) => (
+    <Input value={form[k]} onChange={(e) => set(k, e.target.value)} {...props} />
   );
 
   return (
     <>
       {workshop ? (
-        <Button size="sm" variant="ghost" onClick={start} aria-label={`${tw.edit} ${workshop.nameEn}`} data-testid="workshop-edit">
-          <Pencil className="icon-size-md" />
+        <Button size="sm" variant="ghost" onClick={start} aria-label={`${tw.edit} ${workshop.nameEn}`} data-testid="workshop-edit" leadingIcon={<Pencil />}>
           {tw.edit}
         </Button>
       ) : (
-        <Button onClick={start} data-testid="workshop-add">
-          <Plus className="icon-size-md" />
+        <Button onClick={start} data-testid="workshop-add" leadingIcon={<Plus />}>
           {tw.add}
         </Button>
       )}
@@ -133,7 +133,7 @@ export function WorkshopSheet({
               <Field label={tw.branch} error={err("branch")}>
                 <SelectMenu value={form.branchId} options={branches} onChange={(v) => set("branchId", v)} ariaLabel={tw.branch} className={fieldSelect} />
               </Field>
-              <Check label={tw.internalField} hint={tw.internalHint} checked={form.internal} onChange={(v) => set("internal", v)} />
+              <Checkbox label={<span className="font-medium">{tw.internalField}</span>} description={tw.internalHint} checked={form.internal} onCheckedChange={(v) => set("internal", v)} />
               <div className="layout-form">
                 <Field label={tw.phoneField}>{text("phone", { type: "tel", dir: "ltr", inputMode: "tel" })}</Field>
                 <Field label={tw.whatsapp}>{text("whatsapp", { type: "tel", dir: "ltr", inputMode: "tel" })}</Field>
@@ -150,7 +150,7 @@ export function WorkshopSheet({
               <Field label={tw.brandsField} hint={tw.brandsHint}>
                 {text("brands")}
               </Field>
-              <Check label={tw.dealerField} hint={tw.dealerHint} checked={form.dealer} onChange={(v) => set("dealer", v)} />
+              <Checkbox label={<span className="font-medium">{tw.dealerField}</span>} description={tw.dealerHint} checked={form.dealer} onCheckedChange={(v) => set("dealer", v)} />
             </div>
             <SheetFooter className="mt-auto flex-row gap-2">
               <Button type="submit" disabled={pending} data-testid="workshop-save">
@@ -164,17 +164,5 @@ export function WorkshopSheet({
         </SheetContent>
       </Sheet>
     </>
-  );
-}
-
-function Check({ label, hint, checked, onChange }: { label: string; hint: string; checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <label className="flex cursor-pointer items-start gap-3 text-body">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-4 accent-brand" />
-      <span className="flex flex-col gap-0.5">
-        <span className="font-medium">{label}</span>
-        <span className="text-caption text-tertiary">{hint}</span>
-      </span>
-    </label>
   );
 }

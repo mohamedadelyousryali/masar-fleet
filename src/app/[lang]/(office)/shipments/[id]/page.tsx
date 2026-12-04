@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { PageHeader } from "@/components/fleet/page-header";
+import { PageHeader } from "@/components/organisms/page-header";
 import { notFound } from "next/navigation";
 import { ChevronDown, TriangleAlert } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge } from "@/components/fleet/status-badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/molecules/card";
+import { PlateNumber } from "@/components/atoms/plate-number";
+import { Badge } from "@/components/atoms/badge";
 import { AssignButton } from "@/components/shipments/assign-button";
 import { ManualAssign } from "@/components/shipments/manual-assign";
 import { ShipmentForm } from "@/components/shipments/shipment-form";
@@ -18,9 +18,11 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatDate, formatNumber, formatTime } from "@/lib/format";
 import { getCurrentUser } from "@/lib/session";
 import { canAct } from "@/lib/auth/permissions";
-import { NoAccess } from "@/components/fleet/no-access";
+import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { formPlaces, riyadhParts } from "../form-data";
+import { DescriptionList, DescriptionRow } from "@/components/molecules/description-list";
+import { Timeline, TimelineItem } from "@/components/molecules/timeline";
 
 
 // One shipment: its details, its vehicle and place in the route, what the
@@ -124,7 +126,7 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
         <h1 className="text-heading">
           <span dir="ltr">{shipmentNo(sh.number)}</span> · {locale === "ar" ? sh.customerAr : sh.customerEn}
         </h1>
-        <StatusBadge tone={STATUS_TONE[st.status]}>{ts.statuses[st.status]}</StatusBadge>
+        <Badge dot tone={STATUS_TONE[st.status]}>{ts.statuses[st.status]}</Badge>
         {sh.incident && (
           <Link prefetch={false} href={`/${locale}/incidents/${sh.incident.id}`} className="text-body text-tertiary hover:underline">
             {fill(td.incident, { n: `INC-${sh.incident.number}` })}
@@ -142,14 +144,13 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
             <CardTitle>{td.details}</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="divide-y text-body">
+            <DescriptionList className="text-body">
               {rows.map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-4 py-2">
-                  <dt className="text-tertiary">{label}</dt>
-                  <dd className="text-end">{value}</dd>
-                </div>
+                <DescriptionRow key={label} label={label}>
+                  {value}
+                </DescriptionRow>
               ))}
-            </dl>
+            </DescriptionList>
           </CardContent>
         </Card>
 
@@ -262,23 +263,21 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
             <CardTitle>{td.history}</CardTitle>
           </CardHeader>
           <CardContent>
-            <ol className="relative border-s ps-5 text-body">
+            <Timeline className="text-body">
               {!sh.events.some((e) => e.kind === "created" || e.kind === "imported") && (
-                <li className="mb-3">
-                  <span className="absolute -start-1.5 mt-1.5 size-3 rounded-full border-medium border-(--color-bg-surface) bg-(--color-text-tertiary)" />
+                <TimelineItem tone="neutral" className="last:mb-3">
                   {td.inPlan}
-                </li>
+                </TimelineItem>
               )}
               {sh.events.map((e) => (
-                <li key={e.id} className="mb-3 last:mb-0">
-                  <span className="absolute -start-1.5 mt-1.5 size-3 rounded-full border-medium border-(--color-bg-surface) bg-brand-solid" />
+                <TimelineItem key={e.id}>
                   <p>{eventText(e)}</p>
                   <time className="text-caption text-tertiary">
                     {formatDate(e.at, locale)} · {time(e.at)}
                   </time>
-                </li>
+                </TimelineItem>
               ))}
-            </ol>
+            </Timeline>
           </CardContent>
         </Card>
       </div>

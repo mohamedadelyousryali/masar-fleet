@@ -1,11 +1,12 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { NoAccess } from "@/components/fleet/no-access";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/molecules/card";
+import { NoAccess } from "@/components/molecules/no-access";
 import { AddBranchForm, DeleteBranchButton } from "@/components/settings/branches";
 import { branchName, branchUsage, listBranches } from "@/db/queries/branches";
 import { isCity } from "@/domain/settings/cities";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatNumber } from "@/lib/format";
 import { pageAccess } from "@/lib/auth/guard";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 export default async function BranchesPage() {
   const locale = await getLocale();
@@ -23,9 +24,9 @@ export default async function BranchesPage() {
       </CardHeader>
       <CardContent className="space-y-4 p-0">
         <div className="overflow-x-auto">
-          <table className="w-full text-body">
-            <thead className="bg-neutral-subtle text-tertiary">
-              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong">
+          <Table inset="lg">
+            <TableHeader>
+              <tr>
                 <th>{tb.name}</th>
                 <th>{tb.city}</th>
                 <th className="text-end!">{tb.vehicles}</th>
@@ -34,13 +35,13 @@ export default async function BranchesPage() {
                 <th className="text-end!">{tb.workshops}</th>
                 <th />
               </tr>
-            </thead>
-            <tbody className="divide-y divide-subtle">
+            </TableHeader>
+            <TableBody>
               {branches.map((b) => {
                 const u = usage(b.id);
                 const inUse = u.vehicles + u.drivers + u.users + u.invites > 0;
                 return (
-                  <tr key={b.id} className="[&>td]:px-4 [&>td]:py-3">
+                  <tr key={b.id}>
                     <td className="font-medium">{branchName(b, locale)}</td>
                     <td>{isCity(b.city) ? t.settings.cities[b.city] : b.city}</td>
                     <td className="text-end tabular-nums">{n(u.vehicles)}</td>
@@ -59,8 +60,8 @@ export default async function BranchesPage() {
                   </tr>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         <div className="px-4 pb-1">
           <AddBranchForm locale={locale} t={t.settings} />

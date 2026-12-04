@@ -3,9 +3,9 @@
 // record, what to do) and the conversation with the driver about this fill.
 import Link from "next/link";
 import { ArrowLeft, ExternalLink, X } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge } from "@/components/fleet/status-badge";
+import { buttonVariants } from "@/components/atoms/button";
+import { PlateNumber } from "@/components/atoms/plate-number";
+import { Badge } from "@/components/atoms/badge";
 import { describeFlag } from "@/components/incidents/describe";
 import type { FuelRow, fuelFillExtras } from "@/db/queries/ops";
 import { fillQuestion } from "@/domain/fuel/ask";
@@ -72,7 +72,7 @@ export function FillPanel(props: Props) {
           scroll={false}
           aria-label={tp.close}
           className={cn(
-            buttonVariants({ size: "icon-sm", variant: "ghost" }),
+            buttonVariants({ size: "sm", iconOnly: true, variant: "ghost" }),
             "absolute end-3 top-3 laptop:hidden",
           )}
         >
@@ -113,7 +113,7 @@ function Header({
         scroll={false}
         aria-label={tp.close}
         className={cn(
-          buttonVariants({ size: "icon-sm", variant: "ghost" }),
+          buttonVariants({ size: "sm", iconOnly: true, variant: "ghost" }),
           "hidden shrink-0 laptop:inline-flex",
         )}
       >
@@ -125,10 +125,10 @@ function Header({
 
 function StateBadge({ row, t }: { row: FuelRow; t: Dictionary }) {
   if (row.waiting)
-    return <StatusBadge tone="info">{t.fuel.state.waitingReply}</StatusBadge>;
+    return <Badge dot tone="info">{t.fuel.state.waitingReply}</Badge>;
   if (row.attention)
-    return <StatusBadge tone="warn">{t.fuel.state.attention}</StatusBadge>;
-  return <StatusBadge tone="neutral">{t.fuel.state.reviewed}</StatusBadge>;
+    return <Badge dot tone="warning">{t.fuel.state.attention}</Badge>;
+  return <Badge dot tone="neutral">{t.fuel.state.reviewed}</Badge>;
 }
 
 const section = "border-b p-4";
@@ -373,7 +373,7 @@ function Chat(props: Props & { name: string }) {
           href={hrefs.details}
           scroll={false}
           aria-label={tp.back}
-          className={buttonVariants({ size: "icon-sm", variant: "ghost" })}
+          className={buttonVariants({ size: "sm", iconOnly: true, variant: "ghost" })}
         >
           <ArrowLeft className="icon-size-md rtl:-scale-x-100" />
         </Link>
@@ -404,9 +404,9 @@ function Chat(props: Props & { name: string }) {
         </p>
         <span className="mt-2 flex flex-wrap gap-1">
           {row.flags.map((f) => (
-            <StatusBadge key={f.kind} tone="warn">
+            <Badge dot key={f.kind} tone="warning">
               {t.fuel.rules[f.kind]}
-            </StatusBadge>
+            </Badge>
           ))}
         </span>
       </div>
