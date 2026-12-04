@@ -13,7 +13,7 @@ import { fill, type Dictionary } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/config";
 import { formatNumber, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { TableHeader } from "@/components/atoms/table";
+import { TableHeader } from "@/components/molecules/table";
 
 // Reason lines under a suggestion: "On the way to Granada Mall at 13:00 · 2,500 kg spare".
 // The action column sticks to the end edge, so Assign stays in reach when the

@@ -7,7 +7,7 @@ import * as s from "@/db/schema";
 import { branchName, listBranches } from "@/db/queries/branches";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { pageAccess } from "@/lib/auth/guard";
-import { Table, TableHeader, TableBody } from "@/components/atoms/table";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 // Settings → Workshops (docs/ux/maintenance-cycle.md, Setup): the company's
 // own list. Phone and location go to the driver with the WO task; makes and

@@ -23,7 +23,7 @@ import type { Movement } from "@/simulator/engine";
 import { cn } from "@/lib/utils";
 import { segmentClass, segmentedClass } from "@/components/atoms/segmented";
 import { Skeleton } from "@/components/atoms/skeleton";
-import { Table, TableHeader, TableBody } from "@/components/atoms/table";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 // MapLibre touches `window`, so it only loads in the browser.
 const FleetMap = dynamic(() => import("./fleet-map").then((m) => m.FleetMap), {

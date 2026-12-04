@@ -25,7 +25,7 @@ import { getWorkOrder } from "@/db/queries/ops";
 import { isPreventive } from "@/domain/maintenance/faults";
 import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { getThresholds } from "@/server/settings";
-import { Table, TableHeader, TableBody } from "@/components/atoms/table";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 // Tabs from the IA (D3). Fuel, Maintenance and Costs read the last 30 days
 // (docs/ux/monitoring.md).

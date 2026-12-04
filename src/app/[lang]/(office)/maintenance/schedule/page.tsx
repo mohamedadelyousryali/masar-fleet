@@ -42,7 +42,7 @@ import { NoAccess, ViewOnlyNote } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { MaintenanceTabs } from "@/components/maintenance/maintenance-tabs";
 import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
-import { Table, TableHeader, TableBody } from "@/components/atoms/table";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 // One chip per scheduled service (Features.md §7); under it, what needs
 // booking, most urgent first. Vehicles still inside their interval aren't

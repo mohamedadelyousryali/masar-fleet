@@ -14,7 +14,7 @@ import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import { resendInviteAction, updateUserAction } from "@/server/user-actions";
 import { DeactivateDialog, InviteSheet, RevokeDialog, UserSheet, statusLabel, type UserRow, type UsersCtx } from "./user-sheets";
-import { Table, TableHeader, TableBody } from "@/components/atoms/table";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 // Status as a colored dot and plain text; color stays for meaning only.
 const DOT = { active: "bg-success-solid", invited: "bg-info-solid", inactive: "bg-(--color-text-tertiary)/40", expired: "bg-warning-solid" } as const;

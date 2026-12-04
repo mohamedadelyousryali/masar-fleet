@@ -24,7 +24,7 @@ import { NoAccess, ViewOnlyNote } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { getThresholds } from "@/server/settings";
 import type { Locale } from "@/i18n/config";
-import { Table, TableHeader, TableBody } from "@/components/atoms/table";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 // History periods; "" is the default, the last 3 months.
 const PERIODS = ["", "month", "year", "all"] as const;

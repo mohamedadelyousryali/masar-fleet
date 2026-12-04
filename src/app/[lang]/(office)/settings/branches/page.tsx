@@ -6,7 +6,7 @@ import { isCity } from "@/domain/settings/cities";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatNumber } from "@/lib/format";
 import { pageAccess } from "@/lib/auth/guard";
-import { Table, TableHeader, TableBody } from "@/components/atoms/table";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 export default async function BranchesPage() {
   const locale = await getLocale();

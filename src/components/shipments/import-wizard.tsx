@@ -28,7 +28,7 @@ import {
   type RowError,
   type RowValues,
 } from "@/domain/dispatch/import";
-import { Table, TableHeader } from "@/components/atoms/table";
+import { Table, TableHeader } from "@/components/molecules/table";
 
 type T = Dictionary["shipments"]["import"];
 type SerialContext = Omit<ImportContext, "now">;
