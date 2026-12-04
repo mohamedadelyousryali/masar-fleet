@@ -70,6 +70,7 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `switch` | Atom | [`src/components/atoms/switch.tsx`](../../../src/components/atoms/switch.tsx) | [`switch.stories.tsx`](../../../src/stories/components/atoms/switch.stories.tsx) |
 | `textarea` | Atom | [`src/components/atoms/textarea.tsx`](../../../src/components/atoms/textarea.tsx) | [`textarea.stories.tsx`](../../../src/stories/components/atoms/textarea.stories.tsx) |
 | `tooltip` | Atom | [`src/components/atoms/tooltip.tsx`](../../../src/components/atoms/tooltip.tsx) | — |
+| `alert` | Molecule | [`src/components/molecules/alert.tsx`](../../../src/components/molecules/alert.tsx) | — |
 | `alert-dialog` | Molecule | [`src/components/molecules/alert-dialog.tsx`](../../../src/components/molecules/alert-dialog.tsx) | — |
 | `card` | Molecule | [`src/components/molecules/card.tsx`](../../../src/components/molecules/card.tsx) | [`card.stories.tsx`](../../../src/stories/components/molecules/card.stories.tsx) |
 | `chart` | Molecule | [`src/components/molecules/chart.tsx`](../../../src/components/molecules/chart.tsx) | — |

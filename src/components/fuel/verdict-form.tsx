@@ -11,6 +11,7 @@ import type { FuelVerdict } from "@/db/schema";
 import type { DataFix } from "@/domain/fuel/anomaly";
 import { useAction } from "@/lib/use-action";
 import { Textarea } from "@/components/atoms/textarea";
+import { Alert } from "@/components/molecules/alert";
 
 const ORDER: FuelVerdict[] = ["fraud", "mechanical", "behavior", "data_error", "ok"];
 type Code = "not_found" | "note_required" | "driver_not_heard" | "locked";
@@ -134,7 +135,7 @@ export function VerdictForm({
           )}
         </fieldset>
       )}
-      {blocked && <p className="rounded-lg bg-warning-solid/10 px-3 py-2 text-caption text-warning">{labels.fraudNeedsAnswer}</p>}
+      {blocked && <Alert tone="warning" size="sm">{labels.fraudNeedsAnswer}</Alert>}
       <Textarea
         value={note}
         onChange={(e) => setNote(e.target.value)}

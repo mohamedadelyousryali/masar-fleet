@@ -33,6 +33,7 @@ import {
   WorkshopContact,
 } from "@/components/maintenance/wo-phase2";
 import { WoProgress, nextStepText } from "@/components/maintenance/wo-progress";
+import { Alert } from "@/components/molecules/alert";
 
 export default async function WorkOrderPage({
   params,
@@ -137,9 +138,9 @@ export default async function WorkOrderPage({
             </Link>
           </div>
         ) : (
-          <p className="mb-6 rounded-lg bg-info-solid/10 px-3 py-2 text-body text-info">
+          <Alert tone="info" className="mb-6">
             {tm.vehicleDown}
-          </p>
+          </Alert>
         ))}
 
       {/* Two columns on a wide screen: the order's story on the start side,

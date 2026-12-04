@@ -5,6 +5,7 @@ import { MailCheck } from "lucide-react";
 import { Button } from "@/components/atoms/button";
 import { Input } from "@/components/atoms/input";
 import { requestResetAction } from "@/server/auth-actions";
+import { Alert } from "@/components/molecules/alert";
 
 export function ForgotForm({
   locale,
@@ -32,9 +33,9 @@ export function ForgotForm({
         <Input name="email" type="email" autoComplete="email" required invalid={!!error} />
       </label>
       {error && (
-        <p role="alert" className="rounded-lg bg-danger-solid/10 px-3 py-2 text-body text-danger">
+        <Alert tone="danger" role="alert">
           {error}
-        </p>
+        </Alert>
       )}
       <Button type="submit" loading={pending}>
         {labels.sendLink}

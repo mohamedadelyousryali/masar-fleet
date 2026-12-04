@@ -7,6 +7,7 @@ import { Input } from "@/components/atoms/input";
 import { Button } from "@/components/atoms/button";
 import { driverSignInAction } from "@/server/auth-actions";
 import { cn } from "@/lib/utils";
+import { Alert } from "@/components/molecules/alert";
 
 type Labels = {
   phone: string;
@@ -90,9 +91,9 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
       </div>
 
       {error && (
-        <p role="alert" className="rounded-2xl bg-danger-solid/10 px-4 py-3 text-danger">
+        <Alert tone="danger" size="lg" role="alert">
           {error}
-        </p>
+        </Alert>
       )}
       <Button type="submit" size="lg" loading={pending} disabled={pin.length !== 4}>
         {labels.signInButton}

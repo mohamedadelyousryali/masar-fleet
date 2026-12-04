@@ -6,6 +6,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/atoms/button";
 import { Input } from "@/components/atoms/input";
 import { signInAction } from "@/server/auth-actions";
+import { Alert } from "@/components/molecules/alert";
 
 type Labels = {
   email: string;
@@ -66,9 +67,9 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
         />
       </label>
       {error && (
-        <p id="signin-error" role="alert" className="rounded-lg bg-danger-solid/10 px-3 py-2 text-body text-danger">
+        <Alert tone="danger" id="signin-error" role="alert">
           {error}
-        </p>
+        </Alert>
       )}
       <Button type="submit" loading={pending}>
         {labels.submit}

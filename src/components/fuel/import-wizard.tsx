@@ -29,6 +29,7 @@ import {
   type FuelRowValues,
 } from "@/domain/fuel/import";
 import { Table, TableHeader } from "@/components/molecules/table";
+import { Alert } from "@/components/molecules/alert";
 
 type T = Dictionary["fuel"]["import"];
 type Row = { rowNumber: number; values: FuelRowValues };
@@ -282,12 +283,12 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
           </p>
 
           {unknownPlates.length > 0 && (
-            <p className="mt-3 rounded-lg bg-warning-solid/10 px-3 py-2 text-body text-warning" data-unknown-plates>
+            <Alert tone="warning" className="mt-3" data-unknown-plates>
               {t.unknownPlates}{" "}
               <span dir="ltr" className="font-medium">
                 {unknownPlates.join(" · ")}
               </span>
-            </p>
+            </Alert>
           )}
 
           {problems.length > 0 && (
