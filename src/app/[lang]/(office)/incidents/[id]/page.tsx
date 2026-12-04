@@ -26,6 +26,7 @@ import { formatAgo, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { Timeline, TimelineItem } from "@/components/molecules/timeline";
 
 export default async function IncidentPage({ params }: PageProps<"/[lang]/incidents/[id]">) {
   const gate = await pageAccess("incidents", await getLocale());
@@ -256,20 +257,18 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
               <CardTitle>{ti.timeline}</CardTitle>
             </CardHeader>
             <CardContent>
-              <ol className="relative border-s ps-5">
+              <Timeline>
                 {inc.events.map((e) => (
-                  <li key={e.id} className="mb-4 last:mb-0">
-                    <span
-                      className={cn(
-                        "absolute -start-1.5 mt-1.5 size-3 rounded-full border-medium border-(--color-bg-surface)",
-                        e.kind === "opened" ? "bg-warning-solid" : e.kind === "closed" || (e.kind === "status" && e.data.to === "resolved") ? "bg-success-solid" : "bg-brand-solid"
-                      )}
-                    />
+                  <TimelineItem
+                    key={e.id}
+                    className="mb-4"
+                    tone={e.kind === "opened" ? "warning" : e.kind === "closed" || (e.kind === "status" && e.data.to === "resolved") ? "success" : "brand"}
+                  >
                     <p className="text-body">{describeEvent(e, actorName(e), t, locale, userName)}</p>
                     <time className="text-caption text-tertiary">{formatTime(e.at, locale)}</time>
-                  </li>
+                  </TimelineItem>
                 ))}
-              </ol>
+              </Timeline>
               {mttr !== null && <p className="mt-4 text-body-strong text-success">{fill(ti.mttr, { min: n(mttr) })}</p>}
             </CardContent>
           </Card>
