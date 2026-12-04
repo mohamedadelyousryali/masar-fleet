@@ -12,7 +12,6 @@ import { vehicleRouteToday } from "@/db/queries/shipments";
 import { shipmentNo } from "@/domain/dispatch/shipment";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { accessTo } from "@/lib/auth/permissions";
@@ -27,6 +26,7 @@ import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { getThresholds } from "@/server/settings";
 import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 import { tabClass } from "@/components/molecules/tabs";
+import { DescriptionList, DescriptionRow } from "@/components/molecules/description-list";
 
 // Tabs from the IA (D3). Fuel, Maintenance and Costs read the last 30 days
 // (docs/ux/monitoring.md).
@@ -271,15 +271,12 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
 
 function Specs({ rows }: { rows: [string, string, boolean?][] }) {
   return (
-    <dl className="divide-y text-body">
+    <DescriptionList className="text-body">
       {rows.map(([label, value, ltr]) => (
-        <div key={label} className="flex justify-between gap-4 py-2">
-          <dt className="text-tertiary">{label}</dt>
-          <dd dir={ltr ? "ltr" : undefined} className={cn("text-end", ltr && "font-mono text-caption")}>
-            {value}
-          </dd>
-        </div>
+        <DescriptionRow key={label} label={label} valueDir={ltr ? "ltr" : undefined} valueClassName={ltr ? "font-mono text-caption" : undefined}>
+          {value}
+        </DescriptionRow>
       ))}
-    </dl>
+    </DescriptionList>
   );
 }

@@ -19,6 +19,7 @@ import type { ComplianceDictionary } from "@/i18n/compliance-dictionary";
 import { fill } from "@/i18n/fill";
 import { EXPIRING_WITHIN_DAYS } from "@/domain/compliance/expiry";
 import { tabClass } from "@/components/molecules/tabs";
+import { DescriptionList, DescriptionRow } from "@/components/molecules/description-list";
 
 // The documents of one vehicle or driver, one tab each. A valid tab shows
 // its current file and dates; one that's expired or missing also opens its
@@ -359,18 +360,18 @@ function Current({ slot, labels, locale }: { slot: Slot; labels: Labels; locale:
             {te.missingBody}
           </p>
         )}
-        <dl className="divide-y">
+        <DescriptionList>
           {d && (
             <>
-              <Row label={te.number}>
+              <DescriptionRow className="items-center py-2.5" label={te.number}>
                 <span dir="ltr" className="font-mono text-body">
                   {d.number}
                 </span>
-              </Row>
-              <Row label={te.expires}>{d.expires}</Row>
+              </DescriptionRow>
+              <DescriptionRow className="items-center py-2.5" label={te.expires}>{d.expires}</DescriptionRow>
             </>
           )}
-          <Row label={labels.renewAt}>
+          <DescriptionRow className="items-center py-2.5" label={labels.renewAt}>
             {slot.renewAt.url ? (
               <a href={slot.renewAt.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-brand hover:underline" data-testid="doc-renew-at">
                 {slot.renewAt.site}
@@ -381,8 +382,8 @@ function Current({ slot, labels, locale }: { slot: Slot; labels: Labels; locale:
                 {slot.renewAt.site}
               </span>
             )}
-          </Row>
-        </dl>
+          </DescriptionRow>
+        </DescriptionList>
         {slot.holdsUp && <p className="rounded-lg bg-neutral-subtle/60 px-3 py-2 text-caption text-tertiary">{slot.holdsUp}</p>}
         {d &&
           (d.fileId ? (
@@ -398,14 +399,6 @@ function Current({ slot, labels, locale }: { slot: Slot; labels: Labels; locale:
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-4 py-2.5">
-      <dt className="text-tertiary">{label}</dt>
-      <dd className="text-end">{children}</dd>
-    </div>
-  );
-}
 
 // Every filing of this document, newest first, each with its own PDF. The
 // newest one is the term in force, unless it has run out. On wide screens the

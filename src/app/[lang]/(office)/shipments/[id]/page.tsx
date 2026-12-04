@@ -21,6 +21,7 @@ import { canAct } from "@/lib/auth/permissions";
 import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { formPlaces, riyadhParts } from "../form-data";
+import { DescriptionList, DescriptionRow } from "@/components/molecules/description-list";
 
 
 // One shipment: its details, its vehicle and place in the route, what the
@@ -142,14 +143,13 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
             <CardTitle>{td.details}</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="divide-y text-body">
+            <DescriptionList className="text-body">
               {rows.map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-4 py-2">
-                  <dt className="text-tertiary">{label}</dt>
-                  <dd className="text-end">{value}</dd>
-                </div>
+                <DescriptionRow key={label} label={label}>
+                  {value}
+                </DescriptionRow>
               ))}
-            </dl>
+            </DescriptionList>
           </CardContent>
         </Card>
 
