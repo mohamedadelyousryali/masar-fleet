@@ -18,6 +18,7 @@ import type { DocumentType } from "@/db/schema";
 import type { ComplianceDictionary } from "@/i18n/compliance-dictionary";
 import { fill } from "@/i18n/fill";
 import { EXPIRING_WITHIN_DAYS } from "@/domain/compliance/expiry";
+import { tabClass } from "@/components/molecules/tabs";
 
 // The documents of one vehicle or driver, one tab each. A valid tab shows
 // its current file and dates; one that's expired or missing also opens its
@@ -88,10 +89,7 @@ export function EntityDocs({
             onClick={() => setActive(s.type)}
             data-testid={`doc-tab-${s.type}`}
             data-ok={s.ok}
-            className={cn(
-              "-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-medium px-3 py-2 text-body whitespace-nowrap transition-colors",
-              s.type === active ? "border-brand font-medium text-default" : "border-transparent text-tertiary hover:text-default",
-            )}
+            className={cn(tabClass(s.type === active), "inline-flex shrink-0 items-center gap-1.5")}
           >
             {s.ok ? <CircleCheck className="icon-size-md icon-success" /> : <CircleAlert className="icon-size-md icon-danger" />}
             {s.label}
