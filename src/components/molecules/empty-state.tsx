@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 // empty list, a chart with no data, a missing record.
 
 export const EMPTY_STATE_SIZES = ["sm", "md", "lg"] as const;
-export const EMPTY_STATE_TONES = ["neutral", "success"] as const;
+export const EMPTY_STATE_TONES = ["neutral", "success", "danger"] as const;
 export type EmptyStateSize = (typeof EMPTY_STATE_SIZES)[number];
 export type EmptyStateTone = (typeof EMPTY_STATE_TONES)[number];
 
@@ -19,9 +19,10 @@ const SIZE: Record<EmptyStateSize, { box: string; icon: string; title: string; t
   lg: { box: "rounded-xl py-20", icon: "icon-size-xl", title: "mt-3 font-medium", text: "mt-1 max-w-sm text-body text-tertiary", textAlone: "mt-3 text-body text-tertiary" },
 };
 // neutral: nothing here yet. success: nothing here because all is well (no open incidents).
-const TONE: Record<EmptyStateTone, string> = { neutral: "icon-tertiary", success: "icon-success" };
+// danger: the page failed to load (page-error).
+const TONE: Record<EmptyStateTone, string> = { neutral: "icon-tertiary", success: "icon-success", danger: "icon-danger" };
 
-export type EmptyStateProps = {
+export type EmptyStateProps = Omit<React.ComponentProps<"div">, "title"> & {
   /** A lucide icon that says what is missing. */
   icon?: LucideIcon;
   /** neutral: nothing yet · success: nothing because all is well. */
@@ -33,17 +34,20 @@ export type EmptyStateProps = {
   /** A way forward: a button or a link. */
   action?: ReactNode;
   size?: EmptyStateSize;
-  className?: string;
-  style?: React.CSSProperties;
+  /** The title's element: h1 when the box is the whole page (no access). */
+  titleAs?: "p" | "h1" | "h2";
+  /** Extra lines after the description (an error's reference code). */
+  children?: ReactNode;
 };
 
-export function EmptyState({ icon: Icon, tone = "neutral", title, description, action, size = "md", className, style }: EmptyStateProps) {
+export function EmptyState({ icon: Icon, tone = "neutral", title, description, action, size = "md", titleAs: Title = "p", className, children, ...props }: EmptyStateProps) {
   const s = SIZE[size];
   return (
-    <div data-slot="empty-state" className={cn("grid place-items-center border border-dashed text-center", s.box, className)} style={style}>
+    <div data-slot="empty-state" className={cn("grid place-items-center border border-dashed text-center", s.box, className)} {...props}>
       {Icon && <Icon className={cn(s.icon, TONE[tone])} />}
-      {title && <p className={Icon ? s.title : s.title.replace(/^mt-\S+ /, "")}>{title}</p>}
+      {title && <Title className={Icon ? s.title : s.title.replace(/^mt-\S+ /, "")}>{title}</Title>}
       {description && <p className={title ? s.text : Icon ? s.textAlone : s.textAlone.replace(/^mt-\S+ /, "")}>{description}</p>}
+      {children}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
