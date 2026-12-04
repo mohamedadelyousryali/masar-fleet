@@ -22,6 +22,7 @@ import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { formPlaces, riyadhParts } from "../form-data";
 import { DescriptionList, DescriptionRow } from "@/components/molecules/description-list";
+import { Timeline, TimelineItem } from "@/components/molecules/timeline";
 
 
 // One shipment: its details, its vehicle and place in the route, what the
@@ -262,23 +263,21 @@ export default async function ShipmentPage({ params }: PageProps<"/[lang]/shipme
             <CardTitle>{td.history}</CardTitle>
           </CardHeader>
           <CardContent>
-            <ol className="relative border-s ps-5 text-body">
+            <Timeline className="text-body">
               {!sh.events.some((e) => e.kind === "created" || e.kind === "imported") && (
-                <li className="mb-3">
-                  <span className="absolute -start-1.5 mt-1.5 size-3 rounded-full border-medium border-(--color-bg-surface) bg-(--color-text-tertiary)" />
+                <TimelineItem tone="neutral" className="last:mb-3">
                   {td.inPlan}
-                </li>
+                </TimelineItem>
               )}
               {sh.events.map((e) => (
-                <li key={e.id} className="mb-3 last:mb-0">
-                  <span className="absolute -start-1.5 mt-1.5 size-3 rounded-full border-medium border-(--color-bg-surface) bg-brand-solid" />
+                <TimelineItem key={e.id}>
                   <p>{eventText(e)}</p>
                   <time className="text-caption text-tertiary">
                     {formatDate(e.at, locale)} · {time(e.at)}
                   </time>
-                </li>
+                </TimelineItem>
               ))}
-            </ol>
+            </Timeline>
           </CardContent>
         </Card>
       </div>
