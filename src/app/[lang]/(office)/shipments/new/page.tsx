@@ -1,4 +1,4 @@
-import { Card, CardContent } from "@/components/atoms/card";
+import { Card, CardContent } from "@/components/molecules/card";
 import { PageHeader } from "@/components/organisms/page-header";
 import { ShipmentForm } from "@/components/shipments/shipment-form";
 import { NoAccess } from "@/components/molecules/no-access";

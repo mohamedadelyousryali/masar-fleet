@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { Card, CardContent } from "@/components/atoms/card";
+import { Card, CardContent } from "@/components/molecules/card";
 import { Figure } from "@/components/atoms/figure";
 import { InfoTip } from "@/components/molecules/info-tip";
 import { cn } from "@/lib/utils";

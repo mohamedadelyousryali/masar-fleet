@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check, FileChartColumnIncreasing, Lock, Ellipsis, Users, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/atoms/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/molecules/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/molecules/dropdown-menu";
 import { Input } from "@/components/atoms/input";
 import { fill } from "@/i18n/fill";

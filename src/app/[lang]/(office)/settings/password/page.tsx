@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/molecules/card";
 import { PasswordForm } from "@/components/settings/account-forms";
 import { getDictionary } from "@/i18n/dictionary";
 

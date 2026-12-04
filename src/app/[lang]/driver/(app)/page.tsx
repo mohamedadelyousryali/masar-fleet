@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CircleCheck, Fuel, MapPin, Wrench } from "lucide-react";
-import { Card, CardContent } from "@/components/atoms/card";
+import { Card, CardContent } from "@/components/molecules/card";
 import { PlateNumber } from "@/components/atoms/plate-number";
 import { TripButton } from "@/components/driver/trip-button";
 import { CantDeliver } from "@/components/driver/cant-deliver";

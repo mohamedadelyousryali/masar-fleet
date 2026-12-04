@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/atoms/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/molecules/card";
 import { Badge } from "@/components/atoms/badge";
 import { NoAccess } from "@/components/molecules/no-access";
 import { WorkshopSheet } from "@/components/settings/workshops";
