@@ -36,7 +36,7 @@ import { canAct } from "@/lib/auth/permissions";
 import { branchOptions } from "@/db/queries/branches";
 import { StatCard, type StatTone } from "@/components/molecules/stat-card";
 import { segmentClass, segmentedClass } from "@/components/atoms/segmented";
-import { Table, TableBody } from "@/components/atoms/table";
+import { Table, TableBody } from "@/components/molecules/table";
 
 // Shipments (docs/ux/shipments.md): Dispatch and Trips in one table. Every
 // shipment today has a vehicle and driver; what falls out of the morning

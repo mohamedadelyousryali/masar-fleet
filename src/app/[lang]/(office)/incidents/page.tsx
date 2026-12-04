@@ -14,7 +14,7 @@ import { formatAgo, formatNumber, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
-import { Table, TableHeader, TableBody } from "@/components/atoms/table";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 import { EmptyState } from "@/components/molecules/empty-state";
 
 const VIEWS = ["active", "mine", "all"] as const;

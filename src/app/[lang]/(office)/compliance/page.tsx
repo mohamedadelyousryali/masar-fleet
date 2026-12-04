@@ -29,7 +29,7 @@ import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { branchOptions } from "@/db/queries/branches";
-import { Table, TableHeader, TableBody } from "@/components/atoms/table";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 type Snap = Awaited<ReturnType<typeof complianceSnapshot>>;
 type Doc = Snap["docs"][number];

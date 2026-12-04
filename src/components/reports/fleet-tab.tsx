@@ -15,7 +15,7 @@ import { formatPct, formatSar } from "@/lib/money";
 import { dayString } from "@/lib/report-period";
 import { cn } from "@/lib/utils";
 import type { Cell, Sheet } from "@/lib/xlsx";
-import { Table, TableHeader, TableBody } from "@/components/atoms/table";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 // The Fleet tab: what a km costs and where the money goes, across modules.
 // Returns the page content and the tables behind it, for the Download menu.

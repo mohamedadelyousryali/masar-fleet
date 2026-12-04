@@ -17,7 +17,7 @@ import { formatDecimal, formatPct, formatSar } from "@/lib/money";
 import { dayString } from "@/lib/report-period";
 import type { MeasureInfo } from "@/lib/report-format";
 import type { Cell, Sheet } from "@/lib/xlsx";
-import { Table, TableHeader, TableBody } from "@/components/atoms/table";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 const round = (v: number | null) => (v == null ? null : Math.round(v * 10) / 10);
 

@@ -68,7 +68,6 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `skeleton` | Atom | [`src/components/atoms/skeleton.tsx`](../../../src/components/atoms/skeleton.tsx) | [`skeleton.stories.tsx`](../../../src/stories/components/atoms/skeleton.stories.tsx) |
 | `spinner` | Atom | [`src/components/atoms/spinner.tsx`](../../../src/components/atoms/spinner.tsx) | [`spinner.stories.tsx`](../../../src/stories/components/atoms/spinner.stories.tsx) |
 | `switch` | Atom | [`src/components/atoms/switch.tsx`](../../../src/components/atoms/switch.tsx) | [`switch.stories.tsx`](../../../src/stories/components/atoms/switch.stories.tsx) |
-| `table` | Atom | [`src/components/atoms/table.tsx`](../../../src/components/atoms/table.tsx) | — |
 | `textarea` | Atom | [`src/components/atoms/textarea.tsx`](../../../src/components/atoms/textarea.tsx) | [`textarea.stories.tsx`](../../../src/stories/components/atoms/textarea.stories.tsx) |
 | `tooltip` | Atom | [`src/components/atoms/tooltip.tsx`](../../../src/components/atoms/tooltip.tsx) | — |
 | `alert-dialog` | Molecule | [`src/components/molecules/alert-dialog.tsx`](../../../src/components/molecules/alert-dialog.tsx) | — |
@@ -83,6 +82,7 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `select-menu` | Molecule | [`src/components/molecules/select-menu.tsx`](../../../src/components/molecules/select-menu.tsx) | — |
 | `sheet` | Molecule | [`src/components/molecules/sheet.tsx`](../../../src/components/molecules/sheet.tsx) | — |
 | `stat-card` | Molecule | [`src/components/molecules/stat-card.tsx`](../../../src/components/molecules/stat-card.tsx) | — |
+| `table` | Molecule | [`src/components/molecules/table.tsx`](../../../src/components/molecules/table.tsx) | — |
 | `data-table` | Organism | [`src/components/organisms/data-table.tsx`](../../../src/components/organisms/data-table.tsx) | — |
 | `page-header` | Organism | [`src/components/organisms/page-header.tsx`](../../../src/components/organisms/page-header.tsx) | — |
 | `page-skeleton` | Organism | [`src/components/organisms/page-skeleton.tsx`](../../../src/components/organisms/page-skeleton.tsx) | — |
@@ -91,7 +91,8 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 
 Why some of them sit where they do:
 
-- `card`, `table`, `tooltip`: several parts (`CardHeader`, `TableRow`, `TooltipContent`), but each is one element with its slots and uses no other Masar component.
+- `card`, `tooltip`: several parts (`CardHeader`, `TooltipContent`), but each is one element with its slots and uses no other Masar component.
+- `table`: a molecule, not an atom. Its rows hold other components (badges, plates, buttons, avatars), and it sets the density for everything inside it.
 - `header-actions`: the top bar's title and action slots, which pages portal into. `parent-link` and `page-header` use it.
 - `chart`, `dropdown-menu`: a frame plus its tooltip, legend or items, one job.
 - `no-access`, `not-found-state`, `page-error`: the empty and error states, an icon, a line and a button.

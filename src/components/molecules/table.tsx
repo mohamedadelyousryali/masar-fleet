@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-// The one table (docs/design-system/03-components/atoms/table.md).
+// The one table (docs/design-system/03-components/molecules/table.md).
 // A plain <table> that styles its own header and body cells, so a page keeps
 // writing native <tr>, <th> and <td> and only says how dense the table is:
 // - size: the row height. md for lists, sm for dense boards and panels,
