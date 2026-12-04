@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import type { Cell, Sheet } from "@/lib/xlsx";
 import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 import { Progress } from "@/components/atoms/progress";
+import { EmptyState } from "@/components/molecules/empty-state";
 
 // The Fleet tab: what a km costs and where the money goes, across modules.
 // Returns the page content and the tables behind it, for the Download menu.
@@ -136,13 +137,12 @@ export async function fleetTab(ctx: {
   const content = (
     <>
     {empty ? (
-      <div className="grid place-items-center rounded-xl border border-dashed py-20 text-center">
-        <ChartColumn className="icon-size-xl icon-tertiary" />
-        <p className="mt-3 font-medium">{tr.empty}</p>
-        <p className="mt-1 max-w-sm text-body text-tertiary">
-          {fill(tr.emptyHint, { date: earliest ? formatDate(earliest, locale) : "—" })}
-        </p>
-      </div>
+      <EmptyState
+        size="lg"
+        icon={ChartColumn}
+        title={tr.empty}
+        description={fill(tr.emptyHint, { date: earliest ? formatDate(earliest, locale) : "—" })}
+      />
     ) : (
       <>
         {/* The four headline numbers in one row, like the other tabs. Then the

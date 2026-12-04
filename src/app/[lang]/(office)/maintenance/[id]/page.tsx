@@ -118,7 +118,7 @@ export default async function WorkOrderPage({
           there so the maintenance → dispatch handoff doesn't get lost. */}
       {offRoad &&
         (wo.releasedTrips.total > 0 ? (
-          <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-info-solid/10 px-3 py-2 text-body text-info">
+          <Alert tone="info" className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
             <p>
               {fill(tm.released, {
                 n: formatNumber(wo.releasedTrips.total, locale),
@@ -137,7 +137,7 @@ export default async function WorkOrderPage({
               {tm.openDispatch}
               <ArrowLeft className="icon-size-md ltr:rotate-180" />
             </Link>
-          </div>
+          </Alert>
         ) : (
           <Alert tone="info" className="mb-6">
             {tm.vehicleDown}
