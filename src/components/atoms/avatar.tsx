@@ -1,108 +1,63 @@
-"use client"
+import { cn } from "@/lib/utils";
 
-import * as React from "react"
-import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar"
-import { cn } from "@/lib/utils"
+// The one avatar (docs/design-system/03-components/atoms/avatar.md).
+// A person as a circle: their photo, or the first letters of their name on
+// the brand color. Decorative next to the name it belongs to (aria-hidden);
+// the name itself is always written beside it.
 
-function Avatar({
-  className,
-  size = "default",
-  ...props
-}: AvatarPrimitive.Root.Props & {
-  size?: "default" | "sm" | "lg"
-}) {
-  return (
-    <AvatarPrimitive.Root
-      data-slot="avatar"
-      data-size={size}
-      className={cn(
-        "group/avatar relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:border-default after:mix-blend-darken data-[size=lg]:size-10 data-[size=sm]:size-6 dark:after:mix-blend-lighten",
-        className
-      )}
-      {...props}
-    />
-  )
+export const AVATAR_SIZES = ["sm", "md", "lg"] as const;
+export const AVATAR_VARIANTS = ["subtle", "solid"] as const;
+export type AvatarSize = (typeof AVATAR_SIZES)[number];
+export type AvatarVariant = (typeof AVATAR_VARIANTS)[number];
+
+const SIZE: Record<AvatarSize, string> = {
+  sm: "size-6 text-label",
+  md: "size-8 text-body-strong",
+  lg: "size-9 text-body-strong",
+};
+// subtle: a list of people (message threads). solid: the signed-in user.
+const VARIANT: Record<AvatarVariant, string> = {
+  subtle: "bg-brand-subtle text-brand",
+  solid: "bg-brand-solid text-on-brand",
+};
+
+/** The first letter of the first `count` words: "Ahmed Ali" → "AA", «أحمد علي» → «أع». */
+export function initials(name: string, count = 2) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, count)
+    .map((w) => w[0])
+    .join("");
 }
 
-function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
-  return (
-    <AvatarPrimitive.Image
-      data-slot="avatar-image"
-      className={cn(
-        "aspect-square size-full rounded-full object-cover",
-        className
-      )}
-      {...props}
-    />
-  )
-}
+export type AvatarProps = {
+  /** The person's name, in the page's language. Its first letters show when there is no photo. */
+  name: string;
+  /** A photo URL. */
+  src?: string;
+  /** How many letters: 2 for a list of people, 1 where space is tight. */
+  letters?: 1 | 2;
+  /** sm 24 · md 32 · lg 36. */
+  size?: AvatarSize;
+  /** subtle for lists of people; solid for the signed-in user. */
+  variant?: AvatarVariant;
+  className?: string;
+};
 
-function AvatarFallback({
-  className,
-  ...props
-}: AvatarPrimitive.Fallback.Props) {
-  return (
-    <AvatarPrimitive.Fallback
-      data-slot="avatar-fallback"
-      className={cn(
-        "flex size-full items-center justify-center rounded-full bg-neutral-subtle text-body text-tertiary group-data-[size=sm]/avatar:text-caption",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
+function Avatar({ name, src, letters = 2, size = "md", variant = "subtle", className }: AvatarProps) {
   return (
     <span
-      data-slot="avatar-badge"
-      className={cn(
-        "absolute end-0 bottom-0 z-10 inline-flex items-center justify-center rounded-full bg-brand-solid text-on-brand bg-blend-color ring-medium ring-(--color-bg-surface) select-none",
-        "group-data-[size=sm]/avatar:size-2 group-data-[size=sm]/avatar:[&>svg]:hidden",
-        "group-data-[size=default]/avatar:size-2.5 group-data-[size=default]/avatar:[&>svg]:size-2",
-        "group-data-[size=lg]/avatar:size-3 group-data-[size=lg]/avatar:[&>svg]:size-2",
-        className
-      )}
-      {...props}
-    />
-  )
+      data-slot="avatar"
+      aria-hidden
+      className={cn("grid shrink-0 place-items-center overflow-hidden rounded-full select-none", SIZE[size], VARIANT[variant], className)}
+    >
+      {/* A plain img: avatars are tiny and decorative, next/image adds nothing here. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {src ? <img src={src} alt="" className="size-full object-cover" /> : initials(name, letters)}
+    </span>
+  );
 }
 
-function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="avatar-group"
-      className={cn(
-        "group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-medium *:data-[slot=avatar]:ring-(--color-bg-surface)",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function AvatarGroupCount({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="avatar-group-count"
-      className={cn(
-        "relative flex size-8 shrink-0 items-center justify-center rounded-full bg-neutral-subtle text-body text-tertiary ring-medium ring-(--color-bg-surface) group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=sm]/avatar-group:size-6 [&>svg]:size-4 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-export {
-  Avatar,
-  AvatarImage,
-  AvatarFallback,
-  AvatarGroup,
-  AvatarGroupCount,
-  AvatarBadge,
-}
+export { Avatar };
