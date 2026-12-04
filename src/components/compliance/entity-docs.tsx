@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CircleCheck, CircleAlert, Download, ExternalLink, FileText, Sparkles, Upload, X } from "lucide-react";
+import { CircleCheck, CircleAlert, Download, ExternalLink, FileText, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/atoms/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/molecules/card";
@@ -20,6 +20,7 @@ import { fill } from "@/i18n/fill";
 import { EXPIRING_WITHIN_DAYS } from "@/domain/compliance/expiry";
 import { tabClass } from "@/components/molecules/tabs";
 import { DescriptionList, DescriptionRow } from "@/components/molecules/description-list";
+import { Upload } from "@/components/molecules/upload";
 
 // The documents of one vehicle or driver, one tab each. A valid tab shows
 // its current file and dates; one that's expired or missing also opens its
@@ -135,8 +136,6 @@ function DocForm({
   const [read, setRead] = useState<{ number?: boolean; expiresAt?: boolean } | null>(null);
   const [reading, setReading] = useState(false);
   const [file, setFile] = useState<File | null>(null);
-  const [drag, setDrag] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<ErrorCode | null>(null);
   const err = (...codes: ErrorCode[]) => (error && codes.includes(error) ? t.errors[error] : null);
   const fileErr = err("file_required", "not_pdf", "too_big", "duplicate_file");
@@ -222,7 +221,6 @@ function DocForm({
       }
     >
       <CardContent className="flex flex-col gap-5">
-      <input ref={fileRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => (pick(e.target.files?.[0]), (e.target.value = ""))} data-testid="doc-file" />
       {file ? (
         <div className={cn("flex items-center gap-3 rounded-lg border bg-neutral-subtle/50 px-3 py-2.5", fileErr && "border-danger/50")} data-testid="doc-file-chip">
           <FileText className="icon-size-lg shrink-0 icon-tertiary" />
@@ -245,27 +243,16 @@ function DocForm({
           </button>
         </div>
       ) : (
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          onDragOver={(e) => (e.preventDefault(), setDrag(true))}
-          onDragLeave={() => setDrag(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDrag(false);
-            pick(e.dataTransfer.files?.[0]);
-          }}
-          data-invalid={!!fileErr || undefined}
-          className={cn(
-            "flex flex-col items-center justify-center gap-2 rounded-xl border-medium border-dashed px-4 py-8 text-body text-tertiary transition-colors hover:bg-neutral-subtle/50 data-invalid:border-danger/60",
-            drag && "border-brand bg-brand-solid/5 text-brand",
-          )}
+        <Upload
+          size="md"
+          accept="application/pdf,.pdf"
+          title={te.drop}
+          hint={t.fileHint}
+          invalid={!!fileErr}
+          onFile={(f) => pick(f)}
           data-testid="doc-drop"
-        >
-          <Upload className="icon-size-xl" />
-          {te.drop}
-          <span className="text-caption">{t.fileHint}</span>
-        </button>
+          inputProps={{ "data-testid": "doc-file" } as React.ComponentProps<"input">}
+        />
       )}
       {fileErr && (
         <p role="alert" className="-mt-3 text-caption text-danger">
