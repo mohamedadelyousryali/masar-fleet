@@ -55,7 +55,7 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `card` | Atom | [`src/components/atoms/card.tsx`](../../../src/components/atoms/card.tsx) | [`card.stories.tsx`](../../../src/stories/components/atoms/card.stories.tsx) |
 | `checkbox` | Atom | [`src/components/atoms/checkbox.tsx`](../../../src/components/atoms/checkbox.tsx) | [`checkbox.stories.tsx`](../../../src/stories/components/atoms/checkbox.stories.tsx) |
 | `figure` | Atom | [`src/components/atoms/figure.tsx`](../../../src/components/atoms/figure.tsx) | — |
-| `filter-chip` | Atom | [`src/components/atoms/filter-chip.tsx`](../../../src/components/atoms/filter-chip.tsx) | — |
+| `filter-chip` | Atom | [`src/components/atoms/filter-chip.tsx`](../../../src/components/atoms/filter-chip.tsx) | [`filter-chip.stories.tsx`](../../../src/stories/components/atoms/filter-chip.stories.tsx) |
 | `header-actions` | Atom | [`src/components/atoms/header-actions.tsx`](../../../src/components/atoms/header-actions.tsx) | — |
 | `input` | Atom | [`src/components/atoms/input.tsx`](../../../src/components/atoms/input.tsx) | [`input.stories.tsx`](../../../src/stories/components/atoms/input.stories.tsx) |
 | `link-pending` | Atom | [`src/components/atoms/link-pending.tsx`](../../../src/components/atoms/link-pending.tsx) | — |
@@ -63,7 +63,7 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `plate-number` | Atom | [`src/components/atoms/plate-number.tsx`](../../../src/components/atoms/plate-number.tsx) | — |
 | `radio` | Atom | [`src/components/atoms/radio.tsx`](../../../src/components/atoms/radio.tsx) | [`radio.stories.tsx`](../../../src/stories/components/atoms/radio.stories.tsx) |
 | `scroll-area` | Atom | [`src/components/atoms/scroll-area.tsx`](../../../src/components/atoms/scroll-area.tsx) | — |
-| `segmented` | Atom | [`src/components/atoms/segmented.tsx`](../../../src/components/atoms/segmented.tsx) | — |
+| `segmented` | Atom | [`src/components/atoms/segmented.tsx`](../../../src/components/atoms/segmented.tsx) | [`segmented.stories.tsx`](../../../src/stories/components/atoms/segmented.stories.tsx) |
 | `separator` | Atom | [`src/components/atoms/separator.tsx`](../../../src/components/atoms/separator.tsx) | — |
 | `skeleton` | Atom | [`src/components/atoms/skeleton.tsx`](../../../src/components/atoms/skeleton.tsx) | [`skeleton.stories.tsx`](../../../src/stories/components/atoms/skeleton.stories.tsx) |
 | `spinner` | Atom | [`src/components/atoms/spinner.tsx`](../../../src/components/atoms/spinner.tsx) | [`spinner.stories.tsx`](../../../src/stories/components/atoms/spinner.stories.tsx) |
