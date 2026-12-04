@@ -13,8 +13,8 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatAgo, formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { pageAccess } from "@/lib/auth/guard";
 import { DOCUMENT_SCOPE, MODULES, PERMISSIONS } from "@/lib/auth/permissions";
-import { cn } from "@/lib/utils";
 import { Table, TableBody } from "@/components/molecules/table";
+import { tabClass } from "@/components/molecules/tabs";
 
 const ROLES = s.roleEnum.enumValues;
 const STATUSES: Status[] = ["active", "invited", "inactive", "expired"];
@@ -108,10 +108,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/use
             key={k}
             href={k === "roles" ? "?tab=roles" : "?"}
             aria-current={tab === k ? "page" : undefined}
-            className={cn(
-              "-mb-px border-b-medium px-3 py-2",
-              tab === k ? "border-brand font-medium text-default" : "border-transparent text-tertiary hover:text-default",
-            )}
+            className={tabClass(tab === k)}
           >
             {tu.tabs[k]}
           </Link>

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import type { Locale } from "@/i18n/config";
-import { cn } from "@/lib/utils";
 import { Badge } from "@/components/atoms/badge";
+import { tabClass } from "@/components/molecules/tabs";
 
 export type MaintenanceTab = "active" | "history" | "schedule";
 
@@ -23,10 +23,7 @@ export function MaintenanceTabs({ current, locale, mt, due }: { current: Mainten
           href={tab.href}
           scroll={false}
           aria-current={current === tab.key ? "page" : undefined}
-          className={cn(
-            "-mb-px border-b-medium px-3 py-2 text-body transition-colors",
-            current === tab.key ? "border-brand font-medium text-default" : "border-transparent text-tertiary hover:text-default"
-          )}
+          className={tabClass(current === tab.key)}
           data-testid={`tab-${tab.key}`}
         >
           {mt.board.tabs[tab.key]}
