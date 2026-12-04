@@ -4,7 +4,7 @@ import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CircleCheck, Download, FileText, TriangleAlert, Upload } from "lucide-react";
+import { CircleCheck, Download, FileText, TriangleAlert } from "lucide-react";
 import { Button, buttonVariants } from "@/components/atoms/button";
 import { Card, CardContent } from "@/components/molecules/card";
 import { Input } from "@/components/atoms/input";
@@ -30,6 +30,7 @@ import {
 } from "@/domain/fuel/import";
 import { Table, TableHeader } from "@/components/molecules/table";
 import { Alert } from "@/components/molecules/alert";
+import { Upload } from "@/components/molecules/upload";
 
 type T = Dictionary["fuel"]["import"];
 type Row = { rowNumber: number; values: FuelRowValues };
@@ -92,7 +93,6 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
   const [remembered, setRemembered] = useState(false);
   const [edited, setEdited] = useState(false);
   const [rows, setRows] = useState<Row[] | null>(null);
-  const [over, setOver] = useState(false);
   const [result, setResult] = useState<{ imported: number; skipped: number; failed: number; flagged: number; rows: { row: Row; errors: FuelRowError[] }[] } | null>(null);
   const { pending: busy, run } = useAction();
 
@@ -207,29 +207,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
         </Card>
       ) : (
         !rows && (
-          <label
-            data-dropzone
-            onDragOver={(e) => {
-              e.preventDefault();
-              setOver(true);
-            }}
-            onDragLeave={() => setOver(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setOver(false);
-              const f = e.dataTransfer.files?.[0];
-              if (f) void onFile(f);
-            }}
-            className={cn(
-              "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-medium border-dashed bg-surface px-6 py-16 text-center transition-colors hover:bg-neutral-subtle/40",
-              over && "border-brand bg-brand-subtle"
-            )}
-          >
-            <Upload className="size-8 icon-tertiary" />
-            <span className="text-body-large font-medium">{t.dropTitle}</span>
-            <span className="text-body text-tertiary">{t.dropHint}</span>
-            <input type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => e.target.files?.[0] && void onFile(e.target.files[0])} />
-          </label>
+          <Upload data-dropzone accept=".csv,text/csv" title={t.dropTitle} hint={t.dropHint} onFile={(f) => void onFile(f)} />
         )
       )}
 
