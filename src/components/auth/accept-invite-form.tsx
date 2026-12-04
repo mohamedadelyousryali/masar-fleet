@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/atoms/button";
 import { Input } from "@/components/atoms/input";
 import { acceptInviteAction } from "@/server/user-actions";
+import { Alert } from "@/components/molecules/alert";
 
 // The invite link's page: set a password, then straight to the role's home.
 export function AcceptInviteForm({
@@ -34,9 +35,9 @@ export function AcceptInviteForm({
         </label>
       ))}
       {error && (
-        <p role="alert" className="rounded-lg bg-danger-solid/10 px-3 py-2 text-body text-danger">
+        <Alert tone="danger" role="alert">
           {error}
-        </p>
+        </Alert>
       )}
       <Button type="submit" loading={pending}>
         {labels.submit}

@@ -5,6 +5,7 @@ import { Phone } from "lucide-react";
 import { Input } from "@/components/atoms/input";
 import { Button } from "@/components/atoms/button";
 import { requestPinCodeAction, resetPinAction } from "@/server/auth-actions";
+import { Alert } from "@/components/molecules/alert";
 
 type Labels = {
   phone: string;
@@ -44,9 +45,9 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
           />
         </label>
         {sent?.error && (
-          <p role="alert" className="rounded-2xl bg-danger-solid/10 px-4 py-3 text-danger">
+          <Alert tone="danger" size="lg" role="alert">
             {labels.missingPin}
-          </p>
+          </Alert>
         )}
         <Button type="submit" size="lg" loading={sending}>
           {labels.sendCode}
@@ -71,9 +72,9 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
         <Input size="lg" name="pin" type="password" inputMode="numeric" autoComplete="new-password" maxLength={4} dir="ltr" className="tracking-wide" />
       </label>
       {result?.error && (
-        <p role="alert" className="rounded-2xl bg-danger-solid/10 px-4 py-3 text-danger">
+        <Alert tone="danger" size="lg" role="alert">
           {result.error === "invalid" ? labels.codeInvalid : labels.missingPin}
-        </p>
+        </Alert>
       )}
       <Button type="submit" size="lg" loading={saving}>
         {labels.savePin}

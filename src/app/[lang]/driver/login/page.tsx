@@ -13,6 +13,7 @@ import { LANGUAGE_NAMES, driverDictionaries } from "@/i18n/driver-dictionary";
 import { getCurrentDriver } from "@/lib/session";
 import { isDemoMode } from "@/lib/env";
 import { cn } from "@/lib/utils";
+import { Alert } from "@/components/molecules/alert";
 
 export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/driver/login">) {
   const [lang, current, sp] = await Promise.all([getRootLocale(), getCurrentDriver(), searchParams]);
@@ -53,10 +54,9 @@ export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/d
 
       <h1 className="text-heading">{t.signIn}</h1>
       {sp.reset === "1" && (
-        <p role="status" className="flex items-center gap-2 rounded-2xl bg-success-solid/10 px-4 py-3 text-success">
-          <CircleCheck className="icon-size-lg shrink-0" />
+        <Alert role="status" tone="success" size="lg" icon={<CircleCheck />}>
           {t.pinSaved}
-        </p>
+        </Alert>
       )}
       <PinSignIn
         lang={lang}
