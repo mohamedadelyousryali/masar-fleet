@@ -1,53 +1,29 @@
-import type { ReactNode } from "react";
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { ArrowUpRight, Ellipsis } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/atoms/button";
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, CARD_SIZES, type CardSize } from "@/components/atoms/card";
-import { PlateNumber } from "@/components/atoms/plate-number";
-import { Badge } from "@/components/atoms/badge";
-import { ComponentPage, Specimen, Stage } from "@/stories/kit/component";
-import { Callout, Section } from "@/stories/kit/docs";
-import { useT } from "@/stories/kit/env";
+import { ComponentPage, PropControls, Specimen, Stage } from "@/stories/kit/component";
+import { Section } from "@/stories/kit/docs";
+import { cn } from "@/lib/utils";
 
 // Components › Atoms › card. Doc: docs/design-system/03-components/atoms/card.md.
-// The five stories every component has (00-rules/components.md › 6).
+// One page: pick the properties, the row shows every state of that pick.
 
 const DESCRIPTION = {
-  ar: "السطح اللي بنحط عليه المحتوى: حافة، ظل خفيف، وزوايا بتكبر على الموبايل. المحتوى بيدخل من الأجزاء (header، content، footer).",
-  en: "The surface content sits on: an edge, a light shadow, and corners that grow on mobile. Content comes in through its parts (header, content, footer).",
+  ar: "السطح اللي المحتوى بيقعد عليه: حافة واحدة، وظل واحد، وزوايا بتكبر على الموبايل. هو slot container: المحتوى بيدخل من الأجزاء بتاعته. لما يبقى link أو button بياخد hover و focus.",
+  en: "The surface content sits on: one edge, one shadow, corners that grow on mobile. It is a slot container: the content comes in through its parts. As a link or a button it gets hover and focus.",
 };
 
-function Frame({ children }: { children: ReactNode }) {
-  return (
-    <ComponentPage name="card" level="atoms" status="beta" description={DESCRIPTION}>
-      {children}
-    </ComponentPage>
-  );
-}
+const L = (ar: string, en: string) => ({ ar, en });
 
-const PX: Record<CardSize, string> = { sm: "12", md: "16", lg: "24" };
-
-function Sample({ size, footer }: { size?: CardSize; footer?: boolean }) {
-  const t = useT();
-  return (
-    <Card size={size} className="w-72">
-      <CardHeader>
-        <CardTitle>{t({ ar: "آخر صيانة", en: "Last service" })}</CardTitle>
-        <CardDescription>{t({ ar: "من ١٢ يوم", en: "12 days ago" })}</CardDescription>
-      </CardHeader>
-      <CardContent className="text-secondary">{t({ ar: "تغيير زيت وفلتر في ورشة الرياض.", en: "Oil and filter change at the Riyadh workshop." })}</CardContent>
-      {footer && (
-        <CardFooter>
-          <Button variant="secondary" size="sm">
-            {t({ ar: "افتح أمر العمل", en: "Open work order" })}
-          </Button>
-        </CardFooter>
-      )}
-    </Card>
-  );
-}
-
-type PlaygroundArgs = { size: CardSize; element: "div" | "link" | "button"; selected: boolean; footer: boolean };
+// Hover and pressed drawn without the pointer: the same tokens the card uses
+// under :hover and :active when it is a link or a button.
+const DRAWN = {
+  hover: "border-strong shadow-surface-hover",
+  pressed: "bg-surface-hover",
+  focused: "focus-ring!",
+};
 
 const meta = {
   title: "Components/Atoms/card",
@@ -55,239 +31,108 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-function PlaygroundPage(a: PlaygroundArgs) {
-  const t = useT();
+function CardPage() {
+  const [size, setSize] = useState<CardSize>("md");
+  const [interactive, setInteractive] = useState(true);
+  const [header, setHeader] = useState(true);
+  const [title, setTitle] = useState("Truck 12");
+  const [description, setDescription] = useState(true);
+  const [descriptionText, setDescriptionText] = useState("Riyadh depot");
+  const [action, setAction] = useState(false);
+  const [content, setContent] = useState(true);
+  const [contentText, setContentText] = useState("Next service in 1,200 km");
+  const [footer, setFooter] = useState(false);
+  const [footerText, setFooterText] = useState("Updated 5 min ago");
+
   const body = (
     <>
-      <CardHeader>
-        <CardTitle>{t({ ar: "تويوتا هايلكس", en: "Toyota Hilux" })}</CardTitle>
-        <CardDescription>{t({ ar: "في الطريق · سالم العتيبي", en: "On the road · Salem Alotaibi" })}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <PlateNumber letters="ر س ع" number="4821" />
-      </CardContent>
-      {a.footer && (
-        <CardFooter>
-          <span className="text-caption text-tertiary">{t({ ar: "آخر تحديث من دقيقتين", en: "Updated 2 min ago" })}</span>
-        </CardFooter>
+      {header && (
+        <CardHeader>
+          <CardTitle>{title}</CardTitle>
+          {description && <CardDescription>{descriptionText}</CardDescription>}
+          {action && !interactive && (
+            <CardAction>
+              <Button size="sm" variant="ghost" iconOnly aria-label="More">
+                <MoreHorizontal />
+              </Button>
+            </CardAction>
+          )}
+        </CardHeader>
       )}
+      {content && <CardContent className="text-secondary">{contentText}</CardContent>}
+      {footer && <CardFooter className="text-caption text-tertiary">{footerText}</CardFooter>}
     </>
   );
-  const render = a.element === "link" ? <a href="#card" /> : a.element === "button" ? <button type="button" /> : undefined;
+
+  // A card that is a button gets hover, pressed and focus from the element;
+  // a plain card can only be selected. An action button inside a card that is
+  // a button would nest buttons, so interactive turns the action off.
+  const states: { caption: string; className?: string; selected?: boolean; disabled?: boolean }[] = interactive
+    ? [
+        { caption: "default" },
+        { caption: "hover", className: DRAWN.hover },
+        { caption: "pressed", className: DRAWN.pressed },
+        { caption: "focused", className: DRAWN.focused },
+        { caption: "selected", selected: true },
+        { caption: "disabled", disabled: true },
+      ]
+    : [{ caption: "default" }, { caption: "selected", selected: true }];
+
   return (
-    <Frame>
-      <Section n="01" title={{ ar: "جرّب", en: "Try it" }} description={{ ar: "غيّر الـ props من Controls تحت.", en: "Change the props in Controls below." }}>
-        <Stage fill="page" className="justify-center">
-          <Card size={a.size} selected={a.selected} render={render} className="w-80">
-            {body}
-          </Card>
-        </Stage>
+    <ComponentPage name="card" level="atoms" status="beta" description={DESCRIPTION}>
+      <Section
+        n="01"
+        title={L("كل الحالات", "Every state")}
+        description={L(
+          "غيّر الـ properties، والصف كله يتغير. interactive بيرسم الكارت كـ button: ساعتها بس بياخد hover و pressed و focused، وبيقفل الـ action عشان مايبقاش فيه button جوه button. hover و pressed مرسومين بنفس الـ tokens.",
+          "Change the properties and the whole row follows. interactive draws the card as a button: only then does it get hover, pressed and focused, and it turns the action off so a button never sits inside a button. Hover and pressed are drawn with the same tokens."
+        )}
+      >
+        <div className="flex flex-col gap-4 laptop:flex-row-reverse">
+          <PropControls
+            controls={[
+              { name: "size", kind: "select", options: CARD_SIZES, value: size, onChange: (v) => setSize(v as CardSize) },
+              { name: "interactive", kind: "boolean", value: interactive, onChange: setInteractive },
+              { name: "header", kind: "boolean", value: header, onChange: setHeader },
+              ...(header
+                ? [
+                    { name: "title", kind: "text" as const, value: title, onChange: setTitle, nested: true },
+                    { name: "description", kind: "boolean" as const, value: description, onChange: setDescription, nested: true },
+                    ...(description ? [{ name: "text", kind: "text" as const, value: descriptionText, onChange: setDescriptionText, nested: true }] : []),
+                    { name: "action", kind: "boolean" as const, value: action && !interactive, onChange: setAction, nested: true, disabled: interactive },
+                  ]
+                : []),
+              { name: "content", kind: "boolean", value: content, onChange: setContent },
+              ...(content ? [{ name: "text", kind: "text" as const, value: contentText, onChange: setContentText, nested: true }] : []),
+              { name: "footer", kind: "boolean", value: footer, onChange: setFooter },
+              ...(footer ? [{ name: "text", kind: "text" as const, value: footerText, onChange: setFooterText, nested: true }] : []),
+            ]}
+          />
+          <Stage fill="page" className="grid min-w-0 flex-1 grid-cols-1 items-start gap-x-4 gap-y-8 tablet:grid-cols-2 laptop:grid-cols-3">
+            {states.map((s) => (
+              <Specimen key={s.caption} caption={s.caption}>
+                {interactive ? (
+                  <Card
+                    size={size}
+                    selected={s.selected}
+                    className={cn("w-52", s.className)}
+                    render={<button type="button" disabled={s.disabled} aria-disabled={s.disabled || undefined} />}
+                  >
+                    {body}
+                  </Card>
+                ) : (
+                  <Card size={size} selected={s.selected} className="w-52">
+                    {body}
+                  </Card>
+                )}
+              </Specimen>
+            ))}
+          </Stage>
+        </div>
       </Section>
-    </Frame>
+    </ComponentPage>
   );
 }
 
-export const Playground: StoryObj<PlaygroundArgs> = {
-  name: "Playground",
-  args: { size: "md", element: "div", selected: false, footer: false },
-  argTypes: {
-    size: { control: "inline-radio", options: CARD_SIZES, description: "Padding: sm 12 · md 16 · lg 24" },
-    element: { control: "inline-radio", options: ["div", "link", "button"], description: "What `render` draws. A link or a button turns on hover, pressed and focus" },
-    selected: { control: "boolean", description: "The chosen card in a list" },
-    footer: { control: "boolean", description: "Show a CardFooter" },
-  },
-  parameters: { controls: { disable: false } },
-  render: (a) => <PlaygroundPage {...a} />,
-};
-
-function VariantsPage() {
-  const t = useT();
-  return (
-    <Frame>
-      <Section
-        n="01"
-        title={{ ar: "شكل واحد", en: "One look" }}
-        description={{
-          ar: "مفيش `variant` ولا `tone`: الكارت سطح، معناه من المحتوى. اللي بيتغير هو العنصر: `div` عادي، أو لينك/زرار بيبقى ليه hover وfocus.",
-          en: "No `variant` and no `tone`: a card is a surface, its meaning comes from its content. What changes is the element: a plain `div`, or a link/button that gets hover and focus.",
-        }}
-      >
-        <Stage fill="page">
-          <Specimen caption="<Card>" note={{ ar: "سطح عادي", en: "plain surface" }}>
-            <Sample />
-          </Specimen>
-          <Specimen caption="render={<Link />}" note={{ ar: "الكارت كله لينك", en: "the whole card is a link" }}>
-            <Card render={<a href="#card" />} className="w-72">
-              <CardContent className="flex items-start justify-between gap-4">
-                <span>
-                  <span className="block font-medium">{t({ ar: "مدير الأسطول", en: "Fleet manager" })}</span>
-                  <span className="text-tertiary">{t({ ar: "الرحلات والصيانة والتقارير", en: "Trips, upkeep and reports" })}</span>
-                </span>
-                <ArrowUpRight className="icon-size-md shrink-0 icon-tertiary rtl:-scale-x-100" />
-              </CardContent>
-            </Card>
-          </Specimen>
-          <Specimen caption="with CardFooter" note={{ ar: "شريط تحت", en: "a band at the bottom" }}>
-            <Sample footer />
-          </Specimen>
-        </Stage>
-      </Section>
-    </Frame>
-  );
-}
-
-export const Variants: StoryObj = { name: "Variants", render: () => <VariantsPage /> };
-
-export const Sizes: StoryObj = {
-  name: "Sizes",
-  render: () => (
-    <Frame>
-      <Section
-        n="01"
-        title={{ ar: "Sizes", en: "Sizes" }}
-        description={{
-          ar: "الـ `size` بيغيّر الـ padding بس، من الـ spacing scale. الزوايا من `--surface-border-radius`: 14 على الديسكتوب والتابلت، 18 على الموبايل.",
-          en: "`size` only changes the padding, from the spacing scale. Corners come from `--surface-border-radius`: 14 on desktop and tablet, 18 on mobile.",
-        }}
-      >
-        <Stage fill="page">
-          {CARD_SIZES.map((size) => (
-            <Specimen key={size} caption={`size="${size}"`} note={{ ar: `${PX[size]} px`, en: `${PX[size]} px` }}>
-              <Sample size={size} />
-            </Specimen>
-          ))}
-        </Stage>
-      </Section>
-    </Frame>
-  ),
-};
-
-function StatesPage() {
-  const t = useT();
-  const item = (
-    <CardContent>
-      <span className="block font-medium">{t({ ar: "أمر عمل ٢٠٤", en: "WO-204" })}</span>
-      <span className="text-caption text-tertiary">{t({ ar: "تغيير فرامل", en: "Brake change" })}</span>
-    </CardContent>
-  );
-  return (
-    <Frame>
-      <Section
-        n="01"
-        title={{ ar: "States", en: "States" }}
-        description={{
-          ar: "الكارت العادي مالوش states. الكارت اللي هو لينك أو زرار (`a`, `button`, `role=\"button\"`) بياخدهم لوحده من العنصر. hover وpressed مرسومين هنا بالـ classes بتاعتهم.",
-          en: "A plain card has no states. A card that is a link or a button (`a`, `button`, `role=\"button\"`) gets them from the element on its own. Hover and pressed are drawn here with their classes.",
-        }}
-      >
-        <Stage fill="page">
-          <Specimen caption="default">
-            <Card size="sm" render={<a href="#card" />} className="w-44">
-              {item}
-            </Card>
-          </Specimen>
-          <Specimen caption="hover" note={{ ar: "border-strong + shadow-surface-hover", en: "border-strong + shadow-surface-hover" }}>
-            <Card size="sm" render={<a href="#card" />} className="w-44 border-strong shadow-surface-hover">
-              {item}
-            </Card>
-          </Specimen>
-          <Specimen caption="pressed" note={{ ar: "bg-surface-hover", en: "bg-surface-hover" }}>
-            <Card size="sm" render={<a href="#card" />} className="w-44 border-strong bg-surface-hover">
-              {item}
-            </Card>
-          </Specimen>
-          <Specimen caption="focused" note={{ ar: "focus-ring", en: "focus-ring" }}>
-            {/* A div, so the link's outline-none doesn't hide the drawn ring. */}
-            <Card size="sm" className="w-44 focus-ring">
-              {item}
-            </Card>
-          </Specimen>
-          <Specimen caption="selected" note={{ ar: "border-brand + ring", en: "border-brand + ring" }}>
-            <Card size="sm" selected render={<a href="#card" aria-current="true" />} className="w-44">
-              {item}
-            </Card>
-          </Specimen>
-          <Specimen caption="disabled" note={{ ar: "aria-disabled", en: "aria-disabled" }}>
-            <Card size="sm" render={<a aria-disabled="true" />} className="w-44">
-              {item}
-            </Card>
-          </Specimen>
-        </Stage>
-      </Section>
-      <Callout title={t({ ar: "مفيش `interactive` prop", en: "No `interactive` prop" })}>
-        {t({
-          ar: "الـ hover والـ focus بييجوا من العنصر نفسه. كارت `div` عمره ما يبان إنه بيتضغط، وكارت لينك عمره ما ينسى الـ focus ring.",
-          en: "Hover and focus come from the element itself. A `div` card never looks clickable, and a link card never forgets its focus ring.",
-        })}
-      </Callout>
-    </Frame>
-  );
-}
-
-export const States: StoryObj = { name: "States", render: () => <StatesPage /> };
-
-function InContextPage() {
-  const t = useT();
-  return (
-    <Frame>
-      <Section
-        n="01"
-        title={{ ar: "كارت تفاصيل بجدول", en: "A detail card with a table" }}
-        description={{
-          ar: "Header فيه عنوان و`CardAction`، والجدول في `CardContent` بـ `p-0` عشان يوصل للحافة.",
-          en: "A header with a title and a `CardAction`; the table sits in a `CardContent` with `p-0` so it runs to the edge.",
-        }}
-      >
-        <Stage fill="page">
-          <Card className="w-full max-w-lg">
-            <CardHeader>
-              <CardTitle>{t({ ar: "سجل الصيانة", en: "Service history" })}</CardTitle>
-              <CardDescription>{t({ ar: "آخر ٣ أوامر عمل", en: "Last 3 work orders" })}</CardDescription>
-              <CardAction>
-                <Button variant="ghost" size="sm" iconOnly aria-label={t({ ar: "خيارات", en: "Options" })}>
-                  <Ellipsis />
-                </Button>
-              </CardAction>
-            </CardHeader>
-            <CardContent className="p-0">
-              <ul className="divide-y divide-subtle border-t border-subtle text-body">
-                {[
-                  { ar: "تغيير فرامل", en: "Brake change", tone: "success" as const, s: { ar: "تم", en: "Done" } },
-                  { ar: "تغيير زيت", en: "Oil change", tone: "success" as const, s: { ar: "تم", en: "Done" } },
-                  { ar: "كاوتش", en: "Tyres", tone: "warning" as const, s: { ar: "مستني قطع", en: "Waiting for parts" } },
-                ].map((r) => (
-                  <li key={r.en} className="flex items-center justify-between gap-3 px-4 py-2.5">
-                    {t(r)}
-                    <Badge tone={r.tone} dot>{t(r.s)}</Badge>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
-        </Stage>
-      </Section>
-      <Section
-        n="02"
-        title={{ ar: "كارت لينك", en: "A link card" }}
-        description={{
-          ar: "الكارت كله بيفتح العربية: `render={<Link />}`. زي كارت العربية في صفحة البلاغ.",
-          en: "The whole card opens the vehicle: `render={<Link />}`. Like the vehicle card on an incident page.",
-        }}
-      >
-        <Stage fill="page">
-          <Card size="sm" render={<a href="#vehicle" />}>
-            <CardContent className="flex items-center gap-3">
-              <PlateNumber letters="ر س ع" number="4821" />
-              <span className="text-body">
-                <span className="block font-medium">Toyota Hilux</span>
-                <span className="text-tertiary">{t({ ar: "سالم العتيبي", en: "Salem Alotaibi" })}</span>
-              </span>
-            </CardContent>
-          </Card>
-        </Stage>
-      </Section>
-    </Frame>
-  );
-}
-
-export const InContext: StoryObj = { name: "In context", render: () => <InContextPage /> };
+// Named like the title, so the sidebar shows one "card" entry, not a group.
+export const Card_: StoryObj = { name: "card", render: () => <CardPage /> };
