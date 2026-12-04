@@ -10,7 +10,7 @@ import type { Dictionary } from "@/i18n/dictionary";
 import { useAction } from "@/lib/use-action";
 import { addWorkshopAction, updateWorkshopAction, type WorkshopInput } from "@/server/workshop-actions";
 import { Input, type InputProps } from "@/components/atoms/input";
-import { Field } from "./field";
+import { Field } from "@/components/molecules/field";
 
 type T = Dictionary["settings"];
 type ErrorCode = keyof T["workshops"]["errors"];

@@ -7,6 +7,7 @@ import { Button } from "@/components/atoms/button";
 import { Input } from "@/components/atoms/input";
 import { signInAction } from "@/server/auth-actions";
 import { Alert } from "@/components/molecules/alert";
+import { Field } from "@/components/molecules/field";
 
 type Labels = {
   email: string;
@@ -26,8 +27,7 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
     <form action={action} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="locale" value={locale} />
       {next && <input type="hidden" name="next" value={next} />}
-      <label className="flex flex-col gap-1.5 text-body">
-        <span className="font-medium">{labels.email}</span>
+      <Field label={labels.email}>
         <Input
           key={state?.email ?? ""}
           defaultValue={state?.email}
@@ -38,14 +38,15 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
           invalid={!!error}
           aria-describedby={error ? "signin-error" : undefined}
         />
-      </label>
-      <label className="flex flex-col gap-1.5 text-body">
-        <span className="flex items-center justify-between font-medium">
-          {labels.password}
+      </Field>
+      <Field
+        label={labels.password}
+        action={
           <Link href={`/${locale}/forgot-password`} className="text-caption text-brand hover:underline">
             {labels.forgot}
           </Link>
-        </span>
+        }
+      >
         <Input
           name="password"
           type={show ? "text" : "password"}
@@ -65,7 +66,7 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
             </button>
           }
         />
-      </label>
+      </Field>
       {error && (
         <Alert tone="danger" id="signin-error" role="alert">
           {error}

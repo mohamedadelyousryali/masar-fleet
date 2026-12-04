@@ -17,7 +17,7 @@ import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
 import { previewThresholdsAction, resetThresholdsAction, saveThresholdsAction } from "@/server/settings-actions";
 import type { ThresholdPreview } from "@/server/settings";
-import { FormStatus } from "./field";
+import { FormStatus } from "@/components/molecules/field";
 
 type Labels = Dictionary["settings"]["alertRules"] & Pick<Dictionary["settings"], "save" | "saving" | "cancel">;
 type Draft = Record<keyof Thresholds, number>;

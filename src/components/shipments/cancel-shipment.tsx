@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/atoms/button";
 import { Input } from "@/components/atoms/input";
-import { Field } from "@/components/settings/field";
+import { Field } from "@/components/molecules/field";
 import type { Dictionary } from "@/i18n/dictionary";
 import { useAction } from "@/lib/use-action";
 import { cancelShipmentAction } from "@/server/actions";

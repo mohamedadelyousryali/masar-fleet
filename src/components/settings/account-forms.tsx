@@ -7,7 +7,7 @@ import type { Dictionary } from "@/i18n/dictionary";
 import { useAction } from "@/lib/use-action";
 import { changePasswordAction, updateNotificationsAction, updateProfileAction } from "@/server/settings-actions";
 import { Input } from "@/components/atoms/input";
-import { Field, FormStatus } from "./field";
+import { Field, FormStatus } from "@/components/molecules/field";
 
 type T = Dictionary["settings"];
 

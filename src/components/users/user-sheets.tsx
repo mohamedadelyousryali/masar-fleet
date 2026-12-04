@@ -11,7 +11,7 @@ import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/organisms/sheet";
 import { Badge } from "@/components/atoms/badge";
 import { Input } from "@/components/atoms/input";
-import { Field } from "@/components/settings/field";
+import { Field } from "@/components/molecules/field";
 import type { Role } from "@/db/schema";
 import { handOverCandidates, removesLastAdmin, workToHandOver, type OpenWork } from "@/domain/users/rules";
 import type { Dictionary } from "@/i18n/dictionary";
