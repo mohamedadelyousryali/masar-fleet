@@ -14,7 +14,7 @@ import { formatAgo, formatDate, formatNumber, formatTime, requestNow } from "@/l
 import { pageAccess } from "@/lib/auth/guard";
 import { DOCUMENT_SCOPE, MODULES, PERMISSIONS } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils";
-import { Table, TableBody } from "@/components/atoms/table";
+import { Table, TableBody } from "@/components/molecules/table";
 
 const ROLES = s.roleEnum.enumValues;
 const STATUSES: Status[] = ["active", "invited", "inactive", "expired"];

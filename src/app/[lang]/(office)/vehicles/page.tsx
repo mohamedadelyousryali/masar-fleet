@@ -12,7 +12,7 @@ import { matches, pageSize, paginate, param, plateSearchText } from "@/domain/li
 import { NoAccess, ViewOnlyNote } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { branchOptions } from "@/db/queries/branches";
-import { Table, TableHeader, TableBody } from "@/components/atoms/table";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 const STATUSES = ["active", "in_maintenance", "blocked", "out_of_service"] as const;
 

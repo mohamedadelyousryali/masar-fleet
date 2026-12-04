@@ -11,7 +11,7 @@ import { fill } from "@/i18n/fill";
 import type { ReportBuilderDictionary } from "@/i18n/report-builder-dictionary";
 import { useAction } from "@/lib/use-action";
 import { deleteReportAction, renameReportAction, shareReportAction } from "@/server/report-actions";
-import { Table, TableHeader, TableBody } from "@/components/atoms/table";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 export type SavedItem = {
   id: string;

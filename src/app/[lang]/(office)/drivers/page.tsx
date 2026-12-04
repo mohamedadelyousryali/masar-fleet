@@ -16,7 +16,7 @@ import { DataTable } from "@/components/organisms/data-table";
 import { matches, pageSize, paginate, param, plateSearchText } from "@/domain/list/query";
 import { branchOptions } from "@/db/queries/branches";
 import { getMonitoringDictionary } from "@/i18n/monitoring-dictionary";
-import { Table, TableHeader, TableBody } from "@/components/atoms/table";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 const DOCS = ["expired", "expiring", "valid"] as const;
 

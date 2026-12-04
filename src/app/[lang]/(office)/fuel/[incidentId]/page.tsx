@@ -18,7 +18,7 @@ import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
-import { Table, TableBody } from "@/components/atoms/table";
+import { Table, TableBody } from "@/components/molecules/table";
 
 const VERDICT_TONE: Record<FuelVerdict, BadgeTone> = {
   fraud: "danger",

@@ -15,7 +15,7 @@ import { OTHER, type ChartKind, type ReportResult, type Unit } from "@/domain/re
 import { formatTick, formatUnit, resultTable, type MeasureInfo } from "@/lib/report-format";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
-import { Table, TableHeader, TableBody } from "@/components/atoms/table";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 import { EmptyState } from "@/components/molecules/empty-state";
 
 // The categorical palette in its fixed order (--color-chart-1…5 in color.css,

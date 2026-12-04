@@ -28,7 +28,7 @@ import {
   type FuelRowError,
   type FuelRowValues,
 } from "@/domain/fuel/import";
-import { Table, TableHeader } from "@/components/atoms/table";
+import { Table, TableHeader } from "@/components/molecules/table";
 
 type T = Dictionary["fuel"]["import"];
 type Row = { rowNumber: number; values: FuelRowValues };

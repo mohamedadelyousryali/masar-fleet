@@ -12,7 +12,7 @@ import { formatDate, formatNumber, formatTime } from "@/lib/format";
 import { StatCard } from "@/components/molecules/stat-card";
 import { Droplet, Fuel, Gauge, Receipt, Wallet, Wrench, type LucideIcon } from "lucide-react";
 import { PanelLink } from "@/components/organisms/side-panel";
-import { Table, TableHeader, TableBody } from "@/components/atoms/table";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 import { EmptyState } from "@/components/molecules/empty-state";
 
 // The vehicle profile's Fuel, Maintenance and Costs tabs
