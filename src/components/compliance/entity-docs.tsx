@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/molecules
 import { Badge, type BadgeTone } from "@/components/atoms/badge";
 import { Spinner } from "@/components/atoms/spinner";
 import { Input } from "@/components/atoms/input";
-import { Field } from "@/components/settings/field";
+import { Field } from "@/components/molecules/field";
 import { fileSize } from "@/lib/wo-upload";
 import { NO_PRINTED_EXPIRY, readDocument } from "@/lib/doc-reader";
 import { cn } from "@/lib/utils";
