@@ -24,6 +24,7 @@ import { NoAccess, ViewOnlyNote } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { getThresholds } from "@/server/settings";
 import type { Locale } from "@/i18n/config";
+import { Table, TableHeader, TableBody } from "@/components/atoms/table";
 
 // History periods; "" is the default, the last 3 months.
 const PERIODS = ["", "month", "year", "all"] as const;
@@ -96,8 +97,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
       .filter((w) => matches(q, `WO-${w.number}`, w.number, w.titleAr, w.titleEn, ...plateSearchText(w.vehicle.plateLetters, w.vehicle.plateNumber)))
       .sort((a, b) => +endedAt(b) - +endedAt(a));
     const p = paginate(rows, param(sp, "page"), size);
-    const th = "[&>th]:px-3 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
-    const td = "[&>td]:px-3 [&>td]:py-2 [&>td]:whitespace-nowrap";
+    const td = "[&>td]:py-2!";
     // WO and vehicle stay put when the table scrolls sideways. Solid
     // backgrounds so the cells sliding under them don't show through; the
     // hover colour is the row's muted/50 tint mixed onto the card.
@@ -127,9 +127,9 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
             empty={p.total === 0}
             labels={{ ...t.list, search: mb.historySearch }}
           >
-            <table className="w-full text-body" data-testid="wo-history-table">
-              <thead className="bg-neutral-subtle text-tertiary">
-                <tr className={th}>
+            <Table size="sm" nowrap data-testid="wo-history-table">
+              <TableHeader>
+                <tr>
                   <th className={cn(pinHead, "start-0 w-24 min-w-24")}>{mb.cols.wo}</th>
                   <th className={cn(pinHead, pinEdge, "start-24")}>{mb.cols.vehicle}</th>
                   <th>{mb.cols.title}</th>
@@ -139,8 +139,8 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                   <th className="text-end!">{mb.cols.downtime}</th>
                   <th className="text-end!">{mb.cols.cost}</th>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-subtle">
+              </TableHeader>
+              <TableBody>
                 {p.rows.map((w) => (
                   <tr key={w.id} className={cn(td, "group hover:bg-neutral-subtle/50")}>
                     <td className={cn(pin, "start-0")}>
@@ -171,8 +171,8 @@ export default async function MaintenancePage({ searchParams }: PageProps<"/[lan
                     <td className="text-end tabular-nums">{w.costSar !== null ? n(w.costSar) : "—"}</td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </DataTable>
         </div>
       </div>

@@ -18,6 +18,7 @@ import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { Table, TableBody } from "@/components/atoms/table";
 
 const VERDICT_TONE: Record<FuelVerdict, BadgeTone> = {
   fraud: "danger",
@@ -168,10 +169,10 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <table className="w-full text-body">
-                <tbody className="divide-y divide-subtle">
+              <Table inset="lg">
+                <TableBody>
                   {recent.map((r) => (
-                    <tr key={r.id} className={cn("[&>td]:px-4 [&>td]:py-3", r.id === tx.id && "bg-warning-solid/10 font-medium")}>
+                    <tr key={r.id} className={cn(" ", r.id === tx.id && "bg-warning-solid/10 font-medium")}>
                       <td className="whitespace-nowrap tabular-nums">{formatDate(r.at, locale)}</td>
                       <td className="max-w-48 truncate">{name({ nameAr: r.stationNameAr, nameEn: r.stationNameEn })}</td>
                       <td className="text-end tabular-nums">
@@ -190,8 +191,8 @@ export default async function FuelCheckPage({ params }: PageProps<"/[lang]/fuel/
                       </td>
                     </tr>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </CardContent>
           </Card>
 

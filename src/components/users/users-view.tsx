@@ -14,6 +14,7 @@ import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import { resendInviteAction, updateUserAction } from "@/server/user-actions";
 import { DeactivateDialog, InviteSheet, RevokeDialog, UserSheet, statusLabel, type UserRow, type UsersCtx } from "./user-sheets";
+import { Table, TableHeader, TableBody } from "@/components/atoms/table";
 
 // Status as a colored dot and plain text; color stays for meaning only.
 const DOT = { active: "bg-success-solid", invited: "bg-info-solid", inactive: "bg-(--color-text-tertiary)/40", expired: "bg-warning-solid" } as const;
@@ -135,9 +136,6 @@ export function UsersView({
     );
   };
 
-  const th = "[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
-  const td = "[&>td]:px-4 [&>td]:py-3";
-
   return (
     <>
       <HeaderActions>
@@ -146,9 +144,9 @@ export function UsersView({
         </Button>
       </HeaderActions>
       <DataTable {...table}>
-        <table className="w-full min-w-[56rem] table-fixed text-body">
-          <thead className="text-tertiary">
-            <tr className={th}>
+        <Table inset="lg" className="min-w-[56rem] table-fixed">
+          <TableHeader variant="plain">
+            <tr>
               {/* Fixed shares so no column hogs the row: name and email get the
                   most, the short ones a fair slice; long text truncates. */}
               <th className="w-[26%]">{t.user}</th>
@@ -160,8 +158,8 @@ export function UsersView({
                 <span className="sr-only">{t.manage}</span>
               </th>
             </tr>
-          </thead>
-          <tbody className="divide-y divide-subtle">
+          </TableHeader>
+          <TableBody>
             {rows.map((r) => {
               const k = keyOf(r);
               return (
@@ -175,9 +173,8 @@ export function UsersView({
                     if (e.key === "Enter") openRow(r);
                   }}
                   className={cn(
- "group cursor-pointer outline-none hover:bg-neutral-subtle/50 focus-visible:bg-neutral-subtle/50 focus-visible:focus-ring-inset",
+                    "group cursor-pointer outline-none hover:bg-neutral-subtle/50 focus-visible:bg-neutral-subtle/50 focus-visible:focus-ring-inset",
                     openKey === k && "bg-neutral-subtle",
-                    td,
                   )}
                 >
                   <td className="truncate" title={r.name}>
@@ -210,8 +207,8 @@ export function UsersView({
                 </tr>
               );
             })}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
 
       </DataTable>
 

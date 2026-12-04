@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { branchOptions } from "@/db/queries/branches";
+import { Table, TableHeader, TableBody } from "@/components/atoms/table";
 
 type Snap = Awaited<ReturnType<typeof complianceSnapshot>>;
 type Doc = Snap["docs"][number];
@@ -176,8 +177,6 @@ export default async function CompliancePage({
       {cd.table.allOk}
     </span>
   );
-  const th =
-    "[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
 
   return (
     // The page never scrolls: the table takes the height left and scrolls inside.
@@ -298,10 +297,7 @@ export default async function CompliancePage({
         empty={p.total === 0}
         labels={{ ...t.list, search: cp.search }}
       >
-        <table
-          className="w-full min-w-[720px] table-fixed text-body"
-          data-testid="compliance-table"
-        >
+        <Table inset="lg" className="min-w-[720px] table-fixed" data-testid="compliance-table">
           {/* Fixed widths: the columns stay put when a filter changes the rows. */}
           <colgroup>
             <col className="w-[36%]" />
@@ -309,15 +305,15 @@ export default async function CompliancePage({
             <col />
             <col className="w-12" />
           </colgroup>
-          <thead className="bg-neutral-subtle text-tertiary">
-            <tr className={th}>
+          <TableHeader>
+            <tr className="[&>th]:py-2.5!">
               <th>{tab === "vehicles" ? cp.vehicle : cp.driver}</th>
               <th>{cp.filters.branch}</th>
               <th>{cd.table.docs}</th>
               <th />
             </tr>
-          </thead>
-          <tbody className="divide-y divide-subtle">
+          </TableHeader>
+          <TableBody>
             {p.rows.map((e) => {
               const v = e.vehicle;
               const dr = e.driver;
@@ -327,7 +323,7 @@ export default async function CompliancePage({
                 <tr
                   key={e.id}
                   className={cn(
-                    "relative align-middle transition-colors hover:bg-neutral-subtle/60 focus-within:bg-neutral-subtle/60 [&>td]:px-4 [&>td]:py-3",
+                    "relative align-middle transition-colors hover:bg-neutral-subtle/60 focus-within:bg-neutral-subtle/60",
                     e.ok && "text-tertiary",
                   )}
                   data-testid="entity-row"
@@ -372,8 +368,8 @@ export default async function CompliancePage({
                 </tr>
               );
             })}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </DataTable>
       </div>
     </div>

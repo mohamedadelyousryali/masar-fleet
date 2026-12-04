@@ -28,6 +28,7 @@ import {
   type FuelRowError,
   type FuelRowValues,
 } from "@/domain/fuel/import";
+import { Table, TableHeader } from "@/components/atoms/table";
 
 type T = Dictionary["fuel"]["import"];
 type Row = { rowNumber: number; values: FuelRowValues };
@@ -294,19 +295,19 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
               <h2 className="mt-4 font-semibold">{t.problemsTitle}</h2>
               <p className="text-caption text-tertiary">{t.fixHint}</p>
               <div className="mt-2 overflow-x-auto">
-                <table className="w-full min-w-[1000px] text-caption">
-                  <thead className="border-b text-tertiary">
-                    <tr className="[&>th]:px-1.5 [&>th]:py-1.5 [&>th]:text-start [&>th]:font-medium">
+                <Table size="xs" className="min-w-[1000px]">
+                  <TableHeader variant="plain" className="border-b">
+                    <tr>
                       <th>{t.row}</th>
                       <th>{t.problem}</th>
                       {FUEL_FIELDS.map((f) => (
                         <th key={f}>{t.fields[f]}</th>
                       ))}
                     </tr>
-                  </thead>
+                  </TableHeader>
                   <tbody className="divide-y">
                     {problems.map((r) => (
-                      <tr key={rows[r.i].rowNumber} data-row={rows[r.i].rowNumber} className="bg-danger-solid/5 align-top [&>td]:px-1.5 [&>td]:py-1">
+                      <tr key={rows[r.i].rowNumber} data-row={rows[r.i].rowNumber} className="bg-danger-solid/5 align-top">
                         <td className="tabular-nums">{rows[r.i].rowNumber}</td>
                         <td className="min-w-48">
                           <ul className="text-danger">
@@ -336,7 +337,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </Table>
               </div>
             </>
           )}

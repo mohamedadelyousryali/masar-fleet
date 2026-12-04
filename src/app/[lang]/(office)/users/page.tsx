@@ -14,6 +14,7 @@ import { formatAgo, formatDate, formatNumber, formatTime, requestNow } from "@/l
 import { pageAccess } from "@/lib/auth/guard";
 import { DOCUMENT_SCOPE, MODULES, PERMISSIONS } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils";
+import { Table, TableBody } from "@/components/atoms/table";
 
 const ROLES = s.roleEnum.enumValues;
 const STATUSES: Status[] = ["active", "invited", "inactive", "expired"];
@@ -160,9 +161,9 @@ function RolesMatrix({ t }: { t: Dict }) {
     <div className="flex min-h-0 flex-1 flex-col">
       <p className="mb-4 text-body text-default/60">{tr.intro}</p>
       <div className="min-h-0 shrink overflow-auto rounded-xl border border-default bg-surface shadow-surface">
-        <table className="w-full text-body">
+        <Table inset="lg">
           <thead className="sticky top-0 z-10 bg-neutral-subtle text-default/60 shadow-[inset_0_-1px_0_var(--color-border-default)]">
-            <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-center [&>th]:text-body-strong">
+            <tr  className="[&>th]:text-center!">
               <th className="text-start!">{tr.module}</th>
               {ROLES.map((r) => (
                 <th key={r} className="whitespace-nowrap text-default">
@@ -171,9 +172,9 @@ function RolesMatrix({ t }: { t: Dict }) {
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-subtle">
+          <TableBody>
             {MODULES.map((m) => (
-              <tr key={m} className="[&>td]:px-4 [&>td]:py-3 [&>td]:text-center">
+              <tr key={m}  className="[&>td]:text-center">
                 <td className="font-medium whitespace-nowrap text-start!">{t.nav[m]}</td>
                 {ROLES.map((r) => {
                   const access = PERMISSIONS[r][m];
@@ -199,8 +200,8 @@ function RolesMatrix({ t }: { t: Dict }) {
                 })}
               </tr>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
       <p className="mt-4 text-body text-default/60">* {tr.scope}</p>
     </div>
