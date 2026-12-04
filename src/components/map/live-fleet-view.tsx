@@ -25,6 +25,7 @@ import { segmentClass, segmentedClass } from "@/components/atoms/segmented";
 import { Skeleton } from "@/components/atoms/skeleton";
 import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 import { Progress } from "@/components/atoms/progress";
+import { DescriptionList, DescriptionRow } from "@/components/molecules/description-list";
 
 // MapLibre touches `window`, so it only loads in the browser.
 const FleetMap = dynamic(() => import("./fleet-map").then((m) => m.FleetMap), {
@@ -236,20 +237,20 @@ export function LiveFleetView({
                 )}
               </div>
 
-              <dl className="divide-y divide-subtle border-t border-subtle px-4 text-body">
-                <Row icon={User} label={t.map.driver}>
+              <DescriptionList className="divide-subtle border-t border-subtle px-4 text-body">
+                <DescriptionRow valueClassName="min-w-0 truncate font-medium" icon={User} label={t.map.driver}>
                   {selected.driver ? name(selected.driver) : <span className="font-normal text-tertiary">{t.map.noDriver}</span>}
-                </Row>
+                </DescriptionRow>
                 {/* Availability only when it differs from the norm, so it never competes with the movement badge. */}
                 {selected.status !== "active" && (
-                  <Row icon={TriangleAlert} label={tm.vehicleState}>
+                  <DescriptionRow valueClassName="min-w-0 truncate font-medium" icon={TriangleAlert} label={tm.vehicleState}>
                     <Badge dot tone={vehicleStatusTone[selected.status]}>{t.vehicleStatus[selected.status]}</Badge>
-                  </Row>
+                  </DescriptionRow>
                 )}
-                <Row icon={Gauge} label={t.map.speed}>
+                <DescriptionRow valueClassName="min-w-0 truncate font-medium" icon={Gauge} label={t.map.speed}>
                   <span className="tabular-nums">{n(selected.live.speedKmh)}</span> <span className="font-normal text-tertiary">{t.map.kmh}</span>
-                </Row>
-                <Row icon={Fuel} label={t.map.fuel}>
+                </DescriptionRow>
+                <DescriptionRow valueClassName="min-w-0 truncate font-medium" icon={Fuel} label={t.map.fuel}>
                   <span className="flex items-center gap-2">
                     <Progress
                       size="xs"
@@ -258,11 +259,11 @@ export function LiveFleetView({
                     />
                     <span className="min-w-9 tabular-nums">{n(selected.live.fuelPct)}%</span>
                   </span>
-                </Row>
-                <Row icon={MapPin} label={t.map.lastUpdate}>
+                </DescriptionRow>
+                <DescriptionRow valueClassName="min-w-0 truncate font-medium" icon={MapPin} label={t.map.lastUpdate}>
                   <span className={cn(selected.live.movement === "offline" && "text-danger")}>{ago(selected.live.lastUpdate)}</span>
-                </Row>
-              </dl>
+                </DescriptionRow>
+              </DescriptionList>
 
               <div className="mt-auto flex flex-col gap-2 border-t border-subtle p-4">
                 {incident && (
@@ -405,22 +406,3 @@ function ViewButton({
   );
 }
 
-function Row({
-  icon: Icon,
-  label,
-  children,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex min-h-11 items-center justify-between gap-3 py-2.5">
-      <dt className="flex shrink-0 items-center gap-2 text-tertiary">
-        <Icon className="icon-size-md" />
-        {label}
-      </dt>
-      <dd className="min-w-0 truncate text-end font-medium">{children}</dd>
-    </div>
-  );
-}

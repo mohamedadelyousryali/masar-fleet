@@ -34,6 +34,7 @@ import {
 } from "@/components/maintenance/wo-phase2";
 import { WoProgress, nextStepText } from "@/components/maintenance/wo-progress";
 import { Alert } from "@/components/molecules/alert";
+import { DescriptionList, DescriptionRow } from "@/components/molecules/description-list";
 
 export default async function WorkOrderPage({
   params,
@@ -162,30 +163,30 @@ export default async function WorkOrderPage({
           <div className="order-2 flex min-w-0 flex-col gap-6">
             <Card>
               <CardContent>
-                <dl className="divide-y text-body">
-                  <Row label={tm.workshop}>
+                <DescriptionList className="text-body">
+                  <DescriptionRow label={tm.workshop}>
                     <WorkshopContact wo={wo} locale={locale} mt={mt} />
-                  </Row>
+                  </DescriptionRow>
                   {wo.owner && (
-                    <Row label={mt.owner}>
+                    <DescriptionRow label={mt.owner}>
                       {locale === "ar" ? wo.owner.nameAr : wo.owner.nameEn}
-                    </Row>
+                    </DescriptionRow>
                   )}
-                  <Row label={tm.created}>
+                  <DescriptionRow label={tm.created}>
                     {formatDate(wo.createdAt, locale)}{" "}
                     {formatTime(wo.createdAt, locale)}
-                  </Row>
-                  <Row label={tm.downtime}>
+                  </DescriptionRow>
+                  <DescriptionRow label={tm.downtime}>
                     {fill(tm.hours, { h: formatNumber(down, locale) })}
-                  </Row>
+                  </DescriptionRow>
                   {wo.costSar !== null && (
-                    <Row label={tm.cost}>
+                    <DescriptionRow label={tm.cost}>
                       {formatNumber(wo.costSar, locale)} {t.fuel.sar}
-                    </Row>
+                    </DescriptionRow>
                   )}
-                  <WoPhase2Rows {...p2} Row={Row} />
-                  <WoTimelineRows wo={wo} mt={mt} locale={locale} Row={Row} />
-                </dl>
+                  <WoPhase2Rows {...p2} Row={DescriptionRow} />
+                  <WoTimelineRows wo={wo} mt={mt} locale={locale} Row={DescriptionRow} />
+                </DescriptionList>
               </CardContent>
             </Card>
             {(gate.canAct || wo.note || wo.files.length > 0) && (
@@ -380,17 +381,3 @@ export default async function WorkOrderPage({
   );
 }
 
-function Row({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex justify-between gap-4 py-2">
-      <dt className="text-tertiary">{label}</dt>
-      <dd className="text-end">{children}</dd>
-    </div>
-  );
-}

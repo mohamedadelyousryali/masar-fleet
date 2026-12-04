@@ -74,6 +74,7 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `alert-dialog` | Molecule | [`src/components/molecules/alert-dialog.tsx`](../../../src/components/molecules/alert-dialog.tsx) | — |
 | `card` | Molecule | [`src/components/molecules/card.tsx`](../../../src/components/molecules/card.tsx) | [`card.stories.tsx`](../../../src/stories/components/molecules/card.stories.tsx) |
 | `chart` | Molecule | [`src/components/molecules/chart.tsx`](../../../src/components/molecules/chart.tsx) | — |
+| `description-list` | Molecule | [`src/components/molecules/description-list.tsx`](../../../src/components/molecules/description-list.tsx) | — |
 | `dropdown-menu` | Molecule | [`src/components/molecules/dropdown-menu.tsx`](../../../src/components/molecules/dropdown-menu.tsx) | — |
 | `empty-state` | Molecule | [`src/components/molecules/empty-state.tsx`](../../../src/components/molecules/empty-state.tsx) | — |
 | `field` | Molecule | [`src/components/molecules/field.tsx`](../../../src/components/molecules/field.tsx) | — |
