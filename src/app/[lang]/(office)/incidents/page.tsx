@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { CircleCheck } from "lucide-react";
-import { PageHeader } from "@/components/fleet/page-header";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge, incidentTone, severityTone } from "@/components/fleet/status-badge";
+import { PageHeader } from "@/components/organisms/page-header";
+import { PlateNumber } from "@/components/atoms/plate-number";
+import { Badge } from "@/components/atoms/badge";
+import { incidentTone, severityTone } from "@/components/fleet/status-tone";
 import { listIncidents } from "@/db/queries/ops";
 import { describeTimeLeft } from "@/components/incidents/describe";
 import { timeLeft } from "@/domain/incident/time-left";
@@ -11,8 +12,11 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";
 import { formatAgo, formatNumber, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { NoAccess } from "@/components/fleet/no-access";
+import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { tabClass } from "@/components/molecules/tabs";
 
 const VIEWS = ["active", "mine", "all"] as const;
 
@@ -49,31 +53,23 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
           <Link prefetch={false}
             key={v}
             href={`?view=${v}`}
-            className={cn(
-              "-mb-px border-b-medium px-3 py-2 text-body",
-              v === view ? "border-brand font-medium" : "border-transparent text-tertiary hover:text-default"
-            )}
+            className={tabClass(v === view)}
           >
             {ti[v]}
             {v !== "all" && (
-              <span className="ms-1.5 rounded-full bg-neutral-subtle px-1.5 text-caption tabular-nums">
-                {formatNumber(v === "mine" ? mine.length : rows.length, locale)}
-              </span>
+              <Badge count={v === "mine" ? mine.length : rows.length} locale={locale} size="sm" className="ms-1.5" />
             )}
           </Link>
         ))}
       </div>
 
       {visible.length === 0 ? (
-        <div className="grid place-items-center rounded-xl border border-dashed py-16 text-center">
-          <CircleCheck className="icon-size-xl icon-success" />
-          <p className="mt-3 text-body text-tertiary">{ti.empty}</p>
-        </div>
+        <EmptyState icon={CircleCheck} tone="success" description={ti.empty} />
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-surface">
-          <table className="w-full text-body">
-            <thead className="bg-neutral-subtle text-tertiary">
-              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong">
+          <Table inset="lg">
+            <TableHeader>
+              <tr>
                 <th>{ti.number}</th>
                 <th>{ti.type}</th>
                 <th>{ti.vehicle}</th>
@@ -82,19 +78,19 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
                 <th>{ti.opened}</th>
                 <th>{ti.status}</th>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-subtle">
+            </TableHeader>
+            <TableBody>
               {visible.map(({ incident: i, vehicle: v, assignee, alertCount }) => {
                 // Time limit with office hours (low / medium wait for the morning).
                 const tl = timeLeft(i, nowDate);
                 return (
-                  <tr key={i.id} className="hover:bg-neutral-subtle/50 [&>td]:px-4 [&>td]:py-3">
+                  <tr key={i.id} className="hover:bg-neutral-subtle/50">
                     <td>
                       <Link prefetch={false} href={`/${locale}/incidents/${i.id}`} className="font-medium hover:underline" dir="ltr">
                         INC-{i.number}
                       </Link>
                       <div className="mt-1">
-                        <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>
+                        <Badge dot tone={severityTone[i.severity]}>{t.severity[i.severity]}</Badge>
                       </div>
                     </td>
                     <td>
@@ -124,7 +120,7 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
                     </td>
                     <td className="whitespace-nowrap text-tertiary">{formatAgo(i.openedAt, locale, now)}</td>
                     <td>
-                      <StatusBadge tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</StatusBadge>
+                      <Badge dot tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</Badge>
                       {tl && (
                         <div className={cn("mt-1 text-caption whitespace-nowrap", tl.breached ? "text-danger" : "text-tertiary")}>
                           {tl.breached ? ti.slaBreached : describeTimeLeft(tl, t, locale)}
@@ -134,8 +130,8 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
                   </tr>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
     </>

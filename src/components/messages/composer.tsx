@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { SendHorizontal } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { FilterChip } from "@/components/ui/filter-chip";
-import { Input } from "@/components/ui/input";
+import { Button } from "@/components/atoms/button";
+import { FilterChip } from "@/components/atoms/filter-chip";
+import { Input } from "@/components/atoms/input";
 import { sendMessageAction } from "@/server/actions";
 import type { TemplateKey } from "@/domain/messages/templates";
 import { useAction } from "@/lib/use-action";
@@ -49,8 +49,8 @@ export function Composer({
             onClick={() =>
               act(() => sendMessageAction(driverId, { templateKey: preview.key }), { success: "sent", onDone: () => setPicked(null) })
             }
+            leadingIcon={<SendHorizontal className="rtl:rotate-180" />}
           >
-            <SendHorizontal className="rtl:rotate-180" />
             {labels.send}
           </Button>
         </div>
@@ -69,7 +69,7 @@ export function Composer({
           aria-label={labels.placeholder}
           className="flex-1"
         />
-        <Button type="submit" size="icon" disabled={pending || !body.trim()} aria-label={labels.send} title={labels.send}>
+        <Button type="submit" iconOnly disabled={pending || !body.trim()} aria-label={labels.send} title={labels.send}>
           <SendHorizontal className="rtl:rotate-180" />
         </Button>
       </form>

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarCheck, LoaderCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { CalendarCheck } from "lucide-react";
+import { Button } from "@/components/atoms/button";
+import { Input } from "@/components/atoms/input";
 import { createServiceWorkOrderAction } from "@/server/planning-actions";
 import { useAction } from "@/lib/use-action";
 
@@ -25,23 +26,24 @@ export function ServiceDueButton({
   const [day, setDay] = useState(suggested);
   return (
     <span className="inline-flex items-center gap-2">
-      <input
+      <Input
+        size="sm"
         type="date"
         value={day}
         min={min}
         onChange={(e) => setDay(e.target.value)}
         aria-label={labels.day}
-        className="h-7 rounded-lg border bg-surface px-2 text-caption tabular-nums"
+        className="w-auto tabular-nums"
         data-testid="service-day"
       />
       <Button
         size="sm"
-        className="h-7"
-        disabled={pending || !day}
+        loading={pending}
+        disabled={!day}
         onClick={() => act(() => createServiceWorkOrderAction(vehicleId, serviceKey, day), { success: "saved", failure: () => labels.badDay })}
         data-testid="service-book"
+        leadingIcon={<CalendarCheck />}
       >
-        {pending ? <LoaderCircle className="icon-size-sm animate-spin" /> : <CalendarCheck className="icon-size-sm" />}
         {pending ? labels.booking : labels.book}
       </Button>
     </span>

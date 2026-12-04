@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { SelectMenu } from "@/components/ui/select-menu";
+import { Button } from "@/components/atoms/button";
+import { SelectMenu } from "@/components/molecules/select-menu";
 import {
   describeBlockReason,
   type ReasonLabels,
@@ -74,7 +74,7 @@ export function ManualAssign({
         />
         <Button
           size="sm"
-          variant="outline"
+          variant="secondary"
           disabled={!vehicleId || pending}
           onClick={assign}
         >

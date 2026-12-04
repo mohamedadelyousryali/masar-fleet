@@ -10,11 +10,13 @@ import {
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from "@/components/ui/chart";
+} from "@/components/molecules/chart";
 import { OTHER, type ChartKind, type ReportResult, type Unit } from "@/domain/reports/builder";
 import { formatTick, formatUnit, resultTable, type MeasureInfo } from "@/lib/report-format";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
+import { EmptyState } from "@/components/molecules/empty-state";
 
 // The categorical palette in its fixed order (--color-chart-1…5 in color.css,
 // which carry their own light/dark steps and exclude the status hues).
@@ -57,11 +59,7 @@ export function ReportChart({
 
   if (empty) {
     return (
-      <div className="grid place-items-center rounded-lg border border-dashed py-10 text-center" style={{ minHeight: chart === "table" ? undefined : height }}>
-        <ChartColumn className="icon-size-lg icon-tertiary" />
-        <p className="mt-2 text-body-strong">{labels.noData}</p>
-        <p className="mt-0.5 max-w-xs text-caption text-tertiary">{labels.noDataHint}</p>
-      </div>
+      <EmptyState size="sm" icon={ChartColumn} title={labels.noData} description={labels.noDataHint} style={{ minHeight: chart === "table" ? undefined : height }} />
     );
   }
 
@@ -344,19 +342,19 @@ function DataTable({
   const unitAt = (i: number) => (result.series ? measures[0].unit : measures[i].unit);
   return (
     <div className="max-h-96 overflow-auto rounded-lg border print:max-h-none print:overflow-visible">
-      <table className="w-full text-body">
-        <thead className="sticky top-0 bg-neutral-subtle text-tertiary">
-          <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-body-strong [&>th]:whitespace-nowrap">
+      <Table inset="lg">
+        <TableHeader className="sticky top-0">
+          <tr>
             {t.head.map((h, i) => (
               <th key={i} className={i === 0 ? "text-start" : "text-end"}>
                 {h}
               </th>
             ))}
           </tr>
-        </thead>
-        <tbody className="divide-y divide-subtle">
+        </TableHeader>
+        <TableBody>
           {t.rows.map((r, ri) => (
-            <tr key={ri} className="hover:bg-neutral-subtle/50 [&>td]:px-4 [&>td]:py-3">
+            <tr key={ri} className="hover:bg-neutral-subtle/50">
               <td className="max-w-64 truncate">{r.label}</td>
               {r.cells.map((v, i) => (
                 <td key={i} className="text-end whitespace-nowrap tabular-nums">
@@ -365,10 +363,10 @@ function DataTable({
               ))}
             </tr>
           ))}
-        </tbody>
+        </TableBody>
         {t.total && (
           <tfoot className="border-t bg-neutral-subtle/50 font-medium">
-            <tr className="[&>td]:px-4 [&>td]:py-3">
+            <tr>
               <td>{totalLabel}</td>
               {t.total.map((v, i) => (
                 <td key={i} className="text-end whitespace-nowrap tabular-nums">
@@ -378,7 +376,7 @@ function DataTable({
             </tr>
           </tfoot>
         )}
-      </table>
+      </Table>
     </div>
   );
 }

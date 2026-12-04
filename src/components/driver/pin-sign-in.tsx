@@ -2,9 +2,12 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { Delete, LoaderCircle, Phone } from "lucide-react";
+import { Delete, Phone } from "lucide-react";
+import { Input } from "@/components/atoms/input";
+import { Button } from "@/components/atoms/button";
 import { driverSignInAction } from "@/server/auth-actions";
 import { cn } from "@/lib/utils";
+import { Alert } from "@/components/molecules/alert";
 
 type Labels = {
   phone: string;
@@ -39,20 +42,18 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
       {next && <input type="hidden" name="next" value={next} />}
       <label className="flex flex-col gap-2">
         <span className="font-medium">{labels.phone}</span>
-        <span className="relative">
-          <Phone className="pointer-events-none absolute start-3 top-1/2 icon-size-lg -translate-y-1/2 icon-tertiary" />
-          <input
-            key={state?.phone ?? ""}
-            defaultValue={state?.phone}
-            name="phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            dir="ltr"
-            placeholder="05x xxx xxxx"
-            className="h-14 w-full rounded-2xl border bg-surface ps-12 pe-3 text-start text-subtitle font-normal tracking-wide"
-          />
-        </span>
+        <Input
+          size="lg"
+          leadingIcon={<Phone />}
+          key={state?.phone ?? ""}
+          defaultValue={state?.phone}
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="05x xxx xxxx"
+          className="tracking-wide"
+        />
       </label>
 
       <div>
@@ -90,18 +91,13 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
       </div>
 
       {error && (
-        <p role="alert" className="rounded-2xl bg-danger-solid/10 px-4 py-3 text-danger">
+        <Alert tone="danger" size="lg" role="alert">
           {error}
-        </p>
+        </Alert>
       )}
-      <button
-        type="submit"
-        disabled={pending || pin.length !== 4}
-        className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand-solid text-subtitle text-on-brand disabled:opacity-50"
-      >
-        {pending && <LoaderCircle className="icon-size-lg animate-spin" />}
+      <Button type="submit" size="lg" loading={pending} disabled={pin.length !== 4}>
         {labels.signInButton}
-      </button>
+      </Button>
     </form>
   );
 }

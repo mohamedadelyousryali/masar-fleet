@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/atoms/button";
 import type { Dictionary } from "@/i18n/dictionary";
 import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
@@ -34,9 +34,8 @@ export function PendingImportNotice({
       {confirming ? (
         <>
           <span>{fill(t.confirm, { n: String(count) })}</span>
-          <Button
+          <Button variant="danger"
             size="sm"
-            variant="destructive"
             disabled={pending}
             onClick={() =>
               run(() => deletePendingImportAction(), { success: "done" })
@@ -62,7 +61,7 @@ export function PendingImportNotice({
           </Link>
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             onClick={() => setConfirming(true)}
           >
             {t.del}

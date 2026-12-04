@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FileHeadphone, FileText, Paperclip, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { cn } from "@/lib/utils";
 import { ACCEPT_FILES as ACCEPT, fileSize, fileTypeOk, fitsUpload } from "@/lib/wo-upload";
 
@@ -122,8 +122,8 @@ export function NoteComposer({
           onClick={() => fileRef.current?.click()}
           className="text-tertiary"
           data-testid="note-attach"
+          leadingIcon={<Paperclip />}
         >
-          <Paperclip className="icon-size-md" />
           {labels.attach}
         </Button>
         {refused && (

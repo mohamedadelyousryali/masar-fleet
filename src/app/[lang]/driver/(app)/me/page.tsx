@@ -1,3 +1,4 @@
+import { Button } from "@/components/atoms/button";
 import { getDriverHome } from "@/db/queries/ops";
 import { daysUntil } from "@/domain/compliance/expiry";
 import { driverSignOutAction } from "@/server/auth-actions";
@@ -45,9 +46,9 @@ export default async function DriverMe() {
       </section>
 
       <form action={driverSignOutAction.bind(null, lang)}>
-        <button type="submit" className="h-12 w-full rounded-xl border text-tertiary">
+        <Button type="submit" variant="secondary" className="w-full text-tertiary">
           {t.logout}
-        </button>
+        </Button>
       </form>
     </div>
   );

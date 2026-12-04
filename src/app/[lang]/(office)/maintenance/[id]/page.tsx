@@ -1,15 +1,12 @@
 import Link from "next/link";
-import { PageHeader } from "@/components/fleet/page-header";
+import { PageHeader } from "@/components/organisms/page-header";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { WoFiles } from "@/components/maintenance/wo-files";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import {
-  StatusBadge,
-  severityTone,
-  workOrderTone,
-} from "@/components/fleet/status-badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/molecules/card";
+import { PlateNumber } from "@/components/atoms/plate-number";
+import { Badge } from "@/components/atoms/badge";
+import { severityTone, workOrderTone } from "@/components/fleet/status-tone";
 import { describeAlert } from "@/components/incidents/describe";
 import { WorkOrderControls } from "@/components/maintenance/work-order-controls";
 import { toWorkshopOptions } from "@/components/maintenance/workshop-option";
@@ -25,7 +22,7 @@ import {
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
-import { NoAccess } from "@/components/fleet/no-access";
+import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { getThresholds } from "@/server/settings";
 import {
@@ -36,6 +33,8 @@ import {
   WorkshopContact,
 } from "@/components/maintenance/wo-phase2";
 import { WoProgress, nextStepText } from "@/components/maintenance/wo-progress";
+import { Alert } from "@/components/molecules/alert";
+import { DescriptionList, DescriptionRow } from "@/components/molecules/description-list";
 
 export default async function WorkOrderPage({
   params,
@@ -108,9 +107,9 @@ export default async function WorkOrderPage({
           </Link>
           {/* The stepper shows the status; only a cancelled order needs saying. */}
           {wo.status === "cancelled" && (
-            <StatusBadge tone={workOrderTone[wo.status]}>
+            <Badge dot tone={workOrderTone[wo.status]}>
               {t.woStatus[wo.status]}
-            </StatusBadge>
+            </Badge>
           )}
         </div>
       </header>
@@ -119,7 +118,7 @@ export default async function WorkOrderPage({
           there so the maintenance → dispatch handoff doesn't get lost. */}
       {offRoad &&
         (wo.releasedTrips.total > 0 ? (
-          <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-info-solid/10 px-3 py-2 text-body text-info">
+          <Alert tone="info" className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
             <p>
               {fill(tm.released, {
                 n: formatNumber(wo.releasedTrips.total, locale),
@@ -138,11 +137,11 @@ export default async function WorkOrderPage({
               {tm.openDispatch}
               <ArrowLeft className="icon-size-md ltr:rotate-180" />
             </Link>
-          </div>
+          </Alert>
         ) : (
-          <p className="mb-6 rounded-lg bg-info-solid/10 px-3 py-2 text-body text-info">
+          <Alert tone="info" className="mb-6">
             {tm.vehicleDown}
-          </p>
+          </Alert>
         ))}
 
       {/* Two columns on a wide screen: the order's story on the start side,
@@ -164,30 +163,30 @@ export default async function WorkOrderPage({
           <div className="order-2 flex min-w-0 flex-col gap-6">
             <Card>
               <CardContent>
-                <dl className="divide-y text-body">
-                  <Row label={tm.workshop}>
+                <DescriptionList className="text-body">
+                  <DescriptionRow label={tm.workshop}>
                     <WorkshopContact wo={wo} locale={locale} mt={mt} />
-                  </Row>
+                  </DescriptionRow>
                   {wo.owner && (
-                    <Row label={mt.owner}>
+                    <DescriptionRow label={mt.owner}>
                       {locale === "ar" ? wo.owner.nameAr : wo.owner.nameEn}
-                    </Row>
+                    </DescriptionRow>
                   )}
-                  <Row label={tm.created}>
+                  <DescriptionRow label={tm.created}>
                     {formatDate(wo.createdAt, locale)}{" "}
                     {formatTime(wo.createdAt, locale)}
-                  </Row>
-                  <Row label={tm.downtime}>
+                  </DescriptionRow>
+                  <DescriptionRow label={tm.downtime}>
                     {fill(tm.hours, { h: formatNumber(down, locale) })}
-                  </Row>
+                  </DescriptionRow>
                   {wo.costSar !== null && (
-                    <Row label={tm.cost}>
+                    <DescriptionRow label={tm.cost}>
                       {formatNumber(wo.costSar, locale)} {t.fuel.sar}
-                    </Row>
+                    </DescriptionRow>
                   )}
-                  <WoPhase2Rows {...p2} Row={Row} />
-                  <WoTimelineRows wo={wo} mt={mt} locale={locale} Row={Row} />
-                </dl>
+                  <WoPhase2Rows {...p2} Row={DescriptionRow} />
+                  <WoTimelineRows wo={wo} mt={mt} locale={locale} Row={DescriptionRow} />
+                </DescriptionList>
               </CardContent>
             </Card>
             {(gate.canAct || wo.note || wo.files.length > 0) && (
@@ -242,9 +241,9 @@ export default async function WorkOrderPage({
                             {formatTime(i.createdAt, locale)}
                           </span>
                         </span>
-                        <StatusBadge tone={severityTone[i.severity]}>
+                        <Badge dot tone={severityTone[i.severity]}>
                           {t.severity[i.severity]}
-                        </StatusBadge>
+                        </Badge>
                       </li>
                     ))}
                   </ul>
@@ -276,9 +275,9 @@ export default async function WorkOrderPage({
                             {formatTime(a.firedAt, locale)}
                           </span>
                         </span>
-                        <StatusBadge tone={severityTone[a.severity]}>
+                        <Badge dot tone={severityTone[a.severity]}>
                           {t.severity[a.severity]}
-                        </StatusBadge>
+                        </Badge>
                       </li>
                     ))}
                   </ul>
@@ -382,17 +381,3 @@ export default async function WorkOrderPage({
   );
 }
 
-function Row({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex justify-between gap-4 py-2">
-      <dt className="text-tertiary">{label}</dt>
-      <dd className="text-end">{children}</dd>
-    </div>
-  );
-}

@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Badge } from "@/components/atoms/badge";
+import { buttonVariants } from "@/components/atoms/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@/components/molecules/dropdown-menu";
 import { assignTripAction } from "@/server/actions";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
@@ -43,7 +43,7 @@ export function AssignPicker({
     <DropdownMenu>
       <DropdownMenuTrigger
         disabled={pending}
-        className={cn(buttonVariants({ size: "sm", variant: "outline" }))}
+        className={cn(buttonVariants({ size: "sm", variant: "secondary" }))}
       >
         {labels.pick}
         <ChevronDown data-icon="inline-end" className="icon-size-sm icon-tertiary" />
@@ -69,7 +69,7 @@ export function AssignPicker({
                   {o.driver}
                 </span>
                 {i === 0 && (
-                  <Badge variant="secondary">{labels.suggested}</Badge>
+                  <Badge tone="neutral">{labels.suggested}</Badge>
                 )}
               </span>
               <span className="block text-caption text-tertiary">

@@ -1,5 +1,5 @@
-import { PageHeader } from "@/components/fleet/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
+import { PageHeader } from "@/components/organisms/page-header";
+import { Skeleton } from "@/components/atoms/skeleton";
 import { MaintenanceTabs } from "@/components/maintenance/maintenance-tabs";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
@@ -9,19 +9,22 @@ import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 export default async function Loading() {
   const [t, locale] = await Promise.all([getDictionary(), getLocale()]);
   return (
-    <div className="flex h-full min-h-0 flex-col" aria-busy="true" aria-live="polite">
+    <div className="flex h-full min-h-0 flex-col" aria-busy="true">
+      <span role="status" className="sr-only">
+        {t.app.loading}
+      </span>
       <PageHeader title={t.maintenance.title} />
       <MaintenanceTabs current="schedule" locale={locale} mt={getMaintenanceDictionary(locale)} due={0} />
       <div className="mb-3 flex gap-2">
-        {[28, 20, 22, 44].map((w, i) => (
-          <Skeleton key={i} className="h-8 rounded-full" style={{ width: `${w * 4}px` }} />
+        {["w-28", "w-20", "w-24", "w-40"].map((w) => (
+          <Skeleton key={w} radius="full" className={`h-8 ${w}`} />
         ))}
       </div>
-      <Skeleton className="mb-3 h-9 w-64 max-w-full rounded-lg" />
+      <Skeleton shape="control" className="mb-3 w-64 max-w-full" />
       <div className="overflow-hidden rounded-xl border">
-        <Skeleton className="h-10 rounded-none" />
+        <Skeleton radius="none" className="h-10" />
         {Array.from({ length: 8 }, (_, i) => (
-          <Skeleton key={i} className="mt-px h-12 rounded-none opacity-60" />
+          <Skeleton key={i} radius="none" className="mt-px h-12 opacity-60" />
         ))}
       </div>
     </div>

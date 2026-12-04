@@ -1,11 +1,13 @@
 "use client";
 
-import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
+import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CircleCheck, Download, FileText, TriangleAlert, Upload } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { CircleCheck, Download, FileText, TriangleAlert } from "lucide-react";
+import { Button, buttonVariants } from "@/components/atoms/button";
+import { Card, CardContent } from "@/components/molecules/card";
+import { Input } from "@/components/atoms/input";
 import type { Dictionary } from "@/i18n/dictionary";
 import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
@@ -26,6 +28,8 @@ import {
   type RowError,
   type RowValues,
 } from "@/domain/dispatch/import";
+import { Table, TableHeader } from "@/components/molecules/table";
+import { Upload } from "@/components/molecules/upload";
 
 type T = Dictionary["shipments"]["import"];
 type SerialContext = Omit<ImportContext, "now">;
@@ -85,7 +89,6 @@ export function ImportWizard({
   );
   const [showMapping, setShowMapping] = useState(false);
   const [rows, setRows] = useState<Row[] | null>(pending?.rows ?? null);
-  const [over, setOver] = useState(false);
   const [result, setResult] = useState<{
     imported: number;
     failed: number;
@@ -167,7 +170,8 @@ export function ImportWizard({
 
   if (result)
     return (
-      <div className="flex flex-col items-start gap-3 rounded-xl border bg-surface p-6">
+      <Card size="lg">
+        <CardContent className="flex flex-col items-start gap-3">
         <p
           className="flex items-center gap-2 text-subtitle"
           data-import-result
@@ -193,10 +197,10 @@ export function ImportWizard({
                 {t.fixNow}
               </Button>
               <Button
-                variant="outline"
+                variant="secondary"
                 onClick={() => downloadProblems(result.rows)}
+                leadingIcon={<Download />}
               >
-                <Download className="icon-size-md" />
                 {t.downloadCsv}
               </Button>
             </>
@@ -204,20 +208,22 @@ export function ImportWizard({
           <Link prefetch={false}
             href={`/${locale}/shipments?f=needs`}
             className={buttonVariants({
-              variant: result.failed ? "ghost" : "default",
+              variant: result.failed ? "ghost" : "primary",
             })}
           >
             {t.openList}
           </Link>
         </div>
-      </div>
+        </CardContent>
+      </Card>
     );
 
   return (
     <div className="flex flex-col gap-4">
       {/* Upload: a large drop zone; once a file is in, just its name and Replace. */}
       {file ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-surface px-4 py-3 text-body">
+        <Card>
+          <CardContent className="flex flex-wrap items-center gap-3 text-body">
           <FileText className="icon-size-md icon-tertiary" />
           <span className="font-medium">{file.name}</span>
           <span className="text-tertiary">
@@ -236,38 +242,10 @@ export function ImportWizard({
               }
             />
           </label>
-        </div>
+          </CardContent>
+        </Card>
       ) : !rows ? (
-        <label
-          data-dropzone
-          onDragOver={(e) => {
-            e.preventDefault();
-            setOver(true);
-          }}
-          onDragLeave={() => setOver(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setOver(false);
-            const f = e.dataTransfer.files?.[0];
-            if (f) void onFile(f);
-          }}
-          className={cn(
-            "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-medium border-dashed bg-surface px-6 py-16 text-center transition-colors hover:bg-neutral-subtle/40",
-            over && "border-brand bg-brand-subtle",
-          )}
-        >
-          <Upload className="size-8 icon-tertiary" />
-          <span className="text-body-large font-medium">{t.dropTitle}</span>
-          <span className="text-body text-tertiary">{t.dropHint}</span>
-          <input
-            type="file"
-            accept=".csv,text/csv"
-            className="sr-only"
-            onChange={(e) =>
-              e.target.files?.[0] && void onFile(e.target.files[0])
-            }
-          />
-        </label>
+        <Upload data-dropzone accept=".csv,text/csv" title={t.dropTitle} hint={t.dropHint} onFile={(f) => void onFile(f)} />
       ) : (
         pending && (
           <p className="text-body text-tertiary">
@@ -278,7 +256,8 @@ export function ImportWizard({
 
       {/* Columns match themselves; a person is asked only when unsure. */}
       {file && match && mapping && (
-        <section className="rounded-xl border bg-surface px-4 py-3 text-body">
+        <Card render={<section />}>
+          <CardContent className="text-body">
           {!(match.ambiguous.length || match.missing.length) && (
             <p className="flex items-center gap-2">
               <CircleCheck className="icon-size-md icon-success" />
@@ -326,11 +305,13 @@ export function ImportWizard({
               ))}
             </div>
           )}
-        </section>
+          </CardContent>
+        </Card>
       )}
 
       {rows && rows.length > 0 && (
-        <section className="rounded-xl border bg-surface p-4">
+        <Card render={<section />}>
+          <CardContent>
           <p className="flex items-center gap-2 font-medium" data-ready>
             <CircleCheck className="icon-size-md icon-success" />
             {fill(t.ready, { n: String(ready) })}
@@ -342,22 +323,22 @@ export function ImportWizard({
               <h2 className="mt-4 font-semibold">{t.problemsTitle}</h2>
               <p className="text-caption text-tertiary">{t.fixHint}</p>
               <div className="mt-2 overflow-x-auto">
-                <table className="w-full min-w-[1100px] text-caption">
-                  <thead className="border-b text-tertiary">
-                    <tr className="[&>th]:px-1.5 [&>th]:py-1.5 [&>th]:text-start [&>th]:font-medium">
+                <Table size="xs" className="min-w-[1100px]">
+                  <TableHeader variant="plain" className="border-b">
+                    <tr>
                       <th>{t.row}</th>
                       <th>{t.problem}</th>
                       {IMPORT_FIELDS.map((f) => (
                         <th key={f}>{t.fields[f]}</th>
                       ))}
                     </tr>
-                  </thead>
+                  </TableHeader>
                   <tbody className="divide-y">
                     {problems.map((r) => (
                       <tr
                         key={rows[r.i].rowNumber}
                         data-row={rows[r.i].rowNumber}
-                        className="bg-danger-solid/5 align-top [&>td]:px-1.5 [&>td]:py-1"
+                        className="bg-danger-solid/5 align-top"
                       >
                         <td className="tabular-nums">{rows[r.i].rowNumber}</td>
                         <td className="min-w-48">
@@ -374,17 +355,15 @@ export function ImportWizard({
                           const hasError = r.errors.some((e) => e.field === f);
                           return (
                             <td key={f}>
-                              <input
+                              <Input
+                                size="sm"
                                 data-field={f}
                                 value={r.values[f]}
                                 onChange={(e) =>
                                   setCell(r.i, f, e.target.value)
                                 }
-                                aria-invalid={hasError}
-                                className={cn(
-                                  "h-7 w-full min-w-20 rounded-xs border bg-surface px-1.5",
-                                  hasError && "border-danger",
-                                )}
+                                invalid={hasError}
+                                className="min-w-20"
                               />
                             </td>
                           );
@@ -392,7 +371,7 @@ export function ImportWizard({
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </Table>
               </div>
             </>
           )}
@@ -424,7 +403,8 @@ export function ImportWizard({
               </p>
             )}
           </div>
-        </section>
+          </CardContent>
+        </Card>
       )}
     </div>
   );

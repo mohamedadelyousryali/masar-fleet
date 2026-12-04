@@ -1,8 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
-import { LoaderCircle, Phone } from "lucide-react";
+import { Phone } from "lucide-react";
+import { Input } from "@/components/atoms/input";
+import { Button } from "@/components/atoms/button";
 import { requestPinCodeAction, resetPinAction } from "@/server/auth-actions";
+import { Alert } from "@/components/molecules/alert";
 
 type Labels = {
   phone: string;
@@ -16,9 +19,6 @@ type Labels = {
   missingPin: string;
 };
 
-const field = "h-14 w-full rounded-2xl border bg-surface px-4 text-start text-subtitle font-normal tracking-wide";
-const submit =
-  "flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand-solid text-subtitle text-on-brand disabled:opacity-50";
 
 // Forgot PIN: phone number → code by SMS → code + new PIN. On success the
 // server sends the driver back to sign-in.
@@ -31,30 +31,27 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
       <form action={request} className="flex flex-col gap-5">
         <label className="flex flex-col gap-2">
           <span className="font-medium">{labels.phone}</span>
-          <span className="relative">
-            <Phone className="pointer-events-none absolute start-3 top-1/2 icon-size-lg -translate-y-1/2 icon-tertiary" />
-            <input
-              key={sent?.phone ?? ""}
-              defaultValue={sent?.phone}
-              name="phone"
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              dir="ltr"
-              placeholder="05x xxx xxxx"
-              className={`${field} ps-12`}
-            />
-          </span>
+          <Input
+            size="lg"
+            leadingIcon={<Phone />}
+            key={sent?.phone ?? ""}
+            defaultValue={sent?.phone}
+            name="phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="05x xxx xxxx"
+            className="tracking-wide"
+          />
         </label>
         {sent?.error && (
-          <p role="alert" className="rounded-2xl bg-danger-solid/10 px-4 py-3 text-danger">
+          <Alert tone="danger" size="lg" role="alert">
             {labels.missingPin}
-          </p>
+          </Alert>
         )}
-        <button type="submit" disabled={sending} className={submit}>
-          {sending && <LoaderCircle className="icon-size-lg animate-spin" />}
+        <Button type="submit" size="lg" loading={sending}>
           {labels.sendCode}
-        </button>
+        </Button>
       </form>
     );
   }
@@ -68,21 +65,20 @@ export function PinReset({ lang, labels }: { lang: string; labels: Labels }) {
       <input type="hidden" name="phone" value={sent.phone ?? ""} />
       <label className="flex flex-col gap-2">
         <span className="font-medium">{labels.code}</span>
-        <input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} dir="ltr" className={field} />
+        <Input size="lg" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} dir="ltr" className="tracking-wide" />
       </label>
       <label className="flex flex-col gap-2">
         <span className="font-medium">{labels.newPin}</span>
-        <input name="pin" type="password" inputMode="numeric" autoComplete="new-password" maxLength={4} dir="ltr" className={field} />
+        <Input size="lg" name="pin" type="password" inputMode="numeric" autoComplete="new-password" maxLength={4} dir="ltr" className="tracking-wide" />
       </label>
       {result?.error && (
-        <p role="alert" className="rounded-2xl bg-danger-solid/10 px-4 py-3 text-danger">
+        <Alert tone="danger" size="lg" role="alert">
           {result.error === "invalid" ? labels.codeInvalid : labels.missingPin}
-        </p>
+        </Alert>
       )}
-      <button type="submit" disabled={saving} className={submit}>
-        {saving && <LoaderCircle className="icon-size-lg animate-spin" />}
+      <Button type="submit" size="lg" loading={saving}>
         {labels.savePin}
-      </button>
+      </Button>
     </form>
   );
 }

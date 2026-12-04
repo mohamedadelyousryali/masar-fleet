@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { inputClass } from "@/components/settings/field";
+import { Button, buttonVariants } from "@/components/atoms/button";
+import { Input } from "@/components/atoms/input";
 import type { MaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { useAction } from "@/lib/use-action";
 import { addIssueToWorkOrderAction, dismissIssueAction } from "@/server/actions";
@@ -43,14 +43,13 @@ export function IssueActions({
       >
         <label className="min-w-0 flex-1">
           <span className="sr-only">{mr.noteLabel}</span>
-          <input
+          <Input
             autoFocus
             value={note}
             maxLength={300}
             onChange={(e) => (setNote(e.target.value), setError(null))}
             placeholder={mr.notePlaceholder}
-            className={inputClass}
-            aria-invalid={!!error}
+            invalid={!!error}
             data-testid="dismiss-note"
           />
           {error && <span className="mt-1 block text-caption text-danger">{error}</span>}
@@ -77,7 +76,7 @@ export function IssueActions({
           {mr.open}
         </Link>
       )}
-      <Button size="sm" variant="outline" disabled={pending} onClick={() => setDismissing(true)} data-testid="issue-dismiss">
+      <Button size="sm" variant="secondary" disabled={pending} onClick={() => setDismissing(true)} data-testid="issue-dismiss">
         {mr.dismiss}
       </Button>
     </div>

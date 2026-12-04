@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PageHeader } from "@/components/fleet/page-header";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import { NoAccess } from "@/components/fleet/no-access";
+import { PageHeader } from "@/components/organisms/page-header";
+import { PlateNumber } from "@/components/atoms/plate-number";
+import { NoAccess } from "@/components/molecules/no-access";
 import { EntityDocs, type Slot } from "@/components/compliance/entity-docs";
 import { complianceEntities, type ComplianceKind } from "@/components/compliance/entities";
 import { complianceSnapshot, documentHistory } from "@/db/queries/compliance";

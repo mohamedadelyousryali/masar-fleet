@@ -9,8 +9,8 @@ import {
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from "@/components/ui/chart";
-import { FilterChip } from "@/components/ui/filter-chip";
+} from "@/components/molecules/chart";
+import { FilterChip } from "@/components/atoms/filter-chip";
 import type { Locale } from "@/i18n/config";
 
 // Rows carry an axis label and a tooltip title, formatted on the server in the UI language.

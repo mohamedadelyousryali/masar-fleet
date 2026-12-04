@@ -1,14 +1,20 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/atoms/skeleton";
+import { getRootLocale } from "@/i18n/dictionary";
+import { driverDictionaries } from "@/i18n/driver-dictionary";
 
 // Driver "Today": the vehicle card and the big current-trip card, so the
 // screen keeps its shape on a slow connection.
-export default function Loading() {
+export default async function Loading() {
+  const t = driverDictionaries[await getRootLocale()];
   return (
-    <div aria-busy="true" aria-live="polite" className="flex flex-col gap-4">
-      <Skeleton className="h-20 rounded-2xl" />
-      <Skeleton className="h-56 rounded-2xl" />
-      <Skeleton className="h-16 rounded-2xl" />
-      <Skeleton className="h-16 rounded-2xl" />
+    <div aria-busy="true" className="flex flex-col gap-4">
+      <span role="status" className="sr-only">
+        {t.loading}
+      </span>
+      <Skeleton radius="2xl" className="h-20" />
+      <Skeleton radius="2xl" className="h-56" />
+      <Skeleton radius="2xl" className="h-16" />
+      <Skeleton radius="2xl" className="h-16" />
     </div>
   );
 }

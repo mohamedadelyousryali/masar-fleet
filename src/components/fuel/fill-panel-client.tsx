@@ -3,22 +3,24 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CircleCheck, Download, MessageSquare, StickyNote, Wrench } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/atoms/button";
+import { Radio, RadioGroup } from "@/components/atoms/radio";
+import { Input } from "@/components/atoms/input";
 import type { CloseReason } from "@/db/schema";
 import { buildXlsx, saveBlob, type Cell } from "@/lib/xlsx";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
-import { usePanelOpen } from "@/components/ui/side-panel";
+import { usePanelOpen } from "@/components/organisms/side-panel";
+import { Textarea } from "@/components/atoms/textarea";
 import {
   askDriverAboutFillAction,
   fillNoteAction,
   fillNotAProblemAction,
   fillWorkOrderAction,
 } from "@/server/fuel-panel-actions";
+import { Field } from "@/components/molecules/field";
 
-export { PanelClose, PanelHost, PanelShell } from "@/components/ui/side-panel";
-
-const field = "w-full rounded-lg border bg-surface px-3 py-2 text-body";
+export { PanelClose, PanelHost, PanelShell } from "@/components/organisms/side-panel";
 
 // A flagged row opens the side panel; the URL carries it (?fill=<id>).
 export function FillRow({
@@ -82,8 +84,8 @@ export function ExportButton({
           `${fileName}.xlsx`,
         )
       }
+      leadingIcon={<Download />}
     >
-      <Download className="icon-size-md" />
       {label}
     </Button>
   );
@@ -142,35 +144,37 @@ export function FillActions({
             {labels.contact}
           </Link>
         ) : (
-          <Button size="sm" disabled>
-            <MessageSquare className="icon-size-md" />
+          <Button size="sm" disabled leadingIcon={<MessageSquare />}>
             {labels.contact}
           </Button>
         )}
         <Button
           size="sm"
-          variant={form === "workOrder" ? "secondary" : "outline"}
+          variant="secondary"
+          aria-expanded={form === "workOrder"}
           disabled={!canClose}
           onClick={() => toggle("workOrder")}
+          leadingIcon={<Wrench />}
         >
-          <Wrench className="icon-size-md" />
           {labels.workOrder}
         </Button>
         <Button
           size="sm"
-          variant={form === "notProblem" ? "secondary" : "outline"}
+          variant="secondary"
+          aria-expanded={form === "notProblem"}
           disabled={!canClose}
           onClick={() => toggle("notProblem")}
+          leadingIcon={<CircleCheck />}
         >
-          <CircleCheck className="icon-size-md" />
           {labels.notProblem}
         </Button>
         <Button
           size="sm"
-          variant={form === "note" ? "secondary" : "outline"}
+          variant="secondary"
+          aria-expanded={form === "note"}
           onClick={() => toggle("note")}
+          leadingIcon={<StickyNote />}
         >
-          <StickyNote className="icon-size-md" />
           {labels.note}
         </Button>
       </div>
@@ -231,27 +235,16 @@ function NotProblemForm({ txId, labels, pending, run, onDone }: FormProps) {
           });
       }}
     >
-      <p className="text-body-strong">{labels.whyNot}</p>
-      <div role="radiogroup" className="flex flex-col gap-1.5">
+      <RadioGroup<CloseReason | null> legend={labels.whyNot} name="reason" value={reason} onValueChange={setReason}>
         {(Object.keys(labels.reasons) as CloseReason[]).map((r) => (
-          <label key={r} className="flex items-center gap-2 text-body">
-            <input
-              type="radio"
-              name="reason"
-              checked={reason === r}
-              onChange={() => setReason(r)}
-              className="accent-brand"
-            />
-            {labels.reasons[r]}
-          </label>
+          <Radio key={r} value={r} label={labels.reasons[r]} />
         ))}
-      </div>
-      <textarea
+      </RadioGroup>
+      <Textarea
         value={note}
         onChange={(e) => setNote(e.target.value)}
         rows={2}
         placeholder={labels.noteOptional}
-        className={field}
       />
       <Buttons
         submit={labels.closeIt}
@@ -273,14 +266,13 @@ function NoteForm({ txId, labels, pending, run, onDone }: FormProps) {
         run(() => fillNoteAction(txId, note), { success: "saved", onDone });
       }}
     >
-      <textarea
+      <Textarea
         value={note}
         onChange={(e) => setNote(e.target.value)}
         rows={3}
         required
         autoFocus
         placeholder={labels.notePlaceholder}
-        className={field}
       />
       <Buttons
         submit={labels.saveNote}
@@ -309,15 +301,9 @@ function WorkOrderForm({
         run(() => fillWorkOrderAction(txId, title), { success: "sent", onDone });
       }}
     >
-      <label className="flex flex-col gap-1.5 text-body">
-        <span className="font-medium">{labels.woTitle}</span>
-        <input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          required
-          className={cn(field, "h-9 py-0")}
-        />
-      </label>
+      <Field label={labels.woTitle}>
+        <Input value={title} onChange={(e) => setTitle(e.target.value)} required />
+      </Field>
       <Buttons
         submit={labels.woOpen}
         cancel={labels.cancel}
@@ -385,12 +371,11 @@ export function FillComposer({
         );
       }}
     >
-      <textarea
+      <Textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={4}
         placeholder={labels.placeholder}
-        className={field}
       />
       {asTemplate && preview ? (
         <div className="rounded-lg bg-neutral-subtle/60 px-3 py-2 text-caption">

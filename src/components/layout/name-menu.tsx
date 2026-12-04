@@ -17,12 +17,13 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { SidebarMenuButton } from "@/components/ui/sidebar";
+} from "@/components/molecules/dropdown-menu";
+import { SidebarMenuButton } from "@/components/organisms/sidebar";
 import type { Dictionary } from "@/i18n/dictionary";
 import { LOCALE_COOKIE, type Locale } from "@/i18n/config";
 import { applyTheme, isTheme, type Theme } from "@/lib/theme";
 import { DemoMenu } from "./demo-controls";
+import { Avatar } from "@/components/atoms/avatar";
 
 const THEME_ICON = { light: Sun, dark: Moon, system: Monitor } as const;
 const LANGUAGE_NAME: Record<Locale, string> = { ar: "العربية", en: "English" };
@@ -67,9 +68,7 @@ export function NameMenu({
         render={<SidebarMenuButton size="lg" tooltip={userName} className="data-popup-open:bg-sunken-hover" />}
         aria-label={labels.open}
       >
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-solid text-body-strong text-on-brand">
-          {userName.trim().charAt(0)}
-        </span>
+        <Avatar name={userName} letters={1} variant="solid" />
         <span className="flex min-w-0 flex-col text-start">
           <span className="truncate text-body-strong">{userName}</span>
           <span className="truncate text-caption text-tertiary">{roleLabel}</span>

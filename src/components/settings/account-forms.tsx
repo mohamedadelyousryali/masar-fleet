@@ -1,12 +1,13 @@
 "use client";
 
-import { SwitchTrack } from "@/components/ui/switch";
+import { Switch } from "@/components/atoms/switch";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import type { Dictionary } from "@/i18n/dictionary";
 import { useAction } from "@/lib/use-action";
 import { changePasswordAction, updateNotificationsAction, updateProfileAction } from "@/server/settings-actions";
-import { Field, FormStatus, inputClass } from "./field";
+import { Input } from "@/components/atoms/input";
+import { Field, FormStatus } from "@/components/molecules/field";
 
 type T = Dictionary["settings"];
 
@@ -39,17 +40,17 @@ export function ProfileForm({ initial, t }: { initial: { nameAr: string; nameEn:
     >
       <div className="layout-form">
         <Field label={t.profile.nameAr} error={errFor("name")}>
-          <input value={v.nameAr} onChange={set("nameAr")} dir="rtl" lang="ar" aria-invalid={!!errFor("name") && !v.nameAr.trim()} className={inputClass} />
+          <Input value={v.nameAr} onChange={set("nameAr")} dir="rtl" lang="ar" invalid={!!errFor("name") && !v.nameAr.trim()} />
         </Field>
         <Field label={t.profile.nameEn}>
-          <input value={v.nameEn} onChange={set("nameEn")} dir="ltr" lang="en" aria-invalid={!!errFor("name") && !v.nameEn.trim()} className={inputClass} />
+          <Input value={v.nameEn} onChange={set("nameEn")} dir="ltr" lang="en" invalid={!!errFor("name") && !v.nameEn.trim()} />
         </Field>
       </div>
       <Field label={t.profile.email} hint={t.profile.emailHint} error={errFor("email", "emailTaken")}>
-        <input type="email" value={v.email} onChange={set("email")} dir="ltr" autoComplete="email" aria-invalid={!!errFor("email", "emailTaken")} className={`${inputClass} text-start`} />
+        <Input type="email" value={v.email} onChange={set("email")} dir="ltr" autoComplete="email" invalid={!!errFor("email", "emailTaken")} />
       </Field>
       <Field label={t.profile.phone} hint={t.profile.phoneHint} error={errFor("phone")}>
-        <input type="tel" value={v.phone} onChange={set("phone")} dir="ltr" autoComplete="tel" aria-invalid={!!errFor("phone")} className={`${inputClass} text-start`} />
+        <Input type="tel" value={v.phone} onChange={set("phone")} dir="ltr" autoComplete="tel" invalid={!!errFor("phone")} />
       </Field>
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending}>
@@ -67,22 +68,17 @@ export function NotificationsForm({ initial, t }: { initial: { push: boolean; in
   const [saved, setSaved] = useState(false);
   const { pending, run } = useAction();
   const toggle = (k: keyof typeof v, label: string, hint: string) => (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={v[k]}
-      onClick={() => {
+    <Switch
+      checked={v[k]}
+      onCheckedChange={(on) => {
         setSaved(false);
-        setV((x) => ({ ...x, [k]: !x[k] }));
+        setV((x) => ({ ...x, [k]: on }));
       }}
- className="group/switch flex items-start justify-between gap-4 rounded-lg border p-3 text-start text-body outline-none transition-colors hover:bg-neutral-subtle/50 focus-visible:focus-ring aria-checked:border-brand/40"
-    >
-      <span>
-        <span className="font-medium">{label}</span>
-        <span className="mt-0.5 block text-caption text-tertiary">{hint}</span>
-      </span>
-      <SwitchTrack className="mt-0.5" />
-    </button>
+      label={<span className="font-medium">{label}</span>}
+      description={hint}
+      controlPosition="trailing"
+      className="flex rounded-lg border border-default p-3 transition-colors hover:bg-neutral-subtle/50 has-[[data-checked]]:border-brand/40"
+    />
   );
   return (
     <form
@@ -116,17 +112,16 @@ export function PasswordForm({ t }: { t: T }) {
   const { pending, run } = useAction();
   const field = (k: keyof typeof v, label: string, auto: string, err: boolean) => (
     <Field label={label} error={err && error ? t.password.errors[error] : null}>
-      <input
+      <Input
         type="password"
         value={v[k]}
         autoComplete={auto}
         dir="ltr"
-        aria-invalid={err && !!error}
+        invalid={err && !!error}
         onChange={(e) => {
           setSaved(false);
           setV((x) => ({ ...x, [k]: e.target.value }));
         }}
-        className={`${inputClass} text-start`}
       />
     </Field>
   );

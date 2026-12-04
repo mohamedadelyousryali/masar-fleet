@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Gauge, RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
+import { Input } from "@/components/atoms/input";
 import {
   DEFAULT_THRESHOLDS,
   THRESHOLD_KEYS,
@@ -16,7 +17,7 @@ import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
 import { previewThresholdsAction, resetThresholdsAction, saveThresholdsAction } from "@/server/settings-actions";
 import type { ThresholdPreview } from "@/server/settings";
-import { FormStatus } from "./field";
+import { FormStatus } from "@/components/molecules/field";
 
 type Labels = Dictionary["settings"]["alertRules"] & Pick<Dictionary["settings"], "save" | "saving" | "cancel">;
 type Draft = Record<keyof Thresholds, number>;
@@ -91,18 +92,18 @@ export function ThresholdsForm({ initial, locale, labels }: { initial: Threshold
               <span className="font-medium">{f.label}</span>
               <span className="text-caption text-tertiary">{f.hint}</span>
               <span className="flex items-center gap-2">
-                <input
+                <Input
                   type="number"
                   inputMode="numeric"
                   dir="ltr"
                   step={lim.step}
                   value={Number.isNaN(values[key]) ? "" : values[key]}
-                  aria-invalid={wrong}
+                  invalid={wrong}
                   onChange={(e) => {
                     setStatus("idle");
                     setValues((v) => ({ ...v, [key]: e.target.valueAsNumber }));
                   }}
-                  className="h-8 w-28 rounded-lg border bg-surface px-2.5 tabular-nums disabled:opacity-60 aria-invalid:border-danger aria-invalid:ring-medium aria-invalid:ring-danger/20"
+                  className="w-28 tabular-nums"
                 />
                 <span className="text-tertiary">{f.unit}</span>
               </span>
@@ -199,8 +200,7 @@ export function ThresholdsForm({ initial, locale, labels }: { initial: Threshold
         <Button type="submit" disabled={pending || !changed}>
           {pending ? labels.saving : labels.save}
         </Button>
-        <Button type="button" variant="ghost" disabled={pending} onClick={() => setConfirmReset(true)}>
-          <RotateCcw className="icon-size-md" />
+        <Button type="button" variant="ghost" disabled={pending} onClick={() => setConfirmReset(true)} leadingIcon={<RotateCcw />}>
           {labels.reset}
         </Button>
         <FormStatus

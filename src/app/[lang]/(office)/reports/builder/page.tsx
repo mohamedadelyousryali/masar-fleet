@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { PageHeader } from "@/components/fleet/page-header";
-import { NoAccess } from "@/components/fleet/no-access";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/molecules/card";
+import { PageHeader } from "@/components/organisms/page-header";
+import { NoAccess } from "@/components/molecules/no-access";
 import { BuilderControls } from "@/components/reports/builder-controls";
 import { DownloadMenu, PrintHeader } from "@/components/reports/download-menu";
 import { dimLabel, measureInfo } from "@/components/reports/module-tab";

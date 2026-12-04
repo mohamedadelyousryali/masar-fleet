@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Dictionary } from "@/i18n/dictionary";
 import { useAction } from "@/lib/use-action";
-import { cn } from "@/lib/utils";
+import { Input } from "@/components/atoms/input";
 import { quickEditShipmentAction } from "@/server/actions";
 
 type T = Dictionary["shipments"]["inline"];
@@ -87,10 +87,6 @@ export function InlineCell({
   const blur = (e: React.FocusEvent<HTMLSpanElement>) => {
     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) save();
   };
-  const input = cn(
-    "h-7 rounded-xs border bg-surface px-1 text-caption text-default",
-    error && "border-danger",
-  );
 
   if (!editing)
     return (
@@ -109,7 +105,9 @@ export function InlineCell({
       <span onBlur={blur} className="inline-flex items-center gap-1">
         {field === "window" && (
           <>
-            <input
+            <Input
+              size="sm"
+              invalid={!!error}
               aria-label="from"
               type="time"
               dir="ltr"
@@ -117,24 +115,28 @@ export function InlineCell({
               value={v.from}
               onKeyDown={keys}
               onChange={(e) => setV({ ...v, from: e.target.value })}
-              className={input}
+              className="w-auto"
               disabled={pending}
             />
             –
-            <input
+            <Input
+              size="sm"
+              invalid={!!error}
               aria-label="to"
               type="time"
               dir="ltr"
               value={v.to}
               onKeyDown={keys}
               onChange={(e) => setV({ ...v, to: e.target.value })}
-              className={input}
+              className="w-auto"
               disabled={pending}
             />
           </>
         )}
         {field === "weight" && (
-          <input
+          <Input
+            size="sm"
+            invalid={!!error}
             aria-label="kg"
             type="number"
             min={1}
@@ -143,19 +145,21 @@ export function InlineCell({
             value={v.weight}
             onKeyDown={keys}
             onChange={(e) => setV({ ...v, weight: e.target.value })}
-            className={cn(input, "w-20")}
+            className="w-20"
             disabled={pending}
           />
         )}
         {field === "ref" && (
-          <input
+          <Input
+            size="sm"
+            invalid={!!error}
             aria-label="ref"
             dir="ltr"
             autoFocus
             value={v.ref}
             onKeyDown={keys}
             onChange={(e) => setV({ ...v, ref: e.target.value })}
-            className={cn(input, "w-28")}
+            className="w-28"
             disabled={pending}
           />
         )}

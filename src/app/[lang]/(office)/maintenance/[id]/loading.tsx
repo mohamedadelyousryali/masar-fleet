@@ -1,5 +1,7 @@
-import { DetailSkeleton } from "@/components/fleet/page-skeleton";
+import { DetailSkeleton } from "@/components/organisms/page-skeleton";
+import { getDictionary } from "@/i18n/dictionary";
 
-export default function Loading() {
-  return <DetailSkeleton />;
+export default async function Loading() {
+  const t = await getDictionary();
+  return <DetailSkeleton label={t.app.loading} />;
 }

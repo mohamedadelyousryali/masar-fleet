@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/atoms/tooltip";
 import { complianceEntities, type ComplianceEntity, type ComplianceKind } from "@/components/compliance/entities";
 import { CircleCheck, ChevronRight, Hourglass, ShieldCheck, Truck, UserX } from "lucide-react";
-import { DataTable } from "@/components/ui/data-table";
-import { SwitchLabel, switchClass } from "@/components/ui/switch";
-import { PageHeader } from "@/components/fleet/page-header";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatCard, type StatTone } from "@/components/ui/stat-card";
+import { DataTable } from "@/components/organisms/data-table";
+import { PageHeader } from "@/components/organisms/page-header";
+import { PlateNumber } from "@/components/atoms/plate-number";
+import { StatCard, type StatTone } from "@/components/molecules/stat-card";
 import { complianceSnapshot } from "@/db/queries/compliance";
 import { DownloadMenu } from "@/components/reports/download-menu";
 import { getReportBuilderDictionary } from "@/i18n/report-builder-dictionary";
@@ -27,9 +26,11 @@ import type { DocumentType, Role } from "@/db/schema";
 import { formatNumber, requestNow } from "@/lib/format";
 import { pct } from "@/components/compliance/describe";
 import { cn } from "@/lib/utils";
-import { NoAccess } from "@/components/fleet/no-access";
+import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { branchOptions } from "@/db/queries/branches";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
+import { tabClass } from "@/components/molecules/tabs";
 
 type Snap = Awaited<ReturnType<typeof complianceSnapshot>>;
 type Doc = Snap["docs"][number];
@@ -170,29 +171,13 @@ export default async function CompliancePage({
     ),
   ];
 
-  const toggle = (
-    <div className="flex flex-wrap items-center gap-3">
-      <Link
-        prefetch={false}
-        href={href({ all: showOk ? null : "1", page: null })}
-        scroll={false}
-        role="switch"
-        aria-checked={showOk}
-        data-testid="show-ok"
-        className={switchClass}
-      >
-        <SwitchLabel label={cd.table.showOk} count={n(okCount)} />
-      </Link>
-      {rows.length > 0 && okCount === rows.length && (
-        <span className="inline-flex items-center gap-1.5 text-caption text-tertiary">
-          <CircleCheck className="icon-size-sm icon-success" />
-          {cd.table.allOk}
-        </span>
-      )}
-    </div>
+  // The "show OK" switch is a DataTable toggle filter (?all=1); only the "all OK" note is a tool.
+  const allOkNote = rows.length > 0 && okCount === rows.length && (
+    <span className="inline-flex items-center gap-1.5 text-caption text-tertiary">
+      <CircleCheck className="icon-size-sm icon-success" />
+      {cd.table.allOk}
+    </span>
   );
-  const th =
-    "[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
 
   return (
     // The page never scrolls: the table takes the height left and scrolls inside.
@@ -263,12 +248,7 @@ export default async function CompliancePage({
               scroll={false}
               aria-current={tab === k ? "page" : undefined}
               data-testid={`tab-${k}`}
-              className={cn(
-                "-mb-px border-b-medium px-3 py-2 text-body transition-colors",
-                tab === k
-                  ? "border-brand font-medium text-default"
-                  : "border-transparent text-tertiary hover:text-default",
-              )}
+              className={tabClass(tab === k)}
             >
               {cp.tabs[k]}
             </Link>
@@ -299,8 +279,9 @@ export default async function CompliancePage({
       <DataTable
         filters={[
           { key: "branch", label: cp.filters.branch, options: branchOpts },
+          { key: "all", label: cd.table.showOk, toggle: true, count: n(okCount), testId: "show-ok" },
         ]}
-        tools={toggle}
+        tools={allOkNote}
         summary={fill(t.list.showing, {
           from: n(p.from),
           to: n(p.to),
@@ -312,10 +293,7 @@ export default async function CompliancePage({
         empty={p.total === 0}
         labels={{ ...t.list, search: cp.search }}
       >
-        <table
-          className="w-full min-w-[720px] table-fixed text-body"
-          data-testid="compliance-table"
-        >
+        <Table inset="lg" className="min-w-[720px] table-fixed" data-testid="compliance-table">
           {/* Fixed widths: the columns stay put when a filter changes the rows. */}
           <colgroup>
             <col className="w-[36%]" />
@@ -323,15 +301,15 @@ export default async function CompliancePage({
             <col />
             <col className="w-12" />
           </colgroup>
-          <thead className="bg-neutral-subtle text-tertiary">
-            <tr className={th}>
+          <TableHeader>
+            <tr className="[&>th]:py-2.5!">
               <th>{tab === "vehicles" ? cp.vehicle : cp.driver}</th>
               <th>{cp.filters.branch}</th>
               <th>{cd.table.docs}</th>
               <th />
             </tr>
-          </thead>
-          <tbody className="divide-y divide-subtle">
+          </TableHeader>
+          <TableBody>
             {p.rows.map((e) => {
               const v = e.vehicle;
               const dr = e.driver;
@@ -341,7 +319,7 @@ export default async function CompliancePage({
                 <tr
                   key={e.id}
                   className={cn(
-                    "relative align-middle transition-colors hover:bg-neutral-subtle/60 focus-within:bg-neutral-subtle/60 [&>td]:px-4 [&>td]:py-3",
+                    "relative align-middle transition-colors hover:bg-neutral-subtle/60 focus-within:bg-neutral-subtle/60",
                     e.ok && "text-tertiary",
                   )}
                   data-testid="entity-row"
@@ -386,8 +364,8 @@ export default async function CompliancePage({
                 </tr>
               );
             })}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </DataTable>
       </div>
     </div>

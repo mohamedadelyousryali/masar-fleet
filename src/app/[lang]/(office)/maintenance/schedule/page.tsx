@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { Plus, Sun } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { DataTable } from "@/components/ui/data-table";
-import { chipClass } from "@/components/ui/filter-chip";
-import { InfoTip } from "@/components/ui/info-tip";
-import { PageHeader } from "@/components/fleet/page-header";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge, workOrderTone } from "@/components/fleet/status-badge";
+import { buttonVariants } from "@/components/atoms/button";
+import { DataTable } from "@/components/organisms/data-table";
+import { chipClass } from "@/components/atoms/filter-chip";
+import { InfoTip } from "@/components/molecules/info-tip";
+import { PageHeader } from "@/components/organisms/page-header";
+import { PlateNumber } from "@/components/atoms/plate-number";
+import { Badge } from "@/components/atoms/badge";
+import { workOrderTone } from "@/components/fleet/status-tone";
 import { WorkOrderPanel } from "@/components/maintenance/board-panel";
-import { PanelHost, PanelLink } from "@/components/ui/side-panel";
+import { PanelHost, PanelLink } from "@/components/organisms/side-panel";
 import { getWorkOrder } from "@/db/queries/ops";
 import { ServiceDueButton } from "@/components/maintenance/service-due-button";
 import {
@@ -37,10 +38,11 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import { formatNumber, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
+import { NoAccess, ViewOnlyNote } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { MaintenanceTabs } from "@/components/maintenance/maintenance-tabs";
 import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 // One chip per scheduled service (Features.md §7); under it, what needs
 // booking, most urgent first. Vehicles still inside their interval aren't
@@ -185,9 +187,9 @@ export default async function ServiceSchedulePage({
               noResults: q ? tp.noMatch : tp.dueEmpty,
             }}
           >
-            <table className="w-full text-body" data-testid="schedule-table">
-              <thead className="bg-neutral-subtle text-tertiary">
-                <tr className="[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap">
+            <Table size="sm" inset="lg" data-testid="schedule-table">
+              <TableHeader>
+                <tr>
                   {/* The plate keeps its own width; the rest share what's left. */}
                   <th className="w-px">{t.vehicles.vehicle}</th>
                   <th>{tp.interval}</th>
@@ -213,12 +215,12 @@ export default async function ServiceSchedulePage({
                     )}
                   </th>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-subtle">
+              </TableHeader>
+              <TableBody>
                 {p.rows.map((r) => (
                   <tr
                     key={`${r.vehicle.id}-${r.service.key}`}
-                    className="group hover:bg-neutral-subtle/50 [&>td]:px-4 [&>td]:py-1.5"
+                    className="group hover:bg-neutral-subtle/50 [&>td]:py-1.5!"
                   >
                     <td className="whitespace-nowrap">
                       <Link
@@ -243,9 +245,9 @@ export default async function ServiceSchedulePage({
                       {lastDoneText(r, tp, locale)}
                     </td>
                     <td className="whitespace-nowrap">
-                      <StatusBadge tone={dueTone[r.status.state]}>
+                      <Badge dot tone={dueTone[r.status.state]}>
                         {dueText(r, tp, locale)}
-                      </StatusBadge>
+                      </Badge>
                     </td>
                     {/* The action stays in view when a narrow screen scrolls the table. */}
                     <td
@@ -265,11 +267,11 @@ export default async function ServiceSchedulePage({
                           <span dir="ltr">
                             {fill(tp.booked, { n: r.openWorkOrder.number })}
                           </span>
-                          <StatusBadge
+                          <Badge dot
                             tone={workOrderTone[r.openWorkOrder.status]}
                           >
                             {t.woStatus[r.openWorkOrder.status]}
-                          </StatusBadge>
+                          </Badge>
                         </PanelLink>
                       ) : (
                         gate.canAct &&
@@ -295,8 +297,8 @@ export default async function ServiceSchedulePage({
                     </td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </DataTable>
         </div>
         {openWo && (

@@ -8,6 +8,7 @@ import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { afterSignIn } from "@/lib/auth/role-home";
 import { isDemoMode } from "@/lib/env";
 import { getCurrentUser } from "@/lib/session";
+import { Alert } from "@/components/molecules/alert";
 
 export default async function SignInPage({ searchParams }: PageProps<"/[lang]/login">) {
   const [t, locale, user, sp] = await Promise.all([getDictionary(), getLocale(), getCurrentUser(), searchParams]);
@@ -23,15 +24,14 @@ export default async function SignInPage({ searchParams }: PageProps<"/[lang]/lo
       <h1 className="text-heading">{ta.title}</h1>
       <p className="mt-1 mb-6 text-body text-tertiary">{ta.subtitle}</p>
       {sp.reset === "1" && (
-        <p role="status" className="mb-4 flex items-center gap-2 rounded-lg bg-success-solid/10 px-3 py-2 text-body text-success">
-          <CircleCheck className="icon-size-md shrink-0" />
+        <Alert tone="success" icon={<CircleCheck />} className="mb-4" role="status">
           {ta.resetDone}
-        </p>
+        </Alert>
       )}
       {sp.inactive === "1" && (
-        <p role="alert" className="mb-4 rounded-lg bg-danger-solid/10 px-3 py-2 text-body text-danger">
+        <Alert tone="danger" className="mb-4" role="alert">
           {ta.signedOutInactive}
-        </p>
+        </Alert>
       )}
       {next && sp.reset !== "1" && (
         <p role="status" className="mb-4 rounded-lg bg-neutral-subtle px-3 py-2 text-body text-tertiary">

@@ -38,6 +38,7 @@ export function missingDocs(required: DocumentType[], have: { type: DocumentType
 
 // TGA's last grace period: heavy transport needs an operating card per
 // truck, light transport a professional driver card, by 27 Feb 2027.
+// Source: https://www.okaz.com.sa/local/na/2265504 (second extension, after 27 Aug 2026).
 export const TGA_DEADLINE = new Date("2027-02-27T00:00:00Z");
 
 // The work order that takes a truck to its inspection (Fahas → Maintenance).

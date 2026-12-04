@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useSidebar } from "@/components/ui/sidebar";
+import { useSidebar } from "@/components/organisms/sidebar";
 import { below } from "@/lib/breakpoints";
 
 // On a tablet (768–1023 px) the open sidebar left too little room for tables,

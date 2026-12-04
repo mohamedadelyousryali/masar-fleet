@@ -1,11 +1,13 @@
 "use client";
 
-import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
+import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CircleCheck, Download, FileText, TriangleAlert, Upload } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { CircleCheck, Download, FileText, TriangleAlert } from "lucide-react";
+import { Button, buttonVariants } from "@/components/atoms/button";
+import { Card, CardContent } from "@/components/molecules/card";
+import { Input } from "@/components/atoms/input";
 import type { Dictionary } from "@/i18n/dictionary";
 import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
@@ -26,6 +28,9 @@ import {
   type FuelRowError,
   type FuelRowValues,
 } from "@/domain/fuel/import";
+import { Table, TableHeader } from "@/components/molecules/table";
+import { Alert } from "@/components/molecules/alert";
+import { Upload } from "@/components/molecules/upload";
 
 type T = Dictionary["fuel"]["import"];
 type Row = { rowNumber: number; values: FuelRowValues };
@@ -88,7 +93,6 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
   const [remembered, setRemembered] = useState(false);
   const [edited, setEdited] = useState(false);
   const [rows, setRows] = useState<Row[] | null>(null);
-  const [over, setOver] = useState(false);
   const [result, setResult] = useState<{ imported: number; skipped: number; failed: number; flagged: number; rows: { row: Row; errors: FuelRowError[] }[] } | null>(null);
   const { pending: busy, run } = useAction();
 
@@ -144,7 +148,8 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
 
   if (result)
     return (
-      <div className="flex flex-col items-start gap-3 rounded-xl border bg-surface p-6">
+      <Card size="lg">
+        <CardContent className="flex flex-col items-start gap-3">
         <p className="flex items-center gap-2 text-subtitle" data-import-result>
           <CircleCheck className="icon-size-lg icon-success" />
           {fill(t.done, { imported: String(result.imported), skipped: String(result.skipped), failed: String(result.failed) })}
@@ -168,28 +173,29 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
               >
                 {t.fixNow}
               </Button>
-              <Button variant="outline" onClick={() => downloadProblems(result.rows)}>
-                <Download className="icon-size-md" />
+              <Button variant="secondary" onClick={() => downloadProblems(result.rows)} leadingIcon={<Download />}>
                 {t.downloadCsv}
               </Button>
             </>
           )}
-          <Link prefetch={false} href={`/${locale}/fuel`} className={buttonVariants({ variant: result.failed ? "ghost" : "default" })}>
+          <Link prefetch={false} href={`/${locale}/fuel`} className={buttonVariants({ variant: result.failed ? "ghost" : "primary" })}>
             {t.openList}
           </Link>
           {result.flagged > 0 && (
-            <Link prefetch={false} href={`/${locale}/incidents`} className={buttonVariants({ variant: "outline" })}>
+            <Link prefetch={false} href={`/${locale}/incidents`} className={buttonVariants({ variant: "secondary" })}>
               {t.openIncidents}
             </Link>
           )}
         </div>
-      </div>
+        </CardContent>
+      </Card>
     );
 
   return (
     <div className="flex flex-col gap-4">
       {file ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-surface px-4 py-3 text-body">
+        <Card>
+          <CardContent className="flex flex-wrap items-center gap-3 text-body">
           <FileText className="icon-size-md icon-tertiary" />
           <span className="font-medium">{file.name}</span>
           <span className="text-tertiary">{file.table.length < 2 ? t.empty : fill(t.rows, { n: String(file.table.length - 1) })}</span>
@@ -197,37 +203,17 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
             {t.replace}
             <input type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => e.target.files?.[0] && void onFile(e.target.files[0])} />
           </label>
-        </div>
+          </CardContent>
+        </Card>
       ) : (
         !rows && (
-          <label
-            data-dropzone
-            onDragOver={(e) => {
-              e.preventDefault();
-              setOver(true);
-            }}
-            onDragLeave={() => setOver(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setOver(false);
-              const f = e.dataTransfer.files?.[0];
-              if (f) void onFile(f);
-            }}
-            className={cn(
-              "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-medium border-dashed bg-surface px-6 py-16 text-center transition-colors hover:bg-neutral-subtle/40",
-              over && "border-brand bg-brand-subtle"
-            )}
-          >
-            <Upload className="size-8 icon-tertiary" />
-            <span className="text-body-large font-medium">{t.dropTitle}</span>
-            <span className="text-body text-tertiary">{t.dropHint}</span>
-            <input type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => e.target.files?.[0] && void onFile(e.target.files[0])} />
-          </label>
+          <Upload data-dropzone accept=".csv,text/csv" title={t.dropTitle} hint={t.dropHint} onFile={(f) => void onFile(f)} />
         )
       )}
 
       {file && match && mapping && (
-        <section className="rounded-xl border bg-surface px-4 py-3 text-body">
+        <Card render={<section />}>
+          <CardContent className="text-body">
           {!(match.ambiguous.length || match.missing.length) ? (
             <p className="flex items-center gap-2">
               <CircleCheck className="icon-size-md icon-success" />
@@ -259,11 +245,13 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
               ))}
             </div>
           )}
-        </section>
+          </CardContent>
+        </Card>
       )}
 
       {rows && rows.length > 0 && (
-        <section className="rounded-xl border bg-surface p-4">
+        <Card render={<section />}>
+          <CardContent>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-medium">
             <span className="flex items-center gap-2" data-ready>
               <CircleCheck className="icon-size-md icon-success" />
@@ -273,12 +261,12 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
           </p>
 
           {unknownPlates.length > 0 && (
-            <p className="mt-3 rounded-lg bg-warning-solid/10 px-3 py-2 text-body text-warning" data-unknown-plates>
+            <Alert tone="warning" className="mt-3" data-unknown-plates>
               {t.unknownPlates}{" "}
               <span dir="ltr" className="font-medium">
                 {unknownPlates.join(" · ")}
               </span>
-            </p>
+            </Alert>
           )}
 
           {problems.length > 0 && (
@@ -286,19 +274,19 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
               <h2 className="mt-4 font-semibold">{t.problemsTitle}</h2>
               <p className="text-caption text-tertiary">{t.fixHint}</p>
               <div className="mt-2 overflow-x-auto">
-                <table className="w-full min-w-[1000px] text-caption">
-                  <thead className="border-b text-tertiary">
-                    <tr className="[&>th]:px-1.5 [&>th]:py-1.5 [&>th]:text-start [&>th]:font-medium">
+                <Table size="xs" className="min-w-[1000px]">
+                  <TableHeader variant="plain" className="border-b">
+                    <tr>
                       <th>{t.row}</th>
                       <th>{t.problem}</th>
                       {FUEL_FIELDS.map((f) => (
                         <th key={f}>{t.fields[f]}</th>
                       ))}
                     </tr>
-                  </thead>
+                  </TableHeader>
                   <tbody className="divide-y">
                     {problems.map((r) => (
-                      <tr key={rows[r.i].rowNumber} data-row={rows[r.i].rowNumber} className="bg-danger-solid/5 align-top [&>td]:px-1.5 [&>td]:py-1">
+                      <tr key={rows[r.i].rowNumber} data-row={rows[r.i].rowNumber} className="bg-danger-solid/5 align-top">
                         <td className="tabular-nums">{rows[r.i].rowNumber}</td>
                         <td className="min-w-48">
                           <ul className="text-danger">
@@ -314,12 +302,13 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
                           const hasError = r.errors.some((e) => e.field === f);
                           return (
                             <td key={f}>
-                              <input
+                              <Input
+                                size="sm"
                                 data-field={f}
                                 value={r.values[f]}
                                 onChange={(e) => setCell(r.i, f, e.target.value)}
-                                aria-invalid={hasError}
-                                className={cn("h-7 w-full min-w-20 rounded-xs border bg-surface px-1.5", hasError && "border-danger")}
+                                invalid={hasError}
+                                className="min-w-20"
                               />
                             </td>
                           );
@@ -327,7 +316,7 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </Table>
               </div>
             </>
           )}
@@ -349,7 +338,8 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
             </Button>
             {problems.length > 0 && <p className="mt-1.5 text-body text-tertiary">{fill(t.stillProblems, { n: String(problems.length) })}</p>}
           </div>
-        </section>
+          </CardContent>
+        </Card>
       )}
     </div>
   );

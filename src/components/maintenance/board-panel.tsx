@@ -2,10 +2,11 @@
 // from a card (?wo=<id> / ?report=<id>). Same shell as the Fuel panel.
 import Link from "next/link";
 import { ArrowLeft, Camera, ExternalLink, Mic, X } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { PanelClose, PanelShell } from "@/components/ui/side-panel";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge, severityTone, workOrderTone } from "@/components/fleet/status-badge";
+import { buttonVariants } from "@/components/atoms/button";
+import { PanelClose, PanelShell } from "@/components/organisms/side-panel";
+import { PlateNumber } from "@/components/atoms/plate-number";
+import { Badge } from "@/components/atoms/badge";
+import { severityTone, workOrderTone } from "@/components/fleet/status-tone";
 import { IssueActions } from "@/components/maintenance/issue-actions";
 import { WorkOrderControls } from "@/components/maintenance/work-order-controls";
 import { toWorkshopOptions } from "@/components/maintenance/workshop-option";
@@ -44,7 +45,7 @@ function Shell({ label, closeHref, mt, children }: { label: string; closeHref: s
           href={closeHref}
           scroll={false}
           aria-label={mt.board.close}
-          className={cn(buttonVariants({ size: "icon-sm", variant: "ghost" }), "absolute end-3 top-3")}
+          className={cn(buttonVariants({ size: "sm", iconOnly: true, variant: "ghost" }), "absolute end-3 top-3")}
         >
           <X className="icon-size-md" />
         </PanelClose>
@@ -89,7 +90,7 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, role, limits, t, m
             <PlateNumber letters={wo.vehicle.plateLetters} number={wo.vehicle.plateNumber} />
           </Link>
           {/* The stepper shows the rest; it's hidden once closed. */}
-          {(wo.status === "closed" || wo.status === "cancelled") && <StatusBadge tone={workOrderTone[wo.status]}>{t.woStatus[wo.status]}</StatusBadge>}
+          {(wo.status === "closed" || wo.status === "cancelled") && <Badge dot tone={workOrderTone[wo.status]}>{t.woStatus[wo.status]}</Badge>}
         </div>
       </header>
 
@@ -190,7 +191,7 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, role, limits, t, m
                   {i.source === "inspection" ? ((locale === "ar" ? i.descriptionAr : i.descriptionEn) ?? t.issueCategory[i.category]) : t.issueCategory[i.category]}
                   <span className="block text-caption text-tertiary">{formatAgo(i.createdAt, locale, now)}</span>
                 </span>
-                <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>
+                <Badge dot tone={severityTone[i.severity]}>{t.severity[i.severity]}</Badge>
               </li>
             ))}
           </ul>
@@ -215,7 +216,7 @@ export function WorkOrderPanel({ wo, type, closeHref, canAct, role, limits, t, m
       </section>
 
       <div className="p-4">
-        <Link prefetch={false} href={`/${locale}/maintenance/${wo.id}`} className={cn(buttonVariants({ size: "sm", variant: "outline" }), "w-full")} data-testid="panel-open-page">
+        <Link prefetch={false} href={`/${locale}/maintenance/${wo.id}`} className={cn(buttonVariants({ size: "sm", variant: "secondary" }), "w-full")} data-testid="panel-open-page">
           <ExternalLink className="icon-size-md" />
           {mt.board.openPage}
         </Link>
@@ -244,7 +245,7 @@ export function ReportPanel({ report: i, source, closeHref, canAct, t, mt, local
           <Link href={`/${locale}/vehicles/${i.vehicle.id}`} prefetch={false}>
             <PlateNumber letters={i.vehicle.plateLetters} number={i.vehicle.plateNumber} />
           </Link>
-          <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>
+          <Badge dot tone={severityTone[i.severity]}>{t.severity[i.severity]}</Badge>
         </div>
       </header>
       <dl className={cn(section, "text-body")}>

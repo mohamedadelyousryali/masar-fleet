@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CircleCheck, Truck } from "lucide-react";
 import { PinSignIn } from "@/components/driver/pin-sign-in";
+import { Badge } from "@/components/atoms/badge";
 import { DEMO_PIN } from "@/db/demo-credentials";
 import { listDriversForLogin } from "@/db/queries/ops";
 import { findHeroVehicle } from "@/server/demo";
@@ -12,6 +13,7 @@ import { LANGUAGE_NAMES, driverDictionaries } from "@/i18n/driver-dictionary";
 import { getCurrentDriver } from "@/lib/session";
 import { isDemoMode } from "@/lib/env";
 import { cn } from "@/lib/utils";
+import { Alert } from "@/components/molecules/alert";
 
 export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/driver/login">) {
   const [lang, current, sp] = await Promise.all([getRootLocale(), getCurrentDriver(), searchParams]);
@@ -52,10 +54,9 @@ export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/d
 
       <h1 className="text-heading">{t.signIn}</h1>
       {sp.reset === "1" && (
-        <p role="status" className="flex items-center gap-2 rounded-2xl bg-success-solid/10 px-4 py-3 text-success">
-          <CircleCheck className="icon-size-lg shrink-0" />
+        <Alert role="status" tone="success" size="lg" icon={<CircleCheck />}>
           {t.pinSaved}
-        </p>
+        </Alert>
       )}
       <PinSignIn
         lang={lang}
@@ -96,7 +97,7 @@ export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/d
                         {LANGUAGE_NAMES[d.language]} · <span dir="ltr">{d.phone}</span>
                       </span>
                     </span>
-                    {d.id === hero?.driver.id && <span className="rounded-full bg-brand-solid px-2 py-0.5 text-caption text-on-brand">★</span>}
+                    {d.id === hero?.driver.id && <Badge tone="brand" variant="solid">★</Badge>}
                   </button>
                 </form>
               </li>

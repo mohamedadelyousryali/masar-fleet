@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { CircleCheck, ChevronDown, FileExclamationPoint, Timer, TriangleAlert, Wallet } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { TitleWithInfo } from "@/components/ui/info-tip";
-import { PlateNumber, plateText } from "@/components/fleet/plate-number";
+import { Badge } from "@/components/atoms/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/molecules/card";
+import { TitleWithInfo } from "@/components/molecules/info-tip";
+import { PlateNumber, plateText } from "@/components/atoms/plate-number";
 import { Kpi, type KpiLabels } from "@/components/reports/kpi";
 import { ReportChart } from "@/components/reports/report-chart";
 import { getWorkshopReport } from "@/db/queries/reports";
@@ -17,6 +17,7 @@ import { formatDecimal, formatPct, formatSar } from "@/lib/money";
 import { dayString } from "@/lib/report-period";
 import type { MeasureInfo } from "@/lib/report-format";
 import type { Cell, Sheet } from "@/lib/xlsx";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 const round = (v: number | null) => (v == null ? null : Math.round(v * 10) / 10);
 
@@ -133,9 +134,6 @@ export async function workshopsTab(ctx: {
       ],
     },
   ];
-
-  const th = "[&>th]:px-3 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
-  const td = "[&>td]:px-3 [&>td]:py-2.5 [&>td]:whitespace-nowrap";
   const pctOf = (v: number | null, base: number, signed = false) =>
     v == null ? (
       "—"
@@ -199,9 +197,9 @@ export async function workshopsTab(ctx: {
               <p className="py-8 text-center text-body text-tertiary">{rb.noData}</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-body">
-                  <thead className="text-tertiary">
-                    <tr className={th}>
+                <Table size="sm" nowrap>
+                  <TableHeader variant="plain">
+                    <tr>
                       <th>{x.workshop}</th>
                       <th className="text-end!">{x.orders}</th>
                       <th className="text-end!">{x.turnaroundH}</th>
@@ -210,10 +208,10 @@ export async function workshopsTab(ctx: {
                       <th className="text-end!">{x.comeback}</th>
                       <th className="text-end!">{x.missingInvoice}</th>
                     </tr>
-                  </thead>
-                  <tbody className="divide-y divide-subtle">
+                  </TableHeader>
+                  <TableBody>
                     {performance.map((p) => (
-                      <tr key={p.workshopId} className={td}>
+                      <tr key={p.workshopId}>
                         <td className="font-medium">{workshopName(p.workshopId)}</td>
                         <td className="text-end tabular-nums">{n(p.orders)}</td>
                         <td className="text-end tabular-nums">{p.turnaroundH == null ? "—" : formatDecimal(p.turnaroundH, locale)}</td>
@@ -223,8 +221,8 @@ export async function workshopsTab(ctx: {
                         <td className="text-end tabular-nums">{p.missingInvoice ? <span className="text-danger">{n(p.missingInvoice)}</span> : n(0)}</td>
                       </tr>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             )}
           </CardContent>
@@ -259,8 +257,7 @@ export async function workshopsTab(ctx: {
                         <span className="flex min-w-0 flex-1 items-center gap-2">
                           <span className="truncate font-medium">{workshopName(m.workshopId)}</span>
                           {flagged > 0 && (
-                            <Badge variant="destructive" className="shrink-0">
-                              <TriangleAlert className="icon-size-xs" />
+                            <Badge tone="danger" leadingIcon={<TriangleAlert />}>
                               {n(flagged)} {x.noInvoice}
                             </Badge>
                           )}
@@ -270,21 +267,21 @@ export async function workshopsTab(ctx: {
                         <span className="w-28 text-end font-medium tabular-nums">{formatSar(m.costSar, locale)}</span>
                       </summary>
                       <div className="overflow-x-auto bg-neutral-subtle/30 px-3 pb-3">
-                        <table className="w-full text-body">
-                          <thead className="text-tertiary">
-                            <tr className={th}>
+                        <Table size="sm" nowrap>
+                          <TableHeader variant="plain">
+                            <tr>
                               <th>{x.order}</th>
                               <th>{x.plate}</th>
                               <th>{x.date}</th>
                               <th className="text-end!">{rb.tab.maintenance.cost}</th>
                               <th>{x.invoice}</th>
                             </tr>
-                          </thead>
-                          <tbody className="divide-y divide-subtle">
+                          </TableHeader>
+                          <TableBody>
                             {m.orders.map((o) => {
                               const v = vehicleById.get(o.vehicleId);
                               return (
-                                <tr key={o.id} className={td}>
+                                <tr key={o.id}>
                                   <td>
                                     <Link prefetch={false} href={`/${locale}/maintenance?wo=${o.id}`} className="font-medium hover:underline">
                                       WO-{o.number}
@@ -297,7 +294,7 @@ export async function workshopsTab(ctx: {
                                     {o.invoiceNo ? (
                                       <span className="tabular-nums">{o.invoiceNo}</span>
                                     ) : o.missingInvoice ? (
-                                      <Badge variant="destructive">{x.noInvoice}</Badge>
+                                      <Badge tone="danger">{x.noInvoice}</Badge>
                                     ) : (
                                       "—"
                                     )}
@@ -305,8 +302,8 @@ export async function workshopsTab(ctx: {
                                 </tr>
                               );
                             })}
-                          </tbody>
-                        </table>
+                          </TableBody>
+                        </Table>
                       </div>
                     </details>
                   );

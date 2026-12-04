@@ -3,15 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Check, FileChartColumnIncreasing, Lock, Ellipsis, Users, X } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { inputClass } from "@/components/settings/field";
+import { Button, buttonVariants } from "@/components/atoms/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/molecules/card";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/molecules/dropdown-menu";
+import { Input } from "@/components/atoms/input";
 import { fill } from "@/i18n/fill";
 import type { ReportBuilderDictionary } from "@/i18n/report-builder-dictionary";
 import { useAction } from "@/lib/use-action";
-import { cn } from "@/lib/utils";
 import { deleteReportAction, renameReportAction, shareReportAction } from "@/server/report-actions";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 export type SavedItem = {
   id: string;
@@ -68,9 +68,9 @@ function Empty({ text, action }: { text: string; action?: React.ReactNode }) {
 function Rows({ items, owned, labels }: { items: SavedItem[]; owned?: boolean; labels: Labels }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-body" data-testid={owned ? "saved-mine" : "saved-shared"}>
-        <thead className="bg-neutral-subtle text-tertiary">
-          <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap">
+      <Table inset="lg" data-testid={owned ? "saved-mine" : "saved-shared"}>
+        <TableHeader>
+          <tr>
             <th>{labels.cols.name}</th>
             <th>{labels.cols.source}</th>
             {!owned && <th>{labels.cols.owner}</th>}
@@ -78,13 +78,13 @@ function Rows({ items, owned, labels }: { items: SavedItem[]; owned?: boolean; l
             <th>{labels.cols.updated}</th>
             <th className="w-0" />
           </tr>
-        </thead>
-        <tbody className="divide-y divide-subtle">
+        </TableHeader>
+        <TableBody>
           {items.map((r) => (
             <Row key={r.id} r={r} owned={owned} labels={labels} />
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -101,7 +101,7 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
   };
 
   return (
-    <tr className="hover:bg-neutral-subtle/50 [&>td]:px-4 [&>td]:py-3">
+    <tr className="hover:bg-neutral-subtle/50">
       <td className="min-w-48">
         {mode === "rename" ? (
           <form
@@ -111,11 +111,11 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
               rename();
             }}
           >
-            <input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={120} className={cn(inputClass, "h-8")} aria-label={labels.cols.name} />
-            <Button type="submit" size="icon-sm" variant="ghost" disabled={pending || !name.trim()} aria-label={labels.rename}>
+            <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={120} aria-label={labels.cols.name} />
+            <Button type="submit" size="sm" iconOnly variant="ghost" disabled={pending || !name.trim()} aria-label={labels.rename}>
               <Check className="icon-size-md" />
             </Button>
-            <Button type="button" size="icon-sm" variant="ghost" onClick={() => (setName(r.name), setMode("view"))} aria-label={labels.cancel}>
+            <Button type="button" size="sm" iconOnly variant="ghost" onClick={() => (setName(r.name), setMode("view"))} aria-label={labels.cancel}>
               <X className="icon-size-md" />
             </Button>
           </form>
@@ -140,9 +140,8 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
         {mode === "delete" ? (
           <span className="flex items-center gap-2">
             <span className="text-caption">{fill(labels.confirmDelete, { name: r.name })}</span>
-            <Button
+            <Button variant="danger"
               size="sm"
-              variant="destructive"
               disabled={pending}
               onClick={() => run(() => deleteReportAction({ id: r.id }), { success: "done", failure })}
             >
@@ -154,12 +153,12 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
           </span>
         ) : (
           <span className="flex items-center justify-end gap-1">
-            <Link prefetch={false} href={r.href} className={buttonVariants({ size: "sm", variant: "outline" })}>
+            <Link prefetch={false} href={r.href} className={buttonVariants({ size: "sm", variant: "secondary" })}>
               {labels.open}
             </Link>
             {(owned || r.canDelete) && (
               <DropdownMenu>
-                <DropdownMenuTrigger className={buttonVariants({ size: "icon-sm", variant: "ghost" })} aria-label={`${labels.more} ${r.name}`}>
+                <DropdownMenuTrigger className={buttonVariants({ size: "sm", iconOnly: true, variant: "ghost" })} aria-label={`${labels.more} ${r.name}`}>
                   <Ellipsis className="icon-size-md" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">

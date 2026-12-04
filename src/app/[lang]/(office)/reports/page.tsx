@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { NoAccess } from "@/components/fleet/no-access";
-import { PageHeader } from "@/components/fleet/page-header";
+import { buttonVariants } from "@/components/atoms/button";
+import { NoAccess } from "@/components/molecules/no-access";
+import { PageHeader } from "@/components/organisms/page-header";
 import { DownloadMenu, PrintHeader } from "@/components/reports/download-menu";
 import { fleetTab } from "@/components/reports/fleet-tab";
 import { moduleTab, type ModuleTabKey } from "@/components/reports/module-tab";
@@ -19,9 +19,9 @@ import { getReportBuilderDictionary } from "@/i18n/report-builder-dictionary";
 import { pageAccess } from "@/lib/auth/guard";
 import { formatDate, requestNow } from "@/lib/format";
 import { fileTag, periodParams, resolvePeriod } from "@/lib/report-period";
-import { cn } from "@/lib/utils";
-import { HeaderActions } from "@/components/layout/header-actions";
+import { HeaderActions } from "@/components/atoms/header-actions";
 import type { Sheet } from "@/lib/xlsx";
+import { tabClass } from "@/components/molecules/tabs";
 
 const TABS = ["fleet", "fuel", "maintenance", "workshops", "shipments", "incidents", "saved"] as const;
 type Tab = (typeof TABS)[number];
@@ -102,10 +102,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/[lang]/r
               key={k}
               href={tabHref(k)}
               aria-current={k === tab ? "page" : undefined}
-              className={cn(
-                "-mb-px border-b-medium px-3 py-2 text-body whitespace-nowrap transition-colors",
-                k === tab ? "border-brand font-medium text-default" : "border-transparent text-tertiary hover:text-default"
-              )}
+              className={tabClass(k === tab)}
             >
               {rb.tabs[k]}
             </Link>

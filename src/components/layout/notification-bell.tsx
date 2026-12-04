@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { Bell, Smartphone, X } from "lucide-react";
 import { markAllReadAction, openNotificationAction } from "@/server/actions";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { formatNumber } from "@/lib/format";
 import { useAction } from "@/lib/use-action";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/atoms/badge";
 
 export type BellItem = {
   id: string;
@@ -39,7 +40,7 @@ export function NotificationBell({
     <div className="relative">
       <Button
         variant="ghost"
-        size="icon"
+        iconOnly
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={unread.all > 0 ? `${labels.title} (${formatNumber(unread.all, locale as Locale)})` : labels.title}
@@ -51,9 +52,15 @@ export function NotificationBell({
             at 9+. Anything else unread is a quiet dot: there's something new,
             but it can wait. */}
         {unread.critical > 0 ? (
-          <span className="absolute -end-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-danger-solid px-1 text-caption leading-none font-semibold text-on-danger tabular-nums ring-medium ring-(--color-bg-page)">
-            {unread.critical > 9 ? `${formatNumber(9, locale as Locale)}+` : formatNumber(unread.critical, locale as Locale)}
-          </span>
+          <Badge
+            tone="danger"
+            variant="solid"
+            size="sm"
+            count={unread.critical}
+            max={9}
+            locale={locale as Locale}
+            className="absolute -end-1 -top-1 ring-medium ring-(--color-bg-page)"
+          />
         ) : (
           unread.all > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-brand-solid ring-medium ring-(--color-bg-page)" aria-hidden />
         )}
@@ -64,7 +71,7 @@ export function NotificationBell({
             <p className="text-body-strong">{labels.title}</p>
             <div className="flex items-center gap-1">
               {unread.all > 0 && (
-                <Button variant="ghost" size="xs" disabled={pending} onClick={() => run(() => markAllReadAction())}>
+                <Button variant="ghost" size="sm" disabled={pending} onClick={() => run(() => markAllReadAction())}>
                   {labels.markAll}
                 </Button>
               )}

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { StatusBadge } from "@/components/fleet/status-badge";
-import { PlateNumber } from "@/components/fleet/plate-number";
+import { buttonVariants } from "@/components/atoms/button";
+import { Badge } from "@/components/atoms/badge";
+import { PlateNumber } from "@/components/atoms/plate-number";
 import { AssignPicker } from "@/components/shipments/assign-picker";
 import { InlineCell } from "@/components/shipments/inline-fields";
 import type { ShipmentRow as Row } from "@/db/queries/shipments";
@@ -13,6 +13,7 @@ import { fill, type Dictionary } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/config";
 import { formatNumber, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { TableHeader } from "@/components/molecules/table";
 
 // Reason lines under a suggestion: "On the way to Granada Mall at 13:00 · 2,500 kg spare".
 // The action column sticks to the end edge, so Assign stays in reach when the
@@ -60,8 +61,8 @@ const riyadhTime = (d: Date) =>
 export function ShipmentHead({ t }: { t: Dictionary }) {
   const c = t.shipments.cols;
   return (
-    <thead className="bg-neutral-subtle text-tertiary">
-      <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap">
+    <TableHeader>
+      <tr>
         <th>{c.sh}</th>
         <th>{c.customer}</th>
         <th>{c.ref}</th>
@@ -74,7 +75,7 @@ export function ShipmentHead({ t }: { t: Dictionary }) {
           <span className="sr-only">{c.action}</span>
         </th>
       </tr>
-    </thead>
+    </TableHeader>
   );
 }
 
@@ -106,16 +107,15 @@ export function ShipmentRow({
   const windowLabel = `${time(row.windowStart)} – ${time(row.windowEnd)}`;
   const weightLabel = fill(ts.weight, { kg: n(row.weightKg) });
   const status = (
-    <StatusBadge tone={STATUS_TONE[st.status]}>
+    <Badge dot tone={STATUS_TONE[st.status]}>
       {ts.statuses[st.status]}
-    </StatusBadge>
+    </Badge>
   );
 
   return (
     <tr
       data-shipment={row.number}
       className={cn(
-        "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap",
         st.status === "vehicle_down" && "bg-danger-solid/5",
       )}
     >
@@ -212,7 +212,7 @@ export function ShipmentRow({
           <Link prefetch={false}
             href={href}
             title={ts.noRoute}
-            className={cn(buttonVariants({ size: "sm", variant: "outline" }))}
+            className={cn(buttonVariants({ size: "sm", variant: "secondary" }))}
           >
             {ts.choose}
           </Link>

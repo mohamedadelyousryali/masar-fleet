@@ -1,4 +1,4 @@
-import { PageHeader } from "@/components/fleet/page-header";
+import { PageHeader } from "@/components/organisms/page-header";
 import { SettingsNav } from "@/components/settings/settings-nav";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { canView } from "@/lib/auth/permissions";

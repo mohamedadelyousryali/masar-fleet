@@ -46,3 +46,9 @@ next-env.d.ts
 /storybook-static
 
 !.env.example
+
+# local tooling (Claude Code, Storybook)
+/.claude/worktrees/
+/.claude/settings.local.json
+/.claude/launch.json
+debug-storybook.log

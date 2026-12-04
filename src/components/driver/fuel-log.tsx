@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import jsQR from "jsqr";
 import { Camera, CircleCheck, MapPin, RotateCcw } from "lucide-react";
+import { Button } from "@/components/atoms/button";
 import { driverFuelLogAction } from "@/server/actions";
 import type { FuelType } from "@/db/schema";
 import { OFFICIAL_PRICE_SAR } from "@/domain/fuel/anomaly";
@@ -196,10 +197,9 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
         <>
           <p className={cn("text-center", wrongQr ? "text-danger" : "text-tertiary")}>{wrongQr ? tf.badQr : tf.scanHint}</p>
           <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => fromFile(e.target.files?.[0])} />
-          <button onClick={photoOnly} className="flex h-14 items-center justify-center gap-2 rounded-2xl border-medium text-body-large font-medium">
-            <Camera className="icon-size-lg" />
+          <Button variant="secondary" size="lg" onClick={photoOnly} leadingIcon={<Camera />}>
             {tf.photoOnly}
-          </button>
+          </Button>
         </>
       )}
 
@@ -225,12 +225,12 @@ export function FuelLog({ t, fuelType }: { t: DriverDictionary; fuelType: FuelTy
             {pos ? tf.located : tf.noLocation}
           </p>
           <div className="grid grid-cols-[auto_1fr] gap-3">
-            <button onClick={rescan} aria-label={tf.rescan} title={tf.rescan} className="grid size-14 place-items-center rounded-2xl border-medium">
-              <RotateCcw className="icon-size-xl" />
-            </button>
-            <button onClick={send} disabled={pending} className="h-14 rounded-2xl bg-brand-solid text-subtitle text-on-brand disabled:opacity-50">
+            <Button variant="secondary" size="lg" iconOnly onClick={rescan} aria-label={tf.rescan} title={tf.rescan}>
+              <RotateCcw />
+            </Button>
+            <Button size="lg" onClick={send} loading={pending}>
               {tf.send}
-            </button>
+            </Button>
           </div>
         </>
       )}

@@ -1,16 +1,11 @@
 import Link from "next/link";
-import { PageHeader } from "@/components/fleet/page-header";
+import { PageHeader } from "@/components/organisms/page-header";
 import { notFound } from "next/navigation";
 import { Clock, ExternalLink, MapPin, Phone, Route, ShieldCheck, Siren } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import {
-  StatusBadge,
-  incidentTone,
-  severityTone,
-  tripTone,
-  workOrderTone,
-} from "@/components/fleet/status-badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/molecules/card";
+import { PlateNumber } from "@/components/atoms/plate-number";
+import { Badge } from "@/components/atoms/badge";
+import { incidentTone, severityTone, tripTone, workOrderTone } from "@/components/fleet/status-tone";
 import { IncidentActions, type HandleProps } from "@/components/incidents/incident-actions";
 import { describeAlert, describeClose, describeEvent, describeTimeLeft, describeWhy } from "@/components/incidents/describe";
 import { getIncident, nextStepInput } from "@/db/queries/ops";
@@ -29,8 +24,9 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { getCurrentUser } from "@/lib/session";
 import { formatAgo, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { NoAccess } from "@/components/fleet/no-access";
+import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { Timeline, TimelineItem } from "@/components/molecules/timeline";
 
 export default async function IncidentPage({ params }: PageProps<"/[lang]/incidents/[id]">) {
   const gate = await pageAccess("incidents", await getLocale());
@@ -125,9 +121,9 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
           </p>
           <h1 className="text-heading">{t.alertType[i.primaryType]}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-body">
-            <StatusBadge tone={severityTone[i.severity]}>{t.severity[i.severity]}</StatusBadge>
-            <StatusBadge tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</StatusBadge>
-            {escalatedTo && <StatusBadge tone="danger">{fill(ti.escalatedTo, { role: t.roles[escalatedTo] })}</StatusBadge>}
+            <Badge dot tone={severityTone[i.severity]}>{t.severity[i.severity]}</Badge>
+            <Badge dot tone={incidentTone(i)}>{i.status === "open" && i.escalationLevel > 0 ? t.incidents.escalated : t.incidentStatus[i.status]}</Badge>
+            {escalatedTo && <Badge dot tone="danger">{fill(ti.escalatedTo, { role: t.roles[escalatedTo] })}</Badge>}
             <span className="text-tertiary">
               {fill(ti.ownedBy, { role: teams.map((r) => t.roles[r]).join(" + ") })}
               {user && teams.includes(user.role) && ` ${ti.you}`} · {formatAgo(i.openedAt, locale)}
@@ -158,7 +154,8 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
             </p>
           )}
         </div>
-        <Link prefetch={false} href={`/${locale}/vehicles/${v.id}`} className="flex items-center gap-3 rounded-xl border bg-surface p-3">
+        <Card size="sm" render={<Link prefetch={false} href={`/${locale}/vehicles/${v.id}`} />}>
+          <CardContent className="flex items-center gap-3">
           <PlateNumber letters={v.plateLetters} number={v.plateNumber} />
           <span className="text-body">
             <span className="block font-medium">
@@ -166,7 +163,8 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
             </span>
             {inc.driver && <span className="text-tertiary">{name(inc.driver)}</span>}
           </span>
-        </Link>
+          </CardContent>
+        </Card>
       </header>
 
       {sos && (
@@ -200,7 +198,8 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
               <p className="text-caption text-tertiary">{te.never911}</p>
             </div>
             {sos.live && (
-              <div className="rounded-lg border bg-surface p-3">
+              <Card size="sm">
+                <CardContent>
                 <p className="flex items-center gap-1.5 text-label text-tertiary">
                   <MapPin className="icon-size-sm" />
                   {te.liveLocation}
@@ -223,7 +222,8 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                     {fill(te.phoneGps, { lat: sos.phone.lat.toFixed(5), lng: sos.phone.lng.toFixed(5) })}
                   </p>
                 )}
-              </div>
+                </CardContent>
+              </Card>
             )}
           </div>
         </section>
@@ -238,9 +238,9 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
             <CardContent className="flex flex-col gap-3">
               {inc.alerts.map((a) => (
                 <div key={a.id} className="flex gap-3 rounded-lg bg-neutral-subtle/50 p-3">
-                  <StatusBadge tone={severityTone[a.severity]} className="self-start">
+                  <Badge dot tone={severityTone[a.severity]} className="self-start">
                     {t.alertType[a.type]}
-                  </StatusBadge>
+                  </Badge>
                   <div className="min-w-0 flex-1 text-body">
                     {describeAlert(a, t, locale).map((line) => (
                       <p key={line}>{line}</p>
@@ -257,20 +257,18 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
               <CardTitle>{ti.timeline}</CardTitle>
             </CardHeader>
             <CardContent>
-              <ol className="relative border-s ps-5">
+              <Timeline>
                 {inc.events.map((e) => (
-                  <li key={e.id} className="mb-4 last:mb-0">
-                    <span
-                      className={cn(
-                        "absolute -start-1.5 mt-1.5 size-3 rounded-full border-medium border-(--color-bg-surface)",
-                        e.kind === "opened" ? "bg-warning-solid" : e.kind === "closed" || (e.kind === "status" && e.data.to === "resolved") ? "bg-success-solid" : "bg-brand-solid"
-                      )}
-                    />
+                  <TimelineItem
+                    key={e.id}
+                    className="mb-4"
+                    tone={e.kind === "opened" ? "warning" : e.kind === "closed" || (e.kind === "status" && e.data.to === "resolved") ? "success" : "brand"}
+                  >
                     <p className="text-body">{describeEvent(e, actorName(e), t, locale, userName)}</p>
                     <time className="text-caption text-tertiary">{formatTime(e.at, locale)}</time>
-                  </li>
+                  </TimelineItem>
                 ))}
-              </ol>
+              </Timeline>
               {mttr !== null && <p className="mt-4 text-body-strong text-success">{fill(ti.mttr, { min: n(mttr) })}</p>}
             </CardContent>
           </Card>
@@ -362,7 +360,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
               {inc.investigation?.verdict && (
                 <Link prefetch={false} href={`/${locale}/fuel/${i.id}`} className="flex items-center justify-between gap-2 hover:underline">
                   <span>{t.fuel.investigation}</span>
-                  <StatusBadge tone={inc.investigation.verdict === "fraud" ? "danger" : "info"}>{t.verdict[inc.investigation.verdict]}</StatusBadge>
+                  <Badge dot tone={inc.investigation.verdict === "fraud" ? "danger" : "info"}>{t.verdict[inc.investigation.verdict]}</Badge>
                 </Link>
               )}
               {inc.workOrders.length > 0 && (
@@ -370,7 +368,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                   {inc.workOrders.map((w) => (
                     <Link prefetch={false} key={w.id} href={`/${locale}/maintenance?wo=${w.id}`} className="flex items-center justify-between gap-2 hover:underline">
                       <span dir="ltr">WO-{w.number}</span>
-                      <StatusBadge tone={workOrderTone[w.status]}>{t.woStatus[w.status]}</StatusBadge>
+                      <Badge dot tone={workOrderTone[w.status]}>{t.woStatus[w.status]}</Badge>
                     </Link>
                   ))}
                 </Section>
@@ -382,7 +380,7 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
                       <Link prefetch={false} href={`/${locale}/shipments/${tr.id}`} className="hover:underline">
                         <span dir="ltr">SH-{tr.number}</span> · {locale === "ar" ? tr.customerAr : tr.customerEn}
                       </Link>
-                      <StatusBadge tone={tripTone[tr.status]}>{t.tripStatus[tr.status]}</StatusBadge>
+                      <Badge dot tone={tripTone[tr.status]}>{t.tripStatus[tr.status]}</Badge>
                     </div>
                   ))}
                 </Section>

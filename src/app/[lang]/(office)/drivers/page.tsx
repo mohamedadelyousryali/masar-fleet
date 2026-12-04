@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { PageHeader } from "@/components/fleet/page-header";
-import { PlateNumber } from "@/components/fleet/plate-number";
-import { StatusBadge, driverStatusTone, expiryTone } from "@/components/fleet/status-badge";
+import { PageHeader } from "@/components/organisms/page-header";
+import { PlateNumber } from "@/components/atoms/plate-number";
+import { Badge } from "@/components/atoms/badge";
+import { driverStatusTone, expiryTone } from "@/components/fleet/status-tone";
 import { ScoreNumber, ScoreTrend, reasonText } from "@/components/drivers/score";
 import { listDrivers } from "@/db/queries/fleet";
 import { driverScorecards } from "@/db/queries/scoring";
@@ -9,12 +10,13 @@ import { mainReason } from "@/domain/drivers/score";
 import { getInsightsDictionary } from "@/i18n/insights-dictionary";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatNumber, requestNow } from "@/lib/format";
-import { NoAccess, ViewOnlyNote } from "@/components/fleet/no-access";
+import { NoAccess, ViewOnlyNote } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
-import { DataTable } from "@/components/ui/data-table";
+import { DataTable } from "@/components/organisms/data-table";
 import { matches, pageSize, paginate, param, plateSearchText } from "@/domain/list/query";
 import { branchOptions } from "@/db/queries/branches";
 import { getMonitoringDictionary } from "@/i18n/monitoring-dictionary";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 
 const DOCS = ["expired", "expiring", "valid"] as const;
 
@@ -50,8 +52,6 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
   const size = pageSize(param(sp, "size"));
   const p = paginate(filtered, param(sp, "page"), size);
   const n = (x: number) => formatNumber(x, locale);
-  const th = "[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap";
-  const tdc = "[&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap";
   const drivers = p.rows;
   const statuses = Object.keys(t.driverStatus) as (keyof typeof t.driverStatus)[];
   // Country names come from the platform, not our dictionary.
@@ -76,9 +76,9 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
             { key: "docs", label: tm.docs, options: DOCS.map((d) => ({ value: d, label: t.expiry[d] })) },
           ]}
         >
-          <table className="w-full text-body">
-            <thead className="bg-neutral-subtle text-tertiary">
-              <tr className={th}>
+          <Table nowrap>
+            <TableHeader>
+              <tr>
                 <th>{td.name}</th>
                 <th>{ts.phone}</th>
                 <th>{td.nationality}</th>
@@ -88,12 +88,12 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
                 <th>{t.vehicles.documents}</th>
                 <th>{td.status}</th>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-subtle">
+            </TableHeader>
+            <TableBody>
               {drivers.map((d) => {
                 const r = mainReason(d.card.current);
                 return (
-                  <tr key={d.id} className={tdc}>
+                  <tr key={d.id}>
                     <td>
                       <Link prefetch={false} href={`/${locale}/drivers/${d.id}`} className="font-medium hover:underline">
                         {locale === "ar" ? d.nameAr : d.nameEn}
@@ -121,19 +121,19 @@ export default async function DriversPage({ searchParams }: PageProps<"/[lang]/d
                     </td>
                     <td>
                       {d.worstDoc ? (
-                        <StatusBadge tone={expiryTone[d.worstDoc.status]}>{t.documentType[d.worstDoc.type]}</StatusBadge>
+                        <Badge dot tone={expiryTone[d.worstDoc.status]}>{t.documentType[d.worstDoc.type]}</Badge>
                       ) : (
                         <span className="text-tertiary">{t.vehicles.allValid}</span>
                       )}
                     </td>
                     <td>
-                      <StatusBadge tone={driverStatusTone[d.status]}>{t.driverStatus[d.status]}</StatusBadge>
+                      <Badge dot tone={driverStatusTone[d.status]}>{t.driverStatus[d.status]}</Badge>
                     </td>
                   </tr>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </DataTable>
       </div>
     </div>

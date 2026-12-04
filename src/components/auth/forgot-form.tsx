@@ -1,9 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
-import { LoaderCircle, MailCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { MailCheck } from "lucide-react";
+import { Button } from "@/components/atoms/button";
+import { Input } from "@/components/atoms/input";
 import { requestResetAction } from "@/server/auth-actions";
+import { Alert } from "@/components/molecules/alert";
+import { Field } from "@/components/molecules/field";
 
 export function ForgotForm({
   locale,
@@ -26,17 +29,15 @@ export function ForgotForm({
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="locale" value={locale} />
-      <label className="flex flex-col gap-1.5 text-body">
-        <span className="font-medium">{labels.email}</span>
-        <input name="email" type="email" autoComplete="email" dir="ltr" required aria-invalid={!!error} className="h-11 rounded-lg border bg-surface px-3 text-start" />
-      </label>
+      <Field label={labels.email}>
+        <Input name="email" type="email" autoComplete="email" required invalid={!!error} />
+      </Field>
       {error && (
-        <p role="alert" className="rounded-lg bg-danger-solid/10 px-3 py-2 text-body text-danger">
+        <Alert tone="danger" role="alert">
           {error}
-        </p>
+        </Alert>
       )}
-      <Button type="submit" size="lg" className="h-11" disabled={pending}>
-        {pending && <LoaderCircle className="icon-size-md animate-spin" />}
+      <Button type="submit" loading={pending}>
         {labels.sendLink}
       </Button>
     </form>

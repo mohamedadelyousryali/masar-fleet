@@ -4,18 +4,19 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { SendHorizontal } from "lucide-react";
 import { toast } from "sonner";
-import { ConfirmDialog } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import { SelectMenu, fieldSelect } from "@/components/ui/select-menu";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { StatusBadge } from "@/components/fleet/status-badge";
-import { Field, inputClass } from "@/components/settings/field";
+import { ConfirmDialog } from "@/components/molecules/alert-dialog";
+import { Button } from "@/components/atoms/button";
+import { Radio, RadioGroup } from "@/components/atoms/radio";
+import { SelectMenu, fieldSelect } from "@/components/molecules/select-menu";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/organisms/sheet";
+import { Badge } from "@/components/atoms/badge";
+import { Input } from "@/components/atoms/input";
+import { Field } from "@/components/molecules/field";
 import type { Role } from "@/db/schema";
 import { handOverCandidates, removesLastAdmin, workToHandOver, type OpenWork } from "@/domain/users/rules";
 import type { Dictionary } from "@/i18n/dictionary";
 import { fill } from "@/i18n/fill";
 import { useAction } from "@/lib/use-action";
-import { cn } from "@/lib/utils";
 import { inviteUserAction, resendInviteAction, revokeInviteAction, updateInviteAction, updateUserAction } from "@/server/user-actions";
 
 export type T = Dictionary["users"];
@@ -52,7 +53,7 @@ export type UsersCtx = {
   activeAdmins: number;
 };
 
-export const STATUS_TONE = { active: "ok", invited: "info", inactive: "neutral", expired: "warn" } as const;
+export const STATUS_TONE = { active: "success", invited: "info", inactive: "neutral", expired: "warning" } as const;
 export const statusLabel = (t: T, s: Status) => ({ active: t.active, invited: t.invited, inactive: t.inactive, expired: t.expired })[s];
 
 // The sheet opens from the end of the page: the left in Arabic.
@@ -72,21 +73,11 @@ function SideSheet({ open, onClose, locale, children }: { open: boolean; onClose
 // Role as radio cards, name only: whoever adds people knows the roles.
 function RolePicker({ value, onChange, ctx, disabled }: { value: Role; onChange: (r: Role) => void; ctx: UsersCtx; disabled?: boolean }) {
   return (
-    <fieldset className="flex flex-col gap-1.5" disabled={disabled}>
-      <legend className="mb-1.5 text-body-strong">{ctx.t.role}</legend>
+    <RadioGroup<Role> legend={ctx.t.role} name="role" variant="outline" value={value} onValueChange={onChange} disabled={disabled}>
       {ctx.roles.map((r) => (
-        <label
-          key={r}
-          className={cn(
-            "flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-body transition-colors has-disabled:cursor-default has-disabled:opacity-60",
-            value === r ? "border-brand bg-brand-subtle" : "hover:bg-neutral-subtle/60",
-          )}
-        >
-          <input type="radio" name="role" value={r} checked={value === r} onChange={() => onChange(r)} className="accent-brand" />
-          <span className="font-medium">{ctx.roleLabels[r]}</span>
-        </label>
+        <Radio key={r} value={r} label={ctx.roleLabels[r]} />
       ))}
-    </fieldset>
+    </RadioGroup>
   );
 }
 
@@ -102,10 +93,10 @@ function NameFields({ first, last, onChange, ctx, disabled, error }: { first: st
   return (
     <div className="grid gap-3 tablet:grid-cols-2">
       <Field label={ts.firstName} error={error}>
-        <input value={first} disabled={disabled} onChange={(e) => onChange("first", e.target.value)} aria-invalid={!!error} autoComplete="off" className={inputClass} />
+        <Input value={first} disabled={disabled} onChange={(e) => onChange("first", e.target.value)} invalid={!!error} autoComplete="off" />
       </Field>
       <Field label={ts.lastName}>
-        <input value={last} disabled={disabled} onChange={(e) => onChange("last", e.target.value)} autoComplete="off" className={inputClass} />
+        <Input value={last} disabled={disabled} onChange={(e) => onChange("last", e.target.value)} autoComplete="off" />
       </Field>
     </div>
   );
@@ -293,7 +284,7 @@ function UserSheetBody({ row, ctx, onClose }: { row: UserRow; ctx: UsersCtx; onC
         <div className="flex flex-wrap items-center gap-2">
           <SheetTitle className="text-body-large">{row.name}</SheetTitle>
           {row.self && <span className="text-caption text-tertiary">({t.you})</span>}
-          <StatusBadge tone={STATUS_TONE[row.status]}>{statusLabel(t, row.status)}</StatusBadge>
+          <Badge dot tone={STATUS_TONE[row.status]}>{statusLabel(t, row.status)}</Badge>
         </div>
         <SheetDescription className="sr-only">{row.email}</SheetDescription>
       </SheetHeader>
@@ -312,18 +303,17 @@ function UserSheetBody({ row, ctx, onClose }: { row: UserRow; ctx: UsersCtx; onC
           }}
         />
         <Field label={t.email} error={emailError}>
-          <input
+          <Input
             type="email"
             dir="ltr"
             value={v.email}
             disabled={!active}
             autoComplete="off"
-            aria-invalid={!!emailError}
+            invalid={!!emailError}
             onChange={(e) => {
               setError(null);
               setV((x) => ({ ...x, email: e.target.value }));
             }}
-            className={`${inputClass} text-start`}
           />
         </Field>
         <div>
@@ -432,7 +422,7 @@ function InviteSheetBody({ row, ctx, onClose }: { row: UserRow | null; ctx: User
       <SheetHeader className="border-b pe-12">
         <div className="flex flex-wrap items-center gap-2">
           <SheetTitle className="text-body-large">{row ? row.name : ti.title}</SheetTitle>
-          {row && <StatusBadge tone={STATUS_TONE[row.status]}>{statusLabel(t, row.status)}</StatusBadge>}
+          {row && <Badge dot tone={STATUS_TONE[row.status]}>{statusLabel(t, row.status)}</Badge>}
         </div>
         {row && <SheetDescription>{row.inviteLine}</SheetDescription>}
       </SheetHeader>
@@ -449,21 +439,20 @@ function InviteSheetBody({ row, ctx, onClose }: { row: UserRow | null; ctx: User
           }}
         />
         <Field label={ti.email} hint={row ? ts.emailResends : undefined} error={errText("email") ?? errText("alreadyUser") ?? errText("pending")}>
-          <input
+          <Input
             type="email"
             dir="ltr"
             value={v.email}
             onChange={set("email")}
             autoComplete="off"
-            aria-invalid={["email", "alreadyUser", "pending"].includes(error?.code ?? "")}
-            className={`${inputClass} text-start`}
+            invalid={["email", "alreadyUser", "pending"].includes(error?.code ?? "")}
           />
         </Field>
         {!row && error?.code === "pending" && error.inviteId && (
           <Button
             type="button"
             size="sm"
-            variant="outline"
+            variant="secondary"
             disabled={pending}
             onClick={() =>
               run(async () => {
@@ -481,8 +470,7 @@ function InviteSheetBody({ row, ctx, onClose }: { row: UserRow | null; ctx: User
       </div>
 
       <SheetFooter className="flex-row border-t">
-        <Button type="submit" disabled={pending}>
-          {!row && <SendHorizontal className="icon-size-md rtl:rotate-180" />}
+        <Button type="submit" disabled={pending} leadingIcon={row ? undefined : <SendHorizontal className="rtl:rotate-180" />}>
           {row ? (pending ? ts.saving : emailChanged ? ti.submit : ts.save) : pending ? ti.sending : ti.submit}
         </Button>
         <Button type="button" variant="ghost" onClick={onClose}>

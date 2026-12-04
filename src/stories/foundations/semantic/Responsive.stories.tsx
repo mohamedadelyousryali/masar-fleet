@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Search, SlidersHorizontal, Truck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
 import { cn } from "@/lib/utils";
-import { segmentClass, segmentedClass } from "@/components/ui/segmented";
-import { Input } from "@/components/ui/input";
+import { segmentClass, segmentedClass } from "@/components/atoms/segmented";
+import { Input } from "@/components/atoms/input";
 import { Mono, Page, Panel, Section, tokensTitle, UsedFor, TABLE_HEAD } from "@/stories/kit/docs";
 import { useStoryEnv, useT } from "@/stories/kit/env";
 import { tokens } from "../tokens";
@@ -93,12 +93,12 @@ function ControlSample({ mode }: { mode: Mode }) {
           <Search className="pointer-events-none absolute start-(--control-padding-x) top-1/2 size-(--control-icon-size) -translate-y-1/2 icon-tertiary" />
           <Input placeholder={t({ ar: "ابحث عن مركبة", en: "Search vehicles" })} className="ps-[calc(var(--control-padding-x)+var(--control-icon-size)+var(--control-gap))]" />
         </div>
-        <Button variant="outline" size="icon" className="size-(--control-height) rounded-(--control-border-radius)" aria-label={t({ ar: "تصفية", en: "Filter" })}>
+        <Button variant="secondary" iconOnly aria-label={t({ ar: "تصفية", en: "Filter" })}>
           <SlidersHorizontal className="size-(--control-icon-size)" />
         </Button>
       </div>
       <div className="flex flex-wrap gap-(--control-gap)">
-        <Button className="rounded-(--control-border-radius)">{t({ ar: "بدء الرحلة", en: "Start trip" })}</Button>
+        <Button>{t({ ar: "بدء الرحلة", en: "Start trip" })}</Button>
         <span className="flex size-(--control-touch-target) items-center justify-center rounded-(--control-border-radius) bg-brand-subtle icon-brand">
           <Truck className="size-(--control-icon-size)" />
         </span>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { NoAccess } from "@/components/fleet/no-access";
-import { PageHeader } from "@/components/fleet/page-header";
+import { NoAccess } from "@/components/molecules/no-access";
+import { PageHeader } from "@/components/organisms/page-header";
 import { UsersView } from "@/components/users/users-view";
 import type { Status, UserRow } from "@/components/users/user-sheets";
 import * as s from "@/db/schema";
@@ -13,7 +13,8 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatAgo, formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
 import { pageAccess } from "@/lib/auth/guard";
 import { DOCUMENT_SCOPE, MODULES, PERMISSIONS } from "@/lib/auth/permissions";
-import { cn } from "@/lib/utils";
+import { Table, TableBody } from "@/components/molecules/table";
+import { tabClass } from "@/components/molecules/tabs";
 
 const ROLES = s.roleEnum.enumValues;
 const STATUSES: Status[] = ["active", "invited", "inactive", "expired"];
@@ -107,10 +108,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/[lang]/use
             key={k}
             href={k === "roles" ? "?tab=roles" : "?"}
             aria-current={tab === k ? "page" : undefined}
-            className={cn(
-              "-mb-px border-b-medium px-3 py-2",
-              tab === k ? "border-brand font-medium text-default" : "border-transparent text-tertiary hover:text-default",
-            )}
+            className={tabClass(tab === k)}
           >
             {tu.tabs[k]}
           </Link>
@@ -160,9 +158,9 @@ function RolesMatrix({ t }: { t: Dict }) {
     <div className="flex min-h-0 flex-1 flex-col">
       <p className="mb-4 text-body text-default/60">{tr.intro}</p>
       <div className="min-h-0 shrink overflow-auto rounded-xl border border-default bg-surface shadow-surface">
-        <table className="w-full text-body">
+        <Table inset="lg">
           <thead className="sticky top-0 z-10 bg-neutral-subtle text-default/60 shadow-[inset_0_-1px_0_var(--color-border-default)]">
-            <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-center [&>th]:text-body-strong">
+            <tr  className="[&>th]:text-center!">
               <th className="text-start!">{tr.module}</th>
               {ROLES.map((r) => (
                 <th key={r} className="whitespace-nowrap text-default">
@@ -171,9 +169,9 @@ function RolesMatrix({ t }: { t: Dict }) {
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-subtle">
+          <TableBody>
             {MODULES.map((m) => (
-              <tr key={m} className="[&>td]:px-4 [&>td]:py-3 [&>td]:text-center">
+              <tr key={m}  className="[&>td]:text-center">
                 <td className="font-medium whitespace-nowrap text-start!">{t.nav[m]}</td>
                 {ROLES.map((r) => {
                   const access = PERMISSIONS[r][m];
@@ -199,8 +197,8 @@ function RolesMatrix({ t }: { t: Dict }) {
                 })}
               </tr>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
       <p className="mt-4 text-body text-default/60">* {tr.scope}</p>
     </div>

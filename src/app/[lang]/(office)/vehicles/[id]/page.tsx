@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlateNumber, plateText } from "@/components/fleet/plate-number";
-import { PageHeader } from "@/components/fleet/page-header";
-import { StatusBadge, expiryTone, vehicleStatusTone } from "@/components/fleet/status-badge";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/molecules/card";
+import { PlateNumber, plateText } from "@/components/atoms/plate-number";
+import { PageHeader } from "@/components/organisms/page-header";
+import { Badge } from "@/components/atoms/badge";
+import { expiryTone, vehicleStatusTone } from "@/components/fleet/status-tone";
 import { movementTone } from "@/components/fleet/movement";
 import { VehicleCompliance } from "@/components/compliance/vehicle-compliance";
 import { getVehicle } from "@/db/queries/fleet";
@@ -11,19 +12,22 @@ import { vehicleRouteToday } from "@/db/queries/shipments";
 import { shipmentNo } from "@/domain/dispatch/shipment";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatDate, formatNumber, formatTime, requestNow } from "@/lib/format";
-import { cn } from "@/lib/utils";
-import { NoAccess } from "@/components/fleet/no-access";
+import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { accessTo } from "@/lib/auth/permissions";
 import { vehicleUpkeep } from "@/db/queries/vehicle-upkeep";
 import { getMonitoringDictionary } from "@/i18n/monitoring-dictionary";
 import { CostsTab, FuelTab, MaintenanceTab } from "@/components/fleet/vehicle-upkeep";
 import { WorkOrderPanel } from "@/components/maintenance/board-panel";
-import { PanelHost } from "@/components/ui/side-panel";
+import { PanelHost } from "@/components/organisms/side-panel";
 import { getWorkOrder } from "@/db/queries/ops";
 import { isPreventive } from "@/domain/maintenance/faults";
 import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 import { getThresholds } from "@/server/settings";
+import { Table, TableHeader, TableBody } from "@/components/molecules/table";
+import { tabClass } from "@/components/molecules/tabs";
+import { DescriptionList, DescriptionRow } from "@/components/molecules/description-list";
+import { Timeline, TimelineItem } from "@/components/molecules/timeline";
 
 // Tabs from the IA (D3). Fuel, Maintenance and Costs read the last 30 days
 // (docs/ux/monitoring.md).
@@ -62,7 +66,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
 
   // Today's route: the vehicle's stops in order (Dispatch plate links land here).
   const tr = t.shipments.route;
-  const stageTone = { delivered: "ok", on_the_way: "info", next: "warn", later: "neutral", failed: "danger" } as const;
+  const stageTone = { delivered: "success", on_the_way: "info", next: "warning", later: "neutral", failed: "danger" } as const;
   const routeCard = (
     <Card className="laptop:col-span-2">
       <CardHeader>
@@ -85,7 +89,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
                     {stop.plannedAt && <> · {fill(tr.planned, { time: formatTime(stop.plannedAt, locale) })}</>}
                   </span>
                 </span>
-                <StatusBadge tone={stageTone[stop.stage]}>{tr.stage[stop.stage]}</StatusBadge>
+                <Badge dot tone={stageTone[stop.stage]}>{tr.stage[stop.stage]}</Badge>
               </li>
             ))}
           </ol>
@@ -111,7 +115,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
             <h1 className="text-heading">
               {v.make} {v.model}
             </h1>
-            <StatusBadge tone={vehicleStatusTone[v.status]}>{t.vehicleStatus[v.status]}</StatusBadge>
+            <Badge dot tone={vehicleStatusTone[v.status]}>{t.vehicleStatus[v.status]}</Badge>
           </div>
           <p className="text-body text-tertiary">
             {t.vehicleType[v.type]} · {name(v.branch)}
@@ -127,10 +131,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
             key={key}
             href={`?tab=${key}`}
             scroll={false}
-            className={cn(
-              "-mb-px border-b-medium px-3 py-2 text-body whitespace-nowrap",
-              key === tab ? "border-brand font-medium text-default" : "border-transparent text-tertiary hover:text-default"
-            )}
+            className={tabClass(key === tab)}
           >
             {tp.tabs[key]}
           </Link>
@@ -143,7 +144,7 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
             <CardHeader>
               <CardTitle>{tp.liveNow}</CardTitle>
               <CardAction>
-                <StatusBadge tone={movementTone[v.live.movement]}>{t.movement[v.live.movement]}</StatusBadge>
+                <Badge dot tone={movementTone[v.live.movement]}>{t.movement[v.live.movement]}</Badge>
               </CardAction>
             </CardHeader>
             <CardContent>
@@ -184,25 +185,25 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
 
       {tab === "documents" && (
         <div className="overflow-x-auto rounded-xl border bg-surface">
-          <table className="w-full text-body">
-            <thead className="bg-neutral-subtle text-tertiary">
-              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong">
+          <Table inset="lg">
+            <TableHeader>
+              <tr>
                 <th>{t.vehicles.documents}</th>
                 <th>{tp.documentNumber}</th>
                 <th>{tp.expires}</th>
                 <th>{tp.docStatus}</th>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-subtle">
+            </TableHeader>
+            <TableBody>
               {v.documents.map((d) => (
-                <tr key={d.id} className="[&>td]:px-4 [&>td]:py-3">
+                <tr key={d.id}>
                   <td className="font-medium">{t.documentType[d.type]}</td>
                   <td dir="ltr" className="text-start font-mono text-caption">
                     {d.number}
                   </td>
                   <td className="whitespace-nowrap">{formatDate(d.expiresAt, locale)}</td>
                   <td>
-                    <StatusBadge tone={expiryTone[d.status]}>{t.expiry[d.status]}</StatusBadge>
+                    <Badge dot tone={expiryTone[d.status]}>{t.expiry[d.status]}</Badge>
                     <div className="mt-1 text-caption text-tertiary">
                       {d.days >= 0 ? fill(tp.daysLeft, { days: n(d.days) }) : fill(tp.daysAgo, { days: n(-d.days) })}
                       {d.status !== "valid" && (
@@ -214,8 +215,8 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
                   </td>
                 </tr>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
 
@@ -227,17 +228,16 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
             ) : (
               <>
                 <p className="mb-4 text-caption text-tertiary">{tp.activityHint}</p>
-                <ol className="relative border-s ps-5">
+                <Timeline>
                   {v.activity.map((e) => (
-                    <li key={e.at} className="mb-4 last:mb-0">
-                      <span className="absolute -start-1.5 mt-1.5 size-3 rounded-full border-medium border-(--color-bg-surface) bg-brand-solid" />
+                    <TimelineItem key={e.at} className="mb-4">
                       <p className="text-body">
                         {t.phase[e.phase].replace("{place}", e.destination ? name(e.destination) : "")}
                       </p>
                       <time className="text-caption text-tertiary">{time(e.at)}</time>
-                    </li>
+                    </TimelineItem>
                   ))}
-                </ol>
+                </Timeline>
               </>
             )}
           </CardContent>
@@ -271,15 +271,12 @@ export default async function VehicleProfile({ params, searchParams }: PageProps
 
 function Specs({ rows }: { rows: [string, string, boolean?][] }) {
   return (
-    <dl className="divide-y text-body">
+    <DescriptionList className="text-body">
       {rows.map(([label, value, ltr]) => (
-        <div key={label} className="flex justify-between gap-4 py-2">
-          <dt className="text-tertiary">{label}</dt>
-          <dd dir={ltr ? "ltr" : undefined} className={cn("text-end", ltr && "font-mono text-caption")}>
-            {value}
-          </dd>
-        </div>
+        <DescriptionRow key={label} label={label} valueDir={ltr ? "ltr" : undefined} valueClassName={ltr ? "font-mono text-caption" : undefined}>
+          {value}
+        </DescriptionRow>
       ))}
-    </dl>
+    </DescriptionList>
   );
 }

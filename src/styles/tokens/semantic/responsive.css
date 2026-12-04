@@ -4,7 +4,9 @@
    mode is the default (from the laptop breakpoint, 1024px, up: it covers
    the laptop, desktop and wide screens); Tablet takes over below the laptop
    breakpoint and Mobile below the tablet one. Components read these tokens,
-   so there are no separate tablet or mobile variants.
+   so there are no separate tablet or mobile variants. Control sizes are the
+   same in every mode (a size is a choice of hierarchy, not of device); only
+   the touch target grows on touch screens.
    Groups: breakpoint · control · surface · grid. The grid group holds
    everything a Figma layout grid needs: columns, gutter, margin, plus the
    max width and the side panel width.
@@ -25,11 +27,21 @@
 
 /* Desktop (1024px and up). The comment after each token is its Used for. */
 :root {
-  --control-height: var(--spacing-8); /* default button, input and select height */
+  --control-height-sm: var(--spacing-7); /* small control: table rows, card actions */
+  --control-height: var(--spacing-9); /* default button, input and select height */
+  --control-height-lg: var(--number-44); /* large control: the main action on a phone screen (driver app) */
+  --control-icon-size-sm: var(--icon-size-sm); /* icon inside a small control */
   --control-icon-size: var(--icon-size-md); /* icon inside a control */
+  --control-icon-size-lg: var(--icon-size-lg); /* icon inside a large control */
+  --control-border-radius-sm: var(--border-radius-lg); /* corners of small controls */
   --control-border-radius: var(--border-radius-lg); /* corners of controls */
-  --control-padding-x: var(--spacing-2_5); /* side padding inside a control */
+  --control-border-radius-lg: var(--border-radius-xl); /* corners of large controls */
+  --control-padding-x-sm: var(--spacing-2_5); /* side padding inside a small control */
+  --control-padding-x: var(--spacing-3); /* side padding inside a control */
+  --control-padding-x-lg: var(--spacing-4); /* side padding inside a large control */
+  --control-gap-sm: var(--spacing-1_5); /* between a small control's icon and label */
   --control-gap: var(--spacing-1_5); /* between a control's icon and label, and between controls */
+  --control-gap-lg: var(--spacing-2); /* between a large control's icon and label */
   --control-touch-target: var(--spacing-8); /* smallest area a finger or pointer can hit */
   --surface-border-radius: var(--border-radius-xl); /* corners of cards and panels */
   --grid-columns: 12; /* how many columns the grid has */
@@ -39,14 +51,9 @@
   --grid-panel-width: var(--number-360); /* the side panel in layout-split, every mode */
 }
 
-/* Tablet (768–1023px): touch-sized controls, less padding than a phone needs. */
+/* Tablet (768–1023px): touch targets, less padding than a phone needs. */
 @media (width < 64rem) {
   :root {
-    --control-height: var(--spacing-10); /* 40 */
-    --control-icon-size: var(--icon-size-lg); /* 20 */
-    --control-border-radius: var(--border-radius-lg); /* 10 */
-    --control-padding-x: var(--spacing-3); /* 12 */
-    --control-gap: var(--spacing-2); /* 8 */
     --control-touch-target: var(--number-44); /* 44: not a spacing step */
     --surface-border-radius: var(--border-radius-xl); /* 14 */
     --grid-columns: 8;
@@ -58,11 +65,6 @@
 /* Mobile (below 768px) */
 @media (width < 48rem) {
   :root {
-    --control-height: var(--number-44); /* 44: not a spacing step */
-    --control-icon-size: var(--icon-size-lg); /* 20 */
-    --control-border-radius: var(--border-radius-xl); /* 14 */
-    --control-padding-x: var(--spacing-3); /* 12 */
-    --control-gap: var(--spacing-2); /* 8 */
     --control-touch-target: var(--number-44); /* 44: not a spacing step */
     --surface-border-radius: var(--border-radius-2xl); /* 18 */
     --grid-columns: 4;
