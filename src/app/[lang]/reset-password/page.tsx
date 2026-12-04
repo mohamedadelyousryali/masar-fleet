@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { ResetForm } from "@/components/auth/reset-form";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
+import { Alert } from "@/components/molecules/alert";
 
 export default async function ResetPasswordPage({ searchParams }: PageProps<"/[lang]/reset-password">) {
   const [t, locale, sp] = await Promise.all([getDictionary(), getLocale(), searchParams]);
@@ -13,9 +14,9 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/[l
       {token ? (
         <ResetForm locale={locale} token={token} labels={{ newPassword: ta.newPassword, confirmPassword: ta.confirmPassword, savePassword: ta.savePassword, errors: ta.errors }} />
       ) : (
-        <p role="alert" className="rounded-lg bg-danger-solid/10 px-3 py-2 text-body text-danger">
+        <Alert tone="danger" role="alert">
           {ta.errors.expired}
-        </p>
+        </Alert>
       )}
       <Link prefetch={false} href={`/${locale}/login`} className="mt-6 text-center text-body text-brand hover:underline">
         {ta.backToSignIn}

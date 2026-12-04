@@ -4,6 +4,7 @@ import { buttonVariants } from "@/components/atoms/button";
 import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { ROLE_HOME } from "@/lib/auth/role-home";
 import { getCurrentUser } from "@/lib/session";
+import { Alert } from "@/components/molecules/alert";
 
 // A page the user's role can't open (deep link, old bookmark): say so kindly,
 // inside the app shell, with the way back to their own Home.
@@ -29,9 +30,8 @@ export async function NoAccess() {
 export async function ViewOnlyNote() {
   const t = await getDictionary();
   return (
-    <p className="mb-6 flex items-center gap-2 rounded-lg bg-neutral-subtle px-3 py-2 text-body text-tertiary">
-      <Lock className="icon-size-md shrink-0" />
+    <Alert tone="neutral" icon={<Lock />} className="mb-6">
       {t.access.viewOnly}
-    </p>
+    </Alert>
   );
 }
