@@ -15,6 +15,7 @@ import { formatPct, formatSar } from "@/lib/money";
 import { dayString } from "@/lib/report-period";
 import { cn } from "@/lib/utils";
 import type { Cell, Sheet } from "@/lib/xlsx";
+import { Table, TableHeader, TableBody } from "@/components/atoms/table";
 
 // The Fleet tab: what a km costs and where the money goes, across modules.
 // Returns the page content and the tables behind it, for the Download menu.
@@ -246,9 +247,9 @@ export async function fleetTab(ctx: {
             filters={[{ key: "type", label: tr.type, options: types.map((k) => ({ value: k, label: t.vehicleType[k] })) }]}
             classNames={{ box: "max-h-[32rem]" }}
           >
-            <table className="w-full text-body">
-              <thead className="text-tertiary">
-                <tr className="[&>th]:px-3 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap">
+            <Table nowrap>
+              <TableHeader variant="plain">
+                <tr>
                   <th>{tr.vehicle}</th>
                   <th>{tr.branch}</th>
                   <th className="text-end!">{tr.distance}</th>
@@ -259,10 +260,10 @@ export async function fleetTab(ctx: {
                   <th className="text-end!">{tr.vsType}</th>
                   <th className="text-end!">{tr.utilization}</th>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-subtle">
+              </TableHeader>
+              <TableBody>
                 {list.rows.map((r) => (
-                  <tr key={r.vehicleId} className="hover:bg-neutral-subtle/50 [&>td]:px-3 [&>td]:py-3 [&>td]:whitespace-nowrap">
+                  <tr key={r.vehicleId} className="hover:bg-neutral-subtle/50">
                     <td>
                       <div className="flex items-center gap-2">
                         <PlateNumber letters={r.vehicle.plateLetters} number={r.vehicle.plateNumber} />
@@ -287,8 +288,8 @@ export async function fleetTab(ctx: {
                     <td className="text-end tabular-nums">{r.utilizationPct === null ? "—" : formatPct(r.utilizationPct, locale)}</td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </DataTable>
         </section>
       </>

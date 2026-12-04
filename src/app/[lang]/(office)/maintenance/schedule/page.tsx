@@ -42,6 +42,7 @@ import { NoAccess, ViewOnlyNote } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
 import { MaintenanceTabs } from "@/components/maintenance/maintenance-tabs";
 import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
+import { Table, TableHeader, TableBody } from "@/components/atoms/table";
 
 // One chip per scheduled service (Features.md §7); under it, what needs
 // booking, most urgent first. Vehicles still inside their interval aren't
@@ -186,9 +187,9 @@ export default async function ServiceSchedulePage({
               noResults: q ? tp.noMatch : tp.dueEmpty,
             }}
           >
-            <table className="w-full text-body" data-testid="schedule-table">
-              <thead className="bg-neutral-subtle text-tertiary">
-                <tr className="[&>th]:px-4 [&>th]:py-2.5 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap">
+            <Table size="sm" inset="lg" data-testid="schedule-table">
+              <TableHeader>
+                <tr>
                   {/* The plate keeps its own width; the rest share what's left. */}
                   <th className="w-px">{t.vehicles.vehicle}</th>
                   <th>{tp.interval}</th>
@@ -214,12 +215,12 @@ export default async function ServiceSchedulePage({
                     )}
                   </th>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-subtle">
+              </TableHeader>
+              <TableBody>
                 {p.rows.map((r) => (
                   <tr
                     key={`${r.vehicle.id}-${r.service.key}`}
-                    className="group hover:bg-neutral-subtle/50 [&>td]:px-4 [&>td]:py-1.5"
+                    className="group hover:bg-neutral-subtle/50 [&>td]:py-1.5!"
                   >
                     <td className="whitespace-nowrap">
                       <Link
@@ -296,8 +297,8 @@ export default async function ServiceSchedulePage({
                     </td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </DataTable>
         </div>
         {openWo && (

@@ -14,6 +14,7 @@ import { formatAgo, formatNumber, requestNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NoAccess } from "@/components/molecules/no-access";
 import { pageAccess } from "@/lib/auth/guard";
+import { Table, TableHeader, TableBody } from "@/components/atoms/table";
 
 const VIEWS = ["active", "mine", "all"] as const;
 
@@ -70,9 +71,9 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-surface">
-          <table className="w-full text-body">
-            <thead className="bg-neutral-subtle text-tertiary">
-              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong">
+          <Table inset="lg">
+            <TableHeader>
+              <tr>
                 <th>{ti.number}</th>
                 <th>{ti.type}</th>
                 <th>{ti.vehicle}</th>
@@ -81,13 +82,13 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
                 <th>{ti.opened}</th>
                 <th>{ti.status}</th>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-subtle">
+            </TableHeader>
+            <TableBody>
               {visible.map(({ incident: i, vehicle: v, assignee, alertCount }) => {
                 // Time limit with office hours (low / medium wait for the morning).
                 const tl = timeLeft(i, nowDate);
                 return (
-                  <tr key={i.id} className="hover:bg-neutral-subtle/50 [&>td]:px-4 [&>td]:py-3">
+                  <tr key={i.id} className="hover:bg-neutral-subtle/50">
                     <td>
                       <Link prefetch={false} href={`/${locale}/incidents/${i.id}`} className="font-medium hover:underline" dir="ltr">
                         INC-{i.number}
@@ -133,8 +134,8 @@ export default async function IncidentsPage({ searchParams }: PageProps<"/[lang]
                   </tr>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
     </>

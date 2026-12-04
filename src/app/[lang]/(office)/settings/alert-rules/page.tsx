@@ -12,6 +12,7 @@ import { fill, getDictionary, getLocale } from "@/i18n/dictionary";
 import { formatNumber } from "@/lib/format";
 import { pageAccess } from "@/lib/auth/guard";
 import { getThresholds } from "@/server/settings";
+import { Table, TableHeader, TableBody } from "@/components/atoms/table";
 
 const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 
@@ -52,9 +53,9 @@ export default async function AlertRulesPage() {
         </CardHeader>
         <CardContent className="space-y-5 p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-body">
-              <thead className="bg-neutral-subtle text-tertiary">
-                <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong">
+            <Table inset="lg">
+              <TableHeader>
+                <tr>
                   <th>{how.type}</th>
                   <th>{how.goesTo}</th>
                   <th>{how.alsoTold}</th>
@@ -62,14 +63,14 @@ export default async function AlertRulesPage() {
                   <th>{how.limit}</th>
                   <th>{how.escalatesTo}</th>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-subtle">
+              </TableHeader>
+              <TableBody>
                 {(Object.keys(ALERT_DEFAULTS) as AlertType[]).map((type) => {
                   const d = ALERT_DEFAULTS[type];
                   // The first step up the ladder when nobody acts in time.
                   const next = firstEscalation(d.owner);
                   return (
-                    <tr key={type} className="[&>td]:px-4 [&>td]:py-3">
+                    <tr key={type}>
                       <td className="font-medium">
                         {t.alertType[type]}
                         {/* Driver reports: the team depends on the category picked in the app. */}
@@ -96,8 +97,8 @@ export default async function AlertRulesPage() {
                     </tr>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
 
           <dl className="grid gap-4 px-4 pb-1 text-body tablet:grid-cols-3">

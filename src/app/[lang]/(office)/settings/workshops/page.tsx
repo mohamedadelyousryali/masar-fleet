@@ -7,6 +7,7 @@ import * as s from "@/db/schema";
 import { branchName, listBranches } from "@/db/queries/branches";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { pageAccess } from "@/lib/auth/guard";
+import { Table, TableHeader, TableBody } from "@/components/atoms/table";
 
 // Settings → Workshops (docs/ux/maintenance-cycle.md, Setup): the company's
 // own list. Phone and location go to the driver with the WO task; makes and
@@ -35,9 +36,9 @@ export default async function WorkshopsPage() {
       </CardHeader>
       <CardContent className="space-y-4 p-0">
         <div className="overflow-x-auto">
-          <table className="w-full text-body" data-testid="workshops-table">
-            <thead className="bg-neutral-subtle text-tertiary">
-              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong">
+          <Table inset="lg" data-testid="workshops-table">
+            <TableHeader>
+              <tr>
                 <th>{tw.name}</th>
                 <th>{tw.branch}</th>
                 <th>{tw.type}</th>
@@ -46,8 +47,8 @@ export default async function WorkshopsPage() {
                 <th>{tw.location}</th>
                 <th />
               </tr>
-            </thead>
-            <tbody className="divide-y divide-subtle">
+            </TableHeader>
+            <TableBody>
               {rows.length === 0 && (
                 <tr>
                   <td colSpan={7} className="px-4 py-6 text-center text-tertiary">
@@ -56,7 +57,7 @@ export default async function WorkshopsPage() {
                 </tr>
               )}
               {rows.map((w) => (
-                <tr key={w.id} className="[&>td]:px-4 [&>td]:py-3">
+                <tr key={w.id}>
                   <td className="font-medium">{w.name}</td>
                   <td>{w.branch}</td>
                   <td>
@@ -86,8 +87,8 @@ export default async function WorkshopsPage() {
                   </td>
                 </tr>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         <div className="px-4 pb-1">
           <WorkshopSheet workshop={null} branches={branchOptions} t={t.settings} />

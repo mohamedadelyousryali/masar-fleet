@@ -11,6 +11,7 @@ import { fill } from "@/i18n/fill";
 import type { ReportBuilderDictionary } from "@/i18n/report-builder-dictionary";
 import { useAction } from "@/lib/use-action";
 import { deleteReportAction, renameReportAction, shareReportAction } from "@/server/report-actions";
+import { Table, TableHeader, TableBody } from "@/components/atoms/table";
 
 export type SavedItem = {
   id: string;
@@ -67,9 +68,9 @@ function Empty({ text, action }: { text: string; action?: React.ReactNode }) {
 function Rows({ items, owned, labels }: { items: SavedItem[]; owned?: boolean; labels: Labels }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-body" data-testid={owned ? "saved-mine" : "saved-shared"}>
-        <thead className="bg-neutral-subtle text-tertiary">
-          <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:text-start [&>th]:text-body-strong [&>th]:whitespace-nowrap">
+      <Table inset="lg" data-testid={owned ? "saved-mine" : "saved-shared"}>
+        <TableHeader>
+          <tr>
             <th>{labels.cols.name}</th>
             <th>{labels.cols.source}</th>
             {!owned && <th>{labels.cols.owner}</th>}
@@ -77,13 +78,13 @@ function Rows({ items, owned, labels }: { items: SavedItem[]; owned?: boolean; l
             <th>{labels.cols.updated}</th>
             <th className="w-0" />
           </tr>
-        </thead>
-        <tbody className="divide-y divide-subtle">
+        </TableHeader>
+        <TableBody>
           {items.map((r) => (
             <Row key={r.id} r={r} owned={owned} labels={labels} />
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -100,7 +101,7 @@ function Row({ r, owned, labels }: { r: SavedItem; owned?: boolean; labels: Labe
   };
 
   return (
-    <tr className="hover:bg-neutral-subtle/50 [&>td]:px-4 [&>td]:py-3">
+    <tr className="hover:bg-neutral-subtle/50">
       <td className="min-w-48">
         {mode === "rename" ? (
           <form
