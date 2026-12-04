@@ -1,41 +1,39 @@
-import type { ReactNode } from "react";
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Eye, Mail, Phone, Search } from "lucide-react";
-import { Button } from "@/components/atoms/button";
+import { CalendarDays, Hash, Mail, Phone, Search, X } from "lucide-react";
 import { Input, INPUT_SIZES, type InputSize } from "@/components/atoms/input";
-import { ComponentPage, Specimen, Stage } from "@/stories/kit/component";
-import { Callout, Section } from "@/stories/kit/docs";
-import { useT } from "@/stories/kit/env";
+import { ComponentPage, PropControls, Specimen, Stage } from "@/stories/kit/component";
+import { Section } from "@/stories/kit/docs";
+import { cn } from "@/lib/utils";
 
 // Components › Atoms › input. Doc: docs/design-system/03-components/atoms/input.md.
-// The five stories every component has (00-rules/components.md › 6).
+// One page: pick the properties, the row shows every state of that pick.
 
 const DESCRIPTION = {
-  ar: "خانة نص سطر واحد. الـ label والـ hint ونص الخطأ بتوع الـ Field molecule؛ الـ input بيرسم الخانة بس وبيقول `aria-invalid`.",
-  en: "A single-line text field. The label, hint and error text belong to the Field molecule; the input only draws the box and says `aria-invalid`.",
+  ar: "خانة كتابة سطر واحد: اسم، رقم، إيميل، بحث. الـ atom ده بيرسم الخانة بس وبيقول aria-invalid. الـ label ورسالة الغلط في الـ `field` molecule.",
+  en: "A one-line text box: a name, a number, an email, a search. This atom draws the box and says aria-invalid; the label and the error text live in the `field` molecule.",
 };
 
-function Frame({ children }: { children: ReactNode }) {
-  return (
-    <ComponentPage name="input" level="atoms" status="beta" description={DESCRIPTION}>
-      {children}
-    </ComponentPage>
-  );
-}
+const L = (ar: string, en: string) => ({ ar, en });
 
-const PX: Record<InputSize, string> = { sm: "28", md: "36", lg: "44" };
-const ICONS = { none: null, search: <Search />, mail: <Mail />, phone: <Phone /> };
+// The icons to pick from, like Figma's instance swap. None point a direction.
+const ICONS = {
+  search: <Search />,
+  mail: <Mail />,
+  phone: <Phone />,
+  hash: <Hash />,
+  calendar: <CalendarDays />,
+  clear: <X />,
+};
 type IconName = keyof typeof ICONS;
+const ICON_NAMES = Object.keys(ICONS) as IconName[];
 
-type PlaygroundArgs = {
-  size: InputSize;
-  type: string;
-  placeholder: string;
-  leadingIcon: IconName;
-  trailingIcon: IconName;
-  invalid: boolean;
-  disabled: boolean;
-  readOnly: boolean;
+// Hover and focused drawn without the pointer or the keyboard: the same
+// tokens the field uses under :hover and :focus-visible. With an icon the
+// className goes on the wrapper, so the classes reach into it for the input.
+const DRAWN = {
+  plain: { hover: "border-control-hover", focused: "border-focus focus-ring" },
+  group: { hover: "[&_input]:border-control-hover", focused: "[&_input]:border-focus [&_input]:focus-ring" },
 };
 
 const meta = {
@@ -44,231 +42,80 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-export const Playground: StoryObj<PlaygroundArgs> = {
-  name: "Playground",
-  args: { size: "md", type: "text", placeholder: "Search plates", leadingIcon: "search", trailingIcon: "none", invalid: false, disabled: false, readOnly: false },
-  argTypes: {
-    size: { control: "inline-radio", options: INPUT_SIZES },
-    type: { control: "inline-radio", options: ["text", "email", "tel", "number", "password", "search", "date"], description: "email, tel, url and number get dir=\"ltr\" on their own" },
-    placeholder: { control: "text" },
-    leadingIcon: { control: "inline-radio", options: Object.keys(ICONS) },
-    trailingIcon: { control: "inline-radio", options: Object.keys(ICONS) },
-    invalid: { control: "boolean", description: "Sets aria-invalid; the error text goes in the Field molecule" },
-    disabled: { control: "boolean" },
-    readOnly: { control: "boolean" },
-  },
-  parameters: { controls: { disable: false } },
-  render: (a) => (
-    <Frame>
-      <Section n="01" title={{ ar: "جرّب", en: "Try it" }} description={{ ar: "غيّر الـ props من Controls تحت.", en: "Change the props in Controls below." }}>
-        <Stage className="justify-center">
-          <Input
-            size={a.size}
-            type={a.type}
-            placeholder={a.placeholder}
-            leadingIcon={ICONS[a.leadingIcon]}
-            trailingIcon={ICONS[a.trailingIcon]}
-            invalid={a.invalid}
-            disabled={a.disabled}
-            readOnly={a.readOnly}
-            aria-label="Playground"
-            className="max-w-sm"
+function InputPage() {
+  const [size, setSize] = useState<InputSize>("md");
+  const [leading, setLeading] = useState(true);
+  const [leadingName, setLeadingName] = useState<IconName>("search");
+  const [trailing, setTrailing] = useState(false);
+  const [trailingName, setTrailingName] = useState<IconName>("clear");
+  const [placeholder, setPlaceholder] = useState("Plate or driver");
+  const [value, setValue] = useState("");
+  const [ltr, setLtr] = useState(false);
+
+  const p = {
+    size,
+    placeholder,
+    value,
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => setValue(e.target.value),
+    leadingIcon: leading ? ICONS[leadingName] : undefined,
+    trailingIcon: trailing ? ICONS[trailingName] : undefined,
+    dir: ltr ? ("ltr" as const) : undefined,
+    "aria-label": placeholder || "Input",
+  };
+  const d = DRAWN[leading || trailing ? "group" : "plain"];
+  const w = "w-56";
+  return (
+    <ComponentPage name="input" level="atoms" status="beta" description={DESCRIPTION}>
+      <Section
+        n="01"
+        title={L("كل الحالات", "Every state")}
+        description={L(
+          "غيّر الـ properties، والصف كله يتغير. hover و focused مرسومين بنفس الـ tokens. لما تكتب في value بيظهر في كل الحالات. dir ltr للحاجات اللي ماتتقلبش في العربي: كود، رقم تليفون، مرجع.",
+          "Change the properties and the whole row follows. Hover and focused are drawn with the same tokens. Whatever you type in value shows in every state. dir ltr is for values that never mirror in Arabic: a code, a phone number, a reference."
+        )}
+      >
+        <div className="flex flex-col gap-4 laptop:flex-row-reverse">
+          <PropControls
+            controls={[
+              { name: "size", kind: "select", options: INPUT_SIZES, value: size, onChange: (v) => setSize(v as InputSize) },
+              { name: "leadingIcon", kind: "boolean", value: leading, onChange: setLeading },
+              ...(leading
+                ? [{ name: "icon", kind: "select" as const, options: ICON_NAMES, value: leadingName, onChange: (v: string) => setLeadingName(v as IconName), nested: true }]
+                : []),
+              { name: "trailingIcon", kind: "boolean", value: trailing, onChange: setTrailing },
+              ...(trailing
+                ? [{ name: "icon", kind: "select" as const, options: ICON_NAMES, value: trailingName, onChange: (v: string) => setTrailingName(v as IconName), nested: true }]
+                : []),
+              { name: "placeholder", kind: "text", value: placeholder, onChange: setPlaceholder },
+              { name: "value", kind: "text", value, onChange: setValue },
+              { name: "dir ltr", kind: "boolean", value: ltr, onChange: setLtr },
+            ]}
           />
-        </Stage>
-      </Section>
-    </Frame>
-  ),
-};
-
-function VariantsPage() {
-  const t = useT();
-  return (
-    <Frame>
-      <Section
-        n="01"
-        title={{ ar: "Variants", en: "Variants" }}
-        description={{
-          ar: "مفيش `variant` ولا `tone`: الخانة شكل واحد. اللي بيتغير هو الأيقونات: `leadingIcon` في أول الخانة (يمين في العربي) و`trailingIcon` في آخرها، وممكن يبقى زرار أيقونة واحد.",
-          en: "No `variant` or `tone`: a field has one look. What changes is the icons: `leadingIcon` at the start (the right in Arabic) and `trailingIcon` at the end, which can hold one icon button.",
-        }}
-      >
-        <Stage>
-          <Specimen caption="—">
-            <Input aria-label="Plain" placeholder={t({ ar: "اسم العميل", en: "Customer name" })} className="w-60" />
-          </Specimen>
-          <Specimen caption="leadingIcon">
-            <Input aria-label="Search" type="search" leadingIcon={<Search />} placeholder={t({ ar: "دوّر بالنمرة", en: "Search plates" })} className="w-60" />
-          </Specimen>
-          <Specimen caption="trailingIcon">
-            <Input aria-label="Email" type="email" trailingIcon={<Mail />} placeholder="name@company.sa" className="w-60" />
-          </Specimen>
-          <Specimen caption="trailingIcon={<button>}">
-            <Input
-              aria-label="Password"
-              type="password"
-              defaultValue="secret-pass"
-              trailingIcon={
-                <button type="button" aria-label={t({ ar: "اظهر كلمة السر", en: "Show password" })} className="-me-2 grid size-(--control-touch-target) place-items-center rounded-md text-tertiary outline-none hover:text-default focus-visible:focus-ring">
-                  <Eye />
-                </button>
-              }
-              className="w-60"
-            />
-          </Specimen>
-        </Stage>
-      </Section>
-    </Frame>
-  );
-}
-
-export const Variants: StoryObj = { name: "Variants", render: () => <VariantsPage /> };
-
-export const Sizes: StoryObj = {
-  name: "Sizes",
-  render: () => (
-    <Frame>
-      <Section
-        n="01"
-        title={{ ar: "Sizes", en: "Sizes" }}
-        description={{
-          ar: "نفس ارتفاع الـ Button اللي جنبه، وثابت على كل الشاشات: `sm` ‏28 في الجداول والفلاتر، `md` ‏36 في كل مكان، `lg` ‏44 لتطبيق السواق.",
-          en: "The height of the Button next to it, the same on every screen: `sm` 28 in tables and filters, `md` 36 everywhere else, `lg` 44 for the driver app.",
-        }}
-      >
-        <Stage className="items-start">
-          {INPUT_SIZES.map((size) => (
-            <Specimen key={size} caption={`size="${size}"`} note={{ ar: `\u2066${PX[size]} px\u2069`, en: `${PX[size]} px` }}>
-              <Input size={size} aria-label={size} leadingIcon={<Search />} placeholder="Search" className="w-56" />
+          <Stage className="grid min-w-0 flex-1 grid-cols-1 place-items-center content-center gap-x-4 gap-y-10 tablet:grid-cols-2 laptop:grid-cols-3">
+            <Specimen caption="default">
+              <Input {...p} className={w} />
             </Specimen>
-          ))}
-        </Stage>
+            <Specimen caption="hover">
+              <Input {...p} className={cn(w, d.hover)} />
+            </Specimen>
+            <Specimen caption="focused">
+              <Input {...p} className={cn(w, d.focused)} />
+            </Specimen>
+            <Specimen caption="error">
+              <Input {...p} invalid className={w} />
+            </Specimen>
+            <Specimen caption="read-only">
+              <Input {...p} readOnly className={w} />
+            </Specimen>
+            <Specimen caption="disabled">
+              <Input {...p} disabled className={w} />
+            </Specimen>
+          </Stage>
+        </div>
       </Section>
-    </Frame>
-  ),
-};
-
-function StatesPage() {
-  const t = useT();
-  const ph = t({ ar: "رقم المرجع", en: "Reference" });
-  return (
-    <Frame>
-      <Section
-        n="01"
-        title={{ ar: "States", en: "States" }}
-        description={{
-          ar: "hover وfocused مرسومين هنا بالـ classes بتاعتهم عشان يبانوا من غير ماوس. في الأبلكيشن بييجوا من `:hover` و`:focus-visible`.",
-          en: "hover and focused are drawn here with their classes so they show without a mouse. In the app they come from `:hover` and `:focus-visible`.",
-        }}
-      >
-        <Stage className="items-start">
-          <Specimen caption="default">
-            <Input aria-label="default" placeholder={ph} className="w-52" />
-          </Specimen>
-          <Specimen caption="filled">
-            <Input aria-label="filled" defaultValue="SHP-20418" dir="ltr" className="w-52" />
-          </Specimen>
-          <Specimen caption="hover" note={{ ar: "border-strong", en: "border-strong" }}>
-            <Input aria-label="hover" placeholder={ph} className="w-52 border-strong" />
-          </Specimen>
-          <Specimen caption="focused" note={{ ar: "focus-ring + border-focus", en: "focus-ring + border-focus" }}>
-            <Input aria-label="focused" placeholder={ph} className="w-52 border-focus outline-solid focus-ring" />
-          </Specimen>
-          <Specimen caption="invalid" note={{ ar: "aria-invalid → border-danger", en: "aria-invalid → border-danger" }}>
-            <Input aria-label="invalid" invalid defaultValue="SHP-" dir="ltr" className="w-52" />
-          </Specimen>
-          <Specimen caption="invalid + focused">
-            <Input aria-label="invalid focused" invalid defaultValue="SHP-" dir="ltr" className="w-52 outline-solid focus-ring" />
-          </Specimen>
-          <Specimen caption="readOnly" note={{ ar: "bg-sunken، بيتنسخ وبياخد focus", en: "bg-sunken, copyable and focusable" }}>
-            <Input aria-label="readOnly" readOnly defaultValue="ops@masar.sa" type="email" className="w-52" />
-          </Specimen>
-          <Specimen caption="disabled" note={{ ar: "bg-sunken + text-disabled", en: "bg-sunken + text-disabled" }}>
-            <Input aria-label="disabled" disabled defaultValue="SHP-20418" leadingIcon={<Search />} className="w-52" />
-          </Specimen>
-        </Stage>
-      </Section>
-      <Section
-        n="02"
-        title={{ ar: "أرقام جوه العربي", en: "Numbers inside Arabic" }}
-        description={{
-          ar: "التليفون والإيميل والأرقام والأكواد والنمر بتتكتب من الشمال لليمين (`dir=\"ltr\"`)، بس بتقف على يمين الخانة تحت الـ label العربي. `email` و`tel` و`url` و`number` بياخدوها لوحدهم.",
-          en: "Phone numbers, emails, numbers, codes and plates run left to right (`dir=\"ltr\"`) but sit at the field's start edge, under the label. `email`, `tel`, `url` and `number` get it on their own.",
-        }}
-      >
-        <Stage className="items-start">
-          <Specimen caption={`type="tel"`}>
-            <Input aria-label="tel" type="tel" defaultValue="+966 50 123 4567" leadingIcon={<Phone />} className="w-60" />
-          </Specimen>
-          <Specimen caption={`type="number"`}>
-            <Input aria-label="number" type="number" defaultValue={128450} className="w-60 tabular-nums" />
-          </Specimen>
-          <Specimen caption={`dir="ltr"`} note={{ ar: "كود، مرجع", en: "a code, a reference" }}>
-            <Input aria-label="code" dir="ltr" defaultValue="WO-2026-0042" className="w-60" />
-          </Specimen>
-        </Stage>
-      </Section>
-      <Callout title={t({ ar: "الخطأ مش هنا", en: "The error isn't here" })}>
-        {t({
-          ar: "`invalid` بيلوّن الحافة بس. نص الخطأ (اللي بيقول إيه الغلط) بيكتبه الـ Field molecule تحت الخانة ويربطه بـ `aria-describedby`. اللون لوحده عمره ما يكفي.",
-          en: "`invalid` only colors the edge. The error text (what is wrong) is written by the Field molecule under the field and linked with `aria-describedby`. Color alone is never enough.",
-        })}
-      </Callout>
-    </Frame>
+    </ComponentPage>
   );
 }
 
-export const States: StoryObj = { name: "States", render: () => <StatesPage /> };
-
-function InContextPage() {
-  const t = useT();
-  return (
-    <Frame>
-      <Section
-        n="01"
-        title={{ ar: "Form في المكتب", en: "An office form" }}
-        description={{ ar: "`md` جوه Field: label فوق، hint أو خطأ تحت.", en: "`md` inside a Field: label above, hint or error below." }}
-      >
-        <div className="grid max-w-2xl gap-4 rounded-xl border border-default bg-surface p-6 tablet:grid-cols-2">
-          <label className="flex flex-col gap-1.5 text-body">
-            <span className="font-medium">{t({ ar: "اسم العميل", en: "Customer" })}</span>
-            <Input defaultValue={t({ ar: "مؤسسة الراشد", en: "Al Rashid Est." })} />
-          </label>
-          <label className="flex flex-col gap-1.5 text-body">
-            <span className="font-medium">{t({ ar: "تليفون المستلم", en: "Recipient phone" })}</span>
-            <Input type="tel" invalid defaultValue="050 123" aria-describedby="ctx-phone-error" />
-            <span id="ctx-phone-error" role="alert" className="text-caption text-danger">
-              {t({ ar: "الرقم ناقص. اكتبه ١٠ أرقام.", en: "The number is short. Write all 10 digits." })}
-            </span>
-          </label>
-        </div>
-      </Section>
-      <Section
-        n="02"
-        title={{ ar: "بحث الجدول", en: "Table search" }}
-        description={{ ar: "`sm` مع `leadingIcon` جنب فلاتر الجدول.", en: "`sm` with a `leadingIcon`, next to the table filters." }}
-      >
-        <Stage>
-          <label className="w-64">
-            <span className="sr-only">{t({ ar: "دوّر", en: "Search" })}</span>
-            <Input size="sm" type="search" leadingIcon={<Search />} placeholder={t({ ar: "دوّر بالنمرة أو السواق", en: "Search plate or driver" })} />
-          </label>
-          <Button size="sm" variant="secondary">
-            {t({ ar: "تصدير", en: "Export" })}
-          </Button>
-        </Stage>
-      </Section>
-      <Section
-        n="03"
-        title={{ ar: "تطبيق السواق", en: "Driver app" }}
-        description={{ ar: "`lg` للدخول برقم التليفون: خانة 44 وأيقونة 20.", en: "`lg` for signing in with a phone number: a 44 field with a 20 icon." }}
-      >
-        <div className="flex max-w-sm flex-col gap-2 rounded-2xl border border-default bg-surface p-5">
-          <span className="font-medium">{t({ ar: "رقم التليفون", en: "Phone number" })}</span>
-          <Input size="lg" type="tel" leadingIcon={<Phone />} placeholder="05x xxx xxxx" aria-label={t({ ar: "رقم التليفون", en: "Phone number" })} className="tracking-wide" />
-        </div>
-      </Section>
-    </Frame>
-  );
-}
-
-export const InContext: StoryObj = { name: "In context", render: () => <InContextPage /> };
+// Named like the title, so the sidebar shows one "input" entry, not a group.
+export const Input_: StoryObj = { name: "input", render: () => <InputPage /> };
