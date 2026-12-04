@@ -6,6 +6,7 @@ import type { Locale } from "@/i18n/config";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { BadgeTone } from "@/components/atoms/badge";
+import { Progress } from "@/components/atoms/progress";
 
 type T = InsightsDictionary["score"];
 
@@ -78,10 +79,14 @@ export function ScoreBreakdown({ score, ts, locale }: { score: DriverScore; ts: 
                 {fill(ts.points, { points: formatNumber(p.points, locale), max: formatNumber(p.max, locale) })}
               </span>
             </div>
-            <div className="mt-1.5 flex h-2 overflow-hidden rounded-full bg-neutral-subtle" aria-hidden>
-              <span className="bg-inverse/80" style={{ width: `${(p.points / p.max) * 100}%` }} />
-              {lost > 0 && <span className="bg-danger-solid/40" style={{ width: `${(lost / p.max) * 100}%` }} />}
-            </div>
+            <Progress
+              className="mt-1.5"
+              max={p.max}
+              parts={[
+                { value: p.points, className: "bg-inverse/80" },
+                { value: lost, className: "bg-danger-solid/40" },
+              ]}
+            />
             <p className={cn("mt-1 text-caption", lost > 0 ? "text-default" : "text-tertiary")}>
               {lost > 0 && (
                 <span className="font-medium text-danger tabular-nums">

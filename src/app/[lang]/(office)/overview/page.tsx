@@ -23,6 +23,7 @@ import { formatPct } from "@/lib/money";
 import { periodParams, resolvePeriod } from "@/lib/report-period";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/atoms/badge";
+import { Progress } from "@/components/atoms/progress";
 
 const DAY = 86_400_000;
 
@@ -321,12 +322,7 @@ function ChartCard({
 // One bar split by vehicle state, a 2px gap between the parts.
 function StatusBar({ total, parts }: { total: number; parts: { value: number; className: string }[] }) {
   return (
-    <div className="mt-2 flex h-2.5 gap-0.5 overflow-hidden rounded-full" aria-hidden>
-      {total > 0 &&
-        parts
-          .filter((p) => p.value > 0)
-          .map((p, i) => <span key={i} className={cn("h-full", p.className)} style={{ width: `${(p.value / total) * 100}%` }} />)}
-    </div>
+    <Progress className="mt-2" size="md" track={false} gap max={total} parts={parts} />
   );
 }
 

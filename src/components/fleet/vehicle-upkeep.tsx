@@ -14,6 +14,7 @@ import { Droplet, Fuel, Gauge, Receipt, Wallet, Wrench, type LucideIcon } from "
 import { PanelLink } from "@/components/organisms/side-panel";
 import { Table, TableHeader, TableBody } from "@/components/molecules/table";
 import { EmptyState } from "@/components/molecules/empty-state";
+import { Progress } from "@/components/atoms/progress";
 
 // The vehicle profile's Fuel, Maintenance and Costs tabs
 // (docs/ux/monitoring.md). Read only: each row links to where the work is done.
@@ -221,10 +222,16 @@ export function CostsTab({ data, tm, locale, can }: Props) {
         <Card>
           <CardContent>
             {/* One stacked bar: the share of fuel vs maintenance in the window. */}
-            <div className="flex h-3 gap-0.5 overflow-hidden rounded-full">
-              <span className="bg-chart-1" style={{ width: `${(c.fuelSar / c.total) * 100}%` }} />
-              <span className="bg-chart-2" style={{ width: `${(c.maintenanceSar / c.total) * 100}%` }} />
-            </div>
+            <Progress
+              size="lg"
+              track={false}
+              gap
+              max={c.total}
+              parts={[
+                { value: c.fuelSar, className: "bg-chart-1" },
+                { value: c.maintenanceSar, className: "bg-chart-2" },
+              ]}
+            />
             <div className="mt-2 flex flex-wrap gap-4 text-caption text-tertiary">
               <span className="flex items-center gap-1.5">
                 <span className="size-2.5 rounded-xs bg-chart-1" />
