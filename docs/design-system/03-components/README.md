@@ -49,7 +49,7 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 
 | Component | Level | File | Story |
 |---|---|---|---|
-| `avatar` | Atom | [`src/components/atoms/avatar.tsx`](../../../src/components/atoms/avatar.tsx) | — |
+| `avatar` | Atom | [`src/components/atoms/avatar.tsx`](../../../src/components/atoms/avatar.tsx) | [`avatar.stories.tsx`](../../../src/stories/components/atoms/avatar.stories.tsx) |
 | `badge` | Atom | [`src/components/atoms/badge.tsx`](../../../src/components/atoms/badge.tsx) | [`badge.stories.tsx`](../../../src/stories/components/atoms/badge.stories.tsx) |
 | `button` | Atom | [`src/components/atoms/button.tsx`](../../../src/components/atoms/button.tsx) | [`button.stories.tsx`](../../../src/stories/components/atoms/button.stories.tsx) |
 | `checkbox` | Atom | [`src/components/atoms/checkbox.tsx`](../../../src/components/atoms/checkbox.tsx) | [`checkbox.stories.tsx`](../../../src/stories/components/atoms/checkbox.stories.tsx) |
@@ -60,7 +60,7 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `link-pending` | Atom | [`src/components/atoms/link-pending.tsx`](../../../src/components/atoms/link-pending.tsx) | — |
 | `parent-link` | Atom | [`src/components/atoms/parent-link.tsx`](../../../src/components/atoms/parent-link.tsx) | — |
 | `plate-number` | Atom | [`src/components/atoms/plate-number.tsx`](../../../src/components/atoms/plate-number.tsx) | [`plate-number.stories.tsx`](../../../src/stories/components/atoms/plate-number.stories.tsx) |
-| `progress` | Atom | [`src/components/atoms/progress.tsx`](../../../src/components/atoms/progress.tsx) | — |
+| `progress` | Atom | [`src/components/atoms/progress.tsx`](../../../src/components/atoms/progress.tsx) | [`progress.stories.tsx`](../../../src/stories/components/atoms/progress.stories.tsx) |
 | `radio` | Atom | [`src/components/atoms/radio.tsx`](../../../src/components/atoms/radio.tsx) | [`radio.stories.tsx`](../../../src/stories/components/atoms/radio.stories.tsx) |
 | `scroll-area` | Atom | [`src/components/atoms/scroll-area.tsx`](../../../src/components/atoms/scroll-area.tsx) | — |
 | `segmented` | Atom | [`src/components/atoms/segmented.tsx`](../../../src/components/atoms/segmented.tsx) | [`segmented.stories.tsx`](../../../src/stories/components/atoms/segmented.stories.tsx) |
@@ -70,14 +70,14 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `switch` | Atom | [`src/components/atoms/switch.tsx`](../../../src/components/atoms/switch.tsx) | [`switch.stories.tsx`](../../../src/stories/components/atoms/switch.stories.tsx) |
 | `textarea` | Atom | [`src/components/atoms/textarea.tsx`](../../../src/components/atoms/textarea.tsx) | [`textarea.stories.tsx`](../../../src/stories/components/atoms/textarea.stories.tsx) |
 | `tooltip` | Atom | [`src/components/atoms/tooltip.tsx`](../../../src/components/atoms/tooltip.tsx) | — |
-| `alert` | Molecule | [`src/components/molecules/alert.tsx`](../../../src/components/molecules/alert.tsx) | — |
+| `alert` | Molecule | [`src/components/molecules/alert.tsx`](../../../src/components/molecules/alert.tsx) | [`alert.stories.tsx`](../../../src/stories/components/molecules/alert.stories.tsx) |
 | `alert-dialog` | Molecule | [`src/components/molecules/alert-dialog.tsx`](../../../src/components/molecules/alert-dialog.tsx) | — |
 | `card` | Molecule | [`src/components/molecules/card.tsx`](../../../src/components/molecules/card.tsx) | [`card.stories.tsx`](../../../src/stories/components/molecules/card.stories.tsx) |
 | `chart` | Molecule | [`src/components/molecules/chart.tsx`](../../../src/components/molecules/chart.tsx) | — |
-| `description-list` | Molecule | [`src/components/molecules/description-list.tsx`](../../../src/components/molecules/description-list.tsx) | — |
+| `description-list` | Molecule | [`src/components/molecules/description-list.tsx`](../../../src/components/molecules/description-list.tsx) | [`description-list.stories.tsx`](../../../src/stories/components/molecules/description-list.stories.tsx) |
 | `dropdown-menu` | Molecule | [`src/components/molecules/dropdown-menu.tsx`](../../../src/components/molecules/dropdown-menu.tsx) | — |
-| `empty-state` | Molecule | [`src/components/molecules/empty-state.tsx`](../../../src/components/molecules/empty-state.tsx) | — |
-| `field` | Molecule | [`src/components/molecules/field.tsx`](../../../src/components/molecules/field.tsx) | — |
+| `empty-state` | Molecule | [`src/components/molecules/empty-state.tsx`](../../../src/components/molecules/empty-state.tsx) | [`empty-state.stories.tsx`](../../../src/stories/components/molecules/empty-state.stories.tsx) |
+| `field` | Molecule | [`src/components/molecules/field.tsx`](../../../src/components/molecules/field.tsx) | [`field.stories.tsx`](../../../src/stories/components/molecules/field.stories.tsx) |
 | `info-tip` | Molecule | [`src/components/molecules/info-tip.tsx`](../../../src/components/molecules/info-tip.tsx) | — |
 | `no-access` | Molecule | [`src/components/molecules/no-access.tsx`](../../../src/components/molecules/no-access.tsx) | — |
 | `not-found-state` | Molecule | [`src/components/molecules/not-found-state.tsx`](../../../src/components/molecules/not-found-state.tsx) | — |
@@ -85,11 +85,11 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `pagination` | Molecule | [`src/components/molecules/pagination.tsx`](../../../src/components/molecules/pagination.tsx) | — |
 | `select-menu` | Molecule | [`src/components/molecules/select-menu.tsx`](../../../src/components/molecules/select-menu.tsx) | — |
 | `stat-card` | Molecule | [`src/components/molecules/stat-card.tsx`](../../../src/components/molecules/stat-card.tsx) | — |
-| `stepper` | Molecule | [`src/components/molecules/stepper.tsx`](../../../src/components/molecules/stepper.tsx) | — |
-| `table` | Molecule | [`src/components/molecules/table.tsx`](../../../src/components/molecules/table.tsx) | — |
-| `tabs` | Molecule | [`src/components/molecules/tabs.tsx`](../../../src/components/molecules/tabs.tsx) | — |
-| `timeline` | Molecule | [`src/components/molecules/timeline.tsx`](../../../src/components/molecules/timeline.tsx) | — |
-| `upload` | Molecule | [`src/components/molecules/upload.tsx`](../../../src/components/molecules/upload.tsx) | — |
+| `stepper` | Molecule | [`src/components/molecules/stepper.tsx`](../../../src/components/molecules/stepper.tsx) | [`stepper.stories.tsx`](../../../src/stories/components/molecules/stepper.stories.tsx) |
+| `table` | Molecule | [`src/components/molecules/table.tsx`](../../../src/components/molecules/table.tsx) | [`table.stories.tsx`](../../../src/stories/components/molecules/table.stories.tsx) |
+| `tabs` | Molecule | [`src/components/molecules/tabs.tsx`](../../../src/components/molecules/tabs.tsx) | [`tabs.stories.tsx`](../../../src/stories/components/molecules/tabs.stories.tsx) |
+| `timeline` | Molecule | [`src/components/molecules/timeline.tsx`](../../../src/components/molecules/timeline.tsx) | [`timeline.stories.tsx`](../../../src/stories/components/molecules/timeline.stories.tsx) |
+| `upload` | Molecule | [`src/components/molecules/upload.tsx`](../../../src/components/molecules/upload.tsx) | [`upload.stories.tsx`](../../../src/stories/components/molecules/upload.stories.tsx) |
 | `data-table` | Organism | [`src/components/organisms/data-table.tsx`](../../../src/components/organisms/data-table.tsx) | — |
 | `page-header` | Organism | [`src/components/organisms/page-header.tsx`](../../../src/components/organisms/page-header.tsx) | — |
 | `page-skeleton` | Organism | [`src/components/organisms/page-skeleton.tsx`](../../../src/components/organisms/page-skeleton.tsx) | — |
