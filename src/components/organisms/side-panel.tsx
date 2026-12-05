@@ -11,6 +11,8 @@ import {
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { X } from "lucide-react";
+import { buttonVariants } from "@/components/atoms/button";
 import { Skeleton } from "@/components/atoms/skeleton";
 import { from as fromBreakpoint } from "@/lib/breakpoints"
 
@@ -81,14 +83,11 @@ export function PanelHost({
         {children}
         {pending && !hasPanel && (
           <PanelShell>
-            <aside
-              aria-busy
-              className="fixed inset-0 z-40 flex flex-col gap-3 bg-surface p-4 laptop:static laptop:z-auto laptop:ms-4 laptop:h-full laptop:w-(--panel-w) laptop:rounded-xl laptop:border"
-            >
+            <SidePanel aria-busy className="gap-3 overflow-y-visible p-4">
               <Skeleton shape="text" textStyle="subtitle" className="w-40" />
               <Skeleton shape="text" className="w-56 max-w-full" />
               <Skeleton radius="lg" className="mt-4 h-24" />
-            </aside>
+            </SidePanel>
           </PanelShell>
         )}
       </div>
@@ -158,6 +157,51 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
         {children}
       </div>
     </CloseCtx>
+  );
+}
+
+// The panel itself: full screen on a phone, a bordered column beside the
+// content from laptop up, as wide as the host's --panel-w. It scrolls on its
+// own. Put it inside <PanelShell>.
+export function SidePanel({ className, ...props }: React.ComponentProps<"aside">) {
+  return (
+    <aside
+      {...props}
+      className={cn(
+        "fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface laptop:static laptop:z-auto laptop:ms-4 laptop:h-full laptop:w-(--panel-w) laptop:rounded-xl laptop:border",
+        className,
+      )}
+    />
+  );
+}
+
+// The panel's X: an icon-only ghost button that slides the panel out.
+// Corner = pinned to the panel's top corner; otherwise it sits in the flow
+// (a header row).
+export function SidePanelClose({
+  href,
+  label,
+  corner = false,
+  className,
+}: {
+  href: string;
+  label: string;
+  corner?: boolean;
+  className?: string;
+}) {
+  return (
+    <PanelClose
+      href={href}
+      scroll={false}
+      aria-label={label}
+      className={cn(
+        buttonVariants({ size: "sm", iconOnly: true, variant: "ghost" }),
+        corner && "absolute end-3 top-3",
+        className,
+      )}
+    >
+      <X className="icon-size-md" />
+    </PanelClose>
   );
 }
 
