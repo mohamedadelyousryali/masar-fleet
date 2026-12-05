@@ -1,5 +1,6 @@
 import { PageHeader } from "@/components/organisms/page-header";
 import { Skeleton } from "@/components/atoms/skeleton";
+import { LoadingRegion } from "@/components/organisms/page-skeleton";
 import { MaintenanceTabs } from "@/components/maintenance/maintenance-tabs";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
@@ -9,10 +10,7 @@ import { getMaintenanceDictionary } from "@/i18n/maintenance-dictionary";
 export default async function Loading() {
   const [t, locale] = await Promise.all([getDictionary(), getLocale()]);
   return (
-    <div className="flex h-full min-h-0 flex-col" aria-busy="true">
-      <span role="status" className="sr-only">
-        {t.app.loading}
-      </span>
+    <LoadingRegion label={t.app.loading} className="flex h-full min-h-0 flex-col">
       <PageHeader title={t.maintenance.title} />
       <MaintenanceTabs current="schedule" locale={locale} mt={getMaintenanceDictionary(locale)} due={0} />
       <div className="mb-3 flex gap-2">
@@ -27,6 +25,6 @@ export default async function Loading() {
           <Skeleton key={i} radius="none" className="mt-px h-12 opacity-60" />
         ))}
       </div>
-    </div>
+    </LoadingRegion>
   );
 }

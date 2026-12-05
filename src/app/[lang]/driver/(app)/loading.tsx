@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/atoms/skeleton";
+import { LoadingRegion } from "@/components/organisms/page-skeleton";
 import { getRootLocale } from "@/i18n/dictionary";
 import { driverDictionaries } from "@/i18n/driver-dictionary";
 
@@ -7,14 +8,11 @@ import { driverDictionaries } from "@/i18n/driver-dictionary";
 export default async function Loading() {
   const t = driverDictionaries[await getRootLocale()];
   return (
-    <div aria-busy="true" className="flex flex-col gap-4">
-      <span role="status" className="sr-only">
-        {t.loading}
-      </span>
+    <LoadingRegion label={t.loading} className="flex flex-col gap-4">
       <Skeleton radius="2xl" className="h-20" />
       <Skeleton radius="2xl" className="h-56" />
       <Skeleton radius="2xl" className="h-16" />
       <Skeleton radius="2xl" className="h-16" />
-    </div>
+    </LoadingRegion>
   );
 }
