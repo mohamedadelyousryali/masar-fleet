@@ -1,9 +1,9 @@
 // The Maintenance board's side panel: a work order or a new report opened
 // from a card (?wo=<id> / ?report=<id>). Same shell as the Fuel panel.
 import Link from "next/link";
-import { ArrowLeft, Camera, ExternalLink, Mic, X } from "lucide-react";
+import { ArrowLeft, Camera, ExternalLink, Mic } from "lucide-react";
 import { buttonVariants } from "@/components/atoms/button";
-import { PanelClose, PanelShell } from "@/components/organisms/side-panel";
+import { PanelShell, SidePanel, SidePanelClose } from "@/components/organisms/side-panel";
 import { PlateNumber } from "@/components/atoms/plate-number";
 import { Badge } from "@/components/atoms/badge";
 import { severityTone, workOrderTone } from "@/components/fleet/status-tone";
@@ -35,21 +35,10 @@ const section = "border-b p-4";
 function Shell({ label, closeHref, mt, children }: { label: string; closeHref: string; mt: MaintenanceDictionary; children: React.ReactNode }) {
   return (
     <PanelShell>
-      <aside
-        aria-label={label}
-        className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface laptop:static laptop:z-auto laptop:ms-4 laptop:h-full laptop:w-(--panel-w) laptop:rounded-xl laptop:border"
-        data-testid="board-panel"
-      >
+      <SidePanel aria-label={label} data-testid="board-panel">
         {children}
-        <PanelClose
-          href={closeHref}
-          scroll={false}
-          aria-label={mt.board.close}
-          className={cn(buttonVariants({ size: "sm", iconOnly: true, variant: "ghost" }), "absolute end-3 top-3")}
-        >
-          <X className="icon-size-md" />
-        </PanelClose>
-      </aside>
+        <SidePanelClose href={closeHref} label={mt.board.close} corner />
+      </SidePanel>
     </PanelShell>
   );
 }
