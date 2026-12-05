@@ -1,5 +1,6 @@
 "use client";
 
+import { ListRow } from "@/components/molecules/list-row";
 import { useState } from "react";
 import { Bell, Smartphone, X } from "lucide-react";
 import { markAllReadAction, openNotificationAction } from "@/server/actions";
@@ -86,10 +87,11 @@ export function NotificationBell({
             <ul className="max-h-96 divide-y overflow-y-auto">
               {items.map((n) => (
                 <li key={n.id}>
-                  <button
+                  <ListRow
+                    unread={!n.read}
                     disabled={pending}
                     onClick={() => run(() => openNotificationAction(n.target, locale), { onDone: () => setOpen(false) })}
-                    className={cn("flex w-full flex-col gap-0.5 px-3 py-2 text-start text-body hover:bg-neutral-subtle/60", !n.read && "bg-brand-subtle")}
+                    className="flex-col items-stretch gap-0.5"
                   >
                     <span className="flex items-center gap-1.5">
                       {!n.read && <span className="size-1.5 shrink-0 rounded-full bg-brand-solid" aria-hidden />}
@@ -98,7 +100,7 @@ export function NotificationBell({
                       <span className="ms-auto text-caption text-tertiary">{n.ago}</span>
                     </span>
                     <span>{n.title}</span>
-                  </button>
+                  </ListRow>
                 </li>
               ))}
             </ul>

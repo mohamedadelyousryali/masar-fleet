@@ -1,5 +1,8 @@
 "use client";
 
+import { choiceTileClass } from "@/components/molecules/choice-tile";
+import { Button } from "@/components/atoms/button";
+import { ChoiceTile } from "@/components/molecules/choice-tile";
 import { useEffect, useRef, useState } from "react";
 import { CircleCheck, HeartPulse, LifeBuoy, MessageSquareWarning, Phone, Siren, ThumbsUp, Volume2, X } from "lucide-react";
 import { Spinner } from "@/components/atoms/spinner";
@@ -8,7 +11,6 @@ import type { SafetyAnswer } from "@/db/schema";
 import { SAFETY_CHECK_SECONDS, sosSmsBody } from "@/domain/incident/sos";
 import type { DriverDictionary } from "@/i18n/driver-dictionary";
 import { fill } from "@/i18n/fill";
-import { cn } from "@/lib/utils";
 
 // SOS or accident (docs/ux/incidents.md, Flow 5), on the driver's phone.
 // SOS, "Accident" in Report a problem, and a hard impact from the tracker
@@ -27,14 +29,9 @@ export function openSafetyCheck() {
 export function SosButton({ label }: { label: string }) {
   // Always visible and at least 48 px tall, the easiest target on the screen.
   return (
-    <button
-      type="button"
-      onClick={openSafetyCheck}
-      className="flex min-h-12 items-center gap-2 rounded-full bg-danger-solid px-5 text-body-large font-semibold text-on-danger shadow-control"
-    >
-      <Siren className="icon-size-lg" />
+    <Button variant="danger" size="lg" onClick={openSafetyCheck} leadingIcon={<Siren />} className="min-h-12 rounded-full px-5 font-semibold shadow-control">
       {label}
-    </button>
+    </Button>
   );
 }
 
@@ -146,23 +143,17 @@ export function SafetyCheck({
     <div className="grid gap-3">
       <a
         href="tel:911"
-        className={cn(
-          "flex items-center justify-center gap-2 rounded-2xl font-bold",
-          big ? "h-20 bg-(--color-text-on-danger) text-heading font-normal text-danger" : "h-14 border-medium border-(--color-text-on-danger)/60 text-subtitle font-normal"
-        )}
+        className={choiceTileClass({ tone: "inverse", fill: big, size: big ? "lg" : "md" })}
       >
-        <Phone className={big ? "size-7" : "icon-size-lg"} />
-        {t.call911}
+        <Phone />
+        <span>{t.call911}</span>
       </a>
       <a
         href="tel:997"
-        className={cn(
-          "flex items-center justify-center gap-2 rounded-2xl font-bold",
-          big ? "h-20 bg-(--color-text-on-danger) text-heading font-normal text-danger" : "h-14 border-medium border-(--color-text-on-danger)/60 text-subtitle font-normal"
-        )}
+        className={choiceTileClass({ tone: "inverse", fill: big, size: big ? "lg" : "md" })}
       >
-        <HeartPulse className={big ? "size-7" : "icon-size-lg"} />
-        {t.safety.call997}
+        <HeartPulse />
+        <span>{t.safety.call997}</span>
       </a>
     </div>
   );
@@ -194,9 +185,9 @@ export function SafetyCheck({
       <div className="flex flex-1 flex-col justify-center gap-5">
         <p className="text-center text-heading">{t.safety.callFirst}</p>
         {callButtons(true)}
-        <button onClick={() => setHurtDone(true)} className="h-14 rounded-2xl border-medium border-(--color-text-on-danger)/60 text-subtitle">
+        <ChoiceTile tone="inverse" onClick={() => setHurtDone(true)}>
           {t.safety.continue}
-        </button>
+        </ChoiceTile>
       </div>
     );
   } else {
@@ -231,14 +222,13 @@ export function SafetyCheck({
       aria-modal="true"
       aria-label={t.safety.areYouOk}
       dir={rtl ? "rtl" : "ltr"}
-      className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-danger-solid text-on-danger"
+      className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-danger-solid text-on-danger [--tile-ink:var(--color-text-danger)]"
     >
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 p-5">
         {current && (
-          <button onClick={close} className="flex items-center gap-1 self-end rounded-full border border-(--color-text-on-danger)/50 px-3 py-1.5 text-body" aria-label={t.safety.close}>
-            <X className="icon-size-md" />
+          <Button variant="inverse" size="sm" onClick={close} leadingIcon={<X />} className="self-end rounded-full">
             {t.safety.close}
-          </button>
+          </Button>
         )}
         {body}
       </div>
@@ -335,22 +325,18 @@ function AskScreen({
       </div>
       <p className="text-center">{fill(t.safety.answerWithin, { s: String(left) })}</p>
       <div className="mt-auto grid gap-3">
-        <button disabled={disabled} onClick={() => onAnswer("hurt")} className="flex h-20 items-center justify-center gap-3 rounded-2xl bg-(--color-text-on-danger) text-heading text-danger">
-          <HeartPulse className="size-8" />
+        <ChoiceTile size="lg" tone="inverse" fill disabled={disabled} icon={<HeartPulse />} onClick={() => onAnswer("hurt")}>
           {t.safety.hurt}
-        </button>
-        <button disabled={disabled} onClick={() => onAnswer("help")} className="flex h-20 items-center justify-center gap-3 rounded-2xl border-thick border-(--color-text-on-danger) text-heading">
-          <LifeBuoy className="size-8" />
+        </ChoiceTile>
+        <ChoiceTile size="lg" tone="inverse" disabled={disabled} icon={<LifeBuoy />} onClick={() => onAnswer("help")} className="border-thick border-current">
           {t.safety.help}
-        </button>
-        <button disabled={disabled} onClick={() => onAnswer("ok")} className="flex h-16 items-center justify-center gap-3 rounded-2xl bg-success-solid text-title text-on-success">
-          <ThumbsUp className="size-7" />
+        </ChoiceTile>
+        <ChoiceTile tone="success" fill disabled={disabled} icon={<ThumbsUp />} onClick={() => onAnswer("ok")}>
           {t.safety.ok}
-        </button>
-        <button onClick={speak} className="flex items-center justify-center gap-2 self-center rounded-full border border-(--color-text-on-danger)/50 px-4 py-2 text-body">
-          <Volume2 className="icon-size-md" />
+        </ChoiceTile>
+        <Button variant="inverse" onClick={speak} leadingIcon={<Volume2 />} className="self-center rounded-full">
           {t.listen}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -390,10 +376,10 @@ function OfflineScreen({
       <a
         href={`sms:${sms.to}?body=${encodeURIComponent(body)}`}
         data-sms-body={body}
-        className="flex h-20 items-center justify-center gap-3 rounded-2xl bg-(--color-text-on-danger) text-heading text-danger"
+        className={choiceTileClass({ size: "lg", tone: "inverse", fill: true })}
       >
-        <MessageSquareWarning className="size-8" />
-        {t.safety.sendSms}
+        <MessageSquareWarning />
+        <span>{t.safety.sendSms}</span>
       </a>
       {calls}
     </div>

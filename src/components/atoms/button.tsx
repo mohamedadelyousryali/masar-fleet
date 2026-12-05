@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 // The one button (docs/design-system/03-components/atoms/button.md).
 // One property, variant: how loud it is and what it means in one choice.
 
-export const BUTTON_VARIANTS = ["primary", "secondary", "ghost", "danger", "info", "success", "warning", "link", "text"] as const;
+export const BUTTON_VARIANTS = ["primary", "secondary", "ghost", "danger", "info", "success", "warning", "link", "text", "inverse"] as const;
 export const BUTTON_SIZES = ["xs", "sm", "md", "lg"] as const;
 export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
 export type ButtonSize = (typeof BUTTON_SIZES)[number];
@@ -31,6 +31,9 @@ const LOOK: Record<ButtonVariant, string> = {
   // beside content (download the template, show the columns, edit a value).
   link: "text-brand underline-offset-(length:--spacing-1) hover:underline active:underline",
   text: "text-tertiary underline-offset-(length:--spacing-1) hover:text-default hover:underline active:underline",
+  // On a full-colour screen (the SOS check, a message the driver must read):
+  // an outline in the screen's own text colour.
+  inverse: "border-current/50 hover:bg-current/10 active:bg-current/20",
 };
 const INLINE: ButtonVariant[] = ["link", "text"];
 // No height or padding: the line's own size. The icon follows the text.

@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonVariants } from "@/components/atoms/button";
 import { segmentClass, segmentedClass } from "@/components/atoms/segmented";
 import { useState } from "react";
 import Link from "next/link";
@@ -189,12 +190,12 @@ export function IncidentActions(p: HandleProps) {
                 <p className="text-caption text-tertiary">{L.quickFixHint}</p>
                 {p.driver && (
                   <div className="flex flex-wrap gap-2">
-                    <a href={`tel:${p.driver.phone}`} className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-label hover:bg-neutral-subtle">
-                      <Phone className="icon-size-sm" />
+                    <a href={`tel:${p.driver.phone}`} className={buttonVariants({ variant: "secondary", size: "sm" })}>
+                      <Phone />
                       {p.driver.call}
                     </a>
-                    <Link prefetch={false} href={p.driver.messageHref} className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-label hover:bg-neutral-subtle">
-                      <MessageSquare className="icon-size-sm" />
+                    <Link prefetch={false} href={p.driver.messageHref} className={buttonVariants({ variant: "secondary", size: "sm" })}>
+                      <MessageSquare />
                       {p.driver.message}
                     </Link>
                   </div>

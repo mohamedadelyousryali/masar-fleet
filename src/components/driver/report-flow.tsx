@@ -1,5 +1,6 @@
 "use client";
 
+import { ChoiceTile } from "@/components/molecules/choice-tile";
 import { useRef, useState } from "react";
 import { Camera, CircleCheck, CircleDot, Fuel, HeartPulse, CircleQuestionMark, Mic, OctagonAlert, Package, Siren, ThumbsDown, ThumbsUp, Truck, type LucideIcon, Wrench } from "lucide-react";
 import { Button } from "@/components/atoms/button";
@@ -90,17 +91,9 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
         <h1 className="text-title">{t.whatsWrong}</h1>
         <div className="grid grid-cols-2 gap-3">
           {CATEGORIES.map(({ key, icon: Icon }) => (
-            <button
-              key={key}
-              onClick={() => pick(key)}
-              className={cn(
-                "flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-medium text-subtitle font-medium",
-                URGENT.includes(key) ? "border-danger/40 text-danger" : "hover:border-brand"
-              )}
-            >
-              <Icon className="size-12" />
+            <ChoiceTile key={key} layout="stack" tone={URGENT.includes(key) ? "danger" : "neutral"} icon={<Icon />} onClick={() => pick(key)}>
               {t.categories[key]}
-            </button>
+            </ChoiceTile>
           ))}
         </div>
       </div>
@@ -112,26 +105,21 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
       <div className="flex flex-col gap-4">
         <h1 className="text-title">{category && t.categories[category]}</h1>
         <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={() => setPhoto(true)} />
-        <button
-          onClick={() => fileRef.current?.click()}
-          className={cn("flex h-20 items-center justify-center gap-3 rounded-2xl border-medium text-subtitle font-normal", photo && "border-success text-success")}
-        >
-          {photo ? <CircleCheck className="size-7" /> : <Camera className="size-7" />}
+        <ChoiceTile tone={photo ? "success" : "neutral"} icon={photo ? <CircleCheck /> : <Camera />} onClick={() => fileRef.current?.click()} className="h-20">
           {photo ? t.photoTaken : t.photo}
-        </button>
-        <button
+        </ChoiceTile>
+        {/* Hold to record: taller, so a thumb finds it without looking. */}
+        <ChoiceTile
+          tone={recording ? "danger" : voice ? "success" : "neutral"}
+          selected={recording}
+          icon={voice && !recording ? <CircleCheck /> : <Mic />}
           onPointerDown={startRec}
           onPointerUp={stopRec}
           onPointerLeave={() => recording && stopRec()}
-          className={cn(
-            "flex h-24 touch-none items-center justify-center gap-3 rounded-2xl border-medium text-subtitle font-normal select-none",
-            recording && "animate-pulse border-danger bg-danger-solid/10 text-danger",
-            voice && !recording && "border-success text-success"
-          )}
+          className={cn("h-24 touch-none", recording && "animate-pulse")}
         >
-          {voice && !recording ? <CircleCheck className="size-7" /> : <Mic className="size-7" />}
           {recording ? t.recording : voice ? t.voiceSaved : t.voice}
-        </button>
+        </ChoiceTile>
         <Button size="lg" onClick={() => setStep("continue")}>
           {photo || voice ? t.send : t.skip}
         </Button>
@@ -143,22 +131,12 @@ export function ReportFlow({ t }: { t: DriverDictionary }) {
     <div className="flex flex-col gap-6">
       <h1 className="text-center text-heading">{t.canContinue}</h1>
       <div className="grid grid-cols-2 gap-3">
-        <button
-          disabled={pending}
-          onClick={() => send(true)}
-          className="flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-medium border-success text-title text-success"
-        >
-          <ThumbsUp className="size-14" />
+        <ChoiceTile layout="stack" size="lg" tone="success" disabled={pending} icon={<ThumbsUp />} onClick={() => send(true)}>
           {t.yes}
-        </button>
-        <button
-          disabled={pending}
-          onClick={() => send(false)}
-          className="flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-medium border-danger text-title text-danger"
-        >
-          <ThumbsDown className="size-14" />
+        </ChoiceTile>
+        <ChoiceTile layout="stack" size="lg" tone="danger" disabled={pending} icon={<ThumbsDown />} onClick={() => send(false)}>
           {t.no}
-        </button>
+        </ChoiceTile>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonVariants } from "@/components/atoms/button";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -73,7 +74,7 @@ function Row({ locale, meId, item, labels }: { locale: "ar" | "en"; meId: string
         >
           {labels.take}
         </Button>
-        <Link prefetch={false} href={`/${locale}/incidents/${item.id}`} className="inline-flex h-7 items-center rounded-lg border border-(--color-text-on-danger)/60 px-2.5 text-body-strong hover:bg-(--color-text-on-danger)/10">
+        <Link prefetch={false} href={`/${locale}/incidents/${item.id}`} className={buttonVariants({ variant: "inverse", size: "sm" })}>
           {labels.open}
         </Link>
       </span>
