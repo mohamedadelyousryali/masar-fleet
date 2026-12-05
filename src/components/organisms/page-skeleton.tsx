@@ -4,10 +4,11 @@ import { Skeleton } from "@/components/atoms/skeleton";
 // Loading state for data-heavy office pages: the page's shape, not a spinner,
 // so nothing jumps when the numbers arrive. The skeletons are aria-hidden;
 // this region says it: aria-busy, and the label ("Loading…", from the
-// dictionary) as a visually hidden status.
-function Busy({ label, children }: { label: string; children: ReactNode }) {
+// dictionary) as a visually hidden status. Pages with their own loading
+// shape (the driver app, the map) wrap it in <LoadingRegion> too.
+export function LoadingRegion({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
   return (
-    <div aria-busy="true">
+    <div aria-busy="true" className={className}>
       <span role="status" className="sr-only">
         {label}
       </span>
@@ -18,7 +19,7 @@ function Busy({ label, children }: { label: string; children: ReactNode }) {
 
 export function PageSkeleton({ label, kpis = 6, panels = 3 }: { label: string; kpis?: number; panels?: number }) {
   return (
-    <Busy label={label}>
+    <LoadingRegion label={label}>
       <Skeleton shape="text" textStyle="heading" className="w-48" />
       <Skeleton shape="text" className="mt-2 mb-6 w-80 max-w-full" />
       {kpis > 0 && (
@@ -33,14 +34,14 @@ export function PageSkeleton({ label, kpis = 6, panels = 3 }: { label: string; k
           <Skeleton key={i} radius="xl" className={i === 0 ? "h-72 desktop:col-span-2" : "h-72"} />
         ))}
       </div>
-    </Busy>
+    </LoadingRegion>
   );
 }
 
 // A list page: title, a toolbar, then table rows.
 export function ListSkeleton({ label, rows = 8, toolbar = true }: { label: string; rows?: number; toolbar?: boolean }) {
   return (
-    <Busy label={label}>
+    <LoadingRegion label={label}>
       <Skeleton shape="text" textStyle="heading" className="w-48" />
       <Skeleton shape="text" className="mt-2 mb-6 w-64 max-w-full" />
       {toolbar && (
@@ -61,14 +62,14 @@ export function ListSkeleton({ label, rows = 8, toolbar = true }: { label: strin
           </div>
         ))}
       </div>
-    </Busy>
+    </LoadingRegion>
   );
 }
 
 // A detail page (incident, vehicle, work order): header, then main + side column.
 export function DetailSkeleton({ label }: { label: string }) {
   return (
-    <Busy label={label}>
+    <LoadingRegion label={label}>
       <Skeleton shape="text" className="mb-4 w-24" />
       <div className="mb-6 flex items-center gap-4">
         <div className="flex-1">
@@ -84,6 +85,6 @@ export function DetailSkeleton({ label }: { label: string }) {
         </div>
         <Skeleton radius="xl" className="h-72" />
       </div>
-    </Busy>
+    </LoadingRegion>
   );
 }
