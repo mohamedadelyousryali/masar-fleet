@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
+import { useParams } from "next/navigation"
 import { cn } from "@/lib/utils"
 
 import { Button } from "@/components/atoms/button"
@@ -41,11 +42,16 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
+  closeLabel,
   ...props
 }: SheetPrimitive.Popup.Props & {
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
+  // The X's name for screen readers; defaults to the page's language.
+  closeLabel?: string
 }) {
+  const lang = useParams<{ lang?: string }>()?.lang
+  const close = closeLabel ?? (lang === "ar" ? "إغلاق" : "Close")
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -68,7 +74,7 @@ function SheetContent({
                 className="absolute top-3 end-3"
                 size="sm"
                 iconOnly
-                aria-label="Close"
+                aria-label={close}
               />
             }
           >
