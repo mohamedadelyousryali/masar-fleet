@@ -2,7 +2,7 @@
 // the table. Two views, both in the URL: the details (why, the vehicle's
 // record, what to do) and the conversation with the driver about this fill.
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, X } from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import { buttonVariants } from "@/components/atoms/button";
 import { PlateNumber } from "@/components/atoms/plate-number";
 import { Badge } from "@/components/atoms/badge";
@@ -22,9 +22,9 @@ import {
   ExportButton,
   FillActions,
   FillComposer,
-  PanelClose,
   PanelShell,
 } from "./fill-panel-client";
+import { SidePanel, SidePanelClose } from "@/components/organisms/side-panel";
 
 type Extras = Awaited<ReturnType<typeof fuelFillExtras>>;
 type Props = {
@@ -58,27 +58,14 @@ export function FillPanel(props: Props) {
     : null;
   return (
     <PanelShell>
-      <aside
-        aria-label={tp.reason}
-        className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface laptop:static laptop:z-auto laptop:ms-4 laptop:h-full laptop:w-[420px] laptop:rounded-xl laptop:border"
-      >
+      <SidePanel aria-label={tp.reason}>
         {props.view === "chat" && name ? (
           <Chat {...props} name={name} />
         ) : (
           <Details {...props} name={name} />
         )}
-        <PanelClose
-          href={hrefs.close}
-          scroll={false}
-          aria-label={tp.close}
-          className={cn(
-            buttonVariants({ size: "sm", iconOnly: true, variant: "ghost" }),
-            "absolute end-3 top-3 laptop:hidden",
-          )}
-        >
-          <X className="icon-size-md" />
-        </PanelClose>
-      </aside>
+        <SidePanelClose href={hrefs.close} label={tp.close} corner className="laptop:hidden" />
+      </SidePanel>
     </PanelShell>
   );
 }
@@ -108,17 +95,7 @@ function Header({
           {locale === "ar" ? row.stationNameAr : row.stationNameEn}
         </p>
       </div>
-      <PanelClose
-        href={hrefs.close}
-        scroll={false}
-        aria-label={tp.close}
-        className={cn(
-          buttonVariants({ size: "sm", iconOnly: true, variant: "ghost" }),
-          "hidden shrink-0 laptop:inline-flex",
-        )}
-      >
-        <X className="icon-size-md" />
-      </PanelClose>
+      <SidePanelClose href={hrefs.close} label={tp.close} className="hidden shrink-0 laptop:inline-flex" />
     </header>
   );
 }

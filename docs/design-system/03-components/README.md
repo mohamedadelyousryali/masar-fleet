@@ -90,12 +90,12 @@ The same tree in every place. A level folder exists in `src/styles/tokens/compon
 | `tabs` | Molecule | [`src/components/molecules/tabs.tsx`](../../../src/components/molecules/tabs.tsx) | [`tabs.stories.tsx`](../../../src/stories/components/molecules/tabs.stories.tsx) |
 | `timeline` | Molecule | [`src/components/molecules/timeline.tsx`](../../../src/components/molecules/timeline.tsx) | [`timeline.stories.tsx`](../../../src/stories/components/molecules/timeline.stories.tsx) |
 | `upload` | Molecule | [`src/components/molecules/upload.tsx`](../../../src/components/molecules/upload.tsx) | [`upload.stories.tsx`](../../../src/stories/components/molecules/upload.stories.tsx) |
-| `data-table` | Organism | [`src/components/organisms/data-table.tsx`](../../../src/components/organisms/data-table.tsx) | — |
-| `page-header` | Organism | [`src/components/organisms/page-header.tsx`](../../../src/components/organisms/page-header.tsx) | — |
-| `page-skeleton` | Organism | [`src/components/organisms/page-skeleton.tsx`](../../../src/components/organisms/page-skeleton.tsx) | — |
-| `sheet` | Organism | [`src/components/organisms/sheet.tsx`](../../../src/components/organisms/sheet.tsx) | — |
-| `side-panel` | Organism | [`src/components/organisms/side-panel.tsx`](../../../src/components/organisms/side-panel.tsx) | — |
-| `sidebar` | Organism | [`src/components/organisms/sidebar.tsx`](../../../src/components/organisms/sidebar.tsx) | — |
+| `data-table` | Organism | [`src/components/organisms/data-table.tsx`](../../../src/components/organisms/data-table.tsx) | [`data-table.stories.tsx`](../../../src/stories/components/organisms/data-table.stories.tsx) |
+| `page-header` | Organism | [`src/components/organisms/page-header.tsx`](../../../src/components/organisms/page-header.tsx) | [`page-header.stories.tsx`](../../../src/stories/components/organisms/page-header.stories.tsx) |
+| `page-skeleton` | Organism | [`src/components/organisms/page-skeleton.tsx`](../../../src/components/organisms/page-skeleton.tsx) | [`page-skeleton.stories.tsx`](../../../src/stories/components/organisms/page-skeleton.stories.tsx) |
+| `sheet` | Organism | [`src/components/organisms/sheet.tsx`](../../../src/components/organisms/sheet.tsx) | [`sheet.stories.tsx`](../../../src/stories/components/organisms/sheet.stories.tsx) |
+| `side-panel` | Organism | [`src/components/organisms/side-panel.tsx`](../../../src/components/organisms/side-panel.tsx) | [`side-panel.stories.tsx`](../../../src/stories/components/organisms/side-panel.stories.tsx) |
+| `sidebar` | Organism | [`src/components/organisms/sidebar.tsx`](../../../src/components/organisms/sidebar.tsx) | [`sidebar.stories.tsx`](../../../src/stories/components/organisms/sidebar.stories.tsx) |
 
 Why some of them sit where they do:
 
@@ -106,7 +106,8 @@ Why some of them sit where they do:
 - `header-actions`: the top bar's title and action slots, which pages portal into. `parent-link` and `page-header` use it.
 - `chart`, `dropdown-menu`: a frame plus its tooltip, legend or items, one job.
 - `no-access`, `not-found-state`, `page-error`: the empty and error states, an icon, a line and a button.
-- `page-skeleton`: the loading shape of a whole page: dashboard, list or detail.
+- `page-skeleton`: the loading shape of a whole page: dashboard, list or detail. `LoadingRegion` wraps a page's own loading shape.
+- `side-panel`: the host, the slide and the panel itself (`SidePanel`, `SidePanelClose`). The Fuel and Maintenance panels fill it with their own content.
 
 ## In product folders
 
