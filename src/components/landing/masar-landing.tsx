@@ -400,7 +400,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
               <span data-hero className="block">{t.hero.title[0]}</span>
               <span data-hero className="block"><span className="lp-grad-text">{t.hero.title[1]}</span></span>
             </h1>
-            <p data-hero className="mt-7 max-w-xl text-lg leading-relaxed text-pretty text-[var(--color-bg-neutral-subtle)]">
+            <p data-hero className="mt-7 max-w-xl text-lg leading-relaxed text-pretty text-[var(--muted)]">
               {t.hero.subtitle}
             </p>
             <div data-hero className="mt-9 flex flex-wrap items-center gap-3">
@@ -412,7 +412,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
                 {t.hero.secondary}
               </a>
             </div>
-            <ul data-hero className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-[var(--color-bg-neutral-subtle)]">
+            <ul data-hero className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-[var(--muted)]">
               {t.hero.chips.map((c) => (
                 <li key={c} className="flex items-center gap-2">
                   <span className="size-1.5 rotate-45 lp-grad-bg" /> {c}
@@ -437,14 +437,14 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
             <h2 data-reveal className="font-display text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight text-balance tablet:text-5xl">
               {t.problem.title}
             </h2>
-            <p data-reveal className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--color-bg-neutral-subtle)]">{t.problem.body}</p>
+            <p data-reveal className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--muted)]">{t.problem.body}</p>
           </div>
           <div className="relative h-72 tablet:h-80" aria-hidden>
             {t.problem.fragments.map((f, i) => (
               <span
                 key={f}
                 data-fragment
-                className="absolute rounded-xl border border-[var(--line-strong)] bg-[var(--color-bg-surface)] px-4 py-2.5 text-sm font-medium shadow-lg shadow-[color-mix(in_oklch,var(--ink)_6%,transparent)]"
+                className="absolute rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-4 py-2.5 text-sm font-medium shadow-lg shadow-[color-mix(in_oklch,var(--ink)_6%,transparent)]"
                 style={{ top: `${[6, 22, 44, 60, 78, 36][i]}%`, insetInlineStart: `${[8, 52, 22, 62, 12, 70][i]}%` }}
               >
                 <span className="me-2 inline-block size-2 rounded-full lp-grad-bg align-middle" />
@@ -456,13 +456,13 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
         <Container className="mt-20">
           <div className="grid gap-px overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--line-strong)] tablet:grid-cols-3">
             {t.problem.stats.map((st) => (
-              <div key={st.n} data-reveal className="bg-[var(--color-bg-surface)] p-7">
+              <div key={st.n} data-reveal className="bg-[var(--card)] p-7">
                 <div className="font-display w-fit text-4xl font-semibold lp-grad-text" dir="ltr">{st.n}</div>
-                <div className="mt-2 text-sm leading-relaxed text-[var(--color-bg-neutral-subtle)]">{st.l}</div>
+                <div className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{st.l}</div>
               </div>
             ))}
           </div>
-          <p className="mt-4 text-xs text-[var(--color-bg-neutral-subtle)]">{t.problem.source}</p>
+          <p className="mt-4 text-xs text-[var(--muted)]">{t.problem.source}</p>
         </Container>
       </section>
 
@@ -485,7 +485,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
                         <span className="font-mono text-xs text-[var(--route)]" dir="ltr">{st.t}</span>
                         <span className="font-semibold">{st.title}</span>
                       </div>
-                      <p className="mt-1 text-sm leading-relaxed text-[var(--color-bg-neutral-subtle)] laptop:max-w-md">{st.body}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-[var(--muted)] laptop:max-w-md">{st.body}</p>
                       {/* On mobile each card sits under its step. */}
                       <div data-reveal className="mt-4 laptop:hidden">{storyCards[i]}</div>
                     </li>
@@ -513,7 +513,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
           <Waypoint n="04" label={t.modules.eyebrow} />
           <div className="max-w-2xl">
             <h2 data-reveal className="font-display text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight tablet:text-5xl">{t.modules.title}</h2>
-            <p data-reveal className="mt-5 text-lg leading-relaxed text-[var(--color-bg-neutral-subtle)]">{t.modules.body}</p>
+            <p data-reveal className="mt-5 text-lg leading-relaxed text-[var(--muted)]">{t.modules.body}</p>
           </div>
 
           <div className="relative mt-16">
@@ -556,14 +556,14 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
                   "laptop:bottom-0 laptop:start-1/2 laptop:ltr:-translate-x-1/2 laptop:rtl:translate-x-1/2",
                 ][i];
                 return (
-                  <div key={m.k} data-module className={`rounded-2xl border border-[var(--line-strong)] bg-[var(--color-bg-surface)] p-5 laptop:absolute laptop:w-[300px] ${pos}`}>
+                  <div key={m.k} data-module className={`rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] p-5 laptop:absolute laptop:w-[300px] ${pos}`}>
                     <div className="flex items-center gap-3">
                       <span className="lp-icon size-10 rounded-xl">
                         <Icon className="icon-size-lg" />
                       </span>
                       <span className="font-display text-lg font-semibold">{m.title}</span>
                     </div>
-                    <p className="mt-3 text-sm leading-relaxed text-[var(--color-bg-neutral-subtle)]">{m.body}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">{m.body}</p>
                   </div>
                 );
               })}
@@ -579,7 +579,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
           <div>
             <Waypoint n="05" label={t.driver.eyebrow} />
             <h2 data-reveal className="font-display text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight text-balance tablet:text-5xl">{t.driver.title}</h2>
-            <p data-reveal className="mt-6 text-lg leading-relaxed text-[var(--color-bg-neutral-subtle)]">{t.driver.body}</p>
+            <p data-reveal className="mt-6 text-lg leading-relaxed text-[var(--muted)]">{t.driver.body}</p>
             <ul className="mt-8 grid gap-3 tablet:grid-cols-2">
               {t.driver.features.map((f) => (
                 <li key={f} data-reveal className="flex items-center gap-3 rounded-xl border border-[var(--line-strong)] px-4 py-3 text-sm">
@@ -595,22 +595,22 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
                   key={l.code}
                   type="button"
                   onClick={() => setLangIdx(i)}
-                  className={`rounded-full border px-3.5 py-1.5 text-sm transition ${i === langIdx ? "border-transparent lp-grad-bg text-white" : "border-[var(--line-strong)] text-[var(--color-bg-neutral-subtle)] hover:text-[var(--fg)]"}`}
+                  className={`rounded-full border px-3.5 py-1.5 text-sm transition ${i === langIdx ? "border-transparent lp-grad-bg text-white" : "border-[var(--line-strong)] text-[var(--muted)] hover:text-[var(--fg)]"}`}
                 >
                   {l.label}
                 </button>
               ))}
             </div>
             <div className="w-[290px] rounded-[2.6rem] border border-[var(--line-strong)] bg-(--colors-brand-950) p-3 shadow-[0_40px_100px_-30px_color-mix(in_oklch,var(--colors-brand-600)_35%,transparent)]">
-              <div className="flex h-[520px] flex-col rounded-[2rem] bg-[var(--color-bg-surface)] p-5">
+              <div className="flex h-[520px] flex-col rounded-[2rem] bg-[var(--card)] p-5">
                 <div className="mx-auto h-1.5 w-16 rounded-full bg-[var(--fg)]/20" />
-                <div className="mt-6 text-xs text-[var(--color-bg-neutral-subtle)]">{t.driver.phoneTitle}</div>
+                <div className="mt-6 text-xs text-[var(--muted)]">{t.driver.phoneTitle}</div>
                 <div key={lang.code} className="animate-in fade-in slide-in-from-bottom-3 mt-4 flex-1 duration-500" dir={lang.code === "ar" || lang.code === "ur" ? "rtl" : "ltr"} lang={lang.code}>
                   <span className="lp-icon size-16 rounded-2xl">
                     <Wrench className="size-8" />
                   </span>
                   <p className="mt-5 text-2xl leading-relaxed font-semibold">{driverText}</p>
-                  <div className="mt-4 flex items-center gap-2 text-sm text-[var(--color-bg-neutral-subtle)]">
+                  <div className="mt-4 flex items-center gap-2 text-sm text-[var(--muted)]">
                     <MapPin className="icon-size-md" /> 4.2 km
                   </div>
                 </div>
@@ -635,9 +635,9 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
           <div>
             <Waypoint n="06" label={t.compliance.eyebrow} />
             <h2 data-reveal className="font-display text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight text-balance tablet:text-5xl">{t.compliance.title}</h2>
-            <p data-reveal className="mt-6 text-lg leading-relaxed text-[var(--color-bg-neutral-subtle)]">{t.compliance.body}</p>
+            <p data-reveal className="mt-6 text-lg leading-relaxed text-[var(--muted)]">{t.compliance.body}</p>
           </div>
-          <div data-reveal className="rounded-2xl border border-[var(--line-strong)] bg-[var(--color-bg-surface)] p-6 tablet:p-8">
+          <div data-reveal className="rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] p-6 tablet:p-8">
             <div className="flex flex-col items-center gap-8 tablet:flex-row">
               <div className="relative size-40 shrink-0">
                 <svg viewBox="0 0 160 160" className="size-full -rotate-90">
@@ -654,13 +654,13 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
                 <div className="absolute inset-0 grid place-items-center text-center">
                   <div>
                     <div className="font-display text-4xl font-semibold" dir="ltr"><span data-score>92</span>%</div>
-                    <div className="text-xs text-[var(--color-bg-neutral-subtle)]">{t.compliance.score}</div>
+                    <div className="text-xs text-[var(--muted)]">{t.compliance.score}</div>
                   </div>
                 </div>
               </div>
               <ul className="w-full space-y-3.5">
                 {t.compliance.docs.map((d) => {
-                  const color = d.state === "danger" ? "var(--color-bg-danger-solid)" : d.state === "warn" ? "var(--route)" : "var(--brand)";
+                  const color = d.state === "danger" ? "var(--danger)" : d.state === "warn" ? "var(--route)" : "var(--brand)";
                   const pct = d.days < 0 ? 100 : Math.max(8, 100 - (d.days / 60) * 100);
                   return (
                     <li key={d.name}>
@@ -678,16 +678,16 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
                 })}
               </ul>
             </div>
-            <div data-blocked className="mt-7 flex items-start gap-3 rounded-2xl border border-[var(--color-bg-danger-solid)]/30 bg-[var(--color-bg-danger-solid)]/10 p-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--color-bg-danger-solid)] text-white">
+            <div data-blocked className="mt-7 flex items-start gap-3 rounded-2xl border border-[var(--danger)]/30 bg-[var(--danger)]/10 p-4">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--danger)] text-white">
                 <Ban className="icon-size-lg" />
               </span>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-md border border-[var(--fg)]/20 bg-white px-2 py-0.5 font-mono text-xs font-semibold text-[var(--fg)]" dir="ltr">{t.compliance.blocked.plate}</span>
-                  <span className="text-sm font-semibold text-[var(--color-bg-danger-solid)]">{t.compliance.blocked.reason}</span>
+                  <span className="text-sm font-semibold text-[var(--danger)]">{t.compliance.blocked.reason}</span>
                 </div>
-                <p className="mt-1 text-sm text-[var(--color-bg-neutral-subtle)]">{t.compliance.blocked.note}</p>
+                <p className="mt-1 text-sm text-[var(--muted)]">{t.compliance.blocked.note}</p>
               </div>
             </div>
           </div>
@@ -704,10 +704,10 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
             {t.saudi.items.map((it, i) => {
               const Icon = SAUDI_ICON[i];
               return (
-                <div key={it.title} data-reveal className="group rounded-2xl border border-[var(--line-strong)] bg-[var(--color-bg-surface)]/80 p-6 backdrop-blur transition hover:border-[var(--route)]/50">
+                <div key={it.title} data-reveal className="group rounded-2xl border border-[var(--line-strong)] bg-[var(--card)]/80 p-6 backdrop-blur transition hover:border-[var(--route)]/50">
                   <span className="lp-icon size-11 rounded-xl"><Icon className="icon-size-lg" /></span>
                   <div className="font-display mt-5 text-lg font-semibold">{it.title}</div>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--color-bg-neutral-subtle)]">{it.body}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{it.body}</p>
                 </div>
               );
             })}
@@ -725,11 +725,11 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
             {t.who.items.map((it, i) => {
               const Icon = WHO_ICON[i];
               return (
-                <div key={it.title} data-reveal className="relative overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--color-bg-surface)] p-7">
+                <div key={it.title} data-reveal className="relative overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] p-7">
                   <div className="pointer-events-none absolute -end-10 -top-10 size-36 rounded-full bg-[var(--route)]/20 blur-2xl" />
                   <span className="lp-icon relative size-12 rounded-2xl"><Icon className="icon-size-xl" /></span>
                   <div className="font-display relative mt-6 text-xl font-semibold">{it.title}</div>
-                  <p className="relative mt-2 text-sm leading-relaxed text-[var(--color-bg-neutral-subtle)]">{it.body}</p>
+                  <p className="relative mt-2 text-sm leading-relaxed text-[var(--muted)]">{it.body}</p>
                 </div>
               );
             })}
@@ -751,7 +751,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
                   {f.q}
                   <Plus data-chevron className="icon-size-lg shrink-0 text-[var(--route)] transition-transform duration-300" />
                 </summary>
-                <p className="mt-3 max-w-2xl leading-relaxed text-[var(--color-bg-neutral-subtle)]">{f.a}</p>
+                <p className="mt-3 max-w-2xl leading-relaxed text-[var(--muted)]">{f.a}</p>
               </details>
             ))}
           </div>
@@ -772,7 +772,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
             <span className="mt-3 text-sm font-medium text-[var(--route)]">{t.cta.arrived}</span>
           </div>
           <h2 data-reveal className="font-display mt-10 text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight text-balance tablet:text-6xl"><span className="lp-grad-text">{t.cta.title}</span></h2>
-          <p data-reveal className="mt-5 text-lg text-[var(--color-bg-neutral-subtle)]">{t.cta.body}</p>
+          <p data-reveal className="mt-5 text-lg text-[var(--muted)]">{t.cta.body}</p>
           <div data-reveal className="mt-10">
             <Link href={demo} className="group inline-flex items-center gap-2 rounded-xl lp-grad-bg px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-[color-mix(in_oklch,var(--colors-brand-600)_30%,transparent)] transition hover:brightness-110">
               {t.cta.primary}
@@ -781,7 +781,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
           </div>
         </div>
 
-        <footer className="relative z-[2] mx-auto mt-32 flex max-w-6xl flex-col items-center justify-between gap-6 border-t border-[var(--line)] px-5 pt-8 text-sm text-[var(--color-bg-neutral-subtle)] tablet:flex-row tablet:px-8">
+        <footer className="relative z-[2] mx-auto mt-32 flex max-w-6xl flex-col items-center justify-between gap-6 border-t border-[var(--line)] px-5 pt-8 text-sm text-[var(--muted)] tablet:flex-row tablet:px-8">
           <div className="flex items-center gap-4">
             <Logo name={appName} className="font-display text-xl" markClassName="size-8" />
             <span className="hidden tablet:inline">{t.footer.tagline}</span>
@@ -792,7 +792,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
             <span>{t.footer.madeBy}</span>
           </div>
         </footer>
-        <p className="relative z-[2] mt-6 text-xs text-[var(--color-bg-neutral-subtle)]">{t.footer.note}</p>
+        <p className="relative z-[2] mt-6 text-xs text-[var(--muted)]">{t.footer.note}</p>
       </section>
     </div>
   );
