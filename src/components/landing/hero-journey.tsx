@@ -36,7 +36,7 @@ function StopCard({ s, last }: { s: Stop; last: boolean }) {
   const Icon = ICON[s.k as keyof typeof ICON];
   return (
     <div
-      className={`flex items-center gap-2.5 rounded-xl border bg-[var(--color-bg-surface)] px-3 py-2.5 shadow-lg shadow-[color-mix(in_oklch,var(--ink)_10%,transparent)] ${
+      className={`flex items-center gap-2.5 rounded-xl border bg-[var(--card)] px-3 py-2.5 shadow-lg shadow-[color-mix(in_oklch,var(--ink)_10%,transparent)] ${
         last ? "border-[var(--route)]/40 shadow-[0_10px_40px_-10px_color-mix(in_oklch,var(--colors-brand-600)_50%,transparent)]" : "border-[var(--line-strong)]"
       }`}
     >
@@ -44,7 +44,7 @@ function StopCard({ s, last }: { s: Stop; last: boolean }) {
         <Icon className="icon-size-md" />
       </span>
       <span className="min-w-0">
-        <span className="block font-mono text-caption text-[var(--color-bg-neutral-subtle)]" dir="ltr">{s.t}</span>
+        <span className="block font-mono text-caption text-[var(--muted)]" dir="ltr">{s.t}</span>
         <span className="block text-sm leading-tight font-semibold whitespace-nowrap">{s.label}</span>
       </span>
     </div>
