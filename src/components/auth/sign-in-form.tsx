@@ -56,14 +56,15 @@ export function SignInForm({ locale, next, labels }: { locale: string; next?: st
           invalid={!!error}
           aria-describedby={error ? "signin-error" : undefined}
           trailingIcon={
-            <button
-              type="button"
+            <Button
+              variant="text"
+              iconOnly
               onClick={() => setShow(!show)}
               aria-label={show ? labels.hidePassword : labels.showPassword}
-              className="-me-2 grid size-(--control-touch-target) place-items-center rounded-md text-tertiary outline-none hover:text-default focus-visible:focus-ring"
+              className="-me-2 size-(--control-touch-target) rounded-md"
             >
               {show ? <EyeOff /> : <Eye />}
-            </button>
+            </Button>
           }
         />
       </Field>

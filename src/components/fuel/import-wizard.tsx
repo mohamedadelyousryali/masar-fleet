@@ -69,14 +69,9 @@ const saveFile = (name: string, text: string) => {
 
 export function FuelTemplateLink({ today, label }: { today: string; label: string }) {
   return (
-    <button
-      type="button"
-      onClick={() => saveFile("fill-ups-template.csv", fuelTemplateCsv(today))}
-      className="inline-flex items-center gap-1.5 text-body text-tertiary underline-offset-4 hover:text-default hover:underline"
-    >
-      <Download className="icon-size-md" />
+    <Button variant="text" className="text-body" leadingIcon={<Download />} onClick={() => saveFile("fill-ups-template.csv", fuelTemplateCsv(today))}>
       {label}
-    </button>
+    </Button>
   );
 }
 
@@ -218,9 +213,9 @@ export function FuelImportWizard({ ctx, locale, t }: { ctx: SerialContext; local
             <p className="flex items-center gap-2">
               <CircleCheck className="icon-size-md icon-success" />
               {remembered ? t.remembered : fill(t.allMatched, { n: String(match.matched) })} ·
-              <button type="button" className="underline-offset-4 hover:underline" onClick={() => setShowMapping((x) => !x)}>
+              <Button variant="link" onClick={() => setShowMapping((x) => !x)}>
                 {showMapping ? t.hide : t.show}
-              </button>
+              </Button>
             </p>
           ) : (
             <p className="font-medium">{t.needMatch}</p>

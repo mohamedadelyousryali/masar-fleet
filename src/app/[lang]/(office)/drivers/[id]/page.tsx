@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { listRowClass } from "@/components/molecules/list-row";
+import { buttonVariants } from "@/components/atoms/button";
 import { notFound } from "next/navigation";
 import { CircleCheck, MessageSquare } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/molecules/card";
@@ -50,9 +52,9 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
       <PageHeader title={name} parent={{ label: t.drivers.title, href: `/${locale}/drivers` }}>
         <Link prefetch={false}
           href={`/${locale}/messages/${driver.id}`}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-body-strong hover:bg-neutral-subtle"
+          className={buttonVariants({ variant: "secondary", size: "sm" })}
         >
-          <MessageSquare className="icon-size-md" />
+          <MessageSquare />
           {ts.message}
         </Link>
       </PageHeader>
@@ -125,7 +127,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/drivers/
                 <ul className="divide-y border-t">
                   {incidents.map((i) => (
                     <li key={i.id}>
-                      <Link prefetch={false} href={`/${locale}/incidents/${i.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 text-body hover:bg-neutral-subtle/40">
+                      <Link prefetch={false} href={`/${locale}/incidents/${i.id}`} className={listRowClass({ className: "justify-between px-4 py-2.5" })}>
                         <span>
                           <span dir="ltr" className="font-medium">
                             INC-{i.number}
