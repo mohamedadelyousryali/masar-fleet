@@ -18,9 +18,11 @@ const OFF = "data-disabled:not-aria-busy:text-disabled data-disabled:not-aria-bu
 const OFF_FILL = "data-disabled:not-aria-busy:bg-surface-hover";
 
 // An open menu or popover keeps its trigger in the hover color (aria-expanded, data-popup-open).
+// A secondary button that is a toggle or one of a set (aria-pressed, aria-checked)
+// shows the brand tint when on: the chart picker in the report builder.
 const LOOK: Record<ButtonVariant, string> = {
   primary: `bg-brand-solid text-on-brand hover:bg-brand-solid-hover active:bg-brand-solid-hover aria-expanded:bg-brand-solid-hover data-popup-open:bg-brand-solid-hover ${OFF_FILL}`,
-  secondary: `border-default bg-surface text-default hover:border-strong hover:bg-surface-hover active:bg-surface-pressed aria-expanded:bg-surface-hover data-popup-open:bg-surface-hover`,
+  secondary: `border-default bg-surface text-default hover:border-strong hover:bg-surface-hover active:bg-surface-pressed aria-expanded:bg-surface-hover data-popup-open:bg-surface-hover aria-pressed:border-brand aria-pressed:bg-brand-subtle aria-pressed:text-brand aria-checked:border-brand aria-checked:bg-brand-subtle aria-checked:text-brand`,
   ghost: `text-default hover:bg-surface-hover active:bg-surface-pressed aria-expanded:bg-surface-hover data-popup-open:bg-surface-hover`,
   danger: `bg-danger-solid text-on-danger hover:bg-danger-solid-hover active:bg-danger-solid-hover ${OFF_FILL}`,
   info: `bg-info-solid text-on-info hover:bg-info-solid-hover active:bg-info-solid-hover ${OFF_FILL}`,
