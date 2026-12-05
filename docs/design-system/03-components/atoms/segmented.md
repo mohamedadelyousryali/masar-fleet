@@ -43,6 +43,8 @@ A switch between two or three views of the same thing: «خريطة | لستة»
 
 ## Behavior and accessibility
 
+- **The thumb slides.** One shape sits behind the active segment and slides to the next one in 300 ms (Map → List). It is CSS only: the active segment is an anchor (`anchor-name: --segment`), the track's `::before` is drawn on it, and each track scopes the name (`anchor-scope`) so two switches on a page don't mix. It works for buttons and for links. Reduced motion: no slide. A browser without anchor positioning shows the tint on the active segment, with no slide.
+
 - **Button or link.** Local state: each segment is a `<button aria-pressed>` inside a `role="group"` with an `aria-label`. The view in the URL: each segment is a `<Link>`, and the active one has `aria-current="page"`.
 - **Screens:** the same size everywhere; on touch screens each segment's invisible hit area grows to `--control-touch-target`.
 - **RTL:** the order follows the reading direction: the first option is on the right in Arabic.
