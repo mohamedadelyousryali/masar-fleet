@@ -2,7 +2,9 @@
 
 **Fleet operations for Saudi businesses.** Masar turns the alerts a fleet produces every day (fuel anomalies, engine fault codes, late shipments, expiring documents) into one incident with an owner, a deadline and a next step, and gets the instruction to the driver in their own language.
 
-**[Live demo →](https://masar-fleet-ten.vercel.app)**: no sign-up. Enter as an operations manager, a dispatcher, a maintenance supervisor or a driver.
+**[Live demo →](https://masar-fleet-ten.vercel.app)** · **[Design system (Storybook) →](https://masar-fleet-ten.vercel.app/storybook)**
+
+The demo needs no sign-up. Enter as an operations manager, a dispatcher, a maintenance supervisor or a driver.
 
 > A portfolio case study, designed and built end to end by **Mohamed Adel**: research, UX, design system and code. The company, vehicles and drivers in the demo are simulated.
 
@@ -32,7 +34,7 @@ Arabic-first and right-to-left from the start, with English alongside; Riyadh ti
 
 ## Design system
 
-Every screen is built from one design system, documented in Storybook and in [`docs/design-system`](docs/design-system/README.md).
+Every screen is built from one design system, documented in [Storybook](https://masar-fleet-ten.vercel.app/storybook) and in [`docs/design-system`](docs/design-system/README.md).
 
 - **Tokens in three layers:** primitives → semantic → component, as CSS custom properties, with a generated `tokens.json` usage index.
 - **Atomic components:** atoms, molecules and organisms, each with its story and its doc (when to use it, when not, properties, states, accessibility).

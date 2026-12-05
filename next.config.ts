@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:lang(ar|en)/dispatch", destination: "/:lang/shipments?f=needs", permanent: false },
       { source: "/:lang(ar|en)/trips", destination: "/:lang/shipments?f=all", permanent: false },
+      // The design system's Storybook ships with the site (built into public/storybook).
+      { source: "/storybook", destination: "/storybook/index.html", permanent: false },
     ];
   },
 };
