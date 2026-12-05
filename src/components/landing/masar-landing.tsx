@@ -9,14 +9,13 @@ import {
   ArrowLeft,
   ArrowRight,
   Building2,
-  CircleAlert,
+  CircleCheck,
   Clock3,
   Fuel,
   Globe2,
   Languages,
   Plus,
   Receipt,
-  Route,
   ShieldCheck,
   Wrench,
   MapPin,
@@ -32,8 +31,9 @@ import type { Language } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
 import type { LandingCopy } from "@/i18n/landing";
 import { Logo } from "@/components/brand/logo";
-import { HeroJourney } from "./hero-journey";
 import { DispatchCard, EvidenceCard, FuelCard, GroupedCard, MessageCard, ResolvedCard } from "./story-cards";
+import { BrowserFrame, ProductTour } from "./product-tour";
+import { FuelCalculator } from "./fuel-calculator";
 import "./landing.css";
 import { from as fromBreakpoint } from "@/lib/breakpoints";
 
@@ -49,25 +49,19 @@ const DRIVER_LANGS: { code: Language; label: string }[] = [
   { code: "bn", label: "বাংলা" },
 ];
 
-const MODULE_ICON = { incidents: CircleAlert, fuel: Fuel, maintenance: Wrench, dispatch: Route, compliance: ShieldCheck } as const;
 const SAUDI_ICON = [Languages, ShieldCheck, Clock3, Globe2, Building2, Receipt];
 const WHO_ICON = [Package, Warehouse, HardHat];
 
 const Container = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
-  <div className={`relative z-[2] mx-auto w-full max-w-6xl ps-14 pe-5 tablet:ps-20 tablet:pe-8 ${className}`}>{children}</div>
+  <div className={`relative z-[2] mx-auto w-full max-w-6xl px-5 tablet:px-8 ${className}`}>{children}</div>
 );
 
-// The waypoint on the route spine for each section, sitting in the gutter.
-function Waypoint({ n, label }: { n: string; label: string }) {
+// A section's small label above its title.
+function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative mb-8 flex items-center gap-3">
-      <span
-        data-wp
-        className="absolute -start-[42px] grid size-7 place-items-center rounded-full border border-[var(--route)] bg-[var(--bg)] font-mono text-caption font-semibold text-[var(--route)] tablet:-start-[58px]"
-      >
-        {n}
-      </span>
-      <span className="text-sm font-medium [&:lang(en)]:tracking-wide text-[var(--route)]">{label}</span>
+    <div className="mb-5 flex items-center gap-2.5 text-sm font-semibold text-[var(--route)] [&:lang(en)]:tracking-wide">
+      <span className="size-1.5 rotate-45 lp-grad-bg" />
+      {children}
     </div>
   );
 }
@@ -79,8 +73,9 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
   // Outside demo mode there is no passwordless demo: the calls to action sign in.
   const demo = demoMode ? `/${locale}/demo` : `/${locale}/login`;
 
-  // Driver section: the same instruction cycles through five languages.
-  const [langIdx, setLangIdx] = useState(0);
+  // Driver section: the same instruction cycles through five languages,
+  // starting with the page's own.
+  const [langIdx, setLangIdx] = useState(() => Math.max(0, DRIVER_LANGS.findIndex((l) => l.code === locale)));
   const phoneRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = phoneRef.current;
@@ -88,7 +83,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
     let timer: ReturnType<typeof setInterval> | undefined;
     const io = new IntersectionObserver(([entry]) => {
       clearInterval(timer);
-      if (entry.isIntersecting) timer = setInterval(() => setLangIdx((i) => (i + 1) % DRIVER_LANGS.length), 2200);
+      if (entry.isIntersecting) timer = setInterval(() => setLangIdx((i) => (i + 1) % DRIVER_LANGS.length), 2600);
     });
     io.observe(el);
     return () => {
@@ -110,10 +105,20 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
       });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // ——— Hero: text in (the journey below animates itself).
+        // ——— Hero: text in, then the product rises into place.
         gsap
           .timeline({ defaults: { ease: "power3.out" } })
-          .fromTo(q("[data-hero]"), { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.09 });
+          .fromTo(q("[data-hero]"), { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.08 })
+          .fromTo(q("[data-hero-shot]"), { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1 }, 0.35)
+          .fromTo(q("[data-toast]"), { y: 16, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.6, stagger: 0.35 }, 1.1);
+
+        // The screenshot straightens as you scroll into it.
+        gsap.fromTo(q("[data-tilt]"), { rotateX: 14, scale: 0.94 }, {
+          rotateX: 0,
+          scale: 1,
+          ease: "none",
+          scrollTrigger: { trigger: q("[data-tilt]")[0], start: "top 95%", end: "top 25%", scrub: true },
+        });
 
         // ——— Generic reveals.
         ScrollTrigger.batch(q("[data-reveal]"), {
@@ -121,47 +126,6 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
           once: true,
           onEnter: (els) => gsap.fromTo(els, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.08, ease: "power3.out" }),
         });
-
-        // ——— Sadu bands draw in.
-        q("[data-band]").forEach((band) => {
-          const line = band.querySelector("[data-draw]") as SVGPolylineElement | null;
-          if (!line) return;
-          const len = line.getTotalLength();
-          gsap.fromTo(line, { strokeDasharray: len, strokeDashoffset: len }, {
-            strokeDashoffset: 0,
-            ease: "none",
-            scrollTrigger: { trigger: band, start: "top 95%", end: "top 45%", scrub: true },
-          });
-          gsap.fromTo(band.querySelectorAll("[data-diamond]"), { scale: 0, transformOrigin: "center" }, {
-            scale: 1,
-            stagger: 0.02,
-            scrollTrigger: { trigger: band, start: "top 90%", end: "top 45%", scrub: true },
-          });
-        });
-
-        // ——— Problem: fragments drift apart as you scroll past.
-        q("[data-fragment]").forEach((el, i) => {
-          gsap.to(el, {
-            x: (i % 2 ? 1 : -1) * (30 + i * 12),
-            y: (i % 3) * -26 - 20,
-            rotate: (i % 2 ? 1 : -1) * (4 + i),
-            opacity: 0.35,
-            ease: "none",
-            scrollTrigger: { trigger: q("[data-section='problem']")[0], start: "top 70%", end: "bottom 30%", scrub: true },
-          });
-        });
-
-        // ——— Modules: route lines draw out from the hub, then cards arrive.
-        const hubLines = q("[data-hub-line]") as unknown as SVGPathElement[];
-        hubLines.forEach((p) => {
-          const len = p.getTotalLength();
-          gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
-        });
-        gsap
-          .timeline({ scrollTrigger: { trigger: q("[data-section='modules']")[0], start: "top 60%", once: true } })
-          .fromTo(q("[data-hub]"), { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.6)" })
-          .to(hubLines, { strokeDashoffset: 0, duration: 0.9, stagger: 0.1, ease: "power2.inOut" }, "-=0.2")
-          .fromTo(q("[data-module]"), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.1, ease: "power3.out" }, "-=0.7");
 
         // ——— Compliance: gauge fills and the number counts up.
         const gauge = q("[data-gauge]")[0] as unknown as SVGCircleElement | undefined;
@@ -177,15 +141,6 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
             .fromTo(q("[data-doc-bar]"), { scaleX: 0 }, { scaleX: 1, duration: 1, stagger: 0.12, ease: "power2.out" }, 0.2)
             .fromTo(q("[data-blocked]"), { x: 0 }, { keyframes: { x: [0, -8, 8, -5, 5, 0] }, duration: 0.5 }, 1.2);
         }
-
-        // ——— CTA destination pin drops in.
-        gsap.fromTo(q("[data-pin]"), { y: -40, opacity: 0 }, {
-          y: 0,
-          opacity: 1,
-          duration: 0.8,
-          ease: "bounce.out",
-          scrollTrigger: { trigger: q("[data-section='cta']")[0], start: "top 60%", once: true },
-        });
       });
 
       // ——— The story: pinned and scrubbed on desktop, a plain timeline on mobile.
@@ -206,7 +161,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
           scrollTrigger: {
             trigger: q("[data-story-pin]")[0],
             start: "top top",
-            end: `+=${n * 70}%`,
+            end: `+=${n * 60}%`,
             pin: true,
             scrub: 0.6,
             onUpdate: (self) => setActive(Math.min(n - 1, Math.floor(self.progress * n * 0.999))),
@@ -228,93 +183,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
         return () => setActive(-1);
       });
 
-      // ——— The route spine: one line through the whole page, drawn to follow the reader.
-      const svg = q("[data-spine]")[0] as unknown as SVGSVGElement | undefined;
-      const track = q("[data-spine-track]")[0] as unknown as SVGPathElement | undefined;
-      const line = q("[data-spine-line]")[0] as unknown as SVGPathElement | undefined;
-      const car = q("[data-spine-car]")[0] as unknown as SVGGElement | undefined;
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let samples: { y: number; len: number; x: number }[] = [];
-      let total = 0;
-      let wpLens: { el: Element; len: number }[] = [];
-
-      const build = () => {
-        if (!root.current || !svg || !track || !line) return;
-        const box = root.current.getBoundingClientRect();
-        const pts = q("[data-wp]").map((el) => {
-          const r = el.getBoundingClientRect();
-          return { el, x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
-        });
-        const end = q("[data-pin-anchor]")[0]?.getBoundingClientRect();
-        if (pts.length < 2 || !end) return;
-        svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
-        const gx = pts[0].x;
-        const last = pts[pts.length - 1];
-        const ex = end.left + end.width / 2 - box.left;
-        const ey = end.top + end.height / 2 - box.top;
-        // Down the gutter, then a road-like 45° turn to the destination pin.
-        const dx = ex - gx;
-        const turnY = Math.max(last.y + 60, ey - Math.abs(dx) - 20);
-        const r = 28;
-        const s = Math.sign(dx) || 1;
-        const d = [
-          `M ${gx} ${pts[0].y}`,
-          `L ${gx} ${turnY - r}`,
-          `Q ${gx} ${turnY} ${gx + s * r * 0.7} ${turnY + r * 0.7}`,
-          `L ${ex - s * r * 0.7} ${ey - 24 - r * 0.7}`,
-          `Q ${ex} ${ey - 24} ${ex} ${ey - 24 + r}`,
-          `L ${ex} ${ey}`,
-        ].join(" ");
-        track.setAttribute("d", d);
-        line.setAttribute("d", d);
-        total = line.getTotalLength();
-        samples = [];
-        for (let l = 0; l <= total; l += 6) {
-          const p = line.getPointAtLength(l);
-          samples.push({ y: p.y, x: p.x, len: l });
-        }
-        wpLens = pts.map((p) => ({ el: p.el, len: lengthAtY(p.y) }));
-        line.style.strokeDasharray = `${total}`;
-        update();
-      };
-
-      const lengthAtY = (y: number) => {
-        let lo = 0;
-        let hi = samples.length - 1;
-        if (!samples.length) return 0;
-        while (lo < hi) {
-          const mid = (lo + hi + 1) >> 1;
-          if (samples[mid].y <= y) lo = mid;
-          else hi = mid - 1;
-        }
-        return samples[lo].len;
-      };
-
-      const progress = { len: 0 };
-      const render = () => {
-        // Nothing to draw until build() has made the path (it can run first,
-        // e.g. on a scroll event during load); an empty path throws.
-        if (!line || !car || !total) return;
-        line.style.strokeDashoffset = `${total - progress.len}`;
-        const p = line.getPointAtLength(progress.len);
-        car.setAttribute("transform", `translate(${p.x} ${p.y})`);
-        wpLens.forEach((w) => w.el.classList.toggle("is-reached", progress.len >= w.len - 2));
-      };
-      const target = () => {
-        if (!root.current || !samples.length) return 0;
-        const top = root.current.getBoundingClientRect().top;
-        return reduced ? total : lengthAtY(-top + window.innerHeight * 0.55);
-      };
-      const tween = gsap.quickTo(progress, "len", { duration: 0.5, ease: "power3.out", onUpdate: render });
-      function update() {
-        tween(target());
-      }
-
-      ScrollTrigger.addEventListener("refresh", build);
-      ScrollTrigger.create({ trigger: root.current, start: "top top", end: "bottom bottom", onUpdate: update });
       document.fonts?.ready.then(() => ScrollTrigger.refresh());
-      build();
-      return () => ScrollTrigger.removeEventListener("refresh", build);
     },
     { scope: root }
   );
@@ -330,51 +199,36 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
   ];
   const lang = DRIVER_LANGS[langIdx];
   const driverText = renderTemplate("go_to_workshop", lang.code, { workshop_ar: "ورشة السلي", workshop_en: "Al Sulay Workshop" });
+  const primaryBtn =
+    "group inline-flex items-center gap-2 rounded-xl lp-grad-bg px-6 py-3.5 font-semibold text-white shadow-lg shadow-[color-mix(in_oklch,var(--colors-brand-500)_35%,transparent)] transition hover:brightness-110";
 
   return (
     <div ref={root} data-anim className="landing relative">
-      {/* The route spine. */}
-      <svg data-spine className="pointer-events-none absolute inset-0 z-[1] h-full w-full" aria-hidden preserveAspectRatio="none">
-        <path data-spine-track fill="none" stroke="var(--route)" strokeOpacity="0.28" strokeWidth="1.5" strokeDasharray="2 8" strokeLinecap="round" />
-        <defs>
-          <linearGradient id="spine-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100%">
-            <stop offset="0" stopColor="var(--colors-brand-800)" />
-            <stop offset="0.5" stopColor="var(--colors-brand-600)" />
-            <stop offset="1" stopColor="var(--colors-brand-500)" />
-          </linearGradient>
-        </defs>
-        <path data-spine-line fill="none" stroke="url(#spine-grad)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        <g data-spine-car>
-          <circle r="10" fill="var(--route)" fillOpacity="0.2" />
-          <circle r="5" fill="var(--route)" />
-        </g>
-      </svg>
-
-      {/* Nav */}
+      {/* Nav: white on the ink hero, solid once you scroll. */}
       <header
         data-nav
-        className="group/nav fixed inset-x-0 top-0 z-50 text-[var(--fg-nav)] transition-colors duration-300 data-[solid]:border-b data-[solid]:border-[var(--ink)]/5 data-[solid]:bg-[var(--fg)]/80 data-[solid]:backdrop-blur-xl"
+        className="group/nav fixed inset-x-0 top-0 z-50 text-white transition-colors duration-300 data-[solid]:border-b data-[solid]:border-[var(--ink)]/5 data-[solid]:bg-(--colors-white)/85 data-[solid]:text-[var(--ink)] data-[solid]:backdrop-blur-xl"
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 tablet:px-8">
-          <Link href={`/${locale}`} aria-label={appName}>
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 tablet:px-8">
+          <Link href={`/${locale}`} aria-label={appName} className="shrink-0">
             <Logo name={appName} className="font-display text-xl" markClassName="size-8" />
           </Link>
-          <nav className="hidden items-center gap-7 text-sm text-[var(--fg-nav)]/80 laptop:flex">
-            {(["story", "modules", "driver", "compliance", "faq"] as const).map((k) => (
-              <a key={k} href={`#${k}`} className="transition hover:text-[var(--fg-nav)]">
+          <nav className="hidden items-center gap-7 text-sm opacity-80 laptop:flex">
+            {(["modules", "story", "driver", "compliance", "faq"] as const).map((k) => (
+              <a key={k} href={`#${k}`} className="transition hover:opacity-100">
                 {t.nav[k]}
               </a>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
-            <Link href={`/${other}`} className="rounded-lg px-3 py-2 text-sm text-[var(--fg-nav)]/80 transition hover:text-[var(--fg-nav)]">
+          <div className="flex items-center gap-1 tablet:gap-2">
+            <Link href={`/${other}`} className="rounded-lg px-2.5 py-2 text-sm opacity-80 transition hover:opacity-100">
               {t.nav.language}
             </Link>
-            <Link href={`/${locale}/login`} className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-nav)] transition hover:bg-[var(--fg-nav)]/5">
+            <Link href={`/${locale}/login`} className="hidden rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-current/5 tablet:block">
               {t.nav.signIn}
             </Link>
             {demoMode && (
-              <Link href={demo} className="rounded-lg lp-grad-bg px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110">
+              <Link href={demo} className="rounded-lg lp-grad-bg px-3.5 py-2 text-sm font-semibold whitespace-nowrap text-white transition hover:brightness-110">
                 {t.nav.demo}
               </Link>
             )}
@@ -382,83 +236,88 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
         </div>
       </header>
 
-      {/* 01 · Hero */}
-      <section data-section="hero" className="t-dark relative overflow-hidden pt-28 pb-24 tablet:pt-36 tablet:pb-32">
-        {/* Soft light from the brand gradient. */}
-        <div className="pointer-events-none absolute -top-48 end-[8%] size-[560px] rounded-full bg-[var(--aqua)]/20 blur-[120px]" />
-        <div className="pointer-events-none absolute -bottom-40 start-[10%] size-[480px] rounded-full bg-[var(--cyan)]/20 blur-[120px]" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[var(--bg)] to-transparent" />
-        <Container className="grid items-center gap-10 laptop:grid-cols-[1.1fr_1fr]">
-          <div>
-            <div data-hero className="relative mb-7 flex items-center gap-3">
-              <span data-wp className="absolute -start-[42px] grid size-7 place-items-center rounded-full border border-[var(--route)] bg-[var(--bg)] font-mono text-caption font-semibold text-[var(--route)] tablet:-start-[58px]">
-                01
-              </span>
-              <span className="text-sm font-medium text-[var(--route)]">{t.hero.eyebrow}</span>
-            </div>
-            <h1 className="font-display text-[2.6rem] leading-[1.15] font-semibold [&:lang(en)]:tracking-tight text-balance tablet:text-6xl tablet:leading-[1.1] laptop:text-[3.4rem] desktop:text-[3.75rem]">
-              <span data-hero className="block">{t.hero.title[0]}</span>
-              <span data-hero className="block"><span className="lp-grad-text">{t.hero.title[1]}</span></span>
-            </h1>
-            <p data-hero className="mt-7 max-w-xl text-lg leading-relaxed text-pretty text-[var(--muted)]">
-              {t.hero.subtitle}
-            </p>
-            <div data-hero className="mt-9 flex flex-wrap items-center gap-3">
-              <Link href={demo} className="group flex items-center gap-2 rounded-xl lp-grad-bg px-6 py-3.5 font-semibold text-white shadow-lg shadow-[color-mix(in_oklch,var(--colors-brand-600)_30%,transparent)] transition hover:brightness-110">
-                {t.hero.primary}
-                <Arrow className="size-4 transition group-hover:-translate-x-1 ltr:group-hover:translate-x-1" />
-              </Link>
-              <a href="#story" className="rounded-xl border border-[var(--line-strong)] px-6 py-3.5 font-medium transition hover:bg-[var(--fg)]/5">
-                {t.hero.secondary}
-              </a>
-            </div>
-            <ul data-hero className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-[var(--muted)]">
-              {t.hero.chips.map((c) => (
-                <li key={c} className="flex items-center gap-2">
-                  <span className="size-1.5 rotate-45 lp-grad-bg" /> {c}
-                </li>
-              ))}
-            </ul>
+      {/* Hero: ink, the promise, and the real product. */}
+      <section data-section="hero" className="t-ink relative overflow-hidden pt-32 tablet:pt-40">
+        <div className="lp-grid" />
+        <div className="pointer-events-none absolute -top-40 start-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-(--colors-brand-500)/25 blur-[140px] rtl:translate-x-1/2" />
+        <Container className="text-center">
+          <div data-hero className="mx-auto inline-flex items-center gap-2 rounded-full border border-[var(--line-strong)] bg-[var(--card)] px-4 py-1.5 text-sm text-[var(--muted)]">
+            <span className="relative flex size-2">
+              <span className="absolute inset-0 animate-ping rounded-full bg-(--colors-brand-300)/70" />
+              <span className="relative size-2 rounded-full bg-(--colors-brand-300)" />
+            </span>
+            {t.hero.eyebrow}
           </div>
-
-          {/* The journey: one road, one truck, every step to "resolved". */}
-          <div data-hero className="laptop:-my-16">
-            <HeroJourney stops={t.hero.journey} rtl={locale === "ar"} />
+          <h1 className="font-display mx-auto mt-7 max-w-4xl text-[2.5rem] leading-[1.15] font-semibold text-balance [&:lang(en)]:tracking-tight tablet:text-6xl tablet:leading-[1.08] laptop:text-7xl">
+            <span data-hero className="block">{t.hero.title[0]}</span>
+            <span data-hero className="block bg-gradient-to-r from-(--colors-brand-200) to-(--colors-brand-400) bg-clip-text text-transparent">{t.hero.title[1]}</span>
+          </h1>
+          <p data-hero className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-pretty text-[var(--muted)] tablet:text-xl">{t.hero.subtitle}</p>
+          <div data-hero className="mt-10 flex flex-wrap items-center justify-center gap-3">
+            <Link href={demo} className={primaryBtn}>
+              {t.hero.primary}
+              <Arrow className="size-4 transition group-hover:-translate-x-1 ltr:group-hover:translate-x-1" />
+            </Link>
+            <a href="#modules" className="rounded-xl border border-[var(--line-strong)] px-6 py-3.5 font-medium transition hover:bg-[var(--card)]">
+              {t.hero.secondary}
+            </a>
           </div>
+          <ul data-hero className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-[var(--muted)]">
+            {t.hero.chips.map((c) => (
+              <li key={c} className="flex items-center gap-2">
+                <Check className="icon-size-sm text-(--colors-brand-300)" /> {c}
+              </li>
+            ))}
+          </ul>
         </Container>
+
+        {/* The product, tilted back, straightening as you scroll. */}
+        <div className="relative z-[2] mx-auto mt-16 max-w-6xl px-3 tablet:mt-20 tablet:px-8 [perspective:1600px]">
+          <div data-hero-shot className="relative">
+            <div data-tilt className="origin-top [transform-style:preserve-3d]">
+              <BrowserFrame src={`/landing/incidents-${locale}.webp`} alt={t.hero.shot} url="masar.app/incidents" priority />
+            </div>
+            {/* Two moments from the incident's life, floating over the screen. */}
+            <div className="pointer-events-none absolute inset-x-0 top-[18%] hidden laptop:block" aria-hidden>
+              {t.hero.toasts.map((toast, i) => (
+                <div
+                  key={toast.k}
+                  data-toast
+                  className={`absolute flex w-72 items-start gap-3 rounded-2xl border border-(--colors-brand-950)/8 bg-(--colors-white) p-4 text-start text-(--colors-brand-950) shadow-2xl ${
+                    i === 0 ? "-start-8 top-0" : "-end-8 top-40"
+                  }`}
+                >
+                  <span className={`grid size-9 shrink-0 place-items-center rounded-xl text-white ${i === 0 ? "bg-(--colors-amber-500)" : "lp-grad-bg"}`}>
+                    {i === 0 ? <Fuel className="icon-size-md" /> : <CircleCheck className="icon-size-md" />}
+                  </span>
+                  <span>
+                    <span className="block text-sm font-semibold">{toast.title}</span>
+                    <span className="mt-0.5 block text-xs text-(--colors-brand-950)/60">{toast.meta}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        {/* The ink fades into the next section under the screenshot. */}
+        <div className="absolute inset-x-0 bottom-0 h-1/4 bg-(--colors-brand-50)" />
       </section>
 
-      {/* 02 · Problem */}
-      <section data-section="problem" className="t-light relative overflow-hidden py-28 tablet:py-36">
-        <div className="lp-glows" style={{ "--ax": "10%", "--ay": "20%", "--bx": "95%", "--by": "85%" } as React.CSSProperties} />
-        <Container className="grid gap-16 laptop:grid-cols-2 laptop:items-center">
+      {/* Problem, with the numbers behind it. */}
+      <section data-section="problem" className="t-dark relative overflow-hidden pt-20 pb-24 tablet:pt-28 tablet:pb-32">
+        <Container className="grid gap-12 laptop:grid-cols-[1fr_1.2fr] laptop:items-end">
           <div>
-            <Waypoint n="02" label={t.problem.eyebrow} />
-            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight text-balance tablet:text-5xl">
-              {t.problem.title}
-            </h2>
-            <p data-reveal className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--muted)]">{t.problem.body}</p>
+            <Eyebrow>{t.problem.eyebrow}</Eyebrow>
+            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold text-balance [&:lang(en)]:tracking-tight tablet:text-5xl">{t.problem.title}</h2>
           </div>
-          <div className="relative h-72 tablet:h-80" aria-hidden>
-            {t.problem.fragments.map((f, i) => (
-              <span
-                key={f}
-                data-fragment
-                className="absolute rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-4 py-2.5 text-sm font-medium shadow-lg shadow-[color-mix(in_oklch,var(--ink)_6%,transparent)]"
-                style={{ top: `${[6, 22, 44, 60, 78, 36][i]}%`, insetInlineStart: `${[8, 52, 22, 62, 12, 70][i]}%` }}
-              >
-                <span className="me-2 inline-block size-2 rounded-full lp-grad-bg align-middle" />
-                {f}
-              </span>
-            ))}
-          </div>
+          <p data-reveal className="text-lg leading-relaxed text-[var(--muted)]">{t.problem.body}</p>
         </Container>
-        <Container className="mt-20">
-          <div className="grid gap-px overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--line-strong)] tablet:grid-cols-3">
+        <Container className="mt-14">
+          <div className="grid gap-4 tablet:grid-cols-3">
             {t.problem.stats.map((st) => (
-              <div key={st.n} data-reveal className="bg-[var(--card)] p-7">
-                <div className="font-display w-fit text-4xl font-semibold lp-grad-text" dir="ltr">{st.n}</div>
-                <div className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{st.l}</div>
+              <div key={st.n} data-reveal className="rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] p-7">
+                <div className="font-display w-fit text-5xl font-semibold lp-grad-text" dir="ltr">{st.n}</div>
+                <div className="mt-3 leading-relaxed text-[var(--muted)]">{st.l}</div>
               </div>
             ))}
           </div>
@@ -466,12 +325,26 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
         </Container>
       </section>
 
-      {/* 03 · Story (pinned) */}
+      {/* Product tour: real screens, one module at a time. */}
+      <section id="modules" data-section="tour" className="t-light relative overflow-hidden py-24 tablet:py-32">
+        <Container>
+          <div className="max-w-2xl">
+            <Eyebrow>{t.tour.eyebrow}</Eyebrow>
+            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold text-balance [&:lang(en)]:tracking-tight tablet:text-5xl">{t.tour.title}</h2>
+            <p data-reveal className="mt-5 text-lg leading-relaxed text-[var(--muted)]">{t.tour.body}</p>
+          </div>
+          <div data-reveal className="mt-12">
+            <ProductTour t={t.tour} locale={locale} />
+          </div>
+        </Container>
+      </section>
+
+      {/* Story (pinned) */}
       <section id="story" data-section="story" className="t-dark relative z-[3]">
         <div data-story-pin className="relative overflow-hidden py-24 laptop:flex laptop:h-svh laptop:items-center laptop:py-0">
           <div className="lp-glows" style={{ "--ax": "90%", "--ay": "8%", "--bx": "6%", "--by": "92%" } as React.CSSProperties} />
           <Container>
-            <Waypoint n="03" label={s.eyebrow} />
+            <Eyebrow>{s.eyebrow}</Eyebrow>
             <div className="grid gap-12 laptop:grid-cols-[1fr_1.1fr] laptop:gap-16">
               <div>
                 <h2 data-reveal className="font-display text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight tablet:text-5xl">{s.title}</h2>
@@ -506,78 +379,27 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
         </div>
       </section>
 
-      {/* 04 · Modules */}
-      <section id="modules" data-section="modules" className="t-light relative overflow-hidden py-28 tablet:py-36">
-        <div className="lp-glows" style={{ "--ax": "50%", "--ay": "60%", "--bx": "95%", "--by": "5%" } as React.CSSProperties} />
+      {/* Fuel calculator: ink, interactive. */}
+      <section data-section="calc" className="t-ink relative overflow-hidden py-24 tablet:py-32">
+        <div className="lp-grid" />
         <Container>
-          <Waypoint n="04" label={t.modules.eyebrow} />
           <div className="max-w-2xl">
-            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight tablet:text-5xl">{t.modules.title}</h2>
-            <p data-reveal className="mt-5 text-lg leading-relaxed text-[var(--muted)]">{t.modules.body}</p>
+            <Eyebrow>{t.calc.eyebrow}</Eyebrow>
+            <h2 data-reveal className="font-display text-4xl leading-tight font-semibold text-balance [&:lang(en)]:tracking-tight tablet:text-5xl">{t.calc.title}</h2>
+            <p data-reveal className="mt-5 text-lg leading-relaxed text-[var(--muted)]">{t.calc.body}</p>
           </div>
-
-          <div className="relative mt-16">
-            {/* Desktop: hub with route lines out to each module. */}
-            <svg viewBox="0 0 1000 520" className="absolute inset-0 hidden h-full w-full laptop:block" aria-hidden preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="hub-grad" gradientUnits="userSpaceOnUse" x1="180" y1="0" x2="820" y2="520">
-                  <stop offset="0" stopColor="var(--colors-brand-800)" />
-                  <stop offset="0.5" stopColor="var(--colors-brand-600)" />
-                  <stop offset="1" stopColor="var(--colors-brand-500)" />
-                </linearGradient>
-              </defs>
-              {[
-                "M500 260 L500 200 L420 120 L180 120",
-                "M500 260 L500 200 L580 120 L820 120",
-                "M500 260 L360 260 L180 400",
-                "M500 260 L640 260 L820 400",
-                "M500 260 L500 440",
-              ].map((d) => (
-                <g key={d}>
-                  <path data-hub-line d={d} fill="none" stroke="url(#hub-grad)" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-                  <path d={d} fill="none" stroke="var(--colors-white)" strokeOpacity="0.9" strokeWidth="2" strokeDasharray="3 11" className="lp-flow" vectorEffect="non-scaling-stroke" />
-                </g>
-              ))}
-            </svg>
-            <div className="relative grid gap-4 tablet:grid-cols-2 laptop:block laptop:h-[520px]">
-              <div data-hub className="order-first mx-auto grid size-28 place-items-center rounded-2xl lp-grad-bg text-white shadow-2xl tablet:col-span-2 laptop:absolute laptop:start-1/2 laptop:top-1/2 laptop:-translate-y-1/2 laptop:ltr:-translate-x-1/2 laptop:rtl:translate-x-1/2">
-                <div className="text-center">
-                  <Route className="mx-auto size-7" />
-                  <div className="font-display mt-1.5 text-lg font-semibold">{t.modules.hub}</div>
-                </div>
-              </div>
-              {t.modules.items.map((m, i) => {
-                const Icon = MODULE_ICON[m.k as keyof typeof MODULE_ICON];
-                const pos = [
-                  "laptop:top-[8%] laptop:start-[2%]",
-                  "laptop:top-[8%] laptop:end-[2%]",
-                  "laptop:top-[64%] laptop:start-[2%]",
-                  "laptop:top-[64%] laptop:end-[2%]",
-                  "laptop:bottom-0 laptop:start-1/2 laptop:ltr:-translate-x-1/2 laptop:rtl:translate-x-1/2",
-                ][i];
-                return (
-                  <div key={m.k} data-module className={`rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] p-5 laptop:absolute laptop:w-[300px] ${pos}`}>
-                    <div className="flex items-center gap-3">
-                      <span className="lp-icon size-10 rounded-xl">
-                        <Icon className="icon-size-lg" />
-                      </span>
-                      <span className="font-display text-lg font-semibold">{m.title}</span>
-                    </div>
-                    <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">{m.body}</p>
-                  </div>
-                );
-              })}
-            </div>
+          <div data-reveal className="mt-12">
+            <FuelCalculator t={t.calc} locale={locale} />
           </div>
         </Container>
       </section>
 
-      {/* 05 · Driver app */}
-      <section id="driver" data-section="driver" className="t-dark relative overflow-hidden py-28 tablet:py-36">
+      {/* Driver app */}
+      <section id="driver" data-section="driver" className="t-light relative overflow-hidden py-24 tablet:py-32">
         <div className="lp-glows" style={{ "--ax": "12%", "--ay": "12%", "--bx": "88%", "--by": "88%" } as React.CSSProperties} />
         <Container className="grid items-center gap-16 laptop:grid-cols-2">
           <div>
-            <Waypoint n="05" label={t.driver.eyebrow} />
+            <Eyebrow>{t.driver.eyebrow}</Eyebrow>
             <h2 data-reveal className="font-display text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight text-balance tablet:text-5xl">{t.driver.title}</h2>
             <p data-reveal className="mt-6 text-lg leading-relaxed text-[var(--muted)]">{t.driver.body}</p>
             <ul className="mt-8 grid gap-3 tablet:grid-cols-2">
@@ -628,12 +450,12 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
         </Container>
       </section>
 
-      {/* 06 · Compliance */}
-      <section id="compliance" data-section="compliance" className="t-light relative overflow-hidden py-28 tablet:py-36">
+      {/* Compliance */}
+      <section id="compliance" data-section="compliance" className="t-dark relative overflow-hidden py-24 tablet:py-32">
         <div className="lp-glows" style={{ "--ax": "15%", "--ay": "30%", "--bx": "90%", "--by": "90%" } as React.CSSProperties} />
         <Container className="grid items-center gap-16 laptop:grid-cols-[1fr_1.1fr]">
           <div>
-            <Waypoint n="06" label={t.compliance.eyebrow} />
+            <Eyebrow>{t.compliance.eyebrow}</Eyebrow>
             <h2 data-reveal className="font-display text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight text-balance tablet:text-5xl">{t.compliance.title}</h2>
             <p data-reveal className="mt-6 text-lg leading-relaxed text-[var(--muted)]">{t.compliance.body}</p>
           </div>
@@ -694,54 +516,56 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
         </Container>
       </section>
 
-      {/* 07 · Built for Saudi */}
-      <section data-section="saudi" className="t-dark relative overflow-hidden py-28 tablet:py-36">
-        <div className="lp-glows" style={{ "--ax": "88%", "--ay": "90%", "--bx": "8%", "--by": "6%" } as React.CSSProperties} />
+      {/* Built for Saudi, and who it's for. */}
+      <section data-section="saudi" className="t-light relative overflow-hidden py-24 tablet:py-32">
         <Container>
-          <Waypoint n="07" label={t.saudi.eyebrow} />
-          <h2 data-reveal className="font-display max-w-2xl text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight tablet:text-5xl">{t.saudi.title}</h2>
-          <div className="mt-14 grid gap-4 tablet:grid-cols-2 laptop:grid-cols-3">
-            {t.saudi.items.map((it, i) => {
-              const Icon = SAUDI_ICON[i];
-              return (
-                <div key={it.title} data-reveal className="group rounded-2xl border border-[var(--line-strong)] bg-[var(--card)]/80 p-6 backdrop-blur transition hover:border-[var(--route)]/50">
-                  <span className="lp-icon size-11 rounded-xl"><Icon className="icon-size-lg" /></span>
-                  <div className="font-display mt-5 text-lg font-semibold">{it.title}</div>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{it.body}</p>
-                </div>
-              );
-            })}
+          <div className="grid gap-12 laptop:grid-cols-[1fr_2fr]">
+            <div>
+              <Eyebrow>{t.saudi.eyebrow}</Eyebrow>
+              <h2 data-reveal className="font-display text-4xl leading-tight font-semibold text-balance [&:lang(en)]:tracking-tight tablet:text-5xl">{t.saudi.title}</h2>
+            </div>
+            <div className="grid gap-x-8 gap-y-8 tablet:grid-cols-2">
+              {t.saudi.items.map((it, i) => {
+                const Icon = SAUDI_ICON[i];
+                return (
+                  <div key={it.title} data-reveal className="flex gap-4">
+                    <span className="lp-icon size-11 shrink-0 rounded-xl"><Icon className="icon-size-lg" /></span>
+                    <div>
+                      <div className="font-display text-lg font-semibold">{it.title}</div>
+                      <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">{it.body}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-20 rounded-3xl border border-[var(--line-strong)] bg-(--colors-brand-50) p-6 tablet:p-10">
+            <div className="flex flex-col gap-2 tablet:flex-row tablet:items-baseline tablet:justify-between">
+              <h3 data-reveal className="font-display text-2xl font-semibold [&:lang(en)]:tracking-tight tablet:text-3xl">{t.who.title}</h3>
+              <span className="text-sm font-semibold text-[var(--route)]">{t.who.eyebrow}</span>
+            </div>
+            <div className="mt-8 grid gap-4 tablet:grid-cols-3">
+              {t.who.items.map((it, i) => {
+                const Icon = WHO_ICON[i];
+                return (
+                  <div key={it.title} data-reveal className="rounded-2xl bg-(--colors-white) p-6 shadow-sm">
+                    <Icon className="icon-size-xl text-[var(--route)]" />
+                    <div className="font-display mt-4 text-lg font-semibold">{it.title}</div>
+                    <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">{it.body}</p>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </Container>
       </section>
 
-      {/* 08 · Who */}
-      <section data-section="who" className="t-light relative overflow-hidden py-28 tablet:py-36">
-        <div className="lp-glows" style={{ "--ax": "90%", "--ay": "15%", "--bx": "10%", "--by": "95%" } as React.CSSProperties} />
-        <Container>
-          <Waypoint n="08" label={t.who.eyebrow} />
-          <h2 data-reveal className="font-display max-w-2xl text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight tablet:text-5xl">{t.who.title}</h2>
-          <div className="mt-14 grid gap-4 tablet:grid-cols-3">
-            {t.who.items.map((it, i) => {
-              const Icon = WHO_ICON[i];
-              return (
-                <div key={it.title} data-reveal className="relative overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] p-7">
-                  <div className="pointer-events-none absolute -end-10 -top-10 size-36 rounded-full bg-[var(--route)]/20 blur-2xl" />
-                  <span className="lp-icon relative size-12 rounded-2xl"><Icon className="icon-size-xl" /></span>
-                  <div className="font-display relative mt-6 text-xl font-semibold">{it.title}</div>
-                  <p className="relative mt-2 text-sm leading-relaxed text-[var(--muted)]">{it.body}</p>
-                </div>
-              );
-            })}
-          </div>
-        </Container>
-      </section>
-
-      {/* 09 · FAQ */}
+      {/* FAQ */}
       <section id="faq" data-section="faq" className="t-light relative border-t border-[var(--line-strong)] py-28 tablet:py-32">
         <Container className="grid gap-12 laptop:grid-cols-[1fr_1.6fr]">
           <div>
-            <Waypoint n="09" label={t.faq.eyebrow} />
+            <Eyebrow>{t.faq.eyebrow}</Eyebrow>
             <h2 data-reveal className="font-display text-4xl font-semibold [&:lang(en)]:tracking-tight">{t.faq.title}</h2>
           </div>
           <div className="divide-y divide-[var(--line-strong)] border-y border-[var(--line-strong)]">
@@ -758,32 +582,24 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
         </Container>
       </section>
 
-      {/* 10 · Destination */}
-      <section data-section="cta" className="t-dark relative overflow-hidden pt-40 pb-28 text-center">
-        <div className="lp-glows" style={{ "--ax": "50%", "--ay": "100%", "--bx": "15%", "--by": "10%" } as React.CSSProperties} />
-        <div className="relative z-[2] mx-auto max-w-3xl px-5">
-          <div data-pin className="mx-auto flex w-fit flex-col items-center">
-            <span className="relative grid size-16 place-items-center">
-              <span className="absolute inset-0 animate-ping rounded-full bg-[var(--aqua)]/30" />
-              <span data-pin-anchor className="lp-icon relative size-12 rounded-full">
-                <MapPin className="icon-size-xl" />
-              </span>
-            </span>
-            <span className="mt-3 text-sm font-medium text-[var(--route)]">{t.cta.arrived}</span>
-          </div>
-          <h2 data-reveal className="font-display mt-10 text-4xl leading-tight font-semibold [&:lang(en)]:tracking-tight text-balance tablet:text-6xl"><span className="lp-grad-text">{t.cta.title}</span></h2>
+      {/* Close: ink. */}
+      <section data-section="cta" className="t-ink relative overflow-hidden pt-28 pb-12 tablet:pt-36">
+        <div className="lp-grid" />
+        <div className="pointer-events-none absolute -bottom-40 start-1/2 h-[420px] w-[800px] -translate-x-1/2 rounded-full bg-(--colors-brand-500)/25 blur-[140px] rtl:translate-x-1/2" />
+        <div className="relative z-[2] mx-auto max-w-3xl px-5 text-center">
+          <h2 data-reveal className="font-display text-4xl leading-tight font-semibold text-balance [&:lang(en)]:tracking-tight tablet:text-6xl">{t.cta.title}</h2>
           <p data-reveal className="mt-5 text-lg text-[var(--muted)]">{t.cta.body}</p>
           <div data-reveal className="mt-10">
-            <Link href={demo} className="group inline-flex items-center gap-2 rounded-xl lp-grad-bg px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-[color-mix(in_oklch,var(--colors-brand-600)_30%,transparent)] transition hover:brightness-110">
+            <Link href={demo} className={`${primaryBtn} px-8 py-4 text-lg`}>
               {t.cta.primary}
               <Arrow className="size-5 transition group-hover:-translate-x-1 ltr:group-hover:translate-x-1" />
             </Link>
           </div>
         </div>
 
-        <footer className="relative z-[2] mx-auto mt-32 flex max-w-6xl flex-col items-center justify-between gap-6 border-t border-[var(--line)] px-5 pt-8 text-sm text-[var(--muted)] tablet:flex-row tablet:px-8">
+        <footer className="relative z-[2] mx-auto mt-28 flex max-w-6xl flex-col items-center justify-between gap-6 border-t border-[var(--line)] px-5 pt-8 text-sm text-[var(--muted)] tablet:flex-row tablet:px-8">
           <div className="flex items-center gap-4">
-            <Logo name={appName} className="font-display text-xl" markClassName="size-8" />
+            <Logo name={appName} className="font-display text-xl text-white" markClassName="size-8" />
             <span className="hidden tablet:inline">{t.footer.tagline}</span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-5">
@@ -792,7 +608,7 @@ export function MasarLanding({ locale, t, appName, demoMode }: { locale: Locale;
             <span>{t.footer.madeBy}</span>
           </div>
         </footer>
-        <p className="relative z-[2] mt-6 text-xs text-[var(--muted)]">{t.footer.note}</p>
+        <p className="relative z-[2] mt-6 text-center text-xs text-[var(--muted)]">{t.footer.note}</p>
       </section>
     </div>
   );

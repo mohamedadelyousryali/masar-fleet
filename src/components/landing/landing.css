@@ -27,6 +27,48 @@
   color: var(--fg);
 }
 
+/* Ink sections: the brand's darkest teal, for the hero, the calculator and
+   the close. Text is white; accents move up the ramp to stay readable. */
+.landing .t-ink {
+  --bg: var(--colors-brand-950);
+  --fg: var(--colors-white);
+  --card: color-mix(in oklch, var(--colors-white) 6%, transparent);
+  --muted: color-mix(in oklch, var(--colors-white) 72%, transparent);
+  --line: color-mix(in oklch, var(--colors-white) 8%, transparent);
+  --line-strong: color-mix(in oklch, var(--colors-white) 14%, transparent);
+  --route: var(--colors-brand-300);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* A faint grid on ink sections, fading out at the edges. */
+.landing .lp-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in oklch, var(--colors-white) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, var(--colors-white) 5%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 85%);
+}
+
+/* The product screenshot frame: a browser window. */
+.landing .lp-frame {
+  border-radius: 14px;
+  background: var(--colors-white);
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--colors-brand-950) 10%, transparent),
+    0 30px 80px -20px color-mix(in oklch, var(--colors-brand-950) 45%, transparent),
+    0 12px 24px -12px color-mix(in oklch, var(--colors-brand-950) 25%, transparent);
+  overflow: hidden;
+}
+
+/* Range inputs in the calculator. */
+.landing input[type="range"] {
+  accent-color: var(--colors-brand-400);
+}
+
 .landing .t-light {
   --bg: var(--colors-white);
   --fg: var(--ink);
@@ -60,16 +102,6 @@
   }
 }
 
-/* Waypoints on the route spine light up when the line reaches them. */
-.landing [data-wp] {
-  transition: background-color 0.4s, box-shadow 0.4s, color 0.4s;
-}
-.landing [data-wp].is-reached {
-  background: var(--grad);
-  border-color: transparent;
-  color: var(--colors-white);
-  box-shadow: 0 0 0 6px color-mix(in oklch, var(--colors-brand-600) 18%, transparent);
-}
 
 .landing [data-step] {
   transition: opacity 0.35s, color 0.35s;
