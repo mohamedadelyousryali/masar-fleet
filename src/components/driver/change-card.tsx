@@ -1,8 +1,6 @@
 "use client";
 
 
-import { Button } from "@/components/atoms/button";
-import { ChoiceTile } from "@/components/molecules/choice-tile";
 import { Check, Coffee, Fuel, PackageMinus, PackagePlus, PackageX, Pencil, Phone, Receipt, TriangleAlert, Volume2, Wrench, type LucideIcon } from "lucide-react";
 import { driverAckAction } from "@/server/actions";
 import { useAction } from "@/lib/use-action";
@@ -47,7 +45,7 @@ export function ChangeCard({
     window.speechSynthesis.speak(u);
   };
   return (
-    <div role="alertdialog" aria-modal="true" className="fixed inset-0 z-50 flex flex-col bg-brand-solid text-on-brand [--tile-ink:var(--color-text-brand)]">
+    <div role="alertdialog" aria-modal="true" className="fixed inset-0 z-50 flex flex-col bg-brand-solid text-on-brand">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-8 p-6 text-center">
         <p className="text-body [&:lang(en)]:tracking-wide uppercase opacity-80">{labels.important}</p>
         <span className="grid size-28 place-items-center rounded-full bg-(--color-text-on-brand)/20">
@@ -56,14 +54,19 @@ export function ChangeCard({
         <p dir={rtl ? "rtl" : "ltr"} className="text-heading leading-relaxed">
           {text}
         </p>
-        <Button variant="inverse" onClick={speak} leadingIcon={<Volume2 />} className="rounded-full">
+        <button onClick={speak} className="flex items-center gap-2 rounded-full border border-(--color-text-on-brand)/40 px-4 py-2 text-body">
+          <Volume2 className="icon-size-md" />
           {labels.listen}
-        </Button>
+        </button>
       </div>
       <div className="mx-auto w-full max-w-md p-6">
-        <ChoiceTile tone="inverse" fill disabled={pending} onClick={() => act(() => driverAckAction(messageId))} className="w-full">
+        <button
+          disabled={pending}
+          onClick={() => act(() => driverAckAction(messageId))}
+          className="h-16 w-full rounded-2xl bg-(--color-text-on-brand) text-subtitle text-brand disabled:opacity-60"
+        >
           {labels.understood}
-        </ChoiceTile>
+        </button>
       </div>
     </div>
   );

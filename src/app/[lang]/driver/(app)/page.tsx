@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { buttonVariants } from "@/components/atoms/button";
 import { CircleCheck, Fuel, MapPin, Wrench } from "lucide-react";
 import { Card, CardContent } from "@/components/molecules/card";
 import { PlateNumber } from "@/components/atoms/plate-number";
@@ -48,9 +47,9 @@ export default async function DriverToday() {
             <Link prefetch={false}
               href={`/${lang}/driver/fuel`}
               aria-label={t.fuelLog.title}
-              className={buttonVariants({ variant: "secondary", size: "lg" })}
+              className="flex h-11 items-center gap-1.5 rounded-xl border-medium px-3 text-body-strong hover:border-brand"
             >
-              <Fuel />
+              <Fuel className="icon-size-lg" />
               {t.fuelLog.button}
             </Link>
           </div>
