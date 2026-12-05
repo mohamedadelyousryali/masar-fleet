@@ -9,6 +9,9 @@ import { driverSignInAction } from "@/server/auth-actions";
 import { cn } from "@/lib/utils";
 import { Alert } from "@/components/molecules/alert";
 
+// A keypad key: the secondary Button, as tall and round as a phone keypad.
+const KEY = "h-14 w-full rounded-2xl text-heading";
+
 type Labels = {
   phone: string;
   pin: string;
@@ -71,22 +74,23 @@ export function PinSignIn({ lang, next, labels }: { lang: string; next?: string;
         {/* Always laid out like a phone keypad, left to right. */}
         <div dir="ltr" className="grid grid-cols-3 gap-2">
           {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
-            <button key={d} type="button" onClick={() => press(d)} className="h-14 rounded-2xl border bg-surface text-heading active:bg-neutral-subtle">
+            <Button key={d} variant="secondary" onClick={() => press(d)} className={KEY}>
               {d}
-            </button>
+            </Button>
           ))}
           <span />
-          <button type="button" onClick={() => press("0")} className="h-14 rounded-2xl border bg-surface text-heading active:bg-neutral-subtle">
+          <Button variant="secondary" onClick={() => press("0")} className={KEY}>
             0
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="ghost"
+            iconOnly
             onClick={() => setPin((p) => p.slice(0, -1))}
             aria-label={labels.deleteDigit}
-            className="grid h-14 place-items-center rounded-2xl text-tertiary active:bg-neutral-subtle"
+            className="size-auto h-14 w-full rounded-2xl text-tertiary [&_svg]:size-(--icon-size-xl)"
           >
-            <Delete className="icon-size-xl" />
-          </button>
+            <Delete />
+          </Button>
         </div>
       </div>
 

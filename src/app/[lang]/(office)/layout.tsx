@@ -97,7 +97,7 @@ export default async function OfficeLayout({ children }: LayoutProps<"/[lang]">)
             locale={locale}
             items={bellItems}
             unread={unread}
-            labels={{ title: t.notifications.title, empty: t.notifications.empty, markAll: t.notifications.markAll, push: t.notifications.push }}
+            labels={{ title: t.notifications.title, empty: t.notifications.empty, markAll: t.notifications.markAll, push: t.notifications.push, close: t.notifications.close }}
           />
         </header>
         <EmergencyBanner
