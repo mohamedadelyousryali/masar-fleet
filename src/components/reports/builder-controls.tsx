@@ -1,5 +1,6 @@
 "use client";
 
+import { segmentClass, segmentedClass } from "@/components/atoms/segmented";
 import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChartColumn, ChartBar, ChartLine, ChartPie, RotateCcw, Table2, X } from "lucide-react";
@@ -99,14 +100,16 @@ export function BuilderControls({
             <li key={m} className="flex items-center justify-between gap-2 rounded-lg border bg-neutral-subtle/40 px-2.5 py-1">
               <span>{measureName(m)}</span>
               {config.measures.length > 1 && (
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  iconOnly
                   onClick={() => go({ measures: config.measures.filter((x) => x !== m) })}
- className="rounded-md p-0.5 text-tertiary outline-none transition-colors hover:bg-surface-hover hover:text-default focus-visible:focus-ring"
                   aria-label={`${b.remove} ${measureName(m)}`}
+                  className="text-tertiary hover:text-default"
                 >
-                  <X className="icon-size-sm" />
-                </button>
+                  <X />
+                </Button>
               )}
             </li>
           ))}
@@ -138,7 +141,7 @@ export function BuilderControls({
       </Section>
 
       <Section label={b.chart} hint={!donutOk ? b.donutHint : undefined}>
-        <div className="grid grid-cols-5 gap-1" role="radiogroup" aria-label={b.chart}>
+        <div className={cn(segmentedClass, "grid grid-cols-5")} role="radiogroup" aria-label={b.chart}>
           {CHARTS.map((k) => {
             const Icon = CHART_ICONS[k];
             const disabled = k === "donut" && !donutOk;
@@ -152,12 +155,9 @@ export function BuilderControls({
                 onClick={() => go({ chart: k })}
                 title={rb.charts[k]}
                 data-testid={`b-chart-${k}`}
-                className={cn(
-                  "grid h-9 place-items-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-                  config.chart === k ? "border-brand/40 bg-brand-subtle text-brand" : "hover:bg-surface-hover"
-                )}
+                className={cn(segmentClass(config.chart === k), "justify-center")}
               >
-                <Icon className={cn("icon-size-md", k === "hbar" && "rtl:-scale-x-100")} />
+                <Icon className={cn(k === "hbar" && "rtl:-scale-x-100")} />
                 <span className="sr-only">{rb.charts[k]}</span>
               </button>
             );
@@ -172,14 +172,16 @@ export function BuilderControls({
               <li key={`${f.dim}:${f.value}`} className="inline-flex items-center gap-1 rounded-full border bg-neutral-subtle/40 py-0.5 ps-2.5 pe-1 text-caption">
                 <span className="text-tertiary">{dimName(f.dim)}:</span>
                 <span>{options[f.dim]?.find((o) => o.k === f.value)?.l ?? f.value}</span>
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  iconOnly
                   onClick={() => go({ filters: config.filters.filter((_, j) => j !== i) })}
- className="rounded-full p-0.5 text-tertiary outline-none transition-colors focus-visible:focus-ring hover:bg-surface-hover hover:text-default"
                   aria-label={b.remove}
+                  className="rounded-full text-tertiary hover:text-default"
                 >
-                  <X className="icon-size-xs" />
-                </button>
+                  <X />
+                </Button>
               </li>
             ))}
           </ul>

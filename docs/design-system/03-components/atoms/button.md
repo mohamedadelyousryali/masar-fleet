@@ -40,7 +40,8 @@ Runs an action: save, send, open, delete. One `variant` says how loud it is and 
 | `info` | `--color-bg-info-solid` | `--color-text-on-info` | An action tied to an info message |
 | `success` | `--color-bg-success-solid` | `--color-text-on-success` | The driver's confirm actions: Delivered, Collected |
 | `warning` | `--color-bg-warning-solid` | `--color-text-on-warning` | An action tied to a warning message |
-| `link` | — | `--color-text-brand` | An action inside a sentence |
+| `link` | — | `--color-text-brand` | An action inside a sentence. No box: it takes the line's size |
+| `text` | — | `--color-text-tertiary`, `--color-text-default` on hover | A quiet action beside content: download the template, show the columns, edit a value inline. No box |
 
 ## Sizes
 
@@ -48,17 +49,18 @@ A size says where the button sits in the page. The height is the same on every s
 
 | Size | Height | Use it for |
 |---|---|---|
+| `xs` | 20 (`--control-height-xs`) | Icon only: the X that removes a file, a filter or a list item |
 | `sm` | 28 (`--control-height-sm`) | Row and card actions, filters |
 | `md` (default) | 36 (`--control-height`) | Forms, page headers, sheets, sign-in |
 | `lg` | 44 (`--control-height-lg`) | The main action on a phone screen: the driver app, a sheet's footer. Full width |
 
-`iconOnly` makes a square of the same height. `sm` and `md` keep their look but their hit area grows to `--control-touch-target` (44 on touch screens).
+`iconOnly` makes a square of the same height. `link` and `text` ignore the size: they take the line's. `xs`, `sm` and `md` keep their look but their hit area grows to `--control-touch-target` (44 on touch screens).
 
 ## States
 
 | State | What changes |
 |---|---|
-| `hover` · `pressed` | primary: `--color-bg-brand-solid-hover`; danger, info, success, warning: `--color-bg-{variant}-solid-hover`. secondary and ghost: `--color-bg-surface-hover`, then `--color-bg-surface-pressed`. link: underline |
+| `hover` · `pressed` | primary: `--color-bg-brand-solid-hover`; danger, info, success, warning: `--color-bg-{variant}-solid-hover`. secondary and ghost: `--color-bg-surface-hover`, then `--color-bg-surface-pressed`. link: underline. text: `--color-text-default` and underline |
 | `focused` | `focus-ring`, keyboard only |
 | `disabled` | `--color-text-disabled`, `--color-icon-disabled`, filled variants on `--color-bg-surface-hover`. No opacity |
 | `loading` | The spinner, `aria-busy`, same width, no clicks, still focusable |
@@ -92,8 +94,8 @@ A verb, then what: «إضافة مركبة» / "Add vehicle". For delete, say wh
 
 | Prop | Type | Default |
 |---|---|---|
-| `variant` | `"primary" \| "secondary" \| "ghost" \| "danger" \| "info" \| "success" \| "warning" \| "link"` | `"primary"` |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` |
+| `variant` | `"primary" \| "secondary" \| "ghost" \| "danger" \| "info" \| "success" \| "warning" \| "link" \| "text"` | `"primary"` |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` |
 | `iconOnly` | `boolean` (needs `aria-label`) | `false` |
 | `leadingIcon` · `trailingIcon` | `ReactNode` | — |
 | `loading` · `disabled` | `boolean` | `false` |
@@ -110,7 +112,7 @@ A verb, then what: «إضافة مركبة» / "Add vehicle". For delete, say wh
 
 | Property | Kind | Values |
 |---|---|---|
-| `Variant` | Variant | `primary` · `secondary` · `ghost` · `danger` · `info` · `success` · `warning` · `link` |
+| `Variant` | Variant | `primary` · `secondary` · `ghost` · `danger` · `info` · `success` · `warning` · `link` · `text` |
 | `Size` | Variant | `sm` · `md` · `lg` (height bound to `control/height/*`) |
 | `State` | Variant | `default` · `hover` · `pressed` · `focused` · `disabled` · `loading` |
 | `Icon only` | Variant | `false` · `true` |

@@ -1,5 +1,6 @@
 "use client";
 
+import { segmentClass, segmentedClass } from "@/components/atoms/segmented";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRightLeft, Check, MessageSquare, Phone, Sparkles, Wrench, Zap } from "lucide-react";
@@ -137,7 +138,7 @@ export function IncidentActions(p: HandleProps) {
         p.canClose && (
           <div className="flex flex-col gap-2">
             <p className="text-body-strong">{L.needTitle}</p>
-            <div role="radiogroup" className="grid grid-cols-3 gap-1 rounded-lg bg-neutral-subtle p-1 text-caption">
+            <div role="radiogroup" className={cn(segmentedClass, "grid grid-cols-3")}>
               {(["nothing", "quick_fix", "hand_off"] as const).map((n) => (
                 <button
                   key={n}
@@ -145,7 +146,7 @@ export function IncidentActions(p: HandleProps) {
                   role="radio"
                   aria-checked={need === n}
                   onClick={() => setNeed(need === n ? null : n)}
-                  className={cn("rounded-md px-2 py-1.5 font-medium", need === n ? "bg-surface shadow-control" : "text-tertiary hover:text-default")}
+                  className={cn(segmentClass(need === n), "h-auto min-h-6 justify-center py-1 text-center whitespace-normal")}
                 >
                   {n === "nothing" ? L.nothing : n === "quick_fix" ? L.quickFix : L.handOff}
                 </button>

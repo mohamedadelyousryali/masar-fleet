@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/atoms/button";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, XAxis, YAxis } from "recharts";
 import { ChartColumn, ChevronDown } from "lucide-react";
@@ -79,15 +80,15 @@ export function ReportChart({
           ))}
         </div>
       )}
-      <button
-        type="button"
+      <Button
+        variant="text"
         onClick={() => setShowTable((x) => !x)}
         aria-expanded={showTable}
-        className="mt-3 inline-flex items-center gap-1 text-caption text-tertiary hover:text-default print:hidden"
+        className="mt-3 gap-1 text-caption hover:no-underline print:hidden"
+        leadingIcon={<ChevronDown className={cn("transition-transform", showTable && "rotate-180")} />}
       >
-        <ChevronDown className={cn("icon-size-sm transition-transform", showTable && "rotate-180")} />
         {showTable ? labels.hideData : labels.showData}
-      </button>
+      </Button>
       {/* Print always carries the numbers, not only the picture. */}
       <div className={cn("mt-2", !showTable && "hidden print:block")}>{table}</div>
     </div>
