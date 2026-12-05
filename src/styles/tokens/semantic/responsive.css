@@ -27,9 +27,11 @@
 
 /* Desktop (1024px and up). The comment after each token is its Used for. */
 :root {
+  --control-height-xs: var(--spacing-5); /* tiny control: remove a file or a filter */
   --control-height-sm: var(--spacing-7); /* small control: table rows, card actions */
   --control-height: var(--spacing-9); /* default button, input and select height */
   --control-height-lg: var(--number-44); /* large control: the main action on a phone screen (driver app) */
+  --control-icon-size-xs: var(--icon-size-xs); /* icon inside a tiny control */
   --control-icon-size-sm: var(--icon-size-sm); /* icon inside a small control */
   --control-icon-size: var(--icon-size-md); /* icon inside a control */
   --control-icon-size-lg: var(--icon-size-lg); /* icon inside a large control */

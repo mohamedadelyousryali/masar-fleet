@@ -1,5 +1,6 @@
 "use client";
 
+import { FilterChip } from "@/components/atoms/filter-chip";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { TriangleAlert, Check, ChevronDown, Search } from "lucide-react";
@@ -28,14 +29,6 @@ export type FormVehicle = {
 };
 
 // One look for every pick on the form: a chip that reads as chosen.
-const chip = (on: boolean) =>
-  cn(
- "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-body transition-colors outline-none focus-visible:focus-ring",
-    on
-      ? "border-brand/40 bg-brand-solid/10 font-medium text-brand"
-      : "hover:bg-neutral-subtle",
-  );
-
 export function NewWorkOrderForm({
   vehicles,
   initial,
@@ -145,18 +138,17 @@ export function NewWorkOrderForm({
       <FieldGroup label={mt.system}>
         <div className="flex flex-wrap gap-2" data-testid="systems">
           {SYSTEMS.map((x) => (
-            <button
+            <FilterChip
               key={x.key}
-              type="button"
-              aria-pressed={system === x.key}
+              size="md"
+              active={system === x.key}
               onClick={() => {
                 setSystem(x.key);
                 setSymptom(null);
               }}
-              className={chip(system === x.key)}
             >
               {x.label[ar ? "ar" : "en"]}
-            </button>
+            </FilterChip>
           ))}
         </div>
       </FieldGroup>
@@ -167,41 +159,21 @@ export function NewWorkOrderForm({
               ...sys.symptoms,
               { key: OTHER, label: { ar: mt.other, en: mt.other } },
             ].map((x) => (
-              <button
-                key={x.key}
-                type="button"
-                aria-pressed={symptom === x.key}
-                onClick={() => setSymptom(x.key)}
-                className={chip(symptom === x.key)}
-              >
+              <FilterChip key={x.key} size="md" active={symptom === x.key} onClick={() => setSymptom(x.key)}>
                 {x.label[ar ? "ar" : "en"]}
-              </button>
+              </FilterChip>
             ))}
           </div>
         </FieldGroup>
       )}
       <FieldGroup label={mt.canContinue}>
         <div className="flex gap-2" data-testid="can-continue">
-          <button
-            type="button"
-            aria-pressed={canContinue === true}
-            onClick={() => setCanContinue(true)}
-            className={chip(canContinue === true)}
-          >
+          <FilterChip size="md" active={canContinue === true} onClick={() => setCanContinue(true)}>
             {mt.yes}
-          </button>
-          <button
-            type="button"
-            aria-pressed={canContinue === false}
-            onClick={() => setCanContinue(false)}
-            className={cn(
-              chip(canContinue === false),
-              canContinue === false &&
-                "border-danger/40 bg-danger-solid/10 text-danger",
-            )}
-          >
+          </FilterChip>
+          <FilterChip size="md" active={canContinue === false} tone="danger" onClick={() => setCanContinue(false)}>
             {mt.no}
-          </button>
+          </FilterChip>
         </div>
       </FieldGroup>
 

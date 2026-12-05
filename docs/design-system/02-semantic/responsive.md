@@ -29,9 +29,11 @@ Buttons, inputs and selects. Mobile and Tablet get a 44px touch target.
 
 | Token | Desktop | Tablet | Mobile | Used for |
 |---|---|---|---|---|
+| `--control-height-xs` | → `--spacing-5` | = | = | Tiny control: remove a file or a filter |
 | `--control-height-sm` | → `--spacing-7` | = | = | Small control: table rows, card actions |
 | `--control-height` | → `--spacing-9` | = | = | Default button, input and select height |
 | `--control-height-lg` | → `--number-44` | = | = | Large control: the main action on a phone screen (driver app) |
+| `--control-icon-size-xs` | → `--icon-size-xs` | = | = | Icon inside a tiny control |
 | `--control-icon-size-sm` | → `--icon-size-sm` | = | = | Icon inside a small control |
 | `--control-icon-size` | → `--icon-size-md` | = | = | Icon inside a control |
 | `--control-icon-size-lg` | → `--icon-size-lg` | = | = | Icon inside a large control |

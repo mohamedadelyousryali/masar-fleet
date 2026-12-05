@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/atoms/button";
 import { useState } from "react";
 import type { Dictionary } from "@/i18n/dictionary";
 import { useAction } from "@/lib/use-action";
@@ -90,15 +91,15 @@ export function InlineCell({
 
   if (!editing)
     return (
-      <button
-        type="button"
+      <Button
+        variant="text"
         title={t.edit}
         data-inline={field}
         onClick={() => setEditing(true)}
-        className="rounded-xs px-0.5 text-start underline decoration-dotted decoration-(--color-text-tertiary)/60 underline-offset-4 hover:bg-neutral-subtle"
+        className="px-0.5 text-start text-default underline decoration-dotted decoration-(--color-text-tertiary)/60 hover:bg-neutral-subtle hover:text-default"
       >
         {label}
-      </button>
+      </Button>
     );
   return (
     <span className="inline-flex flex-col gap-0.5">

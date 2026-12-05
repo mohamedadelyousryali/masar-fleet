@@ -26,6 +26,7 @@ const DRAWN: Record<ButtonVariant, { hover: string; pressed: string }> = {
   success: { hover: "bg-success-solid-hover", pressed: "bg-success-solid-hover" },
   warning: { hover: "bg-warning-solid-hover", pressed: "bg-warning-solid-hover" },
   link: { hover: "underline", pressed: "underline" },
+  text: { hover: "text-default underline", pressed: "text-default underline" },
 };
 
 const meta = {

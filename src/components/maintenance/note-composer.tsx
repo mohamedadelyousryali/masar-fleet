@@ -185,14 +185,16 @@ function FileTile({
           </span>
         </div>
       )}
-      <button
-        type="button"
+      <Button
+        variant="secondary"
+        size="xs"
+        iconOnly
         aria-label={`${remove} ${file.name}`}
         onClick={onRemove}
-        className="absolute -end-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full border bg-surface text-tertiary opacity-0 shadow-control transition-opacity group-hover:opacity-100 hover:text-default focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+        className="absolute -end-1.5 -top-1.5 rounded-full text-tertiary opacity-0 shadow-control transition-opacity group-hover:opacity-100 hover:text-default focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
       >
-        <X className="icon-size-xs" />
-      </button>
+        <X />
+      </Button>
     </li>
   );
 }

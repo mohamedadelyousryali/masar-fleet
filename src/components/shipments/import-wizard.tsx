@@ -53,14 +53,9 @@ export function TemplateLink({
   label: string;
 }) {
   return (
-    <button
-      type="button"
-      onClick={() => saveFile("shipments-template.csv", templateCsv(today))}
-      className="inline-flex items-center gap-1.5 text-body text-tertiary underline-offset-4 hover:text-default hover:underline"
-    >
-      <Download className="icon-size-md" />
+    <Button variant="text" className="text-body" leadingIcon={<Download />} onClick={() => saveFile("shipments-template.csv", templateCsv(today))}>
       {label}
-    </button>
+    </Button>
   );
 }
 
@@ -262,13 +257,9 @@ export function ImportWizard({
             <p className="flex items-center gap-2">
               <CircleCheck className="icon-size-md icon-success" />
               {fill(t.allMatched, { n: String(match.matched) })} ·
-              <button
-                type="button"
-                className="underline-offset-4 hover:underline"
-                onClick={() => setShowMapping((x) => !x)}
-              >
+              <Button variant="link" onClick={() => setShowMapping((x) => !x)}>
                 {showMapping ? t.hide : t.show}
-              </button>
+              </Button>
             </p>
           )}
           {(match.ambiguous.length > 0 || match.missing.length > 0) && (
