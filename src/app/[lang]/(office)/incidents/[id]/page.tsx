@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/atoms/button";
 import { PageHeader } from "@/components/organisms/page-header";
 import { notFound } from "next/navigation";
 import { Clock, ExternalLink, MapPin, Phone, Route, ShieldCheck, Siren } from "lucide-react";
@@ -180,9 +181,9 @@ export default async function IncidentPage({ params }: PageProps<"/[lang]/incide
               {inc.driver ? (
                 <a
                   href={`tel:${inc.driver.phone}`}
-                  className="flex min-h-14 flex-wrap items-center justify-center gap-x-2 rounded-xl bg-danger-solid px-4 py-2 text-subtitle text-on-danger hover:bg-danger-solid/90"
+                  className={buttonVariants({ variant: "danger", size: "lg", className: "h-auto min-h-14 flex-wrap whitespace-normal py-2 text-subtitle" })}
                 >
-                  <Phone className="icon-size-lg" />
+                  <Phone />
                   {te.callDriver}
                   <span className="font-normal opacity-90" dir="ltr">
                     {inc.driver.phone}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/atoms/button";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
 import { CheckCheck, Fuel } from "lucide-react";
@@ -63,7 +64,7 @@ export default async function ThreadPage({ params }: PageProps<"/[lang]/messages
                     {m.params.txId && (
                       <Link prefetch={false}
                         href={`/${locale}/fuel?days=90&fill=${m.params.txId}`}
-                        className="mb-1 inline-flex items-center gap-1 rounded-xs bg-surface/80 px-1.5 py-0.5 text-caption text-brand hover:underline"
+                        className={buttonVariants({ variant: "link", className: "mb-1 text-caption" })}
                       >
                         <Fuel className="icon-size-xs" />
                         {fill(tm.aboutFill, { date: formatDate(new Date(m.params.fillAt), locale) })}

@@ -1,5 +1,6 @@
 "use client";
 
+import { ListRow } from "@/components/molecules/list-row";
 import { FilterChip } from "@/components/atoms/filter-chip";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -325,19 +326,16 @@ function VehiclePicker({
             )}
             {shown.map((v) => (
               <li key={v.id}>
-                <button
-                  type="button"
+                <ListRow
                   role="option"
+                  selected={v.id === value}
                   aria-selected={v.id === value}
                   onClick={() => {
                     onChange(v.id);
                     setOpen(false);
                     setQ("");
                   }}
-                  className={cn(
-                    "flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-start text-body hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none",
-                    v.id === value && "bg-brand-solid/5",
-                  )}
+                  className="rounded-lg px-2 py-1.5"
                 >
                   <PlateNumber
                     letters={v.plateLetters}
@@ -348,7 +346,7 @@ function VehiclePicker({
                   {v.id === value && (
                     <Check className="icon-size-md shrink-0 icon-brand" />
                   )}
-                </button>
+                </ListRow>
               </li>
             ))}
           </ul>

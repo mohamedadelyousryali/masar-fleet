@@ -42,6 +42,7 @@ Runs an action: save, send, open, delete. One `variant` says how loud it is and 
 | `warning` | `--color-bg-warning-solid` | `--color-text-on-warning` | An action tied to a warning message |
 | `link` | — | `--color-text-brand` | An action inside a sentence. No box: it takes the line's size |
 | `text` | — | `--color-text-tertiary`, `--color-text-default` on hover | A quiet action beside content: download the template, show the columns, edit a value inline. No box |
+| `inverse` | — | the screen's text colour, its border at 50% | A button on a full-colour screen: close or listen on the SOS check and on a message the driver must read |
 
 ## Sizes
 
@@ -94,7 +95,7 @@ A verb, then what: «إضافة مركبة» / "Add vehicle". For delete, say wh
 
 | Prop | Type | Default |
 |---|---|---|
-| `variant` | `"primary" \| "secondary" \| "ghost" \| "danger" \| "info" \| "success" \| "warning" \| "link" \| "text"` | `"primary"` |
+| `variant` | `"primary" \| "secondary" \| "ghost" \| "danger" \| "info" \| "success" \| "warning" \| "link" \| "text" \| "inverse"` | `"primary"` |
 | `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` |
 | `iconOnly` | `boolean` (needs `aria-label`) | `false` |
 | `leadingIcon` · `trailingIcon` | `ReactNode` | — |
@@ -112,7 +113,7 @@ A verb, then what: «إضافة مركبة» / "Add vehicle". For delete, say wh
 
 | Property | Kind | Values |
 |---|---|---|
-| `Variant` | Variant | `primary` · `secondary` · `ghost` · `danger` · `info` · `success` · `warning` · `link` · `text` |
+| `Variant` | Variant | `primary` · `secondary` · `ghost` · `danger` · `info` · `success` · `warning` · `link` · `text` · `inverse` |
 | `Size` | Variant | `sm` · `md` · `lg` (height bound to `control/height/*`) |
 | `State` | Variant | `default` · `hover` · `pressed` · `focused` · `disabled` · `loading` |
 | `Icon only` | Variant | `false` · `true` |

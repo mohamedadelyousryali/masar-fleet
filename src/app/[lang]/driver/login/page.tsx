@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Card } from "@/components/molecules/card";
 import { redirect } from "next/navigation";
 import { CircleCheck, Truck } from "lucide-react";
 import { PinSignIn } from "@/components/driver/pin-sign-in";
@@ -12,8 +13,9 @@ import { getRootLocale } from "@/i18n/dictionary";
 import { LANGUAGE_NAMES, driverDictionaries } from "@/i18n/driver-dictionary";
 import { getCurrentDriver } from "@/lib/session";
 import { isDemoMode } from "@/lib/env";
-import { cn } from "@/lib/utils";
 import { Alert } from "@/components/molecules/alert";
+import { cn } from "@/lib/utils";
+import { chipClass } from "@/components/atoms/filter-chip";
 
 export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/driver/login">) {
   const [lang, current, sp] = await Promise.all([getRootLocale(), getCurrentDriver(), searchParams]);
@@ -45,7 +47,7 @@ export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/d
             href={`/${l}/driver/login`}
             lang={l}
             aria-current={l === lang ? "true" : undefined}
-            className={cn("rounded-full border px-3 py-1.5 text-body", l === lang ? "border-brand bg-brand-solid text-on-brand" : "bg-surface")}
+            className={cn(chipClass(l === lang, "brand", "md"), "bg-surface")}
           >
             {LANGUAGE_NAMES[l]}
           </Link>
@@ -84,12 +86,10 @@ export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/d
             {sorted.map(({ driver: d }) => (
               <li key={d.id}>
                 <form action={driverDemoSignInAction.bind(null, d.id, lang)}>
-                  <button
-                    type="submit"
-                    className={cn(
-                      "flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-start transition hover:border-brand/50",
-                      d.id === hero?.driver.id ? "border-brand bg-brand-subtle" : "bg-surface"
-                    )}
+                  <Card
+                    render={<button type="submit" />}
+                    selected={d.id === hero?.driver.id}
+                    className="w-full flex-row items-center justify-between gap-3 p-4 text-start"
                   >
                     <span>
                       <span className="block font-medium">{lang === "ar" || lang === "ur" ? d.nameAr : d.nameEn}</span>
@@ -98,7 +98,7 @@ export default async function DriverLogin({ searchParams }: PageProps<"/[lang]/d
                       </span>
                     </span>
                     {d.id === hero?.driver.id && <Badge tone="brand" variant="solid">★</Badge>}
-                  </button>
+                  </Card>
                 </form>
               </li>
             ))}

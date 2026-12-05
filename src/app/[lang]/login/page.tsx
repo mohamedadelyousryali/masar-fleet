@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/atoms/button";
 import { redirect } from "next/navigation";
 import { CircleCheck, FlaskConical } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
@@ -55,9 +56,9 @@ export default async function SignInPage({ searchParams }: PageProps<"/[lang]/lo
         <>
           <Link prefetch={false}
             href={`/${locale}/demo${keepNext}`}
-            className="mt-6 flex items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-3 text-body-strong hover:bg-neutral-subtle"
+            className={buttonVariants({ variant: "secondary", className: "mt-6 w-full border-dashed" })}
           >
-            <FlaskConical className="icon-size-md" />
+            <FlaskConical />
             {ta.orDemo}
           </Link>
           {/* Portfolio demo: the test accounts are listed so a reviewer can try the real sign-in. */}

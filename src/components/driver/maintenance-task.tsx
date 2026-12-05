@@ -1,5 +1,7 @@
 "use client";
 
+import { buttonVariants } from "@/components/atoms/button";
+import { ChoiceTile } from "@/components/molecules/choice-tile";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, CircleCheck, MapPin, Phone, Wrench, X } from "lucide-react";
@@ -10,7 +12,6 @@ import type { DriverDictionary } from "@/i18n/driver-dictionary";
 import { Card, CardContent } from "@/components/molecules/card";
 import { useAction } from "@/lib/use-action";
 import { Input } from "@/components/atoms/input";
-import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/atoms/textarea";
 
 type Labels = DriverDictionary["maintenance"] & { yes: string; no: string; send: string };
@@ -115,8 +116,8 @@ export function MaintenanceTask({
       {(w?.phone || map) && (
         <div className="mt-3 grid grid-cols-2 gap-2">
           {w?.phone && (
-            <a href={`tel:${w.phone}`} className="flex h-11 items-center justify-center gap-2 rounded-xl border bg-surface text-body-large font-medium">
-              <Phone className="icon-size-lg" />
+            <a href={`tel:${w.phone}`} className={buttonVariants({ variant: "secondary", size: "lg" })}>
+              <Phone />
               {labels.call}
             </a>
           )}
@@ -125,9 +126,9 @@ export function MaintenanceTask({
               href={map}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-11 items-center justify-center gap-2 rounded-xl border bg-surface text-body-large font-medium"
+              className={buttonVariants({ variant: "secondary", size: "lg" })}
             >
-              <MapPin className="icon-size-lg" />
+              <MapPin />
               {labels.map}
             </a>
           )}
@@ -211,18 +212,16 @@ export function MaintenanceTask({
               <legend className="mb-1 font-medium">{labels.vehicleOk}</legend>
               <div className="grid grid-cols-2 gap-2">
                 {([true, false] as const).map((v) => (
-                  <button
+                  <ChoiceTile
                     key={String(v)}
-                    type="button"
-                    aria-pressed={ok === v}
+                    size="sm"
+                    tone={ok === v ? (v ? "success" : "danger") : "neutral"}
+                    selected={ok === v}
                     onClick={() => setOk(v)}
-                    className={cn(
-                      "min-h-11 rounded-xl border-medium bg-surface font-medium",
-                      ok === v && (v ? "border-success bg-success-solid/10" : "border-danger bg-danger-solid/10")
-                    )}
+                    className="bg-surface text-default"
                   >
                     {v ? labels.yes : labels.no}
-                  </button>
+                  </ChoiceTile>
                 ))}
               </div>
             </fieldset>
