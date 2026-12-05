@@ -1,6 +1,5 @@
 "use client";
 
-import { segmentClass, segmentedClass } from "@/components/atoms/segmented";
 import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChartColumn, ChartBar, ChartLine, ChartPie, RotateCcw, Table2, X } from "lucide-react";
@@ -141,25 +140,26 @@ export function BuilderControls({
       </Section>
 
       <Section label={b.chart} hint={!donutOk ? b.donutHint : undefined}>
-        <div className={cn(segmentedClass, "grid grid-cols-5")} role="radiogroup" aria-label={b.chart}>
+        <div className="grid grid-cols-5 gap-1" role="radiogroup" aria-label={b.chart}>
           {CHARTS.map((k) => {
             const Icon = CHART_ICONS[k];
             const disabled = k === "donut" && !donutOk;
             return (
-              <button
+              <Button
                 key={k}
-                type="button"
+                variant="secondary"
+                iconOnly
                 role="radio"
                 aria-checked={config.chart === k}
                 disabled={disabled}
                 onClick={() => go({ chart: k })}
                 title={rb.charts[k]}
+                aria-label={rb.charts[k]}
                 data-testid={`b-chart-${k}`}
-                className={cn(segmentClass(config.chart === k), "justify-center")}
+                className="w-full"
               >
                 <Icon className={cn(k === "hbar" && "rtl:-scale-x-100")} />
-                <span className="sr-only">{rb.charts[k]}</span>
-              </button>
+              </Button>
             );
           })}
         </div>
