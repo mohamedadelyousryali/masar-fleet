@@ -1,7 +1,9 @@
 name: CI
 
+# Branches and PRs only: a tag marks an old step and needs no new run.
 on:
   push:
+    branches: ["**"]
   pull_request:
 
 concurrency:
