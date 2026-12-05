@@ -1785,6 +1785,7 @@
     "empty": "Nothing new.",
     "markAll": "Mark all read",
     "push": "Push",
+    "close": "Close",
     "kinds": {
       "new_incident": "New in your team's queue",
       "assigned": "Assigned to you",

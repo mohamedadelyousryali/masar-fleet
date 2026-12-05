@@ -32,7 +32,7 @@ export function NotificationBell({
   locale: string;
   items: BellItem[];
   unread: { all: number; critical: number };
-  labels: { title: string; empty: string; markAll: string; push: string };
+  labels: { title: string; empty: string; markAll: string; push: string; close: string };
 }) {
   const [open, setOpen] = useState(false);
   const { pending, run } = useAction();
@@ -75,9 +75,9 @@ export function NotificationBell({
                   {labels.markAll}
                 </Button>
               )}
- <button onClick={() => setOpen(false)} className="rounded-md p-0.5 outline-none transition-colors hover:bg-surface-hover focus-visible:focus-ring" aria-label="close">
-                <X className="icon-size-md" />
-              </button>
+ <Button variant="ghost" size="sm" iconOnly onClick={() => setOpen(false)} aria-label={labels.close}>
+                <X />
+              </Button>
             </div>
           </div>
           {items.length === 0 ? (
