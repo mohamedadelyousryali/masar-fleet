@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "rm -rf public/storybook storybook-static && npm run build-storybook -- --quiet && mv storybook-static public/storybook && next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
