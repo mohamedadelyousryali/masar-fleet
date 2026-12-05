@@ -232,7 +232,7 @@ export function ShipmentRow({
         <Link prefetch={false}
           href={href}
           aria-label={shipmentNo(row.number)}
-          className="inline-flex rounded-xs p-1 text-tertiary hover:bg-neutral-subtle hover:text-default"
+          className={buttonVariants({ variant: "ghost", size: "xs", iconOnly: true, className: "text-tertiary hover:text-default" })}
         >
           <ChevronRight className="icon-size-md rtl:rotate-180" />
         </Link>

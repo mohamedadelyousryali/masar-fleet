@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/atoms/button";
 import { RadioTower, ShieldAlert, ShieldCheck, Clock } from "lucide-react";
 import { Badge } from "@/components/atoms/badge";
 import { complianceSnapshot } from "@/db/queries/compliance";
@@ -74,7 +75,7 @@ export async function VehicleCompliance({ vehicleId, t, locale }: { vehicleId: s
       </div>
       <div className="flex gap-2">
         {incident && (
-          <Link prefetch={false} href={`/${locale}/incidents/${incident.id}`} className="rounded-lg border px-2.5 py-1 text-label hover:bg-neutral-subtle">
+          <Link prefetch={false} href={`/${locale}/incidents/${incident.id}`} className={buttonVariants({ variant: "secondary", size: "sm" })}>
             {tc.incident}
           </Link>
         )}

@@ -233,14 +233,16 @@ function DocForm({
             </span>
           </span>
           {reading && <Spinner tone="neutral" label={te.reading} />}
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="sm"
+            iconOnly
             aria-label={`${t.remove} ${file.name}`}
             onClick={() => (setFile(null), setRead(null), setError(null))}
-            className="flex size-7 shrink-0 items-center justify-center rounded-md text-tertiary hover:bg-neutral-subtle hover:text-default"
+            className="text-tertiary hover:text-default"
           >
-            <X className="icon-size-md" />
-          </button>
+            <X />
+          </Button>
         </div>
       ) : (
         <Upload
