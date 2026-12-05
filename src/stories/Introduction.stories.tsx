@@ -1,119 +1,162 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Atom, Boxes, Globe, LayoutPanelLeft, Layers, Layers2, MapPin, Palette, Ruler, Shapes, SunMoon, Tags, Type, Waypoints } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { FIGMA_FILE, Mono, Page, Panel, Section } from "@/stories/kit/docs";
+import type { LucideIcon } from "lucide-react";
+import { ArrowRight, Atom, Boxes, Languages, Layers, Layers2, LayoutPanelLeft, MapPin, Palette, Ruler, Shapes, SunMoon, Tags, Type } from "lucide-react";
+import { Page, Section } from "@/stories/kit/docs";
 import { useStoryEnv, useT } from "@/stories/kit/env";
-import { tokens } from "@/stories/foundations/tokens";
 
-// In the same order as the sidebar and docs/design-system/.
-const PAGES = [
-  { id: "foundations-rules-naming--naming", icon: Tags, title: { ar: "التسمية", en: "Naming" }, body: { ar: "تشريح اسم الـ token والكلمات والقواعد.", en: "The anatomy of a token name, the words and the rules." } },
-  { id: "foundations-primitives--colors", icon: Palette, title: { ar: "Primitives", en: "Primitives" }, body: { ar: "القيم الخام: الألوان والأرقام والـ opacity والخط والـ shadows.", en: "The raw values: colors, numbers, opacity, type and shadows." } },
-  { id: "foundations-semantic-color--bg", icon: SunMoon, title: { ar: "Color", en: "Color" }, body: { ar: "Light وDark جنب بعض، والـ contrast.", en: "Light and Dark side by side, plus contrast." } },
-  { id: "foundations-semantic-dimension--spacing", icon: Ruler, title: { ar: "Dimension", en: "Dimension" }, body: { ar: "الـ spacing والـ radius والـ border-width والأيقونات والـ focus.", en: "Spacing, radius, border width, icon size and focus." } },
-  { id: "foundations-semantic-responsive--breakpoint", icon: Layers, title: { ar: "Responsive", en: "Responsive" }, body: { ar: "الـ breakpoints والتلات modes والـ grid.", en: "Breakpoints, the three modes and the grid." } },
-  { id: "foundations-semantic-typography--text-styles", icon: Type, title: { ar: "Typography", en: "Typography" }, body: { ar: "الـ 9 text styles، والـ modes عربي وإنجليزي.", en: "The 9 text styles, with Arabic and English modes." } },
-  { id: "foundations-semantic-elevation--box-shadow", icon: Layers2, title: { ar: "Elevation", en: "Elevation" }, body: { ar: "الـ shadows حسب الدور: surface وraised وmodal.", en: "Shadows by role: surface, raised, modal." } },
-  { id: "foundations-component-tokens--map-marker", icon: MapPin, title: { ar: "Component tokens", en: "Component tokens" }, body: { ar: "tokens لـ component واحد: علامات الخريطة واللوحة.", en: "Tokens for one component: map markers and the plate." } },
-  { id: "foundations-iconography--iconography", icon: Shapes, title: { ar: "Iconography", en: "Iconography" }, body: { ar: "أيقونات lucide اللي مستخدمة فعلًا.", en: "The lucide icons in use." } },
-  { id: "components-atoms-overview--overview", icon: Atom, title: { ar: "Atoms", en: "Atoms" }, body: { ar: "عنصر واحد أو control واحد: button وinput وbadge.", en: "One element or one control: button, input, badge." } },
-  { id: "components-molecules-overview--overview", icon: Boxes, title: { ar: "Molecules", en: "Molecules" }, body: { ar: "كام atom بيعملوا شغلانة واحدة: menu وdialog وstat card.", en: "A few atoms doing one job: a menu, a dialog, a stat card." } },
-  { id: "components-organisms-overview--overview", icon: LayoutPanelLeft, title: { ar: "Organisms", en: "Organisms" }, body: { ar: "جزء كامل من الشاشة: الـ sidebar والـ data table والـ page header.", en: "A whole section of a screen: sidebar, data table, page header." } },
+// The home page: what the system is, then the two halves of the sidebar,
+// Foundations and Components, each laid out the way the sidebar is.
+
+type L = { ar: string; en: string };
+type Link = { id: string; icon: LucideIcon; title: L; body: L };
+
+// Counted from the files, so the numbers never go stale.
+const css = (files: Record<string, unknown>) => Object.values(files).reduce<number>((n, s) => n + (String(s).match(/^\s*--[a-z0-9-]+\s*:/gim)?.length ?? 0), 0);
+const COUNT = {
+  primitive: css(import.meta.glob("/src/styles/tokens/primitives/*.css", { query: "?raw", import: "default", eager: true })),
+  semantic: css(import.meta.glob("/src/styles/tokens/semantic/*.css", { query: "?raw", import: "default", eager: true })),
+  component: css(import.meta.glob("/src/styles/tokens/components/**/*.css", { query: "?raw", import: "default", eager: true })),
+  atoms: Object.keys(import.meta.glob("/src/stories/components/atoms/[a-z]*.stories.tsx")).length,
+  molecules: Object.keys(import.meta.glob("/src/stories/components/molecules/[a-z]*.stories.tsx")).length,
+  organisms: Object.keys(import.meta.glob("/src/stories/components/organisms/[a-z]*.stories.tsx")).length,
+};
+
+const FOUNDATIONS: { group: L; items: Link[] }[] = [
+  {
+    group: { ar: "القواعد", en: "Rules" },
+    items: [{ id: "foundations-rules-naming--naming", icon: Tags, title: { ar: "التسمية", en: "Naming" }, body: { ar: "تشريح اسم الـ token والكلمات والقواعد.", en: "How a token name is built, and the words it may use." } }],
+  },
+  {
+    group: { ar: "Primitives", en: "Primitives" },
+    items: [{ id: "foundations-primitives--colors", icon: Palette, title: { ar: "Primitives", en: "Raw values" }, body: { ar: "الألوان والأرقام والـ opacity والخط والـ shadows.", en: "Colors, numbers, opacity, type and shadows. Never used in components directly." } }],
+  },
+  {
+    group: { ar: "Semantic", en: "Semantic" },
+    items: [
+      { id: "foundations-semantic-color--bg", icon: SunMoon, title: { ar: "Color", en: "Color" }, body: { ar: "Light وDark جنب بعض، والـ contrast.", en: "Light and dark side by side, with contrast checks." } },
+      { id: "foundations-semantic-typography--text-styles", icon: Type, title: { ar: "Typography", en: "Typography" }, body: { ar: "الـ text styles بالعربي والإنجليزي.", en: "Nine text styles, tuned for Arabic and English." } },
+      { id: "foundations-semantic-dimension--spacing", icon: Ruler, title: { ar: "Dimension", en: "Dimension" }, body: { ar: "الـ spacing والـ radius والأيقونات والـ focus.", en: "Spacing, radius, border width, icon size and focus." } },
+      { id: "foundations-semantic-responsive--breakpoint", icon: Layers, title: { ar: "Responsive", en: "Responsive" }, body: { ar: "الـ breakpoints والتلات modes.", en: "Breakpoints, the three modes and the grid." } },
+      { id: "foundations-semantic-elevation--box-shadow", icon: Layers2, title: { ar: "Elevation", en: "Elevation" }, body: { ar: "الـ shadows حسب الدور.", en: "Shadows by role: surface, raised, modal." } },
+    ],
+  },
+  {
+    group: { ar: "Component tokens", en: "Component tokens" },
+    items: [{ id: "foundations-component-tokens--map-marker", icon: MapPin, title: { ar: "Component tokens", en: "Component tokens" }, body: { ar: "tokens لـ component واحد.", en: "Tokens owned by one component: map markers, the plate." } }],
+  },
+  {
+    group: { ar: "Iconography", en: "Iconography" },
+    items: [{ id: "foundations-iconography--iconography", icon: Shapes, title: { ar: "Iconography", en: "Icons" }, body: { ar: "الأيقونات المستخدمة فعلًا.", en: "The lucide icons in use, by category." } }],
+  },
 ];
+
+const COMPONENTS: (Link & { count: number; examples: string })[] = [
+  { id: "components-atoms-overview--overview", icon: Atom, title: { ar: "Atoms", en: "Atoms" }, body: { ar: "عنصر واحد أو control واحد.", en: "One element or one control." }, count: COUNT.atoms, examples: "button · input · badge · switch" },
+  { id: "components-molecules-overview--overview", icon: Boxes, title: { ar: "Molecules", en: "Molecules" }, body: { ar: "كام atom بيعملوا شغلانة واحدة.", en: "A few atoms doing one job." }, count: COUNT.molecules, examples: "dialog · select · stat card · tabs" },
+  { id: "components-organisms-overview--overview", icon: LayoutPanelLeft, title: { ar: "Organisms", en: "Organisms" }, body: { ar: "جزء كامل من الشاشة.", en: "A whole section of a screen." }, count: COUNT.organisms, examples: "sidebar · data table · sheet" },
+];
+
+const go = (id: string) => `?path=/story/${id}`;
+
+function Card({ l, children }: { l: Link; children?: React.ReactNode }) {
+  const t = useT();
+  return (
+    <a
+      href={go(l.id)}
+      target="_top"
+      className="group flex flex-col rounded-xl border border-default bg-surface p-5 outline-none transition-colors hover:border-strong hover:bg-surface-hover focus-visible:focus-ring"
+    >
+      <div className="flex items-center justify-between">
+        <l.icon className="icon-size-lg icon-tertiary group-hover:icon-brand" />
+        <ArrowRight className="icon-size-md icon-tertiary opacity-0 transition-opacity group-hover:opacity-100 rtl:-scale-x-100" />
+      </div>
+      <div className="mt-4 text-body-strong">{t(l.title)}</div>
+      <div className="mt-1 text-body text-secondary">{t(l.body)}</div>
+      {children}
+    </a>
+  );
+}
 
 function Intro() {
   const t = useT();
   const env = useStoryEnv();
-  const toolbar = [
-    { icon: SunMoon, name: { ar: "السمة", en: "Theme" }, value: env.theme, how: '.dark + data-theme on <html>' },
-    { icon: Globe, name: { ar: "اللغة", en: "Locale" }, value: `${env.locale} · ${env.dir}`, how: "<html lang dir> + DirectionProvider" },
-    { icon: Waypoints, name: { ar: "الشاشة", en: "Viewport" }, value: "390 · 820 · 1280 · 1440", how: "Tablet below 1024px, Mobile below 768px" },
+  const facts = [
+    { n: COUNT.primitive, l: { ar: "primitive tokens", en: "primitive tokens" } },
+    { n: COUNT.semantic, l: { ar: "semantic tokens", en: "semantic tokens" } },
+    { n: COUNT.atoms + COUNT.molecules + COUNT.organisms, l: { ar: "component", en: "components" } },
+    { n: 2, l: { ar: "اتجاه: RTL وLTR", en: "directions: RTL and LTR" } },
   ];
   return (
     <Page
       kicker={{ ar: "مسار · Design system", en: "Masar · Design system" }}
-      title={{ ar: "Storybook مسار", en: "Masar Storybook" }}
+      title={{ ar: "Design system مسار", en: "Masar Design System" }}
       description={{
-        ar: "الكود وStorybook هما المرجع. صفحات الـ Foundations بتتعمل من ملفات الـ tokens، فاللي بتشوفه هنا هو اللي في الـ app. Figma هيتعمله sync من الكود بنفس الأسامي.",
-        en: "Code and Storybook are the source of truth. The Foundations pages are built from the token files, so what you see is what the app ships. Figma is synced from the code, under the same names.",
+        ar: "الـ design system اللي كل شاشة في مسار مبنية عليه. Arabic-first، بيشتغل RTL وLTR، وLight وDark. كل اللي هنا مبني من نفس الكود اللي الـ app بيستخدمه.",
+        en: "The system every screen of Masar is built from. Arabic-first, right-to-left and left-to-right, light and dark. Everything on these pages renders from the same code the app ships.",
       }}
-      sources={["src/styles/tokens/", "docs/design-system/README.md"]}
     >
-      <Section n="01" title={{ ar: "شريط الأدوات", en: "Toolbar" }} description={{ ar: "بيقلب نفس المفاتيح اللي الـ app بيستخدمها، على كل الصفحات.", en: "Flips the same switches the app uses, on every page." }}>
-        <div className="grid gap-3 tablet:grid-cols-3">
-          {toolbar.map((x) => (
-            <Panel key={x.how} className="p-4">
-              <x.icon className="icon-size-lg icon-brand" />
-              <div className="mt-3 text-body-strong">{t(x.name)}</div>
-              <Mono className="mt-0.5 block text-body text-brand">{x.value}</Mono>
-              <Mono className="mt-2 block text-caption text-tertiary">{x.how}</Mono>
-            </Panel>
-          ))}
-        </div>
-      </Section>
-
-      <Section n="02" title={{ ar: "الصفحات", en: "Pages" }}>
-        <div className="grid gap-3 tablet:grid-cols-2 laptop:grid-cols-3">
-          {PAGES.map((p) => (
-            <a
-              key={p.id}
-              href={`?path=/story/${p.id}`}
-              target="_top"
- className="group rounded-xl border border-default bg-surface p-4 outline-none hover:border-strong hover:bg-surface-hover focus-visible:focus-ring"
-            >
-              <p.icon className="icon-size-lg icon-tertiary group-hover:icon-brand" />
-              <div className="mt-3 text-body-strong">{t(p.title)}</div>
-              <div className="mt-0.5 text-caption text-tertiary">{t(p.body)}</div>
-            </a>
-          ))}
-        </div>
-      </Section>
-
-      <Section n="03" title={{ ar: "الـ tokens جاية منين", en: "Where tokens come from" }}>
-        <Panel className="p-5">
-          <ol className="space-y-2 text-body">
-            {tokens.sources.map((s) => (
-              <li key={s}>
-                <Mono className="text-secondary">{s}</Mono>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-4 rounded-lg bg-neutral-subtle px-3 py-2">
-            <Mono className="text-caption">npm run tokens:json</Mono>
-            <span className="ms-2 text-caption text-tertiary">
-              {t({ ar: "بيشتغل لوحده قبل storybook وbuild-storybook", en: "runs automatically before storybook and build-storybook" })}
-            </span>
+      <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-default bg-(--color-border-default) tablet:grid-cols-4">
+        {facts.map((f) => (
+          <div key={f.l.en} className="bg-surface px-5 py-4">
+            <dd className="text-heading tabular-nums">{f.n}</dd>
+            <dt className="mt-0.5 text-caption text-tertiary">{t(f.l)}</dt>
           </div>
-          <p className="mt-3 text-caption text-tertiary">
-            {t({ ar: "Figma:", en: "Figma:" })}{" "}
-            <a className="text-brand underline-offset-4 hover:underline" href={FIGMA_FILE} target="_blank" rel="noreferrer">
-              <Mono>{FIGMA_FILE.replace("https://www.", "")}</Mono>
-            </a>
-          </p>
-        </Panel>
-      </Section>
+        ))}
+      </dl>
 
-      <Section n="04" title={{ ar: "ملاحظات الـ drift", en: "Drift notes" }} description={{ ar: "الـ generator بيكتبها كل مرة بيشتغل. Storybook مابيغيّرش أي قيمة.", en: "Written by the generator on every run. Storybook never changes values." }}>
-        <ul className="space-y-2">
-          {tokens.drift.map((d, i) => (
-            <li key={i} className={cn("rounded-xl border px-4 py-3 text-body", d.level === "warn" ? "border-transparent bg-warning-subtle text-warning" : "border-default bg-surface")}>
-              <Mono className="text-label opacity-80">
-                {d.level} · {d.where}
-              </Mono>
-              {d.message.length > 160 ? (
-                <details dir="ltr" className="mt-1 text-start">
-                  <summary className="cursor-pointer text-pretty">{d.message.slice(0, d.message.indexOf(":") + 1 || 120)} …</summary>
-                  <p className="mt-1 text-pretty">{d.message}</p>
-                </details>
-              ) : (
-                <p dir="ltr" className="mt-1 text-start text-pretty">
-                  {d.message}
-                </p>
-              )}
+      <Section n="01" title={{ ar: "إزاي مبني", en: "How it's built" }} description={{ ar: "تلات طبقات. الـ components بتستخدم الـ semantic tokens بس، فتغيير لون أو mode بيحصل في مكان واحد.", en: "Three layers. Components only use semantic tokens, so a colour or a mode changes in one place." }}>
+        <ol className="grid gap-3 tablet:grid-cols-3">
+          {[
+            { k: "Primitive", v: "--colors-brand-600", d: { ar: "القيمة الخام", en: "The raw value" } },
+            { k: "Semantic", v: "--color-bg-brand-solid", d: { ar: "الدور، وبيتغير مع Light وDark", en: "The role; changes with light and dark" } },
+            { k: "Component", v: "<Button variant=\"primary\" />", d: { ar: "الـ component بيستخدم الدور", en: "The component uses the role" } },
+          ].map((x, i) => (
+            <li key={x.k} className="relative rounded-xl border border-default bg-surface p-5">
+              <div className="text-label text-brand">
+                {i + 1} · {x.k}
+              </div>
+              <code dir="ltr" className="mt-3 block truncate font-mono text-body text-default">{x.v}</code>
+              <div className="mt-1 text-caption text-tertiary">{t(x.d)}</div>
             </li>
           ))}
-        </ul>
+        </ol>
       </Section>
+
+      <Section n="02" title={{ ar: "Foundations", en: "Foundations" }} description={{ ar: "الـ tokens والقواعد اللي كل حاجة مبنية عليها.", en: "The tokens and rules everything else is built on." }}>
+        <div className="space-y-6">
+          {FOUNDATIONS.map((g) => (
+            <div key={g.group.en}>
+              <h3 className="mb-3 text-label text-tertiary">{t(g.group)}</h3>
+              <div className="grid gap-3 tablet:grid-cols-2 laptop:grid-cols-3">
+                {g.items.map((l) => (
+                  <Card key={l.id} l={l} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section n="03" title={{ ar: "Components", en: "Components" }} description={{ ar: "Atomic design: كل مستوى مبني من اللي قبله، وكل component ليه صفحة بحالاته وقواعد استخدامه.", en: "Atomic design: each level is built from the one before, and every component has a page with its states and usage rules." }}>
+        <div className="grid gap-3 tablet:grid-cols-3">
+          {COMPONENTS.map((c) => (
+            <Card key={c.id} l={c}>
+              <div className="mt-5 flex items-end justify-between gap-3 border-t border-default pt-4">
+                <span className="text-heading tabular-nums">{c.count}</span>
+                <span dir="ltr" className="text-caption text-tertiary">{c.examples}</span>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </Section>
+
+      <p className="mt-12 flex items-center gap-2 text-caption text-tertiary">
+        <Languages className="icon-size-sm" />
+        {t({
+          ar: `بتشوف: ${env.locale === "ar" ? "العربية · RTL" : "English · LTR"} · ${env.theme}. غيّر اللغة والسمة والشاشة من شريط الأدوات فوق.`,
+          en: `Showing ${env.locale === "ar" ? "Arabic · RTL" : "English · LTR"}, ${env.theme}. Switch language, theme and screen size from the toolbar above.`,
+        })}
+      </p>
     </Page>
   );
 }

@@ -67,7 +67,7 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: { theme: "light", locale: "ar" },
+  initialGlobals: { theme: "light", locale: "en" },
   parameters: {
     layout: "fullscreen",
     design: { type: "figma", url: FIGMA_FILE },

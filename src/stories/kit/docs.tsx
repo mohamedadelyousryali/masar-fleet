@@ -17,7 +17,7 @@ export function Page({
   title,
   description,
   collection,
-  sources,
+  sources = [],
   children,
 }: {
   kicker: L;
@@ -25,7 +25,7 @@ export function Page({
   description: L;
   /** Figma variables collection this page mirrors, with its modes. */
   collection?: { name: string; modes: string[] };
-  sources: string[];
+  sources?: string[];
   children: ReactNode;
 }) {
   const t = useT();
