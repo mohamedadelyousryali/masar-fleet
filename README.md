@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Masar · مسار
 
-## Getting Started
+**Fleet operations for Saudi businesses.** Masar turns the alerts a fleet produces every day (fuel anomalies, engine fault codes, late shipments, expiring documents) into one incident with an owner, a deadline and a next step, and gets the instruction to the driver in their own language.
 
-First, run the development server:
+**[Live demo →](https://masar-fleet-ten.vercel.app)**: no sign-up. Enter as an operations manager, a dispatcher, a maintenance supervisor or a driver.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+> A portfolio case study, designed and built end to end by **Mohamed Adel**: research, UX, design system and code. The company, vehicles and drivers in the demo are simulated.
+
+![The incidents screen](docs/screenshots/incidents.webp)
+
+## The problem
+
+A mid-size fleet in Riyadh, Jeddah or Dammam runs on scattered signals: a tracker alert, a call from the workshop, a shipment sheet in Excel, a WhatsApp message nobody read. Everyone sees a piece and nobody owns the whole picture. Fuel is 25–35% of operating cost, WASL live tracking becomes mandatory for commercial vehicles in 2026, and one fleet's drivers often read five different languages.
+
+## What it does
+
+| | |
+|---|---|
+| **Incidents** | Related alerts group into one incident with a priority, an owner and a deadline. Late incidents escalate on their own; the next step is suggested. |
+| **Fuel** | Every fill-up is checked against distance, tank size and location, with the reason in words. Fuel-card statements import in a minute. |
+| **Maintenance** | A work-order board from report to repair, preventive service by kilometre or by date, costs and approvals in one place. |
+| **Shipments & dispatch** | When a vehicle goes to the workshop, its shipments are re-assigned with the best candidate suggested. |
+| **Compliance** | Registrations, insurance, operating cards, licences and iqamas tracked; a vehicle that isn't allowed on the road can't be dispatched. |
+| **Driver app** | A phone-first app in Arabic, English, Urdu, Hindi and Bengali: icons, audio, and pre-translated templates instead of machine translation. |
+| **Reports** | Cost per km, utilization, time to resolve, and a report builder for your own views. |
+
+Arabic-first and right-to-left from the start, with English alongside; Riyadh time and riyals throughout.
+
+| Fuel | Maintenance | Reports |
+|---|---|---|
+| ![Fuel](docs/screenshots/fuel.webp) | ![Maintenance](docs/screenshots/maintenance.webp) | ![Reports](docs/screenshots/reports.webp) |
+
+## Design system
+
+Every screen is built from one design system, documented in Storybook and in [`docs/design-system`](docs/design-system/README.md).
+
+- **Tokens in three layers:** primitives → semantic → component, as CSS custom properties, with a generated `tokens.json` usage index.
+- **Atomic components:** atoms, molecules and organisms, each with its story and its doc (when to use it, when not, properties, states, accessibility).
+- **Checked in CI:** `check:names` keeps CSS, docs and Storybook on the same names; `check:scales` rejects any value that isn't on a primitive scale.
+- **No one-off UI:** every button, tile, row and link maps to a component.
+
+```sh
+npm run storybook
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Next.js 16** (App Router, server actions) and **React 19**
+- **Tailwind CSS v4** and **Base UI** for accessible primitives
+- **Drizzle ORM** on **Postgres** (Supabase) in production, **PGlite** locally and in previews
+- **MapLibre GL** for the live map; **GSAP** on the landing page
+- **Storybook 10** and **Vitest**; GitHub Actions runs types, lint, design-system checks and tests on every push
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Run it locally
 
-## Learn More
+```sh
+npm install
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open http://localhost:3000. With no `DATABASE_URL` the app runs on a local PGlite database and seeds the demo company on the first request. See [`.env.example`](.env.example) for the optional settings and [`docs/deploy.md`](docs/deploy.md) for hosted migrations.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```sh
+npm test               # unit tests
+npm run lint           # eslint
+npm run check:names    # design-system naming
+npm run check:scales   # design-system scales
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Repository
 
-## Deploy on Vercel
+```
+src/
+  app/            routes: landing, office app, driver app, demo
+  components/     atoms · molecules · organisms, plus feature components
+  domain/         business rules: incidents, fuel, dispatch, compliance…
+  db/             schema, migrations, seed
+  styles/tokens/  primitives · semantic · component tokens
+  stories/        Storybook
+docs/
+  design-system/  tokens, components, rules, guides
+  ux/             UX specs per flow
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Designed and built by **Mohamed Adel**.
